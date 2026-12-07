@@ -9,7 +9,9 @@
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0a0f1e">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tracelyt">
@@ -56,6 +58,7 @@ nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
 .lg{stroke-dasharray:60;animation:lgd 1.1s .25s ease both,lgp 3.2s 1.6s ease-in-out infinite}
 @keyframes lgd{from{stroke-dashoffset:60}}
 @keyframes lgp{50%{stroke:#ffd2a8;filter:drop-shadow(0 0 4px #ff8a2a)}}
+.dt{transform-box:fill-box;transform-origin:center;animation:dtin .45s 1.1s ease both}#intro .dt{animation:dtin .4s .65s ease both}@keyframes dtin{from{opacity:0;transform:scale(.2)}}
 #intro{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;pointer-events:none;animation:io .35s .95s ease forwards}
 #intro svg{width:72px;height:72px}#intro .lg{stroke-dasharray:60;animation:lgd .7s .1s ease both}
 #intro b{font-size:26px;letter-spacing:.14em;color:var(--ac);animation:iu .6s .25s cubic-bezier(.2,.8,.2,1) both}
@@ -108,10 +111,10 @@ nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
 <script data-goatcounter="https://tracelyt.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-<div id="intro" aria-hidden="true"><svg viewBox="0 0 22 22" fill="none" stroke="#ff8a2a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline class="lg" points="2,12 6,12 8.5,5 12,18 15,9 17,12 20,12"/></svg><b>TRACELYT</b></div>
+<div id="intro" aria-hidden="true"><svg viewBox="0 0 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="lgI" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1a"/><stop offset=".55" stop-color="#ff9a2a"/><stop offset="1" stop-color="#ffd24a"/></linearGradient></defs><path class="lg" d="M2.67 16 L6.59 16 L8.84 11.39 L11.49 15.11 L14.23 8.65 L15.9 10.31 L18.05 6.4" stroke="url(#lgI)" stroke-width="1.86"/><g class="dt"><circle cx="18.05" cy="6.4" r="2.94" fill="#ffd24a" opacity=".16"/><circle cx="18.05" cy="6.4" r="2.06" fill="#ffd24a" opacity=".3"/><circle cx="18.05" cy="6.4" r="1.18" fill="#fff4d6"/></g></svg><b>TRACELYT</b></div>
 <script>try{var i=document.getElementById("intro");if(sessionStorage.tlIntro){i.remove()}else{sessionStorage.tlIntro=1;setTimeout(function(){i.remove()},1500)}}catch(e){}</script>
 <h1 class="sr">Tracelyt: Binance coin scanner and trade journal</h1>
-<nav id="side"><div class="ind"></div><div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#ff8a2a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:8px"><polyline class="lg" points="2,12 6,12 8.5,5 12,18 15,9 17,12 20,12"/></svg><span class="t">Tracelyt</span></div><div class="tag">Binance coin scanner and trade journal</div>
+<nav id="side"><div class="ind"></div><div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:8px"><defs><linearGradient id="lgS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1a"/><stop offset=".55" stop-color="#ff9a2a"/><stop offset="1" stop-color="#ffd24a"/></linearGradient></defs><path class="lg" d="M2.67 16 L6.59 16 L8.84 11.39 L11.49 15.11 L14.23 8.65 L15.9 10.31 L18.05 6.4" stroke="url(#lgS)" stroke-width="1.86"/><g class="dt"><circle cx="18.05" cy="6.4" r="2.94" fill="#ffd24a" opacity=".16"/><circle cx="18.05" cy="6.4" r="2.06" fill="#ffd24a" opacity=".3"/><circle cx="18.05" cy="6.4" r="1.18" fill="#fff4d6"/></g></svg><span class="t">Tracelyt</span></div><div class="tag">Binance coin scanner and trade journal</div>
 <button class="i on" data-s="monitor"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3v14M5 6h0M10 5v10M15 2v14"/><rect x="3.5" y="6" width="3" height="7" rx="1"/><rect x="8.5" y="7" width="3" height="6" rx="1"/><rect x="13.5" y="4" width="3" height="8" rx="1"/></svg></span><span class="t">Binance Coins</span></button>
 <button class="i" data-s="journal"><span class="ic">📓</span><span class="t">Journal your Trades</span></button>
 <button id="sc" title="Collapse menu">‹</button></nav>
@@ -956,7 +959,7 @@ function shareImg(){
  x.fillStyle=&quot;#0a0f1e&quot;;x.fillRect(0,0,W,H);
  let g=x.createRadialGradient(W,0,0,W,0,760);g.addColorStop(0,&quot;rgba(255,138,42,.24)&quot;);g.addColorStop(1,&quot;rgba(255,138,42,0)&quot;);x.fillStyle=g;x.fillRect(0,0,W,H);
  g=x.createRadialGradient(0,H,0,0,H,700);g.addColorStop(0,&quot;rgba(42,63,143,.32)&quot;);g.addColorStop(1,&quot;rgba(42,63,143,0)&quot;);x.fillStyle=g;x.fillRect(0,0,W,H);
- x.save();x.translate(64,56);x.scale(3.2,3.2);x.strokeStyle=&quot;#ff8a2a&quot;;x.lineWidth=1.7;x.lineCap=&quot;round&quot;;x.lineJoin=&quot;round&quot;;x.beginPath();[[2,12],[6,12],[8.5,5],[12,18],[15,9],[17,12],[20,12]].forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();x.restore();
+ x.save();x.translate(64,56);x.scale(3.2,3.2);const lgG=x.createLinearGradient(2.6,0,18.1,0);lgG.addColorStop(0,&quot;#ff6a1a&quot;);lgG.addColorStop(.55,&quot;#ff9a2a&quot;);lgG.addColorStop(1,&quot;#ffd24a&quot;);x.strokeStyle=lgG;x.lineWidth=1.86;x.lineCap=&quot;round&quot;;x.lineJoin=&quot;round&quot;;x.beginPath();[[2.67,16],[6.59,16],[8.84,11.39],[11.49,15.11],[14.23,8.65],[15.9,10.31],[18.05,6.4]].forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();[[2.94,&quot;rgba(255,210,74,.16)&quot;],[2.06,&quot;rgba(255,210,74,.3)&quot;],[1.18,&quot;#fff4d6&quot;]].forEach(r=>{x.fillStyle=r[1];x.beginPath();x.arc(18.05,6.4,r[0],0,6.2832);x.fill()});x.restore();
  x.textBaseline=&quot;alphabetic&quot;;x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#ffb36b&quot;;x.font=F(&quot;800&quot;,54);x.fillText(&quot;Tracelyt&quot;,150,108);
  x.textAlign=&quot;right&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;500&quot;,26);x.fillText(new Date().toLocaleString(&quot;en&quot;,{day:&quot;numeric&quot;,month:&quot;short&quot;,hour:&quot;numeric&quot;,minute:&quot;2-digit&quot;}),W-64,106);
  x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;700&quot;,26);x.fillText((dir<0?&quot;TOP &quot;:&quot;LOWEST &quot;)+rows.length+&quot; BY&quot;,64,200);
