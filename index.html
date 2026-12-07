@@ -121,6 +121,8 @@ nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
 body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.4 system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 h1{font-size:18px;margin:0 0 2px}
 .sub{color:var(--mut);margin-bottom:10px;font-size:12px}
+.hook{margin:0 0 4px;font-size:13.5px;font-weight:600;color:#ffd2a8;letter-spacing:.01em}
+.disc{margin:22px 0 6px;font-size:11.5px;color:var(--mut);text-align:center}
 .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:5px 0}
 .row b{width:64px;color:var(--mut);font-weight:500}
@@ -288,6 +290,7 @@ html.lite .tile.hot::before{display:none}
 <div id=&quot;bar&quot;></div>
 <div id=&quot;toasts&quot;></div>
 <h1><span>Tracelyt</span></h1>
+<div class=&quot;hook&quot;>Most traders see the pump late. You'll see the momentum first on Tracelyt 🔥</div>
 <div class=&quot;sub&quot;>Binance spot data. Selecting All or many categories loads a lot of data, so the first load takes longer.</div>
 <div id=&quot;tick&quot;><div id=&quot;tk&quot;></div></div>
 <div class=&quot;box&quot;><div class=&quot;row&quot;><input id=&quot;q&quot; placeholder=&quot;Search coin&quot;><input id=&quot;inc&quot; placeholder=&quot;Include coins, e.g. PEPE, WIF&quot;><input id=&quot;exc&quot; placeholder=&quot;Exclude coins, e.g. USDC, FDUSD&quot;><button class=&quot;chip&quot; id=&quot;lt&quot;>Effects on</button></div><div id=&quot;cats&quot;></div><div id=&quot;chips&quot;></div>
@@ -302,6 +305,7 @@ html.lite .tile.hot::before{display:none}
 <div class=&quot;row&quot;><button class=&quot;chip&quot; id=&quot;hclr&quot;>Clear all</button></div><div id=&quot;hl&quot;></div></details>
 <div id=&quot;st&quot;>Loading…</div>
 <div class=&quot;wrap&quot; id=&quot;wr&quot;><table id=&quot;t&quot;></table><div id=&quot;sk&quot;></div><div id=&quot;emp&quot; class=&quot;sub&quot; style=&quot;padding:18px&quot; hidden>No coins selected yet. Pick one or more categories above, or click Show in table on a category tile, or type coins in Include.</div></div>
+<div class=&quot;disc&quot;>Tracelyt shows market data and is not financial advice. Trading crypto is risky.</div>
 <script>
 const LIST=[];
 const PER=[[1,&quot;1-Minute&quot;],[5,&quot;5-Minute&quot;],[15,&quot;15-Minute&quot;],[30,&quot;30-Minute&quot;],[60,&quot;1-Hour&quot;],[120,&quot;2-Hour&quot;],[180,&quot;3-Hour&quot;],[240,&quot;4-Hour&quot;],[360,&quot;6-Hour&quot;],[480,&quot;8-Hour&quot;],[720,&quot;12-Hour&quot;],[1440,&quot;24-Hour&quot;]];
@@ -910,6 +914,7 @@ input[type=checkbox]{width:auto}
 .st{background:#111830cc;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;animation:rise .5s both}
 .st span{color:var(--mut);font-size:12px}.st b{font-size:22px;font-variant-numeric:tabular-nums}
 .pos{color:var(--up)}.neg{color:var(--dn)}.mut{color:var(--mut)}.pad{padding:14px}
+.disc{margin:28px 0 0;font-size:11.5px;color:var(--mut);text-align:center}
 .chd{display:flex;align-items:center;gap:8px;margin-bottom:10px}.chd b{margin-right:auto;font-size:15px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr) 1.15fr;gap:6px}
 .cal>b{font-weight:500;color:var(--mut);text-align:center;font-size:12px}
@@ -1004,6 +1009,7 @@ html.emb nav#side{display:none}@media(min-width:761px){html.emb #top{padding-rig
 <div id=&quot;tabs&quot;><button class=&quot;chip&quot; data-go=&quot;#/&quot;>Dashboard</button><button class=&quot;chip&quot; data-go=&quot;#/trades&quot;>Trades</button><button class=&quot;chip&quot; data-go=&quot;#/new&quot;>+ New trade</button><button class=&quot;chip&quot; data-go=&quot;#/lab&quot;>Strategy Lab</button></div>
 <div class=&quot;right&quot;><select id=&quot;af&quot;></select><button class=&quot;chip&quot; id=&quot;ex&quot;>Export backup</button><button class=&quot;chip&quot; id=&quot;im&quot;>Import backup</button><input type=&quot;file&quot; id=&quot;imf&quot; accept=&quot;.json&quot; hidden></div></header>
 <main id=&quot;view&quot;></main>
+<div class=&quot;disc&quot;>Tracelyt shows market data and is not financial advice. Trading crypto is risky.</div>
 <div id=&quot;lb&quot; hidden><img alt=&quot;&quot;></div>
 <div id=&quot;toasts&quot;></div>
 <script>
