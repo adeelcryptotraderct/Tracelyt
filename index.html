@@ -7,12 +7,21 @@
 <meta name="description" content="Tracelyt shows which Binance coins and categories are moving, with volume momentum, CVD and orderbook depth alerts, plus a free trade journal with a profit calendar and mistake tracking.">
 <link rel="canonical" href="https://tracelyt.pro/">
 <meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tracelyt">
 <meta property="og:title" content="Tracelyt: Binance coin scanner and trade journal">
 <meta property="og:description" content="Tracelyt shows which Binance coins and categories are moving, with volume momentum, CVD and orderbook depth alerts, plus a free trade journal with a profit calendar and mistake tracking.">
 <meta property="og:url" content="https://tracelyt.pro/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://tracelyt.pro/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tracelyt: free Binance coin scanner and trade journal">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tracelyt.pro/og.png">
 <meta name="twitter:title" content="Tracelyt: Binance coin scanner and trade journal">
 <meta name="twitter:description" content="Tracelyt shows which Binance coins and categories are moving, with volume momentum, CVD and orderbook depth alerts, plus a free trade journal with a profit calendar and mistake tracking.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tracelyt","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Tracelyt shows which Binance coins and categories are moving, with volume momentum, CVD and orderbook depth alerts, plus a free trade journal with a profit calendar and mistake tracking.","url":"https://tracelyt.pro/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
@@ -259,6 +268,7 @@ html.lite .box,html.lite #tick{backdrop-filter:none}
 .dim{opacity:.55}
 .jb{background:none;border:0;cursor:pointer;opacity:.28;font-size:12px;margin-left:6px;padding:0;transition:opacity .2s,transform .2s}
 tr:hover .jb{opacity:.95}.jb:hover{transform:scale(1.3)}
+a.jb{text-decoration:none;color:inherit;display:inline-block}.jb.pb{font-size:13px}.jb.pb.on{opacity:1;color:#ffb36b}
 #pulse .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin-top:10px}
 .tile{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--line);padding:10px 12px;background:#111830;transition:box-shadow .3s,border-color .3s}
@@ -293,7 +303,7 @@ html.lite .tile.hot::before{display:none}
 <div class=&quot;hook&quot;>Most traders see the pump late. You'll see the momentum first on Tracelyt 🔥</div>
 <div class=&quot;sub&quot;>Binance spot data. Selecting All or many categories loads a lot of data, so the first load takes longer.</div>
 <div id=&quot;tick&quot;><div id=&quot;tk&quot;></div></div>
-<div class=&quot;box&quot;><div class=&quot;row&quot;><input id=&quot;q&quot; placeholder=&quot;Search coin&quot;><input id=&quot;inc&quot; placeholder=&quot;Include coins, e.g. PEPE, WIF&quot;><input id=&quot;exc&quot; placeholder=&quot;Exclude coins, e.g. USDC, FDUSD&quot;><button class=&quot;chip&quot; id=&quot;lt&quot;>Effects on</button></div><div id=&quot;cats&quot;></div><div id=&quot;chips&quot;></div>
+<div class=&quot;box&quot;><div class=&quot;row&quot;><input id=&quot;q&quot; placeholder=&quot;Search coin&quot;><input id=&quot;inc&quot; placeholder=&quot;Include coins, e.g. PEPE, WIF&quot;><input id=&quot;exc&quot; placeholder=&quot;Exclude coins, e.g. USDC, FDUSD&quot;><button class=&quot;chip&quot; id=&quot;lt&quot;>Effects on</button><button class=&quot;chip&quot; id=&quot;shr&quot; title=&quot;Save the current top 10 as a picture to post&quot;>📸 Share image</button></div><div id=&quot;cats&quot;></div><div id=&quot;chips&quot;></div>
 <details><summary>Categories not loading? Paste Binance products JSON</summary><textarea id=&quot;pj&quot; rows=&quot;3&quot; placeholder=&quot;Open the products link in a new tab, select all, copy, paste here&quot;></textarea><span id=&quot;pm&quot;></span></details></div>
 <details class=&quot;box&quot; id=&quot;pulse&quot; open><summary>Category pulse <span class=&quot;mut&quot;>(which Binance categories are moving)</span></summary>
 <div class=&quot;row&quot; id=&quot;pl-ctl&quot;></div><div class=&quot;sub&quot; id=&quot;pl-sum&quot;>Loading categories…</div><div class=&quot;pl-grid&quot; id=&quot;pl-grid&quot;></div></details>
@@ -319,6 +329,9 @@ const FB=new Set(LIST.map(s=>/^k[A-Z]/.test(s)?s.slice(1):s)),TG=&quot;https://w
 try{Object.assign(sel,JSON.parse(localStorage.sel))}catch(e){}
 sel.g=sel.g.filter(x=>x!=&quot;FTM&quot;);
 const MK=new Set(MET.map(m=>m[0]));sel.m=(sel.m||[]).filter(x=>MK.has(x));if(!sel.m.length)sel.m=[&quot;chg&quot;,&quot;to&quot;];sel.p=(sel.p||[]).filter(x=>PER.some(p=>p[0]==x));if(!sel.p.length)sel.p=[1,5,15,60,240,480,720];
+let pins=[];try{pins=(JSON.parse(localStorage.pin)||[]).filter(x=>typeof x==&quot;string&quot;)}catch(e){}
+let pres=[];try{pres=(JSON.parse(localStorage.pre)||[]).filter(x=>x&amp;&amp;typeof x.n==&quot;string&quot;&amp;&amp;Array.isArray(x.p)&amp;&amp;Array.isArray(x.m)&amp;&amp;Array.isArray(x.c))}catch(e){}
+let curPre=&quot;&quot;;
 let byKey=new Map(),si=0,all=[],tags={},miss=[],sup={},cgErr=0,tm,kt,running=0;const tried=new Set();
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms)),status=(t,e)=>{$(&quot;st&quot;).textContent=t;$(&quot;st&quot;).classList.toggle(&quot;err&quot;,!!e)};
 const sg=v=>v==null?&quot;—&quot;:(v>0?&quot;+&quot;:&quot;&quot;)+v.toFixed(2)+&quot;%&quot;,cl=v=>v>0?&quot;pos&quot;:v<0?&quot;neg&quot;:&quot;&quot;;
@@ -364,8 +377,8 @@ async function loadTags(){
 }
 const L=s=>s.toUpperCase().split(/[\s,]+/).filter(Boolean);
 function act(){
- const I=new Set(L(sel.inc)),X=new Set(L(sel.exc));
- return all.filter(c=>{const u=c.s.toUpperCase();return!X.has(u)&amp;&amp;(I.has(u)||sel.g.includes(&quot;ALL&quot;)||c.tg.some(g=>sel.g.includes(g)))});
+ const I=new Set(L(sel.inc)),X=new Set(L(sel.exc)),PN=new Set(pins);
+ return all.filter(c=>{const u=c.s.toUpperCase();return!X.has(u)&amp;&amp;(I.has(u)||PN.has(c.s)||sel.g.includes(&quot;ALL&quot;)||c.tg.some(g=>sel.g.includes(g)))});
 }
 
 // 1-minute candles: [time, open, high, low, close, quoteVolume, trades, takerBuyQuote]
@@ -460,7 +473,7 @@ function fill(r,vis,sp,tds){
 }
 function mk(r,sp){
  const tr=document.createElement(&quot;tr&quot;);
- tr.innerHTML=`<td class=&quot;l n&quot;></td><td class=&quot;l pair&quot;>${r.c.s}${r.c.f?&quot;<span class=f>F</span>&quot;:&quot;&quot;}<button class=&quot;jb&quot; data-j=&quot;${r.c.s}&quot; title=&quot;Journal this coin&quot;>📓</button></td>`+sp.map(s=>`<td class=&quot;${s.cls}${s.m==&quot;to&quot;?&quot; tc&quot;:&quot;&quot;}&quot;>${s.m==&quot;to&quot;?&quot;<i class=hb></i>&quot;:&quot;&quot;}<span class=&quot;num&quot;>—</span></td>`).join(&quot;&quot;);
+ tr.innerHTML=`<td class=&quot;l n&quot;></td><td class=&quot;l pair&quot;>${r.c.s}${r.c.f?&quot;<span class=f>F</span>&quot;:&quot;&quot;}<button class=&quot;jb pb${pins.includes(r.c.s)?&quot; on&quot;:&quot;&quot;}&quot; data-pin=&quot;${r.c.s}&quot; title=&quot;${pins.includes(r.c.s)?&quot;Unpin&quot;:&quot;Pin to top&quot;}&quot;>${pins.includes(r.c.s)?&quot;★&quot;:&quot;☆&quot;}</button><a class=&quot;jb&quot; href=&quot;https://www.tradingview.com/chart/?symbol=BINANCE:${r.c.sym}${r.c.f?&quot;.P&quot;:&quot;&quot;}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; title=&quot;Open chart on TradingView&quot;>📈</a><button class=&quot;jb&quot; data-j=&quot;${r.c.s}&quot; title=&quot;Journal this coin&quot;>📓</button></td>`+sp.map(s=>`<td class=&quot;${s.cls}${s.m==&quot;to&quot;?&quot; tc&quot;:&quot;&quot;}&quot;>${s.m==&quot;to&quot;?&quot;<i class=hb></i>&quot;:&quot;&quot;}<span class=&quot;num&quot;>—</span></td>`).join(&quot;&quot;);
  tr._n=tr.children[0];tr._t=[...tr.children].slice(2);return tr;
 }
 // Only the rows on screen (plus a small buffer) exist in the DOM; spacer rows keep the scrollbar honest
@@ -498,7 +511,7 @@ function paint(force){
 
 function chips(){
  const g=(k,t,A)=>`<div class=&quot;row&quot;><b>${t}</b>${A.map(a=>`<button class=&quot;chip${sel[k].includes(a[0])?&quot; on&quot;:&quot;&quot;}&quot; data-g=&quot;${k}&quot; data-v=&quot;${a[0]}&quot;>${a[1]}</button>`).join(&quot;&quot;)}</div>`;
- $(&quot;chips&quot;).innerHTML=g(&quot;p&quot;,&quot;Period&quot;,PER)+g(&quot;m&quot;,&quot;Metrics&quot;,MET)+g(&quot;c&quot;,&quot;Columns&quot;,COL);
+ $(&quot;chips&quot;).innerHTML=g(&quot;p&quot;,&quot;Period&quot;,PER)+g(&quot;m&quot;,&quot;Metrics&quot;,MET)+g(&quot;c&quot;,&quot;Columns&quot;,COL)+'<div class=&quot;row&quot;><b>Setups</b><select id=&quot;pre&quot;></select><input id=&quot;pren&quot; placeholder=&quot;Name this setup&quot; maxlength=&quot;30&quot; style=&quot;width:150px&quot;><button class=&quot;chip&quot; id=&quot;pres&quot; title=&quot;Saves your Period, Metrics and Columns&quot;>Save</button><button class=&quot;chip&quot; id=&quot;pred&quot;>Delete</button></div>';setupsUI();
 }
 
 function cats(){
@@ -558,10 +571,11 @@ function render(){
   return{c,px,st,v};
  });
  rows.sort((a,b)=>{const x=a.v[sort.k],y=b.v[sort.k];if(x==null&amp;&amp;y==null)return 0;if(x==null)return 1;if(y==null)return-1;return(x-y)*sort.d});
+ if(pins.length){const pn=new Set(pins),a=rows.filter(r=>pn.has(r.c.s)),b=rows.filter(r=>!pn.has(r.c.s));rows.length=0;rows.push(...a,...b)}
  const csig=keys.join();
  SPEC=[...C.map(c=>({k:c[0],cls:&quot;&quot;})),...P.flatMap((p,gi)=>M.map((m,i)=>({k:p[0]+&quot;|&quot;+m[0],p:p[0],m:m[0],cls:(i?&quot;&quot;:&quot;g &quot;)+(gi%2?&quot;a&quot;:&quot;&quot;)})))];
  if(csig!==curC||!T.tHead){
-  const wd=[44,96,...C.map(c=>c[0]==&quot;mcap&quot;?104:c[0]==&quot;upd&quot;?92:96),...SPEC.slice(C.length).map(()=>112)];
+  const wd=[44,150,...C.map(c=>c[0]==&quot;mcap&quot;?104:c[0]==&quot;upd&quot;?92:96),...SPEC.slice(C.length).map(()=>112)];
   T.style.setProperty(&quot;--tw&quot;,wd.reduce((a,b)=>a+b,0)+&quot;px&quot;);
   T.innerHTML=`<colgroup>${wd.map(w=>`<col style=&quot;width:${w}px&quot;>`).join(&quot;&quot;)}</colgroup><thead></thead><tbody><tr class=sp><td colspan=${wd.length}></td></tr><tr class=sp><td colspan=${wd.length}></td></tr></tbody>`;
   rowMap.clear();curC=csig;curH=&quot;&quot;;curLo=-1;prevIdx=new Map();
@@ -859,6 +873,84 @@ document.addEventListener(&quot;click&quot;,e=>{
 document.addEventListener(&quot;change&quot;,e=>{const t=e.target;if(t.dataset&amp;&amp;t.dataset.pl){PL[t.dataset.pl]=Math.max(0,+t.value||0);plSave();if(t.dataset.pl==&quot;mv&quot;)plRender();else plRender()}});
 setInterval(()=>{const p=$(&quot;pulse&quot;);if(p&amp;&amp;p.open&amp;&amp;!document.hidden&amp;&amp;all.length&amp;&amp;!plBusy&amp;&amp;Date.now()-plT>=(PL.w==&quot;24h&quot;?6e4:75e3))plLoad()},3000);
 plCtl();
+// Watchlist pins, saved setups and share image
+const savePins=()=>{try{localStorage.pin=JSON.stringify(pins)}catch(e){}};
+const savePre=()=>{try{localStorage.pre=JSON.stringify(pres)}catch(e){}};
+function note(m){const box=$(&quot;toasts&quot;);while(box.children.length>=3)box.firstElementChild.remove();const t=document.createElement(&quot;div&quot;);t.className=&quot;toast&quot;;t.style.cssText=&quot;border-color:var(--line);box-shadow:0 8px 28px #0008&quot;;t.textContent=m;box.append(t);setTimeout(()=>{t.classList.add(&quot;out&quot;);setTimeout(()=>t.remove(),300)},2600)}
+function pinUI(){rowMap.forEach((tr,s)=>{const b=tr.querySelector(&quot;.pb&quot;);if(!b)return;const on=pins.includes(s);b.classList.toggle(&quot;on&quot;,on);b.textContent=on?&quot;★&quot;:&quot;☆&quot;;b.title=on?&quot;Unpin&quot;:&quot;Pin to top&quot;})}
+function setupsUI(){const e=$(&quot;pre&quot;);if(e)e.innerHTML='<option value=&quot;&quot;>Saved setups</option>'+pres.map(p=>`<option value=&quot;${esc(p.n)}&quot;${p.n==curPre?&quot; selected&quot;:&quot;&quot;}>${esc(p.n)}</option>`).join(&quot;&quot;)}
+document.addEventListener(&quot;click&quot;,e=>{
+ const b=e.target.closest(&quot;[data-pin]&quot;);
+ if(b){const s=b.dataset.pin,i=pins.indexOf(s);i<0?pins.push(s):pins.splice(i,1);savePins();pinUI();render();return}
+ if(e.target.closest(&quot;#pres&quot;)){
+  const n=$(&quot;pren&quot;).value.trim();if(!n)return note(&quot;Type a name for this setup first&quot;);
+  const o={n,p:[...sel.p],m:[...sel.m],c:[...sel.c]},i=pres.findIndex(x=>x.n==n);
+  if(i<0){if(pres.length>=20)return note(&quot;You can keep up to 20 setups. Delete one first.&quot;);pres.push(o)}else pres[i]=o;
+  curPre=n;savePre();chips();note(&quot;Setup saved: &quot;+n);return}
+ if(e.target.closest(&quot;#pred&quot;)){
+  if(!curPre)return note(&quot;Choose a saved setup to delete&quot;);
+  const n=curPre;pres=pres.filter(x=>x.n!=n);curPre=&quot;&quot;;savePre();setupsUI();note(&quot;Setup deleted: &quot;+n);return}
+ if(e.target.closest(&quot;#shr&quot;))shareImg();
+});
+document.addEventListener(&quot;change&quot;,e=>{
+ if(e.target.id!=&quot;pre&quot;)return;
+ const p=pres.find(x=>x.n==e.target.value);curPre=p?p.n:&quot;&quot;;if(!p)return;
+ sel.p=p.p.filter(x=>PER.some(a=>a[0]==x));sel.m=p.m.filter(x=>MK.has(x));sel.c=p.c.filter(x=>COL.some(a=>a[0]==x));
+ if(!sel.p.length)sel.p=[5];if(!sel.m.length)sel.m=[&quot;chg&quot;,&quot;to&quot;];
+ save();chips();render();kick();
+});
+document.addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Enter&quot;&amp;&amp;e.target.id==&quot;pren&quot;){e.preventDefault();$(&quot;pres&quot;).click()}});
+function shareImg(){
+ if(!RW.length)return note(&quot;Nothing to share yet. Pick some categories first.&quot;);
+ const key=sort.k,dir=sort.d,pm=key.includes(&quot;|&quot;),pp=pm?+key.split(&quot;|&quot;)[0]:0,mm=pm?key.split(&quot;|&quot;)[1]:&quot;&quot;;
+ const per=pm?PER.find(a=>a[0]==pp):null,met=pm?MET.find(a=>a[0]==mm):null,col=pm?null:COL.find(a=>a[0]==key);
+ if(pm&amp;&amp;(!per||!met))return;
+ const rows=RW.slice().sort((a,b)=>{const x=a.v[key],y=b.v[key];if(x==null&amp;&amp;y==null)return 0;if(x==null)return 1;if(y==null)return-1;return(x-y)*dir}).slice(0,10);
+ const title=pm?per[1]+&quot; &quot;+met[1]:(col?col[1]:&quot;&quot;);
+ const val=(r,k)=>{
+  if(k==&quot;price&quot;)return pr(r.px);
+  if(k==&quot;mcap&quot;)return r.c.mc==null?&quot;—&quot;:&quot;$&quot;+cp(r.c.mc);
+  if(k==&quot;dr&quot;||k==&quot;dp&quot;){const d=r.c.dep;if(!d||d[k]==null)return&quot;—&quot;;return k==&quot;dr&quot;?d[k].toFixed(2)+&quot;x&quot;:sg(d[k])}
+  if(k.includes(&quot;|&quot;)){const st=r.st[+k.split(&quot;|&quot;)[0]],m=k.split(&quot;|&quot;)[1],v=st?st[m]:null;return v==null?&quot;—&quot;:FM[m](v)}
+  return&quot;—&quot;;
+ };
+ const colr=(r,k)=>{if(!k.includes(&quot;|&quot;))return k==&quot;dp&quot;?(r.c.dep&amp;&amp;r.c.dep.dp>0?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;):&quot;#e6ebf7&quot;;const st=r.st[+k.split(&quot;|&quot;)[0]],m=k.split(&quot;|&quot;)[1],v=st?st[m]:null;if(v==null)return&quot;#8b97b8&quot;;if(m==&quot;chg&quot;||m==&quot;hi&quot;||m==&quot;cvd&quot;||m==&quot;cvdp&quot;)return v>0?&quot;#2fd18b&quot;:v<0?&quot;#ff5c6c&quot;:&quot;#e6ebf7&quot;;return m==&quot;to&quot;?&quot;#ffb36b&quot;:&quot;#e6ebf7&quot;};
+ const extra=pm&amp;&amp;mm!=&quot;chg&quot;?pp+&quot;|chg&quot;:&quot;&quot;;
+ const cols=extra?[[&quot;PRICE&quot;,&quot;price&quot;,540],[(met[1]).toUpperCase(),key,786],[per[1].toUpperCase()+&quot; CHANGE&quot;,extra,1016]]:(key==&quot;price&quot;?[[&quot;PRICE&quot;,&quot;price&quot;,1016]]:[[&quot;PRICE&quot;,&quot;price&quot;,680],[(title||&quot;&quot;).toUpperCase(),key,1016]]);
+ const W=1080,H=1350,cv=document.createElement(&quot;canvas&quot;);cv.width=W;cv.height=H;const x=cv.getContext(&quot;2d&quot;);if(!x)return note(&quot;Your browser cannot make the image&quot;);
+ const F=(w,s)=>w+&quot; &quot;+s+&quot;px Inter,system-ui,'Segoe UI',Roboto,sans-serif&quot;;
+ x.fillStyle=&quot;#0a0f1e&quot;;x.fillRect(0,0,W,H);
+ let g=x.createRadialGradient(W,0,0,W,0,760);g.addColorStop(0,&quot;rgba(255,138,42,.24)&quot;);g.addColorStop(1,&quot;rgba(255,138,42,0)&quot;);x.fillStyle=g;x.fillRect(0,0,W,H);
+ g=x.createRadialGradient(0,H,0,0,H,700);g.addColorStop(0,&quot;rgba(42,63,143,.32)&quot;);g.addColorStop(1,&quot;rgba(42,63,143,0)&quot;);x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.save();x.translate(64,56);x.scale(3.2,3.2);x.strokeStyle=&quot;#ff8a2a&quot;;x.lineWidth=1.7;x.lineCap=&quot;round&quot;;x.lineJoin=&quot;round&quot;;x.beginPath();[[2,12],[6,12],[8.5,5],[12,18],[15,9],[17,12],[20,12]].forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();x.restore();
+ x.textBaseline=&quot;alphabetic&quot;;x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#ffb36b&quot;;x.font=F(&quot;800&quot;,54);x.fillText(&quot;Tracelyt&quot;,150,108);
+ x.textAlign=&quot;right&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;500&quot;,26);x.fillText(new Date().toLocaleString(&quot;en&quot;,{day:&quot;numeric&quot;,month:&quot;short&quot;,hour:&quot;numeric&quot;,minute:&quot;2-digit&quot;}),W-64,106);
+ x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;700&quot;,26);x.fillText((dir<0?&quot;TOP &quot;:&quot;LOWEST &quot;)+rows.length+&quot; BY&quot;,64,200);
+ let fs=62;x.font=F(&quot;800&quot;,fs);while(x.measureText(title).width>W-128&amp;&amp;fs>34){fs-=2;x.font=F(&quot;800&quot;,fs)}
+ x.fillStyle=&quot;#ffffff&quot;;x.fillText(title,64,270);
+ x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;500&quot;,26);x.fillText(&quot;Binance spot · live scan&quot;,64,314);
+ const y0=360,rh=78;
+ x.font=F(&quot;700&quot;,20);x.fillStyle=&quot;#8b97b8&quot;;x.textAlign=&quot;left&quot;;x.fillText(&quot;#&quot;,64,y0);x.fillText(&quot;COIN&quot;,124,y0);x.textAlign=&quot;right&quot;;cols.forEach(c=>x.fillText(c[0],c[2],y0));
+ rows.forEach((r,i)=>{
+  const y=y0+22+i*rh;
+  if(i%2==0){x.fillStyle=&quot;rgba(255,255,255,.045)&quot;;x.beginPath();(x.roundRect||x.rect).call(x,48,y,W-96,rh-6,14);x.fill()}
+  const cy=y+rh/2+8;
+  x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;600&quot;,28);x.fillText(String(i+1),64,cy);
+  x.fillStyle=&quot;#ffffff&quot;;x.font=F(&quot;800&quot;,36);x.fillText(r.c.s+(r.c.f?&quot; F&quot;:&quot;&quot;),124,cy);
+  x.textAlign=&quot;right&quot;;
+  cols.forEach((c,j)=>{x.fillStyle=j==0?&quot;#cdd5ea&quot;:colr(r,c[1]);x.font=F(j==cols.length-1?&quot;800&quot;:&quot;700&quot;,j==0?30:34);x.fillText(val(r,c[1]),c[2],cy)});
+ });
+ const fy=y0+22+10*rh+34;
+ x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#ffd2a8&quot;;x.font=F(&quot;700&quot;,30);x.fillText(&quot;Most traders see the pump late.&quot;,64,fy);x.fillText(&quot;You'll see the momentum first on Tracelyt 🔥&quot;,64,fy+42);
+ x.fillStyle=&quot;#ff8a2a&quot;;x.font=F(&quot;800&quot;,40);x.fillText(&quot;tracelyt.pro&quot;,64,H-44);
+ x.textAlign=&quot;right&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;500&quot;,22);x.fillText(&quot;Market data, not financial advice.&quot;,W-64,H-48);
+ cv.toBlob(async b=>{
+  if(!b)return note(&quot;Could not make the image&quot;);
+  const f=new File([b],&quot;tracelyt-&quot;+(pm?pp+&quot;m-&quot;+mm:key)+&quot;.png&quot;,{type:&quot;image/png&quot;});
+  try{if(matchMedia(&quot;(pointer:coarse)&quot;).matches&amp;&amp;navigator.canShare&amp;&amp;navigator.canShare({files:[f]})){await navigator.share({files:[f],text:&quot;tracelyt.pro&quot;});return}}catch(e){if(e&amp;&amp;e.name==&quot;AbortError&quot;)return}
+  const u=URL.createObjectURL(b),a=document.createElement(&quot;a&quot;);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);note(&quot;Image saved. Post it with your caption.&quot;);
+ },&quot;image/png&quot;);
+}
 chips();render();cycle();
 </script>
 </body>
@@ -1006,8 +1098,8 @@ html.emb nav#side{display:none}@media(min-width:761px){html.emb #top{padding-rig
 <a class=&quot;on&quot; href=&quot;journal.html&quot;>📓 <span>Journal your Trades</span></a>
 <button id=&quot;sc&quot; title=&quot;Collapse menu&quot;>‹</button></nav>
 <header id=&quot;top&quot;><h1><span>Trade Journal</span></h1>
-<div id=&quot;tabs&quot;><button class=&quot;chip&quot; data-go=&quot;#/&quot;>Dashboard</button><button class=&quot;chip&quot; data-go=&quot;#/trades&quot;>Trades</button><button class=&quot;chip&quot; data-go=&quot;#/new&quot;>+ New trade</button><button class=&quot;chip&quot; data-go=&quot;#/lab&quot;>Strategy Lab</button></div>
-<div class=&quot;right&quot;><select id=&quot;af&quot;></select><button class=&quot;chip&quot; id=&quot;ex&quot;>Export backup</button><button class=&quot;chip&quot; id=&quot;im&quot;>Import backup</button><input type=&quot;file&quot; id=&quot;imf&quot; accept=&quot;.json&quot; hidden></div></header>
+<div id=&quot;tabs&quot;><button class=&quot;chip&quot; data-go=&quot;#/&quot;>Dashboard</button><button class=&quot;chip&quot; data-go=&quot;#/trades&quot;>Trades</button><button class=&quot;chip&quot; data-go=&quot;#/new&quot;>+ New trade</button><button class=&quot;chip&quot; data-go=&quot;#/lab&quot;>Strategy Lab</button><button class=&quot;chip&quot; data-go=&quot;#/risk&quot;>Risk calc</button></div>
+<div class=&quot;right&quot;><select id=&quot;af&quot;></select><button class=&quot;chip&quot; id=&quot;csv&quot; title=&quot;Download your trades as a spreadsheet file&quot;>Export CSV</button><button class=&quot;chip&quot; id=&quot;ex&quot;>Export backup</button><button class=&quot;chip&quot; id=&quot;im&quot;>Import backup</button><input type=&quot;file&quot; id=&quot;imf&quot; accept=&quot;.json&quot; hidden></div></header>
 <main id=&quot;view&quot;></main>
 <div class=&quot;disc&quot;>Tracelyt shows market data and is not financial advice. Trading crypto is risky.</div>
 <div id=&quot;lb&quot; hidden><img alt=&quot;&quot;></div>
@@ -1298,6 +1390,55 @@ async function importAll(f){
   await loadAll();afUI();route();toast(&quot;Backup imported&quot;)}catch(e){toast(&quot;That file is not a valid backup&quot;)}
 }
 
+/* ---------- CSV export ---------- */
+function exportCSV(){
+ const ts=fT().slice().sort((a,b)=>a.oAt-b.oAt);
+ if(!ts.length)return toast(&quot;No trades to export yet&quot;);
+ const cell=(v,txt)=>{let s=v==null?&quot;&quot;:String(v);if(txt&amp;&amp;/^[=+\-@\t\r]/.test(s))s=&quot;'&quot;+s;return/[&quot;,\n\r]/.test(s)?'&quot;'+s.replace(/&quot;/g,'&quot;&quot;')+'&quot;':s};
+ const dt=x=>{if(!x)return&quot;&quot;;const d=new Date(x);return dk(x)+&quot; &quot;+String(d.getHours()).padStart(2,&quot;0&quot;)+&quot;:&quot;+String(d.getMinutes()).padStart(2,&quot;0&quot;)};
+ const H=[&quot;Opened&quot;,&quot;Closed&quot;,&quot;Account&quot;,&quot;Instrument&quot;,&quot;Side&quot;,&quot;Status&quot;,&quot;Session&quot;,&quot;Entry&quot;,&quot;Size&quot;,&quot;Size type&quot;,&quot;Stop loss&quot;,&quot;Take profit&quot;,&quot;Fees ($)&quot;,&quot;P&amp;L ($)&quot;,&quot;R multiple&quot;,&quot;Pips&quot;,&quot;Strategy&quot;,&quot;Confidence&quot;,&quot;Emotion&quot;,&quot;Mistakes&quot;,&quot;Notes&quot;];
+ const rows=ts.map(t=>{
+  const hasC=t.closes&amp;&amp;t.closes.length,mist=Object.values(t.mp||{}).flat().join(&quot;; &quot;),emo=Array.isArray(t.emo)?t.emo.join(&quot;; &quot;):t.emo;
+  return[
+   [dt(t.oAt)],[t.status==&quot;closed&quot;?dt(t.cAt):&quot;&quot;],[t.accN,1],[t.inst,1],[t.side,1],[t.status,1],[t.sess,1],[t.entry],[t.size],[t.st==&quot;qty&quot;?&quot;coins&quot;:t.st==&quot;usd&quot;?&quot;usd&quot;:&quot;pips (% of position)&quot;],[t.sl||&quot;&quot;],[t.tp||&quot;&quot;],[t.fees||&quot;&quot;],
+   [hasC?(+t.pnl).toFixed(2):&quot;&quot;],[t.r!=null&amp;&amp;isFinite(t.r)?(+t.r).toFixed(2):&quot;&quot;],[t.st==&quot;pips&quot;&amp;&amp;hasC?(+t.pips).toFixed(1):&quot;&quot;],[t.stratN,1],[t.conf,1],[emo,1],[mist,1],[t.why,1]
+  ].map(c=>cell(c[0],c[1])).join(&quot;,&quot;)});
+ const csv=&quot;﻿&quot;+[H.map(h=>cell(h)).join(&quot;,&quot;),...rows].join(&quot;\r\n&quot;)+&quot;\r\n&quot;;
+ const a=document.createElement(&quot;a&quot;);a.href=URL.createObjectURL(new Blob([csv],{type:&quot;text/csv;charset=utf-8&quot;}));a.download=&quot;tracelyt-trades-&quot;+dk(Date.now())+&quot;.csv&quot;;a.click();
+ toast(&quot;CSV downloaded (&quot;+ts.length+&quot; trades)&quot;);
+}
+
+/* ---------- risk calculator ---------- */
+function risk(){
+ let s={};try{s=JSON.parse(localStorage[&quot;tl.risk&quot;])||{}}catch(e){}
+ const accs=cfg.accs.filter(a=>+a.bal>0),f=(id,l,v,ph)=>fld(l,`<input id=&quot;${id}&quot; type=&quot;number&quot; step=&quot;any&quot; min=&quot;0&quot; value=&quot;${esc(v)}&quot; placeholder=&quot;${ph||&quot;&quot;}&quot;>`);
+ V.innerHTML=`<div class=&quot;card&quot; id=&quot;rk&quot;><h3>Risk calculator</h3><p class=&quot;mut&quot;>Find out how big your position can be so that hitting your stop loss costs only the amount you chose. Works for long and short. Nothing here is saved to your trades.</p>
+<div class=&quot;grid&quot;>${f(&quot;rk-bal&quot;,&quot;Account balance ($)&quot;,s.bal||&quot;&quot;,&quot;1000&quot;)}${f(&quot;rk-pct&quot;,&quot;Risk per trade (%)&quot;,s.pct||&quot;1&quot;,&quot;1&quot;)}${f(&quot;rk-e&quot;,&quot;Entry price&quot;,&quot;&quot;,&quot;e.g. 100&quot;)}${f(&quot;rk-sl&quot;,&quot;Stop loss price&quot;,&quot;&quot;,&quot;e.g. 95&quot;)}${f(&quot;rk-tp&quot;,&quot;Take profit price (optional)&quot;,&quot;&quot;,&quot;e.g. 110&quot;)}${f(&quot;rk-fee&quot;,&quot;Fee per side (%)&quot;,s.fee||&quot;0.1&quot;,&quot;0.1&quot;)}</div>
+${accs.length?`<div class=&quot;lr&quot; style=&quot;margin-top:10px&quot;><span class=&quot;mut&quot;>Use the balance of</span><select id=&quot;rk-acc&quot;><option value=&quot;&quot;>Choose an account</option>${accs.map(a=>`<option value=&quot;${a.bal}&quot;>${esc(a.n)} ($${n2(a.bal)})</option>`).join(&quot;&quot;)}</select></div>`:&quot;&quot;}
+<div class=&quot;cards&quot; id=&quot;rk-out&quot; style=&quot;margin-top:14px&quot;></div><p class=&quot;mut&quot; id=&quot;rk-note&quot;></p></div>`;
+ riskCalc();
+}
+function riskCalc(){
+ const el=$(&quot;#rk-bal&quot;);if(!el)return;
+ const g=id=>{const v=parseFloat($(&quot;#&quot;+id).value);return isFinite(v)?v:0};
+ const bal=g(&quot;rk-bal&quot;),pct=g(&quot;rk-pct&quot;),e=g(&quot;rk-e&quot;),sl=g(&quot;rk-sl&quot;),tp=g(&quot;rk-tp&quot;),fee=g(&quot;rk-fee&quot;)/100,out=$(&quot;#rk-out&quot;),note=$(&quot;#rk-note&quot;);
+ try{localStorage[&quot;tl.risk&quot;]=JSON.stringify({bal:el.value,pct:$(&quot;#rk-pct&quot;).value,fee:$(&quot;#rk-fee&quot;).value})}catch(x){}
+ const stop=m=>{out.innerHTML=&quot;&quot;;note.textContent=m};
+ if(!(bal>0&amp;&amp;pct>0&amp;&amp;e>0&amp;&amp;sl>0))return stop(&quot;Fill in the balance, risk %, entry price and stop loss to see the result.&quot;);
+ if(e==sl)return stop(&quot;Entry and stop loss cannot be the same price.&quot;);
+ const long=sl<e,riskUsd=bal*pct/100,dist=Math.abs(e-sl),qty=riskUsd/(dist+(e+sl)*fee),val=qty*e;
+ const q=(l,v,c=&quot;&quot;)=>`<div class=&quot;st&quot;><span>${l}</span><b class=&quot;${c}&quot;>${v}</b></div>`,qd=qty<1?6:qty<100?4:2;
+ let h=q(&quot;Direction&quot;,long?&quot;Long&quot;:&quot;Short&quot;)+q(&quot;Risk amount&quot;,&quot;$&quot;+n2(riskUsd),&quot;neg&quot;)+q(&quot;Stop distance&quot;,n2(dist/e*100)+&quot;%&quot;)+q(&quot;Position size&quot;,n2(qty,qd)+&quot; coins&quot;)+q(&quot;Position value&quot;,&quot;$&quot;+n2(val))+q(&quot;Leverage needed&quot;,n2(val/bal)+&quot;x&quot;)+q(&quot;Fees if stop is hit&quot;,&quot;$&quot;+n2(qty*(e+sl)*fee));
+ let msg=val>bal?`This position is bigger than your balance, so you would need about ${n2(val/bal)}x leverage. A wider stop or a smaller risk % makes the position smaller.`:&quot;&quot;;
+ if(tp>0){
+  if(long?tp<=e:tp>=e)msg=(msg?msg+&quot; &quot;:&quot;&quot;)+&quot;Your take profit is on the wrong side of the entry for a &quot;+(long?&quot;long&quot;:&quot;short&quot;)+&quot;.&quot;;
+  else{const gain=qty*Math.abs(tp-e)-qty*(e+tp)*fee;h+=q(&quot;Profit at take profit&quot;,&quot;+$&quot;+n2(gain),&quot;pos&quot;)+q(&quot;Reward : Risk&quot;,&quot;1 : &quot;+n2(gain/riskUsd))}
+ }
+ out.innerHTML=h;note.textContent=msg||&quot;Size is set so that your loss at the stop, fees included, equals the risk amount.&quot;;
+}
+document.addEventListener(&quot;input&quot;,e=>{if(e.target.closest&amp;&amp;e.target.closest(&quot;#rk&quot;))riskCalc()});
+document.addEventListener(&quot;change&quot;,e=>{if(e.target.id==&quot;rk-acc&quot;&amp;&amp;e.target.value){$(&quot;#rk-bal&quot;).value=e.target.value;riskCalc()}});
+
 /* ---------- router and events ---------- */
 function afUI(){$(&quot;#af&quot;).innerHTML=`<option value=&quot;all&quot;>All accounts</option>`+cfg.accs.map(a=>`<option value=&quot;${a.id}&quot;${AF==a.id?&quot; selected&quot;:&quot;&quot;}>${esc(a.n)}</option>`).join(&quot;&quot;)}
 function route(){
@@ -1305,7 +1446,7 @@ function route(){
  $$(&quot;#tabs [data-go]&quot;).forEach(x=>x.classList.toggle(&quot;on&quot;,x.dataset.go.slice(2)==cur));
  if(!RM){V.classList.remove(&quot;in&quot;);void V.offsetWidth;V.classList.add(&quot;in&quot;)}
  ++rtok;
- if(a==&quot;trades&quot;)list();else if(a==&quot;new&quot;)form();else if(a==&quot;edit&quot;)form(b);else if(a==&quot;trade&quot;)detail(b);else if(a==&quot;lab&quot;)lab();else dash();
+ if(a==&quot;trades&quot;)list();else if(a==&quot;new&quot;)form();else if(a==&quot;edit&quot;)form(b);else if(a==&quot;trade&quot;)detail(b);else if(a==&quot;lab&quot;)lab();else if(a==&quot;risk&quot;)risk();else dash();
  scrollTo(0,0);
 }
 window.addEventListener(&quot;hashchange&quot;,route);
@@ -1329,6 +1470,7 @@ document.addEventListener(&quot;click&quot;,async e=>{
  if(x=q(&quot;#del&quot;)){if(confirm(&quot;Delete this trade and its screenshots?&quot;)){await delTrade(x.dataset.id);toast(&quot;Trade deleted&quot;);location.hash=&quot;#/trades&quot;}return}
  if(x=q(&quot;[data-add]&quot;)){const c=x.dataset.add;if(c==&quot;accs&quot;)cfg.accs.push({id:uid(),n:&quot;New account&quot;,bal:0});if(c==&quot;rules&quot;)cfg.rules.push({id:uid(),t:&quot;&quot;});if(c==&quot;strats&quot;)cfg.strats.push({id:uid(),n:&quot;New strategy&quot;,d:&quot;&quot;,c:[]});if(c==&quot;mist&quot;)cfg.mist.push({id:uid(),p:&quot;pre&quot;,t:&quot;&quot;});saveCfg();lab();afUI();return}
  if(x=q(&quot;[data-del]&quot;)){const[c,id]=x.dataset.del.split(&quot;:&quot;);cfg[c]=cfg[c].filter(i=>i.id!=id);saveCfg();lab();afUI();return}
+ if(q(&quot;#csv&quot;)){exportCSV();return}
  if(q(&quot;#ex&quot;)){exportAll();return}
  if(q(&quot;#im&quot;)){$(&quot;#imf&quot;).click();return}
  if(q(&quot;#sc&quot;)){document.documentElement.classList.toggle(&quot;sc&quot;);try{localStorage[&quot;jr.sc&quot;]=document.documentElement.classList.contains(&quot;sc&quot;)?&quot;1&quot;:&quot;&quot;}catch(e){}}
