@@ -37,6 +37,7 @@ html.sc{--sw:64px}html.sc nav#side .t{display:none}
 html.sc .tag{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<script data-goatcounter="https://tracelyt.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <h1 class="sr">Tracelyt: Binance coin scanner and trade journal</h1>
@@ -1268,7 +1269,7 @@ function show(n){
  try{localStorage["ftm.sec"]=n}catch(e){}
  try{fr[n].contentWindow.focus()}catch(e){}
 }
-function go(n){if(location.hash=="#"+n)show(n);else location.hash="#"+n}
+function go(n){try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:"/"+n,title:n})}catch(e){}if(location.hash=="#"+n)show(n);else location.hash="#"+n}
 // both sections stay loaded, so the monitor keeps running (live data and alerts) while you write in the journal
 document.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)go(b.dataset.s);if(e.target.closest("#sc")){document.documentElement.classList.toggle("sc");try{localStorage["ftm.sc"]=document.documentElement.classList.contains("sc")?"1":""}catch(x){}}});
 window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
