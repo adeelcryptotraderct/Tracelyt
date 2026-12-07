@@ -53,6 +53,47 @@ nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
 @keyframes iu{from{opacity:0;transform:translateY(8px)}}
 @keyframes io{to{opacity:0;visibility:hidden}}
 @media(max-width:760px){.ind{display:none}}
+#lrn{position:fixed;top:10px;right:26px;z-index:45;display:flex;align-items:center;gap:7px;height:32px;padding:0 14px 0 8px;border-radius:999px;border:1px solid #ff8a2a66;background:#0d1328ee;color:#ffd2a8;font:600 12.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;transition:transform .2s,background .2s,box-shadow .2s}
+#lrn:hover{background:#ff8a2a22;transform:translateY(-1px);box-shadow:0 4px 18px #ff8a2a33}
+#lrn:focus-visible,#tut button:focus-visible{outline:2px solid #ffb36b;outline-offset:2px}
+#lrn i{font-style:normal;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#ff8a2a;color:#0a0f1e;font-weight:800;font-size:12px}
+#lrn.hint i{animation:lpu 1.8s ease-in-out infinite}
+@keyframes lpu{0%,100%{box-shadow:0 0 0 0 #ff8a2a99}60%{box-shadow:0 0 0 8px #ff8a2a00}}
+#tut{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:14px;background:#050813d9}
+#tut.on{display:flex;animation:tfi .25s ease}
+@keyframes tfi{from{opacity:0}}
+#tut .tc{width:min(640px,100%);max-height:min(88vh,740px);display:flex;flex-direction:column;background:#0d1328;border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 80px #000b;overflow:hidden;animation:tup .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes tup{from{opacity:0;transform:translateY(18px) scale(.98)}}
+#tut .th{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+#tut .th b{font-size:15px;color:#ffd2a8;margin-inline-end:auto}
+#tut .tl{display:flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:999px;background:#0a0f1e}
+#tut .tl button{border:0;background:none;color:var(--mut);font:600 12px/1 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:7px 11px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+#tut .tl button.on{background:#ff8a2a;color:#0a0f1e}
+#tut .tx{border:1px solid var(--line);background:none;color:var(--mut);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:13px}
+#tut .tx:hover{color:var(--tx);border-color:#ff8a2a66}
+#tut .tb{padding:22px 22px 10px;overflow:auto;min-height:250px}
+#tut .tb.sl{animation:tsl .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes tsl{from{opacity:0;transform:translateX(var(--sx,18px))}}
+#tut .ti{font-size:38px;line-height:1;margin-bottom:10px}
+#tut h2{margin:0 0 10px;font-size:20px;color:var(--tx)}
+#tut p{margin:0 0 10px;font-size:14.5px;line-height:1.6;color:#cdd5ea}
+#tut p b{color:#ffd2a8}
+#tut .tc[dir=rtl] .tb{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Segoe UI",Tahoma,system-ui,sans-serif}
+#tut .tc[dir=rtl] p{font-size:16px;line-height:2}
+#tut .tc[dir=rtl] h2{line-height:1.6}
+#tut .tc[dir=rtl] p b,#tut .l{unicode-bidi:isolate;direction:ltr}
+#tut .tf{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px 16px;border-top:1px solid var(--line)}
+#tut .td{display:flex;gap:7px;align-items:center}
+#tut .td button{width:9px;height:9px;padding:0;border-radius:50%;border:0;background:#2a3760;cursor:pointer;transition:transform .2s,background .2s,width .25s}
+#tut .td button.on{background:#ff8a2a;width:24px;border-radius:6px}
+#tut .ta{display:flex;gap:8px}
+#tut .tn{border:1px solid var(--line);background:#111830;color:var(--tx);font:600 13px/1 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:10px 16px;border-radius:10px;cursor:pointer;transition:background .2s,transform .2s}
+#tut .tn:hover:not([disabled]){background:#1a2447;transform:translateY(-1px)}
+#tut .tn[disabled]{opacity:.35;cursor:default}
+#tut .tn.pri{background:#ff8a2a;border-color:#ff8a2a;color:#0a0f1e}
+#tut .tn.pri:hover{background:#ffa04f}
+@media(max-width:760px){#lrn{top:11px;right:10px;width:36px;height:36px;padding:0;justify-content:center;border-radius:50%}#lrn span{display:none}#lrn i{width:22px;height:22px;font-size:14px}#tut .tb{padding:18px 16px 8px}#tut h2{font-size:18px}#tut p{font-size:14px}#tut .tc[dir=rtl] p{font-size:15px}#tut .tf{justify-content:center}nav#side{padding-right:54px}nav#side button.i{min-width:0;padding:10px 8px;gap:6px;font-size:12.5px}nav#side .ic{width:20px}nav#side button.i .t{overflow:hidden;text-overflow:ellipsis}#tut .th b{order:1}#tut .tx{order:2}#tut .tl{order:3;width:100%;justify-content:center}}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}#intro{display:none}}
 </style>
 <script data-goatcounter="https://tracelyt.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -66,6 +107,7 @@ nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
 <button class="i" data-s="journal"><span class="ic">📓</span><span class="t">Journal your Trades</span></button>
 <button id="sc" title="Collapse menu">‹</button></nav>
 <noscript>Tracelyt needs JavaScript. It is a Binance coin scanner (volume momentum, CVD, orderbook depth, category pulse, alerts) with a built-in trade journal.</noscript>
+<button id="lrn" type="button" aria-haspopup="dialog"><i>?</i><span>Learn</span></button>
 <div id="stage">
 <iframe id="f-monitor" class="fr on" title="Binance Coins" allow="screen-wake-lock" srcdoc="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
@@ -167,7 +209,7 @@ td.a{background:#ffffff08}
 td.hc .num{background:#2fd18b33;color:var(--up);border-radius:6px;padding:1px 6px}
 td.hc::after{content:&quot;&quot;;position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff22 50%,transparent 70%);transform:translateX(-100%);animation:sweep 1.4s ease-out 1;pointer-events:none}
 @keyframes sweep{to{transform:translateX(100%)}}
-#toasts{position:fixed;top:12px;right:12px;z-index:60;display:flex;flex-direction:column;gap:8px;width:min(300px,calc(100vw - 24px))}
+#toasts{position:fixed;top:52px;right:12px;z-index:60;display:flex;flex-direction:column;gap:8px;width:min(300px,calc(100vw - 24px))}
 .toast{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#111830f2;border:1px solid var(--up);box-shadow:0 8px 28px #0008,0 0 18px #2fd18b44;cursor:pointer;animation:tin .45s cubic-bezier(.2,1.1,.3,1)}
 .toast.out{animation:tout .3s forwards}
 @keyframes tin{from{transform:translateX(120%) scale(.9);opacity:0}}
@@ -262,8 +304,8 @@ html.lite .tile.hot::before{display:none}
 <div class=&quot;wrap&quot; id=&quot;wr&quot;><table id=&quot;t&quot;></table><div id=&quot;sk&quot;></div><div id=&quot;emp&quot; class=&quot;sub&quot; style=&quot;padding:18px&quot; hidden>No coins selected yet. Pick one or more categories above, or click Show in table on a category tile, or type coins in Include.</div></div>
 <script>
 const LIST=[];
-const PER=[[1,&quot;1-Minute&quot;],[5,&quot;5-Minute&quot;],[15,&quot;15-Minute&quot;],[30,&quot;30-Minute&quot;],[60,&quot;1-Hour&quot;],[120,&quot;2-Hour&quot;],[180,&quot;3-Hour&quot;],[240,&quot;4-Hour&quot;],[360,&quot;6-Hour&quot;],[480,&quot;8-Hour&quot;],[720,&quot;12-Hour&quot;]];
-const MET=[[&quot;chg&quot;,&quot;Price change&quot;],[&quot;lo&quot;,&quot;Price vs. period low&quot;],[&quot;hi&quot;,&quot;Price vs. period high&quot;],[&quot;vol&quot;,&quot;Volume&quot;],[&quot;trd&quot;,&quot;Number of trades&quot;],[&quot;to&quot;,&quot;Volume Momentum&quot;],[&quot;tbr&quot;,&quot;Taker buy ratio&quot;],[&quot;cvd&quot;,&quot;CVD&quot;],[&quot;cvdp&quot;,&quot;CVD %&quot;],[&quot;avg&quot;,&quot;Average trade size&quot;]];
+const PER=[[1,&quot;1-Minute&quot;],[5,&quot;5-Minute&quot;],[15,&quot;15-Minute&quot;],[30,&quot;30-Minute&quot;],[60,&quot;1-Hour&quot;],[120,&quot;2-Hour&quot;],[180,&quot;3-Hour&quot;],[240,&quot;4-Hour&quot;],[360,&quot;6-Hour&quot;],[480,&quot;8-Hour&quot;],[720,&quot;12-Hour&quot;],[1440,&quot;24-Hour&quot;]];
+const MET=[[&quot;chg&quot;,&quot;Price change&quot;],[&quot;hi&quot;,&quot;Price vs. period high&quot;],[&quot;vol&quot;,&quot;Volume&quot;],[&quot;trd&quot;,&quot;Number of trades&quot;],[&quot;to&quot;,&quot;Volume Momentum&quot;],[&quot;cvd&quot;,&quot;CVD&quot;],[&quot;cvdp&quot;,&quot;CVD %&quot;]];
 const COL=[[&quot;price&quot;,&quot;Price&quot;],[&quot;upd&quot;,&quot;Updated&quot;],[&quot;mcap&quot;,&quot;Market cap&quot;],[&quot;dr&quot;,&quot;Depth ratio&quot;],[&quot;dp&quot;,&quot;Depth %&quot;]];
 const DEPM=[[&quot;dr&quot;,&quot;Depth ratio&quot;],[&quot;dp&quot;,&quot;Depth %&quot;]];
 const TH={short:70,long:20}; // turnover highlight in %: windows up to 15m use short, longer windows use long
@@ -272,6 +314,7 @@ let sel={p:[1,5,15,60,240,480,720],m:[&quot;chg&quot;,&quot;to&quot;],c:[&quot;p
 const FB=new Set(LIST.map(s=>/^k[A-Z]/.test(s)?s.slice(1):s)),TG=&quot;https://www.binance.com/bapi/asset/v2/public/asset-service/product/get-products?includeEtf=true&quot;;
 try{Object.assign(sel,JSON.parse(localStorage.sel))}catch(e){}
 sel.g=sel.g.filter(x=>x!=&quot;FTM&quot;);
+const MK=new Set(MET.map(m=>m[0]));sel.m=(sel.m||[]).filter(x=>MK.has(x));if(!sel.m.length)sel.m=[&quot;chg&quot;,&quot;to&quot;];sel.p=(sel.p||[]).filter(x=>PER.some(p=>p[0]==x));if(!sel.p.length)sel.p=[1,5,15,60,240,480,720];
 let byKey=new Map(),si=0,all=[],tags={},miss=[],sup={},cgErr=0,tm,kt,running=0;const tried=new Set();
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms)),status=(t,e)=>{$(&quot;st&quot;).textContent=t;$(&quot;st&quot;).classList.toggle(&quot;err&quot;,!!e)};
 const sg=v=>v==null?&quot;—&quot;:(v>0?&quot;+&quot;:&quot;&quot;)+v.toFixed(2)+&quot;%&quot;,cl=v=>v>0?&quot;pos&quot;:v<0?&quot;neg&quot;:&quot;&quot;;
@@ -323,10 +366,19 @@ function act(){
 
 // 1-minute candles: [time, open, high, low, close, quoteVolume, trades, takerBuyQuote]
 const row=r=>[r[0],+r[1],+r[2],+r[3],+r[4],+r[7],r[8],+r[10]];
+// Binance returns max 1000 candles per call, so 24h (1440) is fetched in two pages
+async function kl(c,n){
+ const u=&quot;/klines?symbol=&quot;+c.sym+&quot;&amp;interval=1m&amp;limit=&quot;,g=c.f?fut:spot;
+ let a=(await g(u+Math.min(n,1000))).map(row);
+ if(n>1000&amp;&amp;a.length){const b=(await g(u+(n-1000)+&quot;&amp;endTime=&quot;+(a[0][0]-1))).map(row);a=b.concat(a)}
+ return a;
+}
+const CAP=()=>sel.p.includes(1440)?1440:720;
+function trim(c){const m=CAP();if(c.k.length>m){c.k.splice(0,c.k.length-m);if((c.full||0)>m+2)c.full=m+2}}
 async function load(c){
- const W=Math.min(720,Math.max(...sel.p,1)+2),full=!c.k.length||(c.full||0)<W,n=full?W:Math.min(720,Math.ceil((Date.now()-(c.rt||c.t))/6e4)+2);
- const a=(await (c.f?fut:spot)(&quot;/klines?symbol=&quot;+c.sym+&quot;&amp;interval=1m&amp;limit=&quot;+n)).map(row);
- if(a.length){let i=c.k.length;while(i>0&amp;&amp;c.k[i-1][0]>=a[0][0])i--;c.k.length=i;c.k.push(...a);if(c.k.length>720)c.k.splice(0,c.k.length-720)}
+ const W=Math.min(1440,Math.max(...sel.p,1)+2),full=!c.k.length||(c.full||0)<W,n=full?W:Math.min(1440,Math.ceil((Date.now()-(c.rt||c.t))/6e4)+2);
+ const a=await kl(c,n);
+ if(a.length){let i=c.k.length;while(i>0&amp;&amp;c.k[i-1][0]>=a[0][0])i--;c.k.length=i;c.k.push(...a);trim(c)}
  if(full)c.full=W;
  c.t=c.rt=Date.now();
 }
@@ -352,12 +404,12 @@ function stats(c,N){
  const s=k.length-N,last=k[k.length-1][4];
  let lo=1/0,hi=0,v=0,n=0,tb=0;
  for(let i=s;i<k.length;i++){const x=k[i];if(x[3]<lo)lo=x[3];if(x[2]>hi)hi=x[2];v+=x[5];n+=x[6];tb+=x[7]}
- return{chg:(last/k[s][1]-1)*100,lo:(last/lo-1)*100,hi:(last/hi-1)*100,vol:v,trd:n,tbr:v?tb/v*100:null,cvd:2*tb-v,cvdp:v?(2*tb-v)/v*100:null,avg:n?v/n:null,to:c.mc?v*1440/N/c.mc*100:null};
+ return{chg:(last/k[s][1]-1)*100,hi:(last/hi-1)*100,vol:v,trd:n,cvd:2*tb-v,cvdp:v?(2*tb-v)/v*100:null,to:c.mc?v*1440/N/c.mc*100:null};
 }
 
 let curC=&quot;&quot;,curH=&quot;&quot;,RW=[],SPEC=[],RH=33,BUF=8,RHm=0,curLo=-1,curHi=-1,prevIdx=new Map(),rollBudget=150,lastR=0,sc=0;const rowMap=new Map();
 const RM=typeof matchMedia==&quot;function&quot;&amp;&amp;matchMedia(&quot;(prefers-reduced-motion:reduce)&quot;).matches;
-const FM={chg:sg,lo:sg,hi:sg,to:v=>v.toFixed(2)+&quot;%&quot;,tbr:v=>v.toFixed(1)+&quot;%&quot;,cvd:v=>(v<0?&quot;-&quot;:&quot;+&quot;)+&quot;$&quot;+cp(Math.abs(v)),cvdp:sg,trd:v=>Math.round(v).toLocaleString(&quot;en&quot;),vol:v=>&quot;$&quot;+cp(v),avg:v=>&quot;$&quot;+cp(v)};
+const FM={chg:sg,hi:sg,to:v=>v.toFixed(2)+&quot;%&quot;,cvd:v=>(v<0?&quot;-&quot;:&quot;+&quot;)+&quot;$&quot;+cp(Math.abs(v)),cvdp:sg,trd:v=>Math.round(v).toLocaleString(&quot;en&quot;),vol:v=>&quot;$&quot;+cp(v)};
 const rolls=new Map();let rr=0;
 function roll(n,a,b,f){rolls.set(n,{a,b,t:performance.now(),f});if(!rr){rr=1;requestAnimationFrame(rtick)}}
 function rtick(now){
@@ -388,7 +440,7 @@ function fill(r,vis,sp,tds){
    td.classList.toggle(&quot;dim&quot;,!!d&amp;&amp;d.band<.005);td.title=d?&quot;Band: within &quot;+(d.band*100).toFixed(2)+&quot;% of price | bids $&quot;+cp(d.bid)+&quot; | asks $&quot;+cp(d.ask):&quot;&quot;;
    continue;
   }
-  const st=r.st[s.p],v=st?st[s.m]:null,ch=s.m==&quot;chg&quot;||s.m==&quot;lo&quot;||s.m==&quot;hi&quot;||s.m==&quot;cvd&quot;||s.m==&quot;cvdp&quot;;
+  const st=r.st[s.p],v=st?st[s.m]:null,ch=s.m==&quot;chg&quot;||s.m==&quot;hi&quot;||s.m==&quot;cvd&quot;||s.m==&quot;cvdp&quot;;
   put(td,v,FM[s.m],ch,vis);
   if(ch){td.classList.toggle(&quot;pos&quot;,v>0);td.classList.toggle(&quot;neg&quot;,v<0)}
   else if(s.m==&quot;to&quot;){
@@ -486,7 +538,7 @@ function statsAll(c,Ns){
  const last=k[L-1][4],mx=Math.min(Ns[Ns.length-1],L);let lo=1/0,hi=0,v=0,n=0,tb=0,j=0;
  for(let i=1;i<=mx&amp;&amp;j<Ns.length;i++){
   const x=k[L-i];if(x[3]<lo)lo=x[3];if(x[2]>hi)hi=x[2];v+=x[5];n+=x[6];tb+=x[7];
-  while(j<Ns.length&amp;&amp;Ns[j]===i){out[i]={chg:(last/x[1]-1)*100,lo:(last/lo-1)*100,hi:(last/hi-1)*100,vol:v,trd:n,tbr:v?tb/v*100:null,cvd:2*tb-v,cvdp:v?(2*tb-v)/v*100:null,avg:n?v/n:null,to:c.mc?v*1440/i/c.mc*100:null};j++}
+  while(j<Ns.length&amp;&amp;Ns[j]===i){out[i]={chg:(last/x[1]-1)*100,hi:(last/hi-1)*100,vol:v,trd:n,cvd:2*tb-v,cvdp:v?(2*tb-v)/v*100:null,to:c.mc?v*1440/i/c.mc*100:null};j++}
  }
  return out;
 }
@@ -534,11 +586,12 @@ $(&quot;pj&quot;).oninput=e=>{try{if(setTags(JSON.parse(e.target.value))){cats()
 // Alerts: rules run on the active coins after every refresh and post to ntfy
 let al={topic:&quot;&quot;,on:false,rules:[],pri:5};let lastEnd=0,lastAct=0,wl=null;const fired={};
 try{Object.assign(al,JSON.parse(localStorage.al))}catch(e){}
+al.rules=(al.rules||[]).map(r=>{const n=(r.c||[]).length;r.c=(r.c||[]).filter(d=>d.m==&quot;dr&quot;||d.m==&quot;dp&quot;||MK.has(d.m));if(r.c.length<n){r.on=false;r.name=(r.name||&quot;Rule&quot;)+&quot; (old metric removed)&quot;}return r}).filter(r=>r.c.length);
 const saveAl=()=>{try{localStorage.al=JSON.stringify(al)}catch(e){}};
 const esc=s=>String(s).replace(/&amp;/g,&quot;&amp;amp;&quot;).replace(/&quot;/g,&quot;&amp;quot;&quot;).replace(/</g,&quot;&amp;lt;&quot;);
 const lab=d=>d.m==&quot;dr&quot;?&quot;Depth ratio&quot;:d.m==&quot;dp&quot;?&quot;Depth %&quot;:PER.find(p=>p[0]==d.p)[1]+&quot; &quot;+MET.find(m=>m[0]==d.m)[1];
-const fv=(m,x)=>m==&quot;dr&quot;?x.toFixed(2)+&quot;x&quot;:m==&quot;cvd&quot;?(x<0?&quot;-&quot;:&quot;+&quot;)+&quot;$&quot;+cp(Math.abs(x)):m==&quot;vol&quot;||m==&quot;avg&quot;?&quot;$&quot;+cp(x):m==&quot;trd&quot;?String(Math.round(x)):x.toFixed(2)+&quot;%&quot;;
-const unit=m=>m==&quot;dr&quot;?&quot;x&quot;:m==&quot;vol&quot;||m==&quot;avg&quot;||m==&quot;cvd&quot;?&quot;USDT&quot;:m==&quot;trd&quot;?&quot;trades&quot;:&quot;%&quot;;
+const fv=(m,x)=>m==&quot;dr&quot;?x.toFixed(2)+&quot;x&quot;:m==&quot;cvd&quot;?(x<0?&quot;-&quot;:&quot;+&quot;)+&quot;$&quot;+cp(Math.abs(x)):m==&quot;vol&quot;?&quot;$&quot;+cp(x):m==&quot;trd&quot;?String(Math.round(x)):x.toFixed(2)+&quot;%&quot;;
+const unit=m=>m==&quot;dr&quot;?&quot;x&quot;:m==&quot;vol&quot;||m==&quot;cvd&quot;?&quot;USDT&quot;:m==&quot;trd&quot;?&quot;trades&quot;:&quot;%&quot;;
 let hist=[];try{hist=JSON.parse(localStorage.hist)||[]}catch(e){}
 const saveH=()=>{try{localStorage.hist=JSON.stringify(hist)}catch(e){}};
 function toast(sym,rule,px){
@@ -647,7 +700,7 @@ function onMsg(e,fut){
  const d=m.data;if(!d||!d.k)return;
  const c=byKey.get((fut?&quot;F&quot;:&quot;S&quot;)+d.s);if(!c||!c.k.length)return;
  const k=d.k,row=[k.t,+k.o,+k.h,+k.l,+k.c,+k.q,k.n,+k.Q],a=c.k,L=a[a.length-1];
- if(L[0]===row[0])a[a.length-1]=row;else if(row[0]>L[0]){a.push(row);if(a.length>720)a.shift()}else return;
+ if(L[0]===row[0])a[a.length-1]=row;else if(row[0]>L[0]){a.push(row);if(a.length>CAP())trim(c)}else return;
  c.t=Date.now();dirty=true;
  if(Date.now()-lastFlush>=1000)flush();else sched();
 }
@@ -923,7 +976,7 @@ th{color:var(--mut);font-weight:500;font-size:12px}
 #toasts{position:fixed;right:14px;bottom:14px;z-index:95;display:flex;flex-direction:column;gap:8px}
 .toast{background:#111830f5;border:1px solid var(--ac);border-radius:12px;padding:10px 14px;box-shadow:0 8px 28px #0008;animation:tin .4s cubic-bezier(.2,1.1,.3,1)}
 @keyframes tin{from{transform:translateX(120%);opacity:0}}
-html.emb nav#side{display:none}html.emb body{padding-left:16px!important}
+html.emb nav#side{display:none}@media(min-width:761px){html.emb #top{padding-right:120px}}html.emb body{padding-left:16px!important}
 .st{position:relative;overflow:hidden;transition:translate .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
 .st:hover{translate:0 -3px;border-color:#ff8a2a99;box-shadow:0 10px 26px #0007}
 .st::after{content:&quot;&quot;;position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffff17 50%,transparent 65%);transform:translateX(-130%);pointer-events:none}
@@ -1329,6 +1382,99 @@ window.addEventListener("message",e=>{
  if(d.t=="goto")go(d.to);
 });
 try{if(localStorage["ftm.sc"])document.documentElement.classList.add("sc")}catch(e){}
+// Learn Tracelyt: step by step guide in English, Roman Urdu and Urdu. Edit the text here, then run build.py
+const TUT={
+en:{title:"Learn Tracelyt",btn:"Learn",next:"Next",back:"Back",done:"Start using Tracelyt",close:"Close",step:"Step {a} of {b}",s:[
+["👋","Welcome to Tracelyt",["Tracelyt is a free Binance spot coin scanner with a trade journal built in.","It shows which coins and categories are moving right now, and lets you record and review your own trades.","No login and no Binance API key needed. Your settings and trades stay in your own browser."]],
+["🪙","Choose your coins",["<b>Category pulse</b> shows which Binance categories are moving. Pick one or more categories, or press <b>Show in table</b> on a tile.","You can also type coins in <b>Include</b> (for example PEPE, WIF) and hide coins in <b>Exclude</b>. Use <b>Search</b> to find a coin in the table."]],
+["⏱️","Period and Metrics",["Under <b>Period</b> choose time windows from 1-Minute to 24-Hour. Under <b>Metrics</b> choose what to measure: Price change, Price vs. period high, Volume, Number of trades, Volume Momentum, CVD and CVD %.","Every period and metric pair becomes a column. Click the arrow in a column header to sort, so the strongest coins come to the top.","24-Hour loads more data, so the first load can be a little slower."]],
+["🔥","Volume Momentum",["Volume Momentum compares a coin's trading volume in the period with its market cap, scaled to a 24-hour rate.","A high number means the coin is trading unusually heavily for its size. A cell lights up when it passes 70% (periods up to 15 minutes) or 20% (longer periods).","Treat it as a signal to look closer, not as a buy or sell call."]],
+["📊","CVD and order book depth",["<b>CVD</b> is the difference between buyer volume and seller volume in the period (market buys against market sells). Positive means buyers were more aggressive, negative means sellers were. <b>CVD %</b> is that difference as a share of total volume.","<b>Depth ratio</b> and <b>Depth %</b> look at the order book close to the price (within up to 1%). A ratio above 1x means more bids than asks. Depth % runs from -100% to +100%. Switch them on under <b>Columns</b>."]],
+["🔔","Phone alerts",["Open <b>Alerts (ntfy)</b> to get notifications on your phone. Install the free ntfy app, subscribe to a long random topic name, and type the same name in Tracelyt.","Press <b>+ Rule</b> to add a condition (for example 5-Minute Volume Momentum ≥ 70), turn <b>Alerts on</b>, and use <b>Send test</b> to check that it works.","Alerts are checked only while the Tracelyt tab is open."]],
+["📓","Trade journal",["Press the 📓 button next to a coin to log a trade for it, or open <b>Journal your Trades</b> from the menu.","Record entries, exits, fees and notes, tick the mistakes you made, and review your profit calendar, dashboard and Strategy Lab.","Your journal is saved in this browser only, so use <b>Export backup</b> regularly. You can open this guide again any time with the <b>Learn</b> button at the top right."]]
+]},
+rm:{title:"Tracelyt seekhein",btn:"Seekhein",next:"Aage",back:"Peeche",done:"Tracelyt istemal karein",close:"Band karein",step:"Step {a} / {b}",s:[
+["👋","Tracelyt mein khush aamdeed",["Tracelyt aik free Binance spot coin scanner hai jis ke andar trade journal bhi hai.","Yeh dikhata hai ke is waqt kaun se coins aur categories move kar rahi hain, aur aap apne trades bhi record aur review kar sakte hain.","Login ya Binance API key ki zaroorat nahi. Aap ki settings aur trades sirf aap ke apne browser mein rehte hain."]],
+["🪙","Apne coins chunein",["<b>Category pulse</b> dikhata hai ke kaun si Binance categories move kar rahi hain. Aik ya zyada categories chunein, ya kisi tile par <b>Show in table</b> dabayein.","Aap <b>Include</b> mein apne coins bhi likh sakte hain (jaise PEPE, WIF) aur <b>Exclude</b> mein jo coins nahi chahiye woh. Table mein koi coin dhoondna ho to <b>Search</b> use karein."]],
+["⏱️","Period aur Metrics",["<b>Period</b> mein 1-Minute se 24-Hour tak time window chunein. <b>Metrics</b> mein chunein ke kya naapna hai: Price change, Price vs. period high, Volume, Number of trades, Volume Momentum, CVD aur CVD %.","Har period aur metric ki jodi aik column ban jati hai. Column header ke arrow par click karke sort karein, taake sab se strong coins upar aa jayein.","24-Hour select karne par zyada data load hota hai, is liye pehli load thori slow ho sakti hai."]],
+["🔥","Volume Momentum",["Volume Momentum us period ke volume ko coin ki market cap se compare karta hai, aur usay 24 ghante ke rate par scale karta hai.","Zyada number ka matlab hai ke coin apne size ke hisaab se ghair mamooli tor par zyada trade ho raha hai. 15 minute tak ke period mein 70% se upar, aur us se lambay period mein 20% se upar cell highlight ho jati hai.","Isay aage dekhne ka ishara samjhein, buy ya sell ka final faisla nahi."]],
+["📊","CVD aur order book depth",["<b>CVD</b> period mein buyers ke volume aur sellers ke volume ka farq hai (market buy aur market sell ka muqabla). Positive ka matlab buyers zyada aggressive thay, negative ka matlab sellers. <b>CVD %</b> wohi farq hai jo total volume ke hisse ke tor par dikhaya jata hai.","<b>Depth ratio</b> aur <b>Depth %</b> price ke qareeb order book dekhte hain (price ke 1% tak). Ratio 1x se upar ka matlab bids asks se zyada hain. Depth % minus 100% se plus 100% tak jata hai. Inhein <b>Columns</b> mein on karein."]],
+["🔔","Phone alerts",["<b>Alerts (ntfy)</b> kholein taake notification phone par aaye. Free ntfy app install karein, aik lambay random naam ka topic subscribe karein, aur wohi naam Tracelyt mein likhein.","<b>+ Rule</b> dabakar condition lagayein (jaise 5-Minute Volume Momentum ≥ 70), <b>Alerts on</b> karein, aur <b>Send test</b> se check karein ke chal raha hai.","Alerts sirf us waqt check hote hain jab Tracelyt ka tab khula ho."]],
+["📓","Trade journal",["Kisi coin ke saath wala 📓 button dabayein us coin ka trade likhne ke liye, ya menu se <b>Journal your Trades</b> kholein.","Entry, exit, fees aur notes likhein, jo mistakes hui hon unhein tick karein, aur profit calendar, dashboard aur Strategy Lab dekhein.","Journal sirf is browser mein save hota hai, is liye <b>Export backup</b> baqaidagi se karein. Yeh guide dobara dekhne ke liye upar right mein <b>Seekhein</b> button dabayein."]]
+]},
+ur:{title:"Tracelyt سیکھیں",btn:"سیکھیں",next:"آگے",back:"پیچھے",done:"Tracelyt استعمال کریں",close:"بند کریں",step:"مرحلہ {a} / {b}",s:[
+["👋","Tracelyt میں خوش آمدید",["Tracelyt ایک مفت Binance اسپاٹ کوائن اسکینر ہے جس کے اندر ٹریڈ جرنل بھی موجود ہے۔","یہ دکھاتا ہے کہ اس وقت کون سے کوائنز اور کیٹیگریز موو کر رہی ہیں، اور آپ اپنی ٹریڈز بھی ریکارڈ اور ریویو کر سکتے ہیں۔","لاگ اِن یا Binance API key کی ضرورت نہیں۔ آپ کی سیٹنگز اور ٹریڈز صرف آپ کے اپنے براؤزر میں رہتی ہیں۔"]],
+["🪙","اپنے کوائنز چنیں",["<b>Category pulse</b> دکھاتا ہے کہ کون سی Binance کیٹیگریز موو کر رہی ہیں۔ ایک یا زیادہ کیٹیگریز چنیں، یا کسی ٹائل پر <b>Show in table</b> دبائیں۔","آپ <b>Include</b> میں اپنے کوائنز بھی لکھ سکتے ہیں (جیسے <span class=l>PEPE, WIF</span>) اور <b>Exclude</b> میں وہ کوائنز جو نہیں چاہییں۔ ٹیبل میں کوئی کوائن ڈھونڈنا ہو تو <b>Search</b> استعمال کریں۔"]],
+["⏱️","Period اور Metrics",["<b>Period</b> میں <span class=l>1-Minute</span> سے <span class=l>24-Hour</span> تک ٹائم ونڈو چنیں۔ <b>Metrics</b> میں چنیں کہ کیا ناپنا ہے: <span class=l>Price change, Price vs. period high, Volume, Number of trades, Volume Momentum, CVD</span> اور <span class=l>CVD %</span>۔","ہر period اور metric کی جوڑی ایک column بن جاتی ہے۔ column header کے تیر پر کلک کر کے sort کریں تاکہ سب سے مضبوط کوائنز اوپر آ جائیں۔","<span class=l>24-Hour</span> چننے پر زیادہ ڈیٹا لوڈ ہوتا ہے، اس لیے پہلی لوڈنگ تھوڑی سست ہو سکتی ہے۔"]],
+["🔥","Volume Momentum",["Volume Momentum اس period کے volume کا کوائن کی market cap سے موازنہ کرتا ہے، اور اسے 24 گھنٹے کے ریٹ پر اسکیل کرتا ہے۔","زیادہ نمبر کا مطلب ہے کہ کوائن اپنے سائز کے لحاظ سے غیر معمولی طور پر زیادہ ٹریڈ ہو رہا ہے۔ 15 منٹ تک کے period میں <span class=l>70%</span> سے اوپر، اور اس سے لمبے period میں <span class=l>20%</span> سے اوپر خانہ ہائی لائٹ ہو جاتا ہے۔","اسے مزید دیکھنے کا اشارہ سمجھیں، خریدنے یا بیچنے کا حتمی فیصلہ نہیں۔"]],
+["📊","CVD اور order book depth",["<b>CVD</b> اس period میں خریداروں کے volume اور بیچنے والوں کے volume کا فرق ہے (<span class=l>market buy</span> بمقابلہ <span class=l>market sell</span>)۔ مثبت کا مطلب ہے خریدار زیادہ جارح تھے، منفی کا مطلب بیچنے والے۔ <b>CVD %</b> وہی فرق ہے جو کل volume کے حصے کے طور پر دکھایا جاتا ہے۔","<b>Depth ratio</b> اور <b>Depth %</b> قیمت کے قریب order book دیکھتے ہیں (قیمت کے <span class=l>1%</span> تک)۔ ratio <span class=l>1x</span> سے اوپر ہو تو bids، asks سے زیادہ ہیں۔ Depth % منفی 100% سے مثبت 100% تک جاتا ہے۔ انہیں <b>Columns</b> میں آن کریں۔"]],
+["🔔","فون الرٹس",["<b>Alerts (ntfy)</b> کھولیں تاکہ نوٹیفکیشن آپ کے فون پر آئے۔ مفت ntfy ایپ انسٹال کریں، ایک لمبے رینڈم نام کا topic سبسکرائب کریں، اور وہی نام Tracelyt میں لکھیں۔","<b>+ Rule</b> دبا کر شرط لگائیں (جیسے <span class=l>5-Minute Volume Momentum ≥ 70</span>)، <b>Alerts on</b> کریں، اور <b>Send test</b> سے چیک کریں کہ چل رہا ہے۔","Alerts صرف اسی وقت چیک ہوتے ہیں جب Tracelyt کا ٹیب کھلا ہو۔"]],
+["📓","ٹریڈ جرنل",["کسی کوائن کے ساتھ والا 📓 بٹن دبائیں اس کوائن کی ٹریڈ لکھنے کے لیے، یا مینو سے <b>Journal your Trades</b> کھولیں۔","انٹری، ایگزٹ، فیس اور نوٹس لکھیں، جو غلطیاں ہوئی ہوں انہیں ٹک کریں، اور پرافٹ کیلنڈر، ڈیش بورڈ اور Strategy Lab دیکھیں۔","جرنل صرف اسی براؤزر میں محفوظ ہوتا ہے، اس لیے <b>Export backup</b> باقاعدگی سے کریں۔ یہ گائیڈ دوبارہ دیکھنے کے لیے اوپر دائیں طرف <b>سیکھیں</b> بٹن دبائیں۔"]]
+]}
+};
+(function(){
+ const LN=[["en","English"],["rm","Roman Urdu"],["ur","اردو"]],lrn=$("#lrn");
+ let lang="",i=0,isOpen=false,from=null;
+ try{lang=localStorage["tl.lang"]||""}catch(e){}
+ if(!TUT[lang]){lang="en";try{if(/^ur/i.test(navigator.language||""))lang="ur";else if(Intl.DateTimeFormat().resolvedOptions().timeZone=="Asia/Karachi")lang="rm"}catch(e){}}
+ const el=document.createElement("div");el.id="tut";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-labelledby","tut-h");
+ el.innerHTML='<div class="tc" id="tc"><div class="th"><b id="tut-h"></b><div class="tl" role="group" aria-label="Language">'+LN.map(l=>'<button type="button" data-l="'+l[0]+'">'+l[1]+'</button>').join("")+'</div><button type="button" class="tx" id="tx">✕</button></div><div class="tb" id="tb"></div><div class="tf"><div class="td" id="td"></div><div class="ta"><button type="button" class="tn" id="tback"></button><button type="button" class="tn pri" id="tnext"></button></div></div></div>';
+ document.body.appendChild(el);
+ const tc=$("#tc"),tb=$("#tb"),td=$("#td"),tback=$("#tback"),tnext=$("#tnext"),tx=$("#tx");
+ function label(){const T=TUT[lang];lrn.querySelector("span").textContent=T.btn;lrn.title=T.title;lrn.setAttribute("aria-label",T.title)}
+ function draw(dir){
+  const T=TUT[lang],s=T.s[i],n=T.s.length,r=lang=="ur";
+  tc.dir=r?"rtl":"ltr";tc.lang=r?"ur":"en";
+  $("#tut-h").textContent=T.title;tx.setAttribute("aria-label",T.close);tx.title=T.close;
+  el.querySelectorAll(".tl button").forEach(b=>{b.classList.toggle("on",b.dataset.l==lang);b.setAttribute("aria-pressed",b.dataset.l==lang)});
+  tb.innerHTML='<div class="ti">'+s[0]+'</div><h2>'+s[1]+'</h2>'+s[2].map(x=>"<p>"+x+"</p>").join("");
+  tb.scrollTop=0;
+  if(dir){tb.style.setProperty("--sx",(dir*(r?-1:1)*18)+"px");tb.classList.remove("sl");void tb.offsetWidth;tb.classList.add("sl")}
+  td.innerHTML=T.s.map((x,k)=>'<button type="button" data-i="'+k+'" class="'+(k==i?"on":"")+'" aria-label="'+T.step.replace("{a}",k+1).replace("{b}",n)+'"></button>').join("");
+  tback.textContent=T.back;tback.disabled=i==0;
+  tnext.textContent=i==n-1?T.done:T.next;
+  label();
+ }
+ function jump(k){const n=TUT[lang].s.length;if(k<0||k>=n)return;const d=k>i?1:-1;i=k;draw(d)}
+ function openT(){
+  if(isOpen)return;isOpen=true;from=document.activeElement;i=0;
+  try{localStorage["tl.seen"]="1"}catch(e){}
+  lrn.classList.remove("hint");el.classList.add("on");draw(0);tnext.focus();
+  try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:"tutorial",title:"Tutorial opened",event:true})}catch(e){}
+ }
+ function closeT(){if(!isOpen)return;isOpen=false;el.classList.remove("on");try{(from&&from.focus&&from!==document.body?from:lrn).focus()}catch(e){}}
+ lrn.addEventListener("click",openT);
+ el.addEventListener("click",e=>{
+  const t=e.target;
+  if(t===el||t.closest("#tx"))return closeT();
+  const l=t.closest("[data-l]");if(l){lang=l.dataset.l;try{localStorage["tl.lang"]=lang}catch(x){}return draw(0)}
+  const d=t.closest("[data-i]");if(d)return jump(+d.dataset.i);
+  if(t.closest("#tback"))return jump(i-1);
+  if(t.closest("#tnext"))return i==TUT[lang].s.length-1?closeT():jump(i+1);
+ });
+ document.addEventListener("keydown",e=>{
+  if(!isOpen)return;
+  if(e.key=="Escape"){e.preventDefault();return closeT()}
+  const r=lang=="ur";
+  if(e.key=="ArrowRight"){e.preventDefault();jump(i+(r?-1:1))}
+  else if(e.key=="ArrowLeft"){e.preventDefault();jump(i+(r?1:-1))}
+  else if(e.key=="Tab"){
+   const f=[...tc.querySelectorAll("button:not([disabled])")],a=document.activeElement;
+   if(!f.length)return;
+   if(e.shiftKey&&(a===f[0]||!tc.contains(a))){e.preventDefault();f[f.length-1].focus()}
+   else if(!e.shiftKey&&(a===f[f.length-1]||!tc.contains(a))){e.preventDefault();f[0].focus()}
+  }
+ });
+ label();
+ // New members only: people who already used Tracelyt before this guide existed are not interrupted
+ let seen=false,old=false;
+ try{seen=!!localStorage["tl.seen"];old=!!(localStorage["ftm.sec"]||localStorage.sel||localStorage.al||localStorage.hist)}catch(e){seen=true}
+ if(!seen){
+  if(old){try{localStorage["tl.seen"]="1"}catch(e){}}
+  else{lrn.classList.add("hint");setTimeout(openT,document.getElementById("intro")?1700:600)}
+ }
+})();
+
 let start=location.hash.slice(1);try{start=start||localStorage["ftm.sec"]}catch(e){}
 show(start||"monitor");
 </script>
