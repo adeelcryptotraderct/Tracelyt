@@ -294,6 +294,39 @@ a.jb{text-decoration:none;color:inherit;display:inline-block}.jb.pb{font-size:13
 @keyframes plspin{to{transform:rotate(360deg)}}
 html.lite .tile.hot::before{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* alerts guide */
+.agbn{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#ff8a2a14;border:1px solid #ff8a2a55;border-radius:10px;padding:8px 10px;margin:6px 0 10px}
+.agbn span{color:#ffd2a8;font-size:12.5px}
+summary .agq{margin-left:8px;font-size:12px;padding:1px 9px;color:var(--ac);border-color:#ff8a2a77}
+#ag{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:center;padding:0 10px max(10px,env(safe-area-inset-bottom));pointer-events:none;animation:none!important}
+#ag[hidden]{display:none}
+.agc{pointer-events:auto;width:min(720px,100%);max-height:min(60vh,500px);display:flex;flex-direction:column;background:#0f1730;border:1px solid #ff8a2a88;border-radius:14px;box-shadow:0 -6px 30px #000a;padding:10px 12px;animation:agup .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes agup{from{opacity:0;transform:translateY(16px)}}
+.agh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.agn{color:var(--ac);font-weight:700;font-size:12px}
+.agl{display:flex;gap:4px;flex-wrap:wrap;margin-inline-start:auto}
+.agl .chip{padding:1px 9px;font-size:12px}
+.agx{all:unset;cursor:pointer;color:var(--mut);padding:2px 7px;font-size:16px;border-radius:6px}
+.agx:hover,.agx:focus-visible{color:#fff;outline:1px solid var(--line)}
+.agp{height:3px;background:var(--line);border-radius:3px;margin:8px 0;flex:none}
+.agp i{display:block;height:100%;background:linear-gradient(90deg,#ff8a2a,#ffd24a);border-radius:3px;transition:width .3s}
+.agc h3{margin:2px 0 6px;font-size:16px;color:#fff;flex:none}
+.agt{overflow:auto;font-size:13.5px;line-height:1.55;flex:1;min-height:0}
+.agt p{margin:0 0 7px}
+.agt ol,.agt ul{margin:0 0 7px;padding-inline-start:20px}
+.agt li{margin:3px 0}
+.agt b{color:#fff}
+.agk{background:#ff8a2a14;border:1px solid #ff8a2a44;border-radius:8px;padding:6px 9px;margin:6px 0;color:#ffd2a8;font-size:12.5px}
+.agc[dir=rtl] b,.agc[dir=rtl] .l{unicode-bidi:isolate;direction:ltr}
+.agc[dir=rtl] .agt{font-size:15px;line-height:1.9}
+.agc[dir=rtl] h3{font-size:18px}
+.agf{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px;flex:none}
+.agf .chip{padding:4px 12px}
+.agf .chip[disabled]{opacity:.4;cursor:default}
+.aghl{outline:2px solid var(--ac);outline-offset:2px;border-radius:8px;box-shadow:0 0 0 5px #ff8a2a44,0 0 22px #ff8a2a99;animation:aghl 1.3s ease-in-out infinite}
+@keyframes aghl{50%{box-shadow:0 0 0 8px #ff8a2a22,0 0 30px #ff8a2acc}}
+@media (prefers-reduced-motion:reduce){.agc,.aghl{animation:none}}
+@media(max-width:560px){.agc{max-height:58vh;padding:8px 10px}.agt{font-size:13px}.agc[dir=rtl] .agt{font-size:14.5px}}
 </style>
 </head>
 <body>
@@ -307,7 +340,8 @@ html.lite .tile.hot::before{display:none}
 <details><summary>Categories not loading? Paste Binance products JSON</summary><textarea id=&quot;pj&quot; rows=&quot;3&quot; placeholder=&quot;Open the products link in a new tab, select all, copy, paste here&quot;></textarea><span id=&quot;pm&quot;></span></details></div>
 <details class=&quot;box&quot; id=&quot;pulse&quot; open><summary>Category pulse <span class=&quot;mut&quot;>(which Binance categories are moving)</span></summary>
 <div class=&quot;row&quot; id=&quot;pl-ctl&quot;></div><div class=&quot;sub&quot; id=&quot;pl-sum&quot;>Loading categories…</div><div class=&quot;pl-grid&quot; id=&quot;pl-grid&quot;></div></details>
-<details class=&quot;box&quot; id=&quot;al&quot;><summary>Alerts (ntfy)</summary>
+<details class=&quot;box&quot; id=&quot;al&quot;><summary>Alerts (ntfy) <button type=&quot;button&quot; class=&quot;chip agq&quot; data-ag title=&quot;Step-by-step guide to set up alerts&quot;>❓ How to set alerts</button></summary>
+<div class=&quot;agbn&quot;><span>New to alerts? Set up phone alerts in about 2 minutes. The guide works in English, Roman Urdu and Urdu.</span><button type=&quot;button&quot; class=&quot;chip on&quot; data-ag>Start easy guide</button></div>
 <div class=&quot;sub&quot;>Alerts are checked only while this tab is open. Free ntfy.sh allows roughly 250 messages a day, so all hits of a rule in one check go into a single message.</div>
 <div class=&quot;row&quot;><input id=&quot;alt&quot; placeholder=&quot;ntfy topic, a long random name&quot;><label><input type=&quot;checkbox&quot; id=&quot;alon&quot;> Alerts on</label><button class=&quot;chip&quot; id=&quot;tst&quot;>Send test</button><label>Phone priority <select id=&quot;alp&quot;><option value=&quot;3&quot;>Normal</option><option value=&quot;4&quot;>High</option><option value=&quot;5&quot;>Max (loud)</option></select></label><button class=&quot;chip&quot; id=&quot;addr&quot;>+ Rule</button></div>
 <div id=&quot;alr&quot;></div><div id=&quot;sys&quot; class=&quot;sub&quot;></div></details>
@@ -951,6 +985,109 @@ function shareImg(){
   const u=URL.createObjectURL(b),a=document.createElement(&quot;a&quot;);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);note(&quot;Image saved. Post it with your caption.&quot;);
  },&quot;image/png&quot;);
 }
+// Alerts guide: a step-by-step panel in 3 languages that points at the real controls on the page
+(()=>{
+const TG=[[&quot;#al>summary&quot;],[],[&quot;#alt&quot;,&quot;#alon&quot;],[&quot;#tst&quot;],[&quot;#cats&quot;],[&quot;#addr&quot;],[&quot;#alr [data-addc]||#addr&quot;],[&quot;#alp&quot;],[&quot;#hist&quot;],[&quot;#al&quot;]];
+const L={
+en:{step:&quot;Step&quot;,back:&quot;Back&quot;,next:&quot;Next&quot;,done:&quot;Done&quot;,show:&quot;Show me&quot;,close:&quot;Close&quot;,s:[
+{t:&quot;What are alerts?&quot;,h:`<p>Alerts send a message to your phone when a coin matches your rule, so you do not have to watch the screen all day.</p><p>You need 3 things: the free <b>ntfy</b> app on your phone, a <b>topic name</b>, and one <b>rule</b>. This guide takes about 2 minutes.</p><div class=agk>Important: alerts are checked while Tracelyt is open in a browser tab. Keep that tab open.</div>`},
+{t:&quot;Install the ntfy app on your phone&quot;,h:`<ol><li>Open the Play Store or App Store, search for <b>ntfy</b> and install it. It is free and needs no sign-up.</li><li>Open the app and tap <b>+</b>.</li><li>Type your own topic name, for example <b>mycoins-x7q2k9</b>, and tap <b>Subscribe</b>.</li></ol><div class=agk>Do not copy this example, make your own. Make the topic long and random: anyone who knows the name can read your messages, so do not use easy names like alerts or btc. Only letters, numbers, - and _ work.</div>`},
+{t:&quot;Put the same topic in Tracelyt&quot;,h:`<ol><li>In the Alerts box, paste the same topic name into the topic field.</li><li>Tick <b>Alerts on</b>.</li></ol><p>The spelling must match exactly, including capital and small letters. The topic is saved only in this browser, so on another device you need to type it again.</p>`},
+{t:&quot;Send a test message&quot;,h:`<p>Press <b>Send test</b>. Within a few seconds your phone should show <b>Tracelyt alert test</b>.</p><p>It arrived? Great, the hardest part is done. If not, check that the topic is exactly the same in the app and in Tracelyt, and that ntfy is allowed to show notifications. The last step has a full checklist.</p>`},
+{t:&quot;Choose the coins to watch&quot;,h:`<p>Alerts only check the coins that are in your table. So first pick one or more categories (for example Meme or AI), or type coins in the Include box.</p><div class=agk>Period: keep a Period selected in the table that is at least as long as the time you use in your rule. A rule cannot look back further than the longest Period you selected.</div>`},
+{t:&quot;Create your first rule&quot;,h:`<p>Press <b>+ Rule</b>. A ready-made rule appears: <b>5-Minute Volume Momentum ≥ 70</b>.</p><p>In simple words: tell me when a coin shows very strong volume momentum in the last 5 minutes.</p><p>Keep it as it is for now. You can change the number later: a smaller number gives more alerts, a bigger number gives fewer alerts.</p>`},
+{t:&quot;Add a second condition (optional)&quot;,h:`<p>Press <b>+ Condition</b> inside the rule. The alert comes only when <b>all</b> conditions are true at the same time.</p><div class=agk>Example: <b>5-Minute Volume Momentum ≥ 70</b> and <b>5-Minute Price change ≤ 3</b>. That means volume is strong but the price has not run far yet. This is how you catch momentum early.</div><p>≥ means this or more. ≤ means this or less.</p>`},
+{t:&quot;Cooldown, priority and on/off&quot;,h:`<ul><li><b>Cooldown</b>: after a coin alerts, it stays quiet for this many minutes so your phone is not flooded (default 60).</li><li><b>Phone priority</b>: Max (loud) makes the phone sound strongly. Normal is a quiet notification.</li><li>Untick <b>on</b> to pause a rule, or press <b>Delete rule</b> to remove it.</li></ul>`},
+{t:&quot;Keep the tab open, check the history&quot;,h:`<ul><li>Keep Tracelyt open in a browser tab, best on a computer that does not go to sleep. If the tab is closed or the computer sleeps, no alerts are checked.</li><li>If the tab was asleep, the history shows <b>Paused</b> so you know some alerts may have been missed.</li><li>Every alert appears in <b>Alert history</b> with <b>sent to phone</b> or <b>not delivered</b>.</li><li>Free ntfy allows about 250 messages a day. Tracelyt puts all coins of one rule into a single message.</li></ul>`},
+{t:&quot;Alert not coming? Quick checklist&quot;,h:`<ol><li><b>Alerts on</b> is ticked and the rule is <b>on</b>.</li><li>Send test reaches your phone. If not, check the topic is exactly the same in the app and in Tracelyt, and that ntfy notifications and battery saver allow messages.</li><li>Your table has coins (a category or Include).</li><li>The rule's period is not longer than your longest Period in the table.</li><li>Cooldown: the same coin will not alert again until its cooldown ends.</li><li>The tab is open. The grey status line under the rules also shows hints.</li></ol><div class=agk>Still nothing? Lower the number in the rule. A lower number triggers more easily.</div>`}
+]},
+rm:{step:&quot;Step&quot;,back:&quot;Wapas&quot;,next:&quot;Aagay&quot;,done:&quot;Khatam&quot;,show:&quot;Dikhao&quot;,close:&quot;Band&quot;,s:[
+{t:&quot;Alerts kya hain?&quot;,h:`<p>Alerts ka matlab: jab koi coin aap ki shart par pura utre, to aap ke phone par message aa jata hai. Is ke liye poora din screen dekhne ki zaroorat nahi.</p><p>3 cheezein chahiye: phone mein free <b>ntfy</b> app, aik <b>topic naam</b>, aur aik <b>rule</b>. Yeh guide lagbhag 2 minute ki hai.</p><div class=agk>Zaroori baat: alerts tab check hote hain jab Tracelyt browser ke tab mein khula ho. Tab band na karein.</div>`},
+{t:&quot;Phone mein ntfy app lagayein&quot;,h:`<ol><li>Play Store ya App Store mein <b>ntfy</b> search karke install karein. Free hai, sign-up nahi chahiye.</li><li>App kholein aur <b>+</b> dabayein.</li><li>Apna topic naam likhein, jaise <b>mycoins-x7q2k9</b>, aur <b>Subscribe</b> dabayein.</li></ol><div class=agk>Yeh example copy na karein, apna alag naam banayein. Topic lamba aur random rakhein: jis ko naam pata ho woh aap ke messages parh sakta hai, is liye alerts ya btc jaise asan naam na rakhein. Sirf letters, numbers, - aur _ chalte hain.</div>`},
+{t:&quot;Wahi topic Tracelyt mein likhein&quot;,h:`<ol><li>Alerts box mein topic wali jagah par bilkul wahi naam paste karein.</li><li><b>Alerts on</b> par tick lagayein.</li></ol><p>Spelling bilkul same honi chahiye, capital aur small letters bhi. Topic sirf isi browser mein save hota hai, is liye doosre device par dobara likhna paray ga.</p>`},
+{t:&quot;Test message bhejein&quot;,h:`<p><b>Send test</b> dabayein. Kuch second mein phone par <b>Tracelyt alert test</b> aana chahiye.</p><p>Aa gaya? Shabash, sab se mushkil kaam ho gaya. Na aaye to dekhein ke topic app aur Tracelyt dono mein bilkul same hai, aur ntfy ko notification dikhane ki ijazat hai. Aakhri step mein poori checklist hai.</p>`},
+{t:&quot;Wo coins chunein jin par nazar rakhni hai&quot;,h:`<p>Alerts sirf un coins par chalte hain jo aap ke table mein hain. Is liye pehle aik ya zyada category chunein (jaise Meme ya AI), ya Include mein coin likhein.</p><div class=agk>Period ka dhyan: table mein aisa Period select rakhein jo rule ke time se lamba ya barabar ho. Rule us sab se lambe Period se zyada peeche nahi dekh sakta jo aap ne select kiya hai.</div>`},
+{t:&quot;Pehla rule banayein&quot;,h:`<p><b>+ Rule</b> dabayein. Aik tayyar rule ban jaye ga: <b>5-Minute Volume Momentum ≥ 70</b>.</p><p>Asan lafzon mein: pichle 5 minute mein jis coin mein volume ka josh bohat tez ho, mujhe batao.</p><p>Abhi isay waisa hi rehne dein. Number baad mein badal sakte hain: chhota number = zyada alerts, bara number = kam alerts.</p>`},
+{t:&quot;Doosri shart jodein (zaroori nahi)&quot;,h:`<p>Rule ke andar <b>+ Condition</b> dabayein. Alert tab aata hai jab <b>saari</b> shartein aik saath poori hon.</p><div class=agk>Example: <b>5-Minute Volume Momentum ≥ 70</b> aur <b>5-Minute Price change ≤ 3</b>. Matlab volume tez hai lekin price abhi zyada nahi bhagi. Yeh pump se pehle momentum pakadne ka tareeqa hai.</div><p>≥ ka matlab itna ya us se zyada. ≤ ka matlab itna ya us se kam.</p>`},
+{t:&quot;Cooldown, priority aur on/off&quot;,h:`<ul><li><b>Cooldown</b>: aik coin ka alert aane ke baad itne minute tak wohi coin dobara alert nahi kare ga, taake phone par spam na ho (default 60).</li><li><b>Phone priority</b>: Max (loud) par phone zor se bajta hai. Normal par khamoshi se notification aati hai.</li><li><b>on</b> ka tick hata kar rule rok sakte hain, ya <b>Delete rule</b> se hata sakte hain.</li></ul>`},
+{t:&quot;Tab khula rakhein, history dekhein&quot;,h:`<ul><li>Tracelyt ko browser ke tab mein khula rakhein, computer par behtar hai jo sleep na ho. Tab band ho ya computer so jaye to alerts check nahi hote.</li><li>Agar tab so gaya ho to history mein <b>Paused</b> likha aata hai, taake pata chale kuch alerts chhoot sakte hain.</li><li>Har alert <b>Alert history</b> mein nazar aata hai, saath <b>sent to phone</b> ya <b>not delivered</b> likha hota hai.</li><li>Free ntfy par roz taqreeban 250 messages chalte hain. Tracelyt aik rule ke saare coins aik hi message mein bhejta hai.</li></ul>`},
+{t:&quot;Alert nahi aa raha? Fori checklist&quot;,h:`<ol><li><b>Alerts on</b> par tick hai aur rule bhi <b>on</b> hai.</li><li>Send test phone par aata hai. Na aaye to topic app aur Tracelyt dono mein bilkul same dekhein, aur phone mein ntfy ki notification aur battery saver check karein.</li><li>Table mein coins hain (category ya Include).</li><li>Rule ka period table ke sab se lambe Period se zyada nahi.</li><li>Cooldown: aik hi coin cooldown khatam hone tak dobara alert nahi kare ga.</li><li>Tab khula hai. Rules ke neeche wali grey line mein bhi hint likha aata hai.</li></ol><div class=agk>Phir bhi kuch nahi? Rule ka number kam karein. Kam number par alert asani se aata hai.</div>`}
+]},
+ur:{step:&quot;مرحلہ&quot;,back:&quot;پیچھے&quot;,next:&quot;آگے&quot;,done:&quot;ختم&quot;,show:&quot;دکھاؤ&quot;,close:&quot;بند&quot;,s:[
+{t:&quot;الرٹس کیا ہیں؟&quot;,h:`<p>الرٹس کا مطلب: جب کوئی کوائن آپ کی شرط پر پورا اترے تو آپ کے فون پر پیغام آ جاتا ہے۔ اس کے لیے سارا دن اسکرین دیکھنے کی ضرورت نہیں۔</p><p>تین چیزیں چاہئیں: فون میں مفت <b>ntfy</b> ایپ، ایک <b>topic</b> کا نام، اور ایک <b>rule</b>۔ یہ گائیڈ تقریباً 2 منٹ کی ہے۔</p><div class=agk>ضروری بات: الرٹس تب چیک ہوتے ہیں جب Tracelyt براؤزر کے ٹیب میں کھلا ہو۔ ٹیب بند نہ کریں۔</div>`},
+{t:&quot;فون میں ntfy ایپ لگائیں&quot;,h:`<ol><li>Play Store یا App Store میں <b>ntfy</b> تلاش کر کے انسٹال کریں۔ یہ مفت ہے اور سائن اپ نہیں چاہیے۔</li><li>ایپ کھولیں اور <b>+</b> دبائیں۔</li><li>اپنا topic نام لکھیں، جیسے <b>mycoins-x7q2k9</b>، اور <b>Subscribe</b> دبائیں۔</li></ol><div class=agk>یہ مثال کاپی نہ کریں، اپنا الگ نام بنائیں۔ topic لمبا اور random رکھیں: جسے نام معلوم ہو وہ آپ کے پیغامات پڑھ سکتا ہے، اس لیے <b>alerts</b> یا <b>btc</b> جیسے آسان نام نہ رکھیں۔ صرف حروف، اعداد، - اور _ چلتے ہیں۔</div>`},
+{t:&quot;وہی topic Tracelyt میں لکھیں&quot;,h:`<ol><li>Alerts کے خانے میں topic والی جگہ پر بالکل وہی نام paste کریں۔</li><li><b>Alerts on</b> پر ٹک لگائیں۔</li></ol><p>ہجے بالکل ایک جیسے ہوں، بڑے اور چھوٹے حروف بھی۔ topic صرف اسی براؤزر میں محفوظ ہوتا ہے، اس لیے دوسرے ڈیوائس پر دوبارہ لکھنا پڑے گا۔</p>`},
+{t:&quot;ٹیسٹ پیغام بھیجیں&quot;,h:`<p><b>Send test</b> دبائیں۔ چند سیکنڈ میں فون پر <b>Tracelyt alert test</b> آنا چاہیے۔</p><p>آ گیا؟ شاباش، سب سے مشکل کام ہو گیا۔ نہ آئے تو دیکھیں کہ topic ایپ اور Tracelyt دونوں میں بالکل ایک ہے، اور ntfy کو نوٹیفکیشن دکھانے کی اجازت ہے۔ آخری مرحلے میں پوری چیک لسٹ ہے۔</p>`},
+{t:&quot;وہ کوائنز چنیں جن پر نظر رکھنی ہے&quot;,h:`<p>الرٹس صرف انہی کوائنز پر چلتے ہیں جو آپ کے ٹیبل میں ہیں۔ اس لیے پہلے ایک یا زیادہ category چنیں (جیسے <b>Meme</b> یا <b>AI</b>)، یا Include میں کوائن لکھیں۔</p><div class=agk>Period کا خیال: ٹیبل میں ایسا Period منتخب رکھیں جو rule کے وقت سے لمبا یا برابر ہو۔ rule اس سب سے لمبے Period سے زیادہ پیچھے نہیں دیکھ سکتا جو آپ نے منتخب کیا ہے۔</div>`},
+{t:&quot;پہلا rule بنائیں&quot;,h:`<p><b>+ Rule</b> دبائیں۔ ایک تیار rule بن جائے گا: <b>5-Minute Volume Momentum ≥ 70</b>۔</p><p>آسان لفظوں میں: پچھلے 5 منٹ میں جس کوائن کے والیوم کا جوش بہت تیز ہو، مجھے بتاؤ۔</p><p>ابھی اسے ویسے ہی رہنے دیں۔ نمبر بعد میں بدل سکتے ہیں: چھوٹا نمبر = زیادہ الرٹس، بڑا نمبر = کم الرٹس۔</p>`},
+{t:&quot;دوسری شرط جوڑیں (ضروری نہیں)&quot;,h:`<p>rule کے اندر <b>+ Condition</b> دبائیں۔ الرٹ تب آتا ہے جب <b>ساری</b> شرطیں ایک ساتھ پوری ہوں۔</p><div class=agk>مثال: <b>5-Minute Volume Momentum ≥ 70</b> اور <b>5-Minute Price change ≤ 3</b>۔ یعنی والیوم تیز ہے مگر قیمت ابھی زیادہ نہیں بھاگی۔ یہ پمپ سے پہلے momentum پکڑنے کا طریقہ ہے۔</div><p>≥ کا مطلب اتنا یا اس سے زیادہ۔ ≤ کا مطلب اتنا یا اس سے کم۔</p>`},
+{t:&quot;Cooldown، priority اور on/off&quot;,h:`<ul><li><b>Cooldown</b>: ایک کوائن کا الرٹ آنے کے بعد اتنے منٹ تک وہی کوائن دوبارہ الرٹ نہیں کرے گا تاکہ فون پر اسپیم نہ ہو (ڈیفالٹ 60)۔</li><li><b>Phone priority</b>: Max (loud) پر فون زور سے بجتا ہے۔ Normal پر خاموشی سے نوٹیفکیشن آتی ہے۔</li><li><b>on</b> کا ٹک ہٹا کر rule روک سکتے ہیں، یا <b>Delete rule</b> سے ہٹا سکتے ہیں۔</li></ul>`},
+{t:&quot;ٹیب کھلا رکھیں، ہسٹری دیکھیں&quot;,h:`<ul><li>Tracelyt کو براؤزر کے ٹیب میں کھلا رکھیں، کمپیوٹر پر بہتر ہے جو سلیپ نہ ہو۔ ٹیب بند ہو یا کمپیوٹر سو جائے تو الرٹس چیک نہیں ہوتے۔</li><li>اگر ٹیب سو گیا ہو تو ہسٹری میں <b>Paused</b> لکھا آتا ہے تاکہ پتا چلے کہ کچھ الرٹس چھوٹ سکتے ہیں۔</li><li>ہر الرٹ <b>Alert history</b> میں نظر آتا ہے، ساتھ <b>sent to phone</b> یا <b>not delivered</b> لکھا ہوتا ہے۔</li><li>مفت ntfy پر روزانہ تقریباً 250 پیغام چلتے ہیں۔ Tracelyt ایک rule کے سارے کوائنز ایک ہی پیغام میں بھیجتا ہے۔</li></ul>`},
+{t:&quot;الرٹ نہیں آ رہا؟ فوری چیک لسٹ&quot;,h:`<ol><li><b>Alerts on</b> پر ٹک ہے اور rule بھی <b>on</b> ہے۔</li><li>Send test فون پر آتا ہے۔ نہ آئے تو topic ایپ اور Tracelyt دونوں میں بالکل ایک جیسا دیکھیں، اور فون میں ntfy کی نوٹیفکیشن اور بیٹری سیور چیک کریں۔</li><li>ٹیبل میں کوائنز ہیں (category یا Include)۔</li><li>rule کا period ٹیبل کے سب سے لمبے Period سے زیادہ نہیں۔</li><li>Cooldown: ایک ہی کوائن cooldown ختم ہونے تک دوبارہ الرٹ نہیں کرے گا۔</li><li>ٹیب کھلا ہے۔ rules کے نیچے والی گرے لائن میں بھی اشارہ لکھا آتا ہے۔</li></ol><div class=agk>پھر بھی کچھ نہیں؟ rule کا نمبر کم کریں۔ کم نمبر پر الرٹ آسانی سے آ جاتا ہے۔</div>`}
+]}
+};
+const N=TG.length;
+let i=0,isOpen=false,root=null,opener=null,hl=[];
+const dl=()=>{try{const s=localStorage[&quot;tl.lang&quot;];if(L[s])return s}catch(e){}
+ if(/^ur/i.test(navigator.language||&quot;&quot;))return&quot;ur&quot;;
+ try{if(Intl.DateTimeFormat().resolvedOptions().timeZone==&quot;Asia/Karachi&quot;)return&quot;rm&quot;}catch(e){}
+ return&quot;en&quot;};
+let lg=dl();
+const pick=s=>{for(const x of s.split(&quot;||&quot;)){const e=document.querySelector(x);if(e)return e}return null};
+function clearHl(){hl.forEach(e=>e.classList.remove(&quot;aghl&quot;));hl=[]}
+let sct=0;
+function point(){
+ clearHl();clearTimeout(sct);const els=TG[i].map(pick).filter(Boolean);if(!els.length)return;
+ const dt=$(&quot;al&quot;),was=dt.open;dt.open=true;
+ els.forEach(e=>{const t=e.matches(&quot;input[type=checkbox]&quot;)&amp;&amp;e.closest(&quot;label&quot;)||e;t.classList.add(&quot;aghl&quot;);hl.push(t)});
+ const f=els[0],sc=()=>{if(!isOpen)return;f.style.scrollMarginTop=&quot;64px&quot;;f.scrollIntoView({block:&quot;start&quot;,behavior:RM?&quot;auto&quot;:&quot;smooth&quot;})};
+ // the Alerts box slides open (0.35s), so wait for it before scrolling
+ if(was)sc();else sct=setTimeout(sc,420);
+}
+function pad(){if(root&amp;&amp;!root.hidden)document.body.style.paddingBottom=(root.firstChild.offsetHeight+28)+&quot;px&quot;}
+function draw(refocus){
+ const T=L[lg],S=T.s[i],rtl=lg==&quot;ur&quot;,c=root.firstChild,has=TG[i].length>0;
+ c.dir=rtl?&quot;rtl&quot;:&quot;ltr&quot;;c.lang=rtl?&quot;ur&quot;:&quot;en&quot;;
+ const ar=rtl?[&quot;→&quot;,&quot;←&quot;]:[&quot;←&quot;,&quot;→&quot;];
+ c.innerHTML=`<div class=agh><span class=agn>${T.step} ${i+1} / ${N}</span><span class=agl>${[[&quot;en&quot;,&quot;English&quot;],[&quot;rm&quot;,&quot;Roman Urdu&quot;],[&quot;ur&quot;,&quot;اردو&quot;]].map(x=>`<button type=button class=&quot;chip${lg==x[0]?&quot; on&quot;:&quot;&quot;}&quot; data-l=&quot;${x[0]}&quot;${x[0]==&quot;ur&quot;?' lang=ur':''}>${x[1]}</button>`).join(&quot;&quot;)}</span><button type=button class=agx data-x aria-label=&quot;${T.close}&quot;>✕</button></div><div class=agp><i style=&quot;width:${(i+1)/N*100}%&quot;></i></div><h3>${S.t}</h3><div class=agt>${S.h}</div><div class=agf><button type=button class=chip data-b${i?&quot;&quot;:&quot; disabled&quot;}>${ar[0]} ${T.back}</button>${has?`<button type=button class=chip data-s>👆 ${T.show}</button>`:&quot;<span></span>&quot;}<button type=button class=&quot;chip on&quot; data-n>${i>=N-1?T.done:T.next} ${ar[1]}</button></div>`;
+ requestAnimationFrame(pad);
+ if(refocus){const n=c.querySelector(&quot;[data-n]&quot;);if(n)n.focus({preventScroll:true})}
+}
+function go(n){i=Math.max(0,Math.min(N-1,n));draw(root.contains(document.activeElement));point()}
+function build(){
+ root=document.createElement(&quot;div&quot;);root.id=&quot;ag&quot;;root.setAttribute(&quot;role&quot;,&quot;dialog&quot;);root.setAttribute(&quot;aria-label&quot;,&quot;Alerts guide&quot;);root.hidden=true;
+ root.innerHTML=&quot;<div class=agc></div>&quot;;document.body.append(root);
+ root.addEventListener(&quot;click&quot;,e=>{
+  const b=e.target.closest(&quot;button&quot;);if(!b||b.disabled)return;const d=b.dataset;
+  if(d.l){lg=d.l;try{localStorage[&quot;tl.lang&quot;]=lg}catch(x){}draw(true);return}
+  if(&quot;x&quot;in d)return close();
+  if(&quot;b&quot;in d)return go(i-1);
+  if(&quot;n&quot;in d)return i>=N-1?close():go(i+1);
+  if(&quot;s&quot;in d)point();
+ });
+ root.addEventListener(&quot;keydown&quot;,e=>{
+  if(e.key!=&quot;ArrowRight&quot;&amp;&amp;e.key!=&quot;ArrowLeft&quot;)return;
+  const f=(e.key==&quot;ArrowRight&quot;)!=(lg==&quot;ur&quot;);go(i+(f?1:-1));e.preventDefault();
+ });
+ addEventListener(&quot;resize&quot;,pad);
+}
+function open(from){
+ if(!root)build();
+ lg=dl();i=0;isOpen=true;opener=from||null;root.hidden=false;draw(true);point();
+ try{parent.goatcounter&amp;&amp;parent.goatcounter.count&amp;&amp;parent.goatcounter.count({path:&quot;alerts-guide&quot;,title:&quot;Alerts guide opened&quot;,event:true})}catch(e){}
+}
+function close(){
+ if(!root||root.hidden)return;
+ root.hidden=true;isOpen=false;clearTimeout(sct);clearHl();document.body.style.paddingBottom=&quot;&quot;;
+ if(opener&amp;&amp;opener.isConnected)opener.focus({preventScroll:true});
+}
+document.addEventListener(&quot;click&quot;,e=>{
+ const b=e.target.closest(&quot;[data-ag]&quot;);if(!b)return;
+ e.preventDefault();open(b);
+});
+document.addEventListener(&quot;keydown&quot;,e=>{if(isOpen&amp;&amp;e.key==&quot;Escape&quot;)close()});
+globalThis.openAlertsGuide=()=>open(null);
+})();
 chips();render();cycle();
 </script>
 </body>
