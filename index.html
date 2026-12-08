@@ -41,7 +41,7 @@ nav#side .ic{width:22px;text-align:center;flex:none}
 html.sc{--sw:64px}html.sc nav#side .t{display:none}
 #stage{position:fixed;left:var(--sw);top:0;right:0;bottom:0;transition:left .3s cubic-bezier(.2,.8,.2,1)}
 .fr{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;visibility:hidden;transform:translateX(var(--dx,0px)) scale(.985);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
-#f-monitor{--dx:-40px}#f-futures{--dx:0px}#f-journal{--dx:40px}
+#f-monitor{--dx:-40px}#f-futures{--dx:0px}#f-technical{--dx:20px}#f-journal{--dx:40px}
 .fr.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 @media(max-width:760px){.tag{display:none}nav#side{left:0;right:0;top:0;bottom:auto;width:auto;height:58px;flex-direction:row;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.brand,#sc{display:none}#stage{left:0;top:58px}nav#side{padding-right:56px;gap:4px}nav#side button.i{flex:1 1 0;min-width:0;justify-content:center;gap:6px;padding:8px 6px}nav#side button.i .t{display:none}nav#side button.i .s{display:inline}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -154,6 +154,7 @@ nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
 <nav id="side"><div class="ind"></div><div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:8px"><defs><linearGradient id="lgS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1a"/><stop offset=".55" stop-color="#ff9a2a"/><stop offset="1" stop-color="#ffd24a"/></linearGradient></defs><path class="lg" d="M2.67 16 L6.59 16 L8.84 11.39 L11.49 15.11 L14.23 8.65 L15.9 10.31 L18.05 6.4" stroke="url(#lgS)" stroke-width="1.86"/><g class="dt"><circle cx="18.05" cy="6.4" r="2.94" fill="#ffd24a" opacity=".16"/><circle cx="18.05" cy="6.4" r="2.06" fill="#ffd24a" opacity=".3"/><circle cx="18.05" cy="6.4" r="1.18" fill="#fff4d6"/></g></svg><span class="t">Tracelyt</span></div><div class="tag">Binance coin scanner and trade journal</div>
 <button class="i on" data-s="monitor"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3v14M5 6h0M10 5v10M15 2v14"/><rect x="3.5" y="6" width="3" height="7" rx="1"/><rect x="8.5" y="7" width="3" height="6" rx="1"/><rect x="13.5" y="4" width="3" height="8" rx="1"/></svg></span><span class="t">Binance Coins</span><span class="s">Coins</span></button>
 <button class="i" data-s="futures"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V4M6 4L3 7M6 4l3 3"/><path d="M14 4v12M14 16l-3-3M14 16l3-3"/></svg></span><span class="t">Binance Futures</span><span class="s">Futures</span></button>
+<button class="i" data-s="technical"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v14h14"/><path d="M5.5 13.5l3.5-4 2.5 2.5 4-6"/></svg></span><span class="t">Technical</span><span class="s">Tech</span></button>
 <button class="i" data-s="journal"><span class="ic">📓</span><span class="t">Journal your Trades</span><span class="s">Journal</span></button>
 <button id="sc" title="Collapse menu">‹</button></nav>
 <noscript>Tracelyt needs JavaScript. It is a Binance coin scanner (volume momentum, CVD, orderbook depth, category pulse, alerts) with a built-in trade journal.</noscript>
@@ -1363,6 +1364,697 @@ chips();render();cycle();
 </html>
 "></iframe>
 <iframe id="f-futures" class="fr" title="Binance Futures" allow="screen-wake-lock"></iframe>
+<iframe id="f-technical" class="fr" title="Technical" allow="screen-wake-lock" data-src="<!DOCTYPE html>
+<html lang=&quot;en&quot;>
+<head>
+<meta charset=&quot;utf-8&quot;>
+<meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;>
+<title>Tracelyt Technical</title>
+<style>
+:root{--bg:#0a0f1e;--card:#111830;--line:#1f2a4a;--tx:#e6ebf7;--mut:#8b97b8;--ac:#ff8a2a;--up:#2fd18b;--dn:#ff5c6c;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:13px/1.45 system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+.mut{color:var(--mut)}.pos{color:var(--up)}.neg{color:var(--dn)}.ac{color:var(--ac)}
+#bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 150px 10px 14px;border-bottom:1px solid var(--line);background:#0d1328}
+.grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.seg button,.chip{background:none;border:1px solid var(--line);color:var(--mut);padding:5px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.seg button:hover,.chip:hover{color:var(--tx);border-color:#34447a}
+.seg button.on,.chip.on{background:#ff8a2a1f;border-color:#ff8a2a77;color:#ffd2a8}
+select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-width:0}
+#live{font-size:11px;display:flex;gap:6px;align-items:center;color:var(--mut);margin-left:auto}
+#live i{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block}
+#live.ok i{background:var(--up);box-shadow:0 0 8px var(--up)}#live.poll i{background:#ffb703}
+#lays{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);align-items:center}
+#lays .chip{padding:3px 9px;font-size:12px}
+#main{flex:1;min-height:0;display:flex}
+#cw{flex:1;min-width:0;position:relative;background:var(--bg)}
+#cv{position:absolute;left:0;top:0;touch-action:none;cursor:crosshair}
+#ohlc{position:absolute;left:10px;top:8px;right:84px;pointer-events:none;font-size:12px;line-height:1.5;text-shadow:0 0 4px #0a0f1e,0 0 4px #0a0f1e}
+#ohlc b{font-weight:700}
+#tip{position:absolute;display:none;pointer-events:none;z-index:5;max-width:260px;background:#111830f2;border:1px solid #34447a;border-radius:8px;padding:7px 10px;font-size:12px}
+#jump{position:absolute;right:80px;bottom:34px;display:none;z-index:4}
+#side{width:340px;flex:none;border-left:1px solid var(--line);overflow-y:auto;background:#0d1328;padding:12px;display:flex;flex-direction:column;gap:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.box h3{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.kv span:first-child{color:var(--mut)}.kv span:last-child{text-align:right}
+.bias{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bias div{border:1px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center;font-size:12px}
+.bias div.cur{border-color:#ff8a2a77}.bias b{display:block;font-size:15px}
+.sig{display:flex;gap:8px;padding:6px 0;border-top:1px solid #1a2342;cursor:pointer}.sig:first-of-type{border-top:0}
+.sig:hover{background:#ffffff08}
+.sig i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:5px}
+.sig small{display:block;color:var(--mut);font-size:11px}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;color:var(--mut)}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.note{font-size:11px;color:var(--mut);line-height:1.5}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.row label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.row input[type=checkbox]{accent-color:var(--ac)}
+.wl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-top:1px solid #1a2342}
+.hrow{padding:5px 0;border-top:1px solid #1a2342}
+#toasts{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px;z-index:20}
+.toast{background:#111830;border:1px solid #2fd18b66;border-radius:10px;padding:8px 12px;max-width:300px;box-shadow:0 8px 30px #0008}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:900px){body{overflow-y:auto}#main{flex-direction:column;flex:none}#cw{height:68vh;min-height:340px;flex:none}#side{width:auto;border-left:0;border-top:1px solid var(--line);overflow:visible}#live{margin-left:0}}
+</style>
+</head>
+<body>
+<div id=&quot;bar&quot;>
+ <div class=&quot;grp seg&quot; id=&quot;sy&quot;></div>
+ <div class=&quot;grp seg&quot; id=&quot;tf&quot;></div>
+ <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Sensitivity</span><select id=&quot;sn&quot; title=&quot;How big a swing must be to count. Lower = more detail, higher = only the major structure&quot;><option value=&quot;3&quot;>Detailed</option><option value=&quot;5&quot;>Normal</option><option value=&quot;8&quot;>Major only</option></select></div>
+ <div class=&quot;grp&quot;><button class=&quot;chip&quot; id=&quot;fit&quot; title=&quot;Fit the latest candles&quot;>Reset view</button></div>
+ <div id=&quot;live&quot;><i></i><span id=&quot;lt&quot;>connecting</span></div>
+</div>
+<div id=&quot;lays&quot;></div>
+<div id=&quot;main&quot;>
+ <div id=&quot;cw&quot;><canvas id=&quot;cv&quot;></canvas><div id=&quot;ohlc&quot;></div><div id=&quot;tip&quot;></div><button class=&quot;chip&quot; id=&quot;jump&quot;>Latest ▶</button></div>
+ <aside id=&quot;side&quot;>
+  <div class=&quot;box&quot;><h3>Right now</h3><div id=&quot;now&quot; class=&quot;note&quot;>Loading…</div></div>
+  <div class=&quot;box&quot;><h3>Higher timeframe trend</h3><div class=&quot;bias&quot; id=&quot;bias&quot;></div><div class=&quot;note&quot; id=&quot;biasn&quot; style=&quot;margin-top:6px&quot;>Trend of the last swings on each timeframe. A lower timeframe move against the higher trend is weaker.</div></div>
+  <div class=&quot;box&quot;><h3>Signals <span class=&quot;mut&quot; style=&quot;text-transform:none;letter-spacing:0&quot;>(closed candles, click to jump)</span></h3><div id=&quot;sigs&quot;></div></div>
+  <div class=&quot;box&quot;><h3>Alerts</h3><div id=&quot;al&quot;></div></div>
+  <div class=&quot;box&quot;><h3>Legend</h3><div class=&quot;lg&quot; id=&quot;leg&quot;></div></div>
+  <div class=&quot;note&quot; id=&quot;disc&quot;></div>
+ </aside>
+</div>
+<div id=&quot;toasts&quot;></div>
+<script>// Tracelyt Technical: price action engine.
+// Pure functions on CLOSED candles [{t,o,h,l,c,v}] (oldest first). No DOM, so it can be tested on its own.
+// Every drawing and every signal comes from a written rule below; nothing is guessed.
+const TA=(()=>{
+const mx=Math.max,mn=Math.min,ab=Math.abs;
+
+// Average true range (Wilder). The first candles use a plain average of what is available.
+function atr(C,n=14){const A=new Array(C.length).fill(0);let s=0;
+ for(let i=0;i<C.length;i++){const pc=i?C[i-1].c:C[i].o,tr=mx(C[i].h-C[i].l,ab(C[i].h-pc),ab(C[i].l-pc));
+  if(i<n){s+=tr;A[i]=s/(i+1)}else A[i]=(A[i-1]*(n-1)+tr)/n}
+ return A}
+
+// Swing points: a high is a swing high when the n candles on each side are lower (same for lows)
+function pivots(C,n){const P=[];
+ for(let i=n;i<C.length-n;i++){let h=1,l=1;
+  for(let j=1;j<=n;j++){if(C[i-j].h>=C[i].h||C[i+j].h>C[i].h)h=0;if(C[i-j].l<=C[i].l||C[i+j].l<C[i].l)l=0}
+  if(h)P.push({i,t:C[i].t,p:C[i].h,k:&quot;H&quot;});if(l)P.push({i,t:C[i].t,p:C[i].l,k:&quot;L&quot;})}
+ return P}
+
+// Zigzag: swings alternate high, low, high... A new swing closer than 1 ATR to the last opposite one is ignored
+function zigzag(P,A,amp=1){const Z=[];let pend=null;
+ for(const p of P){const l=Z[Z.length-1];
+  if(!l){Z.push(p);continue}
+  if(l.k==p.k){
+   if((p.k==&quot;H&quot;&amp;&amp;p.p>l.p)||(p.k==&quot;L&quot;&amp;&amp;p.p<l.p)){
+    // a new extreme of the same kind: if a real swing of the other kind sat in between, keep it, otherwise just move the last swing
+    if(pend&amp;&amp;pend.i>l.i&amp;&amp;ab(p.p-pend.p)>=amp*A[p.i]){Z.push(pend);Z.push(p)}else Z[Z.length-1]=p;
+    pend=null}}
+  else if(ab(p.p-l.p)>=amp*A[p.i]){Z.push(p);pend=null}
+  else if(!pend||(p.k==&quot;L&quot;?p.p<pend.p:p.p>pend.p))pend=p}
+ return Z}
+
+// Higher high / higher low / lower high / lower low against the previous swing of the same kind
+function labels(Z){return Z.map((p,k)=>{let lb=&quot;&quot;;
+ if(k>=2){const q=Z[k-2];lb=p.k==&quot;H&quot;?(p.p>q.p?&quot;HH&quot;:&quot;LH&quot;):(p.p<q.p?&quot;LL&quot;:&quot;HL&quot;)}
+ return Object.assign({},p,{lb})})}
+
+// Trend from the last two swing highs and the last two swing lows
+function trendOf(Z){const H=Z.filter(p=>p.k==&quot;H&quot;).slice(-2),L=Z.filter(p=>p.k==&quot;L&quot;).slice(-2);
+ if(H.length<2||L.length<2)return{dir:&quot;range&quot;,why:&quot;not enough swings yet&quot;};
+ const hu=H[1].p>H[0].p,lu=L[1].p>L[0].p;
+ if(hu&amp;&amp;lu)return{dir:&quot;up&quot;,why:&quot;higher highs and higher lows&quot;};
+ if(!hu&amp;&amp;!lu)return{dir:&quot;down&quot;,why:&quot;lower highs and lower lows&quot;};
+ return{dir:&quot;range&quot;,why:hu?&quot;higher high but lower low&quot;:&quot;lower high but higher low&quot;}}
+
+// Break of structure (BOS) = a close beyond the last swing in the trend direction.
+// Change of character (CHoCH) = the first close beyond the last swing against the trend.
+function structure(C,n,P){const ev=[];let tr=0,lh=null,ll=null,pi=0;
+ for(let i=0;i<C.length;i++){
+  while(pi<P.length&amp;&amp;P[pi].i+n<=i){const p=P[pi++];if(p.k==&quot;H&quot;)lh=p;else ll=p}
+  if(lh&amp;&amp;C[i].c>lh.p){ev.push({i,t:C[i].t,type:tr==-1?&quot;CHoCH&quot;:&quot;BOS&quot;,dir:&quot;bull&quot;,lvl:lh.p,from:lh.i});tr=1;lh=null}
+  else if(ll&amp;&amp;C[i].c<ll.p){ev.push({i,t:C[i].t,type:tr==1?&quot;CHoCH&quot;:&quot;BOS&quot;,dir:&quot;bear&quot;,lvl:ll.p,from:ll.i});tr=-1;ll=null}}
+ return{ev,trend:tr}}
+
+// Support and resistance zones: swing points that sit close together form a zone, more touches = stronger
+function srZones(C,P,A){const L=C.length,a=A[L-1],price=C[L-1].c,tol=mx(a*.5,price*.0003);
+ const pts=P.slice().sort((x,y)=>x.p-y.p),cl=[];let cur=null;
+ for(const p of pts){if(cur&amp;&amp;p.p-cur.lo<=tol*1.5){cur.pts.push(p);cur.hi=p.p}else{cur={pts:[p],lo:p.p,hi:p.p};cl.push(cur)}}
+ const out=[];
+ for(const c of cl){if(c.pts.length<2)continue;
+  const first=mn(...c.pts.map(p=>p.i)),last=mx(...c.pts.map(p=>p.i)),lo=c.lo-.15*a,hi=c.hi+.15*a;
+  let inside=0;for(let i=first;i<L;i++)if(C[i].c>=lo&amp;&amp;C[i].c<=hi)inside++;
+  const touches=c.pts.length,hs=c.pts.filter(p=>p.k==&quot;H&quot;).length/touches;
+  const score=touches*10+8*(last/L)+6*((last-first)/L)-(inside>.25*(L-first)?5:0);
+  const role=price>hi?&quot;S&quot;:price<lo?&quot;R&quot;:&quot;M&quot;;
+  out.push({lo,hi,mid:(lo+hi)/2,touches,first,last,score,role,flip:(role==&quot;S&quot;&amp;&amp;hs>.6)||(role==&quot;R&quot;&amp;&amp;hs<.4)})}
+ out.sort((x,y)=>y.score-x.score);return out.slice(0,14)}
+
+// The few zones worth drawing: the strongest, and always the nearest ones around the price
+function pickZones(zs){const S=zs.filter(z=>z.role==&quot;S&quot;).sort((x,y)=>y.hi-x.hi).slice(0,3),
+ R=zs.filter(z=>z.role==&quot;R&quot;).sort((x,y)=>x.lo-y.lo).slice(0,3),M=zs.filter(z=>z.role==&quot;M&quot;).slice(0,2);
+ return S.concat(R,M)}
+
+// Breakout (close beyond a zone), fakeout (it closes back inside within 3 candles), retest, and wick sweeps
+function zoneEvents(C,A,zs,M=60){const ev=[],L=C.length;
+ const fmt=v=>v;
+ for(const z of zs){const found={};
+  for(let i=mx(1,L-M);i<L;i++){const c=C[i],pc=C[i-1].c,a=A[i];if(i<=z.last)continue;
+   if(pc<=z.hi&amp;&amp;c.c>z.hi+.1*a){
+    let back=-1;for(let j=i+1;j<=mn(i+3,L-1);j++)if(C[j].c<z.hi){back=j;break}
+    if(back>=0)found.fu={i:back,t:C[back].t,type:&quot;FAKE&quot;,dir:&quot;bear&quot;,lvl:z.hi,z,txt:&quot;Fakeout above resistance (bull trap)&quot;};
+    else{found.bu={i,t:c.t,type:&quot;BRK&quot;,dir:&quot;bull&quot;,lvl:z.hi,z,txt:&quot;Breakout above resistance&quot;};
+     for(let j=i+1;j<L;j++)if(C[j].l<=z.hi&amp;&amp;C[j].c>z.hi){found.ru={i:j,t:C[j].t,type:&quot;RETEST&quot;,dir:&quot;bull&quot;,lvl:z.hi,z,txt:&quot;Retest of broken resistance held&quot;};break}}}
+   if(pc>=z.lo&amp;&amp;c.c<z.lo-.1*a){
+    let back=-1;for(let j=i+1;j<=mn(i+3,L-1);j++)if(C[j].c>z.lo){back=j;break}
+    if(back>=0)found.fd={i:back,t:C[back].t,type:&quot;FAKE&quot;,dir:&quot;bull&quot;,lvl:z.lo,z,txt:&quot;Fakeout below support (bear trap)&quot;};
+    else{found.bd={i,t:c.t,type:&quot;BRK&quot;,dir:&quot;bear&quot;,lvl:z.lo,z,txt:&quot;Breakdown below support&quot;};
+     for(let j=i+1;j<L;j++)if(C[j].h>=z.lo&amp;&amp;C[j].c<z.lo){found.rd={i:j,t:C[j].t,type:&quot;RETEST&quot;,dir:&quot;bear&quot;,lvl:z.lo,z,txt:&quot;Retest of broken support held&quot;};break}}}
+   if(c.h>z.hi+.1*a&amp;&amp;c.c<z.hi&amp;&amp;pc<z.hi)found.su={i,t:c.t,type:&quot;SWEEP&quot;,dir:&quot;bear&quot;,lvl:z.hi,z,txt:&quot;Liquidity sweep above resistance, closed back below&quot;};
+   if(c.l<z.lo-.1*a&amp;&amp;c.c>z.lo&amp;&amp;pc>z.lo)found.sd={i,t:c.t,type:&quot;SWEEP&quot;,dir:&quot;bull&quot;,lvl:z.lo,z,txt:&quot;Liquidity sweep below support, closed back above&quot;}}
+  for(const k in found)ev.push(found[k])}
+ return ev}
+
+// Ascending support trendline through higher lows and descending resistance line through lower highs.
+// A line needs 2+ touches, must not slice through candles, and counts as broken on the first close beyond it.
+function trendlines(C,A,Z){const L=C.length,res=[];
+ for(const kind of[&quot;L&quot;,&quot;H&quot;]){const pts=Z.filter(p=>p.k==kind).slice(-7);let best=null,bb=null;
+  for(let x=0;x<pts.length;x++)for(let y=x+1;y<pts.length;y++){
+   const a=pts[x],b=pts[y];if(b.i-a.i<4)continue;
+   if(kind==&quot;L&quot;&amp;&amp;b.p<=a.p)continue;if(kind==&quot;H&quot;&amp;&amp;b.p>=a.p)continue;
+   const m=(b.p-a.p)/(b.i-a.i),at=i=>a.p+m*(i-a.i),tol=mx(.35*A[L-1],a.p*.0002);
+   let brk=-1;for(let i=a.i+1;i<L;i++){if(kind==&quot;L&quot;?C[i].c<at(i)-tol:C[i].c>at(i)+tol){brk=i;break}}
+   let touches=0;for(const q of pts)if(q.i>=a.i&amp;&amp;(brk<0||q.i<brk)&amp;&amp;ab(q.p-at(q.i))<=tol*1.2)touches++;
+   if(touches<2)continue;
+   let cut=0;for(let i=a.i;i<=(brk<0?L-1:brk-1);i++)if(kind==&quot;L&quot;?C[i].l<at(i)-2*tol:C[i].h>at(i)+2*tol)cut++;
+   if(cut>3)continue;
+   if(at(L-1)<=0)continue;
+   const sc=touches*3+(b.i-a.i)/L*6+(L-b.i<40?3:0)-cut,o={kind,a,b,m,at,brk,touches,sc,tol};
+   if(brk<0){if(!best||sc>best.sc)best=o}else if(brk>=L-25){if(!bb||brk>bb.brk||(brk==bb.brk&amp;&amp;sc>bb.sc))bb=o}}
+  if(best)res.push(best);if(bb)res.push(bb)}
+ return res}
+
+function trendlineEvents(C,tl){const ev=[],L=C.length;
+ for(const o of tl){if(o.brk<0)continue;const up=o.kind==&quot;H&quot;;let back=-1;
+  for(let j=o.brk+1;j<=mn(o.brk+3,L-1);j++)if(up?C[j].c<=o.at(j):C[j].c>=o.at(j)){back=j;break}
+  if(back>=0)ev.push({i:back,t:C[back].t,type:&quot;TLF&quot;,dir:up?&quot;bear&quot;:&quot;bull&quot;,lvl:o.at(back),tl:o,txt:up?&quot;Fakeout above falling trendline (bull trap)&quot;:&quot;Fakeout below rising trendline (bear trap)&quot;});
+  else ev.push({i:o.brk,t:C[o.brk].t,type:&quot;TLB&quot;,dir:up?&quot;bull&quot;:&quot;bear&quot;,lvl:o.at(o.brk),tl:o,txt:up?&quot;Breakout above falling trendline&quot;:&quot;Breakdown below rising trendline&quot;})}
+ return ev}
+
+// ---------- candlestick patterns ----------
+function candlePatterns(C,A,zones){const out=[],L=C.length;
+ const bd=c=>ab(c.c-c.o),rg=c=>c.h-c.l,up=c=>c.c>c.o,dn=c=>c.c<c.o,uw=c=>c.h-mx(c.o,c.c),lw=c=>mn(c.o,c.c)-c.l,md=c=>(c.o+c.c)/2;
+ for(let i=2;i<L;i++){const c=C[i],p=C[i-1],q=C[i-2],a=A[i],r=rg(c);if(r<=0)continue;
+  const dr=p.c-C[mx(0,i-6)].c,tr=dr<-a?-1:dr>a?1:0;
+  const nearLo=zones.some(z=>c.l<=z.hi+.25*a&amp;&amp;c.l>=z.lo-.5*a),nearHi=zones.some(z=>c.h>=z.lo-.25*a&amp;&amp;c.h<=z.hi+.5*a);
+  const add=(name,dir,n,rev)=>{const lvl=dir==&quot;bull&quot;?nearLo:dir==&quot;bear&quot;?nearHi:(nearLo||nearHi);
+   if(rev&amp;&amp;!(lvl||(dir==&quot;bull&quot;?tr<0:tr>0)))return;out.push({i,t:c.t,name,dir,n,lvl})};
+  if(i>=2){
+   if(dn(q)&amp;&amp;bd(q)>=.6*rg(q)&amp;&amp;rg(q)>=a&amp;&amp;bd(p)<=.35*rg(p)&amp;&amp;md(p)<md(q)&amp;&amp;up(c)&amp;&amp;c.c>md(q))add(&quot;Morning star&quot;,&quot;bull&quot;,3,1);
+   if(up(q)&amp;&amp;bd(q)>=.6*rg(q)&amp;&amp;rg(q)>=a&amp;&amp;bd(p)<=.35*rg(p)&amp;&amp;md(p)>md(q)&amp;&amp;dn(c)&amp;&amp;c.c<md(q))add(&quot;Evening star&quot;,&quot;bear&quot;,3,1);
+   if(up(q)&amp;&amp;up(p)&amp;&amp;up(c)&amp;&amp;p.c>q.c&amp;&amp;c.c>p.c&amp;&amp;p.o>=q.o&amp;&amp;p.o<=q.c&amp;&amp;c.o>=p.o&amp;&amp;c.o<=p.c&amp;&amp;bd(q)>=.5*rg(q)&amp;&amp;bd(p)>=.5*rg(p)&amp;&amp;bd(c)>=.5*r)add(&quot;Three white soldiers&quot;,&quot;bull&quot;,3,0);
+   if(dn(q)&amp;&amp;dn(p)&amp;&amp;dn(c)&amp;&amp;p.c<q.c&amp;&amp;c.c<p.c&amp;&amp;p.o<=q.o&amp;&amp;p.o>=q.c&amp;&amp;c.o<=p.o&amp;&amp;c.o>=p.c&amp;&amp;bd(q)>=.5*rg(q)&amp;&amp;bd(p)>=.5*rg(p)&amp;&amp;bd(c)>=.5*r)add(&quot;Three black crows&quot;,&quot;bear&quot;,3,0)}
+  if(r>=.8*a){
+   if(dn(p)&amp;&amp;up(c)&amp;&amp;c.o<=p.c&amp;&amp;c.c>=p.o&amp;&amp;bd(c)>bd(p)&amp;&amp;bd(p)>.2*rg(p))add(&quot;Bullish engulfing&quot;,&quot;bull&quot;,2,1);
+   if(up(p)&amp;&amp;dn(c)&amp;&amp;c.o>=p.c&amp;&amp;c.c<=p.o&amp;&amp;bd(c)>bd(p)&amp;&amp;bd(p)>.2*rg(p))add(&quot;Bearish engulfing&quot;,&quot;bear&quot;,2,1)}
+  if(dn(p)&amp;&amp;bd(p)>=.5*rg(p)&amp;&amp;rg(p)>=a&amp;&amp;up(c)&amp;&amp;c.o<=p.c&amp;&amp;c.c>md(p)&amp;&amp;c.c<p.o)add(&quot;Piercing line&quot;,&quot;bull&quot;,2,1);
+  if(up(p)&amp;&amp;bd(p)>=.5*rg(p)&amp;&amp;rg(p)>=a&amp;&amp;dn(c)&amp;&amp;c.o>=p.c&amp;&amp;c.c<md(p)&amp;&amp;c.c>p.o)add(&quot;Dark cloud cover&quot;,&quot;bear&quot;,2,1);
+  if(dn(p)&amp;&amp;bd(p)>=.6*rg(p)&amp;&amp;rg(p)>=a&amp;&amp;up(c)&amp;&amp;c.o>=p.c&amp;&amp;c.c<=p.o&amp;&amp;bd(c)<=.5*bd(p))add(&quot;Bullish harami&quot;,&quot;bull&quot;,2,1);
+  if(up(p)&amp;&amp;bd(p)>=.6*rg(p)&amp;&amp;rg(p)>=a&amp;&amp;dn(c)&amp;&amp;c.o<=p.c&amp;&amp;c.c>=p.o&amp;&amp;bd(c)<=.5*bd(p))add(&quot;Bearish harami&quot;,&quot;bear&quot;,2,1);
+  if(rg(p)>=.6*a&amp;&amp;r>=.6*a){
+   if(ab(c.h-p.h)<=.08*a&amp;&amp;up(p)&amp;&amp;dn(c))add(&quot;Tweezer top&quot;,&quot;bear&quot;,2,1);
+   if(ab(c.l-p.l)<=.08*a&amp;&amp;dn(p)&amp;&amp;up(c))add(&quot;Tweezer bottom&quot;,&quot;bull&quot;,2,1)}
+  if(c.h<p.h&amp;&amp;c.l>p.l&amp;&amp;rg(p)>=a)add(&quot;Inside bar&quot;,&quot;neutral&quot;,2,0);
+  if(r>=.7*a&amp;&amp;bd(c)<=.35*r){
+   if(lw(c)>=2*bd(c)&amp;&amp;lw(c)>=.55*r&amp;&amp;uw(c)<=.2*r){if(tr>0)add(&quot;Hanging man&quot;,&quot;bear&quot;,1,1);else add(&quot;Hammer&quot;,&quot;bull&quot;,1,1)}
+   else if(uw(c)>=2*bd(c)&amp;&amp;uw(c)>=.55*r&amp;&amp;lw(c)<=.2*r){if(tr<0)add(&quot;Inverted hammer&quot;,&quot;bull&quot;,1,1);else add(&quot;Shooting star&quot;,&quot;bear&quot;,1,1)}}
+  if(r>=.6*a&amp;&amp;bd(c)<=.1*r)add(&quot;Doji&quot;,&quot;neutral&quot;,1,0);
+  if(bd(c)>=.9*r&amp;&amp;r>=1.3*a)add(up(c)?&quot;Bullish marubozu&quot;:&quot;Bearish marubozu&quot;,up(c)?&quot;bull&quot;:&quot;bear&quot;,1,0)}
+ return out}
+
+// ---------- chart patterns (built on the zigzag swings) ----------
+// First candle from `from` that closes beyond line fn by 0.1 ATR (dir +1 above, -1 below)
+function firstClose(C,A,from,fn,dir){for(let i=mx(0,from);i<C.length;i++){const x=fn(i),a=.1*A[i];if(dir>0?C[i].c>x+a:C[i].c<x-a)return i}return -1}
+// Fakeout rule: a breakout counts as failed when a close is back on the other side within 3 candles
+function judge(C,A,from,fn,dir){const L=C.length,b=firstClose(C,A,from,fn,dir);
+ if(b<0)return{st:&quot;forming&quot;,b:-1};
+ for(let j=b+1;j<=mn(b+3,L-1);j++)if(dir>0?C[j].c<fn(j):C[j].c>fn(j))return{st:&quot;failed&quot;,b,f:j};
+ return{st:&quot;confirmed&quot;,b}}
+
+// Double and triple tops and bottoms
+function doubles(C,A,Z){const out=[],L=C.length;
+ for(let k=0;k+2<Z.length;k++){const p1=Z[k],m=Z[k+1],p2=Z[k+2],top=p1.k==&quot;H&quot;;
+  if(L-1-p2.i>90)continue;
+  const a=A[p2.i],tol=mx(.6*a,p1.p*.0002);
+  if(ab(p1.p-p2.p)>tol*1.5||p2.i-p1.i<5)continue;
+  const pk=top?mx(p1.p,p2.p):mn(p1.p,p2.p),depth=top?mn(p1.p,p2.p)-m.p:m.p-mx(p1.p,p2.p);
+  if(depth<1.5*A[m.i])continue;
+  let bad=0;for(let i=p1.i;i<=p2.i;i++)if(top?C[i].h>pk+tol*1.5:C[i].l<pk-tol*1.5)bad=1;
+  if(bad)continue;
+  let name=top?&quot;Double top&quot;:&quot;Double bottom&quot;,pts=[p1,m,p2],neck=m.p;
+  const p0=Z[k-2],m0=Z[k-1];
+  if(p0&amp;&amp;p0.k==p1.k&amp;&amp;ab(p0.p-p1.p)<=tol*1.5&amp;&amp;ab(m0.p-m.p)<=tol*1.5&amp;&amp;p1.i-p0.i>=5){name=top?&quot;Triple top&quot;:&quot;Triple bottom&quot;;pts=[p0,m0,p1,m,p2];neck=top?mn(m0.p,m.p):mx(m0.p,m.p)}
+  const fn=()=>neck,j=judge(C,A,p2.i+1,fn,top?-1:1);
+  const inv=firstClose(C,A,p2.i+1,()=>pk,top?1:-1);
+  if(inv>=0&amp;&amp;(j.b<0||inv<j.b))continue;
+  if(j.b>=0&amp;&amp;L-1-(j.f||j.b)>40)continue;
+  const h=ab(pk-neck);
+  out.push({name,dir:top?&quot;bear&quot;:&quot;bull&quot;,st:j.st,b:j.b,f:j.f,i0:pts[0].i,i1:p2.i,pts,neck:{a:{i:pts[0].i,p:neck},b:{i:p2.i,p:neck}},fn,target:top?neck-h:neck+h})}
+ // the triple version replaces the double that ends at the same swing
+ return out.filter(o=>!(o.name.startsWith(&quot;Double&quot;)&amp;&amp;out.some(q=>q.name.startsWith(&quot;Triple&quot;)&amp;&amp;q.i1==o.i1)))}
+
+// Head and shoulders, and the inverse
+function headShoulders(C,A,Z){const out=[],L=C.length;
+ for(let k=0;k+4<Z.length;k++){const ls=Z[k],l1=Z[k+1],hd=Z[k+2],l2=Z[k+3],rs=Z[k+4],top=ls.k==&quot;H&quot;;
+  if(L-1-rs.i>90)continue;
+  const a=A[rs.i],ex=top?mn(l1.p,l2.p):mx(l1.p,l2.p),hgt=ab(hd.p-ex);
+  const headOK=top?(hd.p>ls.p+.5*a&amp;&amp;hd.p>rs.p+.5*a):(hd.p<ls.p-.5*a&amp;&amp;hd.p<rs.p-.5*a);
+  if(!headOK||hgt<2*a)continue;
+  if(ab(ls.p-rs.p)>mx(a,.3*hgt)||ab(l1.p-l2.p)>.6*hgt)continue;
+  const sl=(l2.p-l1.p)/(l2.i-l1.i),nk=i=>l1.p+sl*(i-l1.i);
+  const j=judge(C,A,rs.i+1,nk,top?-1:1),inv=firstClose(C,A,rs.i+1,()=>hd.p,top?1:-1);
+  if(inv>=0&amp;&amp;(j.b<0||inv<j.b))continue;
+  if(j.b>=0&amp;&amp;L-1-(j.f||j.b)>40)continue;
+  const h=ab(hd.p-nk(hd.i)),at=j.b>=0?j.b:L-1;
+  out.push({name:top?&quot;Head and shoulders&quot;:&quot;Inverse head and shoulders&quot;,dir:top?&quot;bear&quot;:&quot;bull&quot;,st:j.st,b:j.b,f:j.f,i0:ls.i,i1:rs.i,pts:[ls,l1,hd,l2,rs],neck:{a:{i:l1.i,p:l1.p},b:{i:l2.i,p:l2.p}},fn:nk,target:top?nk(at)-h:nk(at)+h})}
+ return out}
+
+// Two trend lines around price: triangles, wedges, channels and rectangles
+function twoLine(C,A,Z){const out=[],L=C.length,Hs=Z.filter(p=>p.k==&quot;H&quot;),Ls=Z.filter(p=>p.k==&quot;L&quot;);
+ for(const m of[3,2]){const H=Hs.slice(-m),W=Ls.slice(-m);if(H.length<m||W.length<m)continue;
+  const i0=mn(H[0].i,W[0].i),i1=mx(H[m-1].i,W[m-1].i);
+  if(i1-i0<12||i1-i0>120||L-1-i1>mx(10,(i1-i0)*.6))continue;   // 120 candles at most: a longer 'wedge' is just a trend
+  const hA=H[0],hB=H[m-1],lA=W[0],lB=W[m-1];if(hB.i-hA.i<4||lB.i-lA.i<4)continue;
+  const up=i=>hA.p+(hB.p-hA.p)/(hB.i-hA.i)*(i-hA.i),lo=i=>lA.p+(lB.p-lA.p)/(lB.i-lA.i)*(i-lA.i);
+  const a=A[L-1],tol=mx(a,hA.p*.0002);
+  if(m==3&amp;&amp;(ab(H[1].p-up(H[1].i))>tol||ab(W[1].p-lo(W[1].i))>tol))continue;
+  const gS=up(i0)-lo(i0),gE=up(i1)-lo(i1);if(gS<2*a||gE<=0)continue;
+  let bad=0;for(let i=i0;i<=i1;i++)if(C[i].c>up(i)+.5*a||C[i].c<lo(i)-.5*a)bad++;
+  if(bad>1)continue;
+  const du=up(i1)-up(i0),dl=lo(i1)-lo(i0),f=.12*gS,s=.2*gS;
+  const fU=ab(du)<=f,fL=ab(dl)<=f,uU=du>=s,dU=du<=-s,uL=dl>=s,dL=dl<=-s;
+  if(!(fU||uU||dU)||!(fL||uL||dL))continue;
+  const conv=gE<=.75*gS,par=gE>=.85*gS&amp;&amp;gE<=1.15*gS;let name,dir=&quot;neutral&quot;;
+  if(par){if(fU&amp;&amp;fL)name=&quot;Rectangle&quot;;else if(uU&amp;&amp;uL)name=&quot;Ascending channel&quot;;else if(dU&amp;&amp;dL)name=&quot;Descending channel&quot;;else continue}
+  else if(conv){if(fU&amp;&amp;uL){name=&quot;Ascending triangle&quot;;dir=&quot;bull&quot;}else if(fL&amp;&amp;dU){name=&quot;Descending triangle&quot;;dir=&quot;bear&quot;}else if(dU&amp;&amp;uL)name=&quot;Symmetrical triangle&quot;;else if(uU&amp;&amp;uL){name=&quot;Rising wedge&quot;;dir=&quot;bear&quot;}else if(dU&amp;&amp;dL){name=&quot;Falling wedge&quot;;dir=&quot;bull&quot;}else continue}
+  else continue;
+  const bu=firstClose(C,A,i1+1,up,1),bl=firstClose(C,A,i1+1,lo,-1);let st=&quot;forming&quot;,b=-1,bd=0;
+  if(bu>=0&amp;&amp;(bl<0||bu<bl)){b=bu;bd=1}else if(bl>=0){b=bl;bd=-1}
+  if(b>=0){st=&quot;confirmed&quot;;for(let j=b+1;j<=mn(b+3,L-1);j++)if(bd>0?C[j].c<up(j):C[j].c>lo(j)){st=&quot;failed&quot;;break}}
+  if(b>=0&amp;&amp;L-1-b>40)continue;
+  let target=null;if(b>=0&amp;&amp;st==&quot;confirmed&quot;&amp;&amp;!name.includes(&quot;channel&quot;))target=name.includes(&quot;wedge&quot;)?(bd>0?up(i0):lo(i0)):(bd>0?up(b)+gS:lo(b)-gS);
+  if(b>=0&amp;&amp;(name==&quot;Rectangle&quot;||name.includes(&quot;channel&quot;)||(name.includes(&quot;triangle&quot;)&amp;&amp;dir==&quot;neutral&quot;)))dir=bd>0?&quot;bull&quot;:&quot;bear&quot;;
+  out.push({name,dir,st,b,bd,m,i0,i1,up,lo,upper:{a:{i:i0,p:up(i0)},b:{i:i1,p:up(i1)}},lower:{a:{i:i0,p:lo(i0)},b:{i:i1,p:lo(i1)}},target,pts:H.concat(W).sort((x,y)=>x.i-y.i)});
+  break}
+ return out}
+
+// least-squares slope of the closes between two candles (price per candle)
+function lsq(C,i0,i1){const n=i1-i0+1;if(n<2)return 0;let sx=0,sy=0,sxy=0,sxx=0;for(let i=i0;i<=i1;i++){const x=i-i0,y=C[i].c;sx+=x;sy+=y;sxy+=x*y;sxx+=x*x}return(n*sxy-sx*sy)/(n*sxx-sx*sx||1)}
+// Flags and pennants: a fast pole (4+ ATR in 20 candles or less), then a shallow pause of 5-30 candles
+function flags(C,A,Z){const out=[],L=C.length;
+ for(let k=Z.length-2;k>=mx(0,Z.length-6);k--){const p0=Z[k],p1=Z[k+1],a=A[p1.i],pole=ab(p1.p-p0.p),upP=p1.k==&quot;H&quot;;
+  // the pole starts where price last sat near the bottom of the move, not at the first low of a long base
+  let s0=p1.i;while(s0>p0.i&amp;&amp;(upP?C[s0].l>p0.p+.2*pole:C[s0].h<p0.p-.2*pole))s0--;const bars=p1.i-s0;
+  if(pole<4*a||bars>20||bars<2||pole/bars<.7*a)continue;   // a pole is fast: 4+ ATR, at least 0.7 ATR of progress per candle
+  let e=-1;for(let i=p1.i+1;i<L;i++)if(upP?C[i].c>p1.p+.1*A[i]:C[i].c<p1.p-.1*A[i]){e=i;break}
+  const end=e>=0?e-1:L-1,n=end-p1.i;if(n<5||n>30)continue;
+  let hh=-1/0,ll=1/0;for(let i=p1.i+1;i<=end;i++){hh=mx(hh,C[i].h);ll=mn(ll,C[i].l)}
+  if(upP?ll<p1.p-.5*pole:hh>p1.p+.5*pole)continue;       // pulled back more than half the pole
+  const half=p1.i+1+Math.floor(n/2);let r1=0,r2=0,h1=-1/0,l1=1/0,h2=-1/0,l2=1/0;
+  for(let i=p1.i+1;i<=end;i++){if(i<half){h1=mx(h1,C[i].h);l1=mn(l1,C[i].l)}else{h2=mx(h2,C[i].h);l2=mn(l2,C[i].l)}}
+  r1=h1-l1;r2=h2-l2;const sl=lsq(C,p1.i+1,mx(p1.i+3,end-2)),against=upP?sl<=.02*a:sl>=-.02*a,pen=r1>0&amp;&amp;r2<.7*r1;
+  if(!against&amp;&amp;!pen)continue;
+  let st=&quot;forming&quot;,b=-1;
+  if(e>=0){b=e;st=&quot;confirmed&quot;;for(let j=e+1;j<=mn(e+3,L-1);j++)if(upP?C[j].c<p1.p:C[j].c>p1.p){st=&quot;failed&quot;;break}}
+  if(b>=0&amp;&amp;L-1-b>40)continue;
+  out.push({name:(upP?&quot;Bull &quot;:&quot;Bear &quot;)+(pen&amp;&amp;!against?&quot;pennant&quot;:pen&amp;&amp;Math.abs(sl)<.02*a?&quot;pennant&quot;:&quot;flag&quot;),dir:upP?&quot;bull&quot;:&quot;bear&quot;,st,b,i0:s0,i1:end,pole:{a:{i:s0,p:upP?C[s0].l:C[s0].h},b:p1},box:{i0:p1.i,i1:end,hi:hh,lo:ll},target:b>=0?(upP?C[b].c+pole:C[b].c-pole):null,pts:[{i:s0,p:upP?C[s0].l:C[s0].h},p1]});
+  break}
+ return out}
+
+function chartPatterns(C,A,Z){const L=C.length,all=[].concat(doubles(C,A,Z),headShoulders(C,A,Z),twoLine(C,A,Z),flags(C,A,Z));
+ const age=o=>L-1-(o.f||(o.b>=0?o.b:o.i1)),pri=o=>/shoulders/.test(o.name)?5:/Triple/.test(o.name)?3.5:/Double|flag|pennant/.test(o.name)?3:o.m==2?2.5:4;   // a two-touch triangle is weaker than a double top
+ const span=o=>[o.i0,mx(o.i1,o.b>=0?o.b:0)],ov=(x,y)=>{const[a0,a1]=span(x),[b0,b1]=span(y),w=mn(a1,b1)-mx(a0,b0);return w>0?w/mn(a1-a0,b1-b0):0};
+ const live=all.filter(o=>age(o)<=60).sort((x,y)=>pri(y)-pri(x)||age(x)-age(y)),keep=[];
+ // when two readings cover mostly the same candles, only the more specific one is kept
+ for(const o of live)if(!keep.some(q=>ov(o,q)>=.5))keep.push(o);
+ return keep.sort((x,y)=>age(x)-age(y)).slice(0,5)}
+
+// ---------- premium / discount and Fibonacci of the last swing leg ----------
+function fib(Z){if(Z.length<2)return null;const a=Z[Z.length-2],b=Z[Z.length-1],up=b.k==&quot;H&quot;,r=ab(b.p-a.p),at=f=>up?b.p-r*f:b.p+r*f;
+ return{a,b,up,eq:at(.5),levels:[.382,.5,.618,.786].map(f=>({f,p:at(f)}))}}
+
+// ---------- liquidity: equal highs / equal lows and the sweeps of them ----------
+function liquidity(C,A,Z){const L=C.length,res={lines:[],ev:[]};
+ for(const k of[&quot;H&quot;,&quot;L&quot;]){const pts=Z.filter(p=>p.k==k).slice(-8),got=[];
+  for(let x=0;x<pts.length;x++)for(let y=x+1;y<pts.length;y++){
+   const p=pts[x],q=pts[y],a=A[q.i],tol=mx(.3*a,p.p*.00015);if(ab(p.p-q.p)>tol||q.i-p.i<3)continue;
+   const lvl=k==&quot;H&quot;?mx(p.p,q.p):mn(p.p,q.p);let ok=1;
+   for(let i=p.i+1;i<q.i;i++)if(k==&quot;H&quot;?C[i].c>lvl+tol:C[i].c<lvl-tol){ok=0;break}
+   if(!ok)continue;
+   let st=&quot;resting&quot;,at=-1;
+   for(let i=q.i+1;i<L;i++){
+    if(k==&quot;H&quot;?C[i].c>lvl+.1*A[i]:C[i].c<lvl-.1*A[i]){st=&quot;taken&quot;;at=i;break}
+    if(k==&quot;H&quot;?C[i].h>lvl+.05*A[i]:C[i].l<lvl-.05*A[i]){st=&quot;swept&quot;;at=i;break}}
+   if(got.some(g=>ab(g.lvl-lvl)<=tol))continue;
+   got.push({k:k==&quot;H&quot;?&quot;EQH&quot;:&quot;EQL&quot;,lvl,a:p.i,b:q.i,st,at});
+   if(st==&quot;swept&quot;&amp;&amp;L-1-at<=40)res.ev.push({i:at,t:C[at].t,type:&quot;SWEEP&quot;,dir:k==&quot;H&quot;?&quot;bear&quot;:&quot;bull&quot;,lvl,txt:(k==&quot;H&quot;?&quot;Sweep of equal highs&quot;:&quot;Sweep of equal lows&quot;)+&quot;, closed back inside&quot;})}
+  res.lines=res.lines.concat(got)}
+ res.lines=res.lines.filter(o=>o.st==&quot;resting&quot;||L-1-o.at<=60);return res}
+
+// ---------- order blocks: the last opposite candle before the move that broke structure ----------
+function orderBlocks(C,A,sev){const L=C.length,out=[];
+ for(const e of sev.slice(-8)){const k=e.i,bull=e.dir==&quot;bull&quot;;let j=-1;
+  for(let x=k-1;x>=mx(0,k-12);x--)if(bull?C[x].c<C[x].o:C[x].c>C[x].o){j=x;break}
+  if(j<0)continue;
+  let far=0;for(let x=j+1;x<=k;x++)far=bull?mx(far,C[x].h-C[j].h):mx(far,C[j].l-C[x].l);
+  if(far<A[j])continue;
+  const lo=C[j].l,hi=C[j].h;let st=&quot;fresh&quot;;
+  for(let i=k+1;i<L;i++){if(bull?C[i].c<lo:C[i].c>hi){st=&quot;broken&quot;;break}if(st==&quot;fresh&quot;&amp;&amp;(bull?C[i].l<=hi:C[i].h>=lo))st=&quot;touched&quot;}
+  if(st==&quot;broken&quot;)continue;
+  out.push({i:j,k,dir:e.dir,lo,hi,st,from:e.type})}
+ return out}
+
+// ---------- fair value gaps (imbalance): a gap between candle 1 and candle 3 that price has not filled ----------
+function fvgs(C,A){const L=C.length,raw=[];
+ for(let i=2;i<L;i++){const a=C[i-2],m=C[i-1],c=C[i];
+  if(c.l>a.h&amp;&amp;c.l-a.h>=.3*A[i]&amp;&amp;m.c>m.o)raw.push({i:i-1,dir:&quot;bull&quot;,lo:a.h,hi:c.l});
+  else if(c.h<a.l&amp;&amp;a.l-c.h>=.3*A[i]&amp;&amp;m.c<m.o)raw.push({i:i-1,dir:&quot;bear&quot;,lo:c.h,hi:a.l})}
+ const res=[];
+ for(const f of raw){let fill=0,end=-1;
+  for(let j=f.i+2;j<L;j++){
+   if(f.dir==&quot;bull&quot;){if(C[j].l<f.hi)fill=mx(fill,f.hi-mx(C[j].l,f.lo));if(C[j].l<=f.lo){end=j;break}}
+   else{if(C[j].h>f.lo)fill=mx(fill,mn(C[j].h,f.hi)-f.lo);if(C[j].h>=f.hi){end=j;break}}}
+  if(end<0&amp;&amp;L-1-f.i<=150){f.fill=fill/(f.hi-f.lo);res.push(f)}}
+ return res.slice(-6)}
+
+// ---------- everything together ----------
+const dn2=d=>d==&quot;bull&quot;?&quot;Bullish&quot;:d==&quot;bear&quot;?&quot;Bearish&quot;:&quot;&quot;;
+function analyze(C,o){o=o||{};const n=o.n||5,L=C.length;if(L<40)return null;
+ const A=atr(C),P=pivots(C,n),Z=zigzag(P,A),Zp=zigzag(P,A,3),lab=labels(Z),tr=trendOf(Z),st=structure(C,n,P);   // Zp: coarse swings, only big moves count for chart patterns
+ const all=srZones(C,P,A),zs=pickZones(all),zev=zoneEvents(C,A,zs),tl=trendlines(C,A,Z),tev=trendlineEvents(C,tl);
+ const cn=candlePatterns(C,A,all),cp=chartPatterns(C,A,Zp),fb=fib(Z),lq=liquidity(C,A,Z),ob=orderBlocks(C,A,st.ev),fv=fvgs(C,A);
+ const ev=[];
+ for(const e of st.ev)ev.push(Object.assign({},e,{txt:dn2(e.dir)+&quot; &quot;+e.type+(e.type==&quot;CHoCH&quot;?&quot; (trend may be turning &quot;+(e.dir==&quot;bull&quot;?&quot;up&quot;:&quot;down&quot;)+&quot;)&quot;:&quot; (structure continues &quot;+(e.dir==&quot;bull&quot;?&quot;up&quot;:&quot;down&quot;)+&quot;)&quot;)}));
+ for(const e of zev.concat(tev,lq.ev))ev.push(e);
+ for(const c of cn)ev.push({i:c.i,t:c.t,type:&quot;CNDL&quot;,dir:c.dir,name:c.name,lvl:null,lv:c.lvl,txt:c.name+(c.lvl?&quot; at a key level&quot;:&quot;&quot;)});
+ for(const p of cp){
+  if(p.st==&quot;confirmed&quot;)ev.push({i:p.b,t:C[p.b].t,type:&quot;CP&quot;,dir:p.dir,name:p.name,txt:p.name+&quot;: breakout &quot;+(p.bd?p.bd>0?&quot;up&quot;:&quot;down&quot;:p.dir==&quot;bull&quot;?&quot;up&quot;:&quot;down&quot;)});
+  if(p.st==&quot;failed&quot;)ev.push({i:p.f||p.b,t:C[p.f||p.b].t,type:&quot;CP&quot;,dir:p.dir==&quot;bull&quot;?&quot;bear&quot;:&quot;bull&quot;,name:p.name,txt:p.name+&quot;: failed breakout (fakeout)&quot;})}
+ for(const b of ob)ev.push({i:b.k,t:C[b.k].t,type:&quot;OB&quot;,dir:b.dir,txt:dn2(b.dir)+&quot; order block formed&quot;,lvl:(b.lo+b.hi)/2});
+ for(const f of fv)ev.push({i:f.i+1,t:C[f.i+1].t,type:&quot;FVG&quot;,dir:f.dir,txt:dn2(f.dir)+&quot; fair value gap formed&quot;,lvl:(f.lo+f.hi)/2});
+ for(const e of ev)e.id=[e.type,e.i,e.dir,e.name||(e.lvl!=null?Math.round(e.lvl*1e4):&quot;&quot;)].join(&quot;|&quot;);
+ ev.sort((x,y)=>y.i-x.i);
+ const price=C[L-1].c,S=zs.filter(z=>z.role==&quot;S&quot;).sort((x,y)=>y.hi-x.hi)[0],R=zs.filter(z=>z.role==&quot;R&quot;).sort((x,y)=>x.lo-y.lo)[0];
+ return{A,P,Z,lab,trend:tr,st,all,zs,zev,tl,tev,cn,cp,fib:fb,lq,ob,fv,ev,price,nearS:S||null,nearR:R||null,n}}
+
+// Trend of a higher timeframe (used for the bias row)
+function bias(C,n){if(C.length<40)return null;const A=atr(C);return trendOf(zigzag(pivots(C,n||5),A))}
+
+return{atr,pivots,zigzag,labels,trendOf,structure,srZones,pickZones,zoneEvents,trendlines,trendlineEvents,candlePatterns,doubles,headShoulders,twoLine,flags,chartPatterns,fib,liquidity,orderBlocks,fvgs,analyze,bias};
+})();
+if(typeof module!=&quot;undefined&quot;)module.exports=TA;
+</script>
+<script>// Tracelyt Technical: the candle chart, drawn on a canvas.
+// It only reads shared state: K (candles), AN (analysis from tech-engine.js), LAY (which layers are on), V (view), MS (mouse), SY (symbol info)
+const COL={up:&quot;#2fd18b&quot;,dn:&quot;#ff5c6c&quot;,tx:&quot;#e6ebf7&quot;,mut:&quot;#8b97b8&quot;,grid:&quot;#141c36&quot;,ln:&quot;#1f2a4a&quot;,sup:&quot;#2fd18b&quot;,res:&quot;#ff5c6c&quot;,mid:&quot;#ffb703&quot;,tls:&quot;#4cc9f0&quot;,tlr:&quot;#ffb703&quot;,pat:&quot;#b388ff&quot;,ob:&quot;#ff8a2a&quot;,fvg:&quot;#5aa9ff&quot;};
+const nf=p=>p.toLocaleString(&quot;en&quot;,{minimumFractionDigits:2,maximumFractionDigits:p>=100?2:p>=1?4:6});
+const G={W:0,H:0,dpr:1,pw:0,ph:0,pp:0,lo:0,hi:1,padR:72,padB:26,used:[]};
+const gx=i=>(i-(V.vr-V.n)+.5)/V.n*G.pw,gy=p=>6+(G.hi-p)/(G.hi-G.lo)*(G.pp-6);
+const idxAt=x=>Math.round(V.vr-V.n+x/G.pw*V.n-.5);
+const AB={&quot;Hammer&quot;:&quot;Ham&quot;,&quot;Hanging man&quot;:&quot;HM&quot;,&quot;Inverted hammer&quot;:&quot;IH&quot;,&quot;Shooting star&quot;:&quot;SS&quot;,&quot;Bullish engulfing&quot;:&quot;Eng&quot;,&quot;Bearish engulfing&quot;:&quot;Eng&quot;,&quot;Bullish harami&quot;:&quot;Har&quot;,&quot;Bearish harami&quot;:&quot;Har&quot;,&quot;Piercing line&quot;:&quot;Pier&quot;,&quot;Dark cloud cover&quot;:&quot;DCC&quot;,&quot;Tweezer top&quot;:&quot;Twz&quot;,&quot;Tweezer bottom&quot;:&quot;Twz&quot;,&quot;Morning star&quot;:&quot;MS&quot;,&quot;Evening star&quot;:&quot;ES&quot;,&quot;Three white soldiers&quot;:&quot;3WS&quot;,&quot;Three black crows&quot;:&quot;3BC&quot;,&quot;Doji&quot;:&quot;Doji&quot;,&quot;Inside bar&quot;:&quot;IB&quot;,&quot;Bullish marubozu&quot;:&quot;Maru&quot;,&quot;Bearish marubozu&quot;:&quot;Maru&quot;};
+const EVL={BRK:&quot;Break&quot;,FAKE:&quot;Fakeout&quot;,RETEST:&quot;Retest&quot;,SWEEP:&quot;Sweep&quot;,TLB:&quot;TL break&quot;,TLF:&quot;TL fakeout&quot;};
+
+function fitCanvas(cv,box){const r=box.getBoundingClientRect();G.dpr=window.devicePixelRatio||1;G.W=Math.max(320,Math.floor(r.width));G.H=Math.max(300,Math.floor(r.height));
+ cv.width=G.W*G.dpr;cv.height=G.H*G.dpr;cv.style.width=G.W+&quot;px&quot;;cv.style.height=G.H+&quot;px&quot;}
+function fitView(){const L=K.length;V.n=Math.min(130,Math.max(30,L));V.vr=L-1+Math.round(V.n*.08)}
+function clampView(){const L=K.length;V.n=Math.max(20,Math.min(V.n,Math.max(40,L+60),1000));V.vr=Math.max(Math.min(V.n*.4,L-1),Math.min(V.vr,L-1+V.n*.5))}
+
+function niceTicks(lo,hi,n){const r=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(r))),f=r/m,s=(f<1.5?1:f<3?2:f<7?5:10)*m,o=[];for(let v=Math.ceil(lo/s)*s;v<=hi;v+=s)o.push(v);return o}
+const two=n=>String(n).padStart(2,&quot;0&quot;),MON=[&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mar&quot;,&quot;Apr&quot;,&quot;May&quot;,&quot;Jun&quot;,&quot;Jul&quot;,&quot;Aug&quot;,&quot;Sep&quot;,&quot;Oct&quot;,&quot;Nov&quot;,&quot;Dec&quot;];
+function tlabel(t,tf,first){const d=new Date(t);
+ if(tf==&quot;1d&quot;||tf==&quot;1w&quot;)return MON[d.getMonth()]+&quot; &quot;+d.getDate();
+ const hm=two(d.getHours())+&quot;:&quot;+two(d.getMinutes());return first||(d.getHours()==0&amp;&amp;d.getMinutes()==0)?MON[d.getMonth()]+&quot; &quot;+d.getDate()+&quot; &quot;+hm:hm}
+
+function lab(c,s,x,y,col,al,size,w){c.font=(w||&quot;600&quot;)+&quot; &quot;+(size||11)+&quot;px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const tw=c.measureText(s).width,x0=al==&quot;right&quot;?x-tw:al==&quot;center&quot;?x-tw/2:x;
+ for(let t=0;t<4;t++){const yy=y+(t%2?1:-1)*Math.ceil(t/2)*(size||11)*1.15,r=[x0-2,yy-(size||11),x0+tw+2,yy+3];
+  if(r[2]<0||r[0]>G.pw)return;
+  if(!G.used.some(u=>r[0]<u[2]&amp;&amp;r[2]>u[0]&amp;&amp;r[1]<u[3]&amp;&amp;r[3]>u[1])){G.used.push(r);c.fillStyle=col;c.textAlign=&quot;left&quot;;c.fillText(s,x0,yy);return}}}
+function rect(c,i0,i1,p0,p1,fill,stroke,dash){const x0=Math.max(0,gx(i0)),x1=Math.min(G.pw,i1==null?G.pw:gx(i1)),y0=gy(p1),y1=gy(p0);if(x1<=x0||y1<0||y0>G.pp)return;
+ c.fillStyle=fill;c.fillRect(x0,y0,x1-x0,y1-y0);if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.setLineDash(dash||[]);c.strokeRect(x0+.5,y0+.5,x1-x0-1,y1-y0-1);c.setLineDash([])}}
+function seg(c,a,b,col,w,dash){c.strokeStyle=col;c.lineWidth=w||1.4;c.setLineDash(dash||[]);c.beginPath();c.moveTo(gx(a.i),gy(a.p));c.lineTo(gx(b.i),gy(b.p));c.stroke();c.setLineDash([])}
+const dcol=d=>d==&quot;bull&quot;?COL.up:d==&quot;bear&quot;?COL.dn:COL.mut;
+
+function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;c.setTransform(G.dpr,0,0,G.dpr,0,0);c.clearRect(0,0,G.W,G.H);G.used=[];
+ if(!L){c.fillStyle=COL.mut;c.font=&quot;13px system-ui&quot;;c.fillText(MS.msg||&quot;Loading candles…&quot;,16,28);return}
+ G.pw=G.W-G.padR;G.ph=G.H-G.padB;const volH=Math.round(G.ph*.13);G.pp=G.ph-volH-6;
+ const i0=Math.max(0,Math.floor(V.vr-V.n)),i1=Math.min(L-1,Math.ceil(V.vr));let lo=1/0,hi=-1/0,vm=0;
+ for(let i=i0;i<=i1;i++){lo=Math.min(lo,K[i].l);hi=Math.max(hi,K[i].h);vm=Math.max(vm,K[i].v)}
+ if(!isFinite(lo)){lo=K[L-1].l;hi=K[L-1].h}const pad=(hi-lo||hi*.01)*.07;G.lo=lo-pad;G.hi=hi+pad;
+ const bw=G.pw/V.n;
+ // grid and price axis
+ c.font=&quot;11px system-ui,-apple-system,Segoe UI,sans-serif&quot;;c.textAlign=&quot;left&quot;;
+ for(const v of niceTicks(G.lo,G.hi,7)){const y=Math.round(gy(v))+.5;c.strokeStyle=COL.grid;c.lineWidth=1;c.beginPath();c.moveTo(0,y);c.lineTo(G.pw,y);c.stroke();c.fillStyle=COL.mut;c.fillText(nf(v),G.pw+6,y+4)}
+ // time axis
+ const stepB=Math.max(1,Math.round(95/bw));let lastDay=-1;
+ for(let i=Math.ceil(i0/stepB)*stepB;i<=i1;i+=stepB){if(!K[i])continue;const x=gx(i),d=new Date(K[i].t).getDate();c.strokeStyle=COL.grid;c.beginPath();c.moveTo(Math.round(x)+.5,0);c.lineTo(Math.round(x)+.5,G.ph);c.stroke();
+  c.fillStyle=COL.mut;c.textAlign=&quot;center&quot;;c.fillText(tlabel(K[i].t,MS.tf,d!=lastDay&amp;&amp;lastDay!=-1),x,G.H-8);lastDay=d}
+ c.textAlign=&quot;left&quot;;
+ const LY=LAY||{};
+ if(AN){
+  // ----- zones, order blocks, FVG, premium/discount (drawn behind the candles)
+  if(LY.fib&amp;&amp;AN.fib){const f=AN.fib,a=f.a,b=f.b,top=Math.max(a.p,b.p),bot=Math.min(a.p,b.p);
+   rect(c,Math.min(a.i,b.i),null,f.eq,top,&quot;rgba(255,92,108,.06)&quot;);rect(c,Math.min(a.i,b.i),null,bot,f.eq,&quot;rgba(47,209,139,.06)&quot;);
+   c.setLineDash([2,4]);c.strokeStyle=&quot;#8b97b8&quot;;c.lineWidth=1;
+   for(const l of f.levels){const y=gy(l.p);c.beginPath();c.moveTo(Math.max(0,gx(b.i)),y);c.lineTo(G.pw,y);c.stroke();lab(c,l.f==.5?&quot;EQ 50%&quot;:String(l.f),G.pw-4,y-3,&quot;#8b97b8&quot;,&quot;right&quot;,10)}
+   c.setLineDash([])}
+  if(LY.sr)for(const z of AN.zs){const col=z.role==&quot;S&quot;?&quot;47,209,139&quot;:z.role==&quot;R&quot;?&quot;255,92,108&quot;:&quot;255,183,3&quot;;
+   rect(c,z.first,null,z.lo,z.hi,&quot;rgba(&quot;+col+&quot;,.11)&quot;,&quot;rgba(&quot;+col+&quot;,.35)&quot;);
+   lab(c,(z.role==&quot;S&quot;?&quot;Support&quot;:z.role==&quot;R&quot;?&quot;Resistance&quot;:&quot;Zone&quot;)+&quot; x&quot;+z.touches+(z.flip?&quot; (flipped)&quot;:&quot;&quot;),Math.max(gx(z.first),4)+4,gy(z.hi)+12,&quot;rgba(&quot;+col+&quot;,.95)&quot;,&quot;left&quot;,10)}
+  const OBS=AN.ob.slice(-3),FVS=AN.fv.filter(f=>f.fill<.5).slice(-5);   // newest few only, so the chart stays readable
+  if(LY.ob)for(const o of OBS)rect(c,o.i,null,o.lo,o.hi,&quot;rgba(255,138,42,&quot;+(o.st==&quot;fresh&quot;?&quot;.16&quot;:&quot;.08&quot;)+&quot;)&quot;,&quot;rgba(255,138,42,.55)&quot;,o.st==&quot;fresh&quot;?[]:[3,3]);
+  if(LY.ob)for(const o of OBS)lab(c,&quot;OB &quot;+(o.dir==&quot;bull&quot;?&quot;↑&quot;:&quot;↓&quot;)+(o.st==&quot;touched&quot;?&quot; (touched)&quot;:&quot;&quot;),Math.max(gx(o.i),4)+4,gy(o.hi)+12,COL.ob,&quot;left&quot;,10);
+  if(LY.fvg)for(const f of FVS){rect(c,f.i,null,f.lo,f.hi,&quot;rgba(90,169,255,.13)&quot;,&quot;rgba(90,169,255,.4)&quot;);lab(c,&quot;FVG &quot;+(f.dir==&quot;bull&quot;?&quot;↑&quot;:&quot;↓&quot;)+(f.fill>0?&quot; (&quot;+Math.round(f.fill*100)+&quot;% filled)&quot;:&quot;&quot;),Math.max(gx(f.i),4)+4,gy(f.hi)+11,COL.fvg,&quot;left&quot;,10)}
+  if(LY.liq)for(const l of AN.lq.lines){if(l.st!=&quot;resting&quot;)continue;const y=gy(l.lvl);c.strokeStyle=&quot;#c9a7ff&quot;;c.lineWidth=1;c.setLineDash([5,4]);c.beginPath();c.moveTo(Math.max(0,gx(l.a)),y);c.lineTo(G.pw,y);c.stroke();c.setLineDash([]);lab(c,l.k+&quot; (liquidity)&quot;,G.pw-4,y-3,&quot;#c9a7ff&quot;,&quot;right&quot;,10)}
+ }
+ // ----- weekend candles of the gold contract (shaded)
+ if(typeof SYI!=&quot;undefined&quot;&amp;&amp;SYI&amp;&amp;SYI.wk&amp;&amp;MS.tf!=&quot;1d&quot;&amp;&amp;MS.tf!=&quot;1w&quot;){c.fillStyle=&quot;rgba(139,151,184,.07)&quot;;for(let i=i0;i<=i1;i++)if(wkend(K[i].t))c.fillRect(gx(i)-bw/2,0,bw+.6,G.ph)}
+ // ----- volume
+ for(let i=i0;i<=i1;i++){const k=K[i],x=gx(i),h=vm?k.v/vm*volH:0;c.fillStyle=k.c>=k.o?&quot;rgba(47,209,139,.22)&quot;:&quot;rgba(255,92,108,.22)&quot;;c.fillRect(x-bw*.35,G.ph-h,Math.max(1,bw*.7),h)}
+ // ----- trendlines and chart patterns
+ if(AN&amp;&amp;LY.tl)for(const o of AN.tl){const col=o.kind==&quot;L&quot;?COL.tls:COL.tlr,end=o.brk<0?Math.floor(V.vr):Math.min(K.length-1,o.brk+4),ep={i:end,p:o.at(end)};
+  seg(c,{i:o.a.i,p:o.a.p},ep,col,1.6,o.brk<0?[]:[6,4]);
+  lab(c,(o.kind==&quot;L&quot;?&quot;Rising support&quot;:&quot;Falling resistance&quot;)+(o.brk>=0?&quot; (broken)&quot;:&quot; x&quot;+o.touches),gx(end)-6,gy(ep.p)+(o.kind==&quot;L&quot;?14:-6),col,&quot;right&quot;,10)}
+ if(AN&amp;&amp;LY.pat)for(const p of AN.cp){const col=COL.pat,stc=p.st==&quot;confirmed&quot;?(p.dir==&quot;bull&quot;?COL.up:p.dir==&quot;bear&quot;?COL.dn:col):p.st==&quot;failed&quot;?&quot;#ffb703&quot;:col;
+  const title=p.name+(p.st==&quot;forming&quot;?&quot; (forming)&quot;:p.st==&quot;confirmed&quot;?&quot; (breakout)&quot;:&quot; (failed)&quot;);let tx=null,ty=null;
+  if(p.pts&amp;&amp;p.neck){c.strokeStyle=col;c.lineWidth=1.6;c.beginPath();p.pts.forEach((q,k)=>{k?c.lineTo(gx(q.i),gy(q.p)):c.moveTo(gx(q.i),gy(q.p))});c.stroke();
+   const e=p.b>=0?Math.min(K.length-1,p.b+3):Math.min(Math.floor(V.vr),p.i1+10);
+   const na=p.neck.a,nb=p.neck.b,sl=nb.i!=na.i?(nb.p-na.p)/(nb.i-na.i):0;seg(c,{i:na.i,p:na.p},{i:e,p:na.p+sl*(e-na.i)},&quot;#e6ebf7&quot;,1.2,[6,4]);
+   tx=p.pts[Math.floor(p.pts.length/2)];ty=tx.k==&quot;H&quot;?-8:16}
+  else if(p.upper){const e=p.b>=0?Math.min(K.length-1,p.b+2):Math.min(Math.floor(V.vr),p.i1+Math.round((p.i1-p.i0)*.4)),mid=Math.round((p.i0+p.i1)/2);
+   seg(c,p.upper.a,{i:e,p:p.up(e)},col,1.6);seg(c,p.lower.a,{i:e,p:p.lo(e)},col,1.6);tx={i:mid,p:p.up(mid)};ty=-8}
+  else if(p.pole){seg(c,p.pole.a,p.pole.b,col,1.8);rect(c,p.box.i0,p.box.i1,p.box.lo,p.box.hi,&quot;rgba(179,136,255,.10)&quot;,col,[4,3]);tx={i:p.box.i0,p:p.box.hi};ty=-8}
+  if(p.target!=null&amp;&amp;p.st==&quot;confirmed&quot;){const y=gy(p.target),x0=gx(p.b);c.strokeStyle=stc;c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.moveTo(Math.max(0,x0),y);c.lineTo(Math.min(G.pw,x0+bw*18),y);c.stroke();c.setLineDash([]);lab(c,&quot;Target &quot;+nf(p.target),Math.min(G.pw,x0+bw*18),y-3,stc,&quot;right&quot;,10)}
+  if(tx)lab(c,title,gx(tx.i),gy(tx.p)+ty,stc,&quot;center&quot;,11,&quot;700&quot;)}
+ // ----- candles
+ for(let i=i0;i<=i1;i++){const k=K[i],x=gx(i),up=k.c>=k.o,col=up?COL.up:COL.dn,w=Math.max(1,Math.floor(bw*.68));
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=1;c.beginPath();c.moveTo(Math.round(x)+.5,gy(k.h));c.lineTo(Math.round(x)+.5,gy(k.l));c.stroke();
+  const y0=gy(Math.max(k.o,k.c)),y1=gy(Math.min(k.o,k.c));c.fillRect(Math.round(x-w/2),y0,w,Math.max(1,y1-y0))}
+ if(AN){
+  // ----- structure: swing labels, BOS and CHoCH
+  if(LY.struct){const pts=AN.lab.slice(-16);for(const p of pts){if(!p.lb||p.i<i0||p.i>i1)continue;const up=p.lb==&quot;HH&quot;||p.lb==&quot;HL&quot;;lab(c,p.lb,gx(p.i),p.k==&quot;H&quot;?gy(p.p)-7:gy(p.p)+15,up?COL.up:COL.dn,&quot;center&quot;,10,&quot;700&quot;)}
+   for(const e of AN.st.ev.slice(-7)){if(e.i<i0)continue;const y=gy(e.lvl),col=e.dir==&quot;bull&quot;?COL.up:COL.dn;c.strokeStyle=col;c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(gx(e.from),y);c.lineTo(gx(e.i),y);c.stroke();c.setLineDash([]);
+    lab(c,e.type,(gx(e.from)+gx(e.i))/2,e.dir==&quot;bull&quot;?y-4:y+13,col,&quot;center&quot;,10,&quot;700&quot;)}}
+  // ----- candlestick patterns
+  if(LY.cn){const seen={};for(const p of AN.cn.slice().sort((a,b)=>b.n-a.n)){if(p.i<i0||p.i>i1||seen[p.i])continue;
+   if(!(LY.cnall||p.lvl))continue;seen[p.i]=1;
+   const k=K[p.i],x=gx(p.i),col=p.dir==&quot;bull&quot;?COL.up:p.dir==&quot;bear&quot;?COL.dn:COL.mut,below=p.dir!=&quot;bear&quot;;
+   c.fillStyle=col;c.beginPath();if(below){const y=gy(k.l)+6;c.moveTo(x,y);c.lineTo(x-4,y+7);c.lineTo(x+4,y+7)}else{const y=gy(k.h)-6;c.moveTo(x,y);c.lineTo(x-4,y-7);c.lineTo(x+4,y-7)}c.fill();
+   lab(c,(AB[p.name]||p.name)+(p.lvl?&quot;*&quot;:&quot;&quot;),x,below?gy(k.l)+27:gy(k.h)-17,col,&quot;center&quot;,10,&quot;700&quot;)}}
+  // ----- breakouts, fakeouts, sweeps, retests
+  for(const e of AN.ev){if(!EVL[e.type]||e.i<i0||e.i>i1)continue;if(e.type==&quot;TLB&quot;||e.type==&quot;TLF&quot;){if(!LY.tl)continue}else if(!(LY.sr||LY.liq))continue;
+   const x=gx(e.i),y=gy(e.lvl),col=e.type==&quot;FAKE&quot;||e.type==&quot;TLF&quot;?&quot;#ffb703&quot;:dcol(e.dir);c.fillStyle=col;c.beginPath();c.moveTo(x,y-5);c.lineTo(x+5,y);c.lineTo(x,y+5);c.lineTo(x-5,y);c.fill();
+   lab(c,EVL[e.type],x,e.dir==&quot;bull&quot;?y+19:y-9,col,&quot;center&quot;,10,&quot;700&quot;)}}
+ // ----- last price
+ const lp=K[L-1].c,ly=gy(lp);if(ly>0&amp;&amp;ly<G.pp){c.strokeStyle=K[L-1].c>=K[L-1].o?COL.up:COL.dn;c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.moveTo(0,ly);c.lineTo(G.pw,ly);c.stroke();c.setLineDash([]);
+  c.fillStyle=K[L-1].c>=K[L-1].o?COL.up:COL.dn;c.fillRect(G.pw+1,ly-9,G.padR-2,18);c.fillStyle=&quot;#0a0f1e&quot;;c.font=&quot;700 11px system-ui&quot;;c.textAlign=&quot;left&quot;;c.fillText(nf(lp),G.pw+5,ly+4)}
+ // ----- crosshair
+ if(MS.x!=null&amp;&amp;MS.x<G.pw&amp;&amp;MS.y<G.ph){c.strokeStyle=&quot;rgba(230,235,247,.35)&quot;;c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(MS.x+.5,0);c.lineTo(MS.x+.5,G.ph);c.moveTo(0,MS.y+.5);c.lineTo(G.pw,MS.y+.5);c.stroke();c.setLineDash([]);
+  if(MS.y<G.pp){const p=G.hi-(MS.y-6)/(G.pp-6)*(G.hi-G.lo);c.fillStyle=&quot;#2a3659&quot;;c.fillRect(G.pw+1,MS.y-9,G.padR-2,18);c.fillStyle=&quot;#e6ebf7&quot;;c.font=&quot;11px system-ui&quot;;c.textAlign=&quot;left&quot;;c.fillText(nf(p),G.pw+5,MS.y+4)}}
+}
+</script>
+<script>
+&quot;use strict&quot;;
+// ---------- settings ----------
+const SYM={BTCUSDT:{n:&quot;BTC&quot;,full:&quot;Bitcoin, Binance spot&quot;,src:&quot;spot&quot;,wk:false},XAUUSDT:{n:&quot;Gold&quot;,full:&quot;Gold (XAUUSDT perpetual, Binance Futures)&quot;,src:&quot;fut&quot;,wk:true}};
+const TFS=[&quot;1m&quot;,&quot;5m&quot;,&quot;15m&quot;,&quot;1h&quot;,&quot;4h&quot;,&quot;1d&quot;,&quot;1w&quot;],TFN={&quot;1m&quot;:&quot;1m&quot;,&quot;5m&quot;:&quot;5m&quot;,&quot;15m&quot;:&quot;15m&quot;,&quot;1h&quot;:&quot;1h&quot;,&quot;4h&quot;:&quot;4h&quot;,&quot;1d&quot;:&quot;1D&quot;,&quot;1w&quot;:&quot;1W&quot;};
+const HOSTS={spot:[&quot;https://api.binance.com/api/v3&quot;,&quot;https://data-api.binance.vision/api/v3&quot;],fut:[&quot;https://fapi.binance.com/fapi/v1&quot;]};
+const WSU={spot:&quot;wss://stream.binance.com:9443/stream&quot;,fut:&quot;wss://fstream.binance.com/market/stream&quot;};
+const LAYERS=[[&quot;struct&quot;,&quot;Structure (HH/HL, BOS, CHoCH)&quot;],[&quot;sr&quot;,&quot;Support / Resistance&quot;],[&quot;tl&quot;,&quot;Trendlines&quot;],[&quot;pat&quot;,&quot;Chart patterns&quot;],[&quot;cn&quot;,&quot;Candlesticks&quot;],[&quot;liq&quot;,&quot;Liquidity&quot;],[&quot;ob&quot;,&quot;Order blocks&quot;],[&quot;fvg&quot;,&quot;FVG&quot;],[&quot;fib&quot;,&quot;Premium / Discount&quot;]];
+const EVT=[[&quot;BOS&quot;,&quot;Break of structure&quot;],[&quot;CHoCH&quot;,&quot;Change of character&quot;],[&quot;BRK&quot;,&quot;Support/resistance breakout&quot;],[&quot;FAKE&quot;,&quot;Fakeout&quot;],[&quot;RETEST&quot;,&quot;Retest&quot;],[&quot;SWEEP&quot;,&quot;Liquidity sweep&quot;],[&quot;TLB&quot;,&quot;Trendline break&quot;],[&quot;TLF&quot;,&quot;Trendline fakeout&quot;],[&quot;CP&quot;,&quot;Chart pattern breakout / failure&quot;],[&quot;CNDL&quot;,&quot;Candlestick at a key level&quot;],[&quot;OB&quot;,&quot;New order block&quot;],[&quot;FVG&quot;,&quot;New fair value gap&quot;]];
+const EVD=[&quot;BOS&quot;,&quot;CHoCH&quot;,&quot;BRK&quot;,&quot;FAKE&quot;,&quot;SWEEP&quot;,&quot;TLB&quot;,&quot;TLF&quot;,&quot;CP&quot;];
+const $=id=>document.getElementById(id),esc=s=>String(s==null?&quot;&quot;:s).replace(/&amp;/g,&quot;&amp;amp;&quot;).replace(/&quot;/g,&quot;&amp;quot;&quot;).replace(/</g,&quot;&amp;lt;&quot;);
+const ST=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},SV=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
+let sel=Object.assign({sym:&quot;BTCUSDT&quot;,tf:&quot;15m&quot;,n:5,lay:{struct:1,sr:1,tl:1,pat:1,cn:1,liq:1,ob:1,fvg:1,fib:0,cnall:0}},ST(&quot;t.sel&quot;,{}));
+if(!SYM[sel.sym])sel.sym=&quot;BTCUSDT&quot;;if(!TFS.includes(sel.tf))sel.tf=&quot;15m&quot;;
+let K=[],AN=null,SYI=SYM[sel.sym],LAY=sel.lay,V={n:130,vr:130},MS={x:null,y:null,msg:&quot;Loading candles…&quot;,tf:sel.tf};
+const saveSel=()=>SV(&quot;t.sel&quot;,sel);
+// ---------- data ----------
+async function getK(sym,tf,limit){
+ const src=SYM[sym].src;let err=null;
+ for(const h of HOSTS[src]){try{const r=await fetch(h+&quot;/klines?symbol=&quot;+sym+&quot;&amp;interval=&quot;+tf+&quot;&amp;limit=&quot;+limit);if(!r.ok){err=new Error(&quot;HTTP &quot;+r.status);continue}
+  const a=await r.json(),now=Date.now();if(!Array.isArray(a))throw new Error(&quot;bad data&quot;);
+  return a.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[7]||0,ct:+x[6],x:+x[6]<=now}))}catch(e){err=e}}
+ throw err||new Error(&quot;no host&quot;)}
+const closed=a=>a.filter(k=>k.x);
+let loadId=0,ws=null,wsT=0,pollT=0,liveKey=&quot;&quot;;
+function setLive(c,t){const e=$(&quot;live&quot;);e.className=c;$(&quot;lt&quot;).textContent=t}
+async function load(){
+ const id=++loadId;stopLive();K=[];AN=null;MS.msg=&quot;Loading candles…&quot;;MS.tf=sel.tf;SYI=SYM[sel.sym];ui();paint();
+ try{const a=await getK(sel.sym,sel.tf,500);if(id!==loadId)return;K=a;MS.msg=&quot;&quot;;fitView();analyse();startLive();loadBias(id)}
+ catch(e){if(id!==loadId)return;MS.msg=&quot;Could not reach Binance (&quot;+(e&amp;&amp;e.message||e)+&quot;). Retrying in 15 seconds…&quot;;setLive(&quot;&quot;,&quot;offline&quot;);paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},15000)}}
+function analyse(){const C=closed(K);AN=C.length>=40?TA.analyze(C,{n:+sel.n}):null;if(!AN&amp;&amp;K.length)MS.msg=&quot;Not enough candles to analyse yet.&quot;;else MS.msg=K.length?&quot;&quot;:MS.msg;side();paint()}
+function stopLive(){clearTimeout(wsT);clearInterval(pollT);if(ws){ws.onclose=ws.onmessage=ws.onerror=null;try{ws.close()}catch(e){}ws=null}}
+function startLive(){
+ const key=sel.sym+&quot;|&quot;+sel.tf;liveKey=key;let tries=0;
+ const poll=()=>{if(pollT)return;setLive(&quot;poll&quot;,&quot;polling (5s)&quot;);pollT=setInterval(async()=>{try{const a=await getK(sel.sym,sel.tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}},5000)};
+ const open=()=>{if(liveKey!==key)return;let w;try{w=new WebSocket(WSU[SYI.src])}catch(e){return poll()}ws=w;
+  w.onopen=()=>{clearInterval(pollT);pollT=0;tries=0;setLive(&quot;ok&quot;,&quot;live&quot;);w.send(JSON.stringify({method:&quot;SUBSCRIBE&quot;,params:[sel.sym.toLowerCase()+&quot;@kline_&quot;+sel.tf],id:1}))};
+  w.onmessage=m=>{try{const d=JSON.parse(m.data),k=d.data&amp;&amp;d.data.k;if(!k)return;feed({t:+k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.q,ct:+k.T,x:!!k.x})}catch(e){}};
+  w.onclose=()=>{if(liveKey!==key)return;ws=null;poll();wsT=setTimeout(open,Math.min(30000,3000*(++tries)))};w.onerror=()=>{try{w.close()}catch(e){}}};
+ open()}
+let need=0;
+function feed(k){const L=K.length;if(!L)return;const last=K[L-1];let reanalyse=false;
+ if(k.t==last.t){const was=last.x;K[L-1]=k;if(k.x&amp;&amp;!was)reanalyse=true}
+ else if(k.t>last.t){if(!last.x){last.x=true}K.push(k);reanalyse=true;if(K.length>1200)K.shift();
+  if(V.vr>=L-1&amp;&amp;V.vr<=L+Math.round(V.n*.3)+1)V.vr+=1}
+ else return;
+ if(reanalyse)analyse();else paint()}
+// ---------- higher timeframe trend ----------
+const BI=[&quot;1h&quot;,&quot;4h&quot;,&quot;1d&quot;,&quot;1w&quot;];let BC={};
+async function loadBias(id){const out={};
+ await Promise.all(BI.map(async tf=>{const key=sel.sym+tf,c=BC[key];if(c&amp;&amp;Date.now()-c.at<3e5){out[tf]=c.v;return}
+  try{const a=closed(await getK(sel.sym,tf,300)),v=TA.bias(a,+sel.n);BC[key]={at:Date.now(),v};out[tf]=v}catch(e){out[tf]=null}}));
+ if(id!==loadId)return;biasUI(out)}
+function biasUI(o){$(&quot;bias&quot;).innerHTML=BI.map(tf=>{const v=o&amp;&amp;o[tf],d=v&amp;&amp;v.dir,col=d==&quot;up&quot;?&quot;pos&quot;:d==&quot;down&quot;?&quot;neg&quot;:&quot;mut&quot;,ar=d==&quot;up&quot;?&quot;▲&quot;:d==&quot;down&quot;?&quot;▼&quot;:d?&quot;◆&quot;:&quot;…&quot;;
+ return`<div class=&quot;${tf==sel.tf?&quot;cur&quot;:&quot;&quot;}&quot; title=&quot;${esc(v?v.why:&quot;no data&quot;)}&quot;><span class=&quot;mut&quot;>${TFN[tf]}</span><b class=&quot;${col}&quot;>${ar}</b><span class=&quot;${col}&quot;>${d==&quot;up&quot;?&quot;Up&quot;:d==&quot;down&quot;?&quot;Down&quot;:d?&quot;Range&quot;:&quot;n/a&quot;}</span></div>`}).join(&quot;&quot;)}
+// ---------- UI ----------
+function ui(){
+ $(&quot;sy&quot;).innerHTML=Object.keys(SYM).map(s=>`<button data-sy=&quot;${s}&quot; class=&quot;${s==sel.sym?&quot;on&quot;:&quot;&quot;}&quot; title=&quot;${esc(SYM[s].full)}&quot;>${SYM[s].n} <span class=&quot;mut&quot;>${s}</span></button>`).join(&quot;&quot;);
+ $(&quot;tf&quot;).innerHTML=TFS.map(t=>`<button data-tf=&quot;${t}&quot; class=&quot;${t==sel.tf?&quot;on&quot;:&quot;&quot;}&quot;>${TFN[t]}</button>`).join(&quot;&quot;);
+ $(&quot;sn&quot;).value=String(sel.n);
+ $(&quot;lays&quot;).innerHTML=LAYERS.map(l=>`<button class=&quot;chip ${LAY[l[0]]?&quot;on&quot;:&quot;&quot;}&quot; data-ly=&quot;${l[0]}&quot;>${l[1]}</button>`).join(&quot;&quot;)+`<button class=&quot;chip ${LAY.cnall?&quot;on&quot;:&quot;&quot;}&quot; data-ly=&quot;cnall&quot; title=&quot;Off: only candle patterns that form at a support, resistance or zone. On: every pattern found&quot;>All candle patterns</button>`;
+ $(&quot;leg&quot;).innerHTML=[[&quot;#2fd18b&quot;,&quot;Support / bullish&quot;],[&quot;#ff5c6c&quot;,&quot;Resistance / bearish&quot;],[&quot;#ffb703&quot;,&quot;Fakeout / neutral zone&quot;],[&quot;#4cc9f0&quot;,&quot;Rising trendline&quot;],[&quot;#b388ff&quot;,&quot;Chart pattern&quot;],[&quot;#ff8a2a&quot;,&quot;Order block&quot;],[&quot;#5aa9ff&quot;,&quot;Fair value gap&quot;],[&quot;#c9a7ff&quot;,&quot;Equal highs/lows&quot;]].map(x=>`<span><i style=&quot;background:${x[0]}&quot;></i>${x[1]}</span>`).join(&quot;&quot;);
+ $(&quot;disc&quot;).innerHTML=&quot;Rule-based price action reading of <b>closed candles</b>, not financial advice. Levels and patterns are drawn by fixed rules, so they can differ from how you would draw them and some patterns will be missed or wrong. Always check the chart yourself.&quot;+(SYI.wk?&quot;<br><br><b>Gold here is Binance XAUUSDT</b>, a perpetual contract that trades 24/7. Its price can differ a little from OANDA or spot XAUUSD, and weekend candles (shaded) are formed only by Binance traders, so treat them with extra care.&quot;:&quot;&quot;)}
+function ago(i){const n=K.length-1-i;if(n<=0)return&quot;just now&quot;;const m=n*({&quot;1m&quot;:1,&quot;5m&quot;:5,&quot;15m&quot;:15,&quot;1h&quot;:60,&quot;4h&quot;:240,&quot;1d&quot;:1440,&quot;1w&quot;:10080}[sel.tf]);return n+&quot; candle&quot;+(n>1?&quot;s&quot;:&quot;&quot;)+&quot; ago (&quot;+(m<60?m+&quot; min&quot;:m<2880?Math.round(m/60)+&quot; h&quot;:Math.round(m/1440)+&quot; d&quot;)+&quot;)&quot;}
+const pc=(a,b)=>((a-b)/b*100).toFixed(2)+&quot;%&quot;;
+function side(){
+ if(!AN){$(&quot;now&quot;).innerHTML=K.length?&quot;Need at least 40 closed candles.&quot;:&quot;Loading…&quot;;$(&quot;sigs&quot;).innerHTML=&quot;&quot;;return}
+ const A=AN,px=A.price,tr=A.trend,td=tr.dir==&quot;up&quot;?&quot;Uptrend&quot;:tr.dir==&quot;down&quot;?&quot;Downtrend&quot;:&quot;Sideways / unclear&quot;,tc=tr.dir==&quot;up&quot;?&quot;pos&quot;:tr.dir==&quot;down&quot;?&quot;neg&quot;:&quot;mut&quot;;
+ const ls=A.st.ev[A.st.ev.length-1],rows=[];
+ rows.push([&quot;Price&quot;,`<b>${nf(px)}</b>`]);
+ rows.push([&quot;Trend&quot;,`<b class=&quot;${tc}&quot;>${td}</b><br><span class=&quot;mut&quot;>${esc(tr.why)}</span>`]);
+ if(ls)rows.push([&quot;Structure&quot;,`<b class=&quot;${ls.dir==&quot;bull&quot;?&quot;pos&quot;:&quot;neg&quot;}&quot;>${ls.dir==&quot;bull&quot;?&quot;Bullish&quot;:&quot;Bearish&quot;} ${ls.type}</b><br><span class=&quot;mut&quot;>${ago(ls.i)}</span>`]);
+ if(A.nearR)rows.push([&quot;Resistance above&quot;,`${nf(A.nearR.lo)} - ${nf(A.nearR.hi)}<br><span class=&quot;mut&quot;>${pc(A.nearR.lo,px)} away, ${A.nearR.touches} touches</span>`]);
+ if(A.nearS)rows.push([&quot;Support below&quot;,`${nf(A.nearS.lo)} - ${nf(A.nearS.hi)}<br><span class=&quot;mut&quot;>${pc(A.nearS.hi,px).replace(&quot;-&quot;,&quot;&quot;)} away, ${A.nearS.touches} touches</span>`]);
+ if(A.fib)rows.push([&quot;Range position&quot;,px>A.fib.eq?`<b class=&quot;neg&quot;>Premium</b><br><span class=&quot;mut&quot;>above the middle (${nf(A.fib.eq)}) of the last swing</span>`:`<b class=&quot;pos&quot;>Discount</b><br><span class=&quot;mut&quot;>below the middle (${nf(A.fib.eq)}) of the last swing</span>`]);
+ const pt=A.cp.filter(p=>p.st!=&quot;failed&quot;);
+ if(pt.length)rows.push([&quot;Pattern&quot;,pt.map(p=>`<b>${esc(p.name)}</b> <span class=&quot;mut&quot;>${p.st==&quot;confirmed&quot;?&quot;broke &quot;+(p.dir==&quot;bull&quot;?&quot;up&quot;:p.dir==&quot;bear&quot;?&quot;down&quot;:&quot;out&quot;):&quot;forming&quot;}${p.target!=null&amp;&amp;p.st==&quot;confirmed&quot;?&quot;, target &quot;+nf(p.target):&quot;&quot;}</span>`).join(&quot;<br>&quot;)]);
+ $(&quot;now&quot;).innerHTML=rows.map(r=>`<div class=&quot;kv&quot;><span>${r[0]}</span><span>${r[1]}</span></div>`).join(&quot;&quot;);
+ const ev=A.ev.filter(e=>e.type!=&quot;CNDL&quot;||e.lv||LAY.cnall).slice(0,18);
+ $(&quot;sigs&quot;).innerHTML=ev.length?ev.map(e=>`<div class=&quot;sig&quot; data-ev=&quot;${e.i}&quot;><i style=&quot;background:${e.dir==&quot;bull&quot;?&quot;#2fd18b&quot;:e.dir==&quot;bear&quot;?&quot;#ff5c6c&quot;:&quot;#8b97b8&quot;}&quot;></i><div>${esc(e.txt)}<small>${ago(e.i)}${e.lvl!=null?&quot; · level &quot;+nf(e.lvl):&quot;&quot;}</small></div></div>`).join(&quot;&quot;):`<div class=&quot;note&quot;>Nothing found on the last candles.</div>`}
+function ohlc(i){const k=K[i];if(!k){$(&quot;ohlc&quot;).innerHTML=&quot;&quot;;return}const up=k.c>=k.o,col=up?&quot;pos&quot;:&quot;neg&quot;;
+ $(&quot;ohlc&quot;).innerHTML=`<b>${SYM[sel.sym].n}</b> <span class=&quot;mut&quot;>${sel.sym} · ${TFN[sel.tf]}</span>  <span class=&quot;mut&quot;>O</span> <span class=&quot;${col}&quot;>${nf(k.o)}</span> <span class=&quot;mut&quot;>H</span> <span class=&quot;${col}&quot;>${nf(k.h)}</span> <span class=&quot;mut&quot;>L</span> <span class=&quot;${col}&quot;>${nf(k.l)}</span> <span class=&quot;mut&quot;>C</span> <span class=&quot;${col}&quot;>${nf(k.c)}</span> <span class=&quot;${col}&quot;>${pc(k.c,k.o)}</span> <span class=&quot;mut&quot;>Vol $${Math.round(k.v).toLocaleString()}</span>${k.x?&quot;&quot;:' <span class=&quot;ac&quot;>forming</span>'}`}
+function tipAt(i,x,y){const k=K[i],t=$(&quot;tip&quot;);if(!k||!AN){t.style.display=&quot;none&quot;;return}
+ const l=[];for(const e of AN.ev)if(e.i==i&amp;&amp;(e.type!=&quot;CNDL&quot;||e.lv||LAY.cnall))l.push(e.txt);
+ for(const p of AN.cp)if(p.i1==i||p.b==i)l.push(p.name+&quot; (&quot;+p.st+&quot;)&quot;);
+ const d=new Date(k.t),wk=SYI.wk&amp;&amp;wkend(k.t);
+ if(!l.length&amp;&amp;!wk){t.style.display=&quot;none&quot;;return}
+ t.innerHTML=`<div class=&quot;mut&quot;>${d.toLocaleString([], {month:&quot;short&quot;,day:&quot;numeric&quot;,hour:&quot;2-digit&quot;,minute:&quot;2-digit&quot;})}</div>`+Array.from(new Set(l)).map(s=>&quot;• &quot;+esc(s)).join(&quot;<br>&quot;)+(wk?'<div class=&quot;mut&quot;>Weekend candle: formed by Binance traders only</div>':&quot;&quot;);
+ t.style.display=&quot;block&quot;;const w=t.offsetWidth,cw=$(&quot;cw&quot;).clientWidth-80;t.style.left=Math.max(4,Math.min(cw-w,x+14))+&quot;px&quot;;t.style.top=Math.max(34,y-t.offsetHeight-12)+&quot;px&quot;}
+// ---------- drawing + input ----------
+const cv=$(&quot;cv&quot;),box=$(&quot;cw&quot;);
+function render(){ohlc(hov>=0?hov:K.length-1);try{draw(cv)}catch(e){console.error(e)}jumpBtn()}
+function paint(){if(need)return;need=requestAnimationFrame(()=>{need=0;render()})}
+function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: resizing a canvas clears it
+let hov=-1;
+function jumpBtn(){$(&quot;jump&quot;).style.display=K.length&amp;&amp;V.vr<K.length-1-V.n*.15?&quot;block&quot;:&quot;none&quot;}
+$(&quot;jump&quot;).onclick=()=>{V.vr=K.length-1+Math.round(V.n*.08);paint()};
+$(&quot;fit&quot;).onclick=()=>{fitView();paint()};
+if(window.ResizeObserver)new ResizeObserver(size).observe(box);else window.addEventListener(&quot;resize&quot;,size);
+cv.addEventListener(&quot;wheel&quot;,e=>{e.preventDefault();if(!K.length)return;const r=cv.getBoundingClientRect(),xf=Math.max(0,Math.min(1,(e.clientX-r.left)/G.pw));
+ if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){V.vr+=(e.deltaX||e.deltaY)/G.pw*V.n}
+ else{const idx=V.vr-V.n+xf*V.n,f=Math.pow(1.0016,e.deltaY);V.n*=f;V.vr=idx-xf*V.n+V.n}clampView();paint()},{passive:false});
+const P=new Map();let pd=0;
+cv.addEventListener(&quot;pointerdown&quot;,e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size==2){const [a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y)}});
+cv.addEventListener(&quot;pointermove&quot;,e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ if(P.has(e.pointerId)){const o=P.get(e.pointerId);
+  if(P.size==1){V.vr-=(e.clientX-o.x)/G.pw*V.n;o.x=e.clientX;o.y=e.clientY;clampView();MS.x=null;$(&quot;tip&quot;).style.display=&quot;none&quot;;paint();return}
+  P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size==2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0&amp;&amp;d>0){V.n*=pd/d;pd=d;clampView();paint()}}return}
+ MS.x=x;MS.y=y;hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;tipAt(hov,x,y);paint()});
+const up=e=>{P.delete(e.pointerId);pd=0};cv.addEventListener(&quot;pointerup&quot;,up);cv.addEventListener(&quot;pointercancel&quot;,up);
+cv.addEventListener(&quot;pointerleave&quot;,e=>{if(e.pointerType==&quot;mouse&quot;){MS.x=null;hov=-1;$(&quot;tip&quot;).style.display=&quot;none&quot;;paint()}});
+cv.addEventListener(&quot;dblclick&quot;,()=>{fitView();paint()});
+function wkend(t){const d=new Date(t),w=d.getUTCDay(),h=d.getUTCHours();return w==6||(w==5&amp;&amp;h>=21)||(w==0&amp;&amp;h<22)}
+// ---------- controls ----------
+document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button,.sig&quot;);if(!b)return;
+ if(b.dataset.sy&amp;&amp;b.dataset.sy!=sel.sym){sel.sym=b.dataset.sy;saveSel();load()}
+ else if(b.dataset.tf&amp;&amp;b.dataset.tf!=sel.tf){sel.tf=b.dataset.tf;saveSel();load()}
+ else if(b.dataset.ly){LAY[b.dataset.ly]=LAY[b.dataset.ly]?0:1;saveSel();ui();side();paint()}
+ else if(b.dataset.ev!=null){const i=+b.dataset.ev;V.vr=Math.min(K.length-1+V.n*.3,i+V.n*.45);clampView();paint()}
+ else if(b.dataset.al)alClick(b)});
+$(&quot;sn&quot;).onchange=e=>{sel.n=+e.target.value;saveSel();BC={};if(K.length){analyse();loadBias(loadId)}};
+// ---------- alerts ----------
+let al={on:false,topic:&quot;&quot;,pri:4,watch:[],browser:false};Object.assign(al,ST(&quot;t.al&quot;,{}));
+if(!al.topic){try{al.topic=JSON.parse(localStorage.al).topic||&quot;&quot;}catch(e){}}   // start from the ntfy topic already set up on Binance Coins
+let hist=ST(&quot;t.hist&quot;,[]),SEEN=ST(&quot;t.seen&quot;,{});const saveAl=()=>SV(&quot;t.al&quot;,al),saveH=()=>SV(&quot;t.hist&quot;,hist.slice(0,100));
+const okT=t=>/^[A-Za-z0-9_-]{1,64}$/.test(t),wkey=w=>w.s+&quot;|&quot;+w.tf;let alMsg=&quot;&quot;;
+function alUI(){
+ const w=al.watch;
+ $(&quot;al&quot;).innerHTML=`<div class=&quot;row&quot;><label><input type=&quot;checkbox&quot; data-al=&quot;on&quot; ${al.on?&quot;checked&quot;:&quot;&quot;}> Alerts on</label><label><input type=&quot;checkbox&quot; data-al=&quot;br&quot; ${al.browser?&quot;checked&quot;:&quot;&quot;}> Browser notification</label></div>
+ <div class=&quot;row&quot;><input id=&quot;alt&quot; placeholder=&quot;ntfy topic (phone alerts)&quot; value=&quot;${esc(al.topic)}&quot; style=&quot;flex:1&quot;><button class=&quot;chip&quot; data-al=&quot;test&quot;>Send test</button></div>
+ <div class=&quot;note&quot;>Alerts check <b>closed candles</b> only and run while Tracelyt is open in a tab. Same ntfy topic as the Binance Coins page works.</div>
+ <div class=&quot;row&quot;><button class=&quot;chip&quot; data-al=&quot;add&quot; title=&quot;Watch ${sel.sym} on ${TFN[sel.tf]}&quot;>+ Watch ${SYM[sel.sym].n} ${TFN[sel.tf]}</button></div>
+ ${w.map((x,i)=>`<div class=&quot;wl&quot;><div><b>${SYM[x.s].n} ${TFN[x.tf]}</b> <span class=&quot;mut&quot;>${x.types.length} signal types</span></div><div><button class=&quot;chip&quot; data-al=&quot;ed&quot; data-i=&quot;${i}&quot;>Edit</button> <button class=&quot;chip&quot; data-al=&quot;rm&quot; data-i=&quot;${i}&quot;>Remove</button></div></div>
+ <div class=&quot;row&quot; id=&quot;ed${i}&quot; style=&quot;display:${x.open?&quot;flex&quot;:&quot;none&quot;};padding:2px 0 6px&quot;>${EVT.map(t=>`<label class=&quot;chip ${x.types.includes(t[0])?&quot;on&quot;:&quot;&quot;}&quot; style=&quot;padding:2px 8px&quot;><input type=&quot;checkbox&quot; class=&quot;sr&quot; data-al=&quot;ty&quot; data-i=&quot;${i}&quot; data-t=&quot;${t[0]}&quot; ${x.types.includes(t[0])?&quot;checked&quot;:&quot;&quot;}>${t[1]}</label>`).join(&quot;&quot;)}</div>`).join(&quot;&quot;)}
+ <div class=&quot;note&quot; id=&quot;almsg&quot;>${esc(alMsg)}</div>
+ <h3 style=&quot;margin:10px 0 4px&quot;>History <span class=&quot;mut&quot; style=&quot;text-transform:none&quot;>${hist.length}</span> ${hist.length?'<button class=&quot;chip&quot; data-al=&quot;clr&quot; style=&quot;padding:1px 8px&quot;>Clear</button>':&quot;&quot;}</h3>
+ ${hist.slice(0,12).map(h=>`<div class=&quot;hrow&quot;><b>${esc(h.s)} ${esc(h.tf)}</b> <span class=&quot;mut&quot;>${new Date(h.at).toLocaleString()}</span><br>${esc(h.txt)} <span class=&quot;${h.d==&quot;bull&quot;?&quot;pos&quot;:h.d==&quot;bear&quot;?&quot;neg&quot;:&quot;mut&quot;}&quot;>${h.ok===true?&quot;· sent&quot;:h.ok===false?&quot;· not delivered&quot;:&quot;&quot;}</span></div>`).join(&quot;&quot;)||'<div class=&quot;note&quot;>No alerts yet.</div>'}`}
+function alClick(b){const a=b.dataset.al,i=+b.dataset.i;
+ if(a==&quot;on&quot;){al.on=b.checked;if(al.on)alMsg=&quot;Alerts are on. The first check only records what is already on the chart, so you are not flooded.&quot;;saveAl();alRun(true)}
+ else if(a==&quot;br&quot;){al.browser=b.checked;if(al.browser&amp;&amp;window.Notification&amp;&amp;Notification.permission==&quot;default&quot;)Notification.requestPermission();saveAl()}
+ else if(a==&quot;add&quot;){if(al.watch.some(x=>wkey(x)==sel.sym+&quot;|&quot;+sel.tf)){alMsg=&quot;Already watching this chart.&quot;;alUI();return}al.watch.push({s:sel.sym,tf:sel.tf,n:+sel.n,types:EVD.slice(),next:0,open:true});saveAl();alUI();alRun(true)}
+ else if(a==&quot;rm&quot;){const w=al.watch[i];if(w)delete SEEN[wkey(w)];al.watch.splice(i,1);saveAl();SV(&quot;t.seen&quot;,SEEN);alUI()}
+ else if(a==&quot;ed&quot;){al.watch[i].open=!al.watch[i].open;saveAl();alUI()}
+ else if(a==&quot;ty&quot;){const w=al.watch[i],t=b.dataset.t;w.types=b.checked?w.types.concat(t):w.types.filter(x=>x!=t);saveAl();alUI()}
+ else if(a==&quot;clr&quot;){hist=[];saveH();alUI()}
+ else if(a==&quot;test&quot;){al.topic=($(&quot;alt&quot;).value||&quot;&quot;).trim();saveAl();if(!okT(al.topic)){alMsg=&quot;Topic can only use letters, numbers, - and _ (max 64).&quot;;alUI();return}
+  notify(&quot;Tracelyt Technical test&quot;,&quot;Alerts are working.&quot;).then(ok=>{alMsg=ok?&quot;Test sent. Check the ntfy app.&quot;:&quot;Test could not be sent. Check the topic and your internet.&quot;;alUI()})}}
+document.addEventListener(&quot;change&quot;,e=>{if(e.target.id==&quot;alt&quot;){al.topic=e.target.value.trim();saveAl()}else if(e.target.dataset&amp;&amp;e.target.dataset.al)alClick(e.target)});
+async function notify(title,msg){if(!okT(al.topic))return false;
+ try{const r=await fetch(&quot;https://ntfy.sh&quot;,{method:&quot;POST&quot;,body:JSON.stringify({topic:al.topic,title:&quot;[Technical] &quot;+title,message:msg,priority:al.pri||4,tags:[&quot;chart_with_upwards_trend&quot;]})});return r.ok}catch(e){return false}}
+function toast(t,m){const b=$(&quot;toasts&quot;);while(b.children.length>=3)b.firstElementChild.remove();const d=document.createElement(&quot;div&quot;);d.className=&quot;toast&quot;;d.innerHTML=`<b>${esc(t)}</b><br><span class=&quot;mut&quot;>${esc(m)}</span>`;b.append(d);setTimeout(()=>d.remove(),9000)}
+async function fire(w,e,C){const txt=e.txt+(e.lvl!=null?&quot; at &quot;+nf(e.lvl):&quot;&quot;),title=SYM[w.s].n+&quot; &quot;+TFN[w.tf]+&quot;: &quot;+e.txt.split(&quot; (&quot;)[0];
+ const h={s:w.s,tf:TFN[w.tf],at:Date.now(),txt,d:e.dir,ok:null};hist.unshift(h);saveH();toast(title,&quot;Price &quot;+nf(C[C.length-1].c));alUI();
+ if(al.browser&amp;&amp;window.Notification&amp;&amp;Notification.permission==&quot;granted&quot;)try{new Notification(title,{body:txt})}catch(x){}
+ if(okT(al.topic)){h.ok=await notify(title,txt+&quot;\nPrice &quot;+nf(C[C.length-1].c)+&quot; (&quot;+w.s+&quot;, &quot;+TFN[w.tf]+&quot;)&quot;);saveH();alUI()}}
+let alBusy=0;
+async function alRun(now){if(alBusy||!al.on||!al.watch.length)return;alBusy=1;
+ try{for(const w of al.watch){if(!al.on)break;if(!now&amp;&amp;Date.now()<(w.next||0))continue;if(now&amp;&amp;Date.now()<(w.next||0)&amp;&amp;SEEN[wkey(w)])continue;
+  try{const a=await getK(w.s,w.tf,300),C=closed(a),key=wkey(w);w.next=(a[a.length-1].ct||Date.now()+6e4)+2500;
+   const A=C.length>=40?TA.analyze(C,{n:w.n||5}):null;if(!A)continue;
+   if(!SEEN[key]){SEEN[key]=A.ev.map(e=>e.id)}
+   else{const seen=new Set(SEEN[key]),L=C.length;for(const e of A.ev){if(seen.has(e.id))continue;seen.add(e.id);if(e.i<L-6||!w.types.includes(e.type)||(e.type==&quot;CNDL&quot;&amp;&amp;!e.lv))continue;await fire(w,e,C)}SEEN[key]=Array.from(seen).slice(-500)}
+  }catch(e){w.next=Date.now()+30000}}
+ saveAl();SV(&quot;t.seen&quot;,SEEN)}finally{alBusy=0}}
+setInterval(()=>alRun(false),5000);
+// the Learn button floats over the top right corner (except in the phone layout, where it sits in the menu bar)
+function padBar(){let w=true;try{w=parent.innerWidth>760}catch(e){}$(&quot;bar&quot;).style.paddingRight=w?&quot;150px&quot;:&quot;14px&quot;}
+window.addEventListener(&quot;resize&quot;,padBar);padBar();
+// ---------- start ----------
+ui();alUI();size();biasUI(null);load();
+</script>
+</body>
+</html>
+"></iframe>
 <iframe id="f-journal" class="fr" title="Journal" allow="screen-wake-lock" srcdoc="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
 <head>
@@ -1916,14 +2608,18 @@ loadAll().then(()=>{afUI();route()}).catch(()=>{V.innerHTML=`<p class=&quot;neg&
 </div>
 <script>
 "use strict";
-const $=s=>document.querySelector(s),S=["monitor","futures","journal"],fr={monitor:$("#f-monitor"),futures:$("#f-futures"),journal:$("#f-journal")};
+const $=s=>document.querySelector(s),S=["monitor","futures","technical","journal"],fr={monitor:$("#f-monitor"),futures:$("#f-futures"),technical:$("#f-technical"),journal:$("#f-journal")};
 // The Futures page is the same scanner switched to Binance perpetuals. It is created from the scanner page on first use,
 // so Binance is not asked for two sets of data at start-up (it loads at start-up only if Futures alerts are switched on)
 let futOn=0;
 function loadFut(){if(futOn)return;futOn=1;fr.futures.srcdoc=fr.monitor.srcdoc.replace('const MODE="spot"','const MODE="fut"')}
+// The Technical page (price action chart) is also created on first use, or at start-up if its alerts are switched on
+let techOn=0;
+function loadTech(){if(techOn)return;techOn=1;fr.technical.srcdoc=fr.technical.dataset.src}
 function show(n){
  if(!fr[n])n="monitor";
  if(n=="futures")loadFut();
+ if(n=="technical")loadTech();
  S.forEach(k=>{fr[k].classList.toggle("on",k==n);$('[data-s="'+k+'"]').classList.toggle("on",k==n)});
  try{localStorage["ftm.sec"]=n}catch(e){}
  try{fr[n].contentWindow.focus()}catch(e){}
@@ -1949,10 +2645,10 @@ lno:"Lesson {a} of {b}",done:"{a} of {b} lessons done",start:"Start the course",
 reset:"Reset my progress",resetQ:"Reset your course progress?",
 tocH:"The complete Tracelyt course",tocP:"Learn everything step by step, in simple words. No experience needed. Take your time. The course remembers where you stopped, and you can jump to any lesson below.",
 lb:{ex:"Example",tip:"Remember",warn:"Careful"},
-ch:[["🚀","Start here"],["🪙","Choosing your coins"],["🔢","Understanding the numbers"],["🌡️","Category pulse"],["🧭","Finding coins: a simple routine"],["🔔","Phone alerts"],["🧰","Extra tools"],["📓","Trade journal"],["🛡️","Trade safely"]],
+ch:[["🚀","Start here"],["🪙","Choosing your coins"],["🔢","Understanding the numbers"],["🌡️","Category pulse"],["🧭","Finding coins: a simple routine"],["🔔","Phone alerts"],["🧰","Extra tools"],["📊","Technical chart"],["📓","Trade journal"],["🛡️","Trade safely"]],
 s:[
 [0,"👋","Welcome to Tracelyt",[
-"Tracelyt is a free tool for Binance coins. It has two parts: a <b>coin scanner</b> (for Binance spot coins and Binance futures coins) and a <b>trade journal</b>.",
+"Tracelyt is a free tool for Binance coins. It has three parts: a <b>coin scanner</b> (for Binance spot coins and Binance futures coins), a <b>Technical</b> price action chart (BTC and gold) and a <b>trade journal</b>.",
 "The scanner shows which coins, and which groups of coins (categories), are busy right now. The journal helps you write down every trade and learn from your mistakes.",
 "You do not need to log in. You do not need a Binance account or an API key. Your settings and your trades stay in your own browser.",
 ["tip","Tracelyt is a scanner, not a signal service. It shows what is happening. It never tells you what to buy or sell, and it cannot promise any profit. You make every decision yourself."],
@@ -1962,7 +2658,7 @@ s:[
 ["tip","On the <b>Binance Futures</b> page you may see a small <b>×1000</b> next to a coin, for example <b>PEPE ×1000</b>. It means Binance Futures sells that coin in packs of 1000. Tracelyt still shows the price of one single coin, so it matches the spot price."]]],
 [0,"🗺️","A tour of the screen",[
 "Here is the Binance Coins page from top to bottom. The Binance Futures page is almost the same. It lists every Binance Futures contract, calls the groups <b>Sectors</b> (Binance's own futures tags, not the spot categories), and adds <b>Funding</b>, <b>Open interest</b>, <b>OI / market cap</b> and <b>Open interest change %</b>:",
-["ol",["<b>Left menu</b>: <b>Binance Coins</b> (the spot scanner), <b>Binance Futures</b> (the scanner for every futures contract, with its own sectors, table settings, pins and alerts) and <b>Journal your Trades</b>. The <b>Learn</b> button at the top right opens this course.","<b>Moving strip</b>: coins that moved most in the last 5 minutes, scrolling across the top.","<b>Search, Include, Exclude</b> boxes, plus the buttons <b>Effects</b> and <b>Share image</b>.","<b>Categories</b>: chips you tap to choose groups of coins.","<b>Period, Metrics, Columns and Setups</b>: this is where you build your table.","<b>Category pulse</b>: tiles that show which categories are moving.","<b>Alerts (ntfy)</b> and <b>Alert history</b>: phone alerts.","<b>The table</b>: one row for each coin, with live numbers."]],
+["ol",["<b>Left menu</b>: <b>Binance Coins</b> (the spot scanner), <b>Binance Futures</b> (the scanner for every futures contract, with its own sectors, table settings, pins and alerts), <b>Technical</b> (price action chart for BTC and gold) and <b>Journal your Trades</b>. The <b>Learn</b> button at the top right opens this course.","<b>Moving strip</b>: coins that moved most in the last 5 minutes, scrolling across the top.","<b>Search, Include, Exclude</b> boxes, plus the buttons <b>Effects</b> and <b>Share image</b>.","<b>Categories</b>: chips you tap to choose groups of coins.","<b>Period, Metrics, Columns and Setups</b>: this is where you build your table.","<b>Category pulse</b>: tiles that show which categories are moving.","<b>Alerts (ntfy)</b> and <b>Alert history</b>: phone alerts.","<b>The table</b>: one row for each coin, with live numbers."]],
 ["tip","Boxes like Category pulse and Alerts open and close when you tap their title. Close what you do not need."]]],
 [1,"🗂️","Categories",[
 "Binance puts coins into groups called categories, for example AI or Meme. Under <b>Categories</b> you see one chip for each group, with the number of coins inside it.",
@@ -2069,57 +2765,74 @@ s:[
 ["tip","Save the reason you noticed the coin right away, before you forget it."]]],
 [6,"📸","Share image, Effects and phone tips",[
 ["ul",["<b>📸 Share image</b> saves the top 10 rows of your table, in the order you sorted, as a tall picture you can post. Sort the table first by the number you want to show.","<b>Effects on / off</b>: the animations. Turn them off if your phone or computer feels slow. Tracelyt also turns them off by itself if the screen is lagging.","<b>On a phone</b>: in your browser menu choose Add to Home Screen for a quick icon. Keep the tab open if you use alerts.","<b>Learn</b>: this button opens the course any time."]]]],
-[7,"📓","Why keep a journal?",[
+[7,"📊","The Technical page",[
+"The <b>Technical</b> page (left menu, between Binance Futures and Journal) draws a price action chart for two markets: <b>BTC / USDT</b> from Binance spot, and <b>Gold</b> from Binance Futures (the <b>XAUUSDT</b> contract). Tracelyt reads the candles by fixed rules and draws what it finds, so you do not have to mark everything by hand.",
+["ul",["Pick the market at the top left and the <b>timeframe</b>: 1m, 5m, 15m, 1h, 4h, 1D or 1W. The whole chart is redrawn for that timeframe.","<b>Mouse wheel</b> zooms, <b>drag</b> moves the chart, and <b>double click</b> or <b>Reset view</b> goes back to the latest candles. On a phone, drag with one finger and pinch with two.","Move the mouse over a candle to see its numbers and any signal on it.","The chips under the top bar switch each drawing <b>on or off</b>. Turn some layers off if the chart feels crowded.","<b>Sensitivity</b> decides how big a swing must be to count. <b>Detailed</b> finds smaller swings, <b>Major only</b> keeps just the big structure."]],
+["warn","Tracelyt only reads <b>closed candles</b>. The last candle is still forming, so it is drawn but not used. This stops signals from appearing and disappearing while a candle is moving."],
+["tip","<b>Gold here is Binance XAUUSDT</b>, a perpetual contract that trades 24 hours a day. Its price can be a little different from OANDA or spot gold on TradingView. Weekend candles (shaded grey) are made only by Binance traders, because the normal gold market is closed, so be extra careful with them."],
+["act","Open Technical","technical"]]],
+[7,"✏️","What the drawings mean",[
+"Each layer is a different way to read the same candles. None of them is a guarantee. They are tools that help you see where price reacted before.",
+["ul",["<b>Structure</b>: <b>HH</b> higher high, <b>HL</b> higher low, <b>LH</b> lower high, <b>LL</b> lower low. <b>BOS</b> (break of structure) means price closed beyond the last swing in the direction of the trend, so the trend is continuing. <b>CHoCH</b> (change of character) is the first close against the trend, a warning that it may be turning.","<b>Support / Resistance</b>: shaded zones where price turned several times. Green is support, red is resistance, and a zone marked <b>flipped</b> changed its role after a break. The number is how many touches it has.","<b>Break, Fakeout, Retest</b>: a <b>Break</b> is a close beyond a zone. If price closes back inside within 3 candles it is marked <b>Fakeout</b>, a trap. <b>Retest</b> means price came back to the broken level and held it.","<b>Trendlines</b>: a rising line through higher lows (support) or a falling line through lower highs (resistance), with at least 2 touches. A dashed line is already broken. <b>TL break</b> is a close beyond it, and <b>TL fakeout</b> is a close back on the other side.","<b>Chart patterns</b>: double and triple tops and bottoms, head and shoulders (and inverse), triangles, wedges, channels, rectangles, flags and pennants. They show as <b>forming</b>, <b>breakout</b> (with a target) or <b>failed</b>.","<b>Candlesticks</b>: small markers such as engulfing, hammer, star or doji. A <b>*</b> means it formed at a support or resistance zone, which matters more. Only those are shown unless you turn on <b>All candle patterns</b>.","<b>Liquidity</b>: equal highs or equal lows, where many stop orders may sit. <b>Sweep</b> means price poked beyond the level and closed back inside.","<b>Order blocks</b> and <b>FVG</b> (fair value gap): zones left behind by a strong move, which price sometimes returns to. Only the newest few are drawn.","<b>Premium / Discount</b>: the last swing split in half. Above the middle is premium, below is discount. The lines show the 38.2%, 50%, 61.8% and 78.6% levels."]],
+["ex","The right panel tells the same story in words: the trend, the last structure break, the nearest support and resistance, where price sits in its range, and the trend of the <b>1h, 4h, 1D and 1W</b> charts. A move against the higher timeframe trend is usually weaker."],
+["warn","The drawings come from fixed rules. They can miss a pattern or show one you would not draw yourself, and a signal can fail. Always look at the chart with your own eyes, and use a stop loss. This is not a signal service and not financial advice."]]],
+[7,"🔔","Technical alerts",[
+"Technical alerts message your phone when a new signal forms on a chart you watch. They use the same free <b>ntfy</b> app as the other pages.",
+["ol",["In the <b>Alerts</b> box on the Technical page, type your ntfy topic (it is filled in for you if you already set one on Binance Coins) and press <b>Send test</b>.","Choose a market and timeframe at the top, then press <b>+ Watch</b>. You can watch several charts, for example BTC 15m and Gold 1h.","Press <b>Edit</b> on a watch to choose which signals alert you: structure breaks, breakouts, fakeouts, sweeps, trendline breaks, chart patterns and more.","Tick <b>Alerts on</b>. The first check only records what is already on the chart, so you will not get a flood of old signals."]],
+["ul",["Alerts look at <b>closed candles</b> only, so a 1h watch can send a new signal at most once an hour.","The same signal is never sent twice.","Alerts work only while Tracelyt is open in a browser tab, like the other alerts. The <b>History</b> list shows what was sent."]],
+["tip","Start with a few signal types on one or two charts. Many watches on small timeframes means many messages."],
+["act","Open Technical","technical"]]],
+[8,"📓","Why keep a journal?",[
 "Most traders repeat the same mistakes again and again without noticing. A journal makes them visible.",
 ["ul",["Write each trade with screenshots, your plan and your feelings.","Tick the rules you followed and the mistakes you made.","See your profit calendar, win rate and equity curve.","Find your most repeated mistake and what it cost you."]],
 "Open it from the left menu <b>Journal your Trades</b>, or press <b>📓</b> next to a coin.",
 ["warn","Your journal is saved only in this browser on this device. If you clear browser data, use a private window or change phone, it is gone, unless you made a backup (last lesson of this chapter)."],
 ["act","Open the Journal","journal"]]],
-[7,"🧰","Set up Strategy Lab first",[
+[8,"🧰","Set up Strategy Lab first",[
 "Before your first trade, spend 5 minutes in <b>Strategy Lab</b> (a tab at the top of the journal).",
 ["ul",["<b>Accounts</b>: add each account you trade, with your start balance.","<b>Rule book</b>: your own rules. They appear as tick boxes in every trade. Tracelyt starts you with examples such as \"Risk max 1% of account\". Change them to your own rules.","<b>Strategies</b>: a name, a description and conditions, one per line. When you pick that strategy in a trade, its conditions appear as tick boxes.","<b>Mistakes list</b>: three groups, Before entry, During the trade and At close. Add your own."]],
 ["ex","Strategy \"Momentum breakout\", conditions one per line: Category is hot in Pulse / 5-Minute Volume Momentum is high / CVD % is positive / Stop loss is below the last low."],
 ["act","Open Strategy Lab","j-lab"]]],
-[7,"🧮","Risk calculator",[
+[8,"🧮","Risk calculator",[
 "The <b>Risk calc</b> tab tells you how big your position can be, so that if your stop loss is hit you lose only the small amount you chose. Fill in these boxes:",
 ["ol",["Account balance","Risk per trade (%)","Entry price","Stop loss price","Take profit price (optional)","Fee per side (%)"]],
 ["ex","Balance $1,000, risk 1% (so $10). Entry 100, stop loss 95, take profit 110, fee 0.1%. Result: position about 1.92 coins (about $192). Loss if the stop is hit: about $10, fees included. Profit at take profit: about +$18.85. Reward : Risk about 1 : 1.88."],
 ["tip","It works for long and short. If it says the position is bigger than your balance, use a smaller risk % or a wider stop. Nothing you type here is saved into your trades."],
 ["act","Open Risk calc","j-risk"]]],
-[7,"✍️","Logging a new trade",[
+[8,"✍️","Logging a new trade",[
 "Press <b>+ New trade</b>, or 📓 next to a coin. The form has 8 parts. Fill parts 1 to 6 <b>before</b> you enter the trade, and parts 7 and 8 after.",
 ["ol",["<b>Screenshots</b>: up to 10. Ctrl+V pastes a copied picture.","<b>Trade details</b>: Account, Instrument (the coin), Direction (Long / Buy or Short / Sell), Session, Opened at, Entry price, Stop loss, Take profit plan, Position size, Fees and Confidence from 1 to 5.","<b>Strategy and rules</b>: tick the conditions you really saw and the rules you followed.","<b>Why I opened this trade</b>: write your plan, and tap how you feel: Calm, Confident, Anxious, FOMO, Revenge, Bored, Greedy or Tired.","<b>Mistakes before entry</b> and <b>Mistakes during the trade</b>."]],
 "<b>Position size in</b> has three modes: Coin quantity, Dollars and Pips. For crypto use Coin quantity or Dollars. Pips is for forex and gold.",
 ["tip","Press <b>Save trade</b>. A trade without exits stays <b>Open</b> and you can edit it later."],
 ["act","Start a new trade","j-new"]]],
-[7,"🏁","Closing and reviewing a trade",[
+[8,"🏁","Closing and reviewing a trade",[
 ["ol",["Open the trade from the <b>Trades</b> tab and press <b>Edit</b>.","In part 7 <b>Closing the trade</b>, press <b>+ Add exit</b> for each exit (TP1, TP2, or one single exit) and write the amount and price. <b>+ Close the rest</b> fills in what is still open.","Set <b>Closed at</b>. The result in dollars and the R multiple are calculated for you, fees included.","In part 8 <b>Review</b>: did you follow your plan (Yes, Partly, No)? What was in your favour? What went well? What did not? Tick <b>Mistakes at close</b>."]],
 ["tip","Review the same day, while you still remember how you felt. Be honest. Your journal stays on your device."]]],
-[7,"📐","R multiple",[
+[8,"📐","R multiple",[
 "<b>R</b> means the amount you risked. If you risk $10 on a trade, then 1R is $10.",
 ["ul",["Win $20: <b>+2R</b>.","Lose $10 at your stop: <b>-1R</b>.","Win $5: <b>+0.5R</b>."]],
 "Tracelyt calculates R for you when you fill in a <b>Stop loss</b>. Without a stop loss, R shows <b>-</b>.",
 ["tip","Thinking in R makes trades easy to compare. A trader who wins only 4 trades out of 10, but wins +2R and loses -1R, still makes +0.2R per trade on average before fees."]]],
-[7,"📊","The Dashboard",[
+[8,"📊","The Dashboard",[
 ["ul",["<b>Net P&amp;L</b>: total profit or loss of closed trades.","<b>Balance</b>: start balance plus Net P&amp;L. It shows when you pick one account that has a start balance.","<b>Win rate</b>: the share of closed trades that made a profit.","<b>Profit factor</b>: money won divided by money lost. Above 1 means you won more than you lost.","<b>Avg win</b> and <b>Avg loss</b>: your average winning trade and average losing trade.","<b>Calendar</b>: green days won, red days lost. Tap a day to see its trades. The Week column adds up each week.","<b>Equity curve</b>: your profit over time. It needs at least 2 closed trades.","<b>Weekly</b> and <b>Monthly</b>: bars and tables."]],
 "Use the account list at the top right to see one account, or <b>All accounts</b>.",
 ["tip","Win rate alone can fool you. Look at Avg win, Avg loss and Profit factor together."]]],
-[7,"🧠","Your mistakes and feelings",[
+[8,"🧠","Your mistakes and feelings",[
 "On the Dashboard, the box <b>Your mistakes</b> lists the mistakes you ticked, most repeated first, with how many times and how much money those trades made or lost. Tap one to see its trades.",
 "Your feelings (FOMO, Revenge, Greedy and the others) are saved in each trade. Look back: do your worst trades share the same feeling?",
 ["ol",["Find your number 1 mistake.","Write one rule against it in the Rule book, for example \"No entry after a +10% candle\".","Follow it for 2 weeks.","Check the list again."]],
 ["tip","Many traders find that most of their losses come from a few repeated mistakes, not from bad luck. Fixing one habit can change your whole result."]]],
-[7,"💾","Backup and CSV",[
+[8,"💾","Backup and CSV",[
 ["warn","Your journal lives only in this browser. If you clear site data, change phone or computer, or use a private window, it is gone."],
 ["ul",["<b>Export backup</b>: downloads one file with all your trades, screenshots and settings. Do it every week and keep the file safe, for example in Drive or email it to yourself.","<b>Import backup</b>: loads that file back. Use it on a new phone or computer.","<b>Export CSV</b>: downloads your trades as a spreadsheet for Excel or Google Sheets. It follows the account chosen at the top."]],
 ["tip","Make a backup after every important week of trading. It takes 5 seconds."]]],
-[8,"🛡️","Risk rules that protect you",[
+[9,"🛡️","Risk rules that protect you",[
 ["ul",["Risk a small part of your account on each trade, for example 1%. The Rule book starts with exactly this idea.","Set the stop loss <b>before</b> you enter. Never move it further away.","Never add to a losing trade.","Use only money you can afford to lose.","If you are a beginner, avoid leverage and learn with small size.","Many traders stop for the day after a few losses in a row."]],
 ["warn","Tracelyt shows market data and is not financial advice. Trading crypto is risky, and you can lose all the money you put in."]]],
-[8,"🚫","Scams to avoid",[
+[9,"🚫","Scams to avoid",[
 ["ul",["Nobody can <b>guarantee</b> profit. Anyone who does is lying.","Never share your Binance password, 2FA codes, seed phrase or API keys with anyone. <b>Tracelyt never asks for them.</b>","Be careful with people in DMs or Telegram who offer \"signals\", \"double your money\" or \"send crypto to get more\".","Check the website address. The real Tracelyt is <b>tracelyt.pro</b>.","Do not buy a coin only because a stranger is promoting it. By the time you see it, you may be the one buying from them at the top."]],
 ["tip","If something sounds too good to be true, it is."]]],
-[8,"✅","Your daily checklist",[
+[9,"✅","Your daily checklist",[
 ["ol",["Open Tracelyt and look at <b>Category pulse</b>.","Pick a hot category, press <b>Show in table</b> and sort by 5-Minute Volume Momentum.","Check Price change, CVD %, Price vs. period high and Depth.","Open 📈 and read the chart.","Plan: entry, stop loss, and size with the Risk calc. Write it in the Journal <b>before</b> you enter.","After the trade: close it and review it the same day.","Once a week: check the Dashboard and your mistakes, and make a backup."]],
 ["tip","Tracelyt is a scanner, not a signal. It shows where attention is. Your plan, your risk control and your patience decide your result."],
 "🎉 That is the whole course. You can open any lesson again from <b>Contents</b>.",
@@ -2132,10 +2845,10 @@ lno:"Lesson {a} / {b}",done:"{a} / {b} lessons mukammal",start:"Course shuru kar
 reset:"Meri progress reset karein",resetQ:"Course ki progress reset kar dein?",
 tocH:"Tracelyt ka mukammal course",tocP:"Har cheez qadam ba qadam, bilkul aasan alfaz mein seekhein. Pehle se koi tajurba zaroori nahi. Aram se parhein. Course yaad rakhta hai ke aap kahan ruke thay, aur neeche se kisi bhi lesson par ja sakte hain.",
 lb:{ex:"Misaal",tip:"Yaad rakhein",warn:"Ehtiyat"},
-ch:[["🚀","Yahan se shuru karein"],["🪙","Apne coins chunna"],["🔢","Numbers samajhna"],["🌡️","Category pulse"],["🧭","Coin dhoondne ka aasan tareeqa"],["🔔","Phone alerts"],["🧰","Extra tools"],["📓","Trade journal"],["🛡️","Mehfooz trading"]],
+ch:[["🚀","Yahan se shuru karein"],["🪙","Apne coins chunna"],["🔢","Numbers samajhna"],["🌡️","Category pulse"],["🧭","Coin dhoondne ka aasan tareeqa"],["🔔","Phone alerts"],["🧰","Extra tools"],["📊","Technical chart"],["📓","Trade journal"],["🛡️","Mehfooz trading"]],
 s:[
 [0,"👋","Tracelyt mein khush aamdeed",[
-"Tracelyt Binance coins ke liye aik free tool hai. Is ke do hisse hain: <b>coin scanner</b> (Binance spot coins aur Binance futures coins ke liye) aur <b>trade journal</b>.",
+"Tracelyt Binance coins ke liye aik free tool hai. Is ke teen hisse hain: <b>coin scanner</b> (Binance spot coins aur Binance futures coins ke liye), <b>Technical</b> price action chart (BTC aur gold) aur <b>trade journal</b>.",
 "Scanner dikhata hai ke is waqt kaun se coins aur kaun si categories (coins ke groups) busy hain. Journal aap ko har trade likhne aur apni ghaltiyon se seekhne mein madad deta hai.",
 "Login ki zaroorat nahi. Binance account ya API key ki bhi zaroorat nahi. Aap ki settings aur trades sirf aap ke apne browser mein rehte hain.",
 ["tip","Tracelyt aik scanner hai, signal service nahi. Yeh sirf dikhata hai ke kya ho raha hai. Yeh kabhi nahi kehta ke kya khareedein ya bechein, aur munafa ka koi wada nahi karta. Har faisla aap ka apna hota hai."],
@@ -2145,7 +2858,7 @@ s:[
 ["tip","<b>Binance Futures</b> page par kisi coin ke naam ke saath chota sa <b>×1000</b> nazar aa sakta hai, jaise <b>PEPE ×1000</b>. Iska matlab hai ke Binance Futures us coin ko 1000 ke pack mein bechta hai. Tracelyt phir bhi aik coin ki price dikhata hai, is liye woh spot price se milti hai."]]],
 [0,"🗺️","Screen ka daura",[
 "Binance Coins page upar se neeche aise hai. Binance Futures ka page taqreeban aisa hi hai. Is mein Binance Futures ka har contract hota hai, groups ko <b>Sectors</b> kehte hain (yeh Binance ke apne futures tags hain, spot categories nahi), aur <b>Funding</b>, <b>Open interest</b>, <b>OI / market cap</b> aur <b>Open interest change %</b> aur milte hain:",
-["ol",["<b>Left menu</b>: <b>Binance Coins</b> (spot scanner), <b>Binance Futures</b> (har futures contract ke liye scanner, is ke apne sectors, table settings, pins aur alerts alag rehte hain) aur <b>Journal your Trades</b>. Upar daayein taraf <b>Learn</b> button yeh course kholta hai.","<b>Chalti hui patti</b>: pichle 5 minute mein sab se zyada move karne wale coins, upar chalte rehte hain.","<b>Search, Include, Exclude</b> ke boxes, aur <b>Effects</b> aur <b>Share image</b> ke buttons.","<b>Categories</b>: chips jin par tap karke coins ke groups chunte hain.","<b>Period, Metrics, Columns aur Setups</b>: yahan aap apna table banate hain.","<b>Category pulse</b>: tiles jo dikhate hain ke kaun si categories move kar rahi hain.","<b>Alerts (ntfy)</b> aur <b>Alert history</b>: phone alerts.","<b>Table</b>: har coin ki aik row, live numbers ke saath."]],
+["ol",["<b>Left menu</b>: <b>Binance Coins</b> (spot scanner), <b>Binance Futures</b> (har futures contract ke liye scanner, is ke apne sectors, table settings, pins aur alerts alag rehte hain), <b>Technical</b> (BTC aur gold ka price action chart) aur <b>Journal your Trades</b>. Upar daayein taraf <b>Learn</b> button yeh course kholta hai.","<b>Chalti hui patti</b>: pichle 5 minute mein sab se zyada move karne wale coins, upar chalte rehte hain.","<b>Search, Include, Exclude</b> ke boxes, aur <b>Effects</b> aur <b>Share image</b> ke buttons.","<b>Categories</b>: chips jin par tap karke coins ke groups chunte hain.","<b>Period, Metrics, Columns aur Setups</b>: yahan aap apna table banate hain.","<b>Category pulse</b>: tiles jo dikhate hain ke kaun si categories move kar rahi hain.","<b>Alerts (ntfy)</b> aur <b>Alert history</b>: phone alerts.","<b>Table</b>: har coin ki aik row, live numbers ke saath."]],
 ["tip","Category pulse aur Alerts jaise boxes un ke title par tap karne se khulte aur band hote hain. Jo zaroorat nahi usay band rakhein."]]],
 [1,"🗂️","Categories",[
 "Binance coins ko groups mein baanta hai jinhein categories kehte hain, jaise AI ya Meme. <b>Categories</b> ke neeche har group ka aik chip hota hai, jis mein us group ke coins ki ginti likhi hoti hai.",
@@ -2252,57 +2965,74 @@ s:[
 ["tip","Coin dekhne ki wajah foran likh lein, bhoolne se pehle."]]],
 [6,"📸","Share image, Effects aur phone tips",[
 ["ul",["<b>📸 Share image</b> aap ke table ki sab se upar wali 10 rows ko, jis tarteeb se aap ne sort kiya, aik lambi tasveer mein save karta hai jo aap post kar sakte hain. Pehle table ko us number se sort karein jo dikhana hai.","<b>Effects on / off</b>: animations. Phone ya computer sust lage to band kar dein. Screen atakne lage to Tracelyt khud bhi band kar deta hai.","<b>Phone par</b>: browser menu mein Add to Home Screen chunein, jaldi kholne ke liye icon ban jata hai. Alerts use karte hain to tab khula rakhein.","<b>Learn</b>: yeh button course kisi bhi waqt kholta hai."]]]],
-[7,"📓","Journal kyun rakhein?",[
+[7,"📊","Technical page",[
+"<b>Technical</b> page (left menu mein Binance Futures aur Journal ke darmiyan) do markets ka price action chart banata hai: Binance spot ka <b>BTC / USDT</b> aur Binance Futures ka <b>Gold</b> (<b>XAUUSDT</b> contract). Tracelyt candles ko fixed rules se parhta hai aur jo milta hai khud draw kar deta hai, is liye aap ko sab kuch haath se mark nahi karna parta.",
+["ul",["Upar left se market aur <b>timeframe</b> chunein: 1m, 5m, 15m, 1h, 4h, 1D ya 1W. Poora chart usi timeframe ke hisaab se dobara banta hai.","<b>Mouse wheel</b> zoom karta hai, <b>drag</b> se chart hilta hai, aur <b>double click</b> ya <b>Reset view</b> latest candles par wapas le jata hai. Phone par aik ungli se drag aur do ungliyon se pinch karein.","Mouse ko kisi candle par le jayein to us ke numbers aur us par bana signal nazar aata hai.","Top bar ke neeche chips har drawing ko <b>on ya off</b> karte hain. Chart bhara hua lage to kuch layers band kar dein.","<b>Sensitivity</b> tay karti hai ke swing kitni bari ho to count ho. <b>Detailed</b> chhote swings bhi dhoondta hai, <b>Major only</b> sirf bara structure rakhta hai."]],
+["warn","Tracelyt sirf <b>band (closed) candles</b> parhta hai. Aakhri candle abhi ban rahi hoti hai, woh draw hoti hai magar use nahi hoti. Is se candle chalti hui ho to signals aate jaate nahi."],
+["tip","<b>Yahan Gold ka matlab Binance XAUUSDT</b> hai, aik perpetual contract jo 24 ghante chalta hai. Is ka price OANDA ya TradingView ke spot gold se thora alag ho sakta hai. Weekend ki candles (grey shade) sirf Binance ke traders banate hain kyun ke aam gold market band hoti hai, in par khaas ehtiyaat karein."],
+["act","Technical kholein","technical"]]],
+[7,"✏️","Drawings ka matlab",[
+"Har layer wohi candles parhne ka aik alag tareeqa hai. Koi bhi guarantee nahi hai. Yeh tools hain jo dikhate hain ke price pehle kahan react hua.",
+["ul",["<b>Structure</b>: <b>HH</b> higher high, <b>HL</b> higher low, <b>LH</b> lower high, <b>LL</b> lower low. <b>BOS</b> (break of structure) ka matlab price ne trend ki taraf aakhri swing ke paar close kiya, yaani trend jari hai. <b>CHoCH</b> (change of character) trend ke khilaf pehli close hai, ishara ke trend palat sakta hai.","<b>Support / Resistance</b>: shade kiye hue zones jahan price kai baar palta. Green support hai, red resistance, aur <b>flipped</b> likha zone break ke baad apna role badal chuka hai. Number batata hai kitni baar touch hua.","<b>Break, Fakeout, Retest</b>: <b>Break</b> yaani zone ke paar close. Agar price 3 candles ke andar wapas andar close kare to <b>Fakeout</b> likha jata hai, yaani trap. <b>Retest</b> ka matlab price toote hue level par wapas aaya aur us ne use thaam liya.","<b>Trendlines</b>: higher lows se guzarti charhti line (support) ya lower highs se guzarti girti line (resistance), kam az kam 2 touches ke saath. Dashed line pehle hi toot chuki hai. <b>TL break</b> us ke paar close hai, aur <b>TL fakeout</b> dusri taraf wapas close hai.","<b>Chart patterns</b>: double aur triple top aur bottom, head and shoulders (aur inverse), triangles, wedges, channels, rectangles, flags aur pennants. Yeh <b>forming</b>, <b>breakout</b> (target ke saath) ya <b>failed</b> dikhte hain.","<b>Candlesticks</b>: chhote markers jaise engulfing, hammer, star ya doji. <b>*</b> ka matlab woh support ya resistance zone par bani, jo zyada ahem hai. Jab tak <b>All candle patterns</b> on na karein, sirf yehi dikhti hain.","<b>Liquidity</b>: equal highs ya equal lows, jahan bohat se stop orders ho sakte hain. <b>Sweep</b> ka matlab price level ke paar jhanka aur wapas andar close hua.","<b>Order blocks</b> aur <b>FVG</b> (fair value gap): tez move ke chore hue zones, jahan price kabhi kabhi wapas aata hai. Sirf sab se naye chand draw hote hain.","<b>Premium / Discount</b>: aakhri swing ko aadha taqseem karna. Beech se upar premium, neeche discount. Lines 38.2%, 50%, 61.8% aur 78.6% levels dikhati hain."]],
+["ex","Right panel yehi kahani alfaaz mein bata deta hai: trend, aakhri structure break, qareebi support aur resistance, price apni range mein kahan hai, aur <b>1h, 4h, 1D aur 1W</b> charts ka trend. Bare timeframe ke trend ke khilaf move aam taur par kamzor hota hai."],
+["warn","Yeh drawings fixed rules se bantay hain. Koi pattern chhoot sakta hai ya aisa pattern aa sakta hai jo aap khud draw na karte, aur signal fail bhi ho sakta hai. Chart hamesha apni aankhon se bhi dekhein aur stop loss lagayein. Yeh signal service nahi hai aur financial advice nahi hai."]]],
+[7,"🔔","Technical alerts",[
+"Technical alerts aap ke phone par message bhejte hain jab kisi aise chart par naya signal bane jo aap ne watch par rakha ho. Yeh baqi pages wali free <b>ntfy</b> app hi use karte hain.",
+["ol",["Technical page ke <b>Alerts</b> box mein apna ntfy topic likhein (agar Binance Coins par pehle laga hua hai to khud bhar jata hai) aur <b>Send test</b> dabayein.","Upar market aur timeframe chunein, phir <b>+ Watch</b> dabayein. Aap kai charts watch kar sakte hain, jaise BTC 15m aur Gold 1h.","Kisi watch par <b>Edit</b> dabayein aur chunein ke kaun se signals alert dein: structure breaks, breakouts, fakeouts, sweeps, trendline breaks, chart patterns wagera.","<b>Alerts on</b> par tick karein. Pehli check sirf wohi record karti hai jo chart par pehle se hai, is liye purane signals ka dher nahi aata."]],
+["ul",["Alerts sirf <b>band candles</b> dekhte hain, is liye 1h watch par naya signal ziyada se ziyada ghante mein aik baar aa sakta hai.","Aik hi signal do baar nahi bheja jata.","Alerts tab hi chalte hain jab Tracelyt browser ke tab mein khula ho, baqi alerts ki tarah. <b>History</b> list dikhati hai kya bheja gaya."]],
+["tip","Pehle aik ya do charts par chand signal types se shuru karein. Chhote timeframes par bohat saari watches ka matlab bohat saare messages."],
+["act","Technical kholein","technical"]]],
+[8,"📓","Journal kyun rakhein?",[
 "Zyada tar traders bina notice kiye wohi ghaltiyan baar baar dohrate hain. Journal unhein nazar ke samne le aata hai.",
 ["ul",["Har trade screenshots, apne plan aur apni feelings ke saath likhein.","Woh rules tick karein jin par amal kiya aur woh ghaltiyan jo ki.","Apna profit calendar, win rate aur equity curve dekhein.","Apni sab se zyada dohrai jane wali ghalti aur us ki qeemat dhoondein."]],
 "Isay left menu ke <b>Journal your Trades</b> se kholein, ya kisi coin ke saath <b>📓</b> dabayein.",
 ["warn","Aap ka journal sirf is device ke is browser mein save hota hai. Browser data saaf karne, private window use karne ya phone badalne par woh khatam ho jata hai, agar aap ne backup na liya ho (is chapter ki aakhri lesson)."],
 ["act","Journal kholein","journal"]]],
-[7,"🧰","Pehle Strategy Lab set karein",[
+[8,"🧰","Pehle Strategy Lab set karein",[
 "Pehli trade se pehle <b>Strategy Lab</b> mein 5 minute lagayein (journal ke upar wala tab).",
 ["ul",["<b>Accounts</b>: jis jis account par trade karte hain woh add karein, apne start balance ke saath.","<b>Rule book</b>: aap ke apne rules. Yeh har trade mein tick boxes ki tarah aate hain. Tracelyt misaal ke tor par \"Risk max 1% of account\" jaise rules deta hai. Unhein apne rules mein badal lein.","<b>Strategies</b>: naam, description aur conditions, har line mein aik. Trade mein woh strategy chunne par us ki conditions tick boxes ban jati hain.","<b>Mistakes list</b>: teen groups, Before entry, During the trade aur At close. Apni ghaltiyan add karein."]],
 ["ex","Strategy \"Momentum breakout\", conditions har line mein aik: Pulse mein category hot hai / 5-Minute Volume Momentum zyada hai / CVD % positive hai / Stop loss aakhri low ke neeche hai."],
 ["act","Strategy Lab kholein","j-lab"]]],
-[7,"🧮","Risk calculator",[
+[8,"🧮","Risk calculator",[
 "<b>Risk calc</b> tab batata hai ke aap ki position kitni bari ho sakti hai, taake stop loss lagne par aap sirf wohi chhoti raqam gawayein jo aap ne chuni. In boxes ko bharein:",
 ["ol",["Account balance","Risk per trade (%)","Entry price","Stop loss price","Take profit price (marzi)","Fee per side (%)"]],
 ["ex","Balance $1,000, risk 1% (yaani $10). Entry 100, stop loss 95, take profit 110, fee 0.1%. Nateeja: position taqreeban 1.92 coins (taqreeban $192). Stop lagne par nuqsan: taqreeban $10, fees samet. Take profit par munafa: taqreeban +$18.85. Reward : Risk taqreeban 1 : 1.88."],
 ["tip","Yeh long aur short dono ke liye kaam karta hai. Agar yeh kahe ke position aap ke balance se bari hai to chhota risk % ya chauda stop use karein. Yahan jo likhte hain woh aap ki trades mein save nahi hota."],
 ["act","Risk calc kholein","j-risk"]]],
-[7,"✍️","Nayi trade likhna",[
+[8,"✍️","Nayi trade likhna",[
 "<b>+ New trade</b> dabayein, ya kisi coin ke saath 📓. Form ke 8 hisse hain. Hissa 1 se 6 trade mein <b>enter karne se pehle</b> bharein, aur 7 aur 8 baad mein.",
 ["ol",["<b>Screenshots</b>: 10 tak. Ctrl+V se copy ki hui tasveer paste hoti hai.","<b>Trade details</b>: Account, Instrument (coin), Direction (Long / Buy ya Short / Sell), Session, Opened at, Entry price, Stop loss, Take profit plan, Position size, Fees aur Confidence 1 se 5.","<b>Strategy and rules</b>: jo conditions waqai dekhi aur jin rules par amal kiya unhein tick karein.","<b>Why I opened this trade</b>: apna plan likhein, aur tap karein ke aap kaisa mehsoos kar rahe hain: Calm, Confident, Anxious, FOMO, Revenge, Bored, Greedy ya Tired.","<b>Mistakes before entry</b> aur <b>Mistakes during the trade</b>."]],
 "<b>Position size in</b> ke teen mode hain: Coin quantity, Dollars aur Pips. Crypto ke liye Coin quantity ya Dollars use karein. Pips forex aur gold ke liye hai.",
 ["tip","<b>Save trade</b> dabayein. Jis trade mein exit nahi hota woh <b>Open</b> rehti hai aur baad mein edit ho sakti hai."],
 ["act","Nayi trade shuru karein","j-new"]]],
-[7,"🏁","Trade band karna aur review",[
+[8,"🏁","Trade band karna aur review",[
 ["ol",["<b>Trades</b> tab se trade kholein aur <b>Edit</b> dabayein.","Hissa 7 <b>Closing the trade</b> mein har exit ke liye <b>+ Add exit</b> dabayein (TP1, TP2, ya aik hi exit) aur miqdar aur price likhein. <b>+ Close the rest</b> bacha hua bhar deta hai.","<b>Closed at</b> set karein. Dollar mein nateeja aur R multiple fees samet khud hisab ho jate hain.","Hissa 8 <b>Review</b> mein: kya plan par chale (Yes, Partly, No)? Kya aap ke haq mein tha? Kya acha hua? Kya acha nahi hua? <b>Mistakes at close</b> tick karein."]],
 ["tip","Usi din review karein jab tak yaad ho ke aap kaisa mehsoos kar rahe thay. Imaandari se likhein. Aap ka journal aap ke apne device par rehta hai."]]],
-[7,"📐","R multiple",[
+[8,"📐","R multiple",[
 "<b>R</b> ka matlab hai woh raqam jo aap ne risk ki. Agar aap ne aik trade par $10 risk kiye to 1R barabar $10.",
 ["ul",["$20 jeete: <b>+2R</b>.","Stop par $10 haare: <b>-1R</b>.","$5 jeete: <b>+0.5R</b>."]],
 "<b>Stop loss</b> likhne par Tracelyt R khud hisab kar deta hai. Stop loss ke baghair R mein <b>-</b> nazar aata hai.",
 ["tip","R mein sochne se trades ka muqabla aasan hota hai. Jo trader 10 mein se sirf 4 trades jeete, lekin +2R jeete aur -1R haare, woh fees se pehle phir bhi ausatan +0.2R per trade kamata hai."]]],
-[7,"📊","Dashboard",[
+[8,"📊","Dashboard",[
 ["ul",["<b>Net P&amp;L</b>: band trades ka kul munafa ya nuqsan.","<b>Balance</b>: start balance plus Net P&amp;L. Yeh tab nazar aata hai jab aap aisa account chunein jis ka start balance likha ho.","<b>Win rate</b>: band trades ka kitna hissa munafe mein gaya.","<b>Profit factor</b>: jeeta hua paisa taqseem haara hua paisa. 1 se upar matlab aap ne haare se zyada jeeta.","<b>Avg win</b> aur <b>Avg loss</b>: aap ki ausat jeetne wali aur ausat haarne wali trade.","<b>Calendar</b>: hare din jeete, laal din haare. Din par tap karke us ki trades dekhein. Week column har hafte ka jod karta hai.","<b>Equity curve</b>: waqt ke saath aap ka profit. Is ke liye kam az kam 2 band trades chahiyen.","<b>Weekly</b> aur <b>Monthly</b>: bars aur tables."]],
 "Upar daayein taraf account list se aik account dekhein, ya <b>All accounts</b>.",
 ["tip","Akeli win rate dhoka de sakti hai. Avg win, Avg loss aur Profit factor ko saath dekhein."]]],
-[7,"🧠","Aap ki ghaltiyan aur feelings",[
+[8,"🧠","Aap ki ghaltiyan aur feelings",[
 "Dashboard par <b>Your mistakes</b> wala box aap ki tick ki hui ghaltiyan dikhata hai, sab se zyada dohrai gayi pehle, kitni baar, aur un trades mein kitna paisa banaya ya gawaya. Kisi par tap karke us ki trades dekhein.",
 "Aap ki feelings (FOMO, Revenge, Greedy aur baaqi) har trade mein save hoti hain. Peechhe dekhein: kya aap ki sab se buri trades mein aik hi feeling thi?",
 ["ol",["Apni number 1 ghalti dhoondein.","Rule book mein is ke khilaf aik rule likhein, jaise \"+10% candle ke baad entry nahi\".","2 hafte is par amal karein.","List dobara dekhein."]],
 ["tip","Bohat se traders dekhte hain ke un ke zyada tar nuqsan chand dohrai jane wali ghaltiyon se hote hain, buri qismat se nahi. Aik aadat theek karne se poora nateeja badal sakta hai."]]],
-[7,"💾","Backup aur CSV",[
+[8,"💾","Backup aur CSV",[
 ["warn","Aap ka journal sirf is browser mein rehta hai. Site data saaf karne, phone ya computer badalne, ya private window use karne par woh khatam ho jata hai."],
 ["ul",["<b>Export backup</b>: aik file download karta hai jis mein aap ki tamam trades, screenshots aur settings hain. Har hafte karein aur file mehfooz rakhein, jaise Drive mein ya khud ko email kar dein.","<b>Import backup</b>: woh file wapas load karta hai. Naye phone ya computer par use karein.","<b>Export CSV</b>: aap ki trades ko Excel ya Google Sheets ke liye spreadsheet ki soorat mein download karta hai. Yeh upar chune hue account ke mutabiq hota hai."]],
 ["tip","Trading ke har ahem hafte ke baad backup bana lein. Sirf 5 second lagte hain."]]],
-[8,"🛡️","Woh risk rules jo aap ko bachate hain",[
+[9,"🛡️","Woh risk rules jo aap ko bachate hain",[
 ["ul",["Har trade mein apne account ka chhota sa hissa risk karein, jaise 1%. Rule book isi khayal se shuru hoti hai.","Stop loss enter karne se <b>pehle</b> lagayein. Usay kabhi door na karein.","Haarti hui trade mein kabhi mazeed paisa na dalein.","Sirf woh paisa lagayein jo aap kho sakte hain.","Beginner hain to leverage se bachein aur chhote size se seekhein.","Bohat se traders lagatar chand nuqsan ke baad us din trading rok dete hain."]],
 ["warn","Tracelyt market data dikhata hai aur yeh financial advice nahi hai. Crypto trading mein khatra hai, aur aap apna lagaya hua poora paisa kho sakte hain."]]],
-[8,"🚫","Scams se bachein",[
+[9,"🚫","Scams se bachein",[
 ["ul",["Koi bhi munafe ki <b>zamanat</b> nahi de sakta. Jo deta hai woh jhoot bolta hai.","Apna Binance password, 2FA code, seed phrase ya API keys kisi ko na dein. <b>Tracelyt yeh kabhi nahi maangta.</b>","DM ya Telegram par un logon se khabardar rahein jo \"signals\", \"paisa double\" ya \"crypto bhejo aur zyada lo\" ki baat karte hain.","Website ka address check karein. Asli Tracelyt <b>tracelyt.pro</b> hai.","Sirf is liye coin na khareedein ke koi ajnabi us ki tashheer kar raha hai. Jab tak aap ko nazar aata hai, ho sakta hai aap unse unchi price par khareed rahe hon."]],
 ["tip","Jo baat zaroorat se zyada achi lage, woh aksar jhooti hoti hai."]]],
-[8,"✅","Aap ki roz ki checklist",[
+[9,"✅","Aap ki roz ki checklist",[
 ["ol",["Tracelyt kholein aur <b>Category pulse</b> dekhein.","Hot category chunein, <b>Show in table</b> dabayein aur 5-Minute Volume Momentum se sort karein.","Price change, CVD %, Price vs. period high aur Depth dekhein.","📈 kholein aur chart parhein.","Plan: entry, stop loss, aur Risk calc se size. Enter karne se <b>pehle</b> Journal mein likhein.","Trade ke baad: usay band karein aur usi din review karein.","Hafte mein aik baar: Dashboard aur apni ghaltiyan dekhein, aur backup banayein."]],
 ["tip","Tracelyt scanner hai, signal nahi. Yeh dikhata hai ke logon ki tawajjo kahan hai. Aap ka plan, risk par qaboo aur sabr aap ka nateeja tay karte hain."],
 "🎉 Poora course yahi tha. Kisi bhi lesson ko dobara <b>Fehrist</b> se khol sakte hain.",
@@ -2315,10 +3045,10 @@ lno:"سبق {a} / {b}",done:"{a} / {b} سبق مکمل",start:"کورس شروع
 reset:"میری پیش رفت ری سیٹ کریں",resetQ:"کورس کی پیش رفت ری سیٹ کر دیں؟",
 tocH:"Tracelyt کا مکمل کورس",tocP:"ہر چیز قدم بہ قدم، بالکل آسان الفاظ میں سیکھیں۔ پہلے سے کوئی تجربہ ضروری نہیں۔ آرام سے پڑھیں۔ کورس یاد رکھتا ہے کہ آپ کہاں رکے تھے، اور آپ نیچے سے کسی بھی سبق پر جا سکتے ہیں۔",
 lb:{ex:"مثال",tip:"یاد رکھیں",warn:"احتیاط"},
-ch:[["🚀","یہاں سے شروع کریں"],["🪙","اپنے کوائنز چننا"],["🔢","نمبرز سمجھنا"],["🌡️","Category pulse"],["🧭","کوائن ڈھونڈنے کا آسان طریقہ"],["🔔","فون الرٹس"],["🧰","اضافی ٹولز"],["📓","ٹریڈ جرنل"],["🛡️","محفوظ ٹریڈنگ"]],
+ch:[["🚀","یہاں سے شروع کریں"],["🪙","اپنے کوائنز چننا"],["🔢","نمبرز سمجھنا"],["🌡️","Category pulse"],["🧭","کوائن ڈھونڈنے کا آسان طریقہ"],["🔔","فون الرٹس"],["🧰","اضافی ٹولز"],["📊","ٹیکنیکل چارٹ"],["📓","ٹریڈ جرنل"],["🛡️","محفوظ ٹریڈنگ"]],
 s:[
 [0,"👋","Tracelyt میں خوش آمدید",[
-"Tracelyt، Binance کوائنز کے لیے ایک مفت ٹول ہے۔ اس کے دو حصے ہیں: <b>coin scanner</b> (Binance اسپاٹ کوائنز اور Binance فیوچرز کوائنز کے لیے) اور <b>trade journal</b>۔",
+"Tracelyt، Binance کوائنز کے لیے ایک مفت ٹول ہے۔ اس کے تین حصے ہیں: <b>coin scanner</b> (Binance اسپاٹ کوائنز اور Binance فیوچرز کوائنز کے لیے)، <b>Technical</b> پرائس ایکشن چارٹ (<span class=l>BTC</span> اور گولڈ) اور <b>trade journal</b>۔",
 "اسکینر دکھاتا ہے کہ اس وقت کون سے کوائنز اور کون سی کیٹیگریز (کوائنز کے گروپس) مصروف ہیں۔ جرنل آپ کو ہر ٹریڈ لکھنے اور اپنی غلطیوں سے سیکھنے میں مدد دیتا ہے۔",
 "لاگ اِن کی ضرورت نہیں۔ Binance اکاؤنٹ یا API key کی بھی ضرورت نہیں۔ آپ کی سیٹنگز اور ٹریڈز صرف آپ کے اپنے براؤزر میں رہتی ہیں۔",
 ["tip","Tracelyt ایک اسکینر ہے، سگنل سروس نہیں۔ یہ صرف دکھاتا ہے کہ کیا ہو رہا ہے۔ یہ کبھی نہیں کہتا کہ کیا خریدیں یا بیچیں، اور منافع کا کوئی وعدہ نہیں کرتا۔ ہر فیصلہ آپ کا اپنا ہوتا ہے۔"],
@@ -2328,7 +3058,7 @@ s:[
 ["tip","<b>Binance Futures</b> کے صفحے پر کسی کوائن کے نام کے ساتھ چھوٹا سا <b>×1000</b> نظر آ سکتا ہے، جیسے <b>PEPE ×1000</b>۔ اس کا مطلب ہے کہ Binance فیوچرز اس کوائن کو <span class=l>1000</span> کے پیک میں بیچتا ہے۔ Tracelyt پھر بھی ایک کوائن کی قیمت دکھاتا ہے، اس لیے وہ اسپاٹ قیمت سے ملتی ہے۔"]]],
 [0,"🗺️","اسکرین کا دورہ",[
 "Binance Coins کا صفحہ اوپر سے نیچے ایسے ہے۔ <b>Binance Futures</b> کا صفحہ تقریباً ایسا ہی ہے۔ اس میں Binance فیوچرز کا ہر کنٹریکٹ ہوتا ہے، گروپس کو <b>Sectors</b> کہتے ہیں (یہ Binance کے اپنے فیوچرز ٹیگز ہیں، اسپاٹ کیٹیگریز نہیں)، اور <b>Funding</b>، <b>Open interest</b>، <b>OI / market cap</b> اور <b>Open interest change %</b> مزید ملتے ہیں:",
-["ol",["<b>Left menu</b>: <b>Binance Coins</b> (اسپاٹ اسکینر)، <b>Binance Futures</b> (ہر فیوچرز کنٹریکٹ کے لیے اسکینر، اس کے اپنے سیکٹرز، ٹیبل سیٹنگز، پنز اور الرٹس الگ رہتے ہیں) اور <b>Journal your Trades</b>۔ اوپر دائیں طرف <b>Learn</b> بٹن یہ کورس کھولتا ہے۔","<b>چلتی ہوئی پٹی</b>: پچھلے <span class=l>5</span> منٹ میں سب سے زیادہ حرکت کرنے والے کوائنز، اوپر چلتے رہتے ہیں۔","<b>Search, Include, Exclude</b> کے باکس، اور <b>Effects</b> اور <b>Share image</b> کے بٹن۔","<b>Categories</b>: چپس جن پر ٹیپ کر کے کوائنز کے گروپ چنتے ہیں۔","<b>Period, Metrics, Columns</b> اور <b>Setups</b>: یہاں آپ اپنا ٹیبل بناتے ہیں۔","<b>Category pulse</b>: ٹائلز جو دکھاتی ہیں کہ کون سی کیٹیگریز حرکت کر رہی ہیں۔","<b>Alerts (ntfy)</b> اور <b>Alert history</b>: فون الرٹس۔","<b>ٹیبل</b>: ہر کوائن کی ایک قطار، لائیو نمبرز کے ساتھ۔"]],
+["ol",["<b>Left menu</b>: <b>Binance Coins</b> (اسپاٹ اسکینر)، <b>Binance Futures</b> (ہر فیوچرز کنٹریکٹ کے لیے اسکینر، اس کے اپنے سیکٹرز، ٹیبل سیٹنگز، پنز اور الرٹس الگ رہتے ہیں)، <b>Technical</b> (<span class=l>BTC</span> اور گولڈ کا پرائس ایکشن چارٹ) اور <b>Journal your Trades</b>۔ اوپر دائیں طرف <b>Learn</b> بٹن یہ کورس کھولتا ہے۔","<b>چلتی ہوئی پٹی</b>: پچھلے <span class=l>5</span> منٹ میں سب سے زیادہ حرکت کرنے والے کوائنز، اوپر چلتے رہتے ہیں۔","<b>Search, Include, Exclude</b> کے باکس، اور <b>Effects</b> اور <b>Share image</b> کے بٹن۔","<b>Categories</b>: چپس جن پر ٹیپ کر کے کوائنز کے گروپ چنتے ہیں۔","<b>Period, Metrics, Columns</b> اور <b>Setups</b>: یہاں آپ اپنا ٹیبل بناتے ہیں۔","<b>Category pulse</b>: ٹائلز جو دکھاتی ہیں کہ کون سی کیٹیگریز حرکت کر رہی ہیں۔","<b>Alerts (ntfy)</b> اور <b>Alert history</b>: فون الرٹس۔","<b>ٹیبل</b>: ہر کوائن کی ایک قطار، لائیو نمبرز کے ساتھ۔"]],
 ["tip","Category pulse اور Alerts جیسے باکس ان کے عنوان پر ٹیپ کرنے سے کھلتے اور بند ہوتے ہیں۔ جس کی ضرورت نہ ہو اسے بند رکھیں۔"]]],
 [1,"🗂️","Categories",[
 "Binance کوائنز کو گروپس میں بانٹتا ہے جنہیں کیٹیگریز کہتے ہیں، جیسے <span class=l>AI</span> یا <span class=l>Meme</span>۔ <b>Categories</b> کے نیچے ہر گروپ کا ایک چپ ہوتا ہے، جس میں اس گروپ کے کوائنز کی گنتی لکھی ہوتی ہے۔",
@@ -2435,57 +3165,74 @@ s:[
 ["tip","کوائن دیکھنے کی وجہ فوراً لکھ لیں، بھولنے سے پہلے۔"]]],
 [6,"📸","Share image، Effects اور فون ٹپس",[
 ["ul",["<b>📸 Share image</b> آپ کے ٹیبل کی سب سے اوپر والی 10 قطاروں کو، جس ترتیب سے آپ نے سورٹ کیا، ایک لمبی تصویر میں محفوظ کرتا ہے جو آپ پوسٹ کر سکتے ہیں۔ پہلے ٹیبل کو اس نمبر سے سورٹ کریں جو دکھانا ہے۔","<b>Effects on / off</b>: اینیمیشنز۔ فون یا کمپیوٹر سست لگے تو بند کر دیں۔ اسکرین اٹکنے لگے تو Tracelyt خود بھی بند کر دیتا ہے۔","<b>فون پر</b>: براؤزر مینو میں Add to Home Screen چنیں، جلدی کھولنے کے لیے آئیکن بن جاتا ہے۔ الرٹس استعمال کرتے ہیں تو ٹیب کھلا رکھیں۔","<b>Learn</b>: یہ بٹن کورس کسی بھی وقت کھولتا ہے۔"]]]],
-[7,"📓","جرنل کیوں رکھیں؟",[
+[7,"📊","Technical صفحہ",[
+"<b>Technical</b> صفحہ (لیفٹ مینو میں <b>Binance Futures</b> اور <b>Journal</b> کے درمیان) دو مارکیٹس کا پرائس ایکشن چارٹ بناتا ہے: <b>Binance</b> اسپاٹ کا <b>BTC / USDT</b> اور <b>Binance Futures</b> کا <b>Gold</b> (<b>XAUUSDT</b> کنٹریکٹ)۔ Tracelyt کینڈلز کو مقررہ اصولوں سے پڑھتا ہے اور جو ملتا ہے خود ڈرا کر دیتا ہے، اس لیے آپ کو سب کچھ ہاتھ سے مارک نہیں کرنا پڑتا۔",
+["ul",["اوپر بائیں طرف سے مارکیٹ اور <b>ٹائم فریم</b> چنیں: <span class=l>1m, 5m, 15m, 1h, 4h, 1D</span> یا <span class=l>1W</span>۔ پورا چارٹ اسی ٹائم فریم کے حساب سے دوبارہ بنتا ہے۔","<b>ماؤس وہیل</b> زوم کرتا ہے، <b>ڈریگ</b> سے چارٹ ہلتا ہے، اور <b>ڈبل کلک</b> یا <b>Reset view</b> تازہ ترین کینڈلز پر واپس لے جاتا ہے۔ فون پر ایک انگلی سے ڈریگ اور دو انگلیوں سے پنچ کریں۔","ماؤس کسی کینڈل پر لے جائیں تو اس کے نمبرز اور اس پر بنا سگنل نظر آتا ہے۔","ٹاپ بار کے نیچے چپس ہر ڈرائنگ کو <b>آن یا آف</b> کرتی ہیں۔ چارٹ بھرا ہوا لگے تو کچھ لیئرز بند کر دیں۔","<b>Sensitivity</b> طے کرتی ہے کہ سوئنگ کتنی بڑی ہو تو گنی جائے۔ <b>Detailed</b> چھوٹے سوئنگز بھی ڈھونڈتی ہے، <b>Major only</b> صرف بڑا اسٹرکچر رکھتی ہے۔"]],
+["warn","Tracelyt صرف <b>بند (closed) کینڈلز</b> پڑھتا ہے۔ آخری کینڈل ابھی بن رہی ہوتی ہے، وہ ڈرا ہوتی ہے مگر استعمال نہیں ہوتی۔ اس سے کینڈل چلتی ہوئی ہو تو سگنلز آتے جاتے نہیں۔"],
+["tip","<b>یہاں Gold</b> کا مطلب <b>Binance XAUUSDT</b> ہے، ایک <span class=l>perpetual</span> کنٹریکٹ جو <span class=l>24</span> گھنٹے چلتا ہے۔ اس کی قیمت <b>OANDA</b> یا <b>TradingView</b> کے اسپاٹ گولڈ سے تھوڑی مختلف ہو سکتی ہے۔ ویک اینڈ کی کینڈلز (گرے شیڈ) صرف <b>Binance</b> کے ٹریڈرز بناتے ہیں کیونکہ عام گولڈ مارکیٹ بند ہوتی ہے، ان پر خاص احتیاط کریں۔"],
+["act","Technical کھولیں","technical"]]],
+[7,"✏️","ڈرائنگز کا مطلب",[
+"ہر لیئر انہی کینڈلز کو پڑھنے کا ایک الگ طریقہ ہے۔ کوئی بھی گارنٹی نہیں ہے۔ یہ ٹولز ہیں جو دکھاتے ہیں کہ قیمت پہلے کہاں ری ایکٹ ہوئی۔",
+["ul",["<b>Structure</b>: <b>HH</b> ہائر ہائی، <b>HL</b> ہائر لو، <b>LH</b> لوئر ہائی، <b>LL</b> لوئر لو۔ <b>BOS</b> (<span class=l>break of structure</span>) کا مطلب قیمت نے ٹرینڈ کی سمت میں آخری سوئنگ کے پار کلوز کیا، یعنی ٹرینڈ جاری ہے۔ <b>CHoCH</b> (<span class=l>change of character</span>) ٹرینڈ کے خلاف پہلی کلوز ہے، اشارہ کہ ٹرینڈ پلٹ سکتا ہے۔","<b>Support / Resistance</b>: شیڈ کیے ہوئے زونز جہاں قیمت کئی بار پلٹی۔ گرین سپورٹ ہے، ریڈ ریزسٹنس، اور <b>flipped</b> لکھا زون بریک کے بعد اپنا کردار بدل چکا ہے۔ نمبر بتاتا ہے کتنی بار ٹچ ہوا۔","<b>Break, Fakeout, Retest</b>: <b>Break</b> یعنی زون کے پار کلوز۔ اگر قیمت <span class=l>3</span> کینڈلز کے اندر واپس اندر کلوز کرے تو <b>Fakeout</b> لکھا جاتا ہے، یعنی ٹریپ۔ <b>Retest</b> کا مطلب قیمت ٹوٹے ہوئے لیول پر واپس آئی اور اس نے اسے تھام لیا۔","<b>Trendlines</b>: ہائر لوز سے گزرتی چڑھتی لائن (سپورٹ) یا لوئر ہائیز سے گزرتی گرتی لائن (ریزسٹنس)، کم از کم <span class=l>2</span> ٹچز کے ساتھ۔ ڈیشڈ لائن پہلے ہی ٹوٹ چکی ہے۔ <b>TL break</b> اس کے پار کلوز ہے، اور <b>TL fakeout</b> دوسری طرف واپس کلوز ہے۔","<b>Chart patterns</b>: ڈبل اور ٹرپل ٹاپ اور بوٹم، ہیڈ اینڈ شولڈرز (اور انورس)، ٹرائی اینگلز، ویجز، چینلز، ریکٹینگلز، فلیگز اور پینینٹس۔ یہ <b>forming</b>، <b>breakout</b> (ٹارگٹ کے ساتھ) یا <b>failed</b> دکھتے ہیں۔","<b>Candlesticks</b>: چھوٹے مارکرز جیسے انگلفنگ، ہیمر، اسٹار یا ڈوجی۔ <b>*</b> کا مطلب وہ سپورٹ یا ریزسٹنس زون پر بنی، جو زیادہ اہم ہے۔ جب تک <b>All candle patterns</b> آن نہ کریں، صرف یہی دکھتی ہیں۔","<b>Liquidity</b>: برابر ہائیز یا برابر لوز، جہاں بہت سے اسٹاپ آرڈرز ہو سکتے ہیں۔ <b>Sweep</b> کا مطلب قیمت لیول کے پار جھانکی اور واپس اندر کلوز ہوئی۔","<b>Order blocks</b> اور <b>FVG</b> (<span class=l>fair value gap</span>): تیز موو کے چھوڑے ہوئے زونز، جہاں قیمت کبھی کبھی واپس آتی ہے۔ صرف سب سے نئے چند ڈرا ہوتے ہیں۔","<b>Premium / Discount</b>: آخری سوئنگ کو آدھا تقسیم کرنا۔ بیچ سے اوپر پریمیم، نیچے ڈسکاؤنٹ۔ لائنز <span class=l>38.2%, 50%, 61.8%</span> اور <span class=l>78.6%</span> لیولز دکھاتی ہیں۔"]],
+["ex","رائٹ پینل یہی کہانی لفظوں میں بتا دیتا ہے: ٹرینڈ، آخری اسٹرکچر بریک، قریبی سپورٹ اور ریزسٹنس، قیمت اپنی رینج میں کہاں ہے، اور <span class=l>1h, 4h, 1D</span> اور <span class=l>1W</span> چارٹس کا ٹرینڈ۔ بڑے ٹائم فریم کے ٹرینڈ کے خلاف موو عام طور پر کمزور ہوتا ہے۔"],
+["warn","یہ ڈرائنگز مقررہ اصولوں سے بنتی ہیں۔ کوئی پیٹرن چھوٹ سکتا ہے یا ایسا پیٹرن آ سکتا ہے جو آپ خود ڈرا نہ کرتے، اور سگنل فیل بھی ہو سکتا ہے۔ چارٹ ہمیشہ اپنی آنکھوں سے بھی دیکھیں اور اسٹاپ لاس لگائیں۔ یہ سگنل سروس نہیں ہے اور فنانشل ایڈوائس نہیں ہے۔"]]],
+[7,"🔔","Technical الرٹس",[
+"Technical الرٹس آپ کے فون پر پیغام بھیجتے ہیں جب کسی ایسے چارٹ پر نیا سگنل بنے جو آپ نے واچ پر رکھا ہو۔ یہ باقی صفحات والی مفت <b>ntfy</b> ایپ ہی استعمال کرتے ہیں۔",
+["ol",["<b>Technical</b> صفحے کے <b>Alerts</b> باکس میں اپنا <b>ntfy</b> <span class=l>topic</span> لکھیں (اگر <b>Binance Coins</b> پر پہلے سے لگا ہو تو خود بھر جاتا ہے) اور <b>Send test</b> دبائیں۔","اوپر مارکیٹ اور ٹائم فریم چنیں، پھر <b>+ Watch</b> دبائیں۔ آپ کئی چارٹس واچ کر سکتے ہیں، جیسے <span class=l>BTC 15m</span> اور <span class=l>Gold 1h</span>۔","کسی واچ پر <b>Edit</b> دبائیں اور چنیں کہ کون سے سگنلز الرٹ دیں: اسٹرکچر بریکس، بریک آؤٹس، فیک آؤٹس، سویپس، ٹرینڈ لائن بریکس، چارٹ پیٹرنز وغیرہ۔","<b>Alerts on</b> پر ٹک کریں۔ پہلی چیک صرف وہی ریکارڈ کرتی ہے جو چارٹ پر پہلے سے ہے، اس لیے پرانے سگنلز کا ڈھیر نہیں آتا۔"]],
+["ul",["الرٹس صرف <b>بند کینڈلز</b> دیکھتے ہیں، اس لیے <span class=l>1h</span> واچ پر نیا سگنل زیادہ سے زیادہ گھنٹے میں ایک بار آ سکتا ہے۔","ایک ہی سگنل دو بار نہیں بھیجا جاتا۔","الرٹس تب ہی چلتے ہیں جب Tracelyt براؤزر کے ٹیب میں کھلا ہو، باقی الرٹس کی طرح۔ <b>History</b> لسٹ دکھاتی ہے کیا بھیجا گیا۔"]],
+["tip","پہلے ایک یا دو چارٹس پر چند سگنل ٹائپس سے شروع کریں۔ چھوٹے ٹائم فریمز پر بہت ساری واچز کا مطلب بہت سارے پیغامات۔"],
+["act","Technical کھولیں","technical"]]],
+[8,"📓","جرنل کیوں رکھیں؟",[
 "زیادہ تر ٹریڈرز بغیر نوٹس کیے وہی غلطیاں بار بار دہراتے ہیں۔ جرنل انہیں نظر کے سامنے لے آتا ہے۔",
 ["ul",["ہر ٹریڈ اسکرین شاٹس، اپنے پلان اور اپنی فیلنگز کے ساتھ لکھیں۔","وہ رولز ٹک کریں جن پر عمل کیا اور وہ غلطیاں جو کیں۔","اپنا پرافٹ کیلنڈر، win rate اور equity curve دیکھیں۔","اپنی سب سے زیادہ دہرائی جانے والی غلطی اور اس کی قیمت ڈھونڈیں۔"]],
 "اسے left menu کے <b>Journal your Trades</b> سے کھولیں، یا کسی کوائن کے ساتھ <b>📓</b> دبائیں۔",
 ["warn","آپ کا جرنل صرف اس ڈیوائس کے اس براؤزر میں محفوظ ہوتا ہے۔ براؤزر ڈیٹا صاف کرنے، پرائیویٹ ونڈو استعمال کرنے یا فون بدلنے پر وہ ختم ہو جاتا ہے، اگر آپ نے بیک اپ نہ لیا ہو (اس باب کا آخری سبق)۔"],
 ["act","جرنل کھولیں","journal"]]],
-[7,"🧰","پہلے Strategy Lab سیٹ کریں",[
+[8,"🧰","پہلے Strategy Lab سیٹ کریں",[
 "پہلی ٹریڈ سے پہلے <b>Strategy Lab</b> میں 5 منٹ لگائیں (جرنل کے اوپر والا ٹیب)۔",
 ["ul",["<b>Accounts</b>: جس جس اکاؤنٹ پر ٹریڈ کرتے ہیں وہ شامل کریں، اپنے اسٹارٹ بیلنس کے ساتھ۔","<b>Rule book</b>: آپ کے اپنے رولز۔ یہ ہر ٹریڈ میں ٹک باکسز کی طرح آتے ہیں۔ Tracelyt مثال کے طور پر <span class=l>Risk max 1% of account</span> جیسے رولز دیتا ہے۔ انہیں اپنے رولز میں بدل لیں۔","<b>Strategies</b>: نام، تفصیل اور شرطیں، ہر لائن میں ایک۔ ٹریڈ میں وہ اسٹریٹجی چننے پر اس کی شرطیں ٹک باکسز بن جاتی ہیں۔","<b>Mistakes list</b>: تین گروپس، <span class=l>Before entry, During the trade</span> اور <span class=l>At close</span>۔ اپنی غلطیاں شامل کریں۔"]],
 ["ex","اسٹریٹجی <span class=l>Momentum breakout</span>، شرطیں ہر لائن میں ایک: Pulse میں کیٹیگری ہاٹ ہے، <span class=l>5-Minute Volume Momentum</span> زیادہ ہے، <span class=l>CVD %</span> مثبت ہے، اسٹاپ لاس آخری لو کے نیچے ہے۔"],
 ["act","Strategy Lab کھولیں","j-lab"]]],
-[7,"🧮","Risk calculator",[
+[8,"🧮","Risk calculator",[
 "<b>Risk calc</b> ٹیب بتاتا ہے کہ آپ کی پوزیشن کتنی بڑی ہو سکتی ہے، تاکہ اسٹاپ لاس لگنے پر آپ صرف وہی چھوٹی رقم گنوائیں جو آپ نے چنی۔ ان باکسز کو بھریں:",
 ["ol",["<span class=l>Account balance</span>","<span class=l>Risk per trade (%)</span>","<span class=l>Entry price</span>","<span class=l>Stop loss price</span>","<span class=l>Take profit price</span> (مرضی)","<span class=l>Fee per side (%)</span>"]],
 ["ex","بیلنس <span class=l>$1,000</span>، رسک <span class=l>1%</span> (یعنی <span class=l>$10</span>)۔ انٹری 100، اسٹاپ لاس 95، ٹیک پرافٹ 110، فیس <span class=l>0.1%</span>۔ نتیجہ: پوزیشن تقریباً <span class=l>1.92</span> کوائنز (تقریباً <span class=l>$192</span>)۔ اسٹاپ لگنے پر نقصان: تقریباً <span class=l>$10</span>، فیس سمیت۔ ٹیک پرافٹ پر منافع: تقریباً <span class=l>+$18.85</span>۔ <span class=l>Reward : Risk</span> تقریباً <span class=l>1 : 1.88</span>۔"],
 ["tip","یہ long اور short دونوں کے لیے کام کرتا ہے۔ اگر یہ کہے کہ پوزیشن آپ کے بیلنس سے بڑی ہے تو چھوٹا رسک فیصد یا چوڑا اسٹاپ استعمال کریں۔ یہاں جو لکھتے ہیں وہ آپ کی ٹریڈز میں محفوظ نہیں ہوتا۔"],
 ["act","Risk calc کھولیں","j-risk"]]],
-[7,"✍️","نئی ٹریڈ لکھنا",[
+[8,"✍️","نئی ٹریڈ لکھنا",[
 "<b>+ New trade</b> دبائیں، یا کسی کوائن کے ساتھ 📓۔ فارم کے 8 حصے ہیں۔ حصہ 1 سے 6 ٹریڈ میں <b>انٹری لینے سے پہلے</b> بھریں، اور 7 اور 8 بعد میں۔",
 ["ol",["<b>Screenshots</b>: 10 تک۔ <span class=l>Ctrl+V</span> سے کاپی کی ہوئی تصویر پیسٹ ہوتی ہے۔","<b>Trade details</b>: <span class=l>Account, Instrument</span> (کوائن)، <span class=l>Direction</span> (<span class=l>Long / Buy</span> یا <span class=l>Short / Sell</span>)، <span class=l>Session</span>، <span class=l>Opened at</span>، <span class=l>Entry price</span>، <span class=l>Stop loss</span>، <span class=l>Take profit plan</span>، <span class=l>Position size</span>، <span class=l>Fees</span> اور <span class=l>Confidence</span> 1 سے 5۔","<b>Strategy and rules</b>: جو شرطیں واقعی دیکھیں اور جن رولز پر عمل کیا انہیں ٹک کریں۔","<b>Why I opened this trade</b>: اپنا پلان لکھیں، اور ٹیپ کریں کہ آپ کیسا محسوس کر رہے ہیں: <span class=l>Calm</span>، <span class=l>Confident</span>، <span class=l>Anxious</span>، <span class=l>FOMO</span>، <span class=l>Revenge</span>، <span class=l>Bored</span>، <span class=l>Greedy</span> یا <span class=l>Tired</span>۔","<b>Mistakes before entry</b> اور <b>Mistakes during the trade</b>۔"]],
 "<b>Position size in</b> کے تین موڈ ہیں: <span class=l>Coin quantity, Dollars</span> اور <span class=l>Pips</span>۔ کرپٹو کے لیے Coin quantity یا Dollars استعمال کریں۔ Pips فاریکس اور گولڈ کے لیے ہے۔",
 ["tip","<b>Save trade</b> دبائیں۔ جس ٹریڈ میں ایگزٹ نہیں ہوتا وہ <b>Open</b> رہتی ہے اور بعد میں ایڈیٹ ہو سکتی ہے۔"],
 ["act","نئی ٹریڈ شروع کریں","j-new"]]],
-[7,"🏁","ٹریڈ بند کرنا اور ریویو",[
+[8,"🏁","ٹریڈ بند کرنا اور ریویو",[
 ["ol",["<b>Trades</b> ٹیب سے ٹریڈ کھولیں اور <b>Edit</b> دبائیں۔","حصہ 7 <b>Closing the trade</b> میں ہر ایگزٹ کے لیے <b>+ Add exit</b> دبائیں (<span class=l>TP1, TP2</span>، یا ایک ہی ایگزٹ) اور مقدار اور قیمت لکھیں۔ <b>+ Close the rest</b> بچا ہوا بھر دیتا ہے۔","<b>Closed at</b> سیٹ کریں۔ ڈالر میں نتیجہ اور R multiple فیس سمیت خود حساب ہو جاتے ہیں۔","حصہ 8 <b>Review</b> میں: کیا پلان پر چلے (<span class=l>Yes, Partly, No</span>)؟ کیا آپ کے حق میں تھا؟ کیا اچھا ہوا؟ کیا اچھا نہیں ہوا؟ <b>Mistakes at close</b> ٹک کریں۔"]],
 ["tip","اسی دن ریویو کریں جب تک یاد ہو کہ آپ کیسا محسوس کر رہے تھے۔ ایمانداری سے لکھیں۔ آپ کا جرنل آپ کی اپنی ڈیوائس پر رہتا ہے۔"]]],
-[7,"📐","R multiple",[
+[8,"📐","R multiple",[
 "<b>R</b> کا مطلب ہے وہ رقم جو آپ نے رسک کی۔ اگر آپ نے ایک ٹریڈ پر <span class=l>$10</span> رسک کیے تو <span class=l>1R</span> برابر <span class=l>$10</span>۔",
 ["ul",["<span class=l>$20</span> جیتے: <b>+2R</b>۔","اسٹاپ پر <span class=l>$10</span> ہارے: <b>-1R</b>۔","<span class=l>$5</span> جیتے: <b>+0.5R</b>۔"]],
 "<b>Stop loss</b> لکھنے پر Tracelyt R خود حساب کر دیتا ہے۔ اسٹاپ لاس کے بغیر R میں <b>-</b> نظر آتا ہے۔",
 ["tip","R میں سوچنے سے ٹریڈز کا موازنہ آسان ہوتا ہے۔ جو ٹریڈر 10 میں سے صرف 4 ٹریڈز جیتے، لیکن <span class=l>+2R</span> جیتے اور <span class=l>-1R</span> ہارے، وہ فیس سے پہلے پھر بھی اوسطاً <span class=l>+0.2R</span> فی ٹریڈ کماتا ہے۔"]]],
-[7,"📊","ڈیش بورڈ",[
+[8,"📊","ڈیش بورڈ",[
 ["ul",["<b>Net P&amp;L</b>: بند ٹریڈز کا کل منافع یا نقصان۔","<b>Balance</b>: اسٹارٹ بیلنس جمع Net P&amp;L۔ یہ تب نظر آتا ہے جب آپ ایسا اکاؤنٹ چنیں جس کا اسٹارٹ بیلنس لکھا ہو۔","<b>Win rate</b>: بند ٹریڈز کا کتنا حصہ منافع میں گیا۔","<b>Profit factor</b>: جیتا ہوا پیسہ تقسیم ہارا ہوا پیسہ۔ 1 سے اوپر مطلب آپ نے ہارے سے زیادہ جیتا۔","<b>Avg win</b> اور <b>Avg loss</b>: آپ کی اوسط جیتنے والی اور اوسط ہارنے والی ٹریڈ۔","<b>Calendar</b>: ہرے دن جیتے، لال دن ہارے۔ دن پر ٹیپ کر کے اس کی ٹریڈز دیکھیں۔ Week کالم ہر ہفتے کا جوڑ کرتا ہے۔","<b>Equity curve</b>: وقت کے ساتھ آپ کا پرافٹ۔ اس کے لیے کم از کم 2 بند ٹریڈز چاہییں۔","<b>Weekly</b> اور <b>Monthly</b>: بارز اور ٹیبلز۔"]],
 "اوپر دائیں طرف اکاؤنٹ لسٹ سے ایک اکاؤنٹ دیکھیں، یا <b>All accounts</b>۔",
 ["tip","اکیلی win rate دھوکا دے سکتی ہے۔ Avg win، Avg loss اور Profit factor کو ساتھ دیکھیں۔"]]],
-[7,"🧠","آپ کی غلطیاں اور فیلنگز",[
+[8,"🧠","آپ کی غلطیاں اور فیلنگز",[
 "ڈیش بورڈ پر <b>Your mistakes</b> والا باکس آپ کی ٹک کی ہوئی غلطیاں دکھاتا ہے، سب سے زیادہ دہرائی گئی پہلے، کتنی بار، اور ان ٹریڈز میں کتنا پیسہ بنایا یا گنوایا۔ کسی پر ٹیپ کر کے اس کی ٹریڈز دیکھیں۔",
 "آپ کی فیلنگز (<span class=l>FOMO, Revenge, Greedy</span> اور باقی) ہر ٹریڈ میں محفوظ ہوتی ہیں۔ پیچھے دیکھیں: کیا آپ کی سب سے بری ٹریڈز میں ایک ہی فیلنگ تھی؟",
 ["ol",["اپنی نمبر 1 غلطی ڈھونڈیں۔","Rule book میں اس کے خلاف ایک رول لکھیں، جیسے <span class=l>+10%</span> کینڈل کے بعد انٹری نہیں۔","2 ہفتے اس پر عمل کریں۔","فہرست دوبارہ دیکھیں۔"]],
 ["tip","بہت سے ٹریڈرز دیکھتے ہیں کہ ان کے زیادہ تر نقصان چند دہرائی جانے والی غلطیوں سے ہوتے ہیں، بری قسمت سے نہیں۔ ایک عادت ٹھیک کرنے سے پورا نتیجہ بدل سکتا ہے۔"]]],
-[7,"💾","بیک اپ اور CSV",[
+[8,"💾","بیک اپ اور CSV",[
 ["warn","آپ کا جرنل صرف اس براؤزر میں رہتا ہے۔ سائٹ ڈیٹا صاف کرنے، فون یا کمپیوٹر بدلنے، یا پرائیویٹ ونڈو استعمال کرنے پر وہ ختم ہو جاتا ہے۔"],
 ["ul",["<b>Export backup</b>: ایک فائل ڈاؤن لوڈ کرتا ہے جس میں آپ کی تمام ٹریڈز، اسکرین شاٹس اور سیٹنگز ہیں۔ ہر ہفتے کریں اور فائل محفوظ رکھیں، جیسے Drive میں یا خود کو ای میل کر دیں۔","<b>Import backup</b>: وہ فائل واپس لوڈ کرتا ہے۔ نئے فون یا کمپیوٹر پر استعمال کریں۔","<b>Export CSV</b>: آپ کی ٹریڈز کو Excel یا Google Sheets کے لیے اسپریڈ شیٹ کی صورت میں ڈاؤن لوڈ کرتا ہے۔ یہ اوپر چنے ہوئے اکاؤنٹ کے مطابق ہوتا ہے۔"]],
 ["tip","ٹریڈنگ کے ہر اہم ہفتے کے بعد بیک اپ بنا لیں۔ صرف 5 سیکنڈ لگتے ہیں۔"]]],
-[8,"🛡️","وہ رسک رولز جو آپ کو بچاتے ہیں",[
+[9,"🛡️","وہ رسک رولز جو آپ کو بچاتے ہیں",[
 ["ul",["ہر ٹریڈ میں اپنے اکاؤنٹ کا چھوٹا سا حصہ رسک کریں، جیسے <span class=l>1%</span>۔ Rule book اسی خیال سے شروع ہوتی ہے۔","اسٹاپ لاس انٹری لینے سے <b>پہلے</b> لگائیں۔ اسے کبھی دور نہ کریں۔","ہارتی ہوئی ٹریڈ میں کبھی مزید پیسہ نہ ڈالیں۔","صرف وہ پیسہ لگائیں جو آپ کھو سکتے ہیں۔","بیگنر ہیں تو لیوریج سے بچیں اور چھوٹے سائز سے سیکھیں۔","بہت سے ٹریڈرز لگاتار چند نقصان کے بعد اس دن ٹریڈنگ روک دیتے ہیں۔"]],
 ["warn","Tracelyt مارکیٹ ڈیٹا دکھاتا ہے اور یہ مالی مشورہ نہیں ہے۔ کرپٹو ٹریڈنگ میں خطرہ ہے، اور آپ اپنا لگایا ہوا پورا پیسہ کھو سکتے ہیں۔"]]],
-[8,"🚫","اسکیمز سے بچیں",[
+[9,"🚫","اسکیمز سے بچیں",[
 ["ul",["کوئی بھی منافع کی <b>ضمانت</b> نہیں دے سکتا۔ جو دیتا ہے وہ جھوٹ بولتا ہے۔","اپنا Binance پاس ورڈ، <span class=l>2FA</span> کوڈ، <span class=l>seed phrase</span> یا <span class=l>API keys</span> کسی کو نہ دیں۔ <b>Tracelyt یہ کبھی نہیں مانگتا۔</b>","DM یا Telegram پر ان لوگوں سے خبردار رہیں جو \"سگنلز\"، \"پیسہ ڈبل\" یا \"کرپٹو بھیجو اور زیادہ لو\" کی بات کرتے ہیں۔","ویب سائٹ کا ایڈریس چیک کریں۔ اصلی Tracelyt <b>tracelyt.pro</b> ہے۔","صرف اس لیے کوائن نہ خریدیں کہ کوئی اجنبی اس کی تشہیر کر رہا ہے۔ جب تک آپ کو نظر آتا ہے، ہو سکتا ہے آپ ان سے اونچی قیمت پر خرید رہے ہوں۔"]],
 ["tip","جو بات ضرورت سے زیادہ اچھی لگے، وہ اکثر جھوٹی ہوتی ہے۔"]]],
-[8,"✅","آپ کی روز کی چیک لسٹ",[
+[9,"✅","آپ کی روز کی چیک لسٹ",[
 ["ol",["Tracelyt کھولیں اور <b>Category pulse</b> دیکھیں۔","ہاٹ کیٹیگری چنیں، <b>Show in table</b> دبائیں اور <span class=l>5-Minute Volume Momentum</span> سے ترتیب دیں۔","Price change، <span class=l>CVD %</span>، Price vs. period high اور Depth دیکھیں۔","📈 کھولیں اور چارٹ پڑھیں۔","پلان: انٹری، اسٹاپ لاس، اور Risk calc سے سائز۔ انٹری لینے سے <b>پہلے</b> جرنل میں لکھیں۔","ٹریڈ کے بعد: اسے بند کریں اور اسی دن ریویو کریں۔","ہفتے میں ایک بار: ڈیش بورڈ اور اپنی غلطیاں دیکھیں، اور بیک اپ بنائیں۔"]],
 ["tip","Tracelyt اسکینر ہے، سگنل نہیں۔ یہ دکھاتا ہے کہ لوگوں کی توجہ کہاں ہے۔ آپ کا پلان، رسک پر قابو اور صبر آپ کا نتیجہ طے کرتے ہیں۔"],
 "🎉 پورا کورس یہی تھا۔ کسی بھی سبق کو دوبارہ <b>فہرست</b> سے کھول سکتے ہیں۔",
@@ -2574,7 +3321,7 @@ s:[
   try{
    if(a=="alerts"){go("monitor");setTimeout(()=>{try{fr.monitor.contentWindow.openAlertsGuide()}catch(e){}},400)}
    else if(a=="pulse"){go("monitor");setTimeout(()=>{try{const p=fr.monitor.contentWindow.document.getElementById("pulse");p.open=true;p.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}},400)}
-   else if(a=="monitor"||a=="journal")go(a);
+   else if(a=="monitor"||a=="journal"||a=="technical")go(a);
    else if(/^j-/.test(a)){go("journal");setTimeout(()=>{try{fr.journal.contentWindow.location.hash="#/"+a.slice(2)}catch(e){}},250)}
   }catch(e){}
  }
@@ -2619,6 +3366,7 @@ s:[
 
 
 try{if(JSON.parse(localStorage["f.al"]).on)loadFut()}catch(e){}
+try{if(JSON.parse(localStorage["t.al"]).on)loadTech()}catch(e){}
 let start=location.hash.slice(1);try{start=start||localStorage["ftm.sec"]}catch(e){}
 show(start||"monitor");
 </script>
