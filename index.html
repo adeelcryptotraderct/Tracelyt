@@ -446,10 +446,12 @@ function tick(A){
 async function spot(p){for(let k=0;k<2;k++){try{const r=await fetch(S[(si+k)%2]+p);if(r.ok){si=(si+k)%2;return r.json()}}catch(e){}}throw new Error(&quot;spot&quot;)}
 // Binance futures allows 2400 request weight a minute per IP (spot allows 6000), so every futures call waits for room in a rolling minute
 const WMAX=1200,wq=[];let wHold=0;
+let uw=null,uwT=0,IPLIM=2400;   // weight this IP has used (from Binance's response header, when the browser may read it) and the IP limit from exchangeInfo
+function rlim(j){try{const x=(j.rateLimits||[]).find(r=>r.rateLimitType==&quot;REQUEST_WEIGHT&quot;&amp;&amp;r.interval==&quot;MINUTE&quot;&amp;&amp;r.intervalNum==1);if(x&amp;&amp;x.limit>=600&amp;&amp;x.limit<=2e4)IPLIM=x.limit}catch(e){}}
 async function gate(w){for(;;){const n=Date.now();while(wq.length&amp;&amp;n-wq[0][0]>=6e4)wq.shift();if(n<wHold){await sleep(Math.min(wHold-n,5e3));continue}if(wq.reduce((s,x)=>s+x[1],0)+w<=WMAX){wq.push([n,w]);return}await sleep(Math.max(120,wq[0][0]+6e4-n))}}
 const kw=x=>x<100?1:x<500?2:x<=1000?5:10;   // futures request weight for a klines call with this many candles
 const slow=r=>{if(r.status==429||r.status==418)wHold=Math.max(wHold,Date.now()+(r.status==418?3e5:6e4))};
-async function fut(p,w){await gate(w||1);const r=await fetch(F+p);if(!r.ok){slow(r);throw new Error(&quot;fut&quot;)}return r.json()}
+async function fut(p,w){await gate(w||1);const r=await fetch(F+p);try{const u=r.headers&amp;&amp;r.headers.get&amp;&amp;r.headers.get(&quot;x-mbx-used-weight-1m&quot;);if(u!=null&amp;&amp;u!==&quot;&quot;&amp;&amp;isFinite(+u)){uw=+u;uwT=Date.now()}}catch(e){}if(!r.ok){slow(r);throw new Error(&quot;fut&quot;)}return r.json()}
 async function pool(a,n,fn){let i=0;await Promise.all(Array(n).fill().map(async()=>{while(i<a.length){const x=a[i++];try{await fn(x)}catch(e){}}}))}
 
 // Every Binance spot USDT pair; FTM coins missing on spot fall back to Binance perps
@@ -473,7 +475,7 @@ const SEC={defi:&quot;DeFi&quot;,layer1:&quot;Layer-1&quot;,layer2:&quot;Layer-2
 const secName=s=>{const k=String(s).toLowerCase().replace(/[^a-z0-9]/g,&quot;&quot;);return!k||k==&quot;crypto&quot;?&quot;&quot;:SEC[k]||String(s).trim().replace(/^./,m=>m.toUpperCase())};   // &quot;Defi&quot;/&quot;DeFi&quot; become one tag, the catch-all &quot;Crypto&quot; tag is dropped
 let allT=0;
 async function resolveF(){
- const j=await fut(&quot;/exchangeInfo&quot;),old=new Map(all.map(c=>[c.sym,c])),X=/^(1M|1000+)(?=[A-Z])/,TF=new Set([&quot;EQUITY&quot;,&quot;HK_EQUITY&quot;,&quot;COMMODITY&quot;]),seen=new Set(),out=[];
+ const j=await fut(&quot;/exchangeInfo&quot;),_rl=rlim(j),old=new Map(all.map(c=>[c.sym,c])),X=/^(1M|1000+)(?=[A-Z])/,TF=new Set([&quot;EQUITY&quot;,&quot;HK_EQUITY&quot;,&quot;COMMODITY&quot;]),seen=new Set(),out=[];
  const rank=x=>X.test(x.baseAsset)*2+(x.quoteAsset==&quot;USDT&quot;?0:1);   // plain USDT contracts first, so a plain name wins over a 1000x one and USDT over USDC
  const list=(j.symbols||[]).filter(x=>x.status==&quot;TRADING&quot;&amp;&amp;/^(TRADIFI_)?PERPETUAL$/.test(x.contractType)&amp;&amp;(x.quoteAsset==&quot;USDT&quot;||x.quoteAsset==&quot;USDC&quot;)).sort((a,b)=>rank(a)-rank(b));
  for(const x of list){
@@ -513,7 +515,38 @@ const wantOI=()=>FUT&amp;&amp;(sel.c.includes(&quot;oi&quot;)||sel.c.includes(&q
 const oiPct=c=>c.oiv!=null&amp;&amp;c.mc>0?c.oiv/c.mc*100:null;   // open interest as a share of market cap
 const oiNeed=()=>{let n=240;if(sel.m.includes(&quot;oic&quot;))for(const p of sel.p)if(p>n)n=p;for(const r of al.rules)if(r.on)for(const d of r.c)if(d.m==&quot;oic&quot;&amp;&amp;d.p>n)n=d.p;return Math.min(Math.ceil(n/5)+1,500)};   // 5-minute points needed for the longest period in use
 const oiDue=c=>{const a=Date.now()-(c.ot||0);return a>=(c.oh?285e3:6e4)||(a>=6e4&amp;&amp;(c.on||0)<oiNeed())};
+// 1-minute open interest change: Binance has no history for it, so Tracelyt takes its own reading of the current open interest about once a minute
+function oi1(c){
+ const h=c.o1;if(!h||h.length<2)return null;
+ const L=h[h.length-1];if(Date.now()-L[0]>18e4)return null;
+ for(let i=h.length-2;i>=0;i--){const a=L[0]-h[i][0];if(a>=5e4)return a<=12e4&amp;&amp;h[i][1]>0?(L[1]/h[i][1]-1)*100:null}
+ return null;
+}
+let o1Busy=0,o1T=0,o1Pause=0,o1Back=1;
+const al1=()=>al.on&amp;&amp;al.rules.some(r=>r.on&amp;&amp;r.c.some(d=>d.m==&quot;oic&quot;&amp;&amp;d.p==1));
+const want1=()=>FUT&amp;&amp;((sel.m.includes(&quot;oic&quot;)&amp;&amp;sel.p.includes(1))||al1());
+// Safety: readings stop while the tab is hidden (unless an alert needs them), pause after a rate-limit answer, and step aside when the IP is already using much of its weight
+const o1Go=()=>FUT&amp;&amp;!o1Busy&amp;&amp;all.length&amp;&amp;want1()&amp;&amp;Date.now()>=o1Pause&amp;&amp;Date.now()-o1T>=55e3&amp;&amp;(!document.hidden||al1());
+const o1Tight=()=>Date.now()<wHold||wq.reduce((s,x)=>s+x[1],0)>900||(uw!=null&amp;&amp;Date.now()-uwT<3e4&amp;&amp;uw>IPLIM*.6);
+async function o1Sweep(){
+ o1Busy=1;o1T=Date.now();let bad=0,good=0,fail=0;
+ try{
+  const A=act().filter(c=>c.k.length).sort((a,b)=>(b.mc||0)-(a.mc||0)).slice(0,600);   // biggest coins first if the budget runs out
+  await pool(A,6,async c=>{
+   if(bad||o1Tight())return;   // leave room for the main refresh
+   const k=c.k;
+   try{const j=await fut(&quot;/openInterest?symbol=&quot;+c.sym,1),q=+j.openInterest;
+    if(q>0){const h=c.o1||(c.o1=[]);h.push([Date.now(),q*k[k.length-1][4]]);if(h.length>4)h.shift();good++}else fail++}
+   catch(e){fail++;if(Date.now()<wHold)bad=1}
+  });
+ }catch(e){}finally{o1Busy=0}
+ if(bad){o1Pause=Date.now()+6e5*o1Back;o1Back=Math.min(o1Back*2,3)}   // rate limit answer: stop for 10 minutes, then 20, then 30
+ else{o1Back=1;if(fail>20&amp;&amp;fail>good)o1Pause=Date.now()+12e4}
+ if(!document.hidden)render();
+}
+setInterval(()=>{if(o1Go())o1Sweep()},3000);
 function oiChg(c,N){
+ if(N==1)return oi1(c);
  const h=c.oh;if(!h||h.length<2||N<5)return null;
  const t=h[h.length-1][0]-N*6e4;let b=null;
  for(let i=h.length-2;i>=0;i--)if(h[i][0]<=t+1e3){b=h[i];break}
@@ -637,7 +670,6 @@ function fill(r,vis,sp,tds){
   }
   const st=r.st[s.p],v=st?st[s.m]:null,ch=s.m==&quot;chg&quot;||s.m==&quot;hi&quot;||s.m==&quot;cvd&quot;||s.m==&quot;cvdp&quot;||s.m==&quot;oic&quot;;
   put(td,v,FM[s.m],ch,vis);
-  if(s.m==&quot;oic&quot;&amp;&amp;s.p<5){const t=&quot;Binance gives open interest only in 5-minute steps, so there is no 1-Minute value.&quot;;if(td.title!==t)td.title=t}
   if(ch){td.classList.toggle(&quot;pos&quot;,v>0);td.classList.toggle(&quot;neg&quot;,v<0)}
   else if(s.m==&quot;to&quot;){
    const ratio=v==null?0:v/(s.p<=15?TH.short:TH.long),hc=ratio>=1,hb=td.firstChild;
@@ -937,7 +969,7 @@ async function cycle(){
   await cg;await pm;{const key=A.map(c=>c.sym).join();if(key!==wsKey){wsKey=key;wsOpen()}}
   if(!document.hidden){render();tick(A)}
   checkAlerts(A);
-  status(`${ok}/${A.length} coins synced at ${new Date().toLocaleTimeString()}${wsLive()?&quot; | live stream on&quot;:&quot; | live stream off, refreshing every 15 s&quot;}`+(FUT||Object.keys(tags).length?&quot;&quot;:&quot; | Binance categories did not load, paste the JSON below&quot;)+(FUT&amp;&amp;oErr?&quot; | Open interest could not load, so those cells show —&quot;:&quot;&quot;)+(miss.length?` | FTM coins not on Binance spot or perps: ${miss.join(&quot;, &quot;)}`:&quot;&quot;)+(cgErr?&quot; | CoinGecko failed, so market cap and volume momentum show —&quot;:&quot;&quot;));
+  status(`${ok}/${A.length} coins synced at ${new Date().toLocaleTimeString()}${wsLive()?&quot; | live stream on&quot;:&quot; | live stream off, refreshing every 15 s&quot;}`+(FUT||Object.keys(tags).length?&quot;&quot;:&quot; | Binance categories did not load, paste the JSON below&quot;)+(FUT&amp;&amp;oErr?&quot; | Open interest could not load, so those cells show —&quot;:&quot;&quot;)+(FUT&amp;&amp;o1Pause>Date.now()?&quot; | 1-minute open interest is paused for a few minutes to stay within Binance limits&quot;:&quot;&quot;)+(miss.length?` | FTM coins not on Binance spot or perps: ${miss.join(&quot;, &quot;)}`:&quot;&quot;)+(cgErr?&quot; | CoinGecko failed, so market cap and volume momentum show —&quot;:&quot;&quot;));
  }catch(e){status(&quot;Could not reach Binance. Retrying in 15 seconds…&quot;,1)}
  bar(wsLive()?&quot;live&quot;:&quot;run&quot;);lastEnd=Date.now();running=0;tm=setTimeout(cycle,wsLive()?60000:15000);
 }
@@ -986,11 +1018,11 @@ document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest&amp;&am
 // Category pulse: which Binance categories are moving, and where volume is surging
 let PL={w:&quot;1h&quot;,s:&quot;med&quot;,th:5,fl:3,mv:200000};if(FUT)PL.mv=1e6;try{Object.assign(PL,JSON.parse(localStorage[KP+&quot;pl&quot;]))}catch(e){}
 const plSave=()=>{try{localStorage[KP+&quot;pl&quot;]=JSON.stringify(PL)}catch(e){}};
-let plBusy=0,plT=0,plD=null,plErr=0;const tiles=new Map();
+let plBusy=0,plT=0,plD=null,plErr=0,plRows=[],plSum=null;const tiles=new Map();
 const PLW=[[&quot;1h&quot;,&quot;1 hour&quot;],[&quot;4h&quot;,&quot;4 hours&quot;],[&quot;24h&quot;,&quot;24 hours&quot;]],PLS=[[&quot;med&quot;,&quot;Median change&quot;],[&quot;pump&quot;,&quot;Pumpers&quot;],[&quot;rv&quot;,&quot;Volume surge&quot;],[&quot;vol&quot;,&quot;Volume $&quot;]];
 function plCtl(){
  $(&quot;pl-ctl&quot;).innerHTML='<span class=&quot;mut&quot;>Window</span>'+PLW.map(([v,l])=>`<button class=&quot;chip${PL.w==v?&quot; on&quot;:&quot;&quot;}&quot; data-pw=&quot;${v}&quot;>${l}</button>`).join(&quot;&quot;)+'<span class=&quot;mut&quot; style=&quot;margin-left:10px&quot;>Rank by</span>'+PLS.map(([v,l])=>`<button class=&quot;chip${PL.s==v?&quot; on&quot;:&quot;&quot;}&quot; data-ps=&quot;${v}&quot;>${l}</button>`).join(&quot;&quot;)
- +`<label class=&quot;mut&quot; style=&quot;margin-left:10px&quot;>Pump at <input type=&quot;number&quot; data-pl=&quot;th&quot; value=&quot;${PL.th}&quot; style=&quot;width:64px&quot;>%</label><label class=&quot;mut&quot;>Flag at <input type=&quot;number&quot; data-pl=&quot;fl&quot; value=&quot;${PL.fl}&quot; style=&quot;width:56px&quot;> coins</label><label class=&quot;mut&quot;>Min 24h volume $ <input type=&quot;number&quot; data-pl=&quot;mv&quot; value=&quot;${PL.mv}&quot; style=&quot;width:110px&quot;></label><button class=&quot;chip&quot; id=&quot;pl-rf&quot;>Refresh</button><span class=&quot;mut&quot; id=&quot;pl-st&quot;></span>`;
+ +`<label class=&quot;mut&quot; style=&quot;margin-left:10px&quot;>Pump at <input type=&quot;number&quot; data-pl=&quot;th&quot; value=&quot;${PL.th}&quot; style=&quot;width:64px&quot;>%</label><label class=&quot;mut&quot;>Flag at <input type=&quot;number&quot; data-pl=&quot;fl&quot; value=&quot;${PL.fl}&quot; style=&quot;width:56px&quot;> coins</label><label class=&quot;mut&quot;>Min 24h volume $ <input type=&quot;number&quot; data-pl=&quot;mv&quot; value=&quot;${PL.mv}&quot; style=&quot;width:110px&quot;></label><button class=&quot;chip&quot; id=&quot;pl-rf&quot;>Refresh</button><button class=&quot;chip&quot; id=&quot;pl-img&quot;>Share image</button><span class=&quot;mut&quot; id=&quot;pl-st&quot;></span>`;
 }
 async function plLoad(){
  if(plBusy)return;plBusy=1;$(&quot;pl-st&quot;).textContent=&quot;Loading…&quot;;
@@ -1053,6 +1085,7 @@ function plRender(){
  rows.sort((x,y)=>key(y)-key(x));
  const all2=liq,m=all2.length?med(all2.map(x=>x.chg)):0;
  sm.innerHTML=`Market (${all2.length} liquid coins): median <b class=&quot;${cl(m)}&quot;>${sg(m)}</b> | ${all2.length?Math.round(all2.filter(x=>x.chg>0).length/all2.length*100):0}% up | <b>${all2.filter(x=>x.chg>=PL.th).length}</b> coins above +${PL.th}% | Leading: <b>${rows.slice(0,3).map(o=>esc(o.t)).join(&quot;, &quot;)||&quot;-&quot;}</b>`;
+ plRows=rows;plSum={n:all2.length,m,up:all2.length?Math.round(all2.filter(x=>x.chg>0).length/all2.length*100):0,pump:all2.filter(x=>x.chg>=PL.th).length};
  const old=new Map();for(const[t,el]of tiles)old.set(t,el.getBoundingClientRect());
  const want=new Set(rows.map(o=>o.t));
  for(const[t,el]of tiles)if(!want.has(t)){el.remove();tiles.delete(t)}
@@ -1070,6 +1103,7 @@ document.addEventListener(&quot;click&quot;,e=>{
  if(x=q(&quot;[data-pw]&quot;)){PL.w=x.dataset.pw;plSave();document.querySelectorAll(&quot;[data-pw]&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,b===x));plT=0;return}
  if(x=q(&quot;[data-ps]&quot;)){PL.s=x.dataset.ps;plSave();document.querySelectorAll(&quot;[data-ps]&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,b===x));plRender();return}
  if(q(&quot;#pl-rf&quot;)){plT=0;return}
+ if(q(&quot;#pl-img&quot;)){plShare();return}
  if(x=q(&quot;[data-pt]&quot;)){sel.g=[x.dataset.pt];save();cats();render();kick();$(&quot;wr&quot;).scrollIntoView({behavior:RM?&quot;auto&quot;:&quot;smooth&quot;,block:&quot;start&quot;});return}
  if(x=q(&quot;[data-pi]&quot;)){const s=x.dataset.pi;if(!L(sel.inc).includes(s.toUpperCase())){sel.inc=(sel.inc?sel.inc+&quot;, &quot;:&quot;&quot;)+s;$(&quot;inc&quot;).value=sel.inc;save();kick()}x.classList.add(&quot;on&quot;)}
 });
@@ -1103,6 +1137,77 @@ document.addEventListener(&quot;change&quot;,e=>{
  save();chips();render();kick();
 });
 document.addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Enter&quot;&amp;&amp;e.target.id==&quot;pren&quot;){e.preventDefault();$(&quot;pres&quot;).click()}});
+function shBase(W,H){
+ const cv=document.createElement(&quot;canvas&quot;);cv.width=W;cv.height=H;const x=cv.getContext(&quot;2d&quot;);if(!x){note(&quot;Your browser cannot make the image&quot;);return null}
+ const F=(w,s)=>w+&quot; &quot;+s+&quot;px Inter,system-ui,'Segoe UI',Roboto,sans-serif&quot;;
+ x.fillStyle=&quot;#0a0f1e&quot;;x.fillRect(0,0,W,H);
+ let g=x.createRadialGradient(W,0,0,W,0,760);g.addColorStop(0,&quot;rgba(255,138,42,.24)&quot;);g.addColorStop(1,&quot;rgba(255,138,42,0)&quot;);x.fillStyle=g;x.fillRect(0,0,W,H);
+ g=x.createRadialGradient(0,H,0,0,H,700);g.addColorStop(0,&quot;rgba(42,63,143,.32)&quot;);g.addColorStop(1,&quot;rgba(42,63,143,0)&quot;);x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.save();x.translate(64,56);x.scale(3.2,3.2);const lgG=x.createLinearGradient(2.6,0,18.1,0);lgG.addColorStop(0,&quot;#ff6a1a&quot;);lgG.addColorStop(.55,&quot;#ff9a2a&quot;);lgG.addColorStop(1,&quot;#ffd24a&quot;);x.strokeStyle=lgG;x.lineWidth=1.86;x.lineCap=&quot;round&quot;;x.lineJoin=&quot;round&quot;;x.beginPath();[[2.67,16],[6.59,16],[8.84,11.39],[11.49,15.11],[14.23,8.65],[15.9,10.31],[18.05,6.4]].forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();[[2.94,&quot;rgba(255,210,74,.16)&quot;],[2.06,&quot;rgba(255,210,74,.3)&quot;],[1.18,&quot;#fff4d6&quot;]].forEach(r=>{x.fillStyle=r[1];x.beginPath();x.arc(18.05,6.4,r[0],0,6.2832);x.fill()});x.restore();
+ x.textBaseline=&quot;alphabetic&quot;;x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#ffb36b&quot;;x.font=F(&quot;800&quot;,54);x.fillText(&quot;Tracelyt&quot;,150,108);
+ x.textAlign=&quot;right&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;500&quot;,26);x.fillText(new Date().toLocaleString(&quot;en&quot;,{day:&quot;numeric&quot;,month:&quot;short&quot;,hour:&quot;numeric&quot;,minute:&quot;2-digit&quot;}),W-64,106);
+ return{cv,x,F};
+}
+function shOut(cv,name){
+ cv.toBlob(async b=>{
+  if(!b)return note(&quot;Could not make the image&quot;);
+  const f=new File([b],name,{type:&quot;image/png&quot;});
+  try{if(matchMedia(&quot;(pointer:coarse)&quot;).matches&amp;&amp;navigator.canShare&amp;&amp;navigator.canShare({files:[f]})){await navigator.share({files:[f],text:&quot;tracelyt.pro&quot;});return}}catch(e){if(e&amp;&amp;e.name==&quot;AbortError&quot;)return}
+  const u=URL.createObjectURL(b),a=document.createElement(&quot;a&quot;);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);note(&quot;Image saved. Post it with your caption.&quot;);
+ },&quot;image/png&quot;);
+}
+// Picture of the top 3 categories (sectors on futures) for posting: three boxes drawn like the tiles on the pulse page
+const plTint=v=>v>0?&quot;47,209,139&quot;:v<0?&quot;255,92,108&quot;:&quot;230,235,247&quot;;
+const plRR=(x,a,b,w,h,r)=>{x.beginPath();(x.roundRect||x.rect).call(x,a,b,w,h,r)};
+const plFit=(x,t,mw)=>{let n=t;while(x.measureText(n).width>mw&amp;&amp;n.length>3)n=n.slice(0,-1);return n===t?t:n+&quot;…&quot;};
+function plChips(x,F,list,cx,y,col,size){
+ const g=12,pad=18;x.font=F(&quot;700&quot;,size);
+ const w=list.map(t=>x.measureText(t.c.s+&quot; &quot;).width+x.measureText(sg(t.chg)).width+pad*2);
+ list.forEach((t,i)=>{
+  plRR(x,cx,y,w[i],size+20,(size+20)/2);x.strokeStyle=&quot;#2b3760&quot;;x.lineWidth=2;x.stroke();
+  x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#e6ebf7&quot;;x.font=F(&quot;700&quot;,size);const a=t.c.s+&quot; &quot;;x.fillText(a,cx+pad,y+size+3);
+  x.fillStyle=col(t.chg);x.fillText(sg(t.chg),cx+pad+x.measureText(a).width,y+size+3);cx+=w[i]+g;
+ });
+}
+function plShare(){
+ if(!plRows.length||!plSum)return note(&quot;The pulse is still loading. Try again in a moment.&quot;);
+ const R=plRows.slice(0,3),W=1080,H=1350,S=shBase(W,H);if(!S)return;const{cv,x,F}=S;
+ const noun=FUT?&quot;Sector&quot;:&quot;Category&quot;,win=(PLW.find(a=>a[0]==PL.w)||[&quot;&quot;,PL.w])[1];
+ const col=v=>v>0?&quot;#2fd18b&quot;:v<0?&quot;#ff5c6c&quot;:&quot;#e6ebf7&quot;,n=R.length;
+ x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;700&quot;,26);x.fillText(&quot;TOP &quot;+(n>1?n+&quot; &quot;:&quot;&quot;)+(FUT?(n>1?&quot;SECTORS&quot;:&quot;SECTOR&quot;):(n>1?&quot;CATEGORIES&quot;:&quot;CATEGORY&quot;))+&quot; · LAST &quot;+win.toUpperCase(),64,200);
+ x.fillStyle=&quot;#ffffff&quot;;x.font=F(&quot;800&quot;,64);x.fillText(noun+&quot; pulse&quot;,64,272);
+ const y0=324,ch=272,gap=20,bx=48,bw=W-96,rk=[[&quot;#ffd24a&quot;,&quot;#241a00&quot;],[&quot;#cfd8ee&quot;,&quot;#14203a&quot;],[&quot;#e0975a&quot;,&quot;#2a1200&quot;]];
+ R.forEach((o,i)=>{
+  const y=y0+i*(ch+gap),hot=o.pump>=PL.fl,t=plTint(o.med),k=Math.min(1,Math.abs(o.med)/6),a=(.05+k*.28).toFixed(3);
+  // same fill as the page tile: 160deg tint fading into the card colour
+  const sn=Math.sin(2.7925),cs=-Math.cos(2.7925),L=bw*sn+ch*cs,mx=bx+bw/2,my=y+ch/2,g=x.createLinearGradient(mx-sn*L/2,my-cs*L/2,mx+sn*L/2,my+cs*L/2);
+  g.addColorStop(0,&quot;rgba(&quot;+t+&quot;,&quot;+a+&quot;)&quot;);g.addColorStop(.7,&quot;#111830&quot;);g.addColorStop(1,&quot;#111830&quot;);
+  x.save();x.fillStyle=&quot;#111830&quot;;plRR(x,bx,y,bw,ch,30);
+  if(hot){x.shadowColor=&quot;rgba(47,209,139,.45)&quot;;x.shadowBlur=30}
+  x.fill();x.restore();
+  x.fillStyle=g;plRR(x,bx,y,bw,ch,30);x.fill();
+  x.strokeStyle=hot?&quot;#2fd18b&quot;:&quot;#1f2a4a&quot;;x.lineWidth=hot?3:2;x.stroke();
+  // name and rank pill
+  x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#ffffff&quot;;x.font=F(&quot;800&quot;,44);x.fillText(plFit(x,o.t,700),bx+32,y+62);
+  x.fillStyle=rk[i][0];plRR(x,bx+bw-32-76,y+24,76,44,22);x.fill();
+  x.fillStyle=rk[i][1];x.font=F(&quot;800&quot;,26);x.textAlign=&quot;center&quot;;x.fillText(&quot;#&quot;+(i+1),bx+bw-32-38,y+55);
+  // big change
+  x.textAlign=&quot;left&quot;;x.fillStyle=col(o.med);x.font=F(&quot;800&quot;,84);x.fillText(sg(o.med),bx+32,y+144);
+  // counts and share of coins up
+  x.font=F(hot?&quot;700&quot;:&quot;500&quot;,26);x.fillStyle=hot?&quot;#2fd18b&quot;:&quot;#8b97b8&quot;;x.fillText((hot?&quot;🔥 &quot;:&quot;&quot;)+o.pump+&quot; of &quot;+o.n+(o.n==1?&quot; coin&quot;:&quot; coins&quot;)+&quot; above +&quot;+PL.th+&quot;%&quot;,bx+32,y+184);
+  const up=o.n?o.up/o.n:0;
+  x.textAlign=&quot;right&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;500&quot;,26);x.fillText(Math.round(up*100)+&quot;% up&quot;,bx+bw-32,y+184);
+  // bar: red base, green share of coins that are up
+  const px=bx+32,pw=bw-64;
+  x.fillStyle=&quot;rgba(255,92,108,.55)&quot;;plRR(x,px,y+202,pw,12,6);x.fill();
+  if(up>0){x.fillStyle=&quot;#2fd18b&quot;;plRR(x,px,y+202,Math.max(12,pw*up),12,6);x.fill()}
+  plChips(x,F,o.top,px,y+222,col,22);
+ });
+ x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#ffd2a8&quot;;x.font=F(&quot;700&quot;,32);x.fillText(&quot;See the momentum first on Tracelyt 🔥&quot;,64,y0+3*ch+2*gap+58);
+ x.fillStyle=&quot;#ff8a2a&quot;;x.font=F(&quot;800&quot;,40);x.fillText(&quot;tracelyt.pro&quot;,64,H-44);
+ x.textAlign=&quot;right&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;500&quot;,22);x.fillText(&quot;Market data, not financial advice.&quot;,W-64,H-48);
+ shOut(cv,&quot;tracelyt-&quot;+(FUT?&quot;sector&quot;:&quot;category&quot;)+&quot;-pulse-&quot;+PL.w+&quot;.png&quot;);
+}
 function shareImg(){
  if(!RW.length)return note(&quot;Nothing to share yet. Pick some categories first.&quot;);
  const key=sort.k,dir=sort.d,pm=key.includes(&quot;|&quot;),pp=pm?+key.split(&quot;|&quot;)[0]:0,mm=pm?key.split(&quot;|&quot;)[1]:&quot;&quot;;
@@ -1123,14 +1228,7 @@ function shareImg(){
  const colr=(r,k)=>{if(!k.includes(&quot;|&quot;))return k==&quot;dp&quot;?(r.c.dep&amp;&amp;r.c.dep.dp>0?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;):k==&quot;fund&quot;?(r.c.fr>0?&quot;#2fd18b&quot;:r.c.fr<0?&quot;#ff5c6c&quot;:&quot;#e6ebf7&quot;):&quot;#e6ebf7&quot;;const st=r.st[+k.split(&quot;|&quot;)[0]],m=k.split(&quot;|&quot;)[1],v=st?st[m]:null;if(v==null)return&quot;#8b97b8&quot;;if(m==&quot;chg&quot;||m==&quot;hi&quot;||m==&quot;cvd&quot;||m==&quot;cvdp&quot;||m==&quot;oic&quot;)return v>0?&quot;#2fd18b&quot;:v<0?&quot;#ff5c6c&quot;:&quot;#e6ebf7&quot;;return m==&quot;to&quot;?&quot;#ffb36b&quot;:&quot;#e6ebf7&quot;};
  const extra=pm&amp;&amp;mm!=&quot;chg&quot;?pp+&quot;|chg&quot;:&quot;&quot;;
  const cols=extra?[[&quot;PRICE&quot;,&quot;price&quot;,540],[(met[1]).toUpperCase(),key,786],[per[1].toUpperCase()+&quot; CHANGE&quot;,extra,1016]]:(key==&quot;price&quot;?[[&quot;PRICE&quot;,&quot;price&quot;,1016]]:[[&quot;PRICE&quot;,&quot;price&quot;,680],[(title||&quot;&quot;).toUpperCase(),key,1016]]);
- const W=1080,H=1350,cv=document.createElement(&quot;canvas&quot;);cv.width=W;cv.height=H;const x=cv.getContext(&quot;2d&quot;);if(!x)return note(&quot;Your browser cannot make the image&quot;);
- const F=(w,s)=>w+&quot; &quot;+s+&quot;px Inter,system-ui,'Segoe UI',Roboto,sans-serif&quot;;
- x.fillStyle=&quot;#0a0f1e&quot;;x.fillRect(0,0,W,H);
- let g=x.createRadialGradient(W,0,0,W,0,760);g.addColorStop(0,&quot;rgba(255,138,42,.24)&quot;);g.addColorStop(1,&quot;rgba(255,138,42,0)&quot;);x.fillStyle=g;x.fillRect(0,0,W,H);
- g=x.createRadialGradient(0,H,0,0,H,700);g.addColorStop(0,&quot;rgba(42,63,143,.32)&quot;);g.addColorStop(1,&quot;rgba(42,63,143,0)&quot;);x.fillStyle=g;x.fillRect(0,0,W,H);
- x.save();x.translate(64,56);x.scale(3.2,3.2);const lgG=x.createLinearGradient(2.6,0,18.1,0);lgG.addColorStop(0,&quot;#ff6a1a&quot;);lgG.addColorStop(.55,&quot;#ff9a2a&quot;);lgG.addColorStop(1,&quot;#ffd24a&quot;);x.strokeStyle=lgG;x.lineWidth=1.86;x.lineCap=&quot;round&quot;;x.lineJoin=&quot;round&quot;;x.beginPath();[[2.67,16],[6.59,16],[8.84,11.39],[11.49,15.11],[14.23,8.65],[15.9,10.31],[18.05,6.4]].forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();[[2.94,&quot;rgba(255,210,74,.16)&quot;],[2.06,&quot;rgba(255,210,74,.3)&quot;],[1.18,&quot;#fff4d6&quot;]].forEach(r=>{x.fillStyle=r[1];x.beginPath();x.arc(18.05,6.4,r[0],0,6.2832);x.fill()});x.restore();
- x.textBaseline=&quot;alphabetic&quot;;x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#ffb36b&quot;;x.font=F(&quot;800&quot;,54);x.fillText(&quot;Tracelyt&quot;,150,108);
- x.textAlign=&quot;right&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;500&quot;,26);x.fillText(new Date().toLocaleString(&quot;en&quot;,{day:&quot;numeric&quot;,month:&quot;short&quot;,hour:&quot;numeric&quot;,minute:&quot;2-digit&quot;}),W-64,106);
+ const W=1080,H=1350,S=shBase(W,H);if(!S)return;const{cv,x,F}=S;
  x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;700&quot;,26);x.fillText((dir<0?&quot;TOP &quot;:&quot;LOWEST &quot;)+rows.length+&quot; BY&quot;,64,200);
  let fs=62;x.font=F(&quot;800&quot;,fs);while(x.measureText(title).width>W-128&amp;&amp;fs>34){fs-=2;x.font=F(&quot;800&quot;,fs)}
  x.fillStyle=&quot;#ffffff&quot;;x.fillText(title,64,270);
@@ -1150,12 +1248,7 @@ function shareImg(){
  x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#ffd2a8&quot;;x.font=F(&quot;700&quot;,30);x.fillText(&quot;Most traders see the pump late.&quot;,64,fy);x.fillText(&quot;You'll see the momentum first on Tracelyt 🔥&quot;,64,fy+42);
  x.fillStyle=&quot;#ff8a2a&quot;;x.font=F(&quot;800&quot;,40);x.fillText(&quot;tracelyt.pro&quot;,64,H-44);
  x.textAlign=&quot;right&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;500&quot;,22);x.fillText(&quot;Market data, not financial advice.&quot;,W-64,H-48);
- cv.toBlob(async b=>{
-  if(!b)return note(&quot;Could not make the image&quot;);
-  const f=new File([b],&quot;tracelyt-&quot;+(pm?pp+&quot;m-&quot;+mm:key)+&quot;.png&quot;,{type:&quot;image/png&quot;});
-  try{if(matchMedia(&quot;(pointer:coarse)&quot;).matches&amp;&amp;navigator.canShare&amp;&amp;navigator.canShare({files:[f]})){await navigator.share({files:[f],text:&quot;tracelyt.pro&quot;});return}}catch(e){if(e&amp;&amp;e.name==&quot;AbortError&quot;)return}
-  const u=URL.createObjectURL(b),a=document.createElement(&quot;a&quot;);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);note(&quot;Image saved. Post it with your caption.&quot;);
- },&quot;image/png&quot;);
+ shOut(cv,&quot;tracelyt-&quot;+(pm?pp+&quot;m-&quot;+mm:key)+&quot;.png&quot;);
 }
 // Alerts guide: a step-by-step panel in 3 languages that points at the real controls on the page
 (()=>{
@@ -1933,7 +2026,7 @@ s:[
 [3,"🎯","Using the Pulse",[
 ["ol",["Look at the top tiles. Which categories lead?","Press <b>Show in table</b> on a tile you like. The table fills with the coins of that category and the page scrolls down to it.","In the table, sort by 5-Minute Volume Momentum to see which coin inside that category is busiest."]],
 ["ex","The AI tile shows +4.2%, a 🔥 and volume x3.1. You press Show in table and sort. Two coins carry most of the move, and the rest are quiet. Now you know which two to study."],
-["tip","Coins of the same category often move together. The Pulse helps you find the right neighbourhood, and the table helps you find the right house."],
+["tip","Coins of the same category often move together. The Pulse helps you find the right neighbourhood, and the table helps you find the right house. To post the ranking, press <b>Share image</b> in the Pulse. It saves the top 7 as a picture."],
 ["act","Open Category pulse","pulse"]]],
 [4,"🧭","A simple 5-step routine",[
 ["ol",["<b>Open Category pulse.</b> Which category is hot?","<b>Show in table</b>, then sort by 5-Minute Volume Momentum.","For the top coins, check: Price change positive, <b>CVD %</b> positive, <b>Price vs. period high</b> close to 0, Depth ratio above 1.","<b>Open the chart 📈</b> and look with your own eyes. Is the price near a strong ceiling? Is it already far from where the move started?","<b>Decide with a plan:</b> entry, stop loss and size (use the Risk calculator). Write it in the Journal before you enter."]],
@@ -1961,7 +2054,7 @@ s:[
 ["act","Open the step-by-step alerts guide","alerts"],
 ["tip","The guide lights up each button on the real screen and works in English, Roman Urdu and Urdu."]]],
 [5,"🧩","Writing a good rule",[
-"A rule is a set of conditions. <b>All conditions must be true together</b> for a coin to trigger the alert. Each condition has a Period, a Metric, ≥ or ≤, and a number. On the Binance Futures page you can use <b>Open interest change %</b> as a metric with any period from 5-Minute up (Binance gives open interest in 5-minute steps, so 1-Minute shows a dash). For example: 1-Hour Open interest change % ≥ 5. To catch a drop, use ≤ with a minus number, like -5. <b>OI / market cap</b> is also a metric (the period is ignored, like the depth metrics).",
+"A rule is a set of conditions. <b>All conditions must be true together</b> for a coin to trigger the alert. Each condition has a Period, a Metric, ≥ or ≤, and a number. On the Binance Futures page you can use <b>Open interest change %</b> as a metric with any period (Binance gives open interest history in 5-minute steps, so for 1-Minute Tracelyt takes its own reading every minute and shows the change from about a minute ago; it starts a minute or two after you open the page). For example: 1-Hour Open interest change % ≥ 5. To catch a drop, use ≤ with a minus number, like -5. <b>OI / market cap</b> is also a metric (the period is ignored, like the depth metrics).",
 ["ex","Rule \"Early momentum\": 5-Minute Volume Momentum ≥ (a number you choose) <b>and</b> 5-Minute CVD % ≥ 20 <b>and</b> 5-Minute Price change ≥ 0.5. The last two numbers are only examples."],
 ["ul",["<b>Cooldown</b>: after a coin triggers, it will not alert again for this many minutes, so your phone is not flooded.","<b>on</b>: switch a rule off without deleting it.","<b>+ Condition</b> adds a line. <b>×</b> removes one. <b>Delete rule</b> removes the whole rule.","<b>Alert history</b> lists every alert that fired."]],
 ["warn","A rule cannot use a Period longer than the longest Period selected in your table, because Tracelyt only loads that much data. Such a rule would never fire."],
@@ -2116,7 +2209,7 @@ s:[
 [3,"🎯","Pulse ko istemal karna",[
 ["ol",["Upar wali tiles dekhein. Kaun si categories aage hain?","Jo tile pasand aaye us par <b>Show in table</b> dabayein. Table us category ke coins se bhar jata hai aur page neeche scroll hota hai.","Table mein 5-Minute Volume Momentum se sort karein taake pata chale ke us category mein sab se busy coin kaun sa hai."]],
 ["ex","AI tile +4.2%, 🔥 aur volume x3.1 dikhati hai. Aap Show in table dabate hain aur sort karte hain. Do coins ne zyada tar move uthai hui hai, baaqi khamosh hain. Ab aap ko pata hai ke kaun se do ko parhna hai."],
-["tip","Aik hi category ke coins aksar saath saath chalte hain. Pulse aap ko sahi mohalla dhoondne mein madad deta hai, aur table sahi ghar."],
+["tip","Aik hi category ke coins aksar saath saath chalte hain. Pulse aap ko sahi mohalla dhoondne mein madad deta hai, aur table sahi ghar. Ranking post karne ke liye Pulse mein <b>Share image</b> dabayein. Ye top 7 ko tasveer ke tor par save kar deta hai."],
 ["act","Category pulse kholein","pulse"]]],
 [4,"🧭","5 qadam ka aasan tareeqa",[
 ["ol",["<b>Category pulse kholein.</b> Kaun si category hot hai?","<b>Show in table</b> dabayein, phir 5-Minute Volume Momentum se sort karein.","Upar wale coins mein dekhein: Price change positive, <b>CVD %</b> positive, <b>Price vs. period high</b> 0 ke qareeb, Depth ratio 1 se upar.","<b>Chart 📈 kholein</b> aur apni aankhon se dekhein. Kya price kisi mazboot deewar ke qareeb hai? Kya woh pehle hi us jagah se door aa chuki hai jahan se move shuru hui?","<b>Plan ke saath faisla karein:</b> entry, stop loss aur size (Risk calculator use karein). Enter karne se pehle Journal mein likh dein."]],
@@ -2144,7 +2237,7 @@ s:[
 ["act","Qadam ba qadam alerts guide kholein","alerts"],
 ["tip","Guide asli screen par har button ko roshan karke dikhata hai aur English, Roman Urdu aur Urdu mein chalta hai."]]],
 [5,"🧩","Acha rule kaise likhein",[
-"Rule shartoon ka majmoa hai. Coin ke alert dene ke liye <b>tamam shartein aik saath poori honi chahiye</b>. Har shart mein Period, Metric, ≥ ya ≤, aur aik number hota hai. Binance Futures page par <b>Open interest change %</b> bhi metric hai, 5-Minute se upar kisi bhi period ke saath (Binance open interest 5 minute ke steps mein deta hai, is liye 1-Minute par dash aata hai). Jaise: 1-Hour Open interest change % ≥ 5. Kami pakadne ke liye ≤ aur minus number use karo, jaise -5. <b>OI / market cap</b> bhi metric hai (depth metrics ki tarah is mein period nazar-andaz hota hai).",
+"Rule shartoon ka majmoa hai. Coin ke alert dene ke liye <b>tamam shartein aik saath poori honi chahiye</b>. Har shart mein Period, Metric, ≥ ya ≤, aur aik number hota hai. Binance Futures page par <b>Open interest change %</b> bhi metric hai, kisi bhi period ke saath (Binance open interest ki history 5 minute ke steps mein deta hai, is liye 1-Minute ke liye Tracelyt har minute khud reading leta hai aur taqreeban aik minute pehle se change dikhata hai. Ye page kholne ke aik do minute baad dikhna shuru hota hai). Jaise: 1-Hour Open interest change % ≥ 5. Kami pakadne ke liye ≤ aur minus number use karo, jaise -5. <b>OI / market cap</b> bhi metric hai (depth metrics ki tarah is mein period nazar-andaz hota hai).",
 ["ex","Rule \"Early momentum\": 5-Minute Volume Momentum ≥ (aap ka chuna hua number) <b>aur</b> 5-Minute CVD % ≥ 20 <b>aur</b> 5-Minute Price change ≥ 0.5. Aakhri do numbers sirf misaal hain."],
 ["ul",["<b>Cooldown</b>: coin ke alert dene ke baad itne minute tak woh dobara alert nahi dega, taake phone bhar na jaye.","<b>on</b>: rule ko delete kiye baghair band karein.","<b>+ Condition</b> naya line jodta hai. <b>×</b> aik hata deta hai. <b>Delete rule</b> poora rule hata deta hai.","<b>Alert history</b> mein har alert ki list hoti hai jo chala."]],
 ["warn","Rule aap ke table mein chune hue sab se lambe Period se zyada lamba Period use nahi kar sakta, kyunke Tracelyt utna hi data load karta hai. Aisa rule kabhi nahi chalega."],
@@ -2299,7 +2392,7 @@ s:[
 [3,"🎯","Pulse کو استعمال کرنا",[
 ["ol",["اوپر والی ٹائلز دیکھیں۔ کون سی کیٹیگریز آگے ہیں؟","جو ٹائل پسند آئے اس پر <b>Show in table</b> دبائیں۔ ٹیبل اس کیٹیگری کے کوائنز سے بھر جاتا ہے اور صفحہ نیچے اسکرول ہوتا ہے۔","ٹیبل میں <span class=l>5-Minute Volume Momentum</span> سے ترتیب دیں تاکہ پتا چلے کہ اس کیٹیگری میں سب سے مصروف کوائن کون سا ہے۔"]],
 ["ex","<span class=l>AI</span> ٹائل <span class=l>+4.2%</span>، 🔥 اور <span class=l>volume x3.1</span> دکھاتی ہے۔ آپ Show in table دباتے ہیں اور ترتیب دیتے ہیں۔ دو کوائنز نے زیادہ تر موو اٹھائی ہوئی ہے، باقی خاموش ہیں۔ اب آپ کو پتا ہے کہ کون سے دو کو پڑھنا ہے۔"],
-["tip","ایک ہی کیٹیگری کے کوائنز اکثر ساتھ ساتھ چلتے ہیں۔ Pulse آپ کو صحیح محلہ ڈھونڈنے میں مدد دیتا ہے، اور ٹیبل صحیح گھر۔"],
+["tip","ایک ہی کیٹیگری کے کوائنز اکثر ساتھ ساتھ چلتے ہیں۔ Pulse آپ کو صحیح محلہ ڈھونڈنے میں مدد دیتا ہے، اور ٹیبل صحیح گھر۔ رینکنگ پوسٹ کرنے کے لیے Pulse میں <b>Share image</b> دبائیں۔ یہ ٹاپ <span class=l>7</span> کو تصویر کے طور پر محفوظ کر دیتا ہے۔"],
 ["act","Category pulse کھولیں","pulse"]]],
 [4,"🧭","5 قدم کا آسان طریقہ",[
 ["ol",["<b>Category pulse کھولیں۔</b> کون سی کیٹیگری ہاٹ ہے؟","<b>Show in table</b> دبائیں، پھر <span class=l>5-Minute Volume Momentum</span> سے ترتیب دیں۔","اوپر والے کوائنز میں دیکھیں: Price change مثبت، <b>CVD %</b> مثبت، <b>Price vs. period high</b> زیرو کے قریب، Depth ratio 1 سے اوپر۔","<b>چارٹ 📈 کھولیں</b> اور اپنی آنکھوں سے دیکھیں۔ کیا قیمت کسی مضبوط دیوار کے قریب ہے؟ کیا وہ پہلے ہی اس جگہ سے دور آ چکی ہے جہاں سے موو شروع ہوئی؟","<b>پلان کے ساتھ فیصلہ کریں:</b> انٹری، اسٹاپ لاس اور سائز (Risk calculator استعمال کریں)۔ انٹری لینے سے پہلے جرنل میں لکھ دیں۔"]],
@@ -2327,7 +2420,7 @@ s:[
 ["act","قدم بہ قدم الرٹس گائیڈ کھولیں","alerts"],
 ["tip","گائیڈ اصل اسکرین پر ہر بٹن کو روشن کر کے دکھاتی ہے اور انگلش، رومن اردو اور اردو میں چلتی ہے۔"]]],
 [5,"🧩","اچھا رول کیسے لکھیں",[
-"رول شرطوں کا مجموعہ ہے۔ کوائن کے الرٹ دینے کے لیے <b>تمام شرطیں ایک ساتھ پوری ہونی چاہییں</b>۔ ہر شرط میں Period، Metric، <span class=l>≥</span> یا <span class=l>≤</span>، اور ایک نمبر ہوتا ہے۔ <b>Binance Futures</b> کے صفحے پر <b>Open interest change %</b> بھی میٹرک ہے، <span class=l>5-Minute</span> سے اوپر کسی بھی پیریڈ کے ساتھ (Binance اوپن انٹرسٹ <span class=l>5</span> منٹ کے قدموں میں دیتا ہے، اس لیے <span class=l>1-Minute</span> پر ڈیش آتا ہے)۔ جیسے <span class=l>1-Hour Open interest change % ≥ 5</span>۔ کمی پکڑنے کے لیے <span class=l>≤</span> اور مائنس نمبر استعمال کریں، جیسے <span class=l>-5</span>۔ <b>OI / market cap</b> بھی میٹرک ہے (ڈیپتھ میٹرکس کی طرح اس میں پیریڈ نظر انداز ہوتا ہے)۔",
+"رول شرطوں کا مجموعہ ہے۔ کوائن کے الرٹ دینے کے لیے <b>تمام شرطیں ایک ساتھ پوری ہونی چاہییں</b>۔ ہر شرط میں Period، Metric، <span class=l>≥</span> یا <span class=l>≤</span>، اور ایک نمبر ہوتا ہے۔ <b>Binance Futures</b> کے صفحے پر <b>Open interest change %</b> بھی میٹرک ہے، کسی بھی پیریڈ کے ساتھ (Binance اوپن انٹرسٹ کی ہسٹری <span class=l>5</span> منٹ کے قدموں میں دیتا ہے، اس لیے <span class=l>1-Minute</span> کے لیے <span class=l>Tracelyt</span> ہر منٹ خود ریڈنگ لیتا ہے اور تقریباً ایک منٹ پہلے سے تبدیلی دکھاتا ہے۔ یہ صفحہ کھولنے کے ایک دو منٹ بعد دکھنا شروع ہوتا ہے)۔ جیسے <span class=l>1-Hour Open interest change % ≥ 5</span>۔ کمی پکڑنے کے لیے <span class=l>≤</span> اور مائنس نمبر استعمال کریں، جیسے <span class=l>-5</span>۔ <b>OI / market cap</b> بھی میٹرک ہے (ڈیپتھ میٹرکس کی طرح اس میں پیریڈ نظر انداز ہوتا ہے)۔",
 ["ex","رول <span class=l>Early momentum</span>: <span class=l>5-Minute Volume Momentum</span> ≥ (آپ کا چنا ہوا نمبر) <b>اور</b> <span class=l>5-Minute CVD % ≥ 20</span> <b>اور</b> <span class=l>5-Minute Price change ≥ 0.5</span>۔ آخری دو نمبرز صرف مثال ہیں۔"],
 ["ul",["<b>Cooldown</b>: کوائن کے الرٹ دینے کے بعد اتنے منٹ تک وہ دوبارہ الرٹ نہیں دے گا، تاکہ فون بھر نہ جائے۔","<b>on</b>: رول کو ڈیلیٹ کیے بغیر بند کریں۔","<b>+ Condition</b> نئی لائن جوڑتا ہے۔ <b>×</b> ایک ہٹا دیتا ہے۔ <b>Delete rule</b> پورا رول ہٹا دیتا ہے۔","<b>Alert history</b> میں ہر چلنے والے الرٹ کی فہرست ہوتی ہے۔"]],
 ["warn","رول آپ کے ٹیبل میں چنے ہوئے سب سے لمبے Period سے زیادہ لمبا Period استعمال نہیں کر سکتا، کیونکہ Tracelyt اتنا ہی ڈیٹا لوڈ کرتا ہے۔ ایسا رول کبھی نہیں چلے گا۔"],
