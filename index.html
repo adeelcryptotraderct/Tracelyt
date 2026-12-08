@@ -41,10 +41,11 @@ nav#side .ic{width:22px;text-align:center;flex:none}
 html.sc{--sw:64px}html.sc nav#side .t{display:none}
 #stage{position:fixed;left:var(--sw);top:0;right:0;bottom:0;transition:left .3s cubic-bezier(.2,.8,.2,1)}
 .fr{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;visibility:hidden;transform:translateX(var(--dx,0px)) scale(.985);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
-#f-monitor{--dx:-40px}#f-journal{--dx:40px}
+#f-monitor{--dx:-40px}#f-futures{--dx:0px}#f-journal{--dx:40px}
 .fr.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-@media(max-width:760px){.tag{display:none}nav#side{left:0;right:0;top:0;bottom:auto;width:auto;height:58px;flex-direction:row;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.brand,#sc{display:none}#stage{left:0;top:58px}}
+@media(max-width:760px){.tag{display:none}nav#side{left:0;right:0;top:0;bottom:auto;width:auto;height:58px;flex-direction:row;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.brand,#sc{display:none}#stage{left:0;top:58px}nav#side{padding-right:56px;gap:4px}nav#side button.i{flex:1 1 0;min-width:0;justify-content:center;gap:6px;padding:8px 6px}nav#side button.i .t{display:none}nav#side button.i .s{display:inline}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+nav#side .s{display:none}
 .tag{font-size:11px;color:var(--mut);padding:0 10px 12px;line-height:1.35}
 html.sc .tag{display:none}
 .ind{position:absolute;left:0;top:0;width:3px;height:0;border-radius:0 3px 3px 0;background:var(--ac);box-shadow:0 0 14px var(--ac);transition:transform .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
@@ -151,8 +152,9 @@ nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
 <script>try{var i=document.getElementById("intro");if(sessionStorage.tlIntro){i.remove()}else{sessionStorage.tlIntro=1;setTimeout(function(){i.remove()},1500)}}catch(e){}</script>
 <h1 class="sr">Tracelyt: Binance coin scanner and trade journal</h1>
 <nav id="side"><div class="ind"></div><div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:8px"><defs><linearGradient id="lgS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1a"/><stop offset=".55" stop-color="#ff9a2a"/><stop offset="1" stop-color="#ffd24a"/></linearGradient></defs><path class="lg" d="M2.67 16 L6.59 16 L8.84 11.39 L11.49 15.11 L14.23 8.65 L15.9 10.31 L18.05 6.4" stroke="url(#lgS)" stroke-width="1.86"/><g class="dt"><circle cx="18.05" cy="6.4" r="2.94" fill="#ffd24a" opacity=".16"/><circle cx="18.05" cy="6.4" r="2.06" fill="#ffd24a" opacity=".3"/><circle cx="18.05" cy="6.4" r="1.18" fill="#fff4d6"/></g></svg><span class="t">Tracelyt</span></div><div class="tag">Binance coin scanner and trade journal</div>
-<button class="i on" data-s="monitor"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3v14M5 6h0M10 5v10M15 2v14"/><rect x="3.5" y="6" width="3" height="7" rx="1"/><rect x="8.5" y="7" width="3" height="6" rx="1"/><rect x="13.5" y="4" width="3" height="8" rx="1"/></svg></span><span class="t">Binance Coins</span></button>
-<button class="i" data-s="journal"><span class="ic">📓</span><span class="t">Journal your Trades</span></button>
+<button class="i on" data-s="monitor"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3v14M5 6h0M10 5v10M15 2v14"/><rect x="3.5" y="6" width="3" height="7" rx="1"/><rect x="8.5" y="7" width="3" height="6" rx="1"/><rect x="13.5" y="4" width="3" height="8" rx="1"/></svg></span><span class="t">Binance Coins</span><span class="s">Coins</span></button>
+<button class="i" data-s="futures"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V4M6 4L3 7M6 4l3 3"/><path d="M14 4v12M14 16l-3-3M14 16l3-3"/></svg></span><span class="t">Binance Futures</span><span class="s">Futures</span></button>
+<button class="i" data-s="journal"><span class="ic">📓</span><span class="t">Journal your Trades</span><span class="s">Journal</span></button>
 <button id="sc" title="Collapse menu">‹</button></nav>
 <noscript>Tracelyt needs JavaScript. It is a Binance coin scanner (volume momentum, CVD, orderbook depth, category pulse, alerts) with a built-in trade journal.</noscript>
 <button id="lrn" type="button" aria-haspopup="dialog"><i>?</i><span>Learn</span></button>
@@ -192,6 +194,7 @@ th button:hover,th button:focus-visible{color:var(--ac)}
 .pos{color:var(--up)}.neg{color:var(--dn)}
 .hot{background:#2fd18b33;color:var(--up);border-radius:6px;padding:1px 6px}
 .f{color:var(--ac);font-size:10px;margin-left:4px}
+.fb{font-size:11px;font-weight:700;margin-left:10px;padding:2px 9px;border-radius:99px;border:1px solid #ff8a2a88;background:#ff8a2a22;color:#ffd2a8;vertical-align:3px;letter-spacing:.06em;text-transform:uppercase}
 input[type=checkbox]{width:auto}
 select{width:auto}
 .rule{border:1px solid var(--line);border-radius:8px;padding:2px 8px;margin:8px 0}
@@ -382,7 +385,7 @@ details.box>summary .agq{vertical-align:1px;font-weight:600}
 <div id=&quot;toasts&quot;></div>
 <h1><span>Tracelyt</span></h1>
 <div class=&quot;hook&quot;>Most traders see the pump late. You'll see the momentum first on Tracelyt 🔥</div>
-<div class=&quot;sub&quot;>Binance spot data. Selecting All or many categories loads a lot of data, so the first load takes longer.</div>
+<div class=&quot;sub&quot; id=&quot;mk&quot;>Binance spot data. Selecting All or many categories loads a lot of data, so the first load takes longer.</div>
 <div id=&quot;tick&quot;><div id=&quot;tk&quot;></div></div>
 <div class=&quot;box&quot;><div class=&quot;row&quot;><input id=&quot;q&quot; placeholder=&quot;Search coin&quot;><input id=&quot;inc&quot; placeholder=&quot;Include coins, e.g. PEPE, WIF&quot;><input id=&quot;exc&quot; placeholder=&quot;Exclude coins, e.g. USDC, FDUSD&quot;><button class=&quot;chip&quot; id=&quot;lt&quot;>Effects on</button><button class=&quot;chip&quot; id=&quot;shr&quot; title=&quot;Save the current top 10 as a picture to post&quot;>📸 Share image</button></div><div id=&quot;cats&quot;></div><div id=&quot;chips&quot;></div>
 <details><summary>Categories not loading? Paste Binance products JSON</summary><textarea id=&quot;pj&quot; rows=&quot;3&quot; placeholder=&quot;Open the products link in a new tab, select all, copy, paste here&quot;></textarea><span id=&quot;pm&quot;></span></details></div>
@@ -399,6 +402,8 @@ details.box>summary .agq{vertical-align:1px;font-weight:600}
 <div class=&quot;wrap&quot; id=&quot;wr&quot;><table id=&quot;t&quot;></table><div id=&quot;sk&quot;></div><div id=&quot;emp&quot; class=&quot;sub&quot; style=&quot;padding:18px&quot; hidden>No coins selected yet. Pick one or more categories above, or click Show in table on a category tile, or type coins in Include.</div></div>
 <div class=&quot;disc&quot;>Tracelyt shows market data and is not financial advice. Trading crypto is risky.</div>
 <script>
+const MODE=&quot;spot&quot;;
+const FUT=MODE==&quot;fut&quot;,KP=FUT?&quot;f.&quot;:&quot;&quot;;   // Futures keeps its own settings, alerts, pins and history under &quot;f.&quot; keys
 const LIST=[];
 const PER=[[1,&quot;1-Minute&quot;],[5,&quot;5-Minute&quot;],[15,&quot;15-Minute&quot;],[30,&quot;30-Minute&quot;],[60,&quot;1-Hour&quot;],[120,&quot;2-Hour&quot;],[180,&quot;3-Hour&quot;],[240,&quot;4-Hour&quot;],[360,&quot;6-Hour&quot;],[480,&quot;8-Hour&quot;],[720,&quot;12-Hour&quot;],[1440,&quot;24-Hour&quot;]];
 const MET=[[&quot;chg&quot;,&quot;Price change&quot;],[&quot;hi&quot;,&quot;Price vs. period high&quot;],[&quot;vol&quot;,&quot;Volume&quot;],[&quot;trd&quot;,&quot;Number of trades&quot;],[&quot;to&quot;,&quot;Volume Momentum&quot;],[&quot;cvd&quot;,&quot;CVD&quot;],[&quot;cvdp&quot;,&quot;CVD %&quot;]];
@@ -408,11 +413,11 @@ const TH={short:70,long:20}; // turnover highlight in %: windows up to 15m use s
 const S=[&quot;https://api.binance.com/api/v3&quot;,&quot;https://data-api.binance.vision/api/v3&quot;],F=&quot;https://fapi.binance.com/fapi/v1&quot;,CG=&quot;https://api.coingecko.com/api/v3/coins/markets&quot;;
 let sel={p:[1,5,15,60,240,480,720],m:[&quot;chg&quot;,&quot;to&quot;],c:[&quot;price&quot;],g:[],inc:&quot;&quot;,exc:&quot;&quot;},sort={k:&quot;&quot;,d:-1},q=&quot;&quot;;
 const FB=new Set(LIST.map(s=>/^k[A-Z]/.test(s)?s.slice(1):s)),TG=&quot;https://www.binance.com/bapi/asset/v2/public/asset-service/product/get-products?includeEtf=true&quot;;
-try{Object.assign(sel,JSON.parse(localStorage.sel))}catch(e){}
+try{Object.assign(sel,JSON.parse(localStorage[KP+&quot;sel&quot;]))}catch(e){}
 sel.g=sel.g.filter(x=>x!=&quot;FTM&quot;);
 const MK=new Set(MET.map(m=>m[0]));sel.m=(sel.m||[]).filter(x=>MK.has(x));if(!sel.m.length)sel.m=[&quot;chg&quot;,&quot;to&quot;];sel.p=(sel.p||[]).filter(x=>PER.some(p=>p[0]==x));if(!sel.p.length)sel.p=[1,5,15,60,240,480,720];
-let pins=[];try{pins=(JSON.parse(localStorage.pin)||[]).filter(x=>typeof x==&quot;string&quot;)}catch(e){}
-let pres=[];try{pres=(JSON.parse(localStorage.pre)||[]).filter(x=>x&amp;&amp;typeof x.n==&quot;string&quot;&amp;&amp;Array.isArray(x.p)&amp;&amp;Array.isArray(x.m)&amp;&amp;Array.isArray(x.c))}catch(e){}
+let pins=[];try{pins=(JSON.parse(localStorage[KP+&quot;pin&quot;])||[]).filter(x=>typeof x==&quot;string&quot;)}catch(e){}
+let pres=[];try{pres=(JSON.parse(localStorage[KP+&quot;pre&quot;])||[]).filter(x=>x&amp;&amp;typeof x.n==&quot;string&quot;&amp;&amp;Array.isArray(x.p)&amp;&amp;Array.isArray(x.m)&amp;&amp;Array.isArray(x.c))}catch(e){}
 let curPre=&quot;&quot;;
 let byKey=new Map(),si=0,all=[],tags={},miss=[],sup={},cgErr=0,tm,kt,running=0;const tried=new Set();
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms)),status=(t,e)=>{$(&quot;st&quot;).textContent=t;$(&quot;st&quot;).classList.toggle(&quot;err&quot;,!!e)};
@@ -431,7 +436,12 @@ function tick(A){
 }
 
 async function spot(p){for(let k=0;k<2;k++){try{const r=await fetch(S[(si+k)%2]+p);if(r.ok){si=(si+k)%2;return r.json()}}catch(e){}}throw new Error(&quot;spot&quot;)}
-async function fut(p){const r=await fetch(F+p);if(!r.ok)throw new Error(&quot;fut&quot;);return r.json()}
+// Binance futures allows 2400 request weight a minute per IP (spot allows 6000), so every futures call waits for room in a rolling minute
+const WMAX=1200,wq=[];let wHold=0;
+async function gate(w){for(;;){const n=Date.now();while(wq.length&amp;&amp;n-wq[0][0]>=6e4)wq.shift();if(n<wHold){await sleep(Math.min(wHold-n,5e3));continue}if(wq.reduce((s,x)=>s+x[1],0)+w<=WMAX){wq.push([n,w]);return}await sleep(Math.max(120,wq[0][0]+6e4-n))}}
+const kw=x=>x<100?1:x<500?2:x<=1000?5:10;   // futures request weight for a klines call with this many candles
+const slow=r=>{if(r.status==429||r.status==418)wHold=Math.max(wHold,Date.now()+(r.status==418?3e5:6e4))};
+async function fut(p,w){await gate(w||1);const r=await fetch(F+p);if(!r.ok){slow(r);throw new Error(&quot;fut&quot;)}return r.json()}
 async function pool(a,n,fn){let i=0;await Promise.all(Array(n).fill().map(async()=>{while(i<a.length){const x=a[i++];try{await fn(x)}catch(e){}}}))}
 
 // Every Binance spot USDT pair; FTM coins missing on spot fall back to Binance perps
@@ -445,6 +455,19 @@ async function resolve(){
   if(!fu){try{fu=new Set((await fut(&quot;/ticker/price&quot;)).map(x=>x.symbol))}catch(e){fu=new Set()}}
   const c=[k?&quot;1000&quot;+b:b,k?b:&quot;1000&quot;+b].map(x=>x+&quot;USDT&quot;).find(x=>fu.has(x));
   c?all.push(mk(b,c,1,c.startsWith(&quot;1000&quot;)?1000:1)):miss.push(s);
+ }
+ byKey=new Map(all.map(c=>[(c.f?&quot;F&quot;:&quot;S&quot;)+c.sym,c]));
+}
+// Futures: every USDT-margined perpetual that is trading (TradFi stock/ETF perps are a different contract type and are left out).
+// 1000x contracts such as 1000PEPE are shown per single coin so price and market cap match the spot numbers
+async function resolveF(){
+ const j=await fut(&quot;/exchangeInfo&quot;);all=[];miss=[];const seen=new Set(),X=/^(1M|1000+)(?=[A-Z])/;
+ // plain contracts first, so if a coin ever has both a plain and a 1000x contract the plain one keeps the short name
+ for(const x of(j.symbols||[]).slice().sort((a,b)=>X.test(a.baseAsset)-X.test(b.baseAsset))){
+  if(x.contractType!=&quot;PERPETUAL&quot;||x.quoteAsset!=&quot;USDT&quot;||x.status!=&quot;TRADING&quot;)continue;
+  const m=X.exec(x.baseAsset),b=m?x.baseAsset.slice(m[1].length):x.baseAsset,u=m?(m[1]==&quot;1M&quot;?1e6:+m[1]):1,nm=seen.has(b)?x.baseAsset:b;
+  if(seen.has(nm))continue;
+  seen.add(nm);all.push({s:nm,sym:x.symbol,f:1,m:u,cg:b.toLowerCase(),k:[],t:0,tg:tags[b]||[],ftm:0});
  }
  byKey=new Map(all.map(c=>[(c.f?&quot;F&quot;:&quot;S&quot;)+c.sym,c]));
 }
@@ -468,8 +491,8 @@ const row=r=>[r[0],+r[1],+r[2],+r[3],+r[4],+r[7],r[8],+r[10]];
 // Binance returns max 1000 candles per call, so 24h (1440) is fetched in two pages
 async function kl(c,n){
  const u=&quot;/klines?symbol=&quot;+c.sym+&quot;&amp;interval=1m&amp;limit=&quot;,g=c.f?fut:spot;
- let a=(await g(u+Math.min(n,1000))).map(row);
- if(n>1000&amp;&amp;a.length){const b=(await g(u+(n-1000)+&quot;&amp;endTime=&quot;+(a[0][0]-1))).map(row);a=b.concat(a)}
+  let a=(await g(u+Math.min(n,1000),kw(Math.min(n,1000)))).map(row);
+ if(n>1000&amp;&amp;a.length){const b=(await g(u+(n-1000)+&quot;&amp;endTime=&quot;+(a[0][0]-1),kw(n-1000))).map(row);a=b.concat(a)}
  return a;
 }
 const CAP=()=>sel.p.includes(1440)?1440:720;
@@ -555,7 +578,7 @@ function fill(r,vis,sp,tds){
 }
 function mk(r,sp){
  const tr=document.createElement(&quot;tr&quot;);
- tr.innerHTML=`<td class=&quot;l n&quot;></td><td class=&quot;l pair&quot;>${r.c.s}${r.c.f?&quot;<span class=f>F</span>&quot;:&quot;&quot;}<button class=&quot;jb pb${pins.includes(r.c.s)?&quot; on&quot;:&quot;&quot;}&quot; data-pin=&quot;${r.c.s}&quot; title=&quot;${pins.includes(r.c.s)?&quot;Unpin&quot;:&quot;Pin to top&quot;}&quot;>${pins.includes(r.c.s)?&quot;★&quot;:&quot;☆&quot;}</button><a class=&quot;jb&quot; href=&quot;https://www.tradingview.com/chart/?symbol=BINANCE:${r.c.sym}${r.c.f?&quot;.P&quot;:&quot;&quot;}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; title=&quot;Open chart on TradingView&quot;>📈</a><button class=&quot;jb&quot; data-j=&quot;${r.c.s}&quot; title=&quot;Journal this coin&quot;>📓</button></td>`+sp.map(s=>`<td class=&quot;${s.cls}${s.m==&quot;to&quot;?&quot; tc&quot;:&quot;&quot;}&quot;>${s.m==&quot;to&quot;?&quot;<i class=hb></i>&quot;:&quot;&quot;}<span class=&quot;num&quot;>—</span></td>`).join(&quot;&quot;);
+ tr.innerHTML=`<td class=&quot;l n&quot;></td><td class=&quot;l pair&quot;>${r.c.s}${r.c.f&amp;&amp;!FUT?&quot;<span class=f>F</span>&quot;:&quot;&quot;}${FUT&amp;&amp;r.c.m>1?`<span class=f title=&quot;${esc(r.c.sym)} is priced per ${r.c.m} coins. This table shows the price of one coin.&quot;>×${r.c.m>=1e6?&quot;1M&quot;:r.c.m}</span>`:&quot;&quot;}<button class=&quot;jb pb${pins.includes(r.c.s)?&quot; on&quot;:&quot;&quot;}&quot; data-pin=&quot;${r.c.s}&quot; title=&quot;${pins.includes(r.c.s)?&quot;Unpin&quot;:&quot;Pin to top&quot;}&quot;>${pins.includes(r.c.s)?&quot;★&quot;:&quot;☆&quot;}</button><a class=&quot;jb&quot; href=&quot;https://www.tradingview.com/chart/?symbol=BINANCE:${r.c.sym}${r.c.f?&quot;.P&quot;:&quot;&quot;}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; title=&quot;Open chart on TradingView&quot;>📈</a><button class=&quot;jb&quot; data-j=&quot;${r.c.s}&quot; title=&quot;Journal this coin&quot;>📓</button></td>`+sp.map(s=>`<td class=&quot;${s.cls}${s.m==&quot;to&quot;?&quot; tc&quot;:&quot;&quot;}&quot;>${s.m==&quot;to&quot;?&quot;<i class=hb></i>&quot;:&quot;&quot;}<span class=&quot;num&quot;>—</span></td>`).join(&quot;&quot;);
  tr._n=tr.children[0];tr._t=[...tr.children].slice(2);return tr;
 }
 // Only the rows on screen (plus a small buffer) exist in the DOM; spacer rows keep the scrollbar honest
@@ -601,7 +624,7 @@ function cats(){
  const nm={ALL:&quot;All&quot;},o=k=>k==&quot;ALL&quot;?0:1;
  $(&quot;cats&quot;).innerHTML=`<div class=&quot;row&quot;><b>Categories</b>${Object.keys(t).sort((a,b)=>o(a)-o(b)||a.localeCompare(b)).map(g=>`<button class=&quot;chip${sel.g.includes(g)?&quot; on&quot;:&quot;&quot;}&quot; data-c2=&quot;${g}&quot;>${nm[g]||g} ${t[g]}</button>`).join(&quot;&quot;)}</div>`;
 }
-const save=()=>{try{localStorage.sel=JSON.stringify(sel)}catch(e){}};
+const save=()=>{try{localStorage[KP+&quot;sel&quot;]=JSON.stringify(sel)}catch(e){}};
 const kick=()=>{clearTimeout(kt);kt=setTimeout(()=>{clearTimeout(tm);cycle()},800)};
 
 // one backwards pass over the candles gives every selected period (Ns sorted ascending)
@@ -623,12 +646,14 @@ async function depthSweep(){
  dBusy=1;const A=act().filter(c=>c.k.length);let bad=0;
  await pool(A,6,async c=>{
   if(bad)return;
+  if(c.f)await gate(5);
   const r=await fetch((c.f?F:S[si])+&quot;/depth?symbol=&quot;+c.sym+&quot;&amp;limit=100&quot;);
+  if(c.f)slow(r);
   if(r.status==429||r.status==418){bad=1;return}
   if(r.ok)depthOf(await r.json(),c);
  });
  dBack=bad?Math.min(dBack*2,8):1;   // back off if Binance says slow down
- dNext=Date.now()+Math.max(6e4,A.length*5/3000*6e4)*dBack;dBusy=0;render();
+ dNext=Date.now()+Math.max(6e4,A.length*5/(FUT?900:3000)*6e4)*dBack;dBusy=0;render();
 }
 setInterval(()=>{if(!dBusy&amp;&amp;all.length&amp;&amp;wantDepth()&amp;&amp;Date.now()>=dNext)depthSweep()},3000);
 
@@ -685,15 +710,16 @@ $(&quot;pj&quot;).oninput=e=>{try{if(setTags(JSON.parse(e.target.value))){cats()
 
 // Alerts: rules run on the active coins after every refresh and post to ntfy
 let al={topic:&quot;&quot;,on:false,rules:[],pri:5};let lastEnd=0,lastAct=0,wl=null;const fired={};
-try{Object.assign(al,JSON.parse(localStorage.al))}catch(e){}
+try{Object.assign(al,JSON.parse(localStorage[KP+&quot;al&quot;]))}catch(e){}
+if(FUT&amp;&amp;!al.topic)try{const o=JSON.parse(localStorage.al);al.topic=o.topic||&quot;&quot;;al.pri=o.pri||5}catch(e){}   // start from the topic already set up on Binance Coins
 al.rules=(al.rules||[]).map(r=>{const n=(r.c||[]).length;r.c=(r.c||[]).filter(d=>d.m==&quot;dr&quot;||d.m==&quot;dp&quot;||MK.has(d.m));if(r.c.length<n){r.on=false;r.name=(r.name||&quot;Rule&quot;)+&quot; (old metric removed)&quot;}return r}).filter(r=>r.c.length);
-const saveAl=()=>{try{localStorage.al=JSON.stringify(al)}catch(e){}};
+const saveAl=()=>{try{localStorage[KP+&quot;al&quot;]=JSON.stringify(al)}catch(e){}};
 const esc=s=>String(s).replace(/&amp;/g,&quot;&amp;amp;&quot;).replace(/&quot;/g,&quot;&amp;quot;&quot;).replace(/</g,&quot;&amp;lt;&quot;);
 const lab=d=>d.m==&quot;dr&quot;?&quot;Depth ratio&quot;:d.m==&quot;dp&quot;?&quot;Depth %&quot;:PER.find(p=>p[0]==d.p)[1]+&quot; &quot;+MET.find(m=>m[0]==d.m)[1];
 const fv=(m,x)=>m==&quot;dr&quot;?x.toFixed(2)+&quot;x&quot;:m==&quot;cvd&quot;?(x<0?&quot;-&quot;:&quot;+&quot;)+&quot;$&quot;+cp(Math.abs(x)):m==&quot;vol&quot;?&quot;$&quot;+cp(x):m==&quot;trd&quot;?String(Math.round(x)):x.toFixed(2)+&quot;%&quot;;
 const unit=m=>m==&quot;dr&quot;?&quot;x&quot;:m==&quot;vol&quot;||m==&quot;cvd&quot;?&quot;USDT&quot;:m==&quot;trd&quot;?&quot;trades&quot;:&quot;%&quot;;
-let hist=[];try{hist=JSON.parse(localStorage.hist)||[]}catch(e){}
-const saveH=()=>{try{localStorage.hist=JSON.stringify(hist)}catch(e){}};
+let hist=[];try{hist=JSON.parse(localStorage[KP+&quot;hist&quot;])||[]}catch(e){}
+const saveH=()=>{try{localStorage[KP+&quot;hist&quot;]=JSON.stringify(hist)}catch(e){}};
 function toast(sym,rule,px){
  const box=$(&quot;toasts&quot;);while(box.children.length>=3)box.firstElementChild.remove();
  const t=document.createElement(&quot;div&quot;);t.className=&quot;toast&quot;;
@@ -718,7 +744,7 @@ function logA(t){$(&quot;sys&quot;).textContent=new Date().toLocaleTimeString()+
 const okT=t=>/^[A-Za-z0-9_-]{1,64}$/.test(t);let warned=0;
 async function notify(title,msg){
  if(!okT(al.topic)){logA(&quot;Topic can only use letters, numbers, - and _ (max 64). Fix the topic and try again.&quot;);return false}
- try{const r=await fetch(&quot;https://ntfy.sh&quot;,{method:&quot;POST&quot;,body:JSON.stringify({topic:al.topic,title,message:msg,priority:al.pri||5,tags:[&quot;chart_with_upwards_trend&quot;]})});if(!r.ok){logA(`ntfy rejected the message (${r.status}). Check the topic name.`);return false}return true}catch(e){logA(&quot;ntfy send failed&quot;);return false}
+ try{const r=await fetch(&quot;https://ntfy.sh&quot;,{method:&quot;POST&quot;,body:JSON.stringify({topic:al.topic,title:FUT?&quot;[Futures] &quot;+title:title,message:msg,priority:al.pri||5,tags:[&quot;chart_with_upwards_trend&quot;]})});if(!r.ok){logA(`ntfy rejected the message (${r.status}). Check the topic name.`);return false}return true}catch(e){logA(&quot;ntfy send failed&quot;);return false}
 }
 const pend=new Map(),nid=()=>Date.now()+&quot;-&quot;+Math.random().toString(36).slice(2,7);let hold=0;
 const setS=(id,s)=>{const x=hist.find(y=>y.id===id);if(x)x.s=s};
@@ -817,7 +843,7 @@ function wsOpen(){
   }
  };
  go(0,A.filter(c=>!c.f),&quot;wss://stream.binance.com:9443/stream&quot;);
- go(1,A.filter(c=>c.f),&quot;wss://fstream.binance.com/stream&quot;);
+ go(1,A.filter(c=>c.f),&quot;wss://fstream.binance.com/market/stream&quot;);
 }
 $(&quot;wr&quot;).addEventListener(&quot;scroll&quot;,()=>{if(!sc){sc=1;requestAnimationFrame(()=>{sc=0;paint(0)})}},{passive:true});
 document.addEventListener(&quot;visibilitychange&quot;,()=>{if(!document.hidden)flush()});
@@ -826,10 +852,10 @@ async function cycle(){
  if(running)return;running=1;bar(&quot;load&quot;);wake();
  if(lastEnd&amp;&amp;al.on&amp;&amp;Date.now()-Math.max(lastEnd,lastAct)>12e4){const m=Math.round((Date.now()-Math.max(lastEnd,lastAct))/6e4),id=nid();fresh.add(id);hist.unshift({id,t:Date.now(),r:&quot;Paused&quot;,c:&quot;Tab was asleep&quot;,v:`Checks stopped for about ${m} min, so alerts in that time may have been missed.`,s:&quot;warn&quot;});saveH();histUI()}
  try{
-  if(!all.length){status(&quot;Finding coins on Binance…&quot;);await loadTags();await resolve();cats()}
+  if(!all.length){status(&quot;Finding coins on Binance…&quot;);await loadTags();await(FUT?resolveF():resolve());cats()}
   const A=act();status(`Loading ${A.length} coins…`);
   const cg=loadCG(A);let ok=0;
-  await pool(A,12,async c=>{await load(c);ok++;if(ok%25==0)status(`Loading candles ${ok}/${A.length}`)});
+  await pool(A,12,async c=>{await load(c);ok++;if(ok%25==0){status(`Loading candles ${ok}/${A.length}`);if(FUT&amp;&amp;!document.hidden)render()}});
   if(A.length&amp;&amp;!ok)throw 0;
   await cg;{const key=A.map(c=>c.sym).join();if(key!==wsKey){wsKey=key;wsOpen()}}
   if(!document.hidden){render();tick(A)}
@@ -857,20 +883,25 @@ document.addEventListener(&quot;pointerdown&quot;,e=>{
 });
 $(&quot;wr&quot;).addEventListener(&quot;scroll&quot;,()=>$(&quot;wr&quot;).classList.toggle(&quot;shd&quot;,$(&quot;wr&quot;).scrollTop>2),{passive:true});
 $(&quot;sk&quot;).innerHTML=&quot;<i></i>&quot;.repeat(10);
+if(FUT){
+ $(&quot;mk&quot;).textContent=&quot;Binance USDT-M perpetual futures data. Selecting All or many categories loads a lot of data, so the first load takes longer.&quot;;
+ document.querySelector(&quot;h1&quot;).insertAdjacentHTML(&quot;beforeend&quot;,'<small class=&quot;fb&quot;>Futures</small>');
+ document.querySelector(&quot;#al>.sub&quot;).textContent+=&quot; These are the Futures alerts: Binance Coins has its own separate rules and history.&quot;;
+}
 // Journal this coin: sends the coin, the live price and a snapshot of what the scanner showed to the journal
 function toJournal(sym){
  const c=all.find(x=>x.s==sym);if(!c)return;
- const px=c.k.length?c.k[c.k.length-1][4]/c.m:0,S=statsAll(c,[5,15,60]),f=(v,d)=>v==null?&quot;-&quot;:v.toFixed(d),bits=[];
+ const px=c.k.length?c.k[c.k.length-1][4]/(FUT?1:c.m):0,S=statsAll(c,[5,15,60]),f=(v,d)=>v==null?&quot;-&quot;:v.toFixed(d),bits=[];
  [5,15,60].forEach(N=>{const s=S[N];if(s)bits.push((N<60?N+&quot;m&quot;:&quot;1h&quot;)+&quot;: change &quot;+f(s.chg,2)+&quot;%, volume momentum &quot;+f(s.to,0)+&quot;%, CVD &quot;+f(s.cvdp,0)+&quot;%&quot;)});
  if(c.dep)bits.push(&quot;depth ratio &quot;+f(c.dep.dr,2)+&quot;x&quot;);
- const m={t:&quot;journal&quot;,inst:c.s,entry:px?+px.toPrecision(8):&quot;&quot;,why:&quot;Found on the monitor at &quot;+new Date().toLocaleTimeString()+(c.f?&quot; (perps price)&quot;:&quot;&quot;)+&quot;.\n&quot;+bits.join(&quot;\n&quot;)+&quot;\n\nMy plan:\n&quot;};
+ const m={t:&quot;journal&quot;,inst:FUT?c.sym.replace(/USDT$/,&quot;&quot;):c.s,entry:px?+px.toPrecision(8):&quot;&quot;,why:&quot;Found on the &quot;+(FUT?&quot;futures &quot;:&quot;&quot;)+&quot;monitor at &quot;+new Date().toLocaleTimeString()+(c.f?&quot; (perps price)&quot;:&quot;&quot;)+&quot;.\n&quot;+bits.join(&quot;\n&quot;)+&quot;\n\nMy plan:\n&quot;};
  if(window.parent!==window)window.parent.postMessage(m,&quot;*&quot;);
  else{try{m.at=Date.now();localStorage[&quot;jr.pre&quot;]=JSON.stringify(m)}catch(e){}location.href=&quot;journal.html#/new&quot;}
 }
 document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest&amp;&amp;e.target.closest(&quot;[data-j]&quot;);if(b)toJournal(b.dataset.j)});
 // Category pulse: which Binance categories are moving, and where volume is surging
-let PL={w:&quot;1h&quot;,s:&quot;med&quot;,th:5,fl:3,mv:200000};try{Object.assign(PL,JSON.parse(localStorage.pl))}catch(e){}
-const plSave=()=>{try{localStorage.pl=JSON.stringify(PL)}catch(e){}};
+let PL={w:&quot;1h&quot;,s:&quot;med&quot;,th:5,fl:3,mv:200000};try{Object.assign(PL,JSON.parse(localStorage[KP+&quot;pl&quot;]))}catch(e){}
+const plSave=()=>{try{localStorage[KP+&quot;pl&quot;]=JSON.stringify(PL)}catch(e){}};
 let plBusy=0,plT=0,plD=null,plErr=0;const tiles=new Map();
 const PLW=[[&quot;1h&quot;,&quot;1 hour&quot;],[&quot;4h&quot;,&quot;4 hours&quot;],[&quot;24h&quot;,&quot;24 hours&quot;]],PLS=[[&quot;med&quot;,&quot;Median change&quot;],[&quot;pump&quot;,&quot;Pumpers&quot;],[&quot;rv&quot;,&quot;Volume surge&quot;],[&quot;vol&quot;,&quot;Volume $&quot;]];
 function plCtl(){
@@ -880,11 +911,16 @@ function plCtl(){
 async function plLoad(){
  if(plBusy)return;plBusy=1;$(&quot;pl-st&quot;).textContent=&quot;Loading…&quot;;
  try{
-  const sc=all.filter(c=>!c.f&amp;&amp;c.tg&amp;&amp;c.tg.length);
+  const sc=all.filter(c=>(FUT||!c.f)&amp;&amp;c.tg&amp;&amp;c.tg.length);
   if(!sc.length){plD={none:1}}
   else{
-   const t24=await spot(&quot;/ticker/24hr?type=MINI&quot;),v24=new Map(t24.map(x=>[x.symbol,+x.quoteVolume])),win=new Map();
+   const t24=await(FUT?fut(&quot;/ticker/24hr&quot;,40):spot(&quot;/ticker/24hr?type=MINI&quot;)),v24=new Map(t24.map(x=>[x.symbol,+x.quoteVolume])),win=new Map();
    if(PL.w==&quot;24h&quot;)for(const x of t24)win.set(x.symbol,{o:+x.openPrice,l:+x.lastPrice,v:+x.quoteVolume});
+   else if(FUT){
+    // futures has no rolling-window ticker, so 1h and 4h come from recent candles (1m x 60, 5m x 48) of coins above the volume floor
+    const iv=PL.w==&quot;1h&quot;?[&quot;1m&quot;,60]:[&quot;5m&quot;,48];
+    await pool(sc.filter(c=>v24.get(c.sym)>=PL.mv),6,async c=>{const a=await fut(&quot;/klines?symbol=&quot;+c.sym+&quot;&amp;interval=&quot;+iv[0]+&quot;&amp;limit=&quot;+iv[1]);if(a.length)win.set(c.sym,{o:+a[0][1],l:+a[a.length-1][4],v:a.reduce((t,r)=>t+ +r[7],0)})});
+   }
    else{
     const ch=[];for(let i=0;i<sc.length;i+=100)ch.push(sc.slice(i,i+100).map(c=>c.sym));
     await pool(ch,3,async l=>{for(const x of await spot(&quot;/ticker?windowSize=&quot;+PL.w+&quot;&amp;type=MINI&amp;symbols=&quot;+encodeURIComponent(JSON.stringify(l))))win.set(x.symbol,{o:+x.openPrice,l:+x.lastPrice,v:+x.quoteVolume})});
@@ -952,12 +988,12 @@ document.addEventListener(&quot;click&quot;,e=>{
  if(x=q(&quot;[data-pt]&quot;)){sel.g=[x.dataset.pt];save();cats();render();kick();$(&quot;wr&quot;).scrollIntoView({behavior:RM?&quot;auto&quot;:&quot;smooth&quot;,block:&quot;start&quot;});return}
  if(x=q(&quot;[data-pi]&quot;)){const s=x.dataset.pi;if(!L(sel.inc).includes(s.toUpperCase())){sel.inc=(sel.inc?sel.inc+&quot;, &quot;:&quot;&quot;)+s;$(&quot;inc&quot;).value=sel.inc;save();kick()}x.classList.add(&quot;on&quot;)}
 });
-document.addEventListener(&quot;change&quot;,e=>{const t=e.target;if(t.dataset&amp;&amp;t.dataset.pl){PL[t.dataset.pl]=Math.max(0,+t.value||0);plSave();if(t.dataset.pl==&quot;mv&quot;)plRender();else plRender()}});
+document.addEventListener(&quot;change&quot;,e=>{const t=e.target;if(t.dataset&amp;&amp;t.dataset.pl){PL[t.dataset.pl]=Math.max(0,+t.value||0);plSave();if(t.dataset.pl==&quot;mv&quot;){plRender();if(FUT)plT=0}else plRender()}});
 setInterval(()=>{const p=$(&quot;pulse&quot;);if(p&amp;&amp;p.open&amp;&amp;!document.hidden&amp;&amp;all.length&amp;&amp;!plBusy&amp;&amp;Date.now()-plT>=(PL.w==&quot;24h&quot;?6e4:75e3))plLoad()},3000);
 plCtl();
 // Watchlist pins, saved setups and share image
-const savePins=()=>{try{localStorage.pin=JSON.stringify(pins)}catch(e){}};
-const savePre=()=>{try{localStorage.pre=JSON.stringify(pres)}catch(e){}};
+const savePins=()=>{try{localStorage[KP+&quot;pin&quot;]=JSON.stringify(pins)}catch(e){}};
+const savePre=()=>{try{localStorage[KP+&quot;pre&quot;]=JSON.stringify(pres)}catch(e){}};
 function note(m){const box=$(&quot;toasts&quot;);while(box.children.length>=3)box.firstElementChild.remove();const t=document.createElement(&quot;div&quot;);t.className=&quot;toast&quot;;t.style.cssText=&quot;border-color:var(--line);box-shadow:0 8px 28px #0008&quot;;t.textContent=m;box.append(t);setTimeout(()=>{t.classList.add(&quot;out&quot;);setTimeout(()=>t.remove(),300)},2600)}
 function pinUI(){rowMap.forEach((tr,s)=>{const b=tr.querySelector(&quot;.pb&quot;);if(!b)return;const on=pins.includes(s);b.classList.toggle(&quot;on&quot;,on);b.textContent=on?&quot;★&quot;:&quot;☆&quot;;b.title=on?&quot;Unpin&quot;:&quot;Pin to top&quot;})}
 function setupsUI(){const e=$(&quot;pre&quot;);if(e)e.innerHTML='<option value=&quot;&quot;>Saved setups</option>'+pres.map(p=>`<option value=&quot;${esc(p.n)}&quot;${p.n==curPre?&quot; selected&quot;:&quot;&quot;}>${esc(p.n)}</option>`).join(&quot;&quot;)}
@@ -1010,7 +1046,7 @@ function shareImg(){
  x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;700&quot;,26);x.fillText((dir<0?&quot;TOP &quot;:&quot;LOWEST &quot;)+rows.length+&quot; BY&quot;,64,200);
  let fs=62;x.font=F(&quot;800&quot;,fs);while(x.measureText(title).width>W-128&amp;&amp;fs>34){fs-=2;x.font=F(&quot;800&quot;,fs)}
  x.fillStyle=&quot;#ffffff&quot;;x.fillText(title,64,270);
- x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;500&quot;,26);x.fillText(&quot;Binance spot · live scan&quot;,64,314);
+ x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;500&quot;,26);x.fillText((FUT?&quot;Binance futures · live scan&quot;:&quot;Binance spot · live scan&quot;),64,314);
  const y0=360,rh=78;
  x.font=F(&quot;700&quot;,20);x.fillStyle=&quot;#8b97b8&quot;;x.textAlign=&quot;left&quot;;x.fillText(&quot;#&quot;,64,y0);x.fillText(&quot;COIN&quot;,124,y0);x.textAlign=&quot;right&quot;;cols.forEach(c=>x.fillText(c[0],c[2],y0));
  rows.forEach((r,i)=>{
@@ -1018,7 +1054,7 @@ function shareImg(){
   if(i%2==0){x.fillStyle=&quot;rgba(255,255,255,.045)&quot;;x.beginPath();(x.roundRect||x.rect).call(x,48,y,W-96,rh-6,14);x.fill()}
   const cy=y+rh/2+8;
   x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;600&quot;,28);x.fillText(String(i+1),64,cy);
-  x.fillStyle=&quot;#ffffff&quot;;x.font=F(&quot;800&quot;,36);x.fillText(r.c.s+(r.c.f?&quot; F&quot;:&quot;&quot;),124,cy);
+  x.fillStyle=&quot;#ffffff&quot;;x.font=F(&quot;800&quot;,36);x.fillText(r.c.s+(r.c.f&amp;&amp;!FUT?&quot; F&quot;:&quot;&quot;),124,cy);
   x.textAlign=&quot;right&quot;;
   cols.forEach((c,j)=>{x.fillStyle=j==0?&quot;#cdd5ea&quot;:colr(r,c[1]);x.font=F(j==cols.length-1?&quot;800&quot;:&quot;700&quot;,j==0?30:34);x.fillText(val(r,c[1]),c[2],cy)});
  });
@@ -1141,6 +1177,7 @@ chips();render();cycle();
 </body>
 </html>
 "></iframe>
+<iframe id="f-futures" class="fr" title="Binance Futures" allow="screen-wake-lock"></iframe>
 <iframe id="f-journal" class="fr" title="Journal" allow="screen-wake-lock" srcdoc="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
 <head>
@@ -1694,9 +1731,14 @@ loadAll().then(()=>{afUI();route()}).catch(()=>{V.innerHTML=`<p class=&quot;neg&
 </div>
 <script>
 "use strict";
-const $=s=>document.querySelector(s),S=["monitor","journal"],fr={monitor:$("#f-monitor"),journal:$("#f-journal")};
+const $=s=>document.querySelector(s),S=["monitor","futures","journal"],fr={monitor:$("#f-monitor"),futures:$("#f-futures"),journal:$("#f-journal")};
+// The Futures page is the same scanner switched to Binance perpetuals. It is created from the scanner page on first use,
+// so Binance is not asked for two sets of data at start-up (it loads at start-up only if Futures alerts are switched on)
+let futOn=0;
+function loadFut(){if(futOn)return;futOn=1;fr.futures.srcdoc=fr.monitor.srcdoc.replace('const MODE="spot"','const MODE="fut"')}
 function show(n){
  if(!fr[n])n="monitor";
+ if(n=="futures")loadFut();
  S.forEach(k=>{fr[k].classList.toggle("on",k==n);$('[data-s="'+k+'"]').classList.toggle("on",k==n)});
  try{localStorage["ftm.sec"]=n}catch(e){}
  try{fr[n].contentWindow.focus()}catch(e){}
@@ -1725,17 +1767,17 @@ lb:{ex:"Example",tip:"Remember",warn:"Careful"},
 ch:[["🚀","Start here"],["🪙","Choosing your coins"],["🔢","Understanding the numbers"],["🌡️","Category pulse"],["🧭","Finding coins: a simple routine"],["🔔","Phone alerts"],["🧰","Extra tools"],["📓","Trade journal"],["🛡️","Trade safely"]],
 s:[
 [0,"👋","Welcome to Tracelyt",[
-"Tracelyt is a free tool for Binance spot coins. It has two parts: a <b>coin scanner</b> and a <b>trade journal</b>.",
+"Tracelyt is a free tool for Binance coins. It has two parts: a <b>coin scanner</b> (for Binance spot coins and Binance futures coins) and a <b>trade journal</b>.",
 "The scanner shows which coins, and which groups of coins (categories), are busy right now. The journal helps you write down every trade and learn from your mistakes.",
 "You do not need to log in. You do not need a Binance account or an API key. Your settings and your trades stay in your own browser.",
 ["tip","Tracelyt is a scanner, not a signal service. It shows what is happening. It never tells you what to buy or sell, and it cannot promise any profit. You make every decision yourself."],
 "This course takes you from zero to the end in small lessons. Use <b>Contents</b> any time to jump around. The course remembers where you stopped."]],
 [0,"📖","Words you will see",[
 ["ul",["<b>Coin</b>: a digital money, like BTC or ETH.","<b>Pair</b>: Tracelyt shows every coin against USDT, a coin that stays near one US dollar. So \"BTC\" means the BTC/USDT pair, and its price is in dollars.","<b>Spot</b>: normal buying and selling of the real coin. It is not futures and it has no leverage.","<b>Volume</b>: how many dollars were traded in a period of time.","<b>Market cap</b>: the total value of all coins of that type in the market. Think of it as the size of the coin. Small coins can move much faster than big ones.","<b>Candle</b>: a short summary of price for one minute. Tracelyt builds its price, volume and CVD numbers from one-minute candles.","<b>Pump</b> and <b>dump</b>: a fast rise and a fast fall."]],
-["tip","You may see a small <b>F</b> next to a coin name. It means that coin is not on Binance spot, so Tracelyt takes its price from Binance futures."]]],
+["tip","On the <b>Binance Futures</b> page you may see a small <b>×1000</b> next to a coin, for example <b>PEPE ×1000</b>. It means Binance Futures sells that coin in packs of 1000. Tracelyt still shows the price of one single coin, so it matches the spot price."]]],
 [0,"🗺️","A tour of the screen",[
-"Here is the Binance Coins page from top to bottom:",
-["ol",["<b>Left menu</b>: <b>Binance Coins</b> (the scanner) and <b>Journal your Trades</b>. The <b>Learn</b> button at the top right opens this course.","<b>Moving strip</b>: coins that moved most in the last 5 minutes, scrolling across the top.","<b>Search, Include, Exclude</b> boxes, plus the buttons <b>Effects</b> and <b>Share image</b>.","<b>Categories</b>: chips you tap to choose groups of coins.","<b>Period, Metrics, Columns and Setups</b>: this is where you build your table.","<b>Category pulse</b>: tiles that show which categories are moving.","<b>Alerts (ntfy)</b> and <b>Alert history</b>: phone alerts.","<b>The table</b>: one row for each coin, with live numbers."]],
+"Here is the Binance Coins page from top to bottom. The Binance Futures page looks the same:",
+["ol",["<b>Left menu</b>: <b>Binance Coins</b> (the spot scanner), <b>Binance Futures</b> (the same scanner for futures coins, with its own table settings, pins and alerts) and <b>Journal your Trades</b>. The <b>Learn</b> button at the top right opens this course.","<b>Moving strip</b>: coins that moved most in the last 5 minutes, scrolling across the top.","<b>Search, Include, Exclude</b> boxes, plus the buttons <b>Effects</b> and <b>Share image</b>.","<b>Categories</b>: chips you tap to choose groups of coins.","<b>Period, Metrics, Columns and Setups</b>: this is where you build your table.","<b>Category pulse</b>: tiles that show which categories are moving.","<b>Alerts (ntfy)</b> and <b>Alert history</b>: phone alerts.","<b>The table</b>: one row for each coin, with live numbers."]],
 ["tip","Boxes like Category pulse and Alerts open and close when you tap their title. Close what you do not need."]]],
 [1,"🗂️","Categories",[
 "Binance puts coins into groups called categories, for example AI or Meme. Under <b>Categories</b> you see one chip for each group, with the number of coins inside it.",
@@ -1908,17 +1950,17 @@ lb:{ex:"Misaal",tip:"Yaad rakhein",warn:"Ehtiyat"},
 ch:[["🚀","Yahan se shuru karein"],["🪙","Apne coins chunna"],["🔢","Numbers samajhna"],["🌡️","Category pulse"],["🧭","Coin dhoondne ka aasan tareeqa"],["🔔","Phone alerts"],["🧰","Extra tools"],["📓","Trade journal"],["🛡️","Mehfooz trading"]],
 s:[
 [0,"👋","Tracelyt mein khush aamdeed",[
-"Tracelyt Binance spot coins ke liye aik free tool hai. Is ke do hisse hain: <b>coin scanner</b> aur <b>trade journal</b>.",
+"Tracelyt Binance coins ke liye aik free tool hai. Is ke do hisse hain: <b>coin scanner</b> (Binance spot coins aur Binance futures coins ke liye) aur <b>trade journal</b>.",
 "Scanner dikhata hai ke is waqt kaun se coins aur kaun si categories (coins ke groups) busy hain. Journal aap ko har trade likhne aur apni ghaltiyon se seekhne mein madad deta hai.",
 "Login ki zaroorat nahi. Binance account ya API key ki bhi zaroorat nahi. Aap ki settings aur trades sirf aap ke apne browser mein rehte hain.",
 ["tip","Tracelyt aik scanner hai, signal service nahi. Yeh sirf dikhata hai ke kya ho raha hai. Yeh kabhi nahi kehta ke kya khareedein ya bechein, aur munafa ka koi wada nahi karta. Har faisla aap ka apna hota hai."],
 "Yeh course choti choti lessons mein aap ko bilkul shuru se aakhir tak le jata hai. Kisi bhi waqt <b>Fehrist</b> dabakar kisi lesson par ja sakte hain. Course yaad rakhta hai ke aap kahan ruke thay."]],
 [0,"📖","Woh alfaz jo aap dekhenge",[
 ["ul",["<b>Coin</b>: digital paisa, jaise BTC ya ETH.","<b>Pair</b>: Tracelyt har coin ko USDT ke muqable mein dikhata hai. USDT aisa coin hai jo taqreeban aik US dollar ke barabar rehta hai. To \"BTC\" ka matlab BTC/USDT pair hai, aur is ki price dollar mein hoti hai.","<b>Spot</b>: asli coin ki aam khareed o farokht. Yeh futures nahi hai aur is mein leverage nahi hota.","<b>Volume</b>: aik muddat mein kitne dollar ki trading hui.","<b>Market cap</b>: us coin ke tamam coins ki kul qeemat. Isay coin ka size samjhein. Chhote coins bare coins se bohat tez move kar sakte hain.","<b>Candle</b>: aik minute ki price ka mukhtasar khulasa. Tracelyt apne price, volume aur CVD ke numbers aik minute ki candles se banata hai.","<b>Pump</b> aur <b>dump</b>: tez barhna aur tez girna."]],
-["tip","Kisi coin ke naam ke saath chota sa <b>F</b> nazar aa sakta hai. Iska matlab hai ke woh coin Binance spot par nahi hai, is liye Tracelyt us ki price Binance futures se leta hai."]]],
+["tip","<b>Binance Futures</b> page par kisi coin ke naam ke saath chota sa <b>×1000</b> nazar aa sakta hai, jaise <b>PEPE ×1000</b>. Iska matlab hai ke Binance Futures us coin ko 1000 ke pack mein bechta hai. Tracelyt phir bhi aik coin ki price dikhata hai, is liye woh spot price se milti hai."]]],
 [0,"🗺️","Screen ka daura",[
-"Binance Coins page upar se neeche aise hai:",
-["ol",["<b>Left menu</b>: <b>Binance Coins</b> (scanner) aur <b>Journal your Trades</b>. Upar daayein taraf <b>Learn</b> button yeh course kholta hai.","<b>Chalti hui patti</b>: pichle 5 minute mein sab se zyada move karne wale coins, upar chalte rehte hain.","<b>Search, Include, Exclude</b> ke boxes, aur <b>Effects</b> aur <b>Share image</b> ke buttons.","<b>Categories</b>: chips jin par tap karke coins ke groups chunte hain.","<b>Period, Metrics, Columns aur Setups</b>: yahan aap apna table banate hain.","<b>Category pulse</b>: tiles jo dikhate hain ke kaun si categories move kar rahi hain.","<b>Alerts (ntfy)</b> aur <b>Alert history</b>: phone alerts.","<b>Table</b>: har coin ki aik row, live numbers ke saath."]],
+"Binance Coins page upar se neeche aise hai. Binance Futures ka page bhi aisa hi hai:",
+["ol",["<b>Left menu</b>: <b>Binance Coins</b> (spot scanner), <b>Binance Futures</b> (wohi scanner futures coins ke liye, is ki table settings, pins aur alerts alag rehte hain) aur <b>Journal your Trades</b>. Upar daayein taraf <b>Learn</b> button yeh course kholta hai.","<b>Chalti hui patti</b>: pichle 5 minute mein sab se zyada move karne wale coins, upar chalte rehte hain.","<b>Search, Include, Exclude</b> ke boxes, aur <b>Effects</b> aur <b>Share image</b> ke buttons.","<b>Categories</b>: chips jin par tap karke coins ke groups chunte hain.","<b>Period, Metrics, Columns aur Setups</b>: yahan aap apna table banate hain.","<b>Category pulse</b>: tiles jo dikhate hain ke kaun si categories move kar rahi hain.","<b>Alerts (ntfy)</b> aur <b>Alert history</b>: phone alerts.","<b>Table</b>: har coin ki aik row, live numbers ke saath."]],
 ["tip","Category pulse aur Alerts jaise boxes un ke title par tap karne se khulte aur band hote hain. Jo zaroorat nahi usay band rakhein."]]],
 [1,"🗂️","Categories",[
 "Binance coins ko groups mein baanta hai jinhein categories kehte hain, jaise AI ya Meme. <b>Categories</b> ke neeche har group ka aik chip hota hai, jis mein us group ke coins ki ginti likhi hoti hai.",
@@ -2091,17 +2133,17 @@ lb:{ex:"مثال",tip:"یاد رکھیں",warn:"احتیاط"},
 ch:[["🚀","یہاں سے شروع کریں"],["🪙","اپنے کوائنز چننا"],["🔢","نمبرز سمجھنا"],["🌡️","Category pulse"],["🧭","کوائن ڈھونڈنے کا آسان طریقہ"],["🔔","فون الرٹس"],["🧰","اضافی ٹولز"],["📓","ٹریڈ جرنل"],["🛡️","محفوظ ٹریڈنگ"]],
 s:[
 [0,"👋","Tracelyt میں خوش آمدید",[
-"Tracelyt، Binance کے اسپاٹ کوائنز کے لیے ایک مفت ٹول ہے۔ اس کے دو حصے ہیں: <b>coin scanner</b> اور <b>trade journal</b>۔",
+"Tracelyt، Binance کوائنز کے لیے ایک مفت ٹول ہے۔ اس کے دو حصے ہیں: <b>coin scanner</b> (Binance اسپاٹ کوائنز اور Binance فیوچرز کوائنز کے لیے) اور <b>trade journal</b>۔",
 "اسکینر دکھاتا ہے کہ اس وقت کون سے کوائنز اور کون سی کیٹیگریز (کوائنز کے گروپس) مصروف ہیں۔ جرنل آپ کو ہر ٹریڈ لکھنے اور اپنی غلطیوں سے سیکھنے میں مدد دیتا ہے۔",
 "لاگ اِن کی ضرورت نہیں۔ Binance اکاؤنٹ یا API key کی بھی ضرورت نہیں۔ آپ کی سیٹنگز اور ٹریڈز صرف آپ کے اپنے براؤزر میں رہتی ہیں۔",
 ["tip","Tracelyt ایک اسکینر ہے، سگنل سروس نہیں۔ یہ صرف دکھاتا ہے کہ کیا ہو رہا ہے۔ یہ کبھی نہیں کہتا کہ کیا خریدیں یا بیچیں، اور منافع کا کوئی وعدہ نہیں کرتا۔ ہر فیصلہ آپ کا اپنا ہوتا ہے۔"],
 "یہ کورس چھوٹے چھوٹے اسباق میں آپ کو بالکل شروع سے آخر تک لے جاتا ہے۔ کسی بھی وقت <b>فہرست</b> دبا کر کسی سبق پر جا سکتے ہیں۔ کورس یاد رکھتا ہے کہ آپ کہاں رکے تھے۔"]],
 [0,"📖","وہ الفاظ جو آپ دیکھیں گے",[
 ["ul",["<b>Coin</b>: ڈیجیٹل پیسہ، جیسے <span class=l>BTC</span> یا <span class=l>ETH</span>۔","<b>Pair</b>: Tracelyt ہر کوائن کو USDT کے مقابلے میں دکھاتا ہے۔ USDT ایسا کوائن ہے جو تقریباً ایک امریکی ڈالر کے برابر رہتا ہے۔ تو <span class=l>BTC</span> کا مطلب <span class=l>BTC/USDT</span> جوڑی ہے، اور اس کی قیمت ڈالر میں ہوتی ہے۔","<b>Spot</b>: اصلی کوائن کی عام خرید و فروخت۔ یہ فیوچرز نہیں ہے اور اس میں لیوریج نہیں ہوتا۔","<b>Volume</b>: ایک مدت میں کتنے ڈالر کی ٹریڈنگ ہوئی۔","<b>Market cap</b>: اس کوائن کے تمام کوائنز کی کل قیمت۔ اسے کوائن کا سائز سمجھیں۔ چھوٹے کوائن بڑے کوائنز سے بہت تیز حرکت کر سکتے ہیں۔","<b>Candle</b>: ایک منٹ کی قیمت کا مختصر خلاصہ۔ Tracelyt اپنے پرائس، وولیوم اور <span class=l>CVD</span> کے نمبرز ایک منٹ کی کینڈلز سے بناتا ہے۔","<b>Pump</b> اور <b>dump</b>: تیزی سے بڑھنا اور تیزی سے گرنا۔"]],
-["tip","کسی کوائن کے نام کے ساتھ چھوٹا سا <b>F</b> نظر آ سکتا ہے۔ اس کا مطلب ہے کہ وہ کوائن Binance اسپاٹ پر نہیں ہے، اس لیے Tracelyt اس کی قیمت Binance فیوچرز سے لیتا ہے۔"]]],
+["tip","<b>Binance Futures</b> کے صفحے پر کسی کوائن کے نام کے ساتھ چھوٹا سا <b>×1000</b> نظر آ سکتا ہے، جیسے <b>PEPE ×1000</b>۔ اس کا مطلب ہے کہ Binance فیوچرز اس کوائن کو <span class=l>1000</span> کے پیک میں بیچتا ہے۔ Tracelyt پھر بھی ایک کوائن کی قیمت دکھاتا ہے، اس لیے وہ اسپاٹ قیمت سے ملتی ہے۔"]]],
 [0,"🗺️","اسکرین کا دورہ",[
-"Binance Coins کا صفحہ اوپر سے نیچے ایسے ہے:",
-["ol",["<b>Left menu</b>: <b>Binance Coins</b> (اسکینر) اور <b>Journal your Trades</b>۔ اوپر دائیں طرف <b>Learn</b> بٹن یہ کورس کھولتا ہے۔","<b>چلتی ہوئی پٹی</b>: پچھلے <span class=l>5</span> منٹ میں سب سے زیادہ حرکت کرنے والے کوائنز، اوپر چلتے رہتے ہیں۔","<b>Search, Include, Exclude</b> کے باکس، اور <b>Effects</b> اور <b>Share image</b> کے بٹن۔","<b>Categories</b>: چپس جن پر ٹیپ کر کے کوائنز کے گروپ چنتے ہیں۔","<b>Period, Metrics, Columns</b> اور <b>Setups</b>: یہاں آپ اپنا ٹیبل بناتے ہیں۔","<b>Category pulse</b>: ٹائلز جو دکھاتی ہیں کہ کون سی کیٹیگریز حرکت کر رہی ہیں۔","<b>Alerts (ntfy)</b> اور <b>Alert history</b>: فون الرٹس۔","<b>ٹیبل</b>: ہر کوائن کی ایک قطار، لائیو نمبرز کے ساتھ۔"]],
+"Binance Coins کا صفحہ اوپر سے نیچے ایسے ہے۔ <b>Binance Futures</b> کا صفحہ بھی ایسا ہی ہے:",
+["ol",["<b>Left menu</b>: <b>Binance Coins</b> (اسپاٹ اسکینر)، <b>Binance Futures</b> (وہی اسکینر فیوچرز کوائنز کے لیے، اس کی ٹیبل سیٹنگز، پنز اور الرٹس الگ رہتے ہیں) اور <b>Journal your Trades</b>۔ اوپر دائیں طرف <b>Learn</b> بٹن یہ کورس کھولتا ہے۔","<b>چلتی ہوئی پٹی</b>: پچھلے <span class=l>5</span> منٹ میں سب سے زیادہ حرکت کرنے والے کوائنز، اوپر چلتے رہتے ہیں۔","<b>Search, Include, Exclude</b> کے باکس، اور <b>Effects</b> اور <b>Share image</b> کے بٹن۔","<b>Categories</b>: چپس جن پر ٹیپ کر کے کوائنز کے گروپ چنتے ہیں۔","<b>Period, Metrics, Columns</b> اور <b>Setups</b>: یہاں آپ اپنا ٹیبل بناتے ہیں۔","<b>Category pulse</b>: ٹائلز جو دکھاتی ہیں کہ کون سی کیٹیگریز حرکت کر رہی ہیں۔","<b>Alerts (ntfy)</b> اور <b>Alert history</b>: فون الرٹس۔","<b>ٹیبل</b>: ہر کوائن کی ایک قطار، لائیو نمبرز کے ساتھ۔"]],
 ["tip","Category pulse اور Alerts جیسے باکس ان کے عنوان پر ٹیپ کرنے سے کھلتے اور بند ہوتے ہیں۔ جس کی ضرورت نہ ہو اسے بند رکھیں۔"]]],
 [1,"🗂️","Categories",[
 "Binance کوائنز کو گروپس میں بانٹتا ہے جنہیں کیٹیگریز کہتے ہیں، جیسے <span class=l>AI</span> یا <span class=l>Meme</span>۔ <b>Categories</b> کے نیچے ہر گروپ کا ایک چپ ہوتا ہے، جس میں اس گروپ کے کوائنز کی گنتی لکھی ہوتی ہے۔",
@@ -2391,6 +2433,7 @@ s:[
 })();
 
 
+try{if(JSON.parse(localStorage["f.al"]).on)loadFut()}catch(e){}
 let start=location.hash.slice(1);try{start=start||localStorage["ftm.sec"]}catch(e){}
 show(start||"monitor");
 </script>
