@@ -366,6 +366,15 @@ summary .agq{margin-left:8px;font-size:12px;padding:1px 9px;color:var(--ac);bord
 @keyframes aghl{50%{box-shadow:0 0 0 8px #ff8a2a22,0 0 30px #ff8a2acc}}
 @media (prefers-reduced-motion:reduce){.agc,.aghl{animation:none}}
 @media(max-width:560px){.agc{max-height:58vh;padding:8px 10px}.agt{font-size:13px}.agc[dir=rtl] .agt{font-size:14.5px}}
+/* section titles (Category pulse, Alerts, Alert history): bright title, glowing arrow, accent edge so they are easy to spot */
+details.box{background:linear-gradient(90deg,#ff8a2a16,#ff8a2a00 45%),var(--card);border-color:#ff8a2a55;box-shadow:inset 3px 0 0 var(--ac)}
+details.box>summary{margin-top:0;padding:6px 2px;font-size:15.5px;font-weight:700;color:#ffd2a8;letter-spacing:.01em;list-style:none;transition:color .2s}
+details.box>summary::-webkit-details-marker{display:none}
+details.box>summary:hover{color:#fff}
+details.box>summary::before{content:&quot;&quot;;display:inline-block;vertical-align:-1px;margin-right:10px;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent var(--ac);filter:drop-shadow(0 0 5px #ff8a2acc);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+details.box[open]>summary::before{transform:rotate(90deg)}
+details.box>summary .mut{font-size:12px;font-weight:500;color:#aab6d6}
+details.box>summary .agq{vertical-align:1px;font-weight:600}
 </style>
 </head>
 <body>
