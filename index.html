@@ -409,16 +409,19 @@ const PER=[[1,&quot;1-Minute&quot;],[5,&quot;5-Minute&quot;],[15,&quot;15-Minute
 const MET=[[&quot;chg&quot;,&quot;Price change&quot;],[&quot;hi&quot;,&quot;Price vs. period high&quot;],[&quot;vol&quot;,&quot;Volume&quot;],[&quot;trd&quot;,&quot;Number of trades&quot;],[&quot;to&quot;,&quot;Volume Momentum&quot;],[&quot;cvd&quot;,&quot;CVD&quot;],[&quot;cvdp&quot;,&quot;CVD %&quot;]];
 const COL=[[&quot;price&quot;,&quot;Price&quot;],[&quot;upd&quot;,&quot;Updated&quot;],[&quot;mcap&quot;,&quot;Market cap&quot;],[&quot;dr&quot;,&quot;Depth ratio&quot;],[&quot;dp&quot;,&quot;Depth %&quot;]];
 const DEPM=[[&quot;dr&quot;,&quot;Depth ratio&quot;],[&quot;dp&quot;,&quot;Depth %&quot;]];
-if(FUT){MET.push([&quot;oic&quot;,&quot;OI change&quot;]);COL.push([&quot;fund&quot;,&quot;Funding&quot;],[&quot;oi&quot;,&quot;Open interest&quot;])}   // futures only: open interest change per period, funding rate and open interest columns
+if(FUT)DEPM.push([&quot;oip&quot;,&quot;Open interest %&quot;]);
+const NPM=new Set(DEPM.map(m=>m[0]));   // alert metrics that have no period: they read the current value of a coin
+if(FUT){MET.push([&quot;oic&quot;,&quot;OI change&quot;]);COL.push([&quot;fund&quot;,&quot;Funding&quot;],[&quot;oi&quot;,&quot;Open interest&quot;],[&quot;oip&quot;,&quot;Open interest %&quot;])}   // futures only: open interest change per period, funding rate and open interest columns
 const TH={short:70,long:20}; // turnover highlight in %: windows up to 15m use short, longer windows use long
 if(FUT){TH.short*=5;TH.long*=5}   // Binance futures trades roughly 5 to 10 times the volume of its spot market, so the same surge needs a higher bar
 const S=[&quot;https://api.binance.com/api/v3&quot;,&quot;https://data-api.binance.vision/api/v3&quot;],F=&quot;https://fapi.binance.com/fapi/v1&quot;,CG=&quot;https://api.coingecko.com/api/v3/coins/markets&quot;;
 let sel={p:[1,5,15,60,240,480,720],m:[&quot;chg&quot;,&quot;to&quot;],c:[&quot;price&quot;],g:[],inc:&quot;&quot;,exc:&quot;&quot;},sort={k:&quot;&quot;,d:-1},q=&quot;&quot;;
 const FB=new Set(LIST.map(s=>/^k[A-Z]/.test(s)?s.slice(1):s)),TG=&quot;https://www.binance.com/bapi/asset/v2/public/asset-service/product/get-products?includeEtf=true&quot;;
-const FD={p:[1,5,15,60,240],m:[&quot;chg&quot;,&quot;to&quot;,&quot;oic&quot;],c:[&quot;price&quot;,&quot;fund&quot;,&quot;oi&quot;],g:[&quot;ALL&quot;]};   // futures defaults: every contract, no category needs picking
+const FD={p:[1,5,15,60,240],m:[&quot;chg&quot;,&quot;to&quot;,&quot;oic&quot;],c:[&quot;price&quot;,&quot;fund&quot;,&quot;oi&quot;,&quot;oip&quot;],g:[&quot;ALL&quot;]};   // futures defaults: every contract, no category needs picking
 if(FUT)Object.assign(sel,FD);
 try{Object.assign(sel,JSON.parse(localStorage[KP+&quot;sel&quot;]))}catch(e){}
-if(FUT&amp;&amp;!sel.v2){Object.assign(sel,FD,{v2:1});try{localStorage[KP+&quot;sel&quot;]=JSON.stringify(sel)}catch(e){}}   // the first futures version had spot categories, start clean
+if(FUT&amp;&amp;!sel.v2)Object.assign(sel,FD,{v2:1});
+if(FUT&amp;&amp;!sel.v3){sel.v3=1;if(!sel.c.includes(&quot;oip&quot;))sel.c.push(&quot;oip&quot;);try{localStorage[KP+&quot;sel&quot;]=JSON.stringify(sel)}catch(e){}}   // the first futures version had spot categories, start clean
 sel.g=sel.g.filter(x=>x!=&quot;FTM&quot;);
 const MK=new Set(MET.map(m=>m[0]));sel.m=(sel.m||[]).filter(x=>MK.has(x));if(!sel.m.length)sel.m=[&quot;chg&quot;,&quot;to&quot;];sel.p=(sel.p||[]).filter(x=>PER.some(p=>p[0]==x));if(!sel.p.length)sel.p=[1,5,15,60,240,480,720];
 let pins=[];try{pins=(JSON.parse(localStorage[KP+&quot;pin&quot;])||[]).filter(x=>typeof x==&quot;string&quot;)}catch(e){}
@@ -506,7 +509,8 @@ async function prem(){
 }
 // Open interest history in 5-minute steps: the first call per coin brings 4 hours, later calls only the newest points
 const OIU=&quot;https://fapi.binance.com/futures/data/openInterestHist?period=5m&amp;symbol=&quot;;
-const wantOI=()=>FUT&amp;&amp;(sel.c.includes(&quot;oi&quot;)||sel.m.includes(&quot;oic&quot;));
+const wantOI=()=>FUT&amp;&amp;(sel.c.includes(&quot;oi&quot;)||sel.c.includes(&quot;oip&quot;)||sel.m.includes(&quot;oic&quot;)||(al.on&amp;&amp;al.rules.some(r=>r.on&amp;&amp;r.c.some(d=>d.m==&quot;oip&quot;||d.m==&quot;oic&quot;))));
+const oiPct=c=>c.oiv!=null&amp;&amp;c.mc>0?c.oiv/c.mc*100:null;   // open interest as a share of market cap
 const oiDue=c=>Date.now()-(c.ot||0)>=(c.oh?285e3:6e4);
 function oiChg(c,N){
  const h=c.oh;if(!h||h.length<2||N<5)return null;
@@ -596,7 +600,7 @@ function stats(c,N){
 
 let curC=&quot;&quot;,curH=&quot;&quot;,RW=[],SPEC=[],RH=33,BUF=8,RHm=0,curLo=-1,curHi=-1,prevIdx=new Map(),rollBudget=150,lastR=0,sc=0;const rowMap=new Map();
 const RM=typeof matchMedia==&quot;function&quot;&amp;&amp;matchMedia(&quot;(prefers-reduced-motion:reduce)&quot;).matches;
-const FM={chg:sg,hi:sg,to:v=>v.toFixed(2)+&quot;%&quot;,cvd:v=>(v<0?&quot;-&quot;:&quot;+&quot;)+&quot;$&quot;+cp(Math.abs(v)),cvdp:sg,trd:v=>Math.round(v).toLocaleString(&quot;en&quot;),vol:v=>&quot;$&quot;+cp(v),oic:sg,fund:v=>(v>0?&quot;+&quot;:&quot;&quot;)+v.toFixed(4)+&quot;%&quot;};
+const FM={chg:sg,hi:sg,to:v=>v.toFixed(2)+&quot;%&quot;,cvd:v=>(v<0?&quot;-&quot;:&quot;+&quot;)+&quot;$&quot;+cp(Math.abs(v)),cvdp:sg,trd:v=>Math.round(v).toLocaleString(&quot;en&quot;),vol:v=>&quot;$&quot;+cp(v),oic:sg,fund:v=>(v>0?&quot;+&quot;:&quot;&quot;)+v.toFixed(4)+&quot;%&quot;,oip:v=>v.toFixed(v>=10?1:v>=.1?2:3)+&quot;%&quot;};
 const rolls=new Map();let rr=0;
 function roll(n,a,b,f){rolls.set(n,{a,b,t:performance.now(),f});if(!rr){rr=1;requestAnimationFrame(rtick)}}
 function rtick(now){
@@ -621,6 +625,7 @@ function fill(r,vis,sp,tds){
   if(s.k==&quot;price&quot;){put(td,r.px,pr,1,vis);continue}
   if(s.k==&quot;mcap&quot;){put(td,r.c.mc,FM.vol,0,vis);continue}
   if(s.k==&quot;fund&quot;){const v=r.c.fr;put(td,v,FM.fund,0,vis);td.classList.toggle(&quot;pos&quot;,v>0);td.classList.toggle(&quot;neg&quot;,v<0);const t=fundTip(r.c);if(td.title!==t)td.title=t;continue}
+  if(s.k==&quot;oip&quot;){const v=oiPct(r.c);put(td,v,FM.oip,0,vis);const t=v==null?&quot;Needs both open interest and market cap&quot;:&quot;Open interest $&quot;+cp(r.c.oiv)+&quot; is &quot;+FM.oip(v)+&quot; of the market cap $&quot;+cp(r.c.mc);if(td.title!==t)td.title=t;continue}
   if(s.k==&quot;oi&quot;){const h=r.c.oh,t=h&amp;&amp;h.length?&quot;Open interest in USDT, as of &quot;+new Date(h[h.length-1][0]).toLocaleTimeString()+&quot;. Binance updates it every 5 minutes.&quot;:&quot;&quot;;put(td,r.c.oiv,FM.vol,0,vis);if(td.title!==t)td.title=t;continue}
   if(s.k==&quot;dr&quot;||s.k==&quot;dp&quot;){
    const d=r.c.dep,v=d?d[s.k]:null;
@@ -741,7 +746,7 @@ function render(){
  const Ns=P.map(p=>p[0]),rows=act().filter(c=>c.s.toLowerCase().includes(q)).map(c=>{
   const px=c.k.length?c.k[c.k.length-1][4]/c.m:null,sp=sup[c.cg];c.mc=sp&amp;&amp;px?px*sp.s:null;
   const st=statsAll(c,Ns);
-  const v={price:px,mcap:c.mc,fund:c.fr,oi:c.oiv,dr:c.dep?c.dep.dr:null,dp:c.dep?c.dep.dp:null};P.forEach(p=>M.forEach(m=>v[p[0]+&quot;|&quot;+m[0]]=st[p[0]]?st[p[0]][m[0]]:null));
+  const v={price:px,mcap:c.mc,fund:c.fr,oi:c.oiv,oip:oiPct(c),dr:c.dep?c.dep.dr:null,dp:c.dep?c.dep.dp:null};P.forEach(p=>M.forEach(m=>v[p[0]+&quot;|&quot;+m[0]]=st[p[0]]?st[p[0]][m[0]]:null));
   return{c,px,st,v};
  });
  rows.sort((a,b)=>{const x=a.v[sort.k],y=b.v[sort.k];if(x==null&amp;&amp;y==null)return 0;if(x==null)return 1;if(y==null)return-1;return(x-y)*sort.d});
@@ -779,10 +784,10 @@ $(&quot;pj&quot;).oninput=e=>{try{if(setTags(JSON.parse(e.target.value))){cats()
 let al={topic:&quot;&quot;,on:false,rules:[],pri:5};let lastEnd=0,lastAct=0,wl=null;const fired={};
 try{Object.assign(al,JSON.parse(localStorage[KP+&quot;al&quot;]))}catch(e){}
 if(FUT&amp;&amp;!al.topic)try{const o=JSON.parse(localStorage.al);al.topic=o.topic||&quot;&quot;;al.pri=o.pri||5}catch(e){}   // start from the topic already set up on Binance Coins
-al.rules=(al.rules||[]).map(r=>{const n=(r.c||[]).length;r.c=(r.c||[]).filter(d=>d.m==&quot;dr&quot;||d.m==&quot;dp&quot;||MK.has(d.m));if(r.c.length<n){r.on=false;r.name=(r.name||&quot;Rule&quot;)+&quot; (old metric removed)&quot;}return r}).filter(r=>r.c.length);
+al.rules=(al.rules||[]).map(r=>{const n=(r.c||[]).length;r.c=(r.c||[]).filter(d=>NPM.has(d.m)||MK.has(d.m));if(r.c.length<n){r.on=false;r.name=(r.name||&quot;Rule&quot;)+&quot; (old metric removed)&quot;}return r}).filter(r=>r.c.length);
 const saveAl=()=>{try{localStorage[KP+&quot;al&quot;]=JSON.stringify(al)}catch(e){}};
 const esc=s=>String(s).replace(/&amp;/g,&quot;&amp;amp;&quot;).replace(/&quot;/g,&quot;&amp;quot;&quot;).replace(/</g,&quot;&amp;lt;&quot;);
-const lab=d=>d.m==&quot;dr&quot;?&quot;Depth ratio&quot;:d.m==&quot;dp&quot;?&quot;Depth %&quot;:PER.find(p=>p[0]==d.p)[1]+&quot; &quot;+MET.find(m=>m[0]==d.m)[1];
+const lab=d=>NPM.has(d.m)?DEPM.find(m=>m[0]==d.m)[1]:PER.find(p=>p[0]==d.p)[1]+&quot; &quot;+MET.find(m=>m[0]==d.m)[1];
 const fv=(m,x)=>m==&quot;dr&quot;?x.toFixed(2)+&quot;x&quot;:m==&quot;cvd&quot;?(x<0?&quot;-&quot;:&quot;+&quot;)+&quot;$&quot;+cp(Math.abs(x)):m==&quot;vol&quot;?&quot;$&quot;+cp(x):m==&quot;trd&quot;?String(Math.round(x)):x.toFixed(2)+&quot;%&quot;;
 const unit=m=>m==&quot;dr&quot;?&quot;x&quot;:m==&quot;vol&quot;||m==&quot;cvd&quot;?&quot;USDT&quot;:m==&quot;trd&quot;?&quot;trades&quot;:&quot;%&quot;;
 let hist=[];try{hist=JSON.parse(localStorage[KP+&quot;hist&quot;])||[]}catch(e){}
@@ -827,7 +832,7 @@ function checkAlerts(A){
   for(const c of A){
    const k=r.id+&quot;|&quot;+c.s;if(now-(fired[k]||0)<r.cd*6e4)continue;
    const v=[];let hit=1;
-   for(const d of r.c){const dm=d.m==&quot;dr&quot;||d.m==&quot;dp&quot;,s=dm?null:stats(c,d.p),x=dm?(c.dep?c.dep[d.m]:null):(s&amp;&amp;s[d.m]);if(x==null||!(d.o==&quot;>=&quot;?x>=d.v:x<=d.v)){hit=0;break}v.push(lab(d)+&quot; &quot;+fv(d.m,x))}
+   for(const d of r.c){const dm=NPM.has(d.m),s=dm?null:stats(c,d.p),x=dm?(d.m==&quot;oip&quot;?oiPct(c):c.dep?c.dep[d.m]:null):(s&amp;&amp;s[d.m]);if(x==null||!(d.o==&quot;>=&quot;?x>=d.v:x<=d.v)){hit=0;break}v.push(lab(d)+&quot; &quot;+fv(d.m,x))}
    if(!hit)continue;
    hits.add(k);const px=pr(c.k[c.k.length-1][4]/c.m);
    if(!pend.has(k)){const id=nid();fresh.add(id);hist.unshift({id,t:now,r:r.name,c:c.s+&quot; &quot;+px,v:v.join(&quot;, &quot;),s:&quot;wait&quot;});pend.set(k,id);toast(c.s,r.name,px)}
@@ -1107,10 +1112,13 @@ function shareImg(){
   if(k==&quot;price&quot;)return pr(r.px);
   if(k==&quot;mcap&quot;)return r.c.mc==null?&quot;—&quot;:&quot;$&quot;+cp(r.c.mc);
   if(k==&quot;dr&quot;||k==&quot;dp&quot;){const d=r.c.dep;if(!d||d[k]==null)return&quot;—&quot;;return k==&quot;dr&quot;?d[k].toFixed(2)+&quot;x&quot;:sg(d[k])}
+  if(k==&quot;fund&quot;)return r.c.fr==null?&quot;—&quot;:FM.fund(r.c.fr);
+  if(k==&quot;oi&quot;)return r.c.oiv==null?&quot;—&quot;:FM.vol(r.c.oiv);
+  if(k==&quot;oip&quot;){const v=oiPct(r.c);return v==null?&quot;—&quot;:FM.oip(v)}
   if(k.includes(&quot;|&quot;)){const st=r.st[+k.split(&quot;|&quot;)[0]],m=k.split(&quot;|&quot;)[1],v=st?st[m]:null;return v==null?&quot;—&quot;:FM[m](v)}
   return&quot;—&quot;;
  };
- const colr=(r,k)=>{if(!k.includes(&quot;|&quot;))return k==&quot;dp&quot;?(r.c.dep&amp;&amp;r.c.dep.dp>0?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;):&quot;#e6ebf7&quot;;const st=r.st[+k.split(&quot;|&quot;)[0]],m=k.split(&quot;|&quot;)[1],v=st?st[m]:null;if(v==null)return&quot;#8b97b8&quot;;if(m==&quot;chg&quot;||m==&quot;hi&quot;||m==&quot;cvd&quot;||m==&quot;cvdp&quot;)return v>0?&quot;#2fd18b&quot;:v<0?&quot;#ff5c6c&quot;:&quot;#e6ebf7&quot;;return m==&quot;to&quot;?&quot;#ffb36b&quot;:&quot;#e6ebf7&quot;};
+ const colr=(r,k)=>{if(!k.includes(&quot;|&quot;))return k==&quot;dp&quot;?(r.c.dep&amp;&amp;r.c.dep.dp>0?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;):k==&quot;fund&quot;?(r.c.fr>0?&quot;#2fd18b&quot;:r.c.fr<0?&quot;#ff5c6c&quot;:&quot;#e6ebf7&quot;):&quot;#e6ebf7&quot;;const st=r.st[+k.split(&quot;|&quot;)[0]],m=k.split(&quot;|&quot;)[1],v=st?st[m]:null;if(v==null)return&quot;#8b97b8&quot;;if(m==&quot;chg&quot;||m==&quot;hi&quot;||m==&quot;cvd&quot;||m==&quot;cvdp&quot;||m==&quot;oic&quot;)return v>0?&quot;#2fd18b&quot;:v<0?&quot;#ff5c6c&quot;:&quot;#e6ebf7&quot;;return m==&quot;to&quot;?&quot;#ffb36b&quot;:&quot;#e6ebf7&quot;};
  const extra=pm&amp;&amp;mm!=&quot;chg&quot;?pp+&quot;|chg&quot;:&quot;&quot;;
  const cols=extra?[[&quot;PRICE&quot;,&quot;price&quot;,540],[(met[1]).toUpperCase(),key,786],[per[1].toUpperCase()+&quot; CHANGE&quot;,extra,1016]]:(key==&quot;price&quot;?[[&quot;PRICE&quot;,&quot;price&quot;,1016]]:[[&quot;PRICE&quot;,&quot;price&quot;,680],[(title||&quot;&quot;).toUpperCase(),key,1016]]);
  const W=1080,H=1350,cv=document.createElement(&quot;canvas&quot;);cv.width=W;cv.height=H;const x=cv.getContext(&quot;2d&quot;);if(!x)return note(&quot;Your browser cannot make the image&quot;);
@@ -1851,10 +1859,10 @@ s:[
 ["tip","Tracelyt is a scanner, not a signal service. It shows what is happening. It never tells you what to buy or sell, and it cannot promise any profit. You make every decision yourself."],
 "This course takes you from zero to the end in small lessons. Use <b>Contents</b> any time to jump around. The course remembers where you stopped."]],
 [0,"📖","Words you will see",[
-["ul",["<b>Coin</b>: a digital money, like BTC or ETH.","<b>Pair</b>: Tracelyt shows every coin against USDT, a coin that stays near one US dollar. So \"BTC\" means the BTC/USDT pair, and its price is in dollars.","<b>Spot</b>: normal buying and selling of the real coin. It is not futures and it has no leverage.","<b>Volume</b>: how many dollars were traded in a period of time.","<b>Market cap</b>: the total value of all coins of that type in the market. Think of it as the size of the coin. Small coins can move much faster than big ones.","<b>Candle</b>: a short summary of price for one minute. Tracelyt builds its price, volume and CVD numbers from one-minute candles.","<b>Pump</b> and <b>dump</b>: a fast rise and a fast fall.","<b>Funding</b> (futures only): a small payment that long and short traders send each other, usually every 8 hours. When the number is positive, longs pay shorts.","<b>Open interest</b> (futures only): the total dollar size of all open futures positions. <b>OI change</b> shows if that size grew or shrank in a period."]],
+["ul",["<b>Coin</b>: a digital money, like BTC or ETH.","<b>Pair</b>: Tracelyt shows every coin against USDT, a coin that stays near one US dollar. So \"BTC\" means the BTC/USDT pair, and its price is in dollars.","<b>Spot</b>: normal buying and selling of the real coin. It is not futures and it has no leverage.","<b>Volume</b>: how many dollars were traded in a period of time.","<b>Market cap</b>: the total value of all coins of that type in the market. Think of it as the size of the coin. Small coins can move much faster than big ones.","<b>Candle</b>: a short summary of price for one minute. Tracelyt builds its price, volume and CVD numbers from one-minute candles.","<b>Pump</b> and <b>dump</b>: a fast rise and a fast fall.","<b>Funding</b> (futures only): a small payment that long and short traders send each other, usually every 8 hours. When the number is positive, longs pay shorts.","<b>Open interest</b> (futures only): the total dollar size of all open futures positions. <b>OI change</b> shows if that size grew or shrank in a period. <b>Open interest %</b> compares that size with the coin's market cap."]],
 ["tip","On the <b>Binance Futures</b> page you may see a small <b>×1000</b> next to a coin, for example <b>PEPE ×1000</b>. It means Binance Futures sells that coin in packs of 1000. Tracelyt still shows the price of one single coin, so it matches the spot price."]]],
 [0,"🗺️","A tour of the screen",[
-"Here is the Binance Coins page from top to bottom. The Binance Futures page is almost the same. It lists every Binance Futures contract, calls the groups <b>Sectors</b> (Binance's own futures tags, not the spot categories), and adds <b>Funding</b>, <b>Open interest</b> and <b>OI change</b>:",
+"Here is the Binance Coins page from top to bottom. The Binance Futures page is almost the same. It lists every Binance Futures contract, calls the groups <b>Sectors</b> (Binance's own futures tags, not the spot categories), and adds <b>Funding</b>, <b>Open interest</b>, <b>Open interest %</b> and <b>OI change</b>:",
 ["ol",["<b>Left menu</b>: <b>Binance Coins</b> (the spot scanner), <b>Binance Futures</b> (the scanner for every futures contract, with its own sectors, table settings, pins and alerts) and <b>Journal your Trades</b>. The <b>Learn</b> button at the top right opens this course.","<b>Moving strip</b>: coins that moved most in the last 5 minutes, scrolling across the top.","<b>Search, Include, Exclude</b> boxes, plus the buttons <b>Effects</b> and <b>Share image</b>.","<b>Categories</b>: chips you tap to choose groups of coins.","<b>Period, Metrics, Columns and Setups</b>: this is where you build your table.","<b>Category pulse</b>: tiles that show which categories are moving.","<b>Alerts (ntfy)</b> and <b>Alert history</b>: phone alerts.","<b>The table</b>: one row for each coin, with live numbers."]],
 ["tip","Boxes like Category pulse and Alerts open and close when you tap their title. Close what you do not need."]]],
 [1,"🗂️","Categories",[
@@ -1951,7 +1959,7 @@ s:[
 ["act","Open the step-by-step alerts guide","alerts"],
 ["tip","The guide lights up each button on the real screen and works in English, Roman Urdu and Urdu."]]],
 [5,"🧩","Writing a good rule",[
-"A rule is a set of conditions. <b>All conditions must be true together</b> for a coin to trigger the alert. Each condition has a Period, a Metric, ≥ or ≤, and a number.",
+"A rule is a set of conditions. <b>All conditions must be true together</b> for a coin to trigger the alert. Each condition has a Period, a Metric, ≥ or ≤, and a number. On the Binance Futures page you can also use <b>Open interest %</b> as a metric (the period is ignored, like the depth metrics).",
 ["ex","Rule \"Early momentum\": 5-Minute Volume Momentum ≥ (a number you choose) <b>and</b> 5-Minute CVD % ≥ 20 <b>and</b> 5-Minute Price change ≥ 0.5. The last two numbers are only examples."],
 ["ul",["<b>Cooldown</b>: after a coin triggers, it will not alert again for this many minutes, so your phone is not flooded.","<b>on</b>: switch a rule off without deleting it.","<b>+ Condition</b> adds a line. <b>×</b> removes one. <b>Delete rule</b> removes the whole rule.","<b>Alert history</b> lists every alert that fired."]],
 ["warn","A rule cannot use a Period longer than the longest Period selected in your table, because Tracelyt only loads that much data. Such a rule would never fire."],
@@ -2034,10 +2042,10 @@ s:[
 ["tip","Tracelyt aik scanner hai, signal service nahi. Yeh sirf dikhata hai ke kya ho raha hai. Yeh kabhi nahi kehta ke kya khareedein ya bechein, aur munafa ka koi wada nahi karta. Har faisla aap ka apna hota hai."],
 "Yeh course choti choti lessons mein aap ko bilkul shuru se aakhir tak le jata hai. Kisi bhi waqt <b>Fehrist</b> dabakar kisi lesson par ja sakte hain. Course yaad rakhta hai ke aap kahan ruke thay."]],
 [0,"📖","Woh alfaz jo aap dekhenge",[
-["ul",["<b>Coin</b>: digital paisa, jaise BTC ya ETH.","<b>Pair</b>: Tracelyt har coin ko USDT ke muqable mein dikhata hai. USDT aisa coin hai jo taqreeban aik US dollar ke barabar rehta hai. To \"BTC\" ka matlab BTC/USDT pair hai, aur is ki price dollar mein hoti hai.","<b>Spot</b>: asli coin ki aam khareed o farokht. Yeh futures nahi hai aur is mein leverage nahi hota.","<b>Volume</b>: aik muddat mein kitne dollar ki trading hui.","<b>Market cap</b>: us coin ke tamam coins ki kul qeemat. Isay coin ka size samjhein. Chhote coins bare coins se bohat tez move kar sakte hain.","<b>Candle</b>: aik minute ki price ka mukhtasar khulasa. Tracelyt apne price, volume aur CVD ke numbers aik minute ki candles se banata hai.","<b>Pump</b> aur <b>dump</b>: tez barhna aur tez girna.","<b>Funding</b> (sirf futures mein): long aur short traders aik doosre ko chhoti si payment karte hain, aam tor par har 8 ghante baad. Number positive ho to longs, shorts ko pay karte hain.","<b>Open interest</b> (sirf futures mein): tamam khuli futures positions ka kul dollar size. <b>OI change</b> dikhata hai ke kisi muddat mein yeh size barha ya ghata."]],
+["ul",["<b>Coin</b>: digital paisa, jaise BTC ya ETH.","<b>Pair</b>: Tracelyt har coin ko USDT ke muqable mein dikhata hai. USDT aisa coin hai jo taqreeban aik US dollar ke barabar rehta hai. To \"BTC\" ka matlab BTC/USDT pair hai, aur is ki price dollar mein hoti hai.","<b>Spot</b>: asli coin ki aam khareed o farokht. Yeh futures nahi hai aur is mein leverage nahi hota.","<b>Volume</b>: aik muddat mein kitne dollar ki trading hui.","<b>Market cap</b>: us coin ke tamam coins ki kul qeemat. Isay coin ka size samjhein. Chhote coins bare coins se bohat tez move kar sakte hain.","<b>Candle</b>: aik minute ki price ka mukhtasar khulasa. Tracelyt apne price, volume aur CVD ke numbers aik minute ki candles se banata hai.","<b>Pump</b> aur <b>dump</b>: tez barhna aur tez girna.","<b>Funding</b> (sirf futures mein): long aur short traders aik doosre ko chhoti si payment karte hain, aam tor par har 8 ghante baad. Number positive ho to longs, shorts ko pay karte hain.","<b>Open interest</b> (sirf futures mein): tamam khuli futures positions ka kul dollar size. <b>OI change</b> dikhata hai ke kisi muddat mein yeh size barha ya ghata. <b>Open interest %</b> is size ko coin ke market cap se compare karta hai."]],
 ["tip","<b>Binance Futures</b> page par kisi coin ke naam ke saath chota sa <b>×1000</b> nazar aa sakta hai, jaise <b>PEPE ×1000</b>. Iska matlab hai ke Binance Futures us coin ko 1000 ke pack mein bechta hai. Tracelyt phir bhi aik coin ki price dikhata hai, is liye woh spot price se milti hai."]]],
 [0,"🗺️","Screen ka daura",[
-"Binance Coins page upar se neeche aise hai. Binance Futures ka page taqreeban aisa hi hai. Is mein Binance Futures ka har contract hota hai, groups ko <b>Sectors</b> kehte hain (yeh Binance ke apne futures tags hain, spot categories nahi), aur <b>Funding</b>, <b>Open interest</b> aur <b>OI change</b> aur milte hain:",
+"Binance Coins page upar se neeche aise hai. Binance Futures ka page taqreeban aisa hi hai. Is mein Binance Futures ka har contract hota hai, groups ko <b>Sectors</b> kehte hain (yeh Binance ke apne futures tags hain, spot categories nahi), aur <b>Funding</b>, <b>Open interest</b>, <b>Open interest %</b> aur <b>OI change</b> aur milte hain:",
 ["ol",["<b>Left menu</b>: <b>Binance Coins</b> (spot scanner), <b>Binance Futures</b> (har futures contract ke liye scanner, is ke apne sectors, table settings, pins aur alerts alag rehte hain) aur <b>Journal your Trades</b>. Upar daayein taraf <b>Learn</b> button yeh course kholta hai.","<b>Chalti hui patti</b>: pichle 5 minute mein sab se zyada move karne wale coins, upar chalte rehte hain.","<b>Search, Include, Exclude</b> ke boxes, aur <b>Effects</b> aur <b>Share image</b> ke buttons.","<b>Categories</b>: chips jin par tap karke coins ke groups chunte hain.","<b>Period, Metrics, Columns aur Setups</b>: yahan aap apna table banate hain.","<b>Category pulse</b>: tiles jo dikhate hain ke kaun si categories move kar rahi hain.","<b>Alerts (ntfy)</b> aur <b>Alert history</b>: phone alerts.","<b>Table</b>: har coin ki aik row, live numbers ke saath."]],
 ["tip","Category pulse aur Alerts jaise boxes un ke title par tap karne se khulte aur band hote hain. Jo zaroorat nahi usay band rakhein."]]],
 [1,"🗂️","Categories",[
@@ -2134,7 +2142,7 @@ s:[
 ["act","Qadam ba qadam alerts guide kholein","alerts"],
 ["tip","Guide asli screen par har button ko roshan karke dikhata hai aur English, Roman Urdu aur Urdu mein chalta hai."]]],
 [5,"🧩","Acha rule kaise likhein",[
-"Rule shartoon ka majmoa hai. Coin ke alert dene ke liye <b>tamam shartein aik saath poori honi chahiye</b>. Har shart mein Period, Metric, ≥ ya ≤, aur aik number hota hai.",
+"Rule shartoon ka majmoa hai. Coin ke alert dene ke liye <b>tamam shartein aik saath poori honi chahiye</b>. Har shart mein Period, Metric, ≥ ya ≤, aur aik number hota hai. Binance Futures page par <b>Open interest %</b> bhi metric ke tor par use ho sakta hai (depth metrics ki tarah is mein period nazar-andaz hota hai).",
 ["ex","Rule \"Early momentum\": 5-Minute Volume Momentum ≥ (aap ka chuna hua number) <b>aur</b> 5-Minute CVD % ≥ 20 <b>aur</b> 5-Minute Price change ≥ 0.5. Aakhri do numbers sirf misaal hain."],
 ["ul",["<b>Cooldown</b>: coin ke alert dene ke baad itne minute tak woh dobara alert nahi dega, taake phone bhar na jaye.","<b>on</b>: rule ko delete kiye baghair band karein.","<b>+ Condition</b> naya line jodta hai. <b>×</b> aik hata deta hai. <b>Delete rule</b> poora rule hata deta hai.","<b>Alert history</b> mein har alert ki list hoti hai jo chala."]],
 ["warn","Rule aap ke table mein chune hue sab se lambe Period se zyada lamba Period use nahi kar sakta, kyunke Tracelyt utna hi data load karta hai. Aisa rule kabhi nahi chalega."],
@@ -2217,10 +2225,10 @@ s:[
 ["tip","Tracelyt ایک اسکینر ہے، سگنل سروس نہیں۔ یہ صرف دکھاتا ہے کہ کیا ہو رہا ہے۔ یہ کبھی نہیں کہتا کہ کیا خریدیں یا بیچیں، اور منافع کا کوئی وعدہ نہیں کرتا۔ ہر فیصلہ آپ کا اپنا ہوتا ہے۔"],
 "یہ کورس چھوٹے چھوٹے اسباق میں آپ کو بالکل شروع سے آخر تک لے جاتا ہے۔ کسی بھی وقت <b>فہرست</b> دبا کر کسی سبق پر جا سکتے ہیں۔ کورس یاد رکھتا ہے کہ آپ کہاں رکے تھے۔"]],
 [0,"📖","وہ الفاظ جو آپ دیکھیں گے",[
-["ul",["<b>Coin</b>: ڈیجیٹل پیسہ، جیسے <span class=l>BTC</span> یا <span class=l>ETH</span>۔","<b>Pair</b>: Tracelyt ہر کوائن کو USDT کے مقابلے میں دکھاتا ہے۔ USDT ایسا کوائن ہے جو تقریباً ایک امریکی ڈالر کے برابر رہتا ہے۔ تو <span class=l>BTC</span> کا مطلب <span class=l>BTC/USDT</span> جوڑی ہے، اور اس کی قیمت ڈالر میں ہوتی ہے۔","<b>Spot</b>: اصلی کوائن کی عام خرید و فروخت۔ یہ فیوچرز نہیں ہے اور اس میں لیوریج نہیں ہوتا۔","<b>Volume</b>: ایک مدت میں کتنے ڈالر کی ٹریڈنگ ہوئی۔","<b>Market cap</b>: اس کوائن کے تمام کوائنز کی کل قیمت۔ اسے کوائن کا سائز سمجھیں۔ چھوٹے کوائن بڑے کوائنز سے بہت تیز حرکت کر سکتے ہیں۔","<b>Candle</b>: ایک منٹ کی قیمت کا مختصر خلاصہ۔ Tracelyt اپنے پرائس، وولیوم اور <span class=l>CVD</span> کے نمبرز ایک منٹ کی کینڈلز سے بناتا ہے۔","<b>Pump</b> اور <b>dump</b>: تیزی سے بڑھنا اور تیزی سے گرنا۔","<b>Funding</b> (صرف فیوچرز میں): لانگ اور شارٹ ٹریڈرز ایک دوسرے کو چھوٹی سی ادائیگی کرتے ہیں، عام طور پر ہر <span class=l>8</span> گھنٹے بعد۔ نمبر مثبت ہو تو لانگ والے شارٹ والوں کو ادا کرتے ہیں۔","<b>Open interest</b> (صرف فیوچرز میں): تمام کھلی فیوچرز پوزیشنز کا کل ڈالر سائز۔ <b>OI change</b> بتاتا ہے کہ کسی مدت میں یہ سائز بڑھا یا گھٹا۔"]],
+["ul",["<b>Coin</b>: ڈیجیٹل پیسہ، جیسے <span class=l>BTC</span> یا <span class=l>ETH</span>۔","<b>Pair</b>: Tracelyt ہر کوائن کو USDT کے مقابلے میں دکھاتا ہے۔ USDT ایسا کوائن ہے جو تقریباً ایک امریکی ڈالر کے برابر رہتا ہے۔ تو <span class=l>BTC</span> کا مطلب <span class=l>BTC/USDT</span> جوڑی ہے، اور اس کی قیمت ڈالر میں ہوتی ہے۔","<b>Spot</b>: اصلی کوائن کی عام خرید و فروخت۔ یہ فیوچرز نہیں ہے اور اس میں لیوریج نہیں ہوتا۔","<b>Volume</b>: ایک مدت میں کتنے ڈالر کی ٹریڈنگ ہوئی۔","<b>Market cap</b>: اس کوائن کے تمام کوائنز کی کل قیمت۔ اسے کوائن کا سائز سمجھیں۔ چھوٹے کوائن بڑے کوائنز سے بہت تیز حرکت کر سکتے ہیں۔","<b>Candle</b>: ایک منٹ کی قیمت کا مختصر خلاصہ۔ Tracelyt اپنے پرائس، وولیوم اور <span class=l>CVD</span> کے نمبرز ایک منٹ کی کینڈلز سے بناتا ہے۔","<b>Pump</b> اور <b>dump</b>: تیزی سے بڑھنا اور تیزی سے گرنا۔","<b>Funding</b> (صرف فیوچرز میں): لانگ اور شارٹ ٹریڈرز ایک دوسرے کو چھوٹی سی ادائیگی کرتے ہیں، عام طور پر ہر <span class=l>8</span> گھنٹے بعد۔ نمبر مثبت ہو تو لانگ والے شارٹ والوں کو ادا کرتے ہیں۔","<b>Open interest</b> (صرف فیوچرز میں): تمام کھلی فیوچرز پوزیشنز کا کل ڈالر سائز۔ <b>OI change</b> بتاتا ہے کہ کسی مدت میں یہ سائز بڑھا یا گھٹا۔ <b>Open interest %</b> اس سائز کا موازنہ کوائن کے مارکیٹ کیپ سے کرتا ہے۔"]],
 ["tip","<b>Binance Futures</b> کے صفحے پر کسی کوائن کے نام کے ساتھ چھوٹا سا <b>×1000</b> نظر آ سکتا ہے، جیسے <b>PEPE ×1000</b>۔ اس کا مطلب ہے کہ Binance فیوچرز اس کوائن کو <span class=l>1000</span> کے پیک میں بیچتا ہے۔ Tracelyt پھر بھی ایک کوائن کی قیمت دکھاتا ہے، اس لیے وہ اسپاٹ قیمت سے ملتی ہے۔"]]],
 [0,"🗺️","اسکرین کا دورہ",[
-"Binance Coins کا صفحہ اوپر سے نیچے ایسے ہے۔ <b>Binance Futures</b> کا صفحہ تقریباً ایسا ہی ہے۔ اس میں Binance فیوچرز کا ہر کنٹریکٹ ہوتا ہے، گروپس کو <b>Sectors</b> کہتے ہیں (یہ Binance کے اپنے فیوچرز ٹیگز ہیں، اسپاٹ کیٹیگریز نہیں)، اور <b>Funding</b>، <b>Open interest</b> اور <b>OI change</b> مزید ملتے ہیں:",
+"Binance Coins کا صفحہ اوپر سے نیچے ایسے ہے۔ <b>Binance Futures</b> کا صفحہ تقریباً ایسا ہی ہے۔ اس میں Binance فیوچرز کا ہر کنٹریکٹ ہوتا ہے، گروپس کو <b>Sectors</b> کہتے ہیں (یہ Binance کے اپنے فیوچرز ٹیگز ہیں، اسپاٹ کیٹیگریز نہیں)، اور <b>Funding</b>، <b>Open interest</b>، <b>Open interest %</b> اور <b>OI change</b> مزید ملتے ہیں:",
 ["ol",["<b>Left menu</b>: <b>Binance Coins</b> (اسپاٹ اسکینر)، <b>Binance Futures</b> (ہر فیوچرز کنٹریکٹ کے لیے اسکینر، اس کے اپنے سیکٹرز، ٹیبل سیٹنگز، پنز اور الرٹس الگ رہتے ہیں) اور <b>Journal your Trades</b>۔ اوپر دائیں طرف <b>Learn</b> بٹن یہ کورس کھولتا ہے۔","<b>چلتی ہوئی پٹی</b>: پچھلے <span class=l>5</span> منٹ میں سب سے زیادہ حرکت کرنے والے کوائنز، اوپر چلتے رہتے ہیں۔","<b>Search, Include, Exclude</b> کے باکس، اور <b>Effects</b> اور <b>Share image</b> کے بٹن۔","<b>Categories</b>: چپس جن پر ٹیپ کر کے کوائنز کے گروپ چنتے ہیں۔","<b>Period, Metrics, Columns</b> اور <b>Setups</b>: یہاں آپ اپنا ٹیبل بناتے ہیں۔","<b>Category pulse</b>: ٹائلز جو دکھاتی ہیں کہ کون سی کیٹیگریز حرکت کر رہی ہیں۔","<b>Alerts (ntfy)</b> اور <b>Alert history</b>: فون الرٹس۔","<b>ٹیبل</b>: ہر کوائن کی ایک قطار، لائیو نمبرز کے ساتھ۔"]],
 ["tip","Category pulse اور Alerts جیسے باکس ان کے عنوان پر ٹیپ کرنے سے کھلتے اور بند ہوتے ہیں۔ جس کی ضرورت نہ ہو اسے بند رکھیں۔"]]],
 [1,"🗂️","Categories",[
@@ -2317,7 +2325,7 @@ s:[
 ["act","قدم بہ قدم الرٹس گائیڈ کھولیں","alerts"],
 ["tip","گائیڈ اصل اسکرین پر ہر بٹن کو روشن کر کے دکھاتی ہے اور انگلش، رومن اردو اور اردو میں چلتی ہے۔"]]],
 [5,"🧩","اچھا رول کیسے لکھیں",[
-"رول شرطوں کا مجموعہ ہے۔ کوائن کے الرٹ دینے کے لیے <b>تمام شرطیں ایک ساتھ پوری ہونی چاہییں</b>۔ ہر شرط میں Period، Metric، <span class=l>≥</span> یا <span class=l>≤</span>، اور ایک نمبر ہوتا ہے۔",
+"رول شرطوں کا مجموعہ ہے۔ کوائن کے الرٹ دینے کے لیے <b>تمام شرطیں ایک ساتھ پوری ہونی چاہییں</b>۔ ہر شرط میں Period، Metric، <span class=l>≥</span> یا <span class=l>≤</span>، اور ایک نمبر ہوتا ہے۔ <b>Binance Futures</b> کے صفحے پر <b>Open interest %</b> بھی میٹرک کے طور پر استعمال ہو سکتا ہے (ڈیپتھ میٹرکس کی طرح اس میں پیریڈ نظر انداز ہوتا ہے)۔",
 ["ex","رول <span class=l>Early momentum</span>: <span class=l>5-Minute Volume Momentum</span> ≥ (آپ کا چنا ہوا نمبر) <b>اور</b> <span class=l>5-Minute CVD % ≥ 20</span> <b>اور</b> <span class=l>5-Minute Price change ≥ 0.5</span>۔ آخری دو نمبرز صرف مثال ہیں۔"],
 ["ul",["<b>Cooldown</b>: کوائن کے الرٹ دینے کے بعد اتنے منٹ تک وہ دوبارہ الرٹ نہیں دے گا، تاکہ فون بھر نہ جائے۔","<b>on</b>: رول کو ڈیلیٹ کیے بغیر بند کریں۔","<b>+ Condition</b> نئی لائن جوڑتا ہے۔ <b>×</b> ایک ہٹا دیتا ہے۔ <b>Delete rule</b> پورا رول ہٹا دیتا ہے۔","<b>Alert history</b> میں ہر چلنے والے الرٹ کی فہرست ہوتی ہے۔"]],
 ["warn","رول آپ کے ٹیبل میں چنے ہوئے سب سے لمبے Period سے زیادہ لمبا Period استعمال نہیں کر سکتا، کیونکہ Tracelyt اتنا ہی ڈیٹا لوڈ کرتا ہے۔ ایسا رول کبھی نہیں چلے گا۔"],
