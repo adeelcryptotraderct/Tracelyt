@@ -1176,6 +1176,8 @@ function plShare(){
  const col=v=>v>0?&quot;#2fd18b&quot;:v<0?&quot;#ff5c6c&quot;:&quot;#e6ebf7&quot;,n=R.length;
  x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;700&quot;,26);x.fillText(&quot;TOP &quot;+(n>1?n+&quot; &quot;:&quot;&quot;)+(FUT?(n>1?&quot;SECTORS&quot;:&quot;SECTOR&quot;):(n>1?&quot;CATEGORIES&quot;:&quot;CATEGORY&quot;))+&quot; · LAST &quot;+win.toUpperCase(),64,200);
  x.fillStyle=&quot;#ffffff&quot;;x.font=F(&quot;800&quot;,64);x.fillText(noun+&quot; pulse&quot;,64,272);
+ const rkL=(PLS.find(a=>a[0]==PL.s)||[&quot;&quot;,&quot;Median change&quot;])[1],rt=&quot;Ranked by: &quot;+rkL;
+ x.font=F(&quot;700&quot;,28);{const tw=x.measureText(rt).width+44;plRR(x,W-64-tw,222,tw,54,27);x.fillStyle=&quot;rgba(255,138,42,.14)&quot;;x.fill();x.strokeStyle=&quot;#ff8a2a&quot;;x.lineWidth=2;x.stroke();x.fillStyle=&quot;#ffd2a8&quot;;x.textAlign=&quot;center&quot;;x.fillText(rt,W-64-tw/2,259)}
  const y0=324,ch=272,gap=20,bx=48,bw=W-96,rk=[[&quot;#ffd24a&quot;,&quot;#241a00&quot;],[&quot;#cfd8ee&quot;,&quot;#14203a&quot;],[&quot;#e0975a&quot;,&quot;#2a1200&quot;]];
  R.forEach((o,i)=>{
   const y=y0+i*(ch+gap),hot=o.pump>=PL.fl,t=plTint(o.med),k=Math.min(1,Math.abs(o.med)/6),a=(.05+k*.28).toFixed(3);
@@ -1192,11 +1194,13 @@ function plShare(){
   x.fillStyle=rk[i][0];plRR(x,bx+bw-32-76,y+24,76,44,22);x.fill();
   x.fillStyle=rk[i][1];x.font=F(&quot;800&quot;,26);x.textAlign=&quot;center&quot;;x.fillText(&quot;#&quot;+(i+1),bx+bw-32-38,y+55);
   // big change
-  x.textAlign=&quot;left&quot;;x.fillStyle=col(o.med);x.font=F(&quot;800&quot;,84);x.fillText(sg(o.med),bx+32,y+144);
+  x.textAlign=&quot;left&quot;;x.fillStyle=col(o.med);x.font=F(&quot;800&quot;,84);const bt=sg(o.med);x.fillText(bt,bx+32,y+144);
+  if(PL.s!=&quot;med&quot;){const bw2=x.measureText(bt).width;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;500&quot;,24);x.fillText(&quot;median change&quot;,bx+32+bw2+16,y+144)}
   // counts and share of coins up
   x.font=F(hot?&quot;700&quot;:&quot;500&quot;,26);x.fillStyle=hot?&quot;#2fd18b&quot;:&quot;#8b97b8&quot;;x.fillText((hot?&quot;🔥 &quot;:&quot;&quot;)+o.pump+&quot; of &quot;+o.n+(o.n==1?&quot; coin&quot;:&quot; coins&quot;)+&quot; above +&quot;+PL.th+&quot;%&quot;,bx+32,y+184);
   const up=o.n?o.up/o.n:0;
-  x.textAlign=&quot;right&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;500&quot;,26);x.fillText(Math.round(up*100)+&quot;% up&quot;,bx+bw-32,y+184);
+  const rl=PL.s==&quot;rv&quot;&amp;&amp;o.rv!=null?&quot;volume x&quot;+o.rv.toFixed(1):PL.s==&quot;vol&quot;?&quot;Volume $&quot;+cp(o.vol):Math.round(up*100)+&quot;% up&quot;;
+  x.textAlign=&quot;right&quot;;x.fillStyle=rl.includes(&quot;% up&quot;)?&quot;#8b97b8&quot;:&quot;#ffb36b&quot;;x.font=F(rl.includes(&quot;% up&quot;)?&quot;500&quot;:&quot;700&quot;,26);x.fillText(rl,bx+bw-32,y+184);
   // bar: red base, green share of coins that are up
   const px=bx+32,pw=bw-64;
   x.fillStyle=&quot;rgba(255,92,108,.55)&quot;;plRR(x,px,y+202,pw,12,6);x.fill();
