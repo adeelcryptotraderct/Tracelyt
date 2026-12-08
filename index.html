@@ -74,7 +74,7 @@ nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
 #tut{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:14px;background:#050813d9}
 #tut.on{display:flex;animation:tfi .25s ease}
 @keyframes tfi{from{opacity:0}}
-#tut .tc{width:min(640px,100%);max-height:min(88vh,740px);display:flex;flex-direction:column;background:#0d1328;border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 80px #000b;overflow:hidden;animation:tup .4s cubic-bezier(.2,.8,.2,1)}
+#tut .tc{width:min(700px,100%);max-height:min(90vh,820px);display:flex;flex-direction:column;background:#0d1328;border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 80px #000b;overflow:hidden;animation:tup .4s cubic-bezier(.2,.8,.2,1)}
 @keyframes tup{from{opacity:0;transform:translateY(18px) scale(.98)}}
 #tut .th{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
 #tut .th b{font-size:15px;color:#ffd2a8;margin-inline-end:auto}
@@ -83,7 +83,7 @@ nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
 #tut .tl button.on{background:#ff8a2a;color:#0a0f1e}
 #tut .tx{border:1px solid var(--line);background:none;color:var(--mut);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:13px}
 #tut .tx:hover{color:var(--tx);border-color:#ff8a2a66}
-#tut .tb{padding:22px 22px 10px;overflow:auto;min-height:250px}
+#tut .tb{padding:20px 22px 12px;overflow:auto;min-height:260px;flex:1 1 auto}
 #tut .tb.sl{animation:tsl .38s cubic-bezier(.2,.8,.2,1)}
 @keyframes tsl{from{opacity:0;transform:translateX(var(--sx,18px))}}
 #tut .ti{font-size:38px;line-height:1;margin-bottom:10px}
@@ -95,16 +95,52 @@ nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
 #tut .tc[dir=rtl] h2{line-height:1.6}
 #tut .tc[dir=rtl] p b,#tut .l{unicode-bidi:isolate;direction:ltr}
 #tut .tf{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px 16px;border-top:1px solid var(--line)}
-#tut .td{display:flex;gap:7px;align-items:center}
-#tut .td button{width:9px;height:9px;padding:0;border-radius:50%;border:0;background:#2a3760;cursor:pointer;transition:transform .2s,background .2s,width .25s}
-#tut .td button.on{background:#ff8a2a;width:24px;border-radius:6px}
 #tut .ta{display:flex;gap:8px}
 #tut .tn{border:1px solid var(--line);background:#111830;color:var(--tx);font:600 13px/1 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:10px 16px;border-radius:10px;cursor:pointer;transition:background .2s,transform .2s}
 #tut .tn:hover:not([disabled]){background:#1a2447;transform:translateY(-1px)}
 #tut .tn[disabled]{opacity:.35;cursor:default}
 #tut .tn.pri{background:#ff8a2a;border-color:#ff8a2a;color:#0a0f1e}
 #tut .tn.pri:hover{background:#ffa04f}
-@media(max-width:760px){#lrn{top:11px;right:10px;width:36px;height:36px;padding:0;justify-content:center;border-radius:50%}#lrn span{display:none}#lrn i{width:22px;height:22px;font-size:14px}#tut .tb{padding:18px 16px 8px}#tut h2{font-size:18px}#tut p{font-size:14px}#tut .tc[dir=rtl] p{font-size:15px}#tut .tf{justify-content:center}nav#side{padding-right:54px}nav#side button.i{min-width:0;padding:10px 8px;gap:6px;font-size:12.5px}nav#side .ic{width:20px}nav#side button.i .t{overflow:hidden;text-overflow:ellipsis}#tut .th b{order:1}#tut .tx{order:2}#tut .tl{order:3;width:100%;justify-content:center}}
+@media(max-width:760px){#lrn{top:11px;right:10px;width:36px;height:36px;padding:0;justify-content:center;border-radius:50%}#lrn span{display:none}#lrn i{width:22px;height:22px;font-size:14px}#tut .tb{padding:18px 16px 8px}#tut h2{font-size:18px}#tut p{font-size:14px}#tut .tc[dir=rtl] p{font-size:15px}#tut .tf{justify-content:space-between}#tut .tn{padding:10px 12px}nav#side{padding-right:54px}nav#side button.i{min-width:0;padding:10px 8px;gap:6px;font-size:12.5px}nav#side .ic{width:20px}nav#side button.i .t{overflow:hidden;text-overflow:ellipsis}#tut .th b{order:1}#tut .tx{order:2}#tut .tl{order:3;width:100%;justify-content:center}}
+#tut .tpg{height:4px;background:#1a2447;flex:none}
+#tut .tpg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6a1a,#ffd24a);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+#tut .tcr{font-size:12px;color:var(--mut);margin-bottom:10px;letter-spacing:.02em}
+#tut ul,#tut ol{margin:0 0 12px;padding-inline-start:22px;font-size:14.5px;line-height:1.6;color:#cdd5ea}
+#tut li{margin-bottom:6px}
+#tut li b{color:#ffd2a8}
+#tut .tc[dir=rtl] ul,#tut .tc[dir=rtl] ol{font-size:16px;line-height:2}
+#tut .tc[dir=rtl] li b{unicode-bidi:isolate;direction:ltr}
+#tut .bx{display:flex;flex-direction:column;gap:3px;margin:0 0 12px;padding:10px 13px;border-radius:10px;border:1px solid;font-size:14px;line-height:1.6}
+#tut .bx em{font-style:normal;font-weight:700;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+#tut .bx b{color:#fff}
+#tut .bx.ex{background:#2fd18b12;border-color:#2fd18b44;color:#d3f1e2}#tut .bx.ex em{color:#2fd18b}
+#tut .bx.tip{background:#ff8a2a14;border-color:#ff8a2a55;color:#ffe6d2}#tut .bx.tip em{color:#ffb36b}
+#tut .bx.warn{background:#ff5c6c14;border-color:#ff5c6c55;color:#ffdadd}#tut .bx.warn em{color:#ff8a96}
+#tut .tc[dir=rtl] .bx{font-size:15.5px;line-height:2}
+#tut .tc[dir=rtl] .bx em{letter-spacing:0;text-transform:none;font-size:13px}
+#tut .tc[dir=rtl] .bx b{unicode-bidi:isolate;direction:ltr}
+#tut .tact{margin:2px 0 6px}
+#tut .tsum{margin:4px 0 12px;font-size:13.5px;color:var(--mut)}
+#tut .tsum b{color:#ffd2a8;font-weight:700}
+#tut .tgo{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:12px 16px;text-align:start;margin-bottom:6px}
+#tut .tgo span{font-size:14px}
+#tut .tgo small{font-size:12.5px;font-weight:500;opacity:.85}
+#tut .tch{margin-top:14px}
+#tut .tch h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:14px;color:#ffd2a8;padding-bottom:5px;border-bottom:1px solid var(--line)}
+#tut .tch h3 i{font-style:normal;margin-inline-start:auto;font-size:12px;color:var(--mut);font-weight:600}
+#tut .tls{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:#cdd5ea;padding:7px 6px;border-radius:9px;cursor:pointer;text-align:start;font:inherit;font-size:14px;line-height:1.4;transition:background .2s}
+#tut .tls:hover{background:#ff8a2a14}
+#tut .tls .nn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#1a2447;color:#8b97b8}
+#tut .tls.dn .nn{background:#2fd18b;color:#06251a}
+#tut .tls.cur{background:#ff8a2a1c;box-shadow:inset 0 0 0 1px #ff8a2a66}
+#tut .tc[dir=rtl] .tls{font-size:15.5px;line-height:1.8}
+#tut .tfn{margin:18px 0 4px;text-align:center}
+#tut .tlink{border:0;background:none;color:var(--mut);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer}
+#tut .tlink:hover{color:var(--tx)}
+#tut.toc .tf{display:none}
+#tut .tf{flex:none}
+#tut .l{white-space:nowrap}
+#tut .tl{direction:ltr}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}#intro{display:none}}
 </style>
@@ -1670,98 +1706,681 @@ window.addEventListener("message",e=>{
  if(d.t=="goto")go(d.to);
 });
 try{if(localStorage["ftm.sc"])document.documentElement.classList.add("sc")}catch(e){}
-// Learn Tracelyt: step by step guide in English, Roman Urdu and Urdu. Edit the text here, then run build.py
-const TUT={
-en:{title:"Learn Tracelyt",btn:"Learn",next:"Next",back:"Back",done:"Start using Tracelyt",close:"Close",step:"Step {a} of {b}",s:[
-["👋","Welcome to Tracelyt",["Tracelyt is a free Binance spot coin scanner with a trade journal built in.","It shows which coins and categories are moving right now, and lets you record and review your own trades.","No login and no Binance API key needed. Your settings and trades stay in your own browser."]],
-["🪙","Choose your coins",["<b>Category pulse</b> shows which Binance categories are moving. Pick one or more categories, or press <b>Show in table</b> on a tile.","You can also type coins in <b>Include</b> (for example PEPE, WIF) and hide coins in <b>Exclude</b>. Use <b>Search</b> to find a coin in the table."]],
-["⏱️","Period and Metrics",["Under <b>Period</b> choose time windows from 1-Minute to 24-Hour. Under <b>Metrics</b> choose what to measure: Price change, Price vs. period high, Volume, Number of trades, Volume Momentum, CVD and CVD %.","Every period and metric pair becomes a column. Click the arrow in a column header to sort, so the strongest coins come to the top.","24-Hour loads more data, so the first load can be a little slower."]],
-["🔥","Volume Momentum",["Volume Momentum shows how busy a coin is right now compared with its own size.","Example: a small coin and a big coin both see the same amount of buying and selling in 5 minutes. For the small coin that is a huge rush, so its number jumps up. For the big coin it is normal, so its number stays low.","When a number gets very high, its cell lights up. That is your cue to open the chart and look closer, not a buy or sell signal."]],
-["📊","CVD and order book depth",["<b>CVD</b> is the difference between buyer volume and seller volume in the period (market buys against market sells). Positive means buyers were more aggressive, negative means sellers were. <b>CVD %</b> is that difference as a share of total volume.","<b>Depth ratio</b> and <b>Depth %</b> look at the order book close to the price (within up to 1%). A ratio above 1x means more bids than asks. Depth % runs from -100% to +100%. Switch them on under <b>Columns</b>."]],
-["🔔","Phone alerts",["Open <b>Alerts (ntfy)</b> to get notifications on your phone. Install the free ntfy app, subscribe to a long random topic name, and type the same name in Tracelyt.","Press <b>+ Rule</b> to add a condition (for example 5-Minute Volume Momentum ≥ 70), turn <b>Alerts on</b>, and use <b>Send test</b> to check that it works.","Alerts are checked only while the Tracelyt tab is open."]],
-["📓","Trade journal",["Press the 📓 button next to a coin to log a trade for it, or open <b>Journal your Trades</b> from the menu.","Record entries, exits, fees and notes, tick the mistakes you made, and review your profit calendar, dashboard and Strategy Lab.","Your journal is saved in this browser only, so use <b>Export backup</b> regularly. You can open this guide again any time with the <b>Learn</b> button at the top right."]]
-]},
-rm:{title:"Tracelyt seekhein",btn:"Seekhein",next:"Aage",back:"Peeche",done:"Tracelyt istemal karein",close:"Band karein",step:"Step {a} / {b}",s:[
-["👋","Tracelyt mein khush aamdeed",["Tracelyt aik free Binance spot coin scanner hai jis ke andar trade journal bhi hai.","Yeh dikhata hai ke is waqt kaun se coins aur categories move kar rahi hain, aur aap apne trades bhi record aur review kar sakte hain.","Login ya Binance API key ki zaroorat nahi. Aap ki settings aur trades sirf aap ke apne browser mein rehte hain."]],
-["🪙","Apne coins chunein",["<b>Category pulse</b> dikhata hai ke kaun si Binance categories move kar rahi hain. Aik ya zyada categories chunein, ya kisi tile par <b>Show in table</b> dabayein.","Aap <b>Include</b> mein apne coins bhi likh sakte hain (jaise PEPE, WIF) aur <b>Exclude</b> mein jo coins nahi chahiye woh. Table mein koi coin dhoondna ho to <b>Search</b> use karein."]],
-["⏱️","Period aur Metrics",["<b>Period</b> mein 1-Minute se 24-Hour tak time window chunein. <b>Metrics</b> mein chunein ke kya naapna hai: Price change, Price vs. period high, Volume, Number of trades, Volume Momentum, CVD aur CVD %.","Har period aur metric ki jodi aik column ban jati hai. Column header ke arrow par click karke sort karein, taake sab se strong coins upar aa jayein.","24-Hour select karne par zyada data load hota hai, is liye pehli load thori slow ho sakti hai."]],
-["🔥","Volume Momentum",["Volume Momentum dikhata hai ke koi coin is waqt apne size ke hisaab se kitna busy hai.","Misaal: aik chhota coin aur aik bara coin, dono mein 5 minute mein barabar khareed-farokht hui. Chhote coin ke liye yeh bohat bari hulchal hai, is liye uska number upar chala jata hai. Bare coin ke liye yeh aam baat hai, is liye uska number neecha rehta hai.","Jab number bohat zyada ho jaye to woh cell highlight ho jati hai. Yeh ishara hai ke chart khol kar qareeb se dekhein, buy ya sell ka final faisla nahi."]],
-["📊","CVD aur order book depth",["<b>CVD</b> period mein buyers ke volume aur sellers ke volume ka farq hai (market buy aur market sell ka muqabla). Positive ka matlab buyers zyada aggressive thay, negative ka matlab sellers. <b>CVD %</b> wohi farq hai jo total volume ke hisse ke tor par dikhaya jata hai.","<b>Depth ratio</b> aur <b>Depth %</b> price ke qareeb order book dekhte hain (price ke 1% tak). Ratio 1x se upar ka matlab bids asks se zyada hain. Depth % minus 100% se plus 100% tak jata hai. Inhein <b>Columns</b> mein on karein."]],
-["🔔","Phone alerts",["<b>Alerts (ntfy)</b> kholein taake notification phone par aaye. Free ntfy app install karein, aik lambay random naam ka topic subscribe karein, aur wohi naam Tracelyt mein likhein.","<b>+ Rule</b> dabakar condition lagayein (jaise 5-Minute Volume Momentum ≥ 70), <b>Alerts on</b> karein, aur <b>Send test</b> se check karein ke chal raha hai.","Alerts sirf us waqt check hote hain jab Tracelyt ka tab khula ho."]],
-["📓","Trade journal",["Kisi coin ke saath wala 📓 button dabayein us coin ka trade likhne ke liye, ya menu se <b>Journal your Trades</b> kholein.","Entry, exit, fees aur notes likhein, jo mistakes hui hon unhein tick karein, aur profit calendar, dashboard aur Strategy Lab dekhein.","Journal sirf is browser mein save hota hai, is liye <b>Export backup</b> baqaidagi se karein. Yeh guide dobara dekhne ke liye upar right mein <b>Seekhein</b> button dabayein."]]
-]},
-ur:{title:"Tracelyt سیکھیں",btn:"سیکھیں",next:"آگے",back:"پیچھے",done:"Tracelyt استعمال کریں",close:"بند کریں",step:"مرحلہ {a} / {b}",s:[
-["👋","Tracelyt میں خوش آمدید",["Tracelyt ایک مفت Binance اسپاٹ کوائن اسکینر ہے جس کے اندر ٹریڈ جرنل بھی موجود ہے۔","یہ دکھاتا ہے کہ اس وقت کون سے کوائنز اور کیٹیگریز موو کر رہی ہیں، اور آپ اپنی ٹریڈز بھی ریکارڈ اور ریویو کر سکتے ہیں۔","لاگ اِن یا Binance API key کی ضرورت نہیں۔ آپ کی سیٹنگز اور ٹریڈز صرف آپ کے اپنے براؤزر میں رہتی ہیں۔"]],
-["🪙","اپنے کوائنز چنیں",["<b>Category pulse</b> دکھاتا ہے کہ کون سی Binance کیٹیگریز موو کر رہی ہیں۔ ایک یا زیادہ کیٹیگریز چنیں، یا کسی ٹائل پر <b>Show in table</b> دبائیں۔","آپ <b>Include</b> میں اپنے کوائنز بھی لکھ سکتے ہیں (جیسے <span class=l>PEPE, WIF</span>) اور <b>Exclude</b> میں وہ کوائنز جو نہیں چاہییں۔ ٹیبل میں کوئی کوائن ڈھونڈنا ہو تو <b>Search</b> استعمال کریں۔"]],
-["⏱️","Period اور Metrics",["<b>Period</b> میں <span class=l>1-Minute</span> سے <span class=l>24-Hour</span> تک ٹائم ونڈو چنیں۔ <b>Metrics</b> میں چنیں کہ کیا ناپنا ہے: <span class=l>Price change, Price vs. period high, Volume, Number of trades, Volume Momentum, CVD</span> اور <span class=l>CVD %</span>۔","ہر period اور metric کی جوڑی ایک column بن جاتی ہے۔ column header کے تیر پر کلک کر کے sort کریں تاکہ سب سے مضبوط کوائنز اوپر آ جائیں۔","<span class=l>24-Hour</span> چننے پر زیادہ ڈیٹا لوڈ ہوتا ہے، اس لیے پہلی لوڈنگ تھوڑی سست ہو سکتی ہے۔"]],
-["🔥","Volume Momentum",["Volume Momentum دکھاتا ہے کہ کوئی کوائن اس وقت اپنے سائز کے لحاظ سے کتنا مصروف ہے۔","مثال: ایک چھوٹا کوائن اور ایک بڑا کوائن، دونوں میں 5 منٹ میں برابر خرید و فروخت ہوئی۔ چھوٹے کوائن کے لیے یہ بہت بڑی ہلچل ہے، اس لیے اس کا نمبر اوپر چلا جاتا ہے۔ بڑے کوائن کے لیے یہ عام بات ہے، اس لیے اس کا نمبر نیچے رہتا ہے۔","جب نمبر بہت زیادہ ہو جائے تو وہ خانہ ہائی لائٹ ہو جاتا ہے۔ یہ اشارہ ہے کہ چارٹ کھول کر قریب سے دیکھیں، خریدنے یا بیچنے کا حتمی فیصلہ نہیں۔"]],
-["📊","CVD اور order book depth",["<b>CVD</b> اس period میں خریداروں کے volume اور بیچنے والوں کے volume کا فرق ہے (<span class=l>market buy</span> بمقابلہ <span class=l>market sell</span>)۔ مثبت کا مطلب ہے خریدار زیادہ جارح تھے، منفی کا مطلب بیچنے والے۔ <b>CVD %</b> وہی فرق ہے جو کل volume کے حصے کے طور پر دکھایا جاتا ہے۔","<b>Depth ratio</b> اور <b>Depth %</b> قیمت کے قریب order book دیکھتے ہیں (قیمت کے <span class=l>1%</span> تک)۔ ratio <span class=l>1x</span> سے اوپر ہو تو bids، asks سے زیادہ ہیں۔ Depth % منفی 100% سے مثبت 100% تک جاتا ہے۔ انہیں <b>Columns</b> میں آن کریں۔"]],
-["🔔","فون الرٹس",["<b>Alerts (ntfy)</b> کھولیں تاکہ نوٹیفکیشن آپ کے فون پر آئے۔ مفت ntfy ایپ انسٹال کریں، ایک لمبے رینڈم نام کا topic سبسکرائب کریں، اور وہی نام Tracelyt میں لکھیں۔","<b>+ Rule</b> دبا کر شرط لگائیں (جیسے <span class=l>5-Minute Volume Momentum ≥ 70</span>)، <b>Alerts on</b> کریں، اور <b>Send test</b> سے چیک کریں کہ چل رہا ہے۔","Alerts صرف اسی وقت چیک ہوتے ہیں جب Tracelyt کا ٹیب کھلا ہو۔"]],
-["📓","ٹریڈ جرنل",["کسی کوائن کے ساتھ والا 📓 بٹن دبائیں اس کوائن کی ٹریڈ لکھنے کے لیے، یا مینو سے <b>Journal your Trades</b> کھولیں۔","انٹری، ایگزٹ، فیس اور نوٹس لکھیں، جو غلطیاں ہوئی ہوں انہیں ٹک کریں، اور پرافٹ کیلنڈر، ڈیش بورڈ اور Strategy Lab دیکھیں۔","جرنل صرف اسی براؤزر میں محفوظ ہوتا ہے، اس لیے <b>Export backup</b> باقاعدگی سے کریں۔ یہ گائیڈ دوبارہ دیکھنے کے لیے اوپر دائیں طرف <b>سیکھیں</b> بٹن دبائیں۔"]]
-]}
-};
+const TUT={};
+// Learn Tracelyt, English. Lesson = [chapter number, emoji, title, [blocks]]. A block is a text string, or ["ul"|"ol", [items]], or ["ex"|"tip"|"warn", text], or ["act", button text, action]
+TUT.en={title:"Learn Tracelyt",btn:"Learn",next:"Next",back:"Back",finish:"Finish",close:"Close",contents:"Contents",
+lno:"Lesson {a} of {b}",done:"{a} of {b} lessons done",start:"Start the course",cont:"Continue where you stopped",again:"Read again from the start",
+reset:"Reset my progress",resetQ:"Reset your course progress?",
+tocH:"The complete Tracelyt course",tocP:"Learn everything step by step, in simple words. No experience needed. Take your time. The course remembers where you stopped, and you can jump to any lesson below.",
+lb:{ex:"Example",tip:"Remember",warn:"Careful"},
+ch:[["🚀","Start here"],["🪙","Choosing your coins"],["🔢","Understanding the numbers"],["🌡️","Category pulse"],["🧭","Finding coins: a simple routine"],["🔔","Phone alerts"],["🧰","Extra tools"],["📓","Trade journal"],["🛡️","Trade safely"]],
+s:[
+[0,"👋","Welcome to Tracelyt",[
+"Tracelyt is a free tool for Binance spot coins. It has two parts: a <b>coin scanner</b> and a <b>trade journal</b>.",
+"The scanner shows which coins, and which groups of coins (categories), are busy right now. The journal helps you write down every trade and learn from your mistakes.",
+"You do not need to log in. You do not need a Binance account or an API key. Your settings and your trades stay in your own browser.",
+["tip","Tracelyt is a scanner, not a signal service. It shows what is happening. It never tells you what to buy or sell, and it cannot promise any profit. You make every decision yourself."],
+"This course takes you from zero to the end in small lessons. Use <b>Contents</b> any time to jump around. The course remembers where you stopped."]],
+[0,"📖","Words you will see",[
+["ul",["<b>Coin</b>: a digital money, like BTC or ETH.","<b>Pair</b>: Tracelyt shows every coin against USDT, a coin that stays near one US dollar. So \"BTC\" means the BTC/USDT pair, and its price is in dollars.","<b>Spot</b>: normal buying and selling of the real coin. It is not futures and it has no leverage.","<b>Volume</b>: how many dollars were traded in a period of time.","<b>Market cap</b>: the total value of all coins of that type in the market. Think of it as the size of the coin. Small coins can move much faster than big ones.","<b>Candle</b>: a short summary of price for one minute. Tracelyt builds its price, volume and CVD numbers from one-minute candles.","<b>Pump</b> and <b>dump</b>: a fast rise and a fast fall."]],
+["tip","You may see a small <b>F</b> next to a coin name. It means that coin is not on Binance spot, so Tracelyt takes its price from Binance futures."]]],
+[0,"🗺️","A tour of the screen",[
+"Here is the Binance Coins page from top to bottom:",
+["ol",["<b>Left menu</b>: <b>Binance Coins</b> (the scanner) and <b>Journal your Trades</b>. The <b>Learn</b> button at the top right opens this course.","<b>Moving strip</b>: coins that moved most in the last 5 minutes, scrolling across the top.","<b>Search, Include, Exclude</b> boxes, plus the buttons <b>Effects</b> and <b>Share image</b>.","<b>Categories</b>: chips you tap to choose groups of coins.","<b>Period, Metrics, Columns and Setups</b>: this is where you build your table.","<b>Category pulse</b>: tiles that show which categories are moving.","<b>Alerts (ntfy)</b> and <b>Alert history</b>: phone alerts.","<b>The table</b>: one row for each coin, with live numbers."]],
+["tip","Boxes like Category pulse and Alerts open and close when you tap their title. Close what you do not need."]]],
+[1,"🗂️","Categories",[
+"Binance puts coins into groups called categories, for example AI or Meme. Under <b>Categories</b> you see one chip for each group, with the number of coins inside it.",
+"Tap a chip to add that group to your table. Tap it again to remove it. You can pick many groups. <b>All</b> means every coin.",
+["warn","Choosing <b>All</b> or many categories loads a lot of data, so the first load takes longer. Start with one or two categories."],
+"If categories do not load, open the box <b>Categories not loading? Paste Binance products JSON</b> and follow the small note inside it.",
+["tip","Your choices are saved in this browser. Next time you open Tracelyt they are still there."]]],
+[1,"✍️","Include, Exclude and Search",[
+["ul",["<b>Include</b>: type coins you always want to see, separated by commas. Example: <b>PEPE, WIF</b>. They show in the table even if their category is not selected.","<b>Exclude</b>: type coins you never want to see. Example: <b>USDC, FDUSD</b> (stable coins, whose price hardly moves). Exclude wins over everything else.","<b>Search</b>: type a few letters to find a coin that is already in your table. It only filters what you see."]],
+["tip","Use Include for coins you follow every day, and Exclude to remove noise."]]],
+[1,"⭐","Pin your favourite coins",[
+"Every coin row has three small buttons next to its name: <b>☆</b> (pin), <b>📈</b> (chart) and <b>📓</b> (journal).",
+"Tap <b>☆</b> to pin a coin. It turns into <b>★</b> and stays at the top of the table, whatever the sorting. A pinned coin also appears in the table even if its category is not selected. Tap <b>★</b> again to unpin.",
+["ex","Pin BTC and ETH to always see how the market leaders are doing, while you look for smaller coins below them."],
+"Pins are saved in this browser."]],
+[2,"🧱","How the table is built",[
+"Your table comes from three choices: <b>Period</b>, <b>Metrics</b> and <b>Columns</b>.",
+["ul",["<b>Period</b>: the time windows, from 1-Minute up to 24-Hour. Short windows show what is happening now. Long windows show the bigger picture.","<b>Metrics</b>: what to measure inside each window. The next lessons explain every one.","<b>Columns</b>: extra information about each coin: Price, Updated (time of the last data), Market cap, Depth ratio and Depth %."]],
+"Every Period and Metric pair becomes a column. Period names are on the top row and metric names are below them.",
+["ex","2 periods (5-Minute and 1-Hour) and 2 metrics (Price change and Volume Momentum) give 4 columns."],
+["tip","Start small: 5-Minute, 15-Minute, 1-Hour and 4-Hour, with Price change and Volume Momentum. Too many columns make the table wide and hard to read."]]],
+[2,"📈","Price change",[
+"<b>Price change</b> shows how much the price moved during the period, in percent.",
+["ex","<b>5-Minute Price change +2.50%</b> means the price is 2.5% higher than it was 5 minutes ago. Green is up, red is down."],
+["tip","Price change tells you what has already happened. By itself it does not tell you if the move will continue. The next lessons help you look deeper."]]],
+[2,"🏔️","Price vs. period high",[
+"<b>Price vs. period high</b> shows how far the price is now from the highest price reached during the period.",
+["ul",["<b>0.00%</b>: the price is at its high right now.","<b>-5.00%</b>: the price is 5% below the top of the period."]],
+["ex","A coin rises +12% in 1 hour, but Price vs. period high shows -8%. It jumped fast and then gave back a lot. The move may be cooling down."],
+["tip","This number can never be above zero. Zero is the best it can be. A coin close to 0% is still pushing at its highs."]]],
+[2,"💵","Volume and Number of trades",[
+"<b>Volume</b> is the amount of money, in dollars (USDT), traded during the period. <b>Number of trades</b> is how many separate trades happened.",
+["ex","$200K volume with 4,000 trades and $200K volume with 150 trades are the same money. But the first is spread over many small trades, and the second came from a few large ones."],
+["tip","Volume is in dollars, so a big coin always has a big volume. To compare small and big coins fairly, use Volume Momentum (next lesson)."]]],
+[2,"🔥","Volume Momentum",[
+"Volume Momentum answers one question: <b>how busy is this coin right now, compared with its own size?</b>",
+["ex","Coin A is small: its whole market is worth $10 million. Coin B is huge: $10 billion. In the last 5 minutes, both had $100,000 traded. For Coin A that is a big rush, so its number jumps up. For Coin B it is nothing, so its number stays tiny."],
+"This way small and big coins can be compared fairly. The number is shown as a percent.",
+"A soft bar fills the cell behind the number as it grows. When the number gets high enough, it turns into a glowing green badge.",
+["warn","High Volume Momentum means <b>busy</b>. It does not mean <b>will go up</b>. Heavy selling is also busy. Always check CVD % and Price change to see which side is winning."],
+"If you see <b>—</b> instead of a number, that coin has no market cap data yet, or not enough minutes are loaded. Wait a little."]],
+[2,"⚖️","CVD and CVD %",[
+"In every trade one side is more in a hurry: a <b>buyer</b> who presses market buy, or a <b>seller</b> who presses market sell. The side in a hurry is the one that pushes the price.",
+"<b>CVD</b> is the money from hurried buyers minus the money from hurried sellers during the period. Plus means buyers were stronger. Minus means sellers were stronger.",
+["ex","5-Minute CVD +$40K: in 5 minutes the buyers in a hurry put $40K more than the sellers in a hurry."],
+"<b>CVD %</b> shows the same thing as a share of all volume. +30% means the buy side was ahead by 30% of all the money traded. -30% means the sell side was ahead.",
+["tip","CVD % is easy to compare between coins. Price going up with CVD % positive means buyers are really pushing. Price going up with CVD % negative can be a warning that the rise is weak."]]],
+[2,"📚","Order book depth",[
+"The order book is the list of orders waiting to be filled: <b>buy orders</b> under the price and <b>sell orders</b> above it. Tracelyt looks at the waiting orders within about 1% of the current price.",
+["ul",["<b>Depth ratio</b>: buy money waiting divided by sell money waiting. <b>1.50x</b> means 50% more buy money than sell money. Below <b>1.00x</b> means more sell money. Green above 1, red below.","<b>Depth %</b>: the gap between the two sides as a share of everything waiting. +20% means the buy side is bigger by 20% of the total."]],
+["warn","Waiting orders can be cancelled at any moment, and some big orders appear only to scare or attract people. Use depth as a small hint, never as the only reason."],
+"Depth is loaded only when you select a Depth column, and it refreshes about once a minute (slower when many coins are shown). Tracelyt averages the last 3 looks so sudden fake orders do not shake the number."]],
+[2,"↕️","Sorting and colours",[
+["ul",["<b>Sort</b>: tap the small arrow in a column header. Tap again to flip between highest first and lowest first.","<b>Green</b> is positive and <b>red</b> is negative. Volume Momentum has its own filling bar, and a glowing green badge when it is high.","A number <b>flashes</b> green or red when it changes. Prices flash when they tick up or down.","<b>—</b> means there is no value yet."]],
+["tip","A good habit: sort by 5-Minute Volume Momentum, highest first, to see the busiest coins right now."]]],
+[3,"🌡️","What is Category pulse?",[
+"Instead of checking hundreds of coins one by one, <b>Category pulse</b> shows how each whole category is doing. Each category is a tile.",
+["ul",["<b>Big number</b>: the change of the middle coin of the category (called the median). Using the middle coin means one crazy pump cannot fool you.","<b>3 of 20 above +5%</b>: how many coins in the tile rose at least 5%.","<b>volume x2.3</b>: how busy the category is compared with its usual level. 2.3 means about 2.3 times busier. It turns green from 2 up.","<b>The bar</b>: how many coins of the category are up.","<b>Bottom line</b>: total volume, share of coins that are up, and number of coins.","<b>Top 3 coins</b>: tap a coin button to add it to Include."]],
+"A 🔥 and a moving glowing border mean a hot category: enough of its coins pumped together. The badges #1, #2 and #3 mark the top tiles.",
+"The line above the tiles shows the whole market: the median change, how many coins are up, how many are above the pump line, and the leading categories."]],
+[3,"🎛️","Pulse settings",[
+["ul",["<b>Window</b>: 1 hour, 4 hours or 24 hours. A short window shows what is hot now.","<b>Rank by</b>: the order of the tiles. <b>Median change</b> (best typical move), <b>Pumpers</b> (most coins pumped), <b>Volume surge</b> (volume far above normal), <b>Volume $</b> (most money traded).","<b>Pump at</b>: how many percent a coin must rise to count as a pumper. Starts at 5.","<b>Flag at</b>: how many pumpers make a tile hot 🔥. Starts at 3 coins.","<b>Min 24h volume $</b>: coins with less 24-hour volume than this are ignored, because thin coins can fool the numbers. Starts at 200,000.","<b>Refresh</b>: update now. It also updates by itself while the box is open."]],
+"Volume surge is not available in the 24-hour window. A category needs at least 3 coins with enough volume to be shown.",
+["tip","As a beginner, keep the starting numbers for a few days before you change anything."]]],
+[3,"🎯","Using the Pulse",[
+["ol",["Look at the top tiles. Which categories lead?","Press <b>Show in table</b> on a tile you like. The table fills with the coins of that category and the page scrolls down to it.","In the table, sort by 5-Minute Volume Momentum to see which coin inside that category is busiest."]],
+["ex","The AI tile shows +4.2%, a 🔥 and volume x3.1. You press Show in table and sort. Two coins carry most of the move, and the rest are quiet. Now you know which two to study."],
+["tip","Coins of the same category often move together. The Pulse helps you find the right neighbourhood, and the table helps you find the right house."],
+["act","Open Category pulse","pulse"]]],
+[4,"🧭","A simple 5-step routine",[
+["ol",["<b>Open Category pulse.</b> Which category is hot?","<b>Show in table</b>, then sort by 5-Minute Volume Momentum.","For the top coins, check: Price change positive, <b>CVD %</b> positive, <b>Price vs. period high</b> close to 0, Depth ratio above 1.","<b>Open the chart 📈</b> and look with your own eyes. Is the price near a strong ceiling? Is it already far from where the move started?","<b>Decide with a plan:</b> entry, stop loss and size (use the Risk calculator). Write it in the Journal before you enter."]],
+["tip","The more of these checks agree, the clearer the picture. But no number is a promise."]]],
+[4,"⏱️","Early or late? An example",[
+"These two coins use made-up numbers to teach you how to read the screen.",
+["ex","<b>Coin A</b>: 5-Minute Price change +1.2%, 5-Minute Volume Momentum high and rising, CVD % +35%, Price vs. period high -0.3%. Money is coming in now, buyers are in control and the price is near its high. This looks like a move that may be <b>just starting</b>."],
+["warn","<b>Coin B</b>: 1-Hour Price change +18%, 5-Minute Volume Momentum already low, CVD % -20%, Price vs. period high -9%. The big move has already happened, activity has cooled, sellers are in control and the price is far below the top. This looks <b>late</b>, and the move may be over."],
+["tip","The market can still surprise you in both cases. Always use a stop loss."]]],
+[4,"💾","Saved setups",[
+"A setup remembers your <b>Period, Metrics and Columns</b> under a name, so you can switch your whole table with one tap.",
+["ol",["Choose your Period, Metrics and Columns.","Type a name in <b>Name this setup</b>, for example Quick scalp.","Press <b>Save</b>.","Later, pick the name from the <b>Saved setups</b> list. Press <b>Delete</b> to remove the chosen one."]],
+["ex","<b>Quick</b>: 1-Minute and 5-Minute with Volume Momentum and CVD %. <b>Calm</b>: 1-Hour and 4-Hour with Price change and Price vs. period high."],
+"A setup does not save your categories or coins. Only the table layout."]],
+[4,"⚠️","Common mistakes",[
+["ul",["<b>Chasing</b>: buying a coin that is already up 20% or more. Check Price vs. period high first.","<b>Using one number only.</b> Read Price change, Volume Momentum and CVD % together.","<b>Skipping the chart.</b> Open 📈 before every decision.","<b>Thin coins.</b> A big number on a coin with very low volume can be a trap, because it is hard to sell. Check the volume.","<b>No stop loss</b>, or a position that is too big. Use the Risk calculator.","<b>Closing the tab</b> and expecting alerts. Alerts work only while the tab is open."]]]],
+[5,"🔔","Why alerts, and what to know",[
+"You cannot stare at the screen all day. An <b>alert</b> sends a message to your phone when a coin matches your rule, for example when a coin's 5-Minute Volume Momentum becomes high.",
+"Tracelyt uses the free app <b>ntfy</b>, so you do not need to give any account or phone number.",
+["ul",["Alerts are checked only while the Tracelyt tab is open, on your computer or in your phone browser.","Only coins that are in your table are checked.","The free ntfy.sh server allows about 250 messages a day. Tracelyt puts all hits of one check into a single message.","When <b>Alerts on</b> is ticked, Tracelyt tries to stop the screen from sleeping while the tab is visible."]],
+["warn","Your topic name works like a password. Anyone who knows it can read your alerts. Use a long random name, for example 20 letters and numbers."]]],
+[5,"📲","Set up alerts in 2 minutes",[
+["ol",["Install the free <b>ntfy</b> app on your phone.","In the app, tap + and subscribe to a topic with a long random name.","In Tracelyt open <b>Alerts (ntfy)</b>, type the same name in the topic box and tick <b>Alerts on</b>.","Press <b>Send test</b>. If your phone buzzes, it works.","Press <b>+ Rule</b> and make your first rule (next lesson)."]],
+"<b>Phone priority</b> sets how strong the alert is: Normal, High or Max (loud).",
+["act","Open the step-by-step alerts guide","alerts"],
+["tip","The guide lights up each button on the real screen and works in English, Roman Urdu and Urdu."]]],
+[5,"🧩","Writing a good rule",[
+"A rule is a set of conditions. <b>All conditions must be true together</b> for a coin to trigger the alert. Each condition has a Period, a Metric, ≥ or ≤, and a number.",
+["ex","Rule \"Early momentum\": 5-Minute Volume Momentum ≥ (a number you choose) <b>and</b> 5-Minute CVD % ≥ 20 <b>and</b> 5-Minute Price change ≥ 0.5. The last two numbers are only examples."],
+["ul",["<b>Cooldown</b>: after a coin triggers, it will not alert again for this many minutes, so your phone is not flooded.","<b>on</b>: switch a rule off without deleting it.","<b>+ Condition</b> adds a line. <b>×</b> removes one. <b>Delete rule</b> removes the whole rule.","<b>Alert history</b> lists every alert that fired."]],
+["warn","A rule cannot use a Period longer than the longest Period selected in your table, because Tracelyt only loads that much data. Such a rule would never fire."],
+["tip","Watch the table for a day first. Note which numbers your best coins had before they moved. Use those as your starting numbers, then adjust."]]],
+[6,"🔗","The 📈 and 📓 buttons",[
+"Next to each coin name: <b>📈</b> opens a TradingView chart of that pair in a new tab. <b>📓</b> opens the Journal with a new trade for that coin.",
+"When you press 📓, Tracelyt fills in the coin, the current price and a note of what the scanner showed: change, Volume Momentum and CVD % for 5 minutes, 15 minutes and 1 hour, plus the depth ratio if it is loaded. You only add your plan.",
+["tip","Save the reason you noticed the coin right away, before you forget it."]]],
+[6,"📸","Share image, Effects and phone tips",[
+["ul",["<b>📸 Share image</b> saves the top 10 rows of your table, in the order you sorted, as a tall picture you can post. Sort the table first by the number you want to show.","<b>Effects on / off</b>: the animations. Turn them off if your phone or computer feels slow. Tracelyt also turns them off by itself if the screen is lagging.","<b>On a phone</b>: in your browser menu choose Add to Home Screen for a quick icon. Keep the tab open if you use alerts.","<b>Learn</b>: this button opens the course any time."]]]],
+[7,"📓","Why keep a journal?",[
+"Most traders repeat the same mistakes again and again without noticing. A journal makes them visible.",
+["ul",["Write each trade with screenshots, your plan and your feelings.","Tick the rules you followed and the mistakes you made.","See your profit calendar, win rate and equity curve.","Find your most repeated mistake and what it cost you."]],
+"Open it from the left menu <b>Journal your Trades</b>, or press <b>📓</b> next to a coin.",
+["warn","Your journal is saved only in this browser on this device. If you clear browser data, use a private window or change phone, it is gone, unless you made a backup (last lesson of this chapter)."],
+["act","Open the Journal","journal"]]],
+[7,"🧰","Set up Strategy Lab first",[
+"Before your first trade, spend 5 minutes in <b>Strategy Lab</b> (a tab at the top of the journal).",
+["ul",["<b>Accounts</b>: add each account you trade, with your start balance.","<b>Rule book</b>: your own rules. They appear as tick boxes in every trade. Tracelyt starts you with examples such as \"Risk max 1% of account\". Change them to your own rules.","<b>Strategies</b>: a name, a description and conditions, one per line. When you pick that strategy in a trade, its conditions appear as tick boxes.","<b>Mistakes list</b>: three groups, Before entry, During the trade and At close. Add your own."]],
+["ex","Strategy \"Momentum breakout\", conditions one per line: Category is hot in Pulse / 5-Minute Volume Momentum is high / CVD % is positive / Stop loss is below the last low."],
+["act","Open Strategy Lab","j-lab"]]],
+[7,"🧮","Risk calculator",[
+"The <b>Risk calc</b> tab tells you how big your position can be, so that if your stop loss is hit you lose only the small amount you chose. Fill in these boxes:",
+["ol",["Account balance","Risk per trade (%)","Entry price","Stop loss price","Take profit price (optional)","Fee per side (%)"]],
+["ex","Balance $1,000, risk 1% (so $10). Entry 100, stop loss 95, take profit 110, fee 0.1%. Result: position about 1.92 coins (about $192). Loss if the stop is hit: about $10, fees included. Profit at take profit: about +$18.85. Reward : Risk about 1 : 1.88."],
+["tip","It works for long and short. If it says the position is bigger than your balance, use a smaller risk % or a wider stop. Nothing you type here is saved into your trades."],
+["act","Open Risk calc","j-risk"]]],
+[7,"✍️","Logging a new trade",[
+"Press <b>+ New trade</b>, or 📓 next to a coin. The form has 8 parts. Fill parts 1 to 6 <b>before</b> you enter the trade, and parts 7 and 8 after.",
+["ol",["<b>Screenshots</b>: up to 10. Ctrl+V pastes a copied picture.","<b>Trade details</b>: Account, Instrument (the coin), Direction (Long / Buy or Short / Sell), Session, Opened at, Entry price, Stop loss, Take profit plan, Position size, Fees and Confidence from 1 to 5.","<b>Strategy and rules</b>: tick the conditions you really saw and the rules you followed.","<b>Why I opened this trade</b>: write your plan, and tap how you feel: Calm, Confident, Anxious, FOMO, Revenge, Bored, Greedy or Tired.","<b>Mistakes before entry</b> and <b>Mistakes during the trade</b>."]],
+"<b>Position size in</b> has three modes: Coin quantity, Dollars and Pips. For crypto use Coin quantity or Dollars. Pips is for forex and gold.",
+["tip","Press <b>Save trade</b>. A trade without exits stays <b>Open</b> and you can edit it later."],
+["act","Start a new trade","j-new"]]],
+[7,"🏁","Closing and reviewing a trade",[
+["ol",["Open the trade from the <b>Trades</b> tab and press <b>Edit</b>.","In part 7 <b>Closing the trade</b>, press <b>+ Add exit</b> for each exit (TP1, TP2, or one single exit) and write the amount and price. <b>+ Close the rest</b> fills in what is still open.","Set <b>Closed at</b>. The result in dollars and the R multiple are calculated for you, fees included.","In part 8 <b>Review</b>: did you follow your plan (Yes, Partly, No)? What was in your favour? What went well? What did not? Tick <b>Mistakes at close</b>."]],
+["tip","Review the same day, while you still remember how you felt. Be honest. Your journal stays on your device."]]],
+[7,"📐","R multiple",[
+"<b>R</b> means the amount you risked. If you risk $10 on a trade, then 1R is $10.",
+["ul",["Win $20: <b>+2R</b>.","Lose $10 at your stop: <b>-1R</b>.","Win $5: <b>+0.5R</b>."]],
+"Tracelyt calculates R for you when you fill in a <b>Stop loss</b>. Without a stop loss, R shows <b>-</b>.",
+["tip","Thinking in R makes trades easy to compare. A trader who wins only 4 trades out of 10, but wins +2R and loses -1R, still makes +0.2R per trade on average before fees."]]],
+[7,"📊","The Dashboard",[
+["ul",["<b>Net P&amp;L</b>: total profit or loss of closed trades.","<b>Balance</b>: start balance plus Net P&amp;L. It shows when you pick one account that has a start balance.","<b>Win rate</b>: the share of closed trades that made a profit.","<b>Profit factor</b>: money won divided by money lost. Above 1 means you won more than you lost.","<b>Avg win</b> and <b>Avg loss</b>: your average winning trade and average losing trade.","<b>Calendar</b>: green days won, red days lost. Tap a day to see its trades. The Week column adds up each week.","<b>Equity curve</b>: your profit over time. It needs at least 2 closed trades.","<b>Weekly</b> and <b>Monthly</b>: bars and tables."]],
+"Use the account list at the top right to see one account, or <b>All accounts</b>.",
+["tip","Win rate alone can fool you. Look at Avg win, Avg loss and Profit factor together."]]],
+[7,"🧠","Your mistakes and feelings",[
+"On the Dashboard, the box <b>Your mistakes</b> lists the mistakes you ticked, most repeated first, with how many times and how much money those trades made or lost. Tap one to see its trades.",
+"Your feelings (FOMO, Revenge, Greedy and the others) are saved in each trade. Look back: do your worst trades share the same feeling?",
+["ol",["Find your number 1 mistake.","Write one rule against it in the Rule book, for example \"No entry after a +10% candle\".","Follow it for 2 weeks.","Check the list again."]],
+["tip","Many traders find that most of their losses come from a few repeated mistakes, not from bad luck. Fixing one habit can change your whole result."]]],
+[7,"💾","Backup and CSV",[
+["warn","Your journal lives only in this browser. If you clear site data, change phone or computer, or use a private window, it is gone."],
+["ul",["<b>Export backup</b>: downloads one file with all your trades, screenshots and settings. Do it every week and keep the file safe, for example in Drive or email it to yourself.","<b>Import backup</b>: loads that file back. Use it on a new phone or computer.","<b>Export CSV</b>: downloads your trades as a spreadsheet for Excel or Google Sheets. It follows the account chosen at the top."]],
+["tip","Make a backup after every important week of trading. It takes 5 seconds."]]],
+[8,"🛡️","Risk rules that protect you",[
+["ul",["Risk a small part of your account on each trade, for example 1%. The Rule book starts with exactly this idea.","Set the stop loss <b>before</b> you enter. Never move it further away.","Never add to a losing trade.","Use only money you can afford to lose.","If you are a beginner, avoid leverage and learn with small size.","Many traders stop for the day after a few losses in a row."]],
+["warn","Tracelyt shows market data and is not financial advice. Trading crypto is risky, and you can lose all the money you put in."]]],
+[8,"🚫","Scams to avoid",[
+["ul",["Nobody can <b>guarantee</b> profit. Anyone who does is lying.","Never share your Binance password, 2FA codes, seed phrase or API keys with anyone. <b>Tracelyt never asks for them.</b>","Be careful with people in DMs or Telegram who offer \"signals\", \"double your money\" or \"send crypto to get more\".","Check the website address. The real Tracelyt is <b>tracelyt.pro</b>.","Do not buy a coin only because a stranger is promoting it. By the time you see it, you may be the one buying from them at the top."]],
+["tip","If something sounds too good to be true, it is."]]],
+[8,"✅","Your daily checklist",[
+["ol",["Open Tracelyt and look at <b>Category pulse</b>.","Pick a hot category, press <b>Show in table</b> and sort by 5-Minute Volume Momentum.","Check Price change, CVD %, Price vs. period high and Depth.","Open 📈 and read the chart.","Plan: entry, stop loss, and size with the Risk calc. Write it in the Journal <b>before</b> you enter.","After the trade: close it and review it the same day.","Once a week: check the Dashboard and your mistakes, and make a backup."]],
+["tip","Tracelyt is a scanner, not a signal. It shows where attention is. Your plan, your risk control and your patience decide your result."],
+"🎉 That is the whole course. You can open any lesson again from <b>Contents</b>.",
+["act","Open Binance Coins","monitor"]]]
+]};
+
+// Tracelyt seekhein, Roman Urdu. Same lessons and same order as tut_en.js
+TUT.rm={title:"Tracelyt seekhein",btn:"Seekhein",next:"Aage",back:"Peeche",finish:"Mukammal",close:"Band karein",contents:"Fehrist",
+lno:"Lesson {a} / {b}",done:"{a} / {b} lessons mukammal",start:"Course shuru karein",cont:"Jahan ruke thay wahin se jaari rakhein",again:"Shuru se dobara parhein",
+reset:"Meri progress reset karein",resetQ:"Course ki progress reset kar dein?",
+tocH:"Tracelyt ka mukammal course",tocP:"Har cheez qadam ba qadam, bilkul aasan alfaz mein seekhein. Pehle se koi tajurba zaroori nahi. Aram se parhein. Course yaad rakhta hai ke aap kahan ruke thay, aur neeche se kisi bhi lesson par ja sakte hain.",
+lb:{ex:"Misaal",tip:"Yaad rakhein",warn:"Ehtiyat"},
+ch:[["🚀","Yahan se shuru karein"],["🪙","Apne coins chunna"],["🔢","Numbers samajhna"],["🌡️","Category pulse"],["🧭","Coin dhoondne ka aasan tareeqa"],["🔔","Phone alerts"],["🧰","Extra tools"],["📓","Trade journal"],["🛡️","Mehfooz trading"]],
+s:[
+[0,"👋","Tracelyt mein khush aamdeed",[
+"Tracelyt Binance spot coins ke liye aik free tool hai. Is ke do hisse hain: <b>coin scanner</b> aur <b>trade journal</b>.",
+"Scanner dikhata hai ke is waqt kaun se coins aur kaun si categories (coins ke groups) busy hain. Journal aap ko har trade likhne aur apni ghaltiyon se seekhne mein madad deta hai.",
+"Login ki zaroorat nahi. Binance account ya API key ki bhi zaroorat nahi. Aap ki settings aur trades sirf aap ke apne browser mein rehte hain.",
+["tip","Tracelyt aik scanner hai, signal service nahi. Yeh sirf dikhata hai ke kya ho raha hai. Yeh kabhi nahi kehta ke kya khareedein ya bechein, aur munafa ka koi wada nahi karta. Har faisla aap ka apna hota hai."],
+"Yeh course choti choti lessons mein aap ko bilkul shuru se aakhir tak le jata hai. Kisi bhi waqt <b>Fehrist</b> dabakar kisi lesson par ja sakte hain. Course yaad rakhta hai ke aap kahan ruke thay."]],
+[0,"📖","Woh alfaz jo aap dekhenge",[
+["ul",["<b>Coin</b>: digital paisa, jaise BTC ya ETH.","<b>Pair</b>: Tracelyt har coin ko USDT ke muqable mein dikhata hai. USDT aisa coin hai jo taqreeban aik US dollar ke barabar rehta hai. To \"BTC\" ka matlab BTC/USDT pair hai, aur is ki price dollar mein hoti hai.","<b>Spot</b>: asli coin ki aam khareed o farokht. Yeh futures nahi hai aur is mein leverage nahi hota.","<b>Volume</b>: aik muddat mein kitne dollar ki trading hui.","<b>Market cap</b>: us coin ke tamam coins ki kul qeemat. Isay coin ka size samjhein. Chhote coins bare coins se bohat tez move kar sakte hain.","<b>Candle</b>: aik minute ki price ka mukhtasar khulasa. Tracelyt apne price, volume aur CVD ke numbers aik minute ki candles se banata hai.","<b>Pump</b> aur <b>dump</b>: tez barhna aur tez girna."]],
+["tip","Kisi coin ke naam ke saath chota sa <b>F</b> nazar aa sakta hai. Iska matlab hai ke woh coin Binance spot par nahi hai, is liye Tracelyt us ki price Binance futures se leta hai."]]],
+[0,"🗺️","Screen ka daura",[
+"Binance Coins page upar se neeche aise hai:",
+["ol",["<b>Left menu</b>: <b>Binance Coins</b> (scanner) aur <b>Journal your Trades</b>. Upar daayein taraf <b>Learn</b> button yeh course kholta hai.","<b>Chalti hui patti</b>: pichle 5 minute mein sab se zyada move karne wale coins, upar chalte rehte hain.","<b>Search, Include, Exclude</b> ke boxes, aur <b>Effects</b> aur <b>Share image</b> ke buttons.","<b>Categories</b>: chips jin par tap karke coins ke groups chunte hain.","<b>Period, Metrics, Columns aur Setups</b>: yahan aap apna table banate hain.","<b>Category pulse</b>: tiles jo dikhate hain ke kaun si categories move kar rahi hain.","<b>Alerts (ntfy)</b> aur <b>Alert history</b>: phone alerts.","<b>Table</b>: har coin ki aik row, live numbers ke saath."]],
+["tip","Category pulse aur Alerts jaise boxes un ke title par tap karne se khulte aur band hote hain. Jo zaroorat nahi usay band rakhein."]]],
+[1,"🗂️","Categories",[
+"Binance coins ko groups mein baanta hai jinhein categories kehte hain, jaise AI ya Meme. <b>Categories</b> ke neeche har group ka aik chip hota hai, jis mein us group ke coins ki ginti likhi hoti hai.",
+"Kisi chip par tap karke us group ko apne table mein shamil karein. Dobara tap karein to hat jata hai. Aap kai groups chun sakte hain. <b>All</b> ka matlab hai tamam coins.",
+["warn","<b>All</b> ya bohat si categories chunne se bohat sa data load hota hai, is liye pehli load mein zyada waqt lagta hai. Pehle aik ya do categories se shuru karein."],
+"Agar categories load na hon to <b>Categories not loading? Paste Binance products JSON</b> wala box kholein aur us ke andar likhi chhoti hidayat par amal karein.",
+["tip","Aap ka intikhab is browser mein save rehta hai. Agli baar Tracelyt kholein to wohi hoga."]]],
+[1,"✍️","Include, Exclude aur Search",[
+["ul",["<b>Include</b>: woh coins likhein jo aap hamesha dekhna chahte hain, comma laga kar. Misaal: <b>PEPE, WIF</b>. Yeh table mein aate hain chahe un ki category select na ho.","<b>Exclude</b>: woh coins likhein jo aap nahi dekhna chahte. Misaal: <b>USDC, FDUSD</b> (stable coins jin ki price mushkil se hilti hai). Exclude baqi sab par bhaari hai.","<b>Search</b>: kuch huroof likh kar aisa coin dhoondein jo pehle se aap ke table mein hai. Yeh sirf wohi chhanta hai jo aap ko nazar aa raha hai."]],
+["tip","Jin coins ko roz follow karte hain unhein Include mein rakhein, aur shor kam karne ke liye Exclude use karein."]]],
+[1,"⭐","Pasandeeda coins ko pin karein",[
+"Har coin ki row mein naam ke saath teen chhote buttons hain: <b>☆</b> (pin), <b>📈</b> (chart) aur <b>📓</b> (journal).",
+"Coin pin karne ke liye <b>☆</b> dabayein. Woh <b>★</b> ban jata hai aur sorting kuch bhi ho, table mein sab se upar rehta hai. Pin kiya hua coin table mein tab bhi aata hai jab us ki category select na ho. Pin hatane ke liye <b>★</b> dobara dabayein.",
+["ex","BTC aur ETH pin kar lein taake market ke leaders hamesha nazar aayein, aur neeche chhote coins dhoondte rahein."],
+"Pins is browser mein save hote hain."]],
+[2,"🧱","Table kaise banta hai",[
+"Aap ka table teen cheezon se banta hai: <b>Period</b>, <b>Metrics</b> aur <b>Columns</b>.",
+["ul",["<b>Period</b>: time windows, 1-Minute se 24-Hour tak. Chhoti window batati hai ke abhi kya ho raha hai. Lambi window bari tasveer dikhati hai.","<b>Metrics</b>: har window mein kya naapna hai. Agli lessons mein har ek samjhaya gaya hai.","<b>Columns</b>: har coin ki extra maloomat: Price, Updated (aakhri data ka waqt), Market cap, Depth ratio aur Depth %."]],
+"Har Period aur Metric ki jodi aik column ban jati hai. Period ke naam upar wali row mein aur metric ke naam un ke neeche hote hain.",
+["ex","2 periods (5-Minute aur 1-Hour) aur 2 metrics (Price change aur Volume Momentum) se 4 columns bante hain."],
+["tip","Chhote se shuru karein: 5-Minute, 15-Minute, 1-Hour aur 4-Hour, saath Price change aur Volume Momentum. Bohat zyada columns table ko chauda aur parhne mein mushkil bana dete hain."]]],
+[2,"📈","Price change",[
+"<b>Price change</b> batata hai ke chuni hui muddat mein price kitni percent hili.",
+["ex","<b>5-Minute Price change +2.50%</b> ka matlab hai ke price 5 minute pehle se 2.5% upar hai. Hara matlab upar, laal matlab neeche."],
+["tip","Price change sirf yeh batata hai ke jo ho chuka. Yeh akela nahi batata ke move aage jaari rahegi ya nahi. Agli lessons aap ko gehrai se dekhna sikhati hain."]]],
+[2,"🏔️","Price vs. period high",[
+"<b>Price vs. period high</b> batata hai ke price us muddat ki sab se unchi price se ab kitni door hai.",
+["ul",["<b>0.00%</b>: price abhi apni sab se unchi jagah par hai.","<b>-5.00%</b>: price us muddat ki sab se unchi price se 5% neeche hai."]],
+["ex","Aik coin 1 ghante mein +12% barhta hai, lekin Price vs. period high mein -8% hai. Matlab woh tez uchla aur phir bohat wapas aa gaya. Ho sakta hai move thanda ho raha ho."],
+["tip","Yeh number zero se upar kabhi nahi ja sakta. Zero sab se achi haalat hai. Jo coin 0% ke qareeb ho woh abhi bhi apni unchaiyon ko dhakel raha hai."]]],
+[2,"💵","Volume aur Number of trades",[
+"<b>Volume</b> us muddat mein dollar (USDT) mein hui trading ki raqam hai. <b>Number of trades</b> batata hai ke kitni alag alag trades hui.",
+["ex","$200K volume aur 4,000 trades, aur $200K volume aur 150 trades, paisa dono mein barabar hai. Lekin pehle mein paisa bohat si chhoti trades mein bata hua hai, aur doosre mein chand bari trades se aaya."],
+["tip","Volume dollar mein hota hai, is liye bare coin ka volume hamesha bara hota hai. Chhote aur bare coin ka insaaf se muqabla karne ke liye Volume Momentum use karein (agli lesson)."]]],
+[2,"🔥","Volume Momentum",[
+"Volume Momentum aik sawal ka jawab deta hai: <b>yeh coin is waqt apne size ke muqable mein kitna busy hai?</b>",
+["ex","Coin A chhota hai: us ki poori market $10 million ki hai. Coin B bohat bara hai: $10 billion. Pichle 5 minute mein dono mein $100,000 ki trading hui. Coin A ke liye yeh bohat bari hulchal hai, is liye us ka number upar chala jata hai. Coin B ke liye yeh kuch bhi nahi, is liye us ka number bohat chhota rehta hai."],
+"Is tarah chhote aur bare coins ka insaaf se muqabla ho jata hai. Number percent mein dikhaya jata hai.",
+"Number ke peeche aik halki si bar bharti hai jaise number barhta hai. Jab number kaafi zyada ho jaye to woh chamakte hare badge ban jata hai.",
+["warn","Zyada Volume Momentum ka matlab hai <b>busy</b>. Iska matlab yeh nahi ke <b>upar jayega</b>. Zabardast selling bhi busy hoti hai. Hamesha CVD % aur Price change dekhein ke kaun si taraf jeet rahi hai."],
+"Agar number ki jagah <b>—</b> nazar aaye to us coin ka market cap data abhi nahi mila, ya poore minute load nahi hue. Thora intezar karein."]],
+[2,"⚖️","CVD aur CVD %",[
+"Har trade mein aik taraf jaldi mein hoti hai: ya to <b>buyer</b> jo market buy dabata hai, ya <b>seller</b> jo market sell dabata hai. Jaldi wali taraf hi price ko dhakelti hai.",
+"<b>CVD</b> us muddat mein jaldi wale buyers ke paise minus jaldi wale sellers ke paise hai. Plus ka matlab buyers zyada mazboot thay. Minus ka matlab sellers.",
+["ex","5-Minute CVD +$40K: 5 minute mein jaldi wale buyers ne jaldi wale sellers se $40K zyada lagaye."],
+"<b>CVD %</b> wohi cheez hai lekin kul volume ke hisse ke tor par. +30% ka matlab buy taraf kul trading ke 30% se aage thi. -30% ka matlab sell taraf aage thi.",
+["tip","CVD % ka coins ke darmiyan muqabla aasan hai. Price upar aur CVD % positive ho to buyers waqai dhakel rahe hain. Price upar lekin CVD % negative ho to yeh khabardar karne wali nishani ho sakti hai ke barhat kamzor hai."]]],
+[2,"📚","Order book depth",[
+"Order book un orders ki fehrist hai jo poore hone ka intezar kar rahe hain: price ke neeche <b>buy orders</b> aur upar <b>sell orders</b>. Tracelyt maujooda price ke taqreeban 1% ke andar intezar karte orders dekhta hai.",
+["ul",["<b>Depth ratio</b>: intezar karte buy paise ko intezar karte sell paison se taqseem karna. <b>1.50x</b> ka matlab buy ke paise sell se 50% zyada hain. <b>1.00x</b> se neeche matlab sell ke paise zyada. 1 se upar hara, neeche laal.","<b>Depth %</b>: dono taraf ka farq, intezar karte kul paison ke hisse ke tor par. +20% ka matlab buy taraf kul ke 20% se bari hai."]],
+["warn","Intezar karte orders kisi bhi waqt cancel ho sakte hain, aur kuch bare orders sirf logon ko daranay ya lubhane ke liye lagaye jate hain. Depth ko chhota sa ishara samjhein, kabhi akela sabab nahi."],
+"Depth sirf tab load hota hai jab aap koi Depth column select karein, aur taqreeban har minute ek baar refresh hota hai (zyada coins hon to sust). Tracelyt aakhri 3 baar ka average leta hai taake achanak lagaye gaye jhoote orders number ko na hilayein."]],
+[2,"↕️","Sorting aur rang",[
+["ul",["<b>Sort</b>: column header ke chhote arrow par tap karein. Dobara tap karne se badi se choti aur choti se badi ka rukh badal jata hai.","<b>Hara</b> matlab positive, <b>laal</b> matlab negative. Volume Momentum ki apni bharti hui bar hoti hai, aur zyada hone par chamakta hara badge bhi.","Number badalne par woh hare ya laal rang mein <b>chamakta</b> hai. Price upar ya neeche tick kare to chamakti hai.","<b>—</b> ka matlab abhi koi value nahi."]],
+["tip","Acha tareeqa: 5-Minute Volume Momentum se sort karein, sab se zyada upar, taake abhi sab se busy coins nazar aayein."]]],
+[3,"🌡️","Category pulse kya hai?",[
+"Saikdon coins ko aik aik karke dekhne ke bajaye <b>Category pulse</b> dikhata hai ke har poori category kaisi chal rahi hai. Har category aik tile hai.",
+["ul",["<b>Bara number</b>: category ke beech wale coin ki change (isay median kehte hain). Beech wala coin lene se aik pagal pump aap ko dhoka nahi de sakta.","<b>3 of 20 above +5%</b>: tile ke kitne coins kam az kam 5% barhe.","<b>volume x2.3</b>: category apne aam level se kitni busy hai. 2.3 ka matlab taqreeban 2.3 guna busy. 2 se upar hara ho jata hai.","<b>Bar</b>: category ke kitne coins upar hain.","<b>Neeche wali line</b>: kul volume, upar wale coins ka hissa, aur coins ki ginti.","<b>Top 3 coins</b>: kisi coin ke button par tap karein to woh Include mein chala jata hai."]],
+"🔥 aur chalta hua chamakta border ka matlab hot category hai: us ke kaafi coins aik saath pump hue. #1, #2 aur #3 ke nishan sab se upar wali tiles ke hain.",
+"Tiles ke upar wali line poori market dikhati hai: median change, kitne coins upar hain, kitne pump line se upar hain, aur aage chalne wali categories."]],
+[3,"🎛️","Pulse ki settings",[
+["ul",["<b>Window</b>: 1 hour, 4 hours ya 24 hours. Chhoti window batati hai ke abhi kya garm hai.","<b>Rank by</b>: tiles ki tarteeb. <b>Median change</b> (sab se achi aam move), <b>Pumpers</b> (sab se zyada pump hue coins), <b>Volume surge</b> (volume aam se bohat zyada), <b>Volume $</b> (sab se zyada paisa trade hua).","<b>Pump at</b>: coin ko pumper ginne ke liye kitne percent barhna zaroori hai. Shuru mein 5.","<b>Flag at</b>: kitne pumpers hon to tile hot 🔥 ho. Shuru mein 3 coins.","<b>Min 24h volume $</b>: jin coins ka 24 ghante ka volume is se kam ho unhein nazar andaz kiya jata hai, kyunke patle coins numbers ko dhoka de sakte hain. Shuru mein 200,000.","<b>Refresh</b>: abhi update karein. Box khula ho to yeh khud bhi update hota rehta hai."]],
+"24-hour window mein Volume surge maujood nahi hota. Category dikhane ke liye us mein kam az kam 3 coins chahiye jin ka volume kaafi ho.",
+["tip","Beginner hain to kuch din shuru wale numbers hi rehne dein, kuch badalne se pehle."]]],
+[3,"🎯","Pulse ko istemal karna",[
+["ol",["Upar wali tiles dekhein. Kaun si categories aage hain?","Jo tile pasand aaye us par <b>Show in table</b> dabayein. Table us category ke coins se bhar jata hai aur page neeche scroll hota hai.","Table mein 5-Minute Volume Momentum se sort karein taake pata chale ke us category mein sab se busy coin kaun sa hai."]],
+["ex","AI tile +4.2%, 🔥 aur volume x3.1 dikhati hai. Aap Show in table dabate hain aur sort karte hain. Do coins ne zyada tar move uthai hui hai, baaqi khamosh hain. Ab aap ko pata hai ke kaun se do ko parhna hai."],
+["tip","Aik hi category ke coins aksar saath saath chalte hain. Pulse aap ko sahi mohalla dhoondne mein madad deta hai, aur table sahi ghar."],
+["act","Category pulse kholein","pulse"]]],
+[4,"🧭","5 qadam ka aasan tareeqa",[
+["ol",["<b>Category pulse kholein.</b> Kaun si category hot hai?","<b>Show in table</b> dabayein, phir 5-Minute Volume Momentum se sort karein.","Upar wale coins mein dekhein: Price change positive, <b>CVD %</b> positive, <b>Price vs. period high</b> 0 ke qareeb, Depth ratio 1 se upar.","<b>Chart 📈 kholein</b> aur apni aankhon se dekhein. Kya price kisi mazboot deewar ke qareeb hai? Kya woh pehle hi us jagah se door aa chuki hai jahan se move shuru hui?","<b>Plan ke saath faisla karein:</b> entry, stop loss aur size (Risk calculator use karein). Enter karne se pehle Journal mein likh dein."]],
+["tip","In mein se jitni cheezein aik saath milein, tasveer utni saaf hoti hai. Lekin koi number wada nahi hota."]]],
+[4,"⏱️","Jaldi ya der? Aik misaal",[
+"Yeh do coins farzi numbers ke saath hain, sirf screen parhna sikhane ke liye.",
+["ex","<b>Coin A</b>: 5-Minute Price change +1.2%, 5-Minute Volume Momentum zyada aur barhta hua, CVD % +35%, Price vs. period high -0.3%. Paisa abhi aa raha hai, buyers qaboo mein hain aur price apni unchai ke qareeb hai. Lagta hai move <b>abhi shuru ho rahi hai</b>."],
+["warn","<b>Coin B</b>: 1-Hour Price change +18%, 5-Minute Volume Momentum pehle hi kam, CVD % -20%, Price vs. period high -9%. Bari move ho chuki, sargarmi thandi par gayi, sellers qaboo mein hain aur price sab se unchi jagah se bohat neeche hai. Yeh <b>der se</b> lagta hai, aur move khatam ho sakti hai."],
+["tip","Dono soorton mein market phir bhi hairan kar sakti hai. Hamesha stop loss lagayein."]]],
+[4,"💾","Saved setups",[
+"Setup aap ka <b>Period, Metrics aur Columns</b> aik naam ke saath yaad rakhta hai, taake aap poora table aik tap se badal sakein.",
+["ol",["Apne Period, Metrics aur Columns chunein.","<b>Name this setup</b> mein naam likhein, jaise Quick scalp.","<b>Save</b> dabayein.","Baad mein <b>Saved setups</b> ki list se naam chunein. Chuna hua hatane ke liye <b>Delete</b> dabayein."]],
+["ex","<b>Quick</b>: 1-Minute aur 5-Minute, saath Volume Momentum aur CVD %. <b>Calm</b>: 1-Hour aur 4-Hour, saath Price change aur Price vs. period high."],
+"Setup aap ki categories ya coins save nahi karta. Sirf table ka naqsha."]],
+[4,"⚠️","Aam ghaltiyan",[
+["ul",["<b>Peechha karna</b>: aisa coin khareedna jo pehle hi 20% ya zyada barh chuka ho. Pehle Price vs. period high dekhein.","<b>Sirf aik number dekhna.</b> Price change, Volume Momentum aur CVD % ko saath parhein.","<b>Chart na dekhna.</b> Har faisle se pehle 📈 kholein.","<b>Patle coins.</b> Bohat kam volume wale coin par bara number jaal ho sakta hai, kyunke usay bechna mushkil hota hai. Volume dekhein.","<b>Stop loss na lagana</b>, ya position bohat bari rakhna. Risk calculator use karein.","<b>Tab band kar dena</b> aur alerts ka intezar karna. Alerts sirf tab chalte hain jab tab khula ho."]]]],
+[5,"🔔","Alerts kyun, aur kya jaanna zaroori hai",[
+"Aap poora din screen ko ghoor nahi sakte. <b>Alert</b> aap ke phone par message bhejta hai jab koi coin aap ke rule se match kare, jaise kisi coin ka 5-Minute Volume Momentum zyada ho jaye.",
+"Tracelyt free app <b>ntfy</b> use karta hai, is liye aap ko koi account ya phone number dene ki zaroorat nahi.",
+["ul",["Alerts sirf tab check hote hain jab Tracelyt ka tab khula ho, computer par ya phone ke browser mein.","Sirf wohi coins check hote hain jo aap ke table mein hain.","Free ntfy.sh server roz taqreeban 250 messages deta hai. Tracelyt aik check ke saare hits ko aik hi message mein bhej deta hai.","<b>Alerts on</b> par tick ho to Tracelyt koshish karta hai ke tab nazar aa raha ho tab tak screen so na jaye."]],
+["warn","Aap ka topic ka naam password ki tarah hai. Jo bhi use jaanta hai woh aap ke alerts parh sakta hai. Lamba random naam rakhein, jaise 20 huroof aur numbers."]]],
+[5,"📲","2 minute mein alerts lagayein",[
+["ol",["Apne phone par free <b>ntfy</b> app install karein.","App mein + dabayein aur lambay random naam wale topic ko subscribe karein.","Tracelyt mein <b>Alerts (ntfy)</b> kholein, topic box mein wohi naam likhein aur <b>Alerts on</b> par tick karein.","<b>Send test</b> dabayein. Phone buzz kare to sab theek hai.","<b>+ Rule</b> dabayein aur apna pehla rule banayein (agli lesson)."]],
+"<b>Phone priority</b> alert ki shiddat tay karti hai: Normal, High ya Max (loud).",
+["act","Qadam ba qadam alerts guide kholein","alerts"],
+["tip","Guide asli screen par har button ko roshan karke dikhata hai aur English, Roman Urdu aur Urdu mein chalta hai."]]],
+[5,"🧩","Acha rule kaise likhein",[
+"Rule shartoon ka majmoa hai. Coin ke alert dene ke liye <b>tamam shartein aik saath poori honi chahiye</b>. Har shart mein Period, Metric, ≥ ya ≤, aur aik number hota hai.",
+["ex","Rule \"Early momentum\": 5-Minute Volume Momentum ≥ (aap ka chuna hua number) <b>aur</b> 5-Minute CVD % ≥ 20 <b>aur</b> 5-Minute Price change ≥ 0.5. Aakhri do numbers sirf misaal hain."],
+["ul",["<b>Cooldown</b>: coin ke alert dene ke baad itne minute tak woh dobara alert nahi dega, taake phone bhar na jaye.","<b>on</b>: rule ko delete kiye baghair band karein.","<b>+ Condition</b> naya line jodta hai. <b>×</b> aik hata deta hai. <b>Delete rule</b> poora rule hata deta hai.","<b>Alert history</b> mein har alert ki list hoti hai jo chala."]],
+["warn","Rule aap ke table mein chune hue sab se lambe Period se zyada lamba Period use nahi kar sakta, kyunke Tracelyt utna hi data load karta hai. Aisa rule kabhi nahi chalega."],
+["tip","Pehle aik din table ko dekhein. Note karein ke aap ke sab se achay coins ke move se pehle un ke numbers kya thay. Wohi shuru ke numbers banayein, phir badalte rahein."]]],
+[6,"🔗","📈 aur 📓 buttons",[
+"Har coin ke naam ke saath: <b>📈</b> us pair ka TradingView chart nayi tab mein kholta hai. <b>📓</b> Journal mein us coin ki nayi trade kholta hai.",
+"📓 dabane par Tracelyt coin, maujooda price aur scanner ne jo dikhaya woh khud likh deta hai: 5 minute, 15 minute aur 1 ghante ki change, Volume Momentum aur CVD %, aur agar depth load ho to depth ratio. Aap ko sirf apna plan likhna hota hai.",
+["tip","Coin dekhne ki wajah foran likh lein, bhoolne se pehle."]]],
+[6,"📸","Share image, Effects aur phone tips",[
+["ul",["<b>📸 Share image</b> aap ke table ki sab se upar wali 10 rows ko, jis tarteeb se aap ne sort kiya, aik lambi tasveer mein save karta hai jo aap post kar sakte hain. Pehle table ko us number se sort karein jo dikhana hai.","<b>Effects on / off</b>: animations. Phone ya computer sust lage to band kar dein. Screen atakne lage to Tracelyt khud bhi band kar deta hai.","<b>Phone par</b>: browser menu mein Add to Home Screen chunein, jaldi kholne ke liye icon ban jata hai. Alerts use karte hain to tab khula rakhein.","<b>Learn</b>: yeh button course kisi bhi waqt kholta hai."]]]],
+[7,"📓","Journal kyun rakhein?",[
+"Zyada tar traders bina notice kiye wohi ghaltiyan baar baar dohrate hain. Journal unhein nazar ke samne le aata hai.",
+["ul",["Har trade screenshots, apne plan aur apni feelings ke saath likhein.","Woh rules tick karein jin par amal kiya aur woh ghaltiyan jo ki.","Apna profit calendar, win rate aur equity curve dekhein.","Apni sab se zyada dohrai jane wali ghalti aur us ki qeemat dhoondein."]],
+"Isay left menu ke <b>Journal your Trades</b> se kholein, ya kisi coin ke saath <b>📓</b> dabayein.",
+["warn","Aap ka journal sirf is device ke is browser mein save hota hai. Browser data saaf karne, private window use karne ya phone badalne par woh khatam ho jata hai, agar aap ne backup na liya ho (is chapter ki aakhri lesson)."],
+["act","Journal kholein","journal"]]],
+[7,"🧰","Pehle Strategy Lab set karein",[
+"Pehli trade se pehle <b>Strategy Lab</b> mein 5 minute lagayein (journal ke upar wala tab).",
+["ul",["<b>Accounts</b>: jis jis account par trade karte hain woh add karein, apne start balance ke saath.","<b>Rule book</b>: aap ke apne rules. Yeh har trade mein tick boxes ki tarah aate hain. Tracelyt misaal ke tor par \"Risk max 1% of account\" jaise rules deta hai. Unhein apne rules mein badal lein.","<b>Strategies</b>: naam, description aur conditions, har line mein aik. Trade mein woh strategy chunne par us ki conditions tick boxes ban jati hain.","<b>Mistakes list</b>: teen groups, Before entry, During the trade aur At close. Apni ghaltiyan add karein."]],
+["ex","Strategy \"Momentum breakout\", conditions har line mein aik: Pulse mein category hot hai / 5-Minute Volume Momentum zyada hai / CVD % positive hai / Stop loss aakhri low ke neeche hai."],
+["act","Strategy Lab kholein","j-lab"]]],
+[7,"🧮","Risk calculator",[
+"<b>Risk calc</b> tab batata hai ke aap ki position kitni bari ho sakti hai, taake stop loss lagne par aap sirf wohi chhoti raqam gawayein jo aap ne chuni. In boxes ko bharein:",
+["ol",["Account balance","Risk per trade (%)","Entry price","Stop loss price","Take profit price (marzi)","Fee per side (%)"]],
+["ex","Balance $1,000, risk 1% (yaani $10). Entry 100, stop loss 95, take profit 110, fee 0.1%. Nateeja: position taqreeban 1.92 coins (taqreeban $192). Stop lagne par nuqsan: taqreeban $10, fees samet. Take profit par munafa: taqreeban +$18.85. Reward : Risk taqreeban 1 : 1.88."],
+["tip","Yeh long aur short dono ke liye kaam karta hai. Agar yeh kahe ke position aap ke balance se bari hai to chhota risk % ya chauda stop use karein. Yahan jo likhte hain woh aap ki trades mein save nahi hota."],
+["act","Risk calc kholein","j-risk"]]],
+[7,"✍️","Nayi trade likhna",[
+"<b>+ New trade</b> dabayein, ya kisi coin ke saath 📓. Form ke 8 hisse hain. Hissa 1 se 6 trade mein <b>enter karne se pehle</b> bharein, aur 7 aur 8 baad mein.",
+["ol",["<b>Screenshots</b>: 10 tak. Ctrl+V se copy ki hui tasveer paste hoti hai.","<b>Trade details</b>: Account, Instrument (coin), Direction (Long / Buy ya Short / Sell), Session, Opened at, Entry price, Stop loss, Take profit plan, Position size, Fees aur Confidence 1 se 5.","<b>Strategy and rules</b>: jo conditions waqai dekhi aur jin rules par amal kiya unhein tick karein.","<b>Why I opened this trade</b>: apna plan likhein, aur tap karein ke aap kaisa mehsoos kar rahe hain: Calm, Confident, Anxious, FOMO, Revenge, Bored, Greedy ya Tired.","<b>Mistakes before entry</b> aur <b>Mistakes during the trade</b>."]],
+"<b>Position size in</b> ke teen mode hain: Coin quantity, Dollars aur Pips. Crypto ke liye Coin quantity ya Dollars use karein. Pips forex aur gold ke liye hai.",
+["tip","<b>Save trade</b> dabayein. Jis trade mein exit nahi hota woh <b>Open</b> rehti hai aur baad mein edit ho sakti hai."],
+["act","Nayi trade shuru karein","j-new"]]],
+[7,"🏁","Trade band karna aur review",[
+["ol",["<b>Trades</b> tab se trade kholein aur <b>Edit</b> dabayein.","Hissa 7 <b>Closing the trade</b> mein har exit ke liye <b>+ Add exit</b> dabayein (TP1, TP2, ya aik hi exit) aur miqdar aur price likhein. <b>+ Close the rest</b> bacha hua bhar deta hai.","<b>Closed at</b> set karein. Dollar mein nateeja aur R multiple fees samet khud hisab ho jate hain.","Hissa 8 <b>Review</b> mein: kya plan par chale (Yes, Partly, No)? Kya aap ke haq mein tha? Kya acha hua? Kya acha nahi hua? <b>Mistakes at close</b> tick karein."]],
+["tip","Usi din review karein jab tak yaad ho ke aap kaisa mehsoos kar rahe thay. Imaandari se likhein. Aap ka journal aap ke apne device par rehta hai."]]],
+[7,"📐","R multiple",[
+"<b>R</b> ka matlab hai woh raqam jo aap ne risk ki. Agar aap ne aik trade par $10 risk kiye to 1R barabar $10.",
+["ul",["$20 jeete: <b>+2R</b>.","Stop par $10 haare: <b>-1R</b>.","$5 jeete: <b>+0.5R</b>."]],
+"<b>Stop loss</b> likhne par Tracelyt R khud hisab kar deta hai. Stop loss ke baghair R mein <b>-</b> nazar aata hai.",
+["tip","R mein sochne se trades ka muqabla aasan hota hai. Jo trader 10 mein se sirf 4 trades jeete, lekin +2R jeete aur -1R haare, woh fees se pehle phir bhi ausatan +0.2R per trade kamata hai."]]],
+[7,"📊","Dashboard",[
+["ul",["<b>Net P&amp;L</b>: band trades ka kul munafa ya nuqsan.","<b>Balance</b>: start balance plus Net P&amp;L. Yeh tab nazar aata hai jab aap aisa account chunein jis ka start balance likha ho.","<b>Win rate</b>: band trades ka kitna hissa munafe mein gaya.","<b>Profit factor</b>: jeeta hua paisa taqseem haara hua paisa. 1 se upar matlab aap ne haare se zyada jeeta.","<b>Avg win</b> aur <b>Avg loss</b>: aap ki ausat jeetne wali aur ausat haarne wali trade.","<b>Calendar</b>: hare din jeete, laal din haare. Din par tap karke us ki trades dekhein. Week column har hafte ka jod karta hai.","<b>Equity curve</b>: waqt ke saath aap ka profit. Is ke liye kam az kam 2 band trades chahiyen.","<b>Weekly</b> aur <b>Monthly</b>: bars aur tables."]],
+"Upar daayein taraf account list se aik account dekhein, ya <b>All accounts</b>.",
+["tip","Akeli win rate dhoka de sakti hai. Avg win, Avg loss aur Profit factor ko saath dekhein."]]],
+[7,"🧠","Aap ki ghaltiyan aur feelings",[
+"Dashboard par <b>Your mistakes</b> wala box aap ki tick ki hui ghaltiyan dikhata hai, sab se zyada dohrai gayi pehle, kitni baar, aur un trades mein kitna paisa banaya ya gawaya. Kisi par tap karke us ki trades dekhein.",
+"Aap ki feelings (FOMO, Revenge, Greedy aur baaqi) har trade mein save hoti hain. Peechhe dekhein: kya aap ki sab se buri trades mein aik hi feeling thi?",
+["ol",["Apni number 1 ghalti dhoondein.","Rule book mein is ke khilaf aik rule likhein, jaise \"+10% candle ke baad entry nahi\".","2 hafte is par amal karein.","List dobara dekhein."]],
+["tip","Bohat se traders dekhte hain ke un ke zyada tar nuqsan chand dohrai jane wali ghaltiyon se hote hain, buri qismat se nahi. Aik aadat theek karne se poora nateeja badal sakta hai."]]],
+[7,"💾","Backup aur CSV",[
+["warn","Aap ka journal sirf is browser mein rehta hai. Site data saaf karne, phone ya computer badalne, ya private window use karne par woh khatam ho jata hai."],
+["ul",["<b>Export backup</b>: aik file download karta hai jis mein aap ki tamam trades, screenshots aur settings hain. Har hafte karein aur file mehfooz rakhein, jaise Drive mein ya khud ko email kar dein.","<b>Import backup</b>: woh file wapas load karta hai. Naye phone ya computer par use karein.","<b>Export CSV</b>: aap ki trades ko Excel ya Google Sheets ke liye spreadsheet ki soorat mein download karta hai. Yeh upar chune hue account ke mutabiq hota hai."]],
+["tip","Trading ke har ahem hafte ke baad backup bana lein. Sirf 5 second lagte hain."]]],
+[8,"🛡️","Woh risk rules jo aap ko bachate hain",[
+["ul",["Har trade mein apne account ka chhota sa hissa risk karein, jaise 1%. Rule book isi khayal se shuru hoti hai.","Stop loss enter karne se <b>pehle</b> lagayein. Usay kabhi door na karein.","Haarti hui trade mein kabhi mazeed paisa na dalein.","Sirf woh paisa lagayein jo aap kho sakte hain.","Beginner hain to leverage se bachein aur chhote size se seekhein.","Bohat se traders lagatar chand nuqsan ke baad us din trading rok dete hain."]],
+["warn","Tracelyt market data dikhata hai aur yeh financial advice nahi hai. Crypto trading mein khatra hai, aur aap apna lagaya hua poora paisa kho sakte hain."]]],
+[8,"🚫","Scams se bachein",[
+["ul",["Koi bhi munafe ki <b>zamanat</b> nahi de sakta. Jo deta hai woh jhoot bolta hai.","Apna Binance password, 2FA code, seed phrase ya API keys kisi ko na dein. <b>Tracelyt yeh kabhi nahi maangta.</b>","DM ya Telegram par un logon se khabardar rahein jo \"signals\", \"paisa double\" ya \"crypto bhejo aur zyada lo\" ki baat karte hain.","Website ka address check karein. Asli Tracelyt <b>tracelyt.pro</b> hai.","Sirf is liye coin na khareedein ke koi ajnabi us ki tashheer kar raha hai. Jab tak aap ko nazar aata hai, ho sakta hai aap unse unchi price par khareed rahe hon."]],
+["tip","Jo baat zaroorat se zyada achi lage, woh aksar jhooti hoti hai."]]],
+[8,"✅","Aap ki roz ki checklist",[
+["ol",["Tracelyt kholein aur <b>Category pulse</b> dekhein.","Hot category chunein, <b>Show in table</b> dabayein aur 5-Minute Volume Momentum se sort karein.","Price change, CVD %, Price vs. period high aur Depth dekhein.","📈 kholein aur chart parhein.","Plan: entry, stop loss, aur Risk calc se size. Enter karne se <b>pehle</b> Journal mein likhein.","Trade ke baad: usay band karein aur usi din review karein.","Hafte mein aik baar: Dashboard aur apni ghaltiyan dekhein, aur backup banayein."]],
+["tip","Tracelyt scanner hai, signal nahi. Yeh dikhata hai ke logon ki tawajjo kahan hai. Aap ka plan, risk par qaboo aur sabr aap ka nateeja tay karte hain."],
+"🎉 Poora course yahi tha. Kisi bhi lesson ko dobara <b>Fehrist</b> se khol sakte hain.",
+["act","Binance Coins kholein","monitor"]]]
+]};
+
+// Tracelyt سیکھیں, Urdu. Same lessons and same order as tut_en.js. Latin words and numbers sit inside <b> or <span class=l> so they stay left to right
+TUT.ur={title:"Tracelyt سیکھیں",btn:"سیکھیں",next:"آگے",back:"پیچھے",finish:"مکمل",close:"بند کریں",contents:"فہرست",
+lno:"سبق {a} / {b}",done:"{a} / {b} سبق مکمل",start:"کورس شروع کریں",cont:"جہاں رکے تھے وہیں سے جاری رکھیں",again:"شروع سے دوبارہ پڑھیں",
+reset:"میری پیش رفت ری سیٹ کریں",resetQ:"کورس کی پیش رفت ری سیٹ کر دیں؟",
+tocH:"Tracelyt کا مکمل کورس",tocP:"ہر چیز قدم بہ قدم، بالکل آسان الفاظ میں سیکھیں۔ پہلے سے کوئی تجربہ ضروری نہیں۔ آرام سے پڑھیں۔ کورس یاد رکھتا ہے کہ آپ کہاں رکے تھے، اور آپ نیچے سے کسی بھی سبق پر جا سکتے ہیں۔",
+lb:{ex:"مثال",tip:"یاد رکھیں",warn:"احتیاط"},
+ch:[["🚀","یہاں سے شروع کریں"],["🪙","اپنے کوائنز چننا"],["🔢","نمبرز سمجھنا"],["🌡️","Category pulse"],["🧭","کوائن ڈھونڈنے کا آسان طریقہ"],["🔔","فون الرٹس"],["🧰","اضافی ٹولز"],["📓","ٹریڈ جرنل"],["🛡️","محفوظ ٹریڈنگ"]],
+s:[
+[0,"👋","Tracelyt میں خوش آمدید",[
+"Tracelyt، Binance کے اسپاٹ کوائنز کے لیے ایک مفت ٹول ہے۔ اس کے دو حصے ہیں: <b>coin scanner</b> اور <b>trade journal</b>۔",
+"اسکینر دکھاتا ہے کہ اس وقت کون سے کوائنز اور کون سی کیٹیگریز (کوائنز کے گروپس) مصروف ہیں۔ جرنل آپ کو ہر ٹریڈ لکھنے اور اپنی غلطیوں سے سیکھنے میں مدد دیتا ہے۔",
+"لاگ اِن کی ضرورت نہیں۔ Binance اکاؤنٹ یا API key کی بھی ضرورت نہیں۔ آپ کی سیٹنگز اور ٹریڈز صرف آپ کے اپنے براؤزر میں رہتی ہیں۔",
+["tip","Tracelyt ایک اسکینر ہے، سگنل سروس نہیں۔ یہ صرف دکھاتا ہے کہ کیا ہو رہا ہے۔ یہ کبھی نہیں کہتا کہ کیا خریدیں یا بیچیں، اور منافع کا کوئی وعدہ نہیں کرتا۔ ہر فیصلہ آپ کا اپنا ہوتا ہے۔"],
+"یہ کورس چھوٹے چھوٹے اسباق میں آپ کو بالکل شروع سے آخر تک لے جاتا ہے۔ کسی بھی وقت <b>فہرست</b> دبا کر کسی سبق پر جا سکتے ہیں۔ کورس یاد رکھتا ہے کہ آپ کہاں رکے تھے۔"]],
+[0,"📖","وہ الفاظ جو آپ دیکھیں گے",[
+["ul",["<b>Coin</b>: ڈیجیٹل پیسہ، جیسے <span class=l>BTC</span> یا <span class=l>ETH</span>۔","<b>Pair</b>: Tracelyt ہر کوائن کو USDT کے مقابلے میں دکھاتا ہے۔ USDT ایسا کوائن ہے جو تقریباً ایک امریکی ڈالر کے برابر رہتا ہے۔ تو <span class=l>BTC</span> کا مطلب <span class=l>BTC/USDT</span> جوڑی ہے، اور اس کی قیمت ڈالر میں ہوتی ہے۔","<b>Spot</b>: اصلی کوائن کی عام خرید و فروخت۔ یہ فیوچرز نہیں ہے اور اس میں لیوریج نہیں ہوتا۔","<b>Volume</b>: ایک مدت میں کتنے ڈالر کی ٹریڈنگ ہوئی۔","<b>Market cap</b>: اس کوائن کے تمام کوائنز کی کل قیمت۔ اسے کوائن کا سائز سمجھیں۔ چھوٹے کوائن بڑے کوائنز سے بہت تیز حرکت کر سکتے ہیں۔","<b>Candle</b>: ایک منٹ کی قیمت کا مختصر خلاصہ۔ Tracelyt اپنے پرائس، وولیوم اور <span class=l>CVD</span> کے نمبرز ایک منٹ کی کینڈلز سے بناتا ہے۔","<b>Pump</b> اور <b>dump</b>: تیزی سے بڑھنا اور تیزی سے گرنا۔"]],
+["tip","کسی کوائن کے نام کے ساتھ چھوٹا سا <b>F</b> نظر آ سکتا ہے۔ اس کا مطلب ہے کہ وہ کوائن Binance اسپاٹ پر نہیں ہے، اس لیے Tracelyt اس کی قیمت Binance فیوچرز سے لیتا ہے۔"]]],
+[0,"🗺️","اسکرین کا دورہ",[
+"Binance Coins کا صفحہ اوپر سے نیچے ایسے ہے:",
+["ol",["<b>Left menu</b>: <b>Binance Coins</b> (اسکینر) اور <b>Journal your Trades</b>۔ اوپر دائیں طرف <b>Learn</b> بٹن یہ کورس کھولتا ہے۔","<b>چلتی ہوئی پٹی</b>: پچھلے <span class=l>5</span> منٹ میں سب سے زیادہ حرکت کرنے والے کوائنز، اوپر چلتے رہتے ہیں۔","<b>Search, Include, Exclude</b> کے باکس، اور <b>Effects</b> اور <b>Share image</b> کے بٹن۔","<b>Categories</b>: چپس جن پر ٹیپ کر کے کوائنز کے گروپ چنتے ہیں۔","<b>Period, Metrics, Columns</b> اور <b>Setups</b>: یہاں آپ اپنا ٹیبل بناتے ہیں۔","<b>Category pulse</b>: ٹائلز جو دکھاتی ہیں کہ کون سی کیٹیگریز حرکت کر رہی ہیں۔","<b>Alerts (ntfy)</b> اور <b>Alert history</b>: فون الرٹس۔","<b>ٹیبل</b>: ہر کوائن کی ایک قطار، لائیو نمبرز کے ساتھ۔"]],
+["tip","Category pulse اور Alerts جیسے باکس ان کے عنوان پر ٹیپ کرنے سے کھلتے اور بند ہوتے ہیں۔ جس کی ضرورت نہ ہو اسے بند رکھیں۔"]]],
+[1,"🗂️","Categories",[
+"Binance کوائنز کو گروپس میں بانٹتا ہے جنہیں کیٹیگریز کہتے ہیں، جیسے <span class=l>AI</span> یا <span class=l>Meme</span>۔ <b>Categories</b> کے نیچے ہر گروپ کا ایک چپ ہوتا ہے، جس میں اس گروپ کے کوائنز کی گنتی لکھی ہوتی ہے۔",
+"کسی چپ پر ٹیپ کر کے اس گروپ کو اپنے ٹیبل میں شامل کریں۔ دوبارہ ٹیپ کریں تو ہٹ جاتا ہے۔ آپ کئی گروپس چن سکتے ہیں۔ <b>All</b> کا مطلب ہے تمام کوائنز۔",
+["warn","<b>All</b> یا بہت سی کیٹیگریز چننے سے بہت سا ڈیٹا لوڈ ہوتا ہے، اس لیے پہلی لوڈ میں زیادہ وقت لگتا ہے۔ پہلے ایک یا دو کیٹیگریز سے شروع کریں۔"],
+"اگر کیٹیگریز لوڈ نہ ہوں تو <b>Categories not loading? Paste Binance products JSON</b> والا باکس کھولیں اور اس کے اندر لکھی چھوٹی ہدایت پر عمل کریں۔",
+["tip","آپ کا انتخاب اس براؤزر میں محفوظ رہتا ہے۔ اگلی بار Tracelyt کھولیں تو وہی ہوگا۔"]]],
+[1,"✍️","Include, Exclude اور Search",[
+["ul",["<b>Include</b>: وہ کوائنز لکھیں جو آپ ہمیشہ دیکھنا چاہتے ہیں، کاما لگا کر۔ مثال: <b>PEPE, WIF</b>۔ یہ ٹیبل میں آتے ہیں چاہے ان کی کیٹیگری منتخب نہ ہو۔","<b>Exclude</b>: وہ کوائنز لکھیں جو آپ نہیں دیکھنا چاہتے۔ مثال: <b>USDC, FDUSD</b> (اسٹیبل کوائنز جن کی قیمت مشکل سے ہلتی ہے)۔ Exclude باقی سب پر بھاری ہے۔","<b>Search</b>: کچھ حروف لکھ کر ایسا کوائن ڈھونڈیں جو پہلے سے آپ کے ٹیبل میں ہے۔ یہ صرف وہی چھانتا ہے جو آپ کو نظر آ رہا ہے۔"]],
+["tip","جن کوائنز کو روز فالو کرتے ہیں انہیں Include میں رکھیں، اور شور کم کرنے کے لیے Exclude استعمال کریں۔"]]],
+[1,"⭐","پسندیدہ کوائنز کو پن کریں",[
+"ہر کوائن کی قطار میں نام کے ساتھ تین چھوٹے بٹن ہیں: <b>☆</b> (پن)، <b>📈</b> (چارٹ) اور <b>📓</b> (جرنل)۔",
+"کوائن پن کرنے کے لیے <b>☆</b> دبائیں۔ وہ <b>★</b> بن جاتا ہے اور ترتیب کچھ بھی ہو، ٹیبل میں سب سے اوپر رہتا ہے۔ پن کیا ہوا کوائن ٹیبل میں تب بھی آتا ہے جب اس کی کیٹیگری منتخب نہ ہو۔ پن ہٹانے کے لیے <b>★</b> دوبارہ دبائیں۔",
+["ex","<span class=l>BTC</span> اور <span class=l>ETH</span> پن کر لیں تاکہ مارکیٹ کے لیڈرز ہمیشہ نظر آئیں، اور نیچے چھوٹے کوائنز ڈھونڈتے رہیں۔"],
+"پنز اس براؤزر میں محفوظ ہوتے ہیں۔"]],
+[2,"🧱","ٹیبل کیسے بنتا ہے",[
+"آپ کا ٹیبل تین چیزوں سے بنتا ہے: <b>Period</b>، <b>Metrics</b> اور <b>Columns</b>۔",
+["ul",["<b>Period</b>: ٹائم ونڈوز، <span class=l>1-Minute</span> سے <span class=l>24-Hour</span> تک۔ چھوٹی ونڈو بتاتی ہے کہ ابھی کیا ہو رہا ہے۔ لمبی ونڈو بڑی تصویر دکھاتی ہے۔","<b>Metrics</b>: ہر ونڈو میں کیا ناپنا ہے۔ اگلے اسباق میں ہر ایک سمجھایا گیا ہے۔","<b>Columns</b>: ہر کوائن کی اضافی معلومات: <span class=l>Price, Updated</span> (آخری ڈیٹا کا وقت)، <span class=l>Market cap, Depth ratio</span> اور <span class=l>Depth %</span>۔"]],
+"ہر Period اور Metric کی جوڑی ایک کالم بن جاتی ہے۔ Period کے نام اوپر والی قطار میں اور Metric کے نام ان کے نیچے ہوتے ہیں۔",
+["ex","2 پیریڈز (<span class=l>5-Minute</span> اور <span class=l>1-Hour</span>) اور 2 میٹرکس (<span class=l>Price change</span> اور <span class=l>Volume Momentum</span>) سے 4 کالم بنتے ہیں۔"],
+["tip","چھوٹے سے شروع کریں: <span class=l>5-Minute, 15-Minute, 1-Hour</span> اور <span class=l>4-Hour</span>، ساتھ <span class=l>Price change</span> اور <span class=l>Volume Momentum</span>۔ بہت زیادہ کالم ٹیبل کو چوڑا اور پڑھنے میں مشکل بنا دیتے ہیں۔"]]],
+[2,"📈","Price change",[
+"<b>Price change</b> بتاتا ہے کہ چنی ہوئی مدت میں قیمت کتنے فیصد ہلی۔",
+["ex","<b>5-Minute Price change +2.50%</b> کا مطلب ہے کہ قیمت 5 منٹ پہلے سے 2.5 فیصد اوپر ہے۔ ہرا مطلب اوپر، لال مطلب نیچے۔"],
+["tip","Price change صرف یہ بتاتا ہے کہ جو ہو چکا۔ یہ اکیلا نہیں بتاتا کہ موو آگے جاری رہے گی یا نہیں۔ اگلے اسباق آپ کو گہرائی سے دیکھنا سکھاتے ہیں۔"]]],
+[2,"🏔️","Price vs. period high",[
+"<b>Price vs. period high</b> بتاتا ہے کہ قیمت اس مدت کی سب سے اونچی قیمت سے اب کتنی دور ہے۔",
+["ul",["<b>0.00%</b>: قیمت ابھی اپنی سب سے اونچی جگہ پر ہے۔","<b>-5.00%</b>: قیمت اس مدت کی سب سے اونچی قیمت سے 5 فیصد نیچے ہے۔"]],
+["ex","ایک کوائن 1 گھنٹے میں <span class=l>+12%</span> بڑھتا ہے، لیکن Price vs. period high میں <span class=l>-8%</span> ہے۔ مطلب وہ تیزی سے اچھلا اور پھر بہت واپس آ گیا۔ ہو سکتا ہے موو ٹھنڈی ہو رہی ہو۔"],
+["tip","یہ نمبر زیرو سے اوپر کبھی نہیں جا سکتا۔ زیرو سب سے اچھی حالت ہے۔ جو کوائن <span class=l>0%</span> کے قریب ہو وہ ابھی بھی اپنی اونچائیوں کو دھکیل رہا ہے۔"]]],
+[2,"💵","Volume اور Number of trades",[
+"<b>Volume</b> اس مدت میں ڈالر (USDT) میں ہوئی ٹریڈنگ کی رقم ہے۔ <b>Number of trades</b> بتاتا ہے کہ کتنی الگ الگ ٹریڈز ہوئیں۔",
+["ex","<span class=l>$200K</span> وولیوم اور <span class=l>4,000</span> ٹریڈز، اور <span class=l>$200K</span> وولیوم اور <span class=l>150</span> ٹریڈز، پیسہ دونوں میں برابر ہے۔ لیکن پہلے میں پیسہ بہت سی چھوٹی ٹریڈز میں بٹا ہوا ہے، اور دوسرے میں چند بڑی ٹریڈز سے آیا۔"],
+["tip","Volume ڈالر میں ہوتا ہے، اس لیے بڑے کوائن کا وولیوم ہمیشہ بڑا ہوتا ہے۔ چھوٹے اور بڑے کوائن کا انصاف سے موازنہ کرنے کے لیے Volume Momentum استعمال کریں (اگلا سبق)۔"]]],
+[2,"🔥","Volume Momentum",[
+"Volume Momentum ایک سوال کا جواب دیتا ہے: <b>یہ کوائن اس وقت اپنے سائز کے مقابلے میں کتنا مصروف ہے؟</b>",
+["ex","کوائن A چھوٹا ہے: اس کی پوری مارکیٹ <span class=l>$10 million</span> کی ہے۔ کوائن B بہت بڑا ہے: <span class=l>$10 billion</span>۔ پچھلے 5 منٹ میں دونوں میں <span class=l>$100,000</span> کی ٹریڈنگ ہوئی۔ کوائن A کے لیے یہ بہت بڑی ہلچل ہے، اس لیے اس کا نمبر اوپر چلا جاتا ہے۔ کوائن B کے لیے یہ کچھ بھی نہیں، اس لیے اس کا نمبر بہت چھوٹا رہتا ہے۔"],
+"اس طرح چھوٹے اور بڑے کوائنز کا انصاف سے موازنہ ہو جاتا ہے۔ نمبر فیصد میں دکھایا جاتا ہے۔",
+"نمبر کے پیچھے ایک ہلکی سی بار بھرتی ہے جیسے جیسے نمبر بڑھتا ہے۔ جب نمبر کافی زیادہ ہو جائے تو وہ چمکتا ہوا ہرا بیج بن جاتا ہے۔",
+["warn","زیادہ Volume Momentum کا مطلب ہے <b>مصروف</b>۔ اس کا مطلب یہ نہیں کہ <b>اوپر جائے گا</b>۔ زبردست سیلنگ بھی مصروف ہوتی ہے۔ ہمیشہ <span class=l>CVD %</span> اور Price change دیکھیں کہ کون سی طرف جیت رہی ہے۔"],
+"اگر نمبر کی جگہ <b>—</b> نظر آئے تو اس کوائن کا market cap ڈیٹا ابھی نہیں ملا، یا پورے منٹ لوڈ نہیں ہوئے۔ تھوڑا انتظار کریں۔"]],
+[2,"⚖️","<span class=l>CVD</span> اور <span class=l>CVD %</span>",[
+"ہر ٹریڈ میں ایک طرف جلدی میں ہوتی ہے: یا تو <b>خریدار</b> جو <span class=l>market buy</span> دباتا ہے، یا <b>بیچنے والا</b> جو <span class=l>market sell</span> دباتا ہے۔ جلدی والی طرف ہی قیمت کو دھکیلتی ہے۔",
+"<b>CVD</b> اس مدت میں جلدی والے خریداروں کے پیسے منفی جلدی والے بیچنے والوں کے پیسے ہے۔ پلس کا مطلب خریدار زیادہ مضبوط تھے۔ مائنس کا مطلب بیچنے والے۔",
+["ex","<span class=l>5-Minute CVD +$40K</span>: 5 منٹ میں جلدی والے خریداروں نے جلدی والے بیچنے والوں سے <span class=l>$40K</span> زیادہ لگائے۔"],
+"<b>CVD %</b> وہی چیز ہے لیکن کل وولیوم کے حصے کے طور پر۔ <span class=l>+30%</span> کا مطلب خریدار کی طرف کل ٹریڈنگ کے 30 فیصد سے آگے تھی۔ <span class=l>-30%</span> کا مطلب بیچنے والوں کی طرف آگے تھی۔",
+["tip","<span class=l>CVD %</span> کا کوائنز کے درمیان موازنہ آسان ہے۔ قیمت اوپر اور <span class=l>CVD %</span> مثبت ہو تو خریدار واقعی دھکیل رہے ہیں۔ قیمت اوپر لیکن <span class=l>CVD %</span> منفی ہو تو یہ خبردار کرنے والی نشانی ہو سکتی ہے کہ بڑھت کمزور ہے۔"]]],
+[2,"📚","Order book depth",[
+"آرڈر بک ان آرڈرز کی فہرست ہے جو پورے ہونے کا انتظار کر رہے ہیں: قیمت کے نیچے <b>خرید کے آرڈرز</b> اور اوپر <b>فروخت کے آرڈرز</b>۔ Tracelyt موجودہ قیمت کے تقریباً <span class=l>1%</span> کے اندر انتظار کرتے آرڈرز دیکھتا ہے۔",
+["ul",["<b>Depth ratio</b>: انتظار کرتے خرید کے پیسوں کو انتظار کرتے فروخت کے پیسوں سے تقسیم کرنا۔ <span class=l>1.50x</span> کا مطلب خرید کے پیسے فروخت سے 50 فیصد زیادہ ہیں۔ <span class=l>1.00x</span> سے نیچے کا مطلب فروخت کے پیسے زیادہ۔ 1 سے اوپر ہرا، نیچے لال۔","<b>Depth %</b>: دونوں طرف کا فرق، انتظار کرتے کل پیسوں کے حصے کے طور پر۔ <span class=l>+20%</span> کا مطلب خرید کی طرف کل کے 20 فیصد سے بڑی ہے۔"]],
+["warn","انتظار کرتے آرڈرز کسی بھی وقت کینسل ہو سکتے ہیں، اور کچھ بڑے آرڈرز صرف لوگوں کو ڈرانے یا لبھانے کے لیے لگائے جاتے ہیں۔ Depth کو چھوٹا سا اشارہ سمجھیں، کبھی اکیلا سبب نہیں۔"],
+"Depth صرف تب لوڈ ہوتا ہے جب آپ کوئی Depth کالم منتخب کریں، اور تقریباً ہر منٹ ایک بار ریفریش ہوتا ہے (زیادہ کوائنز ہوں تو سست)۔ Tracelyt آخری 3 بار کا اوسط لیتا ہے تاکہ اچانک لگائے گئے جھوٹے آرڈرز نمبر کو نہ ہلائیں۔"]],
+[2,"↕️","ترتیب اور رنگ",[
+["ul",["<b>Sort</b>: کالم ہیڈر کے چھوٹے تیر پر ٹیپ کریں۔ دوبارہ ٹیپ کرنے سے بڑے سے چھوٹے اور چھوٹے سے بڑے کا رخ بدل جاتا ہے۔","<b>ہرا</b> مطلب مثبت، <b>لال</b> مطلب منفی۔ Volume Momentum کی اپنی بھرتی ہوئی بار ہوتی ہے، اور زیادہ ہونے پر چمکتا ہوا ہرا بیج بھی۔","نمبر بدلنے پر وہ ہرے یا لال رنگ میں <b>چمکتا</b> ہے۔ قیمت اوپر یا نیچے ٹک کرے تو چمکتی ہے۔","<b>—</b> کا مطلب ابھی کوئی ویلیو نہیں۔"]],
+["tip","اچھی عادت: <span class=l>5-Minute Volume Momentum</span> سے ترتیب دیں، سب سے زیادہ اوپر، تاکہ ابھی سب سے مصروف کوائنز نظر آئیں۔"]]],
+[3,"🌡️","Category pulse کیا ہے؟",[
+"سینکڑوں کوائنز کو ایک ایک کر کے دیکھنے کے بجائے <b>Category pulse</b> دکھاتا ہے کہ ہر پوری کیٹیگری کیسی چل رہی ہے۔ ہر کیٹیگری ایک ٹائل ہے۔",
+["ul",["<b>بڑا نمبر</b>: کیٹیگری کے درمیانی کوائن کی تبدیلی (اسے median کہتے ہیں)۔ درمیانی کوائن لینے سے ایک پاگل پمپ آپ کو دھوکا نہیں دے سکتا۔","<b>3 of 20 above +5%</b>: ٹائل کے کتنے کوائنز کم از کم 5 فیصد بڑھے۔","<b>volume x2.3</b>: کیٹیگری اپنے عام لیول سے کتنی مصروف ہے۔ 2.3 کا مطلب تقریباً 2.3 گنا مصروف۔ 2 سے اوپر ہرا ہو جاتا ہے۔","<b>بار</b>: کیٹیگری کے کتنے کوائنز اوپر ہیں۔","<b>نیچے والی لائن</b>: کل وولیوم، اوپر والے کوائنز کا حصہ، اور کوائنز کی گنتی۔","<b>Top 3 coins</b>: کسی کوائن کے بٹن پر ٹیپ کریں تو وہ Include میں چلا جاتا ہے۔"]],
+"🔥 اور چلتا ہوا چمکتا بارڈر کا مطلب ہاٹ کیٹیگری ہے: اس کے کافی کوائنز ایک ساتھ پمپ ہوئے۔ <span class=l>#1, #2</span> اور <span class=l>#3</span> کے نشان سب سے اوپر والی ٹائلز کے ہیں۔",
+"ٹائلز کے اوپر والی لائن پوری مارکیٹ دکھاتی ہے: median change، کتنے کوائنز اوپر ہیں، کتنے پمپ لائن سے اوپر ہیں، اور آگے چلنے والی کیٹیگریز۔"]],
+[3,"🎛️","Pulse کی سیٹنگز",[
+["ul",["<b>Window</b>: <span class=l>1 hour, 4 hours</span> یا <span class=l>24 hours</span>۔ چھوٹی ونڈو بتاتی ہے کہ ابھی کیا گرم ہے۔","<b>Rank by</b>: ٹائلز کی ترتیب۔ <b>Median change</b> (سب سے اچھی عام موو)، <b>Pumpers</b> (سب سے زیادہ پمپ ہوئے کوائنز)، <b>Volume surge</b> (وولیوم عام سے بہت زیادہ)، <b>Volume $</b> (سب سے زیادہ پیسہ ٹریڈ ہوا)۔","<b>Pump at</b>: کوائن کو پمپر گننے کے لیے کتنے فیصد بڑھنا ضروری ہے۔ شروع میں 5۔","<b>Flag at</b>: کتنے پمپرز ہوں تو ٹائل ہاٹ 🔥 ہو۔ شروع میں 3 کوائنز۔","<b>Min 24h volume $</b>: جن کوائنز کا 24 گھنٹے کا وولیوم اس سے کم ہو انہیں نظر انداز کیا جاتا ہے، کیونکہ پتلے کوائن نمبرز کو دھوکا دے سکتے ہیں۔ شروع میں <span class=l>200,000</span>۔","<b>Refresh</b>: ابھی اپ ڈیٹ کریں۔ باکس کھلا ہو تو یہ خود بھی اپ ڈیٹ ہوتا رہتا ہے۔"]],
+"<span class=l>24-hour</span> ونڈو میں Volume surge موجود نہیں ہوتا۔ کیٹیگری دکھانے کے لیے اس میں کم از کم 3 کوائنز چاہییں جن کا وولیوم کافی ہو۔",
+["tip","بیگنر ہیں تو کچھ دن شروع والے نمبرز ہی رہنے دیں، کچھ بدلنے سے پہلے۔"]]],
+[3,"🎯","Pulse کو استعمال کرنا",[
+["ol",["اوپر والی ٹائلز دیکھیں۔ کون سی کیٹیگریز آگے ہیں؟","جو ٹائل پسند آئے اس پر <b>Show in table</b> دبائیں۔ ٹیبل اس کیٹیگری کے کوائنز سے بھر جاتا ہے اور صفحہ نیچے اسکرول ہوتا ہے۔","ٹیبل میں <span class=l>5-Minute Volume Momentum</span> سے ترتیب دیں تاکہ پتا چلے کہ اس کیٹیگری میں سب سے مصروف کوائن کون سا ہے۔"]],
+["ex","<span class=l>AI</span> ٹائل <span class=l>+4.2%</span>، 🔥 اور <span class=l>volume x3.1</span> دکھاتی ہے۔ آپ Show in table دباتے ہیں اور ترتیب دیتے ہیں۔ دو کوائنز نے زیادہ تر موو اٹھائی ہوئی ہے، باقی خاموش ہیں۔ اب آپ کو پتا ہے کہ کون سے دو کو پڑھنا ہے۔"],
+["tip","ایک ہی کیٹیگری کے کوائنز اکثر ساتھ ساتھ چلتے ہیں۔ Pulse آپ کو صحیح محلہ ڈھونڈنے میں مدد دیتا ہے، اور ٹیبل صحیح گھر۔"],
+["act","Category pulse کھولیں","pulse"]]],
+[4,"🧭","5 قدم کا آسان طریقہ",[
+["ol",["<b>Category pulse کھولیں۔</b> کون سی کیٹیگری ہاٹ ہے؟","<b>Show in table</b> دبائیں، پھر <span class=l>5-Minute Volume Momentum</span> سے ترتیب دیں۔","اوپر والے کوائنز میں دیکھیں: Price change مثبت، <b>CVD %</b> مثبت، <b>Price vs. period high</b> زیرو کے قریب، Depth ratio 1 سے اوپر۔","<b>چارٹ 📈 کھولیں</b> اور اپنی آنکھوں سے دیکھیں۔ کیا قیمت کسی مضبوط دیوار کے قریب ہے؟ کیا وہ پہلے ہی اس جگہ سے دور آ چکی ہے جہاں سے موو شروع ہوئی؟","<b>پلان کے ساتھ فیصلہ کریں:</b> انٹری، اسٹاپ لاس اور سائز (Risk calculator استعمال کریں)۔ انٹری لینے سے پہلے جرنل میں لکھ دیں۔"]],
+["tip","ان میں سے جتنی چیزیں ایک ساتھ ملیں، تصویر اتنی صاف ہوتی ہے۔ لیکن کوئی نمبر وعدہ نہیں ہوتا۔"]]],
+[4,"⏱️","جلدی یا دیر؟ ایک مثال",[
+"یہ دو کوائنز فرضی نمبرز کے ساتھ ہیں، صرف اسکرین پڑھنا سکھانے کے لیے۔",
+["ex","<b>کوائن A</b>: <span class=l>5-Minute Price change +1.2%</span>، <span class=l>5-Minute Volume Momentum</span> زیادہ اور بڑھتا ہوا، <span class=l>CVD % +35%</span>، <span class=l>Price vs. period high -0.3%</span>۔ پیسہ ابھی آ رہا ہے، خریدار قابو میں ہیں اور قیمت اپنی اونچائی کے قریب ہے۔ لگتا ہے موو <b>ابھی شروع ہو رہی ہے</b>۔"],
+["warn","<b>کوائن B</b>: <span class=l>1-Hour Price change +18%</span>، <span class=l>5-Minute Volume Momentum</span> پہلے ہی کم، <span class=l>CVD % -20%</span>، <span class=l>Price vs. period high -9%</span>۔ بڑی موو ہو چکی، سرگرمی ٹھنڈی پڑ گئی، بیچنے والے قابو میں ہیں اور قیمت سب سے اونچی جگہ سے بہت نیچے ہے۔ یہ <b>دیر سے</b> لگتا ہے، اور موو ختم ہو سکتی ہے۔"],
+["tip","دونوں صورتوں میں مارکیٹ پھر بھی حیران کر سکتی ہے۔ ہمیشہ اسٹاپ لاس لگائیں۔"]]],
+[4,"💾","Saved setups",[
+"سیٹ اپ آپ کے <b>Period, Metrics اور Columns</b> کو ایک نام کے ساتھ یاد رکھتا ہے، تاکہ آپ پورا ٹیبل ایک ٹیپ سے بدل سکیں۔",
+["ol",["اپنے Period، Metrics اور Columns چنیں۔","<b>Name this setup</b> میں نام لکھیں، جیسے <span class=l>Quick scalp</span>۔","<b>Save</b> دبائیں۔","بعد میں <b>Saved setups</b> کی فہرست سے نام چنیں۔ چنا ہوا ہٹانے کے لیے <b>Delete</b> دبائیں۔"]],
+["ex","<b>Quick</b>: <span class=l>1-Minute</span> اور <span class=l>5-Minute</span>، ساتھ Volume Momentum اور <span class=l>CVD %</span>۔ <b>Calm</b>: <span class=l>1-Hour</span> اور <span class=l>4-Hour</span>، ساتھ Price change اور Price vs. period high۔"],
+"سیٹ اپ آپ کی کیٹیگریز یا کوائنز محفوظ نہیں کرتا۔ صرف ٹیبل کا نقشہ۔"]],
+[4,"⚠️","عام غلطیاں",[
+["ul",["<b>پیچھا کرنا</b>: ایسا کوائن خریدنا جو پہلے ہی 20 فیصد یا زیادہ بڑھ چکا ہو۔ پہلے Price vs. period high دیکھیں۔","<b>صرف ایک نمبر دیکھنا۔</b> Price change، Volume Momentum اور <span class=l>CVD %</span> کو ساتھ پڑھیں۔","<b>چارٹ نہ دیکھنا۔</b> ہر فیصلے سے پہلے 📈 کھولیں۔","<b>پتلے کوائنز۔</b> بہت کم وولیوم والے کوائن پر بڑا نمبر جال ہو سکتا ہے، کیونکہ اسے بیچنا مشکل ہوتا ہے۔ وولیوم دیکھیں۔","<b>اسٹاپ لاس نہ لگانا</b>، یا پوزیشن بہت بڑی رکھنا۔ Risk calculator استعمال کریں۔","<b>ٹیب بند کر دینا</b> اور الرٹس کا انتظار کرنا۔ الرٹس صرف تب چلتے ہیں جب ٹیب کھلا ہو۔"]]]],
+[5,"🔔","الرٹس کیوں، اور کیا جاننا ضروری ہے",[
+"آپ پورا دن اسکرین کو گھور نہیں سکتے۔ <b>الرٹ</b> آپ کے فون پر پیغام بھیجتا ہے جب کوئی کوائن آپ کے رول سے میچ کرے، جیسے کسی کوائن کا <span class=l>5-Minute Volume Momentum</span> زیادہ ہو جائے۔",
+"Tracelyt مفت ایپ <b>ntfy</b> استعمال کرتا ہے، اس لیے آپ کو کوئی اکاؤنٹ یا فون نمبر دینے کی ضرورت نہیں۔",
+["ul",["الرٹس صرف تب چیک ہوتے ہیں جب Tracelyt کا ٹیب کھلا ہو، کمپیوٹر پر یا فون کے براؤزر میں۔","صرف وہی کوائنز چیک ہوتے ہیں جو آپ کے ٹیبل میں ہیں۔","مفت <span class=l>ntfy.sh</span> سرور روز تقریباً 250 پیغامات دیتا ہے۔ Tracelyt ایک چیک کے سارے ہٹس کو ایک ہی پیغام میں بھیج دیتا ہے۔","<b>Alerts on</b> پر ٹک ہو تو Tracelyt کوشش کرتا ہے کہ ٹیب نظر آ رہا ہو تب تک اسکرین سو نہ جائے۔"]],
+["warn","آپ کے topic کا نام پاس ورڈ کی طرح ہے۔ جو بھی اسے جانتا ہے وہ آپ کے الرٹس پڑھ سکتا ہے۔ لمبا رینڈم نام رکھیں، جیسے 20 حروف اور نمبرز۔"]]],
+[5,"📲","2 منٹ میں الرٹس لگائیں",[
+["ol",["اپنے فون پر مفت <b>ntfy</b> ایپ انسٹال کریں۔","ایپ میں + دبائیں اور لمبے رینڈم نام والے topic کو سبسکرائب کریں۔","Tracelyt میں <b>Alerts (ntfy)</b> کھولیں، topic باکس میں وہی نام لکھیں اور <b>Alerts on</b> پر ٹک کریں۔","<b>Send test</b> دبائیں۔ فون بجے تو سب ٹھیک ہے۔","<b>+ Rule</b> دبائیں اور اپنا پہلا رول بنائیں (اگلا سبق)۔"]],
+"<b>Phone priority</b> الرٹ کی شدت طے کرتی ہے: <span class=l>Normal, High</span> یا <span class=l>Max (loud)</span>۔",
+["act","قدم بہ قدم الرٹس گائیڈ کھولیں","alerts"],
+["tip","گائیڈ اصل اسکرین پر ہر بٹن کو روشن کر کے دکھاتی ہے اور انگلش، رومن اردو اور اردو میں چلتی ہے۔"]]],
+[5,"🧩","اچھا رول کیسے لکھیں",[
+"رول شرطوں کا مجموعہ ہے۔ کوائن کے الرٹ دینے کے لیے <b>تمام شرطیں ایک ساتھ پوری ہونی چاہییں</b>۔ ہر شرط میں Period، Metric، <span class=l>≥</span> یا <span class=l>≤</span>، اور ایک نمبر ہوتا ہے۔",
+["ex","رول <span class=l>Early momentum</span>: <span class=l>5-Minute Volume Momentum</span> ≥ (آپ کا چنا ہوا نمبر) <b>اور</b> <span class=l>5-Minute CVD % ≥ 20</span> <b>اور</b> <span class=l>5-Minute Price change ≥ 0.5</span>۔ آخری دو نمبرز صرف مثال ہیں۔"],
+["ul",["<b>Cooldown</b>: کوائن کے الرٹ دینے کے بعد اتنے منٹ تک وہ دوبارہ الرٹ نہیں دے گا، تاکہ فون بھر نہ جائے۔","<b>on</b>: رول کو ڈیلیٹ کیے بغیر بند کریں۔","<b>+ Condition</b> نئی لائن جوڑتا ہے۔ <b>×</b> ایک ہٹا دیتا ہے۔ <b>Delete rule</b> پورا رول ہٹا دیتا ہے۔","<b>Alert history</b> میں ہر چلنے والے الرٹ کی فہرست ہوتی ہے۔"]],
+["warn","رول آپ کے ٹیبل میں چنے ہوئے سب سے لمبے Period سے زیادہ لمبا Period استعمال نہیں کر سکتا، کیونکہ Tracelyt اتنا ہی ڈیٹا لوڈ کرتا ہے۔ ایسا رول کبھی نہیں چلے گا۔"],
+["tip","پہلے ایک دن ٹیبل کو دیکھیں۔ نوٹ کریں کہ آپ کے سب سے اچھے کوائنز کی موو سے پہلے ان کے نمبرز کیا تھے۔ وہی شروع کے نمبرز بنائیں، پھر بدلتے رہیں۔"]]],
+[6,"🔗","📈 اور 📓 بٹن",[
+"ہر کوائن کے نام کے ساتھ: <b>📈</b> اس پیئر کا TradingView چارٹ نئے ٹیب میں کھولتا ہے۔ <b>📓</b> جرنل میں اس کوائن کی نئی ٹریڈ کھولتا ہے۔",
+"📓 دبانے پر Tracelyt کوائن، موجودہ قیمت اور اسکینر نے جو دکھایا وہ خود لکھ دیتا ہے: 5 منٹ، 15 منٹ اور 1 گھنٹے کی تبدیلی، Volume Momentum اور <span class=l>CVD %</span>، اور اگر depth لوڈ ہو تو depth ratio۔ آپ کو صرف اپنا پلان لکھنا ہوتا ہے۔",
+["tip","کوائن دیکھنے کی وجہ فوراً لکھ لیں، بھولنے سے پہلے۔"]]],
+[6,"📸","Share image، Effects اور فون ٹپس",[
+["ul",["<b>📸 Share image</b> آپ کے ٹیبل کی سب سے اوپر والی 10 قطاروں کو، جس ترتیب سے آپ نے سورٹ کیا، ایک لمبی تصویر میں محفوظ کرتا ہے جو آپ پوسٹ کر سکتے ہیں۔ پہلے ٹیبل کو اس نمبر سے سورٹ کریں جو دکھانا ہے۔","<b>Effects on / off</b>: اینیمیشنز۔ فون یا کمپیوٹر سست لگے تو بند کر دیں۔ اسکرین اٹکنے لگے تو Tracelyt خود بھی بند کر دیتا ہے۔","<b>فون پر</b>: براؤزر مینو میں Add to Home Screen چنیں، جلدی کھولنے کے لیے آئیکن بن جاتا ہے۔ الرٹس استعمال کرتے ہیں تو ٹیب کھلا رکھیں۔","<b>Learn</b>: یہ بٹن کورس کسی بھی وقت کھولتا ہے۔"]]]],
+[7,"📓","جرنل کیوں رکھیں؟",[
+"زیادہ تر ٹریڈرز بغیر نوٹس کیے وہی غلطیاں بار بار دہراتے ہیں۔ جرنل انہیں نظر کے سامنے لے آتا ہے۔",
+["ul",["ہر ٹریڈ اسکرین شاٹس، اپنے پلان اور اپنی فیلنگز کے ساتھ لکھیں۔","وہ رولز ٹک کریں جن پر عمل کیا اور وہ غلطیاں جو کیں۔","اپنا پرافٹ کیلنڈر، win rate اور equity curve دیکھیں۔","اپنی سب سے زیادہ دہرائی جانے والی غلطی اور اس کی قیمت ڈھونڈیں۔"]],
+"اسے left menu کے <b>Journal your Trades</b> سے کھولیں، یا کسی کوائن کے ساتھ <b>📓</b> دبائیں۔",
+["warn","آپ کا جرنل صرف اس ڈیوائس کے اس براؤزر میں محفوظ ہوتا ہے۔ براؤزر ڈیٹا صاف کرنے، پرائیویٹ ونڈو استعمال کرنے یا فون بدلنے پر وہ ختم ہو جاتا ہے، اگر آپ نے بیک اپ نہ لیا ہو (اس باب کا آخری سبق)۔"],
+["act","جرنل کھولیں","journal"]]],
+[7,"🧰","پہلے Strategy Lab سیٹ کریں",[
+"پہلی ٹریڈ سے پہلے <b>Strategy Lab</b> میں 5 منٹ لگائیں (جرنل کے اوپر والا ٹیب)۔",
+["ul",["<b>Accounts</b>: جس جس اکاؤنٹ پر ٹریڈ کرتے ہیں وہ شامل کریں، اپنے اسٹارٹ بیلنس کے ساتھ۔","<b>Rule book</b>: آپ کے اپنے رولز۔ یہ ہر ٹریڈ میں ٹک باکسز کی طرح آتے ہیں۔ Tracelyt مثال کے طور پر <span class=l>Risk max 1% of account</span> جیسے رولز دیتا ہے۔ انہیں اپنے رولز میں بدل لیں۔","<b>Strategies</b>: نام، تفصیل اور شرطیں، ہر لائن میں ایک۔ ٹریڈ میں وہ اسٹریٹجی چننے پر اس کی شرطیں ٹک باکسز بن جاتی ہیں۔","<b>Mistakes list</b>: تین گروپس، <span class=l>Before entry, During the trade</span> اور <span class=l>At close</span>۔ اپنی غلطیاں شامل کریں۔"]],
+["ex","اسٹریٹجی <span class=l>Momentum breakout</span>، شرطیں ہر لائن میں ایک: Pulse میں کیٹیگری ہاٹ ہے، <span class=l>5-Minute Volume Momentum</span> زیادہ ہے، <span class=l>CVD %</span> مثبت ہے، اسٹاپ لاس آخری لو کے نیچے ہے۔"],
+["act","Strategy Lab کھولیں","j-lab"]]],
+[7,"🧮","Risk calculator",[
+"<b>Risk calc</b> ٹیب بتاتا ہے کہ آپ کی پوزیشن کتنی بڑی ہو سکتی ہے، تاکہ اسٹاپ لاس لگنے پر آپ صرف وہی چھوٹی رقم گنوائیں جو آپ نے چنی۔ ان باکسز کو بھریں:",
+["ol",["<span class=l>Account balance</span>","<span class=l>Risk per trade (%)</span>","<span class=l>Entry price</span>","<span class=l>Stop loss price</span>","<span class=l>Take profit price</span> (مرضی)","<span class=l>Fee per side (%)</span>"]],
+["ex","بیلنس <span class=l>$1,000</span>، رسک <span class=l>1%</span> (یعنی <span class=l>$10</span>)۔ انٹری 100، اسٹاپ لاس 95، ٹیک پرافٹ 110، فیس <span class=l>0.1%</span>۔ نتیجہ: پوزیشن تقریباً <span class=l>1.92</span> کوائنز (تقریباً <span class=l>$192</span>)۔ اسٹاپ لگنے پر نقصان: تقریباً <span class=l>$10</span>، فیس سمیت۔ ٹیک پرافٹ پر منافع: تقریباً <span class=l>+$18.85</span>۔ <span class=l>Reward : Risk</span> تقریباً <span class=l>1 : 1.88</span>۔"],
+["tip","یہ long اور short دونوں کے لیے کام کرتا ہے۔ اگر یہ کہے کہ پوزیشن آپ کے بیلنس سے بڑی ہے تو چھوٹا رسک فیصد یا چوڑا اسٹاپ استعمال کریں۔ یہاں جو لکھتے ہیں وہ آپ کی ٹریڈز میں محفوظ نہیں ہوتا۔"],
+["act","Risk calc کھولیں","j-risk"]]],
+[7,"✍️","نئی ٹریڈ لکھنا",[
+"<b>+ New trade</b> دبائیں، یا کسی کوائن کے ساتھ 📓۔ فارم کے 8 حصے ہیں۔ حصہ 1 سے 6 ٹریڈ میں <b>انٹری لینے سے پہلے</b> بھریں، اور 7 اور 8 بعد میں۔",
+["ol",["<b>Screenshots</b>: 10 تک۔ <span class=l>Ctrl+V</span> سے کاپی کی ہوئی تصویر پیسٹ ہوتی ہے۔","<b>Trade details</b>: <span class=l>Account, Instrument</span> (کوائن)، <span class=l>Direction</span> (<span class=l>Long / Buy</span> یا <span class=l>Short / Sell</span>)، <span class=l>Session</span>، <span class=l>Opened at</span>، <span class=l>Entry price</span>، <span class=l>Stop loss</span>، <span class=l>Take profit plan</span>، <span class=l>Position size</span>، <span class=l>Fees</span> اور <span class=l>Confidence</span> 1 سے 5۔","<b>Strategy and rules</b>: جو شرطیں واقعی دیکھیں اور جن رولز پر عمل کیا انہیں ٹک کریں۔","<b>Why I opened this trade</b>: اپنا پلان لکھیں، اور ٹیپ کریں کہ آپ کیسا محسوس کر رہے ہیں: <span class=l>Calm</span>، <span class=l>Confident</span>، <span class=l>Anxious</span>، <span class=l>FOMO</span>، <span class=l>Revenge</span>، <span class=l>Bored</span>، <span class=l>Greedy</span> یا <span class=l>Tired</span>۔","<b>Mistakes before entry</b> اور <b>Mistakes during the trade</b>۔"]],
+"<b>Position size in</b> کے تین موڈ ہیں: <span class=l>Coin quantity, Dollars</span> اور <span class=l>Pips</span>۔ کرپٹو کے لیے Coin quantity یا Dollars استعمال کریں۔ Pips فاریکس اور گولڈ کے لیے ہے۔",
+["tip","<b>Save trade</b> دبائیں۔ جس ٹریڈ میں ایگزٹ نہیں ہوتا وہ <b>Open</b> رہتی ہے اور بعد میں ایڈیٹ ہو سکتی ہے۔"],
+["act","نئی ٹریڈ شروع کریں","j-new"]]],
+[7,"🏁","ٹریڈ بند کرنا اور ریویو",[
+["ol",["<b>Trades</b> ٹیب سے ٹریڈ کھولیں اور <b>Edit</b> دبائیں۔","حصہ 7 <b>Closing the trade</b> میں ہر ایگزٹ کے لیے <b>+ Add exit</b> دبائیں (<span class=l>TP1, TP2</span>، یا ایک ہی ایگزٹ) اور مقدار اور قیمت لکھیں۔ <b>+ Close the rest</b> بچا ہوا بھر دیتا ہے۔","<b>Closed at</b> سیٹ کریں۔ ڈالر میں نتیجہ اور R multiple فیس سمیت خود حساب ہو جاتے ہیں۔","حصہ 8 <b>Review</b> میں: کیا پلان پر چلے (<span class=l>Yes, Partly, No</span>)؟ کیا آپ کے حق میں تھا؟ کیا اچھا ہوا؟ کیا اچھا نہیں ہوا؟ <b>Mistakes at close</b> ٹک کریں۔"]],
+["tip","اسی دن ریویو کریں جب تک یاد ہو کہ آپ کیسا محسوس کر رہے تھے۔ ایمانداری سے لکھیں۔ آپ کا جرنل آپ کی اپنی ڈیوائس پر رہتا ہے۔"]]],
+[7,"📐","R multiple",[
+"<b>R</b> کا مطلب ہے وہ رقم جو آپ نے رسک کی۔ اگر آپ نے ایک ٹریڈ پر <span class=l>$10</span> رسک کیے تو <span class=l>1R</span> برابر <span class=l>$10</span>۔",
+["ul",["<span class=l>$20</span> جیتے: <b>+2R</b>۔","اسٹاپ پر <span class=l>$10</span> ہارے: <b>-1R</b>۔","<span class=l>$5</span> جیتے: <b>+0.5R</b>۔"]],
+"<b>Stop loss</b> لکھنے پر Tracelyt R خود حساب کر دیتا ہے۔ اسٹاپ لاس کے بغیر R میں <b>-</b> نظر آتا ہے۔",
+["tip","R میں سوچنے سے ٹریڈز کا موازنہ آسان ہوتا ہے۔ جو ٹریڈر 10 میں سے صرف 4 ٹریڈز جیتے، لیکن <span class=l>+2R</span> جیتے اور <span class=l>-1R</span> ہارے، وہ فیس سے پہلے پھر بھی اوسطاً <span class=l>+0.2R</span> فی ٹریڈ کماتا ہے۔"]]],
+[7,"📊","ڈیش بورڈ",[
+["ul",["<b>Net P&amp;L</b>: بند ٹریڈز کا کل منافع یا نقصان۔","<b>Balance</b>: اسٹارٹ بیلنس جمع Net P&amp;L۔ یہ تب نظر آتا ہے جب آپ ایسا اکاؤنٹ چنیں جس کا اسٹارٹ بیلنس لکھا ہو۔","<b>Win rate</b>: بند ٹریڈز کا کتنا حصہ منافع میں گیا۔","<b>Profit factor</b>: جیتا ہوا پیسہ تقسیم ہارا ہوا پیسہ۔ 1 سے اوپر مطلب آپ نے ہارے سے زیادہ جیتا۔","<b>Avg win</b> اور <b>Avg loss</b>: آپ کی اوسط جیتنے والی اور اوسط ہارنے والی ٹریڈ۔","<b>Calendar</b>: ہرے دن جیتے، لال دن ہارے۔ دن پر ٹیپ کر کے اس کی ٹریڈز دیکھیں۔ Week کالم ہر ہفتے کا جوڑ کرتا ہے۔","<b>Equity curve</b>: وقت کے ساتھ آپ کا پرافٹ۔ اس کے لیے کم از کم 2 بند ٹریڈز چاہییں۔","<b>Weekly</b> اور <b>Monthly</b>: بارز اور ٹیبلز۔"]],
+"اوپر دائیں طرف اکاؤنٹ لسٹ سے ایک اکاؤنٹ دیکھیں، یا <b>All accounts</b>۔",
+["tip","اکیلی win rate دھوکا دے سکتی ہے۔ Avg win، Avg loss اور Profit factor کو ساتھ دیکھیں۔"]]],
+[7,"🧠","آپ کی غلطیاں اور فیلنگز",[
+"ڈیش بورڈ پر <b>Your mistakes</b> والا باکس آپ کی ٹک کی ہوئی غلطیاں دکھاتا ہے، سب سے زیادہ دہرائی گئی پہلے، کتنی بار، اور ان ٹریڈز میں کتنا پیسہ بنایا یا گنوایا۔ کسی پر ٹیپ کر کے اس کی ٹریڈز دیکھیں۔",
+"آپ کی فیلنگز (<span class=l>FOMO, Revenge, Greedy</span> اور باقی) ہر ٹریڈ میں محفوظ ہوتی ہیں۔ پیچھے دیکھیں: کیا آپ کی سب سے بری ٹریڈز میں ایک ہی فیلنگ تھی؟",
+["ol",["اپنی نمبر 1 غلطی ڈھونڈیں۔","Rule book میں اس کے خلاف ایک رول لکھیں، جیسے <span class=l>+10%</span> کینڈل کے بعد انٹری نہیں۔","2 ہفتے اس پر عمل کریں۔","فہرست دوبارہ دیکھیں۔"]],
+["tip","بہت سے ٹریڈرز دیکھتے ہیں کہ ان کے زیادہ تر نقصان چند دہرائی جانے والی غلطیوں سے ہوتے ہیں، بری قسمت سے نہیں۔ ایک عادت ٹھیک کرنے سے پورا نتیجہ بدل سکتا ہے۔"]]],
+[7,"💾","بیک اپ اور CSV",[
+["warn","آپ کا جرنل صرف اس براؤزر میں رہتا ہے۔ سائٹ ڈیٹا صاف کرنے، فون یا کمپیوٹر بدلنے، یا پرائیویٹ ونڈو استعمال کرنے پر وہ ختم ہو جاتا ہے۔"],
+["ul",["<b>Export backup</b>: ایک فائل ڈاؤن لوڈ کرتا ہے جس میں آپ کی تمام ٹریڈز، اسکرین شاٹس اور سیٹنگز ہیں۔ ہر ہفتے کریں اور فائل محفوظ رکھیں، جیسے Drive میں یا خود کو ای میل کر دیں۔","<b>Import backup</b>: وہ فائل واپس لوڈ کرتا ہے۔ نئے فون یا کمپیوٹر پر استعمال کریں۔","<b>Export CSV</b>: آپ کی ٹریڈز کو Excel یا Google Sheets کے لیے اسپریڈ شیٹ کی صورت میں ڈاؤن لوڈ کرتا ہے۔ یہ اوپر چنے ہوئے اکاؤنٹ کے مطابق ہوتا ہے۔"]],
+["tip","ٹریڈنگ کے ہر اہم ہفتے کے بعد بیک اپ بنا لیں۔ صرف 5 سیکنڈ لگتے ہیں۔"]]],
+[8,"🛡️","وہ رسک رولز جو آپ کو بچاتے ہیں",[
+["ul",["ہر ٹریڈ میں اپنے اکاؤنٹ کا چھوٹا سا حصہ رسک کریں، جیسے <span class=l>1%</span>۔ Rule book اسی خیال سے شروع ہوتی ہے۔","اسٹاپ لاس انٹری لینے سے <b>پہلے</b> لگائیں۔ اسے کبھی دور نہ کریں۔","ہارتی ہوئی ٹریڈ میں کبھی مزید پیسہ نہ ڈالیں۔","صرف وہ پیسہ لگائیں جو آپ کھو سکتے ہیں۔","بیگنر ہیں تو لیوریج سے بچیں اور چھوٹے سائز سے سیکھیں۔","بہت سے ٹریڈرز لگاتار چند نقصان کے بعد اس دن ٹریڈنگ روک دیتے ہیں۔"]],
+["warn","Tracelyt مارکیٹ ڈیٹا دکھاتا ہے اور یہ مالی مشورہ نہیں ہے۔ کرپٹو ٹریڈنگ میں خطرہ ہے، اور آپ اپنا لگایا ہوا پورا پیسہ کھو سکتے ہیں۔"]]],
+[8,"🚫","اسکیمز سے بچیں",[
+["ul",["کوئی بھی منافع کی <b>ضمانت</b> نہیں دے سکتا۔ جو دیتا ہے وہ جھوٹ بولتا ہے۔","اپنا Binance پاس ورڈ، <span class=l>2FA</span> کوڈ، <span class=l>seed phrase</span> یا <span class=l>API keys</span> کسی کو نہ دیں۔ <b>Tracelyt یہ کبھی نہیں مانگتا۔</b>","DM یا Telegram پر ان لوگوں سے خبردار رہیں جو \"سگنلز\"، \"پیسہ ڈبل\" یا \"کرپٹو بھیجو اور زیادہ لو\" کی بات کرتے ہیں۔","ویب سائٹ کا ایڈریس چیک کریں۔ اصلی Tracelyt <b>tracelyt.pro</b> ہے۔","صرف اس لیے کوائن نہ خریدیں کہ کوئی اجنبی اس کی تشہیر کر رہا ہے۔ جب تک آپ کو نظر آتا ہے، ہو سکتا ہے آپ ان سے اونچی قیمت پر خرید رہے ہوں۔"]],
+["tip","جو بات ضرورت سے زیادہ اچھی لگے، وہ اکثر جھوٹی ہوتی ہے۔"]]],
+[8,"✅","آپ کی روز کی چیک لسٹ",[
+["ol",["Tracelyt کھولیں اور <b>Category pulse</b> دیکھیں۔","ہاٹ کیٹیگری چنیں، <b>Show in table</b> دبائیں اور <span class=l>5-Minute Volume Momentum</span> سے ترتیب دیں۔","Price change، <span class=l>CVD %</span>، Price vs. period high اور Depth دیکھیں۔","📈 کھولیں اور چارٹ پڑھیں۔","پلان: انٹری، اسٹاپ لاس، اور Risk calc سے سائز۔ انٹری لینے سے <b>پہلے</b> جرنل میں لکھیں۔","ٹریڈ کے بعد: اسے بند کریں اور اسی دن ریویو کریں۔","ہفتے میں ایک بار: ڈیش بورڈ اور اپنی غلطیاں دیکھیں، اور بیک اپ بنائیں۔"]],
+["tip","Tracelyt اسکینر ہے، سگنل نہیں۔ یہ دکھاتا ہے کہ لوگوں کی توجہ کہاں ہے۔ آپ کا پلان، رسک پر قابو اور صبر آپ کا نتیجہ طے کرتے ہیں۔"],
+"🎉 پورا کورس یہی تھا۔ کسی بھی سبق کو دوبارہ <b>فہرست</b> سے کھول سکتے ہیں۔",
+["act","Binance Coins کھولیں","monitor"]]]
+]};
+
+// Learn Tracelyt: a full beginner-to-advanced course in English, Roman Urdu and Urdu.
+// This file is the engine only. The lesson text lives in tut_en.js, tut_rm.js and tut_ur.js (same lessons, same order). Edit there, then run build.py
 (function(){
  const LN=[["en","English"],["rm","Roman Urdu"],["ur","اردو"]],lrn=$("#lrn");
- let lang="",i=0,isOpen=false,from=null;
+ let lang="",i=0,view="toc",isOpen=false,from=null,prog={d:[],l:-1};
+ const NL=()=>TUT.en.s.length;
  try{lang=localStorage["tl.lang"]||""}catch(e){}
  if(!TUT[lang]){lang="en";try{if(/^ur/i.test(navigator.language||""))lang="ur";else if(Intl.DateTimeFormat().resolvedOptions().timeZone=="Asia/Karachi")lang="rm"}catch(e){}}
+ // progress is saved per browser: finished lessons (d) and the lesson you were on last (l)
+ try{const p=JSON.parse(localStorage["tl.prog"]);if(p&&Array.isArray(p.d)){prog.d=[...new Set(p.d.filter(x=>Number.isInteger(x)&&x>=0&&x<NL()))];if(Number.isInteger(p.l)&&p.l>=0&&p.l<NL())prog.l=p.l}}catch(e){}
+ const saveP=()=>{try{localStorage["tl.prog"]=JSON.stringify(prog)}catch(e){}};
  const el=document.createElement("div");el.id="tut";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-labelledby","tut-h");
- el.innerHTML='<div class="tc" id="tc"><div class="th"><b id="tut-h"></b><div class="tl" role="group" aria-label="Language">'+LN.map(l=>'<button type="button" data-l="'+l[0]+'">'+l[1]+'</button>').join("")+'</div><button type="button" class="tx" id="tx">✕</button></div><div class="tb" id="tb"></div><div class="tf"><div class="td" id="td"></div><div class="ta"><button type="button" class="tn" id="tback"></button><button type="button" class="tn pri" id="tnext"></button></div></div></div>';
+ el.innerHTML='<div class="tc" id="tc"><div class="th"><b id="tut-h"></b><div class="tl" role="group" aria-label="Language">'+LN.map(l=>'<button type="button" data-l="'+l[0]+'">'+l[1]+'</button>').join("")+'</div><button type="button" class="tx" id="tx">✕</button></div><div class="tpg"><i id="tpb"></i></div><div class="tb" id="tb"></div><div class="tf"><button type="button" class="tn" id="tcn"></button><div class="ta"><button type="button" class="tn" id="tback"></button><button type="button" class="tn pri" id="tnext"></button></div></div></div>';
  document.body.appendChild(el);
- const tc=$("#tc"),tb=$("#tb"),td=$("#td"),tback=$("#tback"),tnext=$("#tnext"),tx=$("#tx");
+ const tc=$("#tc"),tb=$("#tb"),tback=$("#tback"),tnext=$("#tnext"),tcn=$("#tcn"),tx=$("#tx"),tpb=$("#tpb");
+ const fmt=(s,a,b)=>s.replace("{a}",a).replace("{b}",b);
  function label(){const T=TUT[lang];lrn.querySelector("span").textContent=T.btn;lrn.title=T.title;lrn.setAttribute("aria-label",T.title)}
+ function blk(T,b){
+  if(typeof b=="string")return"<p>"+b+"</p>";
+  const k=b[0];
+  if(k=="ul"||k=="ol")return"<"+k+">"+b[1].map(x=>"<li>"+x+"</li>").join("")+"</"+k+">";
+  if(k=="act")return'<p><button type="button" class="tn pri tact" data-act="'+b[2]+'">'+b[1]+'</button></p>';
+  return'<div class="bx '+k+'"><em>'+T.lb[k]+'</em><span>'+b[1]+'</span></div>';
+ }
+ function tocHTML(T){
+  const n=T.s.length,dn=prog.d.length,all=dn>=n,at=prog.l>=0?prog.l:0,
+   cta=all?T.again:(prog.l>=0&&dn>0?T.cont:T.start),goto=all?0:at;
+  let h='<div class="ti">🎓</div><h2>'+T.tocH+'</h2><p>'+T.tocP+'</p>'
+   +'<div class="tsum"><b>'+(all?"🎉 ":"")+fmt(T.done,dn,n)+'</b></div>'
+   +'<button type="button" class="tn pri tgo" data-k="'+goto+'"><span>'+cta+'</span><small>'+(all?"":fmt(T.lno,goto+1,n)+": ")+T.s[goto][2]+'</small></button>';
+  T.ch.forEach((c,ci)=>{
+   const ls=T.s.map((s,k)=>[s,k]).filter(x=>x[0][0]==ci);if(!ls.length)return;
+   const d=ls.filter(x=>prog.d.includes(x[1])).length;
+   h+='<div class="tch"><h3><span>'+c[0]+'</span>'+c[1]+'<i>'+d+'/'+ls.length+'</i></h3>'
+    +ls.map(x=>'<button type="button" class="tls'+(prog.d.includes(x[1])?" dn":"")+(x[1]==prog.l&&!all?" cur":"")+'" data-k="'+x[1]+'"><span class="nn">'+(prog.d.includes(x[1])?"✓":x[1]+1)+'</span><span class="tt">'+x[0][1]+" "+x[0][2]+'</span></button>').join("")+'</div>';
+  });
+  return h+'<p class="tfn"><button type="button" class="tlink" data-reset="1">'+T.reset+'</button></p>';
+ }
+ function lessonHTML(T){
+  const s=T.s[i],c=T.ch[s[0]],n=T.s.length;
+  return'<div class="tcr">'+c[0]+" "+c[1]+" · "+fmt(T.lno,i+1,n)+'</div><div class="ti">'+s[1]+'</div><h2>'+s[2]+'</h2>'+s[3].map(b=>blk(T,b)).join("");
+ }
  function draw(dir){
-  const T=TUT[lang],s=T.s[i],n=T.s.length,r=lang=="ur";
+  const T=TUT[lang],n=T.s.length,r=lang=="ur";
   tc.dir=r?"rtl":"ltr";tc.lang=r?"ur":"en";
   $("#tut-h").textContent=T.title;tx.setAttribute("aria-label",T.close);tx.title=T.close;
   el.querySelectorAll(".tl button").forEach(b=>{b.classList.toggle("on",b.dataset.l==lang);b.setAttribute("aria-pressed",b.dataset.l==lang)});
-  tb.innerHTML='<div class="ti">'+s[0]+'</div><h2>'+s[1]+'</h2>'+s[2].map(x=>"<p>"+x+"</p>").join("");
+  el.classList.toggle("toc",view=="toc");
+  tb.innerHTML=view=="toc"?tocHTML(T):lessonHTML(T);
   tb.scrollTop=0;
   if(dir){tb.style.setProperty("--sx",(dir*(r?-1:1)*18)+"px");tb.classList.remove("sl");void tb.offsetWidth;tb.classList.add("sl")}
-  td.innerHTML=T.s.map((x,k)=>'<button type="button" data-i="'+k+'" class="'+(k==i?"on":"")+'" aria-label="'+T.step.replace("{a}",k+1).replace("{b}",n)+'"></button>').join("");
-  tback.textContent=T.back;tback.disabled=i==0;
-  tnext.textContent=i==n-1?T.done:T.next;
+  tpb.style.width=(prog.d.length/n*100)+"%";
+  tcn.textContent="☰ "+T.contents;tback.textContent=T.back;tback.disabled=view=="toc"||i==0;
+  tnext.textContent=i==n-1?T.finish:T.next;
   label();
  }
- function jump(k){const n=TUT[lang].s.length;if(k<0||k>=n)return;const d=k>i?1:-1;i=k;draw(d)}
+ function lesson(k,d){
+  const n=NL();if(k<0||k>=n)return;
+  view="lesson";i=k;prog.l=k;saveP();draw(d||0);
+  if(!tc.contains(document.activeElement))tnext.focus();
+  try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:"tutorial/"+(k+1),title:"Lesson "+(k+1),event:true})}catch(e){}
+ }
+ function toc(){view="toc";draw(0);const b=tb.querySelector(".tgo");if(b)b.focus()}
+ function markDone(k){if(!prog.d.includes(k)){prog.d.push(k);saveP()}}
+ function nextL(){
+  markDone(i);
+  if(i<NL()-1)lesson(i+1,1);else toc();
+ }
  function openT(){
-  if(isOpen)return;isOpen=true;from=document.activeElement;i=0;
-  try{localStorage["tl.seen"]="1"}catch(e){}
-  lrn.classList.remove("hint");el.classList.add("on");draw(0);tnext.focus();
+  if(isOpen)return;isOpen=true;from=document.activeElement;view="toc";
+  try{localStorage["tl.seen"]="1";localStorage["tl.v2"]="1"}catch(e){}
+  lrn.classList.remove("hint");el.classList.add("on");draw(0);
+  const b=tb.querySelector(".tgo");if(b)b.focus();
   try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:"tutorial",title:"Tutorial opened",event:true})}catch(e){}
  }
- function closeT(){if(!isOpen)return;isOpen=false;el.classList.remove("on");try{(from&&from.focus&&from!==document.body?from:lrn).focus()}catch(e){}}
+ function closeT(nofocus){if(!isOpen)return;isOpen=false;el.classList.remove("on");if(nofocus===true)return;try{(from&&from.focus&&from!==document.body?from:lrn).focus()}catch(e){}}
+ // lesson buttons that take you to the real screen
+ function act(a){
+  closeT(true);
+  try{
+   if(a=="alerts"){go("monitor");setTimeout(()=>{try{fr.monitor.contentWindow.openAlertsGuide()}catch(e){}},400)}
+   else if(a=="pulse"){go("monitor");setTimeout(()=>{try{const p=fr.monitor.contentWindow.document.getElementById("pulse");p.open=true;p.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}},400)}
+   else if(a=="monitor"||a=="journal")go(a);
+   else if(/^j-/.test(a)){go("journal");setTimeout(()=>{try{fr.journal.contentWindow.location.hash="#/"+a.slice(2)}catch(e){}},250)}
+  }catch(e){}
+ }
  lrn.addEventListener("click",openT);
  el.addEventListener("click",e=>{
   const t=e.target;
   if(t===el||t.closest("#tx"))return closeT();
   const l=t.closest("[data-l]");if(l){lang=l.dataset.l;try{localStorage["tl.lang"]=lang}catch(x){}return draw(0)}
-  const d=t.closest("[data-i]");if(d)return jump(+d.dataset.i);
-  if(t.closest("#tback"))return jump(i-1);
-  if(t.closest("#tnext"))return i==TUT[lang].s.length-1?closeT():jump(i+1);
+  const a=t.closest("[data-act]");if(a)return act(a.dataset.act);
+  if(t.closest("[data-reset]")){if(confirm(TUT[lang].resetQ)){prog={d:[],l:-1};saveP();draw(0)}return}
+  const k=t.closest("[data-k]");if(k)return lesson(+k.dataset.k,1);
+  if(t.closest("#tcn"))return toc();
+  if(t.closest("#tback"))return lesson(i-1,-1);
+  if(t.closest("#tnext"))return nextL();
  });
  document.addEventListener("keydown",e=>{
   if(!isOpen)return;
   if(e.key=="Escape"){e.preventDefault();return closeT()}
   const r=lang=="ur";
-  if(e.key=="ArrowRight"){e.preventDefault();jump(i+(r?-1:1))}
-  else if(e.key=="ArrowLeft"){e.preventDefault();jump(i+(r?1:-1))}
+  if(view=="lesson"&&(e.key=="ArrowRight"||e.key=="ArrowLeft")){
+   e.preventDefault();const f=(e.key=="ArrowRight")!=r;
+   if(f)nextL();else lesson(i-1,-1);
+  }
   else if(e.key=="Tab"){
-   const f=[...tc.querySelectorAll("button:not([disabled])")],a=document.activeElement;
+   const f=[...tc.querySelectorAll("button:not([disabled])")].filter(b=>b.offsetParent!==null),a=document.activeElement;
    if(!f.length)return;
    if(e.shiftKey&&(a===f[0]||!tc.contains(a))){e.preventDefault();f[f.length-1].focus()}
    else if(!e.shiftKey&&(a===f[f.length-1]||!tc.contains(a))){e.preventDefault();f[0].focus()}
   }
  });
  label();
- // New members only: people who already used Tracelyt before this guide existed are not interrupted
- let seen=false,old=false;
- try{seen=!!localStorage["tl.seen"];old=!!(localStorage["ftm.sec"]||localStorage.sel||localStorage.al||localStorage.hist)}catch(e){seen=true}
+ // New members only: people who already used Tracelyt before the guide existed are not interrupted.
+ // People who saw the old short guide get a pulsing hint that a full course is now inside.
+ let seen=false,old=false,v2=false;
+ try{seen=!!localStorage["tl.seen"];v2=!!localStorage["tl.v2"];old=!!(localStorage["ftm.sec"]||localStorage.sel||localStorage.al||localStorage.hist)}catch(e){seen=true;v2=true}
  if(!seen){
-  if(old){try{localStorage["tl.seen"]="1"}catch(e){}}
+  if(old){try{localStorage["tl.seen"]="1"}catch(e){}lrn.classList.add("hint")}
   else{lrn.classList.add("hint");setTimeout(openT,document.getElementById("intro")?1700:600)}
- }
+ }else if(!v2)lrn.classList.add("hint");
+ globalThis.openTracelytCourse=openT;
 })();
+
 
 let start=location.hash.slice(1);try{start=start||localStorage["ftm.sec"]}catch(e){}
 show(start||"monitor");
