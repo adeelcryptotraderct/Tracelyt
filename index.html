@@ -513,30 +513,7 @@ const wantOI=()=>FUT&amp;&amp;(sel.c.includes(&quot;oi&quot;)||sel.c.includes(&q
 const oiPct=c=>c.oiv!=null&amp;&amp;c.mc>0?c.oiv/c.mc*100:null;   // open interest as a share of market cap
 const oiNeed=()=>{let n=240;if(sel.m.includes(&quot;oic&quot;))for(const p of sel.p)if(p>n)n=p;for(const r of al.rules)if(r.on)for(const d of r.c)if(d.m==&quot;oic&quot;&amp;&amp;d.p>n)n=d.p;return Math.min(Math.ceil(n/5)+1,500)};   // 5-minute points needed for the longest period in use
 const oiDue=c=>{const a=Date.now()-(c.ot||0);return a>=(c.oh?285e3:6e4)||(a>=6e4&amp;&amp;(c.on||0)<oiNeed())};
-// 1-minute open interest change: Binance has no history for it, so Tracelyt takes its own reading of the current open interest about once a minute
-function oi1(c){
- const h=c.o1;if(!h||h.length<2)return null;
- const L=h[h.length-1];if(Date.now()-L[0]>18e4)return null;
- for(let i=h.length-2;i>=0;i--){const a=L[0]-h[i][0];if(a>=5e4)return a<=12e4&amp;&amp;h[i][1]>0?(L[1]/h[i][1]-1)*100:null}
- return null;
-}
-let o1Busy=0,o1T=0;
-const want1=()=>FUT&amp;&amp;((sel.m.includes(&quot;oic&quot;)&amp;&amp;sel.p.includes(1))||(al.on&amp;&amp;al.rules.some(r=>r.on&amp;&amp;r.c.some(d=>d.m==&quot;oic&quot;&amp;&amp;d.p==1))));
-async function o1Sweep(){
- o1Busy=1;o1T=Date.now();
- try{
-  await pool(act(),6,async c=>{
-   if(Date.now()<wHold||wq.reduce((s,x)=>s+x[1],0)>1050)return;   // leave room for the main refresh
-   const k=c.k;if(!k.length)return;
-   try{const j=await fut(&quot;/openInterest?symbol=&quot;+c.sym,1),q=+j.openInterest;
-    if(q>0){const h=c.o1||(c.o1=[]);h.push([Date.now(),q*k[k.length-1][4]]);if(h.length>4)h.shift()}}catch(e){}
-  });
- }finally{o1Busy=0}
- if(!document.hidden)render();
-}
-setInterval(()=>{if(FUT&amp;&amp;!o1Busy&amp;&amp;all.length&amp;&amp;want1()&amp;&amp;Date.now()-o1T>=55e3)o1Sweep()},3000);
 function oiChg(c,N){
- if(N==1)return oi1(c);
  const h=c.oh;if(!h||h.length<2||N<5)return null;
  const t=h[h.length-1][0]-N*6e4;let b=null;
  for(let i=h.length-2;i>=0;i--)if(h[i][0]<=t+1e3){b=h[i];break}
@@ -660,6 +637,7 @@ function fill(r,vis,sp,tds){
   }
   const st=r.st[s.p],v=st?st[s.m]:null,ch=s.m==&quot;chg&quot;||s.m==&quot;hi&quot;||s.m==&quot;cvd&quot;||s.m==&quot;cvdp&quot;||s.m==&quot;oic&quot;;
   put(td,v,FM[s.m],ch,vis);
+  if(s.m==&quot;oic&quot;&amp;&amp;s.p<5){const t=&quot;Binance gives open interest only in 5-minute steps, so there is no 1-Minute value.&quot;;if(td.title!==t)td.title=t}
   if(ch){td.classList.toggle(&quot;pos&quot;,v>0);td.classList.toggle(&quot;neg&quot;,v<0)}
   else if(s.m==&quot;to&quot;){
    const ratio=v==null?0:v/(s.p<=15?TH.short:TH.long),hc=ratio>=1,hb=td.firstChild;
@@ -1983,7 +1961,7 @@ s:[
 ["act","Open the step-by-step alerts guide","alerts"],
 ["tip","The guide lights up each button on the real screen and works in English, Roman Urdu and Urdu."]]],
 [5,"🧩","Writing a good rule",[
-"A rule is a set of conditions. <b>All conditions must be true together</b> for a coin to trigger the alert. Each condition has a Period, a Metric, ≥ or ≤, and a number. On the Binance Futures page you can use <b>Open interest change %</b> as a metric with any period (Binance gives open interest history in 5-minute steps, so for 1-Minute Tracelyt takes its own reading every minute and shows the change from about a minute ago; it starts a minute or two after you open the page). For example: 1-Hour Open interest change % ≥ 5. To catch a drop, use ≤ with a minus number, like -5. <b>OI / market cap</b> is also a metric (the period is ignored, like the depth metrics).",
+"A rule is a set of conditions. <b>All conditions must be true together</b> for a coin to trigger the alert. Each condition has a Period, a Metric, ≥ or ≤, and a number. On the Binance Futures page you can use <b>Open interest change %</b> as a metric with any period from 5-Minute up (Binance gives open interest in 5-minute steps, so 1-Minute shows a dash). For example: 1-Hour Open interest change % ≥ 5. To catch a drop, use ≤ with a minus number, like -5. <b>OI / market cap</b> is also a metric (the period is ignored, like the depth metrics).",
 ["ex","Rule \"Early momentum\": 5-Minute Volume Momentum ≥ (a number you choose) <b>and</b> 5-Minute CVD % ≥ 20 <b>and</b> 5-Minute Price change ≥ 0.5. The last two numbers are only examples."],
 ["ul",["<b>Cooldown</b>: after a coin triggers, it will not alert again for this many minutes, so your phone is not flooded.","<b>on</b>: switch a rule off without deleting it.","<b>+ Condition</b> adds a line. <b>×</b> removes one. <b>Delete rule</b> removes the whole rule.","<b>Alert history</b> lists every alert that fired."]],
 ["warn","A rule cannot use a Period longer than the longest Period selected in your table, because Tracelyt only loads that much data. Such a rule would never fire."],
@@ -2166,7 +2144,7 @@ s:[
 ["act","Qadam ba qadam alerts guide kholein","alerts"],
 ["tip","Guide asli screen par har button ko roshan karke dikhata hai aur English, Roman Urdu aur Urdu mein chalta hai."]]],
 [5,"🧩","Acha rule kaise likhein",[
-"Rule shartoon ka majmoa hai. Coin ke alert dene ke liye <b>tamam shartein aik saath poori honi chahiye</b>. Har shart mein Period, Metric, ≥ ya ≤, aur aik number hota hai. Binance Futures page par <b>Open interest change %</b> bhi metric hai, kisi bhi period ke saath (Binance open interest ki history 5 minute ke steps mein deta hai, is liye 1-Minute ke liye Tracelyt har minute khud reading leta hai aur taqreeban aik minute pehle se change dikhata hai. Ye page kholne ke aik do minute baad dikhna shuru hota hai). Jaise: 1-Hour Open interest change % ≥ 5. Kami pakadne ke liye ≤ aur minus number use karo, jaise -5. <b>OI / market cap</b> bhi metric hai (depth metrics ki tarah is mein period nazar-andaz hota hai).",
+"Rule shartoon ka majmoa hai. Coin ke alert dene ke liye <b>tamam shartein aik saath poori honi chahiye</b>. Har shart mein Period, Metric, ≥ ya ≤, aur aik number hota hai. Binance Futures page par <b>Open interest change %</b> bhi metric hai, 5-Minute se upar kisi bhi period ke saath (Binance open interest 5 minute ke steps mein deta hai, is liye 1-Minute par dash aata hai). Jaise: 1-Hour Open interest change % ≥ 5. Kami pakadne ke liye ≤ aur minus number use karo, jaise -5. <b>OI / market cap</b> bhi metric hai (depth metrics ki tarah is mein period nazar-andaz hota hai).",
 ["ex","Rule \"Early momentum\": 5-Minute Volume Momentum ≥ (aap ka chuna hua number) <b>aur</b> 5-Minute CVD % ≥ 20 <b>aur</b> 5-Minute Price change ≥ 0.5. Aakhri do numbers sirf misaal hain."],
 ["ul",["<b>Cooldown</b>: coin ke alert dene ke baad itne minute tak woh dobara alert nahi dega, taake phone bhar na jaye.","<b>on</b>: rule ko delete kiye baghair band karein.","<b>+ Condition</b> naya line jodta hai. <b>×</b> aik hata deta hai. <b>Delete rule</b> poora rule hata deta hai.","<b>Alert history</b> mein har alert ki list hoti hai jo chala."]],
 ["warn","Rule aap ke table mein chune hue sab se lambe Period se zyada lamba Period use nahi kar sakta, kyunke Tracelyt utna hi data load karta hai. Aisa rule kabhi nahi chalega."],
@@ -2349,7 +2327,7 @@ s:[
 ["act","قدم بہ قدم الرٹس گائیڈ کھولیں","alerts"],
 ["tip","گائیڈ اصل اسکرین پر ہر بٹن کو روشن کر کے دکھاتی ہے اور انگلش، رومن اردو اور اردو میں چلتی ہے۔"]]],
 [5,"🧩","اچھا رول کیسے لکھیں",[
-"رول شرطوں کا مجموعہ ہے۔ کوائن کے الرٹ دینے کے لیے <b>تمام شرطیں ایک ساتھ پوری ہونی چاہییں</b>۔ ہر شرط میں Period، Metric، <span class=l>≥</span> یا <span class=l>≤</span>، اور ایک نمبر ہوتا ہے۔ <b>Binance Futures</b> کے صفحے پر <b>Open interest change %</b> بھی میٹرک ہے، کسی بھی پیریڈ کے ساتھ (Binance اوپن انٹرسٹ کی ہسٹری <span class=l>5</span> منٹ کے قدموں میں دیتا ہے، اس لیے <span class=l>1-Minute</span> کے لیے <span class=l>Tracelyt</span> ہر منٹ خود ریڈنگ لیتا ہے اور تقریباً ایک منٹ پہلے سے تبدیلی دکھاتا ہے۔ یہ صفحہ کھولنے کے ایک دو منٹ بعد دکھنا شروع ہوتا ہے)۔ جیسے <span class=l>1-Hour Open interest change % ≥ 5</span>۔ کمی پکڑنے کے لیے <span class=l>≤</span> اور مائنس نمبر استعمال کریں، جیسے <span class=l>-5</span>۔ <b>OI / market cap</b> بھی میٹرک ہے (ڈیپتھ میٹرکس کی طرح اس میں پیریڈ نظر انداز ہوتا ہے)۔",
+"رول شرطوں کا مجموعہ ہے۔ کوائن کے الرٹ دینے کے لیے <b>تمام شرطیں ایک ساتھ پوری ہونی چاہییں</b>۔ ہر شرط میں Period، Metric، <span class=l>≥</span> یا <span class=l>≤</span>، اور ایک نمبر ہوتا ہے۔ <b>Binance Futures</b> کے صفحے پر <b>Open interest change %</b> بھی میٹرک ہے، <span class=l>5-Minute</span> سے اوپر کسی بھی پیریڈ کے ساتھ (Binance اوپن انٹرسٹ <span class=l>5</span> منٹ کے قدموں میں دیتا ہے، اس لیے <span class=l>1-Minute</span> پر ڈیش آتا ہے)۔ جیسے <span class=l>1-Hour Open interest change % ≥ 5</span>۔ کمی پکڑنے کے لیے <span class=l>≤</span> اور مائنس نمبر استعمال کریں، جیسے <span class=l>-5</span>۔ <b>OI / market cap</b> بھی میٹرک ہے (ڈیپتھ میٹرکس کی طرح اس میں پیریڈ نظر انداز ہوتا ہے)۔",
 ["ex","رول <span class=l>Early momentum</span>: <span class=l>5-Minute Volume Momentum</span> ≥ (آپ کا چنا ہوا نمبر) <b>اور</b> <span class=l>5-Minute CVD % ≥ 20</span> <b>اور</b> <span class=l>5-Minute Price change ≥ 0.5</span>۔ آخری دو نمبرز صرف مثال ہیں۔"],
 ["ul",["<b>Cooldown</b>: کوائن کے الرٹ دینے کے بعد اتنے منٹ تک وہ دوبارہ الرٹ نہیں دے گا، تاکہ فون بھر نہ جائے۔","<b>on</b>: رول کو ڈیلیٹ کیے بغیر بند کریں۔","<b>+ Condition</b> نئی لائن جوڑتا ہے۔ <b>×</b> ایک ہٹا دیتا ہے۔ <b>Delete rule</b> پورا رول ہٹا دیتا ہے۔","<b>Alert history</b> میں ہر چلنے والے الرٹ کی فہرست ہوتی ہے۔"]],
 ["warn","رول آپ کے ٹیبل میں چنے ہوئے سب سے لمبے Period سے زیادہ لمبا Period استعمال نہیں کر سکتا، کیونکہ Tracelyt اتنا ہی ڈیٹا لوڈ کرتا ہے۔ ایسا رول کبھی نہیں چلے گا۔"],
