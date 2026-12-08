@@ -1427,7 +1427,7 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
 <div id=&quot;bar&quot;>
  <div class=&quot;grp seg&quot; id=&quot;sy&quot;></div>
  <div class=&quot;grp seg&quot; id=&quot;tf&quot;></div>
- <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Sensitivity</span><select id=&quot;sn&quot; title=&quot;How big a swing must be to count. Lower = more detail, higher = only the major structure&quot;><option value=&quot;3&quot;>Detailed</option><option value=&quot;5&quot;>Normal</option><option value=&quot;8&quot;>Major only</option></select></div>
+ <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Sensitivity</span><select id=&quot;sn&quot; title=&quot;How big a swing must be to count. Lower = more detail, higher = only the big swings&quot;><option value=&quot;3&quot;>Detailed</option><option value=&quot;5&quot;>Normal</option><option value=&quot;8&quot;>Major only</option></select></div>
  <div class=&quot;grp&quot;><button class=&quot;chip&quot; id=&quot;fit&quot; title=&quot;Fit the latest candles&quot;>Reset view</button></div>
  <div id=&quot;live&quot;><i></i><span id=&quot;lt&quot;>connecting</span></div>
 </div>
@@ -1489,17 +1489,6 @@ function trendOf(Z){const H=Z.filter(p=>p.k==&quot;H&quot;).slice(-2),L=Z.filter
  if(!hu&amp;&amp;!lu)return{dir:&quot;down&quot;,why:&quot;lower highs and lower lows&quot;};
  return{dir:&quot;range&quot;,why:hu?&quot;higher high but lower low&quot;:&quot;lower high but higher low&quot;}}
 
-// Break of structure (BOS) = a close beyond the last swing in the trend direction.
-// Change of character (CHoCH) = the first close beyond the last swing against the trend.
-function structure(C,n,P){const ev=[];let tr=0,lh=null,ll=null,pi=0;
- for(let i=0;i<C.length;i++){
-  while(pi<P.length&amp;&amp;P[pi].i+n<=i){const p=P[pi++];if(p.k==&quot;H&quot;)lh=p;else ll=p}
-  if(lh&amp;&amp;C[i].c>lh.p){ev.push({i,t:C[i].t,type:tr==-1?&quot;CHoCH&quot;:&quot;BOS&quot;,dir:&quot;bull&quot;,lvl:lh.p,from:lh.i});tr=1;lh=null}
-  else if(ll&amp;&amp;C[i].c<ll.p){ev.push({i,t:C[i].t,type:tr==1?&quot;CHoCH&quot;:&quot;BOS&quot;,dir:&quot;bear&quot;,lvl:ll.p,from:ll.i});tr=-1;ll=null}}
- return{ev,trend:tr}}
-
-// Support and resistance zones. Every real swing (zigzag) is one touch. A touch covers the rejection area of its candle:
-// from the wick tip to the edge of the body. Touches that sit close together make one zone, more touches = stronger.
 function srZones(C,Z,A){const L=C.length,a=A[L-1],price=C[L-1].c,thr=mx(.7*a,price*.0004),minW=.25*a;
  const pts=Z.map(p=>{const c=C[p.i],top=p.k==&quot;H&quot;,lo=top?mx(c.o,c.c):c.l,hi=top?c.h:mn(c.o,c.c),m=(lo+hi)/2,w=mx(hi-lo,minW);
   return{i:p.i,k:p.k,lo:m-w/2,hi:m+w/2,m}}).sort((x,y)=>x.m-y.m),cl=[];let cur=null;
@@ -1521,7 +1510,7 @@ function pickZones(zs){const S=zs.filter(z=>z.role==&quot;S&quot;).sort((x,y)=>y
  R=zs.filter(z=>z.role==&quot;R&quot;).sort((x,y)=>x.lo-y.lo).slice(0,3),M=zs.filter(z=>z.role==&quot;M&quot;).slice(0,2);
  return S.concat(R,M)}
 
-// Breakout (close beyond a zone), fakeout (it closes back inside within 3 candles), retest, and wick sweeps
+// Breakout (close beyond a zone), fakeout (it closes back inside within 3 candles), retest, and wick rejections (the type is still called SWEEP)
 function zoneEvents(C,A,zs,M=60){const ev=[],L=C.length;
  const fmt=v=>v;
  for(const z of zs){const found={};
@@ -1536,8 +1525,8 @@ function zoneEvents(C,A,zs,M=60){const ev=[],L=C.length;
     if(back>=0)found.fd={i:back,t:C[back].t,type:&quot;FAKE&quot;,dir:&quot;bull&quot;,lvl:z.lo,z,txt:&quot;Fakeout below support (bear trap)&quot;};
     else{found.bd={i,t:c.t,type:&quot;BRK&quot;,dir:&quot;bear&quot;,lvl:z.lo,z,txt:&quot;Breakdown below support&quot;};
      for(let j=i+1;j<L;j++)if(C[j].h>=z.lo&amp;&amp;C[j].c<z.lo){found.rd={i:j,t:C[j].t,type:&quot;RETEST&quot;,dir:&quot;bear&quot;,lvl:z.lo,z,txt:&quot;Retest of broken support held&quot;};break}}}
-   if(c.h>z.hi+.1*a&amp;&amp;c.c<z.hi&amp;&amp;pc<z.hi)found.su={i,t:c.t,type:&quot;SWEEP&quot;,dir:&quot;bear&quot;,lvl:z.hi,z,txt:&quot;Liquidity sweep above resistance, closed back below&quot;};
-   if(c.l<z.lo-.1*a&amp;&amp;c.c>z.lo&amp;&amp;pc>z.lo)found.sd={i,t:c.t,type:&quot;SWEEP&quot;,dir:&quot;bull&quot;,lvl:z.lo,z,txt:&quot;Liquidity sweep below support, closed back above&quot;}}
+   if(c.h>z.hi+.1*a&amp;&amp;c.c<z.hi&amp;&amp;pc<z.hi)found.su={i,t:c.t,type:&quot;SWEEP&quot;,dir:&quot;bear&quot;,lvl:z.hi,z,txt:&quot;Wick above resistance, closed back below (rejection)&quot;};
+   if(c.l<z.lo-.1*a&amp;&amp;c.c>z.lo&amp;&amp;pc>z.lo)found.sd={i,t:c.t,type:&quot;SWEEP&quot;,dir:&quot;bull&quot;,lvl:z.lo,z,txt:&quot;Wick below support, closed back above (rejection)&quot;}}
   for(const k in found)ev.push(found[k])}
  return ev}
 
@@ -1600,7 +1589,13 @@ function candlePatterns(C,A,zones){const out=[],L=C.length;
   if(bd(c)>=.9*r&amp;&amp;r>=1.3*a)add(up(c)?&quot;Bullish marubozu&quot;:&quot;Bearish marubozu&quot;,up(c)?&quot;bull&quot;:&quot;bear&quot;,1,0)}
  return out}
 
-// ---------- chart patterns (built on the zigzag swings) ----------
+// ---------- chart patterns ----------
+// Rules (all on closed candles, all measured in ATR so they work on any market and timeframe):
+//  - lines and necklines run along candle BODIES; a wick may poke through, a body may not
+//  - a pattern is only shown while it is &quot;live&quot;: still forming near the price, or broken out in the last 15 candles
+//  - a pattern must be big enough (3+ ATR tall) and reversal patterns need a trend before them
+const bTop=c=>mx(c.o,c.c),bBot=c=>mn(c.o,c.c);
+const zb=(C,z)=>z.k==&quot;H&quot;?bTop(C[z.i]):bBot(C[z.i]);   // body price of a swing: top of the body for a high, bottom for a low
 // First candle from `from` that closes beyond line fn by 0.1 ATR (dir +1 above, -1 below)
 function firstClose(C,A,from,fn,dir){for(let i=mx(0,from);i<C.length;i++){const x=fn(i),a=.1*A[i];if(dir>0?C[i].c>x+a:C[i].c<x-a)return i}return -1}
 // Fakeout rule: a breakout counts as failed when a close is back on the other side within 3 candles
@@ -1608,73 +1603,105 @@ function judge(C,A,from,fn,dir){const L=C.length,b=firstClose(C,A,from,fn,dir);
  if(b<0)return{st:&quot;forming&quot;,b:-1};
  for(let j=b+1;j<=mn(b+3,L-1);j++)if(dir>0?C[j].c<fn(j):C[j].c>fn(j))return{st:&quot;failed&quot;,b,f:j};
  return{st:&quot;confirmed&quot;,b}}
+const LIVE=15;   // a breakout older than this many candles is history, not a live pattern
 
 // Double and triple tops and bottoms
 function doubles(C,A,Z){const out=[],L=C.length;
- for(let k=0;k+2<Z.length;k++){const p1=Z[k],m=Z[k+1],p2=Z[k+2],top=p1.k==&quot;H&quot;;
-  if(L-1-p2.i>90)continue;
-  const a=A[p2.i],tol=mx(.6*a,p1.p*.0002);
-  if(ab(p1.p-p2.p)>tol*1.5||p2.i-p1.i<5)continue;
-  const pk=top?mx(p1.p,p2.p):mn(p1.p,p2.p),depth=top?mn(p1.p,p2.p)-m.p:m.p-mx(p1.p,p2.p);
-  if(depth<1.5*A[m.i])continue;
-  let bad=0;for(let i=p1.i;i<=p2.i;i++)if(top?C[i].h>pk+tol*1.5:C[i].l<pk-tol*1.5)bad=1;
-  if(bad)continue;
-  let name=top?&quot;Double top&quot;:&quot;Double bottom&quot;,pts=[p1,m,p2],neck=m.p;
-  const p0=Z[k-2],m0=Z[k-1];
-  if(p0&amp;&amp;p0.k==p1.k&amp;&amp;ab(p0.p-p1.p)<=tol*1.5&amp;&amp;ab(m0.p-m.p)<=tol*1.5&amp;&amp;p1.i-p0.i>=5){name=top?&quot;Triple top&quot;:&quot;Triple bottom&quot;;pts=[p0,m0,p1,m,p2];neck=top?mn(m0.p,m.p):mx(m0.p,m.p)}
-  const fn=()=>neck,j=judge(C,A,p2.i+1,fn,top?-1:1);
-  const inv=firstClose(C,A,p2.i+1,()=>pk,top?1:-1);
-  if(inv>=0&amp;&amp;(j.b<0||inv<j.b))continue;
-  if(j.b>=0&amp;&amp;L-1-(j.f||j.b)>40)continue;
-  const h=ab(pk-neck);
-  out.push({name,dir:top?&quot;bear&quot;:&quot;bull&quot;,st:j.st,b:j.b,f:j.f,i0:pts[0].i,i1:p2.i,pts,neck:{a:{i:pts[0].i,p:neck},b:{i:p2.i,p:neck}},fn,target:top?neck-h:neck+h})}
- // the triple version replaces the double that ends at the same swing
- return out.filter(o=>!(o.name.startsWith(&quot;Double&quot;)&amp;&amp;out.some(q=>q.name.startsWith(&quot;Triple&quot;)&amp;&amp;q.i1==o.i1)))}
+ for(let k=1;k+2<Z.length;k++){const z0=Z[k-1],p1=Z[k],top=p1.k==&quot;H&quot;,sg=top?1:-1,wick=i=>top?C[i].h:C[i].l;
+  // a double uses peaks k and k+2, a triple uses k, k+2 and k+4 (the troughs sit between them)
+  for(const nPk of[3,2]){const e=k+2*(nPk-1);if(e>=Z.length)continue;
+   const pk3=[],tr=[];for(let x=0;x<nPk;x++){pk3.push(Z[k+2*x]);if(x)tr.push(Z[k+2*x-1])}
+   const p2=pk3[nPk-1];if(L-1-p2.i>40)continue;
+   const a=A[p2.i],ys=pk3.map(q=>zb(C,q)),yt=tr.map(q=>zb(C,q)),pk=top?mx(...ys):mn(...ys),shallow=top?mn(...ys):mx(...ys),neck=top?mn(...yt):mx(...yt),depth=sg*(shallow-neck);
+   if(depth<3*a)continue;                                   // big enough to matter
+   const dt=p2.i-p1.i;if(dt<8*(nPk-1)||dt>90*(nPk-1))continue;
+   if(tr.some((q,x)=>q.i-pk3[x].i<3||pk3[x+1].i-q.i<3))continue;
+   const tol=mn(.22*depth,a);if(mx(...ys)-mn(...ys)>tol)continue;   // the peaks are level
+   if(nPk==3&amp;&amp;mx(...yt)-mn(...yt)>.5*depth)continue;
+   if(!(sg*(zb(C,z0)-neck)<0&amp;&amp;sg*(ys[0]-zb(C,z0))>=.8*depth))continue;   // a real move up (or down) came into the first peak
+   let bad=0;for(let i=mx(0,p1.i-12);i<=p2.i;i++){const bd=top?bTop(C[i]):bBot(C[i]);if(sg*(bd-pk)>.35*a)bad=1;if(sg*(wick(i)-pk)>1.2*a)bad=1}
+   if(bad)continue;                                         // the peaks are the extremes of the area
+   const pts=[];for(let x=0;x<nPk;x++){pts.push(pk3[x]);if(x<nPk-1)pts.push(tr[x])}
+   const fn=()=>neck,j=judge(C,A,p2.i+1,fn,top?-1:1),inv=firstClose(C,A,p2.i+1,()=>pk,top?1:-1);
+   if(inv>=0&amp;&amp;(j.b<0||inv<j.b))continue;                    // price went on beyond the peaks: not a reversal
+   if(j.b>=0&amp;&amp;L-1-(j.f||j.b)>LIVE)continue;
+   const h=ab(pk-neck);
+   out.push({kind:&quot;double&quot;,name:(nPk==3?&quot;Triple &quot;:&quot;Double &quot;)+(top?&quot;top&quot;:&quot;bottom&quot;),dir:top?&quot;bear&quot;:&quot;bull&quot;,st:j.st,b:j.b,f:j.f,i0:p1.i,i1:p2.i,pts:pts.map(q=>({i:q.i,p:zb(C,q),k:q.k})),neck:{a:{i:p1.i,p:neck},b:{i:p2.i,p:neck}},fn,target:top?neck-h:neck+h,
+    q:(nPk==3?6:5)+(1-(mx(...ys)-mn(...ys))/tol)+mn(depth/a,8)/4})}}
+ // a triple replaces the double that starts at the same peak
+ return out.filter(o=>!(o.name.startsWith(&quot;Double&quot;)&amp;&amp;out.some(q=>q.name.startsWith(&quot;Triple&quot;)&amp;&amp;q.i0==o.i0)))}
 
 // Head and shoulders, and the inverse
 function headShoulders(C,A,Z){const out=[],L=C.length;
- for(let k=0;k+4<Z.length;k++){const ls=Z[k],l1=Z[k+1],hd=Z[k+2],l2=Z[k+3],rs=Z[k+4],top=ls.k==&quot;H&quot;;
-  if(L-1-rs.i>90)continue;
-  const a=A[rs.i],ex=top?mn(l1.p,l2.p):mx(l1.p,l2.p),hgt=ab(hd.p-ex);
-  const headOK=top?(hd.p>ls.p+.5*a&amp;&amp;hd.p>rs.p+.5*a):(hd.p<ls.p-.5*a&amp;&amp;hd.p<rs.p-.5*a);
-  if(!headOK||hgt<2*a)continue;
-  if(ab(ls.p-rs.p)>mx(a,.3*hgt)||ab(l1.p-l2.p)>.6*hgt)continue;
-  const sl=(l2.p-l1.p)/(l2.i-l1.i),nk=i=>l1.p+sl*(i-l1.i);
-  const j=judge(C,A,rs.i+1,nk,top?-1:1),inv=firstClose(C,A,rs.i+1,()=>hd.p,top?1:-1);
+ for(let k=1;k+4<Z.length;k++){const z0=Z[k-1],ls=Z[k],l1=Z[k+1],hd=Z[k+2],l2=Z[k+3],rs=Z[k+4],top=ls.k==&quot;H&quot;,sg=top?1:-1;
+  if(L-1-rs.i>35)continue;
+  const a=A[rs.i],yl=zb(C,ls),yh=zb(C,hd),yr=zb(C,rs),n1=zb(C,l1),n2=zb(C,l2);
+  const nk=i=>n1+(n2-n1)/(l2.i-l1.i)*(i-l1.i),hH=sg*(yh-nk(hd.i));
+  if(hH<3*a)continue;                                              // tall enough
+  const sL=sg*(yl-nk(ls.i)),sR=sg*(yr-nk(rs.i));
+  if(sL<.4*hH||sR<.4*hH)continue;                                  // both shoulders stand clear of the neckline
+  if(sg*(yh-yl)<.25*hH||sg*(yh-yr)<.25*hH)continue;                  // the head is clearly the highest (lowest)
+  if(ab(sL-sR)>.35*mx(sL,sR))continue;                             // shoulders about the same size
+  const tl=hd.i-ls.i,tr=rs.i-hd.i;if(tl<4||tr<4||tl/tr>2.6||tr/tl>2.6)continue;   // about symmetrical in time
+  if(ab(n1-n2)>.5*hH)continue;                                     // neckline not too steep
+  if(!(sg*(n1-zb(C,z0))>=0))continue;                              // a move up (or down) came into the left shoulder
+  let bad=0;for(let i=ls.i;i<=rs.i;i++)if(i!=hd.i&amp;&amp;sg*((top?C[i].h:C[i].l)-(top?C[hd.i].h:C[hd.i].l))>.3*a)bad=1;
+  if(bad)continue;
+  const j=judge(C,A,rs.i+1,nk,top?-1:1),inv=firstClose(C,A,rs.i+1,()=>(top?C[hd.i].h:C[hd.i].l),top?1:-1);
   if(inv>=0&amp;&amp;(j.b<0||inv<j.b))continue;
-  if(j.b>=0&amp;&amp;L-1-(j.f||j.b)>40)continue;
-  const h=ab(hd.p-nk(hd.i)),at=j.b>=0?j.b:L-1;
-  out.push({name:top?&quot;Head and shoulders&quot;:&quot;Inverse head and shoulders&quot;,dir:top?&quot;bear&quot;:&quot;bull&quot;,st:j.st,b:j.b,f:j.f,i0:ls.i,i1:rs.i,pts:[ls,l1,hd,l2,rs],neck:{a:{i:l1.i,p:l1.p},b:{i:l2.i,p:l2.p}},fn:nk,target:top?nk(at)-h:nk(at)+h})}
+  if(j.b>=0&amp;&amp;L-1-(j.f||j.b)>LIVE)continue;
+  const at=j.b>=0?j.b:L-1;
+  out.push({kind:&quot;hs&quot;,name:top?&quot;Head and shoulders&quot;:&quot;Inverse head and shoulders&quot;,dir:top?&quot;bear&quot;:&quot;bull&quot;,st:j.st,b:j.b,f:j.f,i0:ls.i,i1:rs.i,
+   pts:[ls,l1,hd,l2,rs].map(q=>({i:q.i,p:zb(C,q),k:q.k})),neck:{a:{i:l1.i,p:n1},b:{i:l2.i,p:n2}},fn:nk,target:nk(at)-sg*hH,
+   q:7+(1-ab(sL-sR)/(.35*mx(sL,sR)))+mn(hH/a,10)/5})}
  return out}
 
-// Two trend lines around price: triangles, wedges, channels and rectangles
-function twoLine(C,A,Z){const out=[],L=C.length,Hs=Z.filter(p=>p.k==&quot;H&quot;),Ls=Z.filter(p=>p.k==&quot;L&quot;);
- for(const m of[3,2]){const H=Hs.slice(-m),W=Ls.slice(-m);if(H.length<m||W.length<m)continue;
-  const i0=mn(H[0].i,W[0].i),i1=mx(H[m-1].i,W[m-1].i);
-  if(i1-i0<12||i1-i0>120||L-1-i1>mx(10,(i1-i0)*.6))continue;   // 120 candles at most: a longer 'wedge' is just a trend
-  const hA=H[0],hB=H[m-1],lA=W[0],lB=W[m-1];if(hB.i-hA.i<4||lB.i-lA.i<4)continue;
-  const up=i=>hA.p+(hB.p-hA.p)/(hB.i-hA.i)*(i-hA.i),lo=i=>lA.p+(lB.p-lA.p)/(lB.i-lA.i)*(i-lA.i);
-  const a=A[L-1],tol=mx(a,hA.p*.0002);
-  if(m==3&amp;&amp;(ab(H[1].p-up(H[1].i))>tol||ab(W[1].p-lo(W[1].i))>tol))continue;
-  const gS=up(i0)-lo(i0),gE=up(i1)-lo(i1);if(gS<2*a||gE<=0)continue;
-  let bad=0;for(let i=i0;i<=i1;i++)if(C[i].c>up(i)+.5*a||C[i].c<lo(i)-.5*a)bad++;
-  if(bad>1)continue;
-  const du=up(i1)-up(i0),dl=lo(i1)-lo(i0),f=.12*gS,s=.2*gS;
-  const fU=ab(du)<=f,fL=ab(dl)<=f,uU=du>=s,dU=du<=-s,uL=dl>=s,dL=dl<=-s;
-  if(!(fU||uU||dU)||!(fL||uL||dL))continue;
-  const conv=gE<=.75*gS,par=gE>=.85*gS&amp;&amp;gE<=1.15*gS;let name,dir=&quot;neutral&quot;;
+// Candidate straight lines through swing highs (top=true) or swing lows, drawn along the candle bodies.
+// A line needs 2+ touches and no candle body may cut through it before it is broken.
+function lineCands(C,A,P,top,lo){const L=C.length,pts=P.filter(p=>p.k==(top?&quot;H&quot;:&quot;L&quot;)&amp;&amp;p.i>=lo),cands=[],bp=i=>top?bTop(C[i]):bBot(C[i]);
+ for(let x=0;x<pts.length;x++)for(let y=x+1;y<pts.length;y++){
+  const pa=pts[x],pb=pts[y];if(pb.i-pa.i<5)continue;
+  const ya=bp(pa.i),m=(bp(pb.i)-ya)/(pb.i-pa.i),fn=i=>ya+m*(i-pa.i);
+  let brk=-1;for(let i=pa.i+1;i<L;i++){const t=.15*A[i];if(top?C[i].c>fn(i)+t:C[i].c<fn(i)-t){brk=i;break}}
+  const end=brk<0?L-1:brk-1;if(end<pb.i)continue;
+  let cut=0;for(let i=pa.i;i<=end;i++)if(top?bTop(C[i])>fn(i)+.25*A[i]:bBot(C[i])<fn(i)-.25*A[i]){cut=1;break}
+  if(cut)continue;
+  const tol=mx(.3*A[pb.i],ya*.0002),tc=[];
+  for(const q of pts){if(q.i<pa.i||q.i>end)continue;const c=C[q.i],f=fn(q.i);
+   if(top?(bTop(c)<=f+tol&amp;&amp;c.h>=f-tol):(bBot(c)>=f-tol&amp;&amp;c.l<=f+tol))tc.push(q.i)}
+  if(tc.length<2||tc[0]!=pa.i||tc[tc.length-1]!=pb.i&amp;&amp;tc[tc.length-1]<pb.i)continue;
+  cands.push({fn,brk,tc})}
+ return cands}
+
+// Two trend lines around price: triangles, wedges, channels and rectangles. Needs 5+ touches in all.
+function twoLine(C,A,P){const out=[],L=C.length,lo=mx(0,L-170),UH=lineCands(C,A,P,true,lo),LW=lineCands(C,A,P,false,lo);
+ for(const u of UH)for(const w of LW){
+  const bs=[u.brk,w.brk].filter(x=>x>=0),b=bs.length?mn(...bs):-1,cut=b>=0?b-1:L-1,bd=b<0?0:(u.brk==b?1:-1);
+  const ut=u.tc.filter(i=>i<=cut),wt=w.tc.filter(i=>i<=cut);
+  if(ut.length<2||wt.length<2||ut.length+wt.length<5)continue;
+  const i0=mn(ut[0],wt[0]),ic=mx(ut[0],wt[0]),tE=mx(ut[ut.length-1],wt[wt.length-1]),width=tE-i0,a=A[tE];
+  if(width<16||width>100||tE-ic<.65*width)continue;                                  // compact, and both lines start at about the same time
+  if(ut[ut.length-1]-ut[0]<.45*width||wt[wt.length-1]-wt[0]<.45*width)continue;     // both lines hold most of the formation
+  const up=u.fn,lw=w.fn,gS=up(ic)-lw(ic),gE=up(tE)-lw(tE);                          // measured where both lines exist
+  if(gS<4*a||gE<.5*a)continue;
+  if(b<0){if(L-1-tE>mx(6,.3*width)||up(L-1)-lw(L-1)<.5*a)continue}                 // live: price still inside, last touch recent
+  else{let st0=&quot;confirmed&quot;;for(let j=b+1;j<=mn(b+3,L-1);j++)if(bd>0?C[j].c<up(j):C[j].c>lw(j)){st0=&quot;failed&quot;;break}
+   if(L-1-(st0==&quot;failed&quot;?mn(b+3,L-1):b)>LIVE)continue}
+  const du=up(tE)-up(ic),dl=lw(tE)-lw(ic),t=.15*gS,fU=ab(du)<=t,fL=ab(dl)<=t,uU=du>t,dU=du<-t,uL=dl>t,dL=dl<-t;
+  const conv=gE<=.72*gS,par=gE>=.85*gS&amp;&amp;gE<=1.2*gS;let name,dir=&quot;neutral&quot;;
   if(par){if(fU&amp;&amp;fL)name=&quot;Rectangle&quot;;else if(uU&amp;&amp;uL)name=&quot;Ascending channel&quot;;else if(dU&amp;&amp;dL)name=&quot;Descending channel&quot;;else continue}
   else if(conv){if(fU&amp;&amp;uL){name=&quot;Ascending triangle&quot;;dir=&quot;bull&quot;}else if(fL&amp;&amp;dU){name=&quot;Descending triangle&quot;;dir=&quot;bear&quot;}else if(dU&amp;&amp;uL)name=&quot;Symmetrical triangle&quot;;else if(uU&amp;&amp;uL){name=&quot;Rising wedge&quot;;dir=&quot;bear&quot;}else if(dU&amp;&amp;dL){name=&quot;Falling wedge&quot;;dir=&quot;bull&quot;}else continue}
   else continue;
-  const bu=firstClose(C,A,i1+1,up,1),bl=firstClose(C,A,i1+1,lo,-1);let st=&quot;forming&quot;,b=-1,bd=0;
-  if(bu>=0&amp;&amp;(bl<0||bu<bl)){b=bu;bd=1}else if(bl>=0){b=bl;bd=-1}
-  if(b>=0){st=&quot;confirmed&quot;;for(let j=b+1;j<=mn(b+3,L-1);j++)if(bd>0?C[j].c<up(j):C[j].c>lo(j)){st=&quot;failed&quot;;break}}
-  if(b>=0&amp;&amp;L-1-b>40)continue;
-  let target=null;if(b>=0&amp;&amp;st==&quot;confirmed&quot;&amp;&amp;!name.includes(&quot;channel&quot;))target=name.includes(&quot;wedge&quot;)?(bd>0?up(i0):lo(i0)):(bd>0?up(b)+gS:lo(b)-gS);
-  if(b>=0&amp;&amp;(name==&quot;Rectangle&quot;||name.includes(&quot;channel&quot;)||(name.includes(&quot;triangle&quot;)&amp;&amp;dir==&quot;neutral&quot;)))dir=bd>0?&quot;bull&quot;:&quot;bear&quot;;
-  out.push({name,dir,st,b,bd,m,i0,i1,up,lo,upper:{a:{i:i0,p:up(i0)},b:{i:i1,p:up(i1)}},lower:{a:{i:i0,p:lo(i0)},b:{i:i1,p:lo(i1)}},target,pts:H.concat(W).sort((x,y)=>x.i-y.i)});
-  break}
- return out}
+  if((name==&quot;Rectangle&quot;||name.includes(&quot;channel&quot;))&amp;&amp;ut.length+wt.length<6)continue;   // channels and rectangles need 6 touches: they are easier to see by accident
+  if(name.includes(&quot;wedge&quot;)&amp;&amp;(ab(du)>1.3*gS||ab(dl)>1.3*gS))continue;                 // a wedge is a squeeze, not a long trend leg
+  if(ic-i0>.3*width)continue;
+  let st=&quot;forming&quot;;if(b>=0){st=&quot;confirmed&quot;;for(let j=b+1;j<=mn(b+3,L-1);j++)if(bd>0?C[j].c<up(j):C[j].c>lw(j)){st=&quot;failed&quot;;break}}
+  if(b>=0)dir=bd>0?&quot;bull&quot;:&quot;bear&quot;;
+  let target=null;if(b>=0&amp;&amp;st==&quot;confirmed&quot;&amp;&amp;!name.includes(&quot;channel&quot;))target=name.includes(&quot;wedge&quot;)?(bd>0?up(ic):lw(ic)):(bd>0?up(b)+gS:lw(b)-gS);
+  out.push({kind:&quot;two&quot;,name,dir,st,b,bd,n:ut.length+wt.length,i0,i1:tE,up,lo:lw,upper:{a:{i:ut[0],p:up(ut[0])},b:{i:tE,p:up(tE)}},lower:{a:{i:wt[0],p:lw(wt[0])},b:{i:tE,p:lw(tE)}},target,
+   pts:ut.map(i=>({i,p:up(i),k:&quot;H&quot;})).concat(wt.map(i=>({i,p:lw(i),k:&quot;L&quot;}))).sort((x,y)=>x.i-y.i),
+   q:2+ut.length+wt.length+mn(width/30,2)+mn(gS/a/6,1)-(b<0?(L-1-tE)/mx(10,width):0)})}
+ out.sort((x,y)=>y.q-x.q);return out.slice(0,1)}
 
 // least-squares slope of the closes between two candles (price per candle)
 function lsq(C,i0,i1){const n=i1-i0+1;if(n<2)return 0;let sx=0,sy=0,sxy=0,sxx=0;for(let i=i0;i<=i1;i++){const x=i-i0,y=C[i].c;sx+=x;sy+=y;sxy+=x*y;sxx+=x*x}return(n*sxy-sx*sy)/(n*sxx-sx*sx||1)}
@@ -1688,112 +1715,71 @@ function flags(C,A,Z){const out=[],L=C.length;
   const end=e>=0?e-1:L-1,n=end-p1.i;if(n<5||n>30)continue;
   let hh=-1/0,ll=1/0;for(let i=p1.i+1;i<=end;i++){hh=mx(hh,C[i].h);ll=mn(ll,C[i].l)}
   if(upP?ll<p1.p-.5*pole:hh>p1.p+.5*pole)continue;       // pulled back more than half the pole
-  const half=p1.i+1+Math.floor(n/2);let r1=0,r2=0,h1=-1/0,l1=1/0,h2=-1/0,l2=1/0;
-  for(let i=p1.i+1;i<=end;i++){if(i<half){h1=mx(h1,C[i].h);l1=mn(l1,C[i].l)}else{h2=mx(h2,C[i].h);l2=mn(l2,C[i].l)}}
-  r1=h1-l1;r2=h2-l2;const sl=lsq(C,p1.i+1,mx(p1.i+3,end-2)),against=upP?sl<=.02*a:sl>=-.02*a,pen=r1>0&amp;&amp;r2<.7*r1;
+  const half=p1.i+1+Math.floor(n/2);let h1=-1/0,l1=1/0,h2=-1/0,l2=1/0,ih1=0,il1=0,ih2=0,il2=0;
+  for(let i=p1.i+1;i<=end;i++){if(i<half){if(C[i].h>h1){h1=C[i].h;ih1=i}if(C[i].l<l1){l1=C[i].l;il1=i}}else{if(C[i].h>h2){h2=C[i].h;ih2=i}if(C[i].l<l2){l2=C[i].l;il2=i}}}
+  const r1=h1-l1,r2=h2-l2,sl=lsq(C,p1.i+1,mx(p1.i+3,end-2)),against=upP?sl<=.02*a:sl>=-.02*a,pen=r1>0&amp;&amp;r2<.7*r1;
   if(!against&amp;&amp;!pen)continue;
+  if(ih2<=ih1||il2<=il1)continue;
   let st=&quot;forming&quot;,b=-1;
   if(e>=0){b=e;st=&quot;confirmed&quot;;for(let j=e+1;j<=mn(e+3,L-1);j++)if(upP?C[j].c<p1.p:C[j].c>p1.p){st=&quot;failed&quot;;break}}
-  if(b>=0&amp;&amp;L-1-b>40)continue;
-  out.push({name:(upP?&quot;Bull &quot;:&quot;Bear &quot;)+(pen&amp;&amp;!against?&quot;pennant&quot;:pen&amp;&amp;Math.abs(sl)<.02*a?&quot;pennant&quot;:&quot;flag&quot;),dir:upP?&quot;bull&quot;:&quot;bear&quot;,st,b,i0:s0,i1:end,pole:{a:{i:s0,p:upP?C[s0].l:C[s0].h},b:p1},box:{i0:p1.i,i1:end,hi:hh,lo:ll},target:b>=0?(upP?C[b].c+pole:C[b].c-pole):null,pts:[{i:s0,p:upP?C[s0].l:C[s0].h},p1]});
+  if(b>=0&amp;&amp;L-1-(st==&quot;failed&quot;?mn(b+3,L-1):b)>LIVE)continue;
+  if(b<0&amp;&amp;L-1-end>0&amp;&amp;false)continue;
+  const sU=(h2-h1)/(ih2-ih1),sL=(l2-l1)/(il2-il1),up=i=>h1+sU*(i-ih1),lw=i=>l1+sL*(i-il1);
+  const pnt=pen&amp;&amp;(sU<-.0*a||true)&amp;&amp;ab(sl)<.02*a||(pen&amp;&amp;!against);
+  out.push({kind:&quot;flag&quot;,name:(upP?&quot;Bull &quot;:&quot;Bear &quot;)+(pen&amp;&amp;sU*sL<0||pen&amp;&amp;!against?&quot;pennant&quot;:&quot;flag&quot;),dir:upP?&quot;bull&quot;:&quot;bear&quot;,st,b,i0:s0,i1:end,pole:{a:{i:s0,p:upP?C[s0].l:C[s0].h},b:{i:p1.i,p:p1.p}},
+   up,lo:lw,upper:{a:{i:ih1,p:h1},b:{i:ih2,p:h2}},lower:{a:{i:il1,p:l1},b:{i:il2,p:l2}},box:{i0:p1.i,i1:end,hi:hh,lo:ll},target:b>=0?(upP?C[b].c+pole:C[b].c-pole):null,
+   pts:[{i:s0,p:upP?C[s0].l:C[s0].h,k:upP?&quot;L&quot;:&quot;H&quot;},{i:p1.i,p:p1.p,k:p1.k}],q:5+mn(pole/a/10,1.5)});
   break}
  return out}
 
-function chartPatterns(C,A,Z){const L=C.length,all=[].concat(doubles(C,A,Z),headShoulders(C,A,Z),twoLine(C,A,Z),flags(C,A,Z));
- const age=o=>L-1-(o.f||(o.b>=0?o.b:o.i1)),pri=o=>/shoulders/.test(o.name)?5:/Triple/.test(o.name)?3.5:/Double|flag|pennant/.test(o.name)?3:o.m==2?2.5:4;   // a two-touch triangle is weaker than a double top
+function chartPatterns(C,A,Z,P){const L=C.length,all=[].concat(doubles(C,A,Z),headShoulders(C,A,Z),twoLine(C,A,P),flags(C,A,Z));
+ const age=o=>L-1-(o.f||(o.b>=0?o.b:o.i1));
  const span=o=>[o.i0,mx(o.i1,o.b>=0?o.b:0)],ov=(x,y)=>{const[a0,a1]=span(x),[b0,b1]=span(y),w=mn(a1,b1)-mx(a0,b0);return w>0?w/mn(a1-a0,b1-b0):0};
- const live=all.filter(o=>age(o)<=60).sort((x,y)=>pri(y)-pri(x)||age(x)-age(y)),keep=[];
- // when two readings cover mostly the same candles, only the more specific one is kept
- for(const o of live)if(!keep.some(q=>ov(o,q)>=.5))keep.push(o);
- return keep.sort((x,y)=>age(x)-age(y)).slice(0,5)}
-
-// ---------- premium / discount and Fibonacci of the last swing leg ----------
-function fib(Z){if(Z.length<2)return null;const a=Z[Z.length-2],b=Z[Z.length-1],up=b.k==&quot;H&quot;,r=ab(b.p-a.p),at=f=>up?b.p-r*f:b.p+r*f;
- return{a,b,up,eq:at(.5),levels:[.382,.5,.618,.786].map(f=>({f,p:at(f)}))}}
-
-// ---------- liquidity: equal highs / equal lows and the sweeps of them ----------
-function liquidity(C,A,Z){const L=C.length,res={lines:[],ev:[]};
- for(const k of[&quot;H&quot;,&quot;L&quot;]){const pts=Z.filter(p=>p.k==k).slice(-8),got=[];
-  for(let x=0;x<pts.length;x++)for(let y=x+1;y<pts.length;y++){
-   const p=pts[x],q=pts[y],a=A[q.i],tol=mx(.3*a,p.p*.00015);if(ab(p.p-q.p)>tol||q.i-p.i<3)continue;
-   const lvl=k==&quot;H&quot;?mx(p.p,q.p):mn(p.p,q.p);let ok=1;
-   for(let i=p.i+1;i<q.i;i++)if(k==&quot;H&quot;?C[i].c>lvl+tol:C[i].c<lvl-tol){ok=0;break}
-   if(!ok)continue;
-   let st=&quot;resting&quot;,at=-1;
-   for(let i=q.i+1;i<L;i++){
-    if(k==&quot;H&quot;?C[i].c>lvl+.1*A[i]:C[i].c<lvl-.1*A[i]){st=&quot;taken&quot;;at=i;break}
-    if(k==&quot;H&quot;?C[i].h>lvl+.05*A[i]:C[i].l<lvl-.05*A[i]){st=&quot;swept&quot;;at=i;break}}
-   if(got.some(g=>ab(g.lvl-lvl)<=tol))continue;
-   got.push({k:k==&quot;H&quot;?&quot;EQH&quot;:&quot;EQL&quot;,lvl,a:p.i,b:q.i,st,at});
-   if(st==&quot;swept&quot;&amp;&amp;L-1-at<=40)res.ev.push({i:at,t:C[at].t,type:&quot;SWEEP&quot;,dir:k==&quot;H&quot;?&quot;bear&quot;:&quot;bull&quot;,lvl,txt:(k==&quot;H&quot;?&quot;Sweep of equal highs&quot;:&quot;Sweep of equal lows&quot;)+&quot;, closed back inside&quot;})}
-  res.lines=res.lines.concat(got)}
- res.lines=res.lines.filter(o=>o.st==&quot;resting&quot;||L-1-o.at<=60);return res}
-
-// ---------- order blocks: the last opposite candle before the move that broke structure ----------
-function orderBlocks(C,A,sev){const L=C.length,out=[];
- for(const e of sev.slice(-8)){const k=e.i,bull=e.dir==&quot;bull&quot;;let j=-1;
-  for(let x=k-1;x>=mx(0,k-12);x--)if(bull?C[x].c<C[x].o:C[x].c>C[x].o){j=x;break}
-  if(j<0)continue;
-  let far=0;for(let x=j+1;x<=k;x++)far=bull?mx(far,C[x].h-C[j].h):mx(far,C[j].l-C[x].l);
-  if(far<A[j])continue;
-  const lo=C[j].l,hi=C[j].h;let st=&quot;fresh&quot;;
-  for(let i=k+1;i<L;i++){if(bull?C[i].c<lo:C[i].c>hi){st=&quot;broken&quot;;break}if(st==&quot;fresh&quot;&amp;&amp;(bull?C[i].l<=hi:C[i].h>=lo))st=&quot;touched&quot;}
-  if(st==&quot;broken&quot;)continue;
-  out.push({i:j,k,dir:e.dir,lo,hi,st,from:e.type})}
- return out}
-
-// ---------- fair value gaps (imbalance): a gap between candle 1 and candle 3 that price has not filled ----------
-function fvgs(C,A){const L=C.length,raw=[];
- for(let i=2;i<L;i++){const a=C[i-2],m=C[i-1],c=C[i];
-  if(c.l>a.h&amp;&amp;c.l-a.h>=.3*A[i]&amp;&amp;m.c>m.o)raw.push({i:i-1,dir:&quot;bull&quot;,lo:a.h,hi:c.l});
-  else if(c.h<a.l&amp;&amp;a.l-c.h>=.3*A[i]&amp;&amp;m.c<m.o)raw.push({i:i-1,dir:&quot;bear&quot;,lo:c.h,hi:a.l})}
- const res=[];
- for(const f of raw){let fill=0,end=-1;
-  for(let j=f.i+2;j<L;j++){
-   if(f.dir==&quot;bull&quot;){if(C[j].l<f.hi)fill=mx(fill,f.hi-mx(C[j].l,f.lo));if(C[j].l<=f.lo){end=j;break}}
-   else{if(C[j].h>f.lo)fill=mx(fill,mn(C[j].h,f.hi)-f.lo);if(C[j].h>=f.hi){end=j;break}}}
-  if(end<0&amp;&amp;L-1-f.i<=150){f.fill=fill/(f.hi-f.lo);res.push(f)}}
- return res.slice(-6)}
+ const live=all.sort((x,y)=>y.q-x.q||age(x)-age(y)),keep=[];
+ // when two readings cover mostly the same candles, only the better one is kept
+ for(const o of live)if(!keep.some(q=>ov(o,q)>=.4))keep.push(o);
+ return keep.slice(0,3)}
 
 // ---------- everything together ----------
-const dn2=d=>d==&quot;bull&quot;?&quot;Bullish&quot;:d==&quot;bear&quot;?&quot;Bearish&quot;:&quot;&quot;;
 function analyze(C,o){o=o||{};const n=o.n||5,L=C.length;if(L<40)return null;
- const A=atr(C),P=pivots(C,n),Z=zigzag(P,A),Zp=zigzag(P,A,3),lab=labels(Z),tr=trendOf(Z),st=structure(C,n,P);   // Zp: coarse swings, only big moves count for chart patterns
+ const A=atr(C),P=pivots(C,n),Z=zigzag(P,A),Zp=zigzag(P,A,3),lab=labels(Z),tr=trendOf(Z);   // Zp: coarse swings, only big moves count for chart patterns
  const all=srZones(C,Z,A),zs=pickZones(all),zev=zoneEvents(C,A,zs),tl=trendlines(C,A,Z),tev=trendlineEvents(C,tl);
- const cn=candlePatterns(C,A,all),cp=chartPatterns(C,A,Zp),fb=fib(Z),lq=liquidity(C,A,Z),ob=orderBlocks(C,A,st.ev),fv=fvgs(C,A);
+ const cn=candlePatterns(C,A,all),cp=chartPatterns(C,A,Zp,P);
  const ev=[];
- for(const e of st.ev)ev.push(Object.assign({},e,{txt:dn2(e.dir)+&quot; &quot;+e.type+(e.type==&quot;CHoCH&quot;?&quot; (trend may be turning &quot;+(e.dir==&quot;bull&quot;?&quot;up&quot;:&quot;down&quot;)+&quot;)&quot;:&quot; (structure continues &quot;+(e.dir==&quot;bull&quot;?&quot;up&quot;:&quot;down&quot;)+&quot;)&quot;)}));
- for(const e of zev.concat(tev,lq.ev))ev.push(e);
+ for(const e of zev.concat(tev))ev.push(e);
  for(const c of cn)ev.push({i:c.i,t:c.t,type:&quot;CNDL&quot;,dir:c.dir,name:c.name,lvl:null,lv:c.lvl,txt:c.name+(c.lvl?&quot; at a key level&quot;:&quot;&quot;)});
  for(const p of cp){
-  if(p.st==&quot;confirmed&quot;)ev.push({i:p.b,t:C[p.b].t,type:&quot;CP&quot;,dir:p.dir,name:p.name,txt:p.name+&quot;: breakout &quot;+(p.bd?p.bd>0?&quot;up&quot;:&quot;down&quot;:p.dir==&quot;bull&quot;?&quot;up&quot;:&quot;down&quot;)});
+  if(p.st==&quot;confirmed&quot;)ev.push({i:p.b,t:C[p.b].t,type:&quot;CP&quot;,dir:p.dir,name:p.name,txt:p.name+&quot;: breakout &quot;+(p.bd?p.bd>0?&quot;up&quot;:&quot;down&quot;:p.dir==&quot;bull&quot;?&quot;up&quot;:&quot;down&quot;)+(p.target!=null?&quot;, target &quot;+(Math.abs(p.target)>=100?p.target.toFixed(2):p.target.toPrecision(5)):&quot;&quot;)});
   if(p.st==&quot;failed&quot;)ev.push({i:p.f||p.b,t:C[p.f||p.b].t,type:&quot;CP&quot;,dir:p.dir==&quot;bull&quot;?&quot;bear&quot;:&quot;bull&quot;,name:p.name,txt:p.name+&quot;: failed breakout (fakeout)&quot;})}
- for(const b of ob)ev.push({i:b.k,t:C[b.k].t,type:&quot;OB&quot;,dir:b.dir,txt:dn2(b.dir)+&quot; order block formed&quot;,lvl:(b.lo+b.hi)/2});
- for(const f of fv)ev.push({i:f.i+1,t:C[f.i+1].t,type:&quot;FVG&quot;,dir:f.dir,txt:dn2(f.dir)+&quot; fair value gap formed&quot;,lvl:(f.lo+f.hi)/2});
  for(const e of ev)e.id=[e.type,e.i,e.dir,e.name||(e.lvl!=null?Math.round(e.lvl*1e4):&quot;&quot;)].join(&quot;|&quot;);
  ev.sort((x,y)=>y.i-x.i);
  const price=C[L-1].c,S=zs.filter(z=>z.role==&quot;S&quot;).sort((x,y)=>y.hi-x.hi)[0],R=zs.filter(z=>z.role==&quot;R&quot;).sort((x,y)=>x.lo-y.lo)[0];
- return{A,P,Z,lab,trend:tr,st,all,zs,zev,tl,tev,cn,cp,fib:fb,lq,ob,fv,ev,price,nearS:S||null,nearR:R||null,n}}
+ return{A,P,Z,lab,trend:tr,all,zs,zev,tl,tev,cn,cp,ev,price,nearS:S||null,nearR:R||null,n}}
 
 // Trend of a higher timeframe (used for the bias row)
 function bias(C,n){if(C.length<40)return null;const A=atr(C);return trendOf(zigzag(pivots(C,n||5),A))}
 
-return{atr,pivots,zigzag,labels,trendOf,structure,srZones,pickZones,zoneEvents,trendlines,trendlineEvents,candlePatterns,doubles,headShoulders,twoLine,flags,chartPatterns,fib,liquidity,orderBlocks,fvgs,analyze,bias};
+return{atr,pivots,zigzag,labels,trendOf,srZones,pickZones,zoneEvents,trendlines,trendlineEvents,candlePatterns,doubles,headShoulders,twoLine,flags,chartPatterns,analyze,bias};
 })();
 if(typeof module!=&quot;undefined&quot;)module.exports=TA;
 </script>
 <script>// Tracelyt Technical: the candle chart, drawn on a canvas.
 // It only reads shared state: K (candles), AN (analysis from tech-engine.js), LAY (which layers are on), V (view), MS (mouse), SY (symbol info)
-const COL={up:&quot;#2fd18b&quot;,dn:&quot;#ff5c6c&quot;,tx:&quot;#e6ebf7&quot;,mut:&quot;#8b97b8&quot;,grid:&quot;#141c36&quot;,ln:&quot;#1f2a4a&quot;,sup:&quot;#2fd18b&quot;,res:&quot;#ff5c6c&quot;,mid:&quot;#ffb703&quot;,tls:&quot;#4cc9f0&quot;,tlr:&quot;#ffb703&quot;,pat:&quot;#b388ff&quot;,ob:&quot;#ff8a2a&quot;,fvg:&quot;#5aa9ff&quot;};
+const COL={up:&quot;#2fd18b&quot;,dn:&quot;#ff5c6c&quot;,tx:&quot;#e6ebf7&quot;,mut:&quot;#8b97b8&quot;,grid:&quot;#141c36&quot;,ln:&quot;#1f2a4a&quot;,sup:&quot;#2fd18b&quot;,res:&quot;#ff5c6c&quot;,mid:&quot;#ffb703&quot;,tls:&quot;#4cc9f0&quot;,tlr:&quot;#ffb703&quot;,pat:&quot;#b388ff&quot;};
 const nf=p=>p.toLocaleString(&quot;en&quot;,{minimumFractionDigits:2,maximumFractionDigits:p>=100?2:p>=1?4:6});
 const G={W:0,H:0,dpr:1,pw:0,ph:0,pp:0,lo:0,hi:1,padR:72,padB:26,used:[]};
 const gx=i=>(i-(V.vr-V.n)+.5)/V.n*G.pw,gy=p=>6+(G.hi-p)/(G.hi-G.lo)*(G.pp-6);
 const idxAt=x=>Math.round(V.vr-V.n+x/G.pw*V.n-.5);
 const AB={&quot;Hammer&quot;:&quot;Hammer&quot;,&quot;Hanging man&quot;:&quot;Hanging man&quot;,&quot;Inverted hammer&quot;:&quot;Inv. hammer&quot;,&quot;Shooting star&quot;:&quot;Shooting star&quot;,&quot;Bullish engulfing&quot;:&quot;Engulfing&quot;,&quot;Bearish engulfing&quot;:&quot;Engulfing&quot;,&quot;Bullish harami&quot;:&quot;Harami&quot;,&quot;Bearish harami&quot;:&quot;Harami&quot;,&quot;Piercing line&quot;:&quot;Piercing&quot;,&quot;Dark cloud cover&quot;:&quot;Dark cloud&quot;,&quot;Tweezer top&quot;:&quot;Tweezer&quot;,&quot;Tweezer bottom&quot;:&quot;Tweezer&quot;,&quot;Morning star&quot;:&quot;Morning star&quot;,&quot;Evening star&quot;:&quot;Evening star&quot;,&quot;Three white soldiers&quot;:&quot;3 soldiers&quot;,&quot;Three black crows&quot;:&quot;3 crows&quot;,&quot;Doji&quot;:&quot;Doji&quot;,&quot;Inside bar&quot;:&quot;Inside bar&quot;,&quot;Bullish marubozu&quot;:&quot;Marubozu&quot;,&quot;Bearish marubozu&quot;:&quot;Marubozu&quot;};
-const EVL={BRK:e=>e.dir==&quot;bull&quot;?&quot;Breakout ↑&quot;:&quot;Breakdown ↓&quot;,FAKE:()=>&quot;Fakeout&quot;,RETEST:()=>&quot;Retest&quot;,SWEEP:()=>&quot;Sweep&quot;,TLB:()=>&quot;Trendline break&quot;,TLF:()=>&quot;Trendline fakeout&quot;};
+const EVL={BRK:e=>e.dir==&quot;bull&quot;?&quot;Breakout ↑&quot;:&quot;Breakdown ↓&quot;,FAKE:()=>&quot;Fakeout&quot;,RETEST:()=>&quot;Retest&quot;,SWEEP:()=>&quot;Rejection&quot;,TLB:()=>&quot;Trendline break&quot;,TLF:()=>&quot;Trendline fakeout&quot;};
 // the zones worth drawing: the 2 nearest supports, the 2 nearest resistances and the zone price is inside
 // a trendline is drawn only while it is relevant: within 12 ATR of the price (a line far above or below the market is just noise)
 function tlNear(o){const n=AN.A.length-1,a=AN.A[n];return Math.abs(o.at(o.brk<0?n:o.brk)-AN.price)<=12*a}
+// at most one support line and one resistance line: a recent break first (that is the signal), otherwise the best line that still holds
+function tlToDraw(){const last=K.length-1,out=[],pl=(LAY&amp;&amp;LAY.pat?AN.cp:[]).filter(p=>p.kind==&quot;two&quot;||p.kind==&quot;flag&quot;),a=AN.A[AN.A.length-1];
+ // a trendline that is the same line as one side of a drawn pattern is left out (the pattern already shows it)
+ const dup=o=>pl.some(p=>[p.up,p.lo].some(f=>{const i1=Math.min(p.i1,AN.A.length-1),i0=Math.max(p.i0,i1-Math.max(4,Math.round((p.i1-p.i0)*.6)));return Math.abs(o.at(i1)-f(i1))<.5*a&amp;&amp;Math.abs(o.at(i0)-f(i0))<.5*a}));
+ for(const k of[&quot;L&quot;,&quot;H&quot;]){const c=AN.tl.filter(o=>o.kind==k&amp;&amp;tlNear(o)&amp;&amp;!dup(o)),rb=c.filter(o=>o.brk>=0&amp;&amp;last-o.brk<=12).sort((a,b)=>b.brk-a.brk)[0],ub=c.filter(o=>o.brk<0).sort((a,b)=>b.sc-a.sc)[0],pk=rb||ub;if(pk)out.push(pk)}return out}
 function zonesToDraw(){const z=AN.zs;return z.filter(q=>q.role==&quot;S&quot;).sort((a,b)=>b.hi-a.hi).slice(0,2).concat(z.filter(q=>q.role==&quot;R&quot;).sort((a,b)=>a.lo-b.lo).slice(0,2),z.filter(q=>q.role==&quot;M&quot;).slice(0,1))}
 
 function fitCanvas(cv,box){const r=box.getBoundingClientRect();G.dpr=window.devicePixelRatio||1;G.W=Math.max(320,Math.floor(r.width));G.H=Math.max(300,Math.floor(r.height));
@@ -1816,7 +1802,36 @@ function rect(c,i0,i1,p0,p1,fill,stroke,dash){const x0=Math.max(0,gx(i0)),x1=Mat
 function seg(c,a,b,col,w,dash){c.strokeStyle=col;c.lineWidth=w||1.4;c.setLineDash(dash||[]);c.beginPath();c.moveTo(gx(a.i),gy(a.p));c.lineTo(gx(b.i),gy(b.p));c.stroke();c.setLineDash([])}
 const dcol=d=>d==&quot;bull&quot;?COL.up:d==&quot;bear&quot;?COL.dn:COL.mut;
 
-function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;c.setTransform(G.dpr,0,0,G.dpr,0,0);c.clearRect(0,0,G.W,G.H);G.used=[];
+// One chart pattern: lines along the candle bodies, dots on the points it is made of, a soft fill, a ring on the breakout candle and the target
+function drawPat(c,p,late){
+ const last=K.length-1,vr=Math.floor(V.vr),rgb=p.st==&quot;confirmed&quot;?(p.dir==&quot;bull&quot;?&quot;47,209,139&quot;:&quot;255,92,108&quot;):p.st==&quot;failed&quot;?&quot;255,183,3&quot;:&quot;179,136,255&quot;,col=&quot;rgb(&quot;+rgb+&quot;)&quot;;
+ const e=p.b>=0?Math.min(last,p.b+2):Math.min(vr,last+Math.max(3,Math.round((p.i1-p.i0)*.12)));
+ const dot=(q,r)=>{c.fillStyle=col;c.beginPath();c.arc(gx(q.i),gy(q.p),r||3.2,0,6.283);c.fill()};
+ const poly=pts=>{c.beginPath();pts.forEach((q,k)=>k?c.lineTo(gx(q.i),gy(q.p)):c.moveTo(gx(q.i),gy(q.p)));c.closePath()};
+ let tx=0,ty=0;   // x index and y pixel for the title
+ if(p.kind==&quot;two&quot;||p.kind==&quot;flag&quot;){
+  const s0=p.kind==&quot;two&quot;?Math.max(p.upper.a.i,p.lower.a.i):p.box.i0,uq=i=>({i,p:p.up(i)}),lq=i=>({i,p:p.lo(i)});
+  poly([uq(s0),uq(e),lq(e),lq(s0)]);c.fillStyle=&quot;rgba(&quot;+rgb+&quot;,.07)&quot;;c.fill();
+  const u0=p.kind==&quot;two&quot;?p.upper.a:{i:p.box.i0,p:p.up(p.box.i0)},l0=p.kind==&quot;two&quot;?p.lower.a:{i:p.box.i0,p:p.lo(p.box.i0)},mid=Math.max(s0,Math.min(e,Math.round((s0+p.i1)/2)));
+  seg(c,u0,uq(p.i1),col,1.7);seg(c,uq(p.i1),uq(e),col,1.2,[5,4]);seg(c,l0,lq(p.i1),col,1.7);seg(c,lq(p.i1),lq(e),col,1.2,[5,4]);
+  if(p.kind==&quot;two&quot;)for(const q of p.pts)dot(q);else{seg(c,p.pole.a,p.pole.b,&quot;#4cc9f0&quot;,2.4);dot(p.pole.a,3.4);dot(p.pole.b,3.4)}
+  tx=mid;ty=gy(p.up(mid))-10}
+ else{   // double / triple top or bottom, head and shoulders
+  const ne=p.neck,nsl=(ne.b.p-ne.a.p)/((ne.b.i-ne.a.i)||1),nv=i=>ne.a.p+nsl*(i-ne.a.i),P=p.pts,fi=P[0].i,li=P[P.length-1].i;
+  poly(P.concat([{i:li,p:nv(li)},{i:fi,p:nv(fi)}]));c.fillStyle=&quot;rgba(&quot;+rgb+&quot;,.07)&quot;;c.fill();
+  c.strokeStyle=col;c.lineWidth=1.7;c.beginPath();P.forEach((q,k)=>k?c.lineTo(gx(q.i),gy(q.p)):c.moveTo(gx(q.i),gy(q.p)));c.stroke();
+  seg(c,{i:ne.a.i,p:ne.a.p},{i:Math.max(ne.b.i,e),p:nv(Math.max(ne.b.i,e))},&quot;#e6ebf7&quot;,1.3,[6,4]);
+  for(const q of P)dot(q);
+  if(p.kind==&quot;hs&quot;){const top=p.dir==&quot;bear&quot;;[[&quot;LS&quot;,0],[&quot;Head&quot;,2],[&quot;RS&quot;,4]].forEach(([t,k])=>{const q=P[k];late.push(()=>lab(c,t,gx(q.i),gy(q.p)+(top?-9:19),col,&quot;center&quot;,10,&quot;700&quot;))})}
+  const ex=P.reduce((a,q)=>(p.dir==&quot;bear&quot;?q.p>a.p:q.p<a.p)?q:a,P[0]);tx=ex.i;ty=gy(ex.p)+(p.dir==&quot;bear&quot;?(p.kind==&quot;hs&quot;?-24:-12):(p.kind==&quot;hs&quot;?34:26))}
+ const up=p.bd?p.bd>0:p.dir==&quot;bull&quot;;
+ if(p.b>=0){c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.arc(gx(p.b),gy(K[p.b].c),6,0,6.283);c.stroke()}
+ if(p.target!=null&amp;&amp;p.st==&quot;confirmed&quot;){const y=gy(p.target),x0=gx(p.b);c.strokeStyle=col;c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.moveTo(Math.max(0,x0),y);c.lineTo(Math.min(G.pw,x0+G.pw/V.n*18),y);c.stroke();c.setLineDash([]);
+  late.push(()=>lab(c,&quot;Target &quot;+nf(p.target),Math.min(G.pw,gx(p.b)+G.pw/V.n*18),y-3,col,&quot;right&quot;,10))}
+ const title=p.name+(p.st==&quot;forming&quot;?&quot; · forming&quot;:p.st==&quot;confirmed&quot;?&quot; · breakout &quot;+(up?&quot;↑&quot;:&quot;↓&quot;):&quot; · failed breakout&quot;);
+ late.push(()=>lab(c,title,gx(tx),ty,col,&quot;center&quot;,11,&quot;700&quot;))}
+
+function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;c.setTransform(G.dpr,0,0,G.dpr,0,0);c.clearRect(0,0,G.W,G.H);G.used=[[0,0,G.W,G.W<700?44:24]];   // the price line at the top left is reserved, so labels never print over it
  if(!L){c.fillStyle=COL.mut;c.font=&quot;13px system-ui&quot;;c.fillText(MS.msg||&quot;Loading candles…&quot;,16,28);return}
  G.pw=G.W-G.padR;G.ph=G.H-G.padB;const volH=Math.round(G.ph*.13);G.pp=G.ph-volH-6;
  const i0=Math.max(0,Math.floor(V.vr-V.n)),i1=Math.min(L-1,Math.ceil(V.vr));let lo=1/0,hi=-1/0,vm=0;
@@ -1831,62 +1846,41 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;c.setTransfor
  for(let i=Math.ceil(i0/stepB)*stepB;i<=i1;i+=stepB){if(!K[i])continue;const x=gx(i),d=new Date(K[i].t).getDate();c.strokeStyle=COL.grid;c.beginPath();c.moveTo(Math.round(x)+.5,0);c.lineTo(Math.round(x)+.5,G.ph);c.stroke();
   c.fillStyle=COL.mut;c.textAlign=&quot;center&quot;;c.fillText(tlabel(K[i].t,MS.tf,d!=lastDay&amp;&amp;lastDay!=-1),x,G.H-8);lastDay=d}
  c.textAlign=&quot;left&quot;;
- const LY=LAY||{},tags=[];   // tags: price tags on the right axis for the support and resistance zones
+ const LY=LAY||{},tags=[],late=[];   // tags: price tags on the right axis for the support and resistance zones
  if(AN){
-  // ----- zones, order blocks, FVG, premium/discount (drawn behind the candles)
-  if(LY.fib&amp;&amp;AN.fib){const f=AN.fib,a=f.a,b=f.b,top=Math.max(a.p,b.p),bot=Math.min(a.p,b.p);
-   rect(c,Math.min(a.i,b.i),null,f.eq,top,&quot;rgba(255,92,108,.06)&quot;);rect(c,Math.min(a.i,b.i),null,bot,f.eq,&quot;rgba(47,209,139,.06)&quot;);
-   c.setLineDash([2,4]);c.strokeStyle=&quot;#8b97b8&quot;;c.lineWidth=1;
-   for(const l of f.levels){const y=gy(l.p);c.beginPath();c.moveTo(Math.max(0,gx(b.i)),y);c.lineTo(G.pw,y);c.stroke();lab(c,l.f==.5?&quot;EQ 50%&quot;:String(l.f),G.pw-4,y-3,&quot;#8b97b8&quot;,&quot;right&quot;,10)}
-   c.setLineDash([])}
+  // ----- support and resistance zones (drawn behind the candles)
   if(LY.sr)for(const z of zonesToDraw()){const col=z.role==&quot;S&quot;?&quot;47,209,139&quot;:z.role==&quot;R&quot;?&quot;255,92,108&quot;:&quot;255,183,3&quot;;
    rect(c,z.first,null,z.lo,z.hi,&quot;rgba(&quot;+col+&quot;,.12)&quot;,&quot;rgba(&quot;+col+&quot;,.45)&quot;);
    const nm=z.role==&quot;S&quot;?&quot;Support&quot;:z.role==&quot;R&quot;?&quot;Resistance&quot;:&quot;Zone&quot;,was=z.role==&quot;S&quot;?&quot;resistance&quot;:&quot;support&quot;;
-   lab(c,nm+&quot; · &quot;+z.touches+&quot; touches&quot;+(z.flip?&quot; · was &quot;+was:&quot;&quot;),Math.max(gx(z.first),0)+6,gy(z.hi)+13,&quot;rgba(&quot;+col+&quot;,1)&quot;,&quot;left&quot;,10);
+   late.push(()=>lab(c,nm+&quot; · &quot;+z.touches+&quot; touches&quot;+(z.flip?&quot; · was &quot;+was:&quot;&quot;),Math.max(gx(z.first),0)+6,gy(z.hi)+13,&quot;rgba(&quot;+col+&quot;,1)&quot;,&quot;left&quot;,10));
    const ty=gy(z.mid);if(ty>8&amp;&amp;ty<G.pp-8&amp;&amp;!tags.some(t=>Math.abs(t[0]-ty)<17))tags.push([ty,&quot;rgb(&quot;+col+&quot;)&quot;,nf(z.mid)])}
-  const OBS=AN.ob.slice(-3),FVS=AN.fv.filter(f=>f.fill<.5).slice(-5);   // newest few only, so the chart stays readable
-  if(LY.ob)for(const o of OBS)rect(c,o.i,null,o.lo,o.hi,&quot;rgba(255,138,42,&quot;+(o.st==&quot;fresh&quot;?&quot;.16&quot;:&quot;.08&quot;)+&quot;)&quot;,&quot;rgba(255,138,42,.55)&quot;,o.st==&quot;fresh&quot;?[]:[3,3]);
-  if(LY.ob)for(const o of OBS)lab(c,&quot;OB &quot;+(o.dir==&quot;bull&quot;?&quot;↑&quot;:&quot;↓&quot;)+(o.st==&quot;touched&quot;?&quot; (touched)&quot;:&quot;&quot;),Math.max(gx(o.i),4)+4,gy(o.hi)+12,COL.ob,&quot;left&quot;,10);
-  if(LY.fvg)for(const f of FVS){rect(c,f.i,null,f.lo,f.hi,&quot;rgba(90,169,255,.13)&quot;,&quot;rgba(90,169,255,.4)&quot;);lab(c,&quot;FVG &quot;+(f.dir==&quot;bull&quot;?&quot;↑&quot;:&quot;↓&quot;)+(f.fill>0?&quot; (&quot;+Math.round(f.fill*100)+&quot;% filled)&quot;:&quot;&quot;),Math.max(gx(f.i),4)+4,gy(f.hi)+11,COL.fvg,&quot;left&quot;,10)}
-  if(LY.liq)for(const l of AN.lq.lines){if(l.st!=&quot;resting&quot;)continue;const y=gy(l.lvl);c.strokeStyle=&quot;#c9a7ff&quot;;c.lineWidth=1;c.setLineDash([5,4]);c.beginPath();c.moveTo(Math.max(0,gx(l.a)),y);c.lineTo(G.pw,y);c.stroke();c.setLineDash([]);lab(c,l.k+&quot; (liquidity)&quot;,G.pw-4,y-3,&quot;#c9a7ff&quot;,&quot;right&quot;,10)}
  }
  // ----- weekend candles of the gold contract (shaded)
  if(typeof SYI!=&quot;undefined&quot;&amp;&amp;SYI&amp;&amp;SYI.wk&amp;&amp;MS.tf!=&quot;1d&quot;&amp;&amp;MS.tf!=&quot;1w&quot;){c.fillStyle=&quot;rgba(139,151,184,.07)&quot;;for(let i=i0;i<=i1;i++)if(wkend(K[i].t))c.fillRect(gx(i)-bw/2,0,bw+.6,G.ph)}
  // ----- volume
  for(let i=i0;i<=i1;i++){const k=K[i],x=gx(i),h=vm?k.v/vm*volH:0;c.fillStyle=k.c>=k.o?&quot;rgba(47,209,139,.22)&quot;:&quot;rgba(255,92,108,.22)&quot;;c.fillRect(x-bw*.35,G.ph-h,Math.max(1,bw*.7),h)}
  // ----- trendlines and chart patterns
- if(AN&amp;&amp;LY.tl)for(const o of AN.tl){if(!tlNear(o))continue;const col=o.kind==&quot;L&quot;?COL.tls:COL.tlr,end=o.brk<0?Math.floor(V.vr):Math.min(K.length-1,o.brk+4),ep={i:end,p:o.at(end)};
+ if(AN&amp;&amp;LY.tl)for(const o of tlToDraw()){const col=o.kind==&quot;L&quot;?COL.tls:COL.tlr,end=o.brk<0?Math.floor(V.vr):Math.min(K.length-1,o.brk+4),ep={i:end,p:o.at(end)};
   seg(c,{i:o.a.i,p:o.a.p},ep,col,o.brk<0?1.8:1.4,o.brk<0?[]:[6,4]);
   c.fillStyle=col;for(const q of o.pts){c.beginPath();c.arc(gx(q.i),gy(q.p),3.2,0,6.283);c.fill()}   // the candle bodies the line is drawn through
-  lab(c,(o.kind==&quot;L&quot;?&quot;Support trendline&quot;:&quot;Resistance trendline&quot;)+(o.brk>=0?&quot; · broken&quot;:&quot; · &quot;+o.touches+&quot; touches&quot;),gx(end)-8,gy(ep.p)+(o.kind==&quot;L&quot;?16:-8),col,&quot;right&quot;,10)}
- if(AN&amp;&amp;LY.pat)for(const p of AN.cp){const col=COL.pat,stc=p.st==&quot;confirmed&quot;?(p.dir==&quot;bull&quot;?COL.up:p.dir==&quot;bear&quot;?COL.dn:col):p.st==&quot;failed&quot;?&quot;#ffb703&quot;:col;
-  const title=p.name+(p.st==&quot;forming&quot;?&quot; (forming)&quot;:p.st==&quot;confirmed&quot;?&quot; (breakout)&quot;:&quot; (failed)&quot;);let tx=null,ty=null;
-  if(p.pts&amp;&amp;p.neck){c.strokeStyle=col;c.lineWidth=1.6;c.beginPath();p.pts.forEach((q,k)=>{k?c.lineTo(gx(q.i),gy(q.p)):c.moveTo(gx(q.i),gy(q.p))});c.stroke();
-   const e=p.b>=0?Math.min(K.length-1,p.b+3):Math.min(Math.floor(V.vr),p.i1+10);
-   const na=p.neck.a,nb=p.neck.b,sl=nb.i!=na.i?(nb.p-na.p)/(nb.i-na.i):0;seg(c,{i:na.i,p:na.p},{i:e,p:na.p+sl*(e-na.i)},&quot;#e6ebf7&quot;,1.2,[6,4]);
-   tx=p.pts[Math.floor(p.pts.length/2)];ty=tx.k==&quot;H&quot;?-8:16}
-  else if(p.upper){const e=p.b>=0?Math.min(K.length-1,p.b+2):Math.min(Math.floor(V.vr),p.i1+Math.round((p.i1-p.i0)*.4)),mid=Math.round((p.i0+p.i1)/2);
-   seg(c,p.upper.a,{i:e,p:p.up(e)},col,1.6);seg(c,p.lower.a,{i:e,p:p.lo(e)},col,1.6);tx={i:mid,p:p.up(mid)};ty=-8}
-  else if(p.pole){seg(c,p.pole.a,p.pole.b,col,1.8);rect(c,p.box.i0,p.box.i1,p.box.lo,p.box.hi,&quot;rgba(179,136,255,.10)&quot;,col,[4,3]);tx={i:p.box.i0,p:p.box.hi};ty=-8}
-  if(p.target!=null&amp;&amp;p.st==&quot;confirmed&quot;){const y=gy(p.target),x0=gx(p.b);c.strokeStyle=stc;c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.moveTo(Math.max(0,x0),y);c.lineTo(Math.min(G.pw,x0+bw*18),y);c.stroke();c.setLineDash([]);lab(c,&quot;Target &quot;+nf(p.target),Math.min(G.pw,x0+bw*18),y-3,stc,&quot;right&quot;,10)}
-  if(tx)lab(c,title,gx(tx.i),gy(tx.p)+ty,stc,&quot;center&quot;,11,&quot;700&quot;)}
+  late.push(()=>lab(c,(o.kind==&quot;L&quot;?&quot;Support trendline&quot;:&quot;Resistance trendline&quot;)+(o.brk>=0?&quot; · broken&quot;:&quot; · &quot;+o.touches+&quot; touches&quot;),gx(end)-8,gy(ep.p)+(o.kind==&quot;L&quot;?16:-8),col,&quot;right&quot;,10))}
+ if(AN&amp;&amp;LY.pat)for(const p of AN.cp)drawPat(c,p,late);
  // ----- candles
  for(let i=i0;i<=i1;i++){const k=K[i],x=gx(i),up=k.c>=k.o,col=up?COL.up:COL.dn,w=Math.max(1,Math.floor(bw*.68));
   c.strokeStyle=col;c.fillStyle=col;c.lineWidth=1;c.beginPath();c.moveTo(Math.round(x)+.5,gy(k.h));c.lineTo(Math.round(x)+.5,gy(k.l));c.stroke();
   const y0=gy(Math.max(k.o,k.c)),y1=gy(Math.min(k.o,k.c));c.fillRect(Math.round(x-w/2),y0,w,Math.max(1,y1-y0))}
+ for(const f of late)f();
  if(AN){
-  // ----- structure: swing labels, BOS and CHoCH
-  if(LY.struct){const pts=AN.lab.slice(-8);for(const p of pts){if(!p.lb||p.i<i0||p.i>i1)continue;const up=p.lb==&quot;HH&quot;||p.lb==&quot;HL&quot;;lab(c,p.lb,gx(p.i),p.k==&quot;H&quot;?gy(p.p)-7:gy(p.p)+15,up?COL.up:COL.dn,&quot;center&quot;,10,&quot;600&quot;)}
-   for(const e of AN.st.ev.slice(-4)){if(e.i<i0)continue;const y=gy(e.lvl),col=e.dir==&quot;bull&quot;?COL.up:COL.dn;c.strokeStyle=col;c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(gx(e.from),y);c.lineTo(gx(e.i),y);c.stroke();c.setLineDash([]);
-    lab(c,e.type+(e.dir==&quot;bull&quot;?&quot; ↑&quot;:&quot; ↓&quot;),(gx(e.from)+gx(e.i))/2,e.dir==&quot;bull&quot;?y-4:y+13,col,&quot;center&quot;,10,&quot;700&quot;)}}
+  // ----- trend: the swing labels (HH higher high, HL higher low, LH lower high, LL lower low)
+  if(LY.trend){for(const p of AN.lab.slice(-6)){if(!p.lb||p.i<i0||p.i>i1)continue;const up=p.lb==&quot;HH&quot;||p.lb==&quot;HL&quot;;lab(c,p.lb,gx(p.i),p.k==&quot;H&quot;?gy(p.p)-7:gy(p.p)+15,up?COL.up:COL.dn,&quot;center&quot;,10,&quot;600&quot;)}}
   // ----- candlestick patterns
-  if(LY.cn){const seen={};let shown=0;for(const p of AN.cn.slice().sort((a,b)=>b.i-a.i||b.n-a.n)){if(p.i<i0||p.i>i1||seen[p.i]||shown>=10)continue;
+  if(LY.cn){const seen={};let shown=0;for(const p of AN.cn.slice().sort((a,b)=>b.i-a.i||b.n-a.n)){if(p.i<i0||p.i>i1||seen[p.i]||shown>=6)continue;
    if(!(LY.cnall||p.lvl))continue;seen[p.i]=1;shown++;
    const k=K[p.i],x=gx(p.i),col=p.dir==&quot;bull&quot;?COL.up:p.dir==&quot;bear&quot;?COL.dn:COL.mut,below=p.dir!=&quot;bear&quot;;
    c.globalAlpha=p.lvl?1:.5;c.fillStyle=col;c.beginPath();if(below){const y=gy(k.l)+6;c.moveTo(x,y);c.lineTo(x-4,y+7);c.lineTo(x+4,y+7)}else{const y=gy(k.h)-6;c.moveTo(x,y);c.lineTo(x-4,y-7);c.lineTo(x+4,y-7)}c.fill();
    lab(c,AB[p.name]||p.name,x,below?gy(k.l)+27:gy(k.h)-17,col,&quot;center&quot;,10,&quot;700&quot;);c.globalAlpha=1}}
   // ----- breakouts, fakeouts, sweeps, retests
-  let evn=0;for(const e of AN.ev){if(!EVL[e.type]||e.i<i0||e.i>i1||evn>=8)continue;if(e.type==&quot;TLB&quot;||e.type==&quot;TLF&quot;){if(!LY.tl)continue}else if(e.type==&quot;SWEEP&quot;){if(!(LY.sr||LY.liq))continue}else if(!LY.sr)continue;
+  let evn=0;for(const e of AN.ev){if(!EVL[e.type]||e.i<i0||e.i>i1||evn>=5)continue;if(e.type==&quot;TLB&quot;||e.type==&quot;TLF&quot;){if(!LY.tl)continue}else if(!LY.sr)continue;
    evn++;const x=gx(e.i),y=gy(e.lvl),col=e.type==&quot;FAKE&quot;||e.type==&quot;TLF&quot;?&quot;#ffb703&quot;:dcol(e.dir);c.fillStyle=col;c.beginPath();c.moveTo(x,y-5);c.lineTo(x+5,y);c.lineTo(x,y+5);c.lineTo(x-5,y);c.fill();
    lab(c,EVL[e.type](e),x,e.dir==&quot;bull&quot;?y+19:y-9,col,&quot;center&quot;,10,&quot;700&quot;)}}
  // ----- zone price tags on the right axis
@@ -1906,15 +1900,15 @@ const SYM={BTCUSDT:{n:&quot;BTC&quot;,full:&quot;Bitcoin, Binance spot&quot;,src
 const TFS=[&quot;1m&quot;,&quot;5m&quot;,&quot;15m&quot;,&quot;1h&quot;,&quot;4h&quot;,&quot;1d&quot;,&quot;1w&quot;],TFN={&quot;1m&quot;:&quot;1m&quot;,&quot;5m&quot;:&quot;5m&quot;,&quot;15m&quot;:&quot;15m&quot;,&quot;1h&quot;:&quot;1h&quot;,&quot;4h&quot;:&quot;4h&quot;,&quot;1d&quot;:&quot;1D&quot;,&quot;1w&quot;:&quot;1W&quot;};
 const HOSTS={spot:[&quot;https://api.binance.com/api/v3&quot;,&quot;https://data-api.binance.vision/api/v3&quot;],fut:[&quot;https://fapi.binance.com/fapi/v1&quot;]};
 const WSU={spot:&quot;wss://stream.binance.com:9443/stream&quot;,fut:&quot;wss://fstream.binance.com/market/stream&quot;};
-const LG=[[&quot;Classic&quot;,[[&quot;sr&quot;,&quot;Support / Resistance&quot;],[&quot;tl&quot;,&quot;Trendlines&quot;],[&quot;pat&quot;,&quot;Chart patterns&quot;],[&quot;cn&quot;,&quot;Candlesticks&quot;]]],[&quot;Smart money&quot;,[[&quot;struct&quot;,&quot;Structure&quot;,&quot;Swing labels (HH, HL, LH, LL) and where structure broke: BOS = break of structure, CHoCH = change of character&quot;],[&quot;liq&quot;,&quot;Liquidity&quot;],[&quot;ob&quot;,&quot;Order blocks&quot;],[&quot;fvg&quot;,&quot;FVG&quot;],[&quot;fib&quot;,&quot;Premium / Discount&quot;]]]];
-const PRE={simple:{sr:1,tl:1,pat:1,cn:1,struct:0,liq:0,ob:0,fvg:0,fib:0,cnall:0},full:{sr:1,tl:1,pat:1,cn:1,struct:1,liq:1,ob:1,fvg:1,fib:1,cnall:0}};
-const EV2L={BOS:[&quot;struct&quot;],CHoCH:[&quot;struct&quot;],BRK:[&quot;sr&quot;],FAKE:[&quot;sr&quot;],RETEST:[&quot;sr&quot;],SWEEP:[&quot;sr&quot;,&quot;liq&quot;],TLB:[&quot;tl&quot;],TLF:[&quot;tl&quot;],CP:[&quot;pat&quot;],CNDL:[&quot;cn&quot;],OB:[&quot;ob&quot;],FVG:[&quot;fvg&quot;]};
-const EVT=[[&quot;BOS&quot;,&quot;Break of structure&quot;],[&quot;CHoCH&quot;,&quot;Change of character&quot;],[&quot;BRK&quot;,&quot;Support/resistance breakout&quot;],[&quot;FAKE&quot;,&quot;Fakeout&quot;],[&quot;RETEST&quot;,&quot;Retest&quot;],[&quot;SWEEP&quot;,&quot;Liquidity sweep&quot;],[&quot;TLB&quot;,&quot;Trendline break&quot;],[&quot;TLF&quot;,&quot;Trendline fakeout&quot;],[&quot;CP&quot;,&quot;Chart pattern breakout / failure&quot;],[&quot;CNDL&quot;,&quot;Candlestick at a key level&quot;],[&quot;OB&quot;,&quot;New order block&quot;],[&quot;FVG&quot;,&quot;New fair value gap&quot;]];
-const EVD=[&quot;BOS&quot;,&quot;CHoCH&quot;,&quot;BRK&quot;,&quot;FAKE&quot;,&quot;SWEEP&quot;,&quot;TLB&quot;,&quot;TLF&quot;,&quot;CP&quot;];
+const LG=[[&quot;Show&quot;,[[&quot;trend&quot;,&quot;Trend&quot;,&quot;Swing labels: HH higher high, HL higher low, LH lower high, LL lower low&quot;],[&quot;sr&quot;,&quot;Support / Resistance&quot;],[&quot;tl&quot;,&quot;Trendlines&quot;],[&quot;pat&quot;,&quot;Chart patterns&quot;],[&quot;cn&quot;,&quot;Candlesticks&quot;]]]];
+const DEF={trend:1,sr:1,tl:1,pat:1,cn:1,cnall:0};
+const EV2L={BRK:[&quot;sr&quot;],FAKE:[&quot;sr&quot;],RETEST:[&quot;sr&quot;],SWEEP:[&quot;sr&quot;],TLB:[&quot;tl&quot;],TLF:[&quot;tl&quot;],CP:[&quot;pat&quot;],CNDL:[&quot;cn&quot;]};
+const EVT=[[&quot;BRK&quot;,&quot;Support/resistance breakout&quot;],[&quot;FAKE&quot;,&quot;Fakeout&quot;],[&quot;RETEST&quot;,&quot;Retest&quot;],[&quot;SWEEP&quot;,&quot;Rejection wick at a zone&quot;],[&quot;TLB&quot;,&quot;Trendline break&quot;],[&quot;TLF&quot;,&quot;Trendline fakeout&quot;],[&quot;CP&quot;,&quot;Chart pattern breakout / failure&quot;],[&quot;CNDL&quot;,&quot;Candlestick at a key level&quot;]];
+const EVD=[&quot;BRK&quot;,&quot;FAKE&quot;,&quot;SWEEP&quot;,&quot;TLB&quot;,&quot;TLF&quot;,&quot;CP&quot;];
 const $=id=>document.getElementById(id),esc=s=>String(s==null?&quot;&quot;:s).replace(/&amp;/g,&quot;&amp;amp;&quot;).replace(/&quot;/g,&quot;&amp;quot;&quot;).replace(/</g,&quot;&amp;lt;&quot;);
 const ST=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},SV=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
-let sel=Object.assign({sym:&quot;BTCUSDT&quot;,tf:&quot;15m&quot;,n:5,lay:Object.assign({},PRE.simple)},ST(&quot;t.sel&quot;,{}));
-if(sel.v!=2){sel.lay=Object.assign({},PRE.simple);sel.v=2}   // version 2: the chart starts in the Simple view
+let sel=Object.assign({sym:&quot;BTCUSDT&quot;,tf:&quot;15m&quot;,n:5,lay:Object.assign({},DEF)},ST(&quot;t.sel&quot;,{}));
+if(sel.v!=3){sel.lay=Object.assign({},DEF);sel.v=3}   // version 3: the layers are Trend, Support/Resistance, Trendlines, Chart patterns, Candlesticks
 if(!SYM[sel.sym])sel.sym=&quot;BTCUSDT&quot;;if(!TFS.includes(sel.tf))sel.tf=&quot;15m&quot;;
 let K=[],AN=null,SYI=SYM[sel.sym],LAY=sel.lay,V={n:130,vr:130},MS={x:null,y:null,msg:&quot;Loading candles…&quot;,tf:sel.tf};
 const saveSel=()=>SV(&quot;t.sel&quot;,sel);
@@ -1963,25 +1957,28 @@ function ui(){
  $(&quot;sy&quot;).innerHTML=Object.keys(SYM).map(s=>`<button data-sy=&quot;${s}&quot; class=&quot;${s==sel.sym?&quot;on&quot;:&quot;&quot;}&quot; title=&quot;${esc(SYM[s].full)}&quot;>${SYM[s].n} <span class=&quot;mut&quot;>${s}</span></button>`).join(&quot;&quot;);
  $(&quot;tf&quot;).innerHTML=TFS.map(t=>`<button data-tf=&quot;${t}&quot; class=&quot;${t==sel.tf?&quot;on&quot;:&quot;&quot;}&quot;>${TFN[t]}</button>`).join(&quot;&quot;);
  $(&quot;sn&quot;).value=String(sel.n);
- const same=k=>Object.keys(PRE[k]).every(x=>x==&quot;cnall&quot;||!!PRE[k][x]==!!LAY[x]);
- $(&quot;lays&quot;).innerHTML=`<span class=&quot;gl&quot;>View</span><button class=&quot;chip ${same(&quot;simple&quot;)?&quot;on&quot;:&quot;&quot;}&quot; data-pre=&quot;simple&quot; title=&quot;Support and resistance, trendlines, chart patterns and candle patterns at key levels&quot;>Simple</button><button class=&quot;chip ${same(&quot;full&quot;)?&quot;on&quot;:&quot;&quot;}&quot; data-pre=&quot;full&quot; title=&quot;Everything, including structure, liquidity, order blocks, FVG and premium / discount&quot;>Full</button>`
-  +LG.map(g=>`<span class=&quot;sep&quot;></span><span class=&quot;gl&quot;>${g[0]}</span>`+g[1].map(l=>`<button class=&quot;chip ${LAY[l[0]]?&quot;on&quot;:&quot;&quot;}&quot; data-ly=&quot;${l[0]}&quot;${l[2]?` title=&quot;${esc(l[2])}&quot;`:&quot;&quot;}>${l[1]}</button>`).join(&quot;&quot;)+(g[0]==&quot;Classic&quot;&amp;&amp;LAY.cn?`<button class=&quot;chip ${LAY.cnall?&quot;on&quot;:&quot;&quot;}&quot; data-ly=&quot;cnall&quot; title=&quot;Off: only candle patterns that form at a support or resistance zone. On: every pattern found (shown faded)&quot;>+ weak candle patterns</button>`:&quot;&quot;)).join(&quot;&quot;);
- $(&quot;leg&quot;).innerHTML=[[&quot;rgba(47,209,139,.45)&quot;,&quot;<b>Green zone</b>: support. Price bounced up from here before.&quot;],[&quot;rgba(255,92,108,.45)&quot;,&quot;<b>Red zone</b>: resistance. Price turned down from here before.&quot;],[&quot;#4cc9f0&quot;,&quot;<b>Trendline</b>: drawn through candle bodies. The dots are the bodies it touches. Dashed = already broken.&quot;],[&quot;#b388ff&quot;,&quot;<b>Purple</b>: chart pattern (forming, breakout or failed).&quot;],[&quot;#ffb703&quot;,&quot;<b>Diamond</b>: breakout, fakeout, retest or sweep at a level.&quot;],[&quot;#8b97b8&quot;,&quot;<b>Triangle ▲▼</b>: candle pattern at a key level.&quot;],[&quot;#2fd18b&quot;,&quot;<b>BOS / CHoCH</b>: dashed lines where structure broke. HH, HL, LH, LL label the swings.&quot;],[&quot;#ff8a2a&quot;,&quot;<b>Order block</b> (orange) and <b>FVG</b> (blue): zones left by a strong move.&quot;]].map(x=>`<span><i style=&quot;background:${x[0]}&quot;></i>${x[1]}</span>`).join(&quot;&quot;);
+ $(&quot;lays&quot;).innerHTML=LG.map(g=>`<span class=&quot;gl&quot;>${g[0]}</span>`+g[1].map(l=>`<button class=&quot;chip ${LAY[l[0]]?&quot;on&quot;:&quot;&quot;}&quot; data-ly=&quot;${l[0]}&quot;${l[2]?` title=&quot;${esc(l[2])}&quot;`:&quot;&quot;}>${l[1]}</button>`).join(&quot;&quot;)+(LAY.cn?`<button class=&quot;chip ${LAY.cnall?&quot;on&quot;:&quot;&quot;}&quot; data-ly=&quot;cnall&quot; title=&quot;Off: only candle patterns that form at a support or resistance zone. On: every pattern found (shown faded)&quot;>+ weak candle patterns</button>`:&quot;&quot;)).join(&quot;&quot;);
+ $(&quot;leg&quot;).innerHTML=[[&quot;rgba(47,209,139,.45)&quot;,&quot;<b>Green zone</b>: support. Price bounced up from here before.&quot;],[&quot;rgba(255,92,108,.45)&quot;,&quot;<b>Red zone</b>: resistance. Price turned down from here before.&quot;],[&quot;#4cc9f0&quot;,&quot;<b>Trendline</b>: drawn along candle bodies. The dots are the bodies it touches. Dashed = already broken.&quot;],[&quot;#b388ff&quot;,&quot;<b>Purple shape</b>: a chart pattern that is still forming. It turns green or red after a breakout, amber if the breakout failed. Dots are the points it is made of, the white dashed line is the neckline, the ring is the breakout candle and the dotted line is the target.&quot;],[&quot;#ffb703&quot;,&quot;<b>Diamond</b>: breakout, fakeout, retest or rejection wick at a level.&quot;],[&quot;#8b97b8&quot;,&quot;<b>Triangle ▲▼</b>: candle pattern at a key level.&quot;],[&quot;#2fd18b&quot;,&quot;<b>HH, HL, LH, LL</b>: higher or lower swing highs and lows. They show the trend.&quot;]].map(x=>`<span><i style=&quot;background:${x[0]}&quot;></i>${x[1]}</span>`).join(&quot;&quot;);
  $(&quot;disc&quot;).innerHTML=&quot;Rule-based price action reading of <b>closed candles</b>, not financial advice. Levels and patterns are drawn by fixed rules, so they can differ from how you would draw them and some patterns will be missed or wrong. Always check the chart yourself.&quot;+(SYI.wk?&quot;<br><br><b>Gold here is Binance XAUUSDT</b>, a perpetual contract that trades 24/7. Its price can differ a little from OANDA or spot XAUUSD, and weekend candles (shaded) are formed only by Binance traders, so treat them with extra care.&quot;:&quot;&quot;)}
 function ago(i){const n=K.length-1-i;if(n<=0)return&quot;just now&quot;;const m=n*({&quot;1m&quot;:1,&quot;5m&quot;:5,&quot;15m&quot;:15,&quot;1h&quot;:60,&quot;4h&quot;:240,&quot;1d&quot;:1440,&quot;1w&quot;:10080}[sel.tf]);return n+&quot; candle&quot;+(n>1?&quot;s&quot;:&quot;&quot;)+&quot; ago (&quot;+(m<60?m+&quot; min&quot;:m<2880?Math.round(m/60)+&quot; h&quot;:Math.round(m/1440)+&quot; d&quot;)+&quot;)&quot;}
 const pc=(a,b)=>((a-b)/b*100).toFixed(2)+&quot;%&quot;;
 function side(){
  if(!AN){$(&quot;now&quot;).innerHTML=K.length?&quot;Need at least 40 closed candles.&quot;:&quot;Loading…&quot;;$(&quot;sigs&quot;).innerHTML=&quot;&quot;;return}
  const A=AN,px=A.price,tr=A.trend,td=tr.dir==&quot;up&quot;?&quot;Uptrend&quot;:tr.dir==&quot;down&quot;?&quot;Downtrend&quot;:&quot;Sideways / unclear&quot;,tc=tr.dir==&quot;up&quot;?&quot;pos&quot;:tr.dir==&quot;down&quot;?&quot;neg&quot;:&quot;mut&quot;;
- const ls=A.st.ev[A.st.ev.length-1],rows=[];
+ const rows=[],li=A.A.length-1;
  rows.push([&quot;Price&quot;,`<b>${nf(px)}</b>`]);
  rows.push([&quot;Trend&quot;,`<b class=&quot;${tc}&quot;>${td}</b><br><span class=&quot;mut&quot;>${esc(tr.why)}</span>`]);
- if(ls)rows.push([&quot;Structure&quot;,`<b class=&quot;${ls.dir==&quot;bull&quot;?&quot;pos&quot;:&quot;neg&quot;}&quot;>${ls.dir==&quot;bull&quot;?&quot;Bullish&quot;:&quot;Bearish&quot;} ${ls.type}</b><br><span class=&quot;mut&quot;>${ago(ls.i)}</span>`]);
  if(A.nearR)rows.push([&quot;Resistance above&quot;,`${nf(A.nearR.lo)} - ${nf(A.nearR.hi)}<br><span class=&quot;mut&quot;>${pc(A.nearR.lo,px)} away, ${A.nearR.touches} touches</span>`]);
  if(A.nearS)rows.push([&quot;Support below&quot;,`${nf(A.nearS.lo)} - ${nf(A.nearS.hi)}<br><span class=&quot;mut&quot;>${pc(A.nearS.hi,px).replace(&quot;-&quot;,&quot;&quot;)} away, ${A.nearS.touches} touches</span>`]);
- if(A.fib)rows.push([&quot;Range position&quot;,px>A.fib.eq?`<b class=&quot;neg&quot;>Premium</b><br><span class=&quot;mut&quot;>above the middle (${nf(A.fib.eq)}) of the last swing</span>`:`<b class=&quot;pos&quot;>Discount</b><br><span class=&quot;mut&quot;>below the middle (${nf(A.fib.eq)}) of the last swing</span>`]);
- const pt=A.cp.filter(p=>p.st!=&quot;failed&quot;);
- if(pt.length)rows.push([&quot;Pattern&quot;,pt.map(p=>`<b>${esc(p.name)}</b> <span class=&quot;mut&quot;>${p.st==&quot;confirmed&quot;?&quot;broke &quot;+(p.dir==&quot;bull&quot;?&quot;up&quot;:p.dir==&quot;bear&quot;?&quot;down&quot;:&quot;out&quot;):&quot;forming&quot;}${p.target!=null&amp;&amp;p.st==&quot;confirmed&quot;?&quot;, target &quot;+nf(p.target):&quot;&quot;}</span>`).join(&quot;<br>&quot;)]);
+ const patRow=p=>{const nm=`<b>${esc(p.name)}</b> `,dw=p.dir==&quot;bull&quot;?&quot;up&quot;:&quot;down&quot;;
+  if(p.st==&quot;failed&quot;)return nm+`<span class=&quot;mut&quot;>breakout failed (fakeout)</span>`;
+  if(p.st==&quot;confirmed&quot;)return nm+`<span class=&quot;mut&quot;>broke ${dw}${p.target!=null?&quot;, target &quot;+nf(p.target):&quot;&quot;}</span>`;
+  if(p.kind==&quot;two&quot;)return nm+`<span class=&quot;mut&quot;>forming. Close above ${nf(p.up(li))} = breakout up, below ${nf(p.lo(li))} = breakout down</span>`;
+  if(p.kind==&quot;flag&quot;)return nm+`<span class=&quot;mut&quot;>forming. A close ${p.dir==&quot;bull&quot;?&quot;above &quot;+nf(p.pole.b.p):&quot;below &quot;+nf(p.pole.b.p)} confirms it</span>`;
+  const nv=p.neck.a.p+(p.neck.b.p-p.neck.a.p)/((p.neck.b.i-p.neck.a.i)||1)*(li-p.neck.a.i);
+  return nm+`<span class=&quot;mut&quot;>forming. A close ${p.dir==&quot;bear&quot;?&quot;below&quot;:&quot;above&quot;} the neckline (${nf(nv)}) confirms it${p.target!=null?&quot;, target &quot;+nf(p.target):&quot;&quot;}</span>`};
+ const pt=A.cp.filter(p=>p.st!=&quot;failed&quot;||li-(p.f||p.b)<=8);
+ rows.push([&quot;Patterns&quot;,pt.length?pt.map(patRow).join(&quot;<br>&quot;):`<span class=&quot;mut&quot;>No clear pattern right now</span>`]);
  $(&quot;now&quot;).innerHTML=rows.map(r=>`<div class=&quot;kv&quot;><span>${r[0]}</span><span>${r[1]}</span></div>`).join(&quot;&quot;);
  const ev=A.ev.filter(showEv).slice(0,14);
  $(&quot;sigs&quot;).innerHTML=ev.length?ev.map(e=>`<div class=&quot;sig&quot; data-ev=&quot;${e.i}&quot;><i style=&quot;background:${e.dir==&quot;bull&quot;?&quot;#2fd18b&quot;:e.dir==&quot;bear&quot;?&quot;#ff5c6c&quot;:&quot;#8b97b8&quot;}&quot;></i><div>${esc(e.txt)}<small>${ago(e.i)}${e.lvl!=null?&quot; · level &quot;+nf(e.lvl):&quot;&quot;}</small></div></div>`).join(&quot;&quot;):`<div class=&quot;note&quot;>Nothing for the drawings you have switched on.</div>`}
@@ -2023,7 +2020,6 @@ function wkend(t){const d=new Date(t),w=d.getUTCDay(),h=d.getUTCHours();return w
 document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button,.sig&quot;);if(!b)return;
  if(b.dataset.sy&amp;&amp;b.dataset.sy!=sel.sym){sel.sym=b.dataset.sy;saveSel();load()}
  else if(b.dataset.tf&amp;&amp;b.dataset.tf!=sel.tf){sel.tf=b.dataset.tf;saveSel();load()}
- else if(b.dataset.pre){Object.assign(LAY,PRE[b.dataset.pre]);saveSel();ui();side();paint()}
  else if(b.dataset.ly){LAY[b.dataset.ly]=LAY[b.dataset.ly]?0:1;saveSel();ui();side();paint()}
  else if(b.dataset.ev!=null){const i=+b.dataset.ev;V.vr=Math.min(K.length-1+V.n*.3,i+V.n*.45);clampView();paint()}
  else if(b.dataset.al)alClick(b)});
@@ -2793,18 +2789,18 @@ s:[
 ["ul",["<b>📸 Share image</b> saves the top 10 rows of your table, in the order you sorted, as a tall picture you can post. Sort the table first by the number you want to show.","<b>Effects on / off</b>: the animations. Turn them off if your phone or computer feels slow. Tracelyt also turns them off by itself if the screen is lagging.","<b>On a phone</b>: in your browser menu choose Add to Home Screen for a quick icon. Keep the tab open if you use alerts.","<b>Learn</b>: this button opens the course any time."]]]],
 [7,"📊","The Technical page",[
 "The <b>Technical</b> page (left menu, between Binance Futures and Journal) draws a price action chart for two markets: <b>BTC / USDT</b> from Binance spot, and <b>Gold</b> from Binance Futures (the <b>XAUUSDT</b> contract). Tracelyt reads the candles by fixed rules and draws what it finds, so you do not have to mark everything by hand.",
-["ul",["Pick the market at the top left and the <b>timeframe</b>: 1m, 5m, 15m, 1h, 4h, 1D or 1W. The whole chart is redrawn for that timeframe.","<b>Mouse wheel</b> zooms, <b>drag</b> moves the chart, and <b>double click</b> or <b>Reset view</b> goes back to the latest candles. On a phone, drag with one finger and pinch with two.","Move the mouse over a candle to see its numbers and any signal on it.","The chart opens in the <b>Simple</b> view: support and resistance, trendlines, chart patterns and candle patterns at key levels. Press <b>Full</b> to also show structure, liquidity, order blocks, FVG and premium / discount, or use the chips to switch single layers <b>on or off</b>.","<b>Sensitivity</b> decides how big a swing must be to count. <b>Detailed</b> finds smaller swings, <b>Major only</b> keeps just the big structure."]],
+["ul",["Pick the market at the top left and the <b>timeframe</b>: 1m, 5m, 15m, 1h, 4h, 1D or 1W. The whole chart is redrawn for that timeframe.","<b>Mouse wheel</b> zooms, <b>drag</b> moves the chart, and <b>double click</b> or <b>Reset view</b> goes back to the latest candles. On a phone, drag with one finger and pinch with two.","Move the mouse over a candle to see its numbers and any signal on it.","The chips under the top bar switch each drawing <b>on or off</b>: Trend, Support / Resistance, Trendlines, Chart patterns and Candlesticks. Turn some off if the chart feels crowded.","<b>Sensitivity</b> decides how big a swing must be to count. <b>Detailed</b> finds smaller swings, <b>Major only</b> keeps just the big structure."]],
 ["warn","Tracelyt only reads <b>closed candles</b>. The last candle is still forming, so it is drawn but not used. This stops signals from appearing and disappearing while a candle is moving."],
 ["tip","<b>Gold here is Binance XAUUSDT</b>, a perpetual contract that trades 24 hours a day. Its price can be a little different from OANDA or spot gold on TradingView. Weekend candles (shaded grey) are made only by Binance traders, because the normal gold market is closed, so be extra careful with them."],
 ["act","Open Technical","technical"]]],
 [7,"✏️","What the drawings mean",[
 "Each layer is a different way to read the same candles. None of them is a guarantee. They are tools that help you see where price reacted before.",
-["ul",["<b>Structure</b> (Full view): <b>HH</b> higher high, <b>HL</b> higher low, <b>LH</b> lower high, <b>LL</b> lower low. <b>BOS</b> (break of structure) means price closed beyond the last swing in the direction of the trend, so the trend is continuing. <b>CHoCH</b> (change of character) is the first close against the trend, a warning that it may be turning.","<b>Support / Resistance</b>: shaded zones where price turned at least twice. Each zone runs from the wick tip to the edge of the body, because price usually reacts in that area, not on one exact line. Green is below price (support), red is above it (resistance). The label shows the touches, for example <b>Support · 3 touches · was resistance</b>, which means the zone changed its role after a break. The price tag on the right axis shows the middle of the zone. Only the 2 nearest supports and 2 nearest resistances are drawn.","<b>Break, Fakeout, Retest</b>: a <b>Break</b> is a close beyond a zone. If price closes back inside within 3 candles it is marked <b>Fakeout</b>, a trap. <b>Retest</b> means price came back to the broken level and held it.","<b>Trendlines</b>: a rising line under the bodies of higher lows (support) or a falling line over the bodies of lower highs (resistance). The line starts from a <b>candle body</b>, not from a wick, and the dots show the bodies it touches (at least 2). A wick may poke through, but if candle bodies cut through the line it is not drawn. A dashed line is already broken. <b>TL break</b> is a close beyond it, and <b>TL fakeout</b> is a close back on the other side.","<b>Chart patterns</b>: double and triple tops and bottoms, head and shoulders (and inverse), triangles, wedges, channels, rectangles, flags and pennants. They show as <b>forming</b>, <b>breakout</b> (with a target) or <b>failed</b>.","<b>Candlesticks</b>: small markers such as engulfing, hammer, star or doji. A <b>*</b> means it formed at a support or resistance zone, which matters more. Only those are shown unless you turn on <b>+ weak candle patterns</b>.","<b>Liquidity</b>: equal highs or equal lows, where many stop orders may sit. <b>Sweep</b> means price poked beyond the level and closed back inside.","<b>Order blocks</b> and <b>FVG</b> (fair value gap): zones left behind by a strong move, which price sometimes returns to. Only the newest few are drawn.","<b>Premium / Discount</b>: the last swing split in half. Above the middle is premium, below is discount. The lines show the 38.2%, 50%, 61.8% and 78.6% levels."]],
-["ex","The right panel tells the same story in words: the trend, the last structure break, the nearest support and resistance, where price sits in its range, and the trend of the <b>1h, 4h, 1D and 1W</b> charts. A move against the higher timeframe trend is usually weaker."],
+["ul",["<b>Trend</b>: the small labels on the swings. <b>HH</b> higher high, <b>HL</b> higher low, <b>LH</b> lower high, <b>LL</b> lower low. Higher highs and higher lows mean an uptrend, lower highs and lower lows mean a downtrend. The top line of the chart also shows Uptrend, Downtrend or Sideways.","<b>Support / Resistance</b>: shaded zones where price turned at least twice. Each zone runs from the wick tip to the edge of the body, because price usually reacts in that area, not on one exact line. Green is below price (support), red is above it (resistance). The label shows the touches, for example <b>Support · 3 touches · was resistance</b>, which means the zone changed its role after a break. The price tag on the right axis shows the middle of the zone. Only the 2 nearest supports and 2 nearest resistances are drawn.","<b>Break, Fakeout, Retest, Rejection</b>: a <b>Break</b> is a close beyond a zone. If price closes back inside within 3 candles it is marked <b>Fakeout</b>, a trap. <b>Retest</b> means price came back to the broken level and held it. <b>Rejection</b> is a wick that poked through a zone but closed back on the right side.","<b>Trendlines</b>: a rising line under the bodies of higher lows (support) or a falling line over the bodies of lower highs (resistance). The line starts from a <b>candle body</b>, not from a wick, and the dots show the bodies it touches (at least 2). A wick may poke through, but if candle bodies cut through the line it is not drawn. A dashed line is already broken. <b>Trendline break</b> is a close beyond it, and <b>Trendline fakeout</b> is a close back on the other side.","<b>Chart patterns</b>: double and triple tops and bottoms, head and shoulders (and inverse), triangles, wedges, channels, rectangles, flags and pennants. Tracelyt is strict: a pattern needs to be big enough, and triangles, wedges and channels need 5 or more touches with no candle body cutting through the lines. Dots mark the points the pattern is made of, a white dashed line is the neckline, a ring marks the breakout candle and a dotted line is the target. A pattern is shown only while it is live: <b>forming</b> (price still inside), <b>breakout</b> in the last 15 candles, or <b>failed</b>. Often the chart shows no pattern at all, and that is normal.","<b>Candlesticks</b>: small markers such as engulfing, hammer, star or doji. Only patterns that formed at a support or resistance zone are shown, because those matter more, and only the newest few. Turn on <b>+ weak candle patterns</b> to see all of them, faded."]],
+["ex","The right panel tells the same story in words: the trend, the nearest support and resistance, any chart pattern with the price that confirms it, and the trend of the <b>1h, 4h, 1D and 1W</b> charts. A move against the higher timeframe trend is usually weaker."],
 ["warn","The drawings come from fixed rules. They can miss a pattern or show one you would not draw yourself, and a signal can fail. Always look at the chart with your own eyes, and use a stop loss. This is not a signal service and not financial advice."]]],
 [7,"🔔","Technical alerts",[
 "Technical alerts message your phone when a new signal forms on a chart you watch. They use the same free <b>ntfy</b> app as the other pages.",
-["ol",["In the <b>Alerts</b> box on the Technical page, type your ntfy topic (it is filled in for you if you already set one on Binance Coins) and press <b>Send test</b>.","Choose a market and timeframe at the top, then press <b>+ Watch</b>. You can watch several charts, for example BTC 15m and Gold 1h.","Press <b>Edit</b> on a watch to choose which signals alert you: structure breaks, breakouts, fakeouts, sweeps, trendline breaks, chart patterns and more.","Tick <b>Alerts on</b>. The first check only records what is already on the chart, so you will not get a flood of old signals."]],
+["ol",["In the <b>Alerts</b> box on the Technical page, type your ntfy topic (it is filled in for you if you already set one on Binance Coins) and press <b>Send test</b>.","Choose a market and timeframe at the top, then press <b>+ Watch</b>. You can watch several charts, for example BTC 15m and Gold 1h.","Press <b>Edit</b> on a watch to choose which signals alert you: breakouts, fakeouts, retests, rejection wicks, trendline breaks, chart patterns and candles at key levels.","Tick <b>Alerts on</b>. The first check only records what is already on the chart, so you will not get a flood of old signals."]],
 ["ul",["Alerts look at <b>closed candles</b> only, so a 1h watch can send a new signal at most once an hour.","The same signal is never sent twice.","Alerts work only while Tracelyt is open in a browser tab, like the other alerts. The <b>History</b> list shows what was sent."]],
 ["tip","Start with a few signal types on one or two charts. Many watches on small timeframes means many messages."],
 ["act","Open Technical","technical"]]],
@@ -2993,18 +2989,18 @@ s:[
 ["ul",["<b>📸 Share image</b> aap ke table ki sab se upar wali 10 rows ko, jis tarteeb se aap ne sort kiya, aik lambi tasveer mein save karta hai jo aap post kar sakte hain. Pehle table ko us number se sort karein jo dikhana hai.","<b>Effects on / off</b>: animations. Phone ya computer sust lage to band kar dein. Screen atakne lage to Tracelyt khud bhi band kar deta hai.","<b>Phone par</b>: browser menu mein Add to Home Screen chunein, jaldi kholne ke liye icon ban jata hai. Alerts use karte hain to tab khula rakhein.","<b>Learn</b>: yeh button course kisi bhi waqt kholta hai."]]]],
 [7,"📊","Technical page",[
 "<b>Technical</b> page (left menu mein Binance Futures aur Journal ke darmiyan) do markets ka price action chart banata hai: Binance spot ka <b>BTC / USDT</b> aur Binance Futures ka <b>Gold</b> (<b>XAUUSDT</b> contract). Tracelyt candles ko fixed rules se parhta hai aur jo milta hai khud draw kar deta hai, is liye aap ko sab kuch haath se mark nahi karna parta.",
-["ul",["Upar left se market aur <b>timeframe</b> chunein: 1m, 5m, 15m, 1h, 4h, 1D ya 1W. Poora chart usi timeframe ke hisaab se dobara banta hai.","<b>Mouse wheel</b> zoom karta hai, <b>drag</b> se chart hilta hai, aur <b>double click</b> ya <b>Reset view</b> latest candles par wapas le jata hai. Phone par aik ungli se drag aur do ungliyon se pinch karein.","Mouse ko kisi candle par le jayein to us ke numbers aur us par bana signal nazar aata hai.","Chart <b>Simple</b> view mein khulta hai: support aur resistance, trendlines, chart patterns aur key levels par candle patterns. <b>Full</b> dabayein to structure, liquidity, order blocks, FVG aur premium / discount bhi aa jate hain, ya chips se aik aik layer <b>on ya off</b> karein.","<b>Sensitivity</b> tay karti hai ke swing kitni bari ho to count ho. <b>Detailed</b> chhote swings bhi dhoondta hai, <b>Major only</b> sirf bara structure rakhta hai."]],
+["ul",["Upar left se market aur <b>timeframe</b> chunein: 1m, 5m, 15m, 1h, 4h, 1D ya 1W. Poora chart usi timeframe ke hisaab se dobara banta hai.","<b>Mouse wheel</b> zoom karta hai, <b>drag</b> se chart hilta hai, aur <b>double click</b> ya <b>Reset view</b> latest candles par wapas le jata hai. Phone par aik ungli se drag aur do ungliyon se pinch karein.","Mouse ko kisi candle par le jayein to us ke numbers aur us par bana signal nazar aata hai.","Top bar ke neeche chips har drawing ko <b>on ya off</b> karte hain: Trend, Support / Resistance, Trendlines, Chart patterns aur Candlesticks. Chart bhara hua lage to kuch band kar dein.","<b>Sensitivity</b> tay karti hai ke swing kitni bari ho to count ho. <b>Detailed</b> chhote swings bhi dhoondta hai, <b>Major only</b> sirf bara structure rakhta hai."]],
 ["warn","Tracelyt sirf <b>band (closed) candles</b> parhta hai. Aakhri candle abhi ban rahi hoti hai, woh draw hoti hai magar use nahi hoti. Is se candle chalti hui ho to signals aate jaate nahi."],
 ["tip","<b>Yahan Gold ka matlab Binance XAUUSDT</b> hai, aik perpetual contract jo 24 ghante chalta hai. Is ka price OANDA ya TradingView ke spot gold se thora alag ho sakta hai. Weekend ki candles (grey shade) sirf Binance ke traders banate hain kyun ke aam gold market band hoti hai, in par khaas ehtiyaat karein."],
 ["act","Technical kholein","technical"]]],
 [7,"✏️","Drawings ka matlab",[
 "Har layer wohi candles parhne ka aik alag tareeqa hai. Koi bhi guarantee nahi hai. Yeh tools hain jo dikhate hain ke price pehle kahan react hua.",
-["ul",["<b>Structure</b> (Full view): <b>HH</b> higher high, <b>HL</b> higher low, <b>LH</b> lower high, <b>LL</b> lower low. <b>BOS</b> (break of structure) ka matlab price ne trend ki taraf aakhri swing ke paar close kiya, yaani trend jari hai. <b>CHoCH</b> (change of character) trend ke khilaf pehli close hai, ishara ke trend palat sakta hai.","<b>Support / Resistance</b>: shade kiye hue zones jahan price kam az kam 2 baar palta. Har zone wick ki nok se body ke kinare tak hota hai, kyun ke price aam taur par us area mein react karta hai, kisi aik exact line par nahi. Green price ke neeche (support), red price ke upar (resistance). Label mein touches likhe hote hain, jaise <b>Support · 3 touches · was resistance</b>, yaani zone break ke baad apna role badal chuka hai. Right axis ka price tag zone ka beech dikhata hai. Sirf 2 qareebi supports aur 2 qareebi resistances draw hote hain.","<b>Break, Fakeout, Retest</b>: <b>Break</b> yaani zone ke paar close. Agar price 3 candles ke andar wapas andar close kare to <b>Fakeout</b> likha jata hai, yaani trap. <b>Retest</b> ka matlab price toote hue level par wapas aaya aur us ne use thaam liya.","<b>Trendlines</b>: higher lows ki <b>bodies</b> ke neeche charhti line (support) ya lower highs ki bodies ke upar girti line (resistance). Line <b>candle body</b> se shuru hoti hai, wick se nahi, aur dots un bodies ko dikhate hain jin ko woh touch karti hai (kam az kam 2). Wick line ke paar ja sakti hai, lekin agar candle bodies line ko kaat dein to line draw nahi hoti. Dashed line pehle hi toot chuki hai. <b>TL break</b> us ke paar close hai, aur <b>TL fakeout</b> dusri taraf wapas close hai.","<b>Chart patterns</b>: double aur triple top aur bottom, head and shoulders (aur inverse), triangles, wedges, channels, rectangles, flags aur pennants. Yeh <b>forming</b>, <b>breakout</b> (target ke saath) ya <b>failed</b> dikhte hain.","<b>Candlesticks</b>: chhote markers jaise engulfing, hammer, star ya doji. <b>*</b> ka matlab woh support ya resistance zone par bani, jo zyada ahem hai. Jab tak <b>+ weak candle patterns</b> on na karein, sirf yehi dikhti hain.","<b>Liquidity</b>: equal highs ya equal lows, jahan bohat se stop orders ho sakte hain. <b>Sweep</b> ka matlab price level ke paar jhanka aur wapas andar close hua.","<b>Order blocks</b> aur <b>FVG</b> (fair value gap): tez move ke chore hue zones, jahan price kabhi kabhi wapas aata hai. Sirf sab se naye chand draw hote hain.","<b>Premium / Discount</b>: aakhri swing ko aadha taqseem karna. Beech se upar premium, neeche discount. Lines 38.2%, 50%, 61.8% aur 78.6% levels dikhati hain."]],
-["ex","Right panel yehi kahani alfaaz mein bata deta hai: trend, aakhri structure break, qareebi support aur resistance, price apni range mein kahan hai, aur <b>1h, 4h, 1D aur 1W</b> charts ka trend. Bare timeframe ke trend ke khilaf move aam taur par kamzor hota hai."],
+["ul",["<b>Trend</b>: swings par chhote labels. <b>HH</b> higher high, <b>HL</b> higher low, <b>LH</b> lower high, <b>LL</b> lower low. Higher highs aur higher lows ka matlab uptrend, lower highs aur lower lows ka matlab downtrend. Chart ki upar wali line mein bhi Uptrend, Downtrend ya Sideways likha hota hai.","<b>Support / Resistance</b>: shade kiye hue zones jahan price kam az kam 2 baar palta. Har zone wick ki nok se body ke kinare tak hota hai, kyun ke price aam taur par us area mein react karta hai, kisi aik exact line par nahi. Green price ke neeche (support), red price ke upar (resistance). Label mein touches likhe hote hain, jaise <b>Support · 3 touches · was resistance</b>, yaani zone break ke baad apna role badal chuka hai. Right axis ka price tag zone ka beech dikhata hai. Sirf 2 qareebi supports aur 2 qareebi resistances draw hote hain.","<b>Break, Fakeout, Retest, Rejection</b>: <b>Break</b> yaani zone ke paar close. Agar price 3 candles ke andar wapas andar close kare to <b>Fakeout</b> likha jata hai, yaani trap. <b>Retest</b> ka matlab price toote hue level par wapas aaya aur us ne use thaam liya. <b>Rejection</b> woh wick hai jo zone ke paar gayi lekin close sahi taraf wapas hua.","<b>Trendlines</b>: higher lows ki <b>bodies</b> ke neeche charhti line (support) ya lower highs ki bodies ke upar girti line (resistance). Line <b>candle body</b> se shuru hoti hai, wick se nahi, aur dots un bodies ko dikhate hain jin ko woh touch karti hai (kam az kam 2). Wick line ke paar ja sakti hai, lekin agar candle bodies line ko kaat dein to line draw nahi hoti. Dashed line pehle hi toot chuki hai. <b>Trendline break</b> us ke paar close hai, aur <b>Trendline fakeout</b> dusri taraf wapas close hai.","<b>Chart patterns</b>: double aur triple top aur bottom, head and shoulders (aur inverse), triangles, wedges, channels, rectangles, flags aur pennants. Tracelyt strict hai: pattern kaafi bara hona chahiye, aur triangle, wedge aur channel ke liye 5 ya zyada touches chahiye jab ke koi candle body lines ko na kaate. Dots un points ko dikhate hain jin se pattern bana hai, safaid dashed line neckline hai, ring breakout candle hai aur dotted line target hai. Pattern sirf tab dikhta hai jab woh live ho: <b>forming</b> (price abhi andar), pichli 15 candles mein <b>breakout</b>, ya <b>failed</b>. Aksar chart par koi pattern nahi hota, aur yeh bilkul theek hai.","<b>Candlesticks</b>: chhote markers jaise engulfing, hammer, star ya doji. Sirf woh patterns dikhte hain jo support ya resistance zone par bane, kyun ke woh zyada ahem hain, aur sirf sab se naye chand. <b>+ weak candle patterns</b> on karein to sab dikhte hain, halke rang mein."]],
+["ex","Right panel yehi kahani alfaaz mein bata deta hai: trend, qareebi support aur resistance, koi chart pattern aur woh price jo use confirm karti hai, aur <b>1h, 4h, 1D aur 1W</b> charts ka trend. Bare timeframe ke trend ke khilaf move aam taur par kamzor hota hai."],
 ["warn","Yeh drawings fixed rules se bantay hain. Koi pattern chhoot sakta hai ya aisa pattern aa sakta hai jo aap khud draw na karte, aur signal fail bhi ho sakta hai. Chart hamesha apni aankhon se bhi dekhein aur stop loss lagayein. Yeh signal service nahi hai aur financial advice nahi hai."]]],
 [7,"🔔","Technical alerts",[
 "Technical alerts aap ke phone par message bhejte hain jab kisi aise chart par naya signal bane jo aap ne watch par rakha ho. Yeh baqi pages wali free <b>ntfy</b> app hi use karte hain.",
-["ol",["Technical page ke <b>Alerts</b> box mein apna ntfy topic likhein (agar Binance Coins par pehle laga hua hai to khud bhar jata hai) aur <b>Send test</b> dabayein.","Upar market aur timeframe chunein, phir <b>+ Watch</b> dabayein. Aap kai charts watch kar sakte hain, jaise BTC 15m aur Gold 1h.","Kisi watch par <b>Edit</b> dabayein aur chunein ke kaun se signals alert dein: structure breaks, breakouts, fakeouts, sweeps, trendline breaks, chart patterns wagera.","<b>Alerts on</b> par tick karein. Pehli check sirf wohi record karti hai jo chart par pehle se hai, is liye purane signals ka dher nahi aata."]],
+["ol",["Technical page ke <b>Alerts</b> box mein apna ntfy topic likhein (agar Binance Coins par pehle laga hua hai to khud bhar jata hai) aur <b>Send test</b> dabayein.","Upar market aur timeframe chunein, phir <b>+ Watch</b> dabayein. Aap kai charts watch kar sakte hain, jaise BTC 15m aur Gold 1h.","Kisi watch par <b>Edit</b> dabayein aur chunein ke kaun se signals alert dein: breakouts, fakeouts, retests, rejection wicks, trendline breaks, chart patterns aur key levels par candles.","<b>Alerts on</b> par tick karein. Pehli check sirf wohi record karti hai jo chart par pehle se hai, is liye purane signals ka dher nahi aata."]],
 ["ul",["Alerts sirf <b>band candles</b> dekhte hain, is liye 1h watch par naya signal ziyada se ziyada ghante mein aik baar aa sakta hai.","Aik hi signal do baar nahi bheja jata.","Alerts tab hi chalte hain jab Tracelyt browser ke tab mein khula ho, baqi alerts ki tarah. <b>History</b> list dikhati hai kya bheja gaya."]],
 ["tip","Pehle aik ya do charts par chand signal types se shuru karein. Chhote timeframes par bohat saari watches ka matlab bohat saare messages."],
 ["act","Technical kholein","technical"]]],
@@ -3193,18 +3189,18 @@ s:[
 ["ul",["<b>📸 Share image</b> آپ کے ٹیبل کی سب سے اوپر والی 10 قطاروں کو، جس ترتیب سے آپ نے سورٹ کیا، ایک لمبی تصویر میں محفوظ کرتا ہے جو آپ پوسٹ کر سکتے ہیں۔ پہلے ٹیبل کو اس نمبر سے سورٹ کریں جو دکھانا ہے۔","<b>Effects on / off</b>: اینیمیشنز۔ فون یا کمپیوٹر سست لگے تو بند کر دیں۔ اسکرین اٹکنے لگے تو Tracelyt خود بھی بند کر دیتا ہے۔","<b>فون پر</b>: براؤزر مینو میں Add to Home Screen چنیں، جلدی کھولنے کے لیے آئیکن بن جاتا ہے۔ الرٹس استعمال کرتے ہیں تو ٹیب کھلا رکھیں۔","<b>Learn</b>: یہ بٹن کورس کسی بھی وقت کھولتا ہے۔"]]]],
 [7,"📊","Technical صفحہ",[
 "<b>Technical</b> صفحہ (لیفٹ مینو میں <b>Binance Futures</b> اور <b>Journal</b> کے درمیان) دو مارکیٹس کا پرائس ایکشن چارٹ بناتا ہے: <b>Binance</b> اسپاٹ کا <b>BTC / USDT</b> اور <b>Binance Futures</b> کا <b>Gold</b> (<b>XAUUSDT</b> کنٹریکٹ)۔ Tracelyt کینڈلز کو مقررہ اصولوں سے پڑھتا ہے اور جو ملتا ہے خود ڈرا کر دیتا ہے، اس لیے آپ کو سب کچھ ہاتھ سے مارک نہیں کرنا پڑتا۔",
-["ul",["اوپر بائیں طرف سے مارکیٹ اور <b>ٹائم فریم</b> چنیں: <span class=l>1m, 5m, 15m, 1h, 4h, 1D</span> یا <span class=l>1W</span>۔ پورا چارٹ اسی ٹائم فریم کے حساب سے دوبارہ بنتا ہے۔","<b>ماؤس وہیل</b> زوم کرتا ہے، <b>ڈریگ</b> سے چارٹ ہلتا ہے، اور <b>ڈبل کلک</b> یا <b>Reset view</b> تازہ ترین کینڈلز پر واپس لے جاتا ہے۔ فون پر ایک انگلی سے ڈریگ اور دو انگلیوں سے پنچ کریں۔","ماؤس کسی کینڈل پر لے جائیں تو اس کے نمبرز اور اس پر بنا سگنل نظر آتا ہے۔","چارٹ <b>Simple</b> ویو میں کھلتا ہے: سپورٹ اور ریزسٹنس، ٹرینڈ لائنز، چارٹ پیٹرنز اور اہم لیولز پر کینڈل پیٹرنز۔ <b>Full</b> دبائیں تو اسٹرکچر، لیکویڈیٹی، آرڈر بلاکس، <span class=l>FVG</span> اور پریمیم / ڈسکاؤنٹ بھی آ جاتے ہیں، یا چپس سے ایک ایک لیئر <b>آن یا آف</b> کریں۔","<b>Sensitivity</b> طے کرتی ہے کہ سوئنگ کتنی بڑی ہو تو گنی جائے۔ <b>Detailed</b> چھوٹے سوئنگز بھی ڈھونڈتی ہے، <b>Major only</b> صرف بڑا اسٹرکچر رکھتی ہے۔"]],
+["ul",["اوپر بائیں طرف سے مارکیٹ اور <b>ٹائم فریم</b> چنیں: <span class=l>1m, 5m, 15m, 1h, 4h, 1D</span> یا <span class=l>1W</span>۔ پورا چارٹ اسی ٹائم فریم کے حساب سے دوبارہ بنتا ہے۔","<b>ماؤس وہیل</b> زوم کرتا ہے، <b>ڈریگ</b> سے چارٹ ہلتا ہے، اور <b>ڈبل کلک</b> یا <b>Reset view</b> تازہ ترین کینڈلز پر واپس لے جاتا ہے۔ فون پر ایک انگلی سے ڈریگ اور دو انگلیوں سے پنچ کریں۔","ماؤس کسی کینڈل پر لے جائیں تو اس کے نمبرز اور اس پر بنا سگنل نظر آتا ہے۔","ٹاپ بار کے نیچے چپس ہر ڈرائنگ کو <b>آن یا آف</b> کرتی ہیں: ٹرینڈ، سپورٹ / ریزسٹنس، ٹرینڈ لائنز، چارٹ پیٹرنز اور کینڈل اسٹکس۔ چارٹ بھرا ہوا لگے تو کچھ بند کر دیں۔","<b>Sensitivity</b> طے کرتی ہے کہ سوئنگ کتنی بڑی ہو تو گنی جائے۔ <b>Detailed</b> چھوٹے سوئنگز بھی ڈھونڈتی ہے، <b>Major only</b> صرف بڑا اسٹرکچر رکھتی ہے۔"]],
 ["warn","Tracelyt صرف <b>بند (closed) کینڈلز</b> پڑھتا ہے۔ آخری کینڈل ابھی بن رہی ہوتی ہے، وہ ڈرا ہوتی ہے مگر استعمال نہیں ہوتی۔ اس سے کینڈل چلتی ہوئی ہو تو سگنلز آتے جاتے نہیں۔"],
 ["tip","<b>یہاں Gold</b> کا مطلب <b>Binance XAUUSDT</b> ہے، ایک <span class=l>perpetual</span> کنٹریکٹ جو <span class=l>24</span> گھنٹے چلتا ہے۔ اس کی قیمت <b>OANDA</b> یا <b>TradingView</b> کے اسپاٹ گولڈ سے تھوڑی مختلف ہو سکتی ہے۔ ویک اینڈ کی کینڈلز (گرے شیڈ) صرف <b>Binance</b> کے ٹریڈرز بناتے ہیں کیونکہ عام گولڈ مارکیٹ بند ہوتی ہے، ان پر خاص احتیاط کریں۔"],
 ["act","Technical کھولیں","technical"]]],
 [7,"✏️","ڈرائنگز کا مطلب",[
 "ہر لیئر انہی کینڈلز کو پڑھنے کا ایک الگ طریقہ ہے۔ کوئی بھی گارنٹی نہیں ہے۔ یہ ٹولز ہیں جو دکھاتے ہیں کہ قیمت پہلے کہاں ری ایکٹ ہوئی۔",
-["ul",["<b>Structure</b> (<span class=l>Full</span> ویو): <b>HH</b> ہائر ہائی، <b>HL</b> ہائر لو، <b>LH</b> لوئر ہائی، <b>LL</b> لوئر لو۔ <b>BOS</b> (<span class=l>break of structure</span>) کا مطلب قیمت نے ٹرینڈ کی سمت میں آخری سوئنگ کے پار کلوز کیا، یعنی ٹرینڈ جاری ہے۔ <b>CHoCH</b> (<span class=l>change of character</span>) ٹرینڈ کے خلاف پہلی کلوز ہے، اشارہ کہ ٹرینڈ پلٹ سکتا ہے۔","<b>Support / Resistance</b>: شیڈ کیے ہوئے زونز جہاں قیمت کم از کم <span class=l>2</span> بار پلٹی۔ ہر زون وِک کی نوک سے باڈی کے کنارے تک ہوتا ہے، کیونکہ قیمت عموماً اسی علاقے میں ری ایکٹ کرتی ہے، کسی ایک ٹھیک لائن پر نہیں۔ گرین قیمت کے نیچے (سپورٹ)، ریڈ قیمت کے اوپر (ریزسٹنس)۔ لیبل میں ٹچز لکھے ہوتے ہیں، جیسے <b>Support · 3 touches · was resistance</b>، یعنی زون بریک کے بعد اپنا کردار بدل چکا ہے۔ رائٹ ایکسس کا پرائس ٹیگ زون کا درمیان دکھاتا ہے۔ صرف <span class=l>2</span> قریبی سپورٹس اور <span class=l>2</span> قریبی ریزسٹنسز ڈرا ہوتی ہیں۔","<b>Break, Fakeout, Retest</b>: <b>Break</b> یعنی زون کے پار کلوز۔ اگر قیمت <span class=l>3</span> کینڈلز کے اندر واپس اندر کلوز کرے تو <b>Fakeout</b> لکھا جاتا ہے، یعنی ٹریپ۔ <b>Retest</b> کا مطلب قیمت ٹوٹے ہوئے لیول پر واپس آئی اور اس نے اسے تھام لیا۔","<b>Trendlines</b>: ہائر لوز کی <b>باڈیز</b> کے نیچے چڑھتی لائن (سپورٹ) یا لوئر ہائیز کی باڈیز کے اوپر گرتی لائن (ریزسٹنس)۔ لائن <b>کینڈل باڈی</b> سے شروع ہوتی ہے، وِک سے نہیں، اور ڈاٹس ان باڈیز کو دکھاتے ہیں جنہیں وہ چھوتی ہے (کم از کم <span class=l>2</span>)۔ وِک لائن کے پار جا سکتی ہے، لیکن اگر کینڈل باڈیز لائن کو کاٹ دیں تو لائن ڈرا نہیں ہوتی۔ ڈیشڈ لائن پہلے ہی ٹوٹ چکی ہے۔ <b>TL break</b> اس کے پار کلوز ہے، اور <b>TL fakeout</b> دوسری طرف واپس کلوز ہے۔","<b>Chart patterns</b>: ڈبل اور ٹرپل ٹاپ اور بوٹم، ہیڈ اینڈ شولڈرز (اور انورس)، ٹرائی اینگلز، ویجز، چینلز، ریکٹینگلز، فلیگز اور پینینٹس۔ یہ <b>forming</b>، <b>breakout</b> (ٹارگٹ کے ساتھ) یا <b>failed</b> دکھتے ہیں۔","<b>Candlesticks</b>: چھوٹے مارکرز جیسے انگلفنگ، ہیمر، اسٹار یا ڈوجی۔ <b>*</b> کا مطلب وہ سپورٹ یا ریزسٹنس زون پر بنی، جو زیادہ اہم ہے۔ جب تک <b>+ weak candle patterns</b> آن نہ کریں، صرف یہی دکھتی ہیں۔","<b>Liquidity</b>: برابر ہائیز یا برابر لوز، جہاں بہت سے اسٹاپ آرڈرز ہو سکتے ہیں۔ <b>Sweep</b> کا مطلب قیمت لیول کے پار جھانکی اور واپس اندر کلوز ہوئی۔","<b>Order blocks</b> اور <b>FVG</b> (<span class=l>fair value gap</span>): تیز موو کے چھوڑے ہوئے زونز، جہاں قیمت کبھی کبھی واپس آتی ہے۔ صرف سب سے نئے چند ڈرا ہوتے ہیں۔","<b>Premium / Discount</b>: آخری سوئنگ کو آدھا تقسیم کرنا۔ بیچ سے اوپر پریمیم، نیچے ڈسکاؤنٹ۔ لائنز <span class=l>38.2%, 50%, 61.8%</span> اور <span class=l>78.6%</span> لیولز دکھاتی ہیں۔"]],
-["ex","رائٹ پینل یہی کہانی لفظوں میں بتا دیتا ہے: ٹرینڈ، آخری اسٹرکچر بریک، قریبی سپورٹ اور ریزسٹنس، قیمت اپنی رینج میں کہاں ہے، اور <span class=l>1h, 4h, 1D</span> اور <span class=l>1W</span> چارٹس کا ٹرینڈ۔ بڑے ٹائم فریم کے ٹرینڈ کے خلاف موو عام طور پر کمزور ہوتا ہے۔"],
+["ul",["<b>Trend</b>: سوئنگز پر چھوٹے لیبلز۔ <b>HH</b> ہائر ہائی، <b>HL</b> ہائر لو، <b>LH</b> لوئر ہائی، <b>LL</b> لوئر لو۔ ہائر ہائیز اور ہائر لوز کا مطلب اپ ٹرینڈ، لوئر ہائیز اور لوئر لوز کا مطلب ڈاؤن ٹرینڈ۔ چارٹ کی اوپر والی لائن میں بھی <span class=l>Uptrend</span>، <span class=l>Downtrend</span> یا <span class=l>Sideways</span> لکھا ہوتا ہے۔","<b>Support / Resistance</b>: شیڈ کیے ہوئے زونز جہاں قیمت کم از کم <span class=l>2</span> بار پلٹی۔ ہر زون وِک کی نوک سے باڈی کے کنارے تک ہوتا ہے، کیونکہ قیمت عموماً اسی علاقے میں ری ایکٹ کرتی ہے، کسی ایک ٹھیک لائن پر نہیں۔ گرین قیمت کے نیچے (سپورٹ)، ریڈ قیمت کے اوپر (ریزسٹنس)۔ لیبل میں ٹچز لکھے ہوتے ہیں، جیسے <b>Support · 3 touches · was resistance</b>، یعنی زون بریک کے بعد اپنا کردار بدل چکا ہے۔ رائٹ ایکسس کا پرائس ٹیگ زون کا درمیان دکھاتا ہے۔ صرف <span class=l>2</span> قریبی سپورٹس اور <span class=l>2</span> قریبی ریزسٹنسز ڈرا ہوتی ہیں۔","<b>Break, Fakeout, Retest, Rejection</b>: <b>Break</b> یعنی زون کے پار کلوز۔ اگر قیمت <span class=l>3</span> کینڈلز کے اندر واپس اندر کلوز کرے تو <b>Fakeout</b> لکھا جاتا ہے، یعنی ٹریپ۔ <b>Retest</b> کا مطلب قیمت ٹوٹے ہوئے لیول پر واپس آئی اور اس نے اسے تھام لیا۔ <b>Rejection</b> وہ وِک ہے جو زون کے پار گئی مگر کلوز صحیح طرف واپس ہوا۔","<b>Trendlines</b>: ہائر لوز کی <b>باڈیز</b> کے نیچے چڑھتی لائن (سپورٹ) یا لوئر ہائیز کی باڈیز کے اوپر گرتی لائن (ریزسٹنس)۔ لائن <b>کینڈل باڈی</b> سے شروع ہوتی ہے، وِک سے نہیں، اور ڈاٹس ان باڈیز کو دکھاتے ہیں جنہیں وہ چھوتی ہے (کم از کم <span class=l>2</span>)۔ وِک لائن کے پار جا سکتی ہے، لیکن اگر کینڈل باڈیز لائن کو کاٹ دیں تو لائن ڈرا نہیں ہوتی۔ ڈیشڈ لائن پہلے ہی ٹوٹ چکی ہے۔ <b>Trendline break</b> اس کے پار کلوز ہے، اور <b>Trendline fakeout</b> دوسری طرف واپس کلوز ہے۔","<b>Chart patterns</b>: ڈبل اور ٹرپل ٹاپ اور بوٹم، ہیڈ اینڈ شولڈرز (اور انورس)، ٹرائی اینگلز، ویجز، چینلز، ریکٹینگلز، فلیگز اور پینینٹس۔ Tracelyt سخت ہے: پیٹرن کافی بڑا ہونا چاہیے، اور ٹرائی اینگل، ویج اور چینل کے لیے <span class=l>5</span> یا زیادہ ٹچز چاہئیں جبکہ کوئی کینڈل باڈی لائنوں کو نہ کاٹے۔ ڈاٹس ان پوائنٹس کو دکھاتے ہیں جن سے پیٹرن بنا ہے، سفید ڈیشڈ لائن نیک لائن ہے، رِنگ بریک آؤٹ کینڈل ہے اور ڈاٹڈ لائن ٹارگٹ ہے۔ پیٹرن صرف تب دکھتا ہے جب وہ لائیو ہو: <b>forming</b> (قیمت ابھی اندر)، پچھلی <span class=l>15</span> کینڈلز میں <b>breakout</b>، یا <b>failed</b>۔ اکثر چارٹ پر کوئی پیٹرن نہیں ہوتا، اور یہ بالکل ٹھیک ہے۔","<b>Candlesticks</b>: چھوٹے مارکرز جیسے انگلفنگ، ہیمر، اسٹار یا ڈوجی۔ صرف وہی پیٹرنز دکھتے ہیں جو سپورٹ یا ریزسٹنس زون پر بنے، کیونکہ وہ زیادہ اہم ہیں، اور صرف سب سے نئے چند۔ <b>+ weak candle patterns</b> آن کریں تو سب دکھتے ہیں، ہلکے رنگ میں۔"]],
+["ex","رائٹ پینل یہی کہانی لفظوں میں بتا دیتا ہے: ٹرینڈ، قریبی سپورٹ اور ریزسٹنس، کوئی چارٹ پیٹرن اور وہ قیمت جو اسے کنفرم کرتی ہے، اور <span class=l>1h, 4h, 1D</span> اور <span class=l>1W</span> چارٹس کا ٹرینڈ۔ بڑے ٹائم فریم کے ٹرینڈ کے خلاف موو عام طور پر کمزور ہوتا ہے۔"],
 ["warn","یہ ڈرائنگز مقررہ اصولوں سے بنتی ہیں۔ کوئی پیٹرن چھوٹ سکتا ہے یا ایسا پیٹرن آ سکتا ہے جو آپ خود ڈرا نہ کرتے، اور سگنل فیل بھی ہو سکتا ہے۔ چارٹ ہمیشہ اپنی آنکھوں سے بھی دیکھیں اور اسٹاپ لاس لگائیں۔ یہ سگنل سروس نہیں ہے اور فنانشل ایڈوائس نہیں ہے۔"]]],
 [7,"🔔","Technical الرٹس",[
 "Technical الرٹس آپ کے فون پر پیغام بھیجتے ہیں جب کسی ایسے چارٹ پر نیا سگنل بنے جو آپ نے واچ پر رکھا ہو۔ یہ باقی صفحات والی مفت <b>ntfy</b> ایپ ہی استعمال کرتے ہیں۔",
-["ol",["<b>Technical</b> صفحے کے <b>Alerts</b> باکس میں اپنا <b>ntfy</b> <span class=l>topic</span> لکھیں (اگر <b>Binance Coins</b> پر پہلے سے لگا ہو تو خود بھر جاتا ہے) اور <b>Send test</b> دبائیں۔","اوپر مارکیٹ اور ٹائم فریم چنیں، پھر <b>+ Watch</b> دبائیں۔ آپ کئی چارٹس واچ کر سکتے ہیں، جیسے <span class=l>BTC 15m</span> اور <span class=l>Gold 1h</span>۔","کسی واچ پر <b>Edit</b> دبائیں اور چنیں کہ کون سے سگنلز الرٹ دیں: اسٹرکچر بریکس، بریک آؤٹس، فیک آؤٹس، سویپس، ٹرینڈ لائن بریکس، چارٹ پیٹرنز وغیرہ۔","<b>Alerts on</b> پر ٹک کریں۔ پہلی چیک صرف وہی ریکارڈ کرتی ہے جو چارٹ پر پہلے سے ہے، اس لیے پرانے سگنلز کا ڈھیر نہیں آتا۔"]],
+["ol",["<b>Technical</b> صفحے کے <b>Alerts</b> باکس میں اپنا <b>ntfy</b> <span class=l>topic</span> لکھیں (اگر <b>Binance Coins</b> پر پہلے سے لگا ہو تو خود بھر جاتا ہے) اور <b>Send test</b> دبائیں۔","اوپر مارکیٹ اور ٹائم فریم چنیں، پھر <b>+ Watch</b> دبائیں۔ آپ کئی چارٹس واچ کر سکتے ہیں، جیسے <span class=l>BTC 15m</span> اور <span class=l>Gold 1h</span>۔","کسی واچ پر <b>Edit</b> دبائیں اور چنیں کہ کون سے سگنلز الرٹ دیں: بریک آؤٹس، فیک آؤٹس، ری ٹیسٹس، ریجیکشن وِکس، ٹرینڈ لائن بریکس، چارٹ پیٹرنز اور اہم لیولز پر کینڈلز۔","<b>Alerts on</b> پر ٹک کریں۔ پہلی چیک صرف وہی ریکارڈ کرتی ہے جو چارٹ پر پہلے سے ہے، اس لیے پرانے سگنلز کا ڈھیر نہیں آتا۔"]],
 ["ul",["الرٹس صرف <b>بند کینڈلز</b> دیکھتے ہیں، اس لیے <span class=l>1h</span> واچ پر نیا سگنل زیادہ سے زیادہ گھنٹے میں ایک بار آ سکتا ہے۔","ایک ہی سگنل دو بار نہیں بھیجا جاتا۔","الرٹس تب ہی چلتے ہیں جب Tracelyt براؤزر کے ٹیب میں کھلا ہو، باقی الرٹس کی طرح۔ <b>History</b> لسٹ دکھاتی ہے کیا بھیجا گیا۔"]],
 ["tip","پہلے ایک یا دو چارٹس پر چند سگنل ٹائپس سے شروع کریں۔ چھوٹے ٹائم فریمز پر بہت ساری واچز کا مطلب بہت سارے پیغامات۔"],
 ["act","Technical کھولیں","technical"]]],
