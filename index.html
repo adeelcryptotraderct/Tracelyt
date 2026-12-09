@@ -31,11 +31,11 @@
 :root{--bg:#0a0f1e;--line:#1f2a4a;--tx:#e6ebf7;--mut:#8b97b8;--ac:#ff8a2a;--sw:208px;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
-nav#side{position:fixed;left:0;top:0;bottom:0;width:var(--sw);z-index:40;padding:16px 12px;background:#0d1328;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;transition:width .3s cubic-bezier(.2,.8,.2,1)}
+nav#side{position:fixed;left:0;top:0;bottom:0;width:var(--sw);z-index:40;padding:16px 12px;background:#0d1328;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;transition:width .3s cubic-bezier(.2,.8,.2,1);overflow:hidden}
 .brand{font-weight:700;font-size:16px;padding:6px 10px 14px;letter-spacing:.04em;color:var(--ac);white-space:nowrap;overflow:hidden}
 nav#side button.i{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--tx);background:none;border:1px solid transparent;font:inherit;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;transition:background .2s,border-color .2s,transform .2s}
 nav#side button.i:hover{background:#ffffff0a;transform:translateX(3px)}
-nav#side button.i.on{background:#ff8a2a1f;border-color:#ff8a2a66;color:#ffd2a8}
+nav#side button.i.on{color:#ffd2a8}
 nav#side .ic{width:22px;text-align:center;flex:none}
 #sc{margin-top:auto;background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:4px;cursor:pointer}
 html.sc{--sw:64px}html.sc nav#side .t{display:none}
@@ -46,7 +46,7 @@ html.sc{--sw:64px}html.sc nav#side .t{display:none}
 @media(max-width:760px){.tag{display:none}nav#side{left:0;right:0;top:0;bottom:auto;width:auto;height:58px;flex-direction:row;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.brand,#sc{display:none}#stage{left:0;top:58px}nav#side{padding-right:56px;gap:4px}nav#side button.i{flex:1 1 0;min-width:0;justify-content:center;gap:6px;padding:8px 6px}nav#side button.i .t{display:none}nav#side button.i .s{display:inline}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 nav#side .s{display:none}
-.tag{font-size:11px;color:var(--mut);padding:0 10px 12px;line-height:1.35}
+.tag{font-size:11px;color:var(--mut);padding:0 10px 12px;line-height:1.35;width:184px;flex:none}
 html.sc .tag{display:none}
 .ind{position:absolute;left:0;top:0;width:3px;height:0;border-radius:0 3px 3px 0;background:var(--ac);box-shadow:0 0 14px var(--ac);transition:transform .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 nav#side button.i{position:relative}
@@ -54,7 +54,7 @@ nav#side button.i::after{content:"";position:absolute;inset:0;background:linear-
 nav#side button.i:hover::after{transform:translateX(110%);transition:transform .7s}
 nav#side button.i:hover .ic{animation:icb .5s ease}
 nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
-@keyframes icb{40%{transform:translateY(-3px) rotate(-8deg) scale(1.15)}}
+@keyframes icb{40%{transform:translateY(-2px) scale(1.12)}}
 @keyframes icp{from{transform:scale(.6)}}
 .lg{stroke-dasharray:60;animation:lgd 1.1s .25s ease both,lgp 3.2s 1.6s ease-in-out infinite}
 @keyframes lgd{from{stroke-dashoffset:60}}
@@ -66,6 +66,43 @@ nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
 @keyframes iu{from{opacity:0;transform:translateY(8px)}}
 @keyframes io{to{opacity:0;visibility:hidden}}
 @media(max-width:760px){.ind{display:none}}
+/* the highlight slides to the open page; each icon has its own motion (on hover, and gently in a loop on the open page) */
+.pill{position:absolute;left:12px;right:12px;top:0;height:0;border-radius:10px;background:#ff8a2a1f;border:1px solid #ff8a2a66;box-shadow:0 0 18px #ff8a2a1a;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.12),height .45s cubic-bezier(.2,.8,.2,1)}
+.pill,.ind{animation:fi .5s .4s ease backwards}html.fv .pill,html.fv .ind{animation-delay:1.2s}
+@keyframes fi{from{opacity:0}}
+nav#side button.i{animation:bin .5s calc(.15s + var(--k,0)*.07s) cubic-bezier(.2,.8,.2,1) backwards}
+html.fv nav#side button.i{animation-delay:calc(1.05s + var(--k,0)*.08s)}
+@keyframes bin{from{opacity:0;transform:translate(var(--bx,-14px),var(--by,0))}}
+nav#side .ic svg{overflow:visible}
+nav#side .ic svg *{transform-box:fill-box}
+.cd{transform-origin:50% 100%}
+nav#side button.i:hover .cd{animation:cg .6s var(--d,0s) cubic-bezier(.2,1.3,.3,1) both}
+nav#side button.i.on .cd{animation:cg .6s var(--d,0s) cubic-bezier(.2,1.3,.3,1) both,cl 3.6s calc(1.4s + var(--d,0s)) ease-in-out infinite}
+@keyframes cg{from{transform:scaleY(.2)}}
+@keyframes cl{50%{transform:scaleY(.84)}}
+nav#side button.i:hover .fu{animation:fu 1s ease-in-out}
+nav#side button.i:hover .fd{animation:fd 1s ease-in-out}
+nav#side button.i.on .fu{animation:fu 3s 1s ease-in-out infinite}
+nav#side button.i.on .fd{animation:fd 3s 1s ease-in-out infinite}
+@keyframes fu{35%{transform:translateY(-3px)}70%{transform:translateY(0)}}
+@keyframes fd{35%{transform:translateY(3px)}70%{transform:translateY(0)}}
+.tl{stroke-dasharray:20}
+nav#side button.i:hover .tl,nav#side button.i.on .tl{animation:tdw .8s ease both}
+nav#side button.i:hover .tp,nav#side button.i.on .tp{animation:tpo .4s .6s cubic-bezier(.2,1.4,.3,1) both}
+nav#side button.i.on .tp{animation:tpo .4s .6s cubic-bezier(.2,1.4,.3,1) both,tpl 2.8s 1.5s ease-in-out infinite}
+@keyframes tdw{from{stroke-dashoffset:20}}
+@keyframes tpo{from{opacity:0;transform:scale(.2)}}
+@keyframes tpl{50%{transform:scale(1.6);opacity:.7}}
+.jl{stroke-dasharray:6}
+nav#side button.i:hover .jl,nav#side button.i.on .jl{animation:jdw .45s var(--d,0s) ease both}
+nav#side button.i.on .jc{animation:jbk 4s 1.5s ease-in-out infinite}
+@keyframes jdw{from{stroke-dashoffset:6}}
+@keyframes jbk{45%{transform:rotate(-3deg)}55%{transform:rotate(2deg)}}
+.jc{transform-origin:50% 50%}
+#sc{transition:transform .3s cubic-bezier(.2,.8,.2,1),color .2s,border-color .2s}
+#sc:hover{color:var(--ac);border-color:#ff8a2a66}
+html.sc #sc{transform:rotate(180deg)}
+@media(max-width:760px){.pill{display:none}nav#side button.i.on{background:#ff8a2a1f;border-color:#ff8a2a66}nav#side button.i{--bx:0px;--by:-8px}}
 #lrn{position:fixed;top:10px;right:26px;z-index:45;display:flex;align-items:center;gap:7px;height:32px;padding:0 14px 0 8px;border-radius:999px;border:1px solid #ff8a2a66;background:#0d1328ee;color:#ffd2a8;font:600 12.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;transition:transform .2s,background .2s,box-shadow .2s}
 #lrn:hover{background:#ff8a2a22;transform:translateY(-1px);box-shadow:0 4px 18px #ff8a2a33}
 #lrn:focus-visible,#tut button:focus-visible{outline:2px solid #ffb36b;outline-offset:2px}
@@ -149,18 +186,18 @@ nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
 </head>
 <body>
 <div id="intro" aria-hidden="true"><svg viewBox="0 0 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="lgI" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1a"/><stop offset=".55" stop-color="#ff9a2a"/><stop offset="1" stop-color="#ffd24a"/></linearGradient></defs><path class="lg" d="M2.67 16 L6.59 16 L8.84 11.39 L11.49 15.11 L14.23 8.65 L15.9 10.31 L18.05 6.4" stroke="url(#lgI)" stroke-width="1.86"/><g class="dt"><circle cx="18.05" cy="6.4" r="2.94" fill="#ffd24a" opacity=".16"/><circle cx="18.05" cy="6.4" r="2.06" fill="#ffd24a" opacity=".3"/><circle cx="18.05" cy="6.4" r="1.18" fill="#fff4d6"/></g></svg><b>TRACELYT</b></div>
-<script>try{var i=document.getElementById("intro");if(sessionStorage.tlIntro){i.remove()}else{sessionStorage.tlIntro=1;setTimeout(function(){i.remove()},1500)}}catch(e){}</script>
+<script>try{var i=document.getElementById("intro");if(sessionStorage.tlIntro){i.remove()}else{sessionStorage.tlIntro=1;document.documentElement.classList.add("fv");setTimeout(function(){i.remove()},1500)}}catch(e){}</script>
 <h1 class="sr">Tracelyt: Binance coin scanner and trade journal</h1>
-<nav id="side"><div class="ind"></div><div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:8px"><defs><linearGradient id="lgS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1a"/><stop offset=".55" stop-color="#ff9a2a"/><stop offset="1" stop-color="#ffd24a"/></linearGradient></defs><path class="lg" d="M2.67 16 L6.59 16 L8.84 11.39 L11.49 15.11 L14.23 8.65 L15.9 10.31 L18.05 6.4" stroke="url(#lgS)" stroke-width="1.86"/><g class="dt"><circle cx="18.05" cy="6.4" r="2.94" fill="#ffd24a" opacity=".16"/><circle cx="18.05" cy="6.4" r="2.06" fill="#ffd24a" opacity=".3"/><circle cx="18.05" cy="6.4" r="1.18" fill="#fff4d6"/></g></svg><span class="t">Tracelyt</span></div><div class="tag">Binance coin scanner and trade journal</div>
-<button class="i on" data-s="monitor"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3v14M5 6h0M10 5v10M15 2v14"/><rect x="3.5" y="6" width="3" height="7" rx="1"/><rect x="8.5" y="7" width="3" height="6" rx="1"/><rect x="13.5" y="4" width="3" height="8" rx="1"/></svg></span><span class="t">Binance Coins</span><span class="s">Coins</span></button>
-<button class="i" data-s="futures"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V4M6 4L3 7M6 4l3 3"/><path d="M14 4v12M14 16l-3-3M14 16l3-3"/></svg></span><span class="t">Binance Futures</span><span class="s">Futures</span></button>
-<button class="i" data-s="technical"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v14h14"/><path d="M5.5 13.5l3.5-4 2.5 2.5 4-6"/></svg></span><span class="t">Technical</span><span class="s">Tech</span></button>
-<button class="i" data-s="journal"><span class="ic">📓</span><span class="t">Journal your Trades</span><span class="s">Journal</span></button>
-<button id="sc" title="Collapse menu">‹</button></nav>
+<nav id="side"><div class="ind"></div><div class="pill"></div><div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:8px"><defs><linearGradient id="lgS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1a"/><stop offset=".55" stop-color="#ff9a2a"/><stop offset="1" stop-color="#ffd24a"/></linearGradient></defs><path class="lg" d="M2.67 16 L6.59 16 L8.84 11.39 L11.49 15.11 L14.23 8.65 L15.9 10.31 L18.05 6.4" stroke="url(#lgS)" stroke-width="1.86"/><g class="dt"><circle cx="18.05" cy="6.4" r="2.94" fill="#ffd24a" opacity=".16"/><circle cx="18.05" cy="6.4" r="2.06" fill="#ffd24a" opacity=".3"/><circle cx="18.05" cy="6.4" r="1.18" fill="#fff4d6"/></g></svg><span class="t">Tracelyt</span></div><div class="tag">Binance coin scanner and trade journal</div>
+<button class="i on" data-s="monitor" style="--k:0" title="Binance Spot"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="cd" style="--d:0s" d="M5 3v14"/><path class="cd" style="--d:.08s" d="M10 5v10"/><path class="cd" style="--d:.16s" d="M15 2v14"/><rect class="cd" style="--d:0s" x="3.5" y="6" width="3" height="7" rx="1"/><rect class="cd" style="--d:.08s" x="8.5" y="7" width="3" height="6" rx="1"/><rect class="cd" style="--d:.16s" x="13.5" y="4" width="3" height="8" rx="1"/></svg></span><span class="t">Binance Spot</span><span class="s">Spot</span></button>
+<button class="i" data-s="futures" style="--k:1" title="Binance Futures"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="fu"><path d="M6 16V4M6 4L3 7M6 4l3 3"/></g><g class="fd"><path d="M14 4v12M14 16l-3-3M14 16l3-3"/></g></svg></span><span class="t">Binance Futures</span><span class="s">Futures</span></button>
+<button class="i" data-s="technical" style="--k:2" title="Technical Analysis"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v14h14"/><path class="tl" d="M5.5 13.5l3.5-4 2.5 2.5 4-6"/><circle class="tp" cx="15.5" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg></span><span class="t">Technical Analysis</span><span class="s">Technical</span></button>
+<button class="i" data-s="journal" style="--k:3" title="Trade Journal"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="jc"><rect x="4.5" y="2.5" width="12" height="15" rx="2"/><path d="M2.5 6.5h3M2.5 10h3M2.5 13.5h3"/><path class="jl" style="--d:.05s" d="M8.5 7h5"/><path class="jl" style="--d:.2s" d="M8.5 10.5h5"/><path class="jl" style="--d:.35s" d="M8.5 14h3"/></g></svg></span><span class="t">Trade Journal</span><span class="s">Journal</span></button>
+<button id="sc" title="Collapse menu" aria-label="Collapse menu">‹</button></nav>
 <noscript>Tracelyt needs JavaScript. It is a Binance coin scanner (volume momentum, CVD, orderbook depth, category pulse, alerts) with a built-in trade journal.</noscript>
 <button id="lrn" type="button" aria-haspopup="dialog"><i>?</i><span>Learn</span></button>
 <div id="stage">
-<iframe id="f-monitor" class="fr on" title="Binance Coins" allow="screen-wake-lock" srcdoc="<!DOCTYPE html>
+<iframe id="f-monitor" class="fr on" title="Binance Spot" allow="screen-wake-lock" srcdoc="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
 <head>
 <meta charset=&quot;utf-8&quot;>
@@ -818,7 +855,7 @@ $(&quot;pj&quot;).oninput=e=>{try{if(setTags(JSON.parse(e.target.value))){cats()
 // Alerts: rules run on the active coins after every refresh and post to ntfy
 let al={topic:&quot;&quot;,on:false,rules:[],pri:5};let lastEnd=0,lastAct=0,wl=null;const fired={};
 try{Object.assign(al,JSON.parse(localStorage[KP+&quot;al&quot;]))}catch(e){}
-if(FUT&amp;&amp;!al.topic)try{const o=JSON.parse(localStorage.al);al.topic=o.topic||&quot;&quot;;al.pri=o.pri||5}catch(e){}   // start from the topic already set up on Binance Coins
+if(FUT&amp;&amp;!al.topic)try{const o=JSON.parse(localStorage.al);al.topic=o.topic||&quot;&quot;;al.pri=o.pri||5}catch(e){}   // start from the topic already set up on Binance Spot
 al.rules=(al.rules||[]).map(r=>{const n=(r.c||[]).length;r.c=(r.c||[]).filter(d=>NPM.has(d.m)||MK.has(d.m));if(r.c.length<n){r.on=false;r.name=(r.name||&quot;Rule&quot;)+&quot; (old metric removed)&quot;}return r}).filter(r=>r.c.length);
 const saveAl=()=>{try{localStorage[KP+&quot;al&quot;]=JSON.stringify(al)}catch(e){}};
 const esc=s=>String(s).replace(/&amp;/g,&quot;&amp;amp;&quot;).replace(/&quot;/g,&quot;&amp;quot;&quot;).replace(/</g,&quot;&amp;lt;&quot;);
@@ -1002,7 +1039,7 @@ if(FUT){
  document.querySelector(&quot;#pulse>summary .mut&quot;).textContent=&quot;(which Binance Futures sectors are moving)&quot;;
  $(&quot;pl-sum&quot;).textContent=&quot;Loading sectors…&quot;;
  document.querySelector(&quot;h1&quot;).insertAdjacentHTML(&quot;beforeend&quot;,'<small class=&quot;fb&quot;>Futures</small>');
- document.querySelector(&quot;#al>.sub&quot;).textContent+=&quot; These are the Futures alerts: Binance Coins has its own separate rules and history.&quot;;
+ document.querySelector(&quot;#al>.sub&quot;).textContent+=&quot; These are the Futures alerts: Binance Spot has its own separate rules and history.&quot;;
 }
 // Journal this coin: sends the coin, the live price and a snapshot of what the scanner showed to the journal
 function toJournal(sym){
@@ -1364,7 +1401,7 @@ chips();render();cycle();
 </html>
 "></iframe>
 <iframe id="f-futures" class="fr" title="Binance Futures" allow="screen-wake-lock"></iframe>
-<iframe id="f-technical" class="fr" title="Technical" allow="screen-wake-lock" data-src="<!DOCTYPE html>
+<iframe id="f-technical" class="fr" title="Technical Analysis" allow="screen-wake-lock" data-src="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
 <head>
 <meta charset=&quot;utf-8&quot;>
@@ -2026,14 +2063,14 @@ document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;b
 $(&quot;sn&quot;).onchange=e=>{sel.n=+e.target.value;saveSel();BC={};if(K.length){analyse();loadBias(loadId)}};
 // ---------- alerts ----------
 let al={on:false,topic:&quot;&quot;,pri:4,watch:[],browser:false};Object.assign(al,ST(&quot;t.al&quot;,{}));
-if(!al.topic){try{al.topic=JSON.parse(localStorage.al).topic||&quot;&quot;}catch(e){}}   // start from the ntfy topic already set up on Binance Coins
+if(!al.topic){try{al.topic=JSON.parse(localStorage.al).topic||&quot;&quot;}catch(e){}}   // start from the ntfy topic already set up on Binance Spot
 let hist=ST(&quot;t.hist&quot;,[]),SEEN=ST(&quot;t.seen&quot;,{});const saveAl=()=>SV(&quot;t.al&quot;,al),saveH=()=>SV(&quot;t.hist&quot;,hist.slice(0,100));
 const okT=t=>/^[A-Za-z0-9_-]{1,64}$/.test(t),wkey=w=>w.s+&quot;|&quot;+w.tf;let alMsg=&quot;&quot;;
 function alUI(){
  const w=al.watch;$(&quot;alsum&quot;).textContent=al.on?&quot;· on, &quot;+w.length+&quot; watching&quot;:&quot;· off&quot;;
  $(&quot;al&quot;).innerHTML=`<div class=&quot;row&quot;><label><input type=&quot;checkbox&quot; data-al=&quot;on&quot; ${al.on?&quot;checked&quot;:&quot;&quot;}> Alerts on</label><label><input type=&quot;checkbox&quot; data-al=&quot;br&quot; ${al.browser?&quot;checked&quot;:&quot;&quot;}> Browser notification</label></div>
  <div class=&quot;row&quot;><input id=&quot;alt&quot; placeholder=&quot;ntfy topic (phone alerts)&quot; value=&quot;${esc(al.topic)}&quot; style=&quot;flex:1&quot;><button class=&quot;chip&quot; data-al=&quot;test&quot;>Send test</button></div>
- <div class=&quot;note&quot;>Alerts check <b>closed candles</b> only and run while Tracelyt is open in a tab. Same ntfy topic as the Binance Coins page works.</div>
+ <div class=&quot;note&quot;>Alerts check <b>closed candles</b> only and run while Tracelyt is open in a tab. Same ntfy topic as the Binance Spot page works.</div>
  <div class=&quot;row&quot;><button class=&quot;chip&quot; data-al=&quot;add&quot; title=&quot;Watch ${sel.sym} on ${TFN[sel.tf]}&quot;>+ Watch ${SYM[sel.sym].n} ${TFN[sel.tf]}</button></div>
  ${w.map((x,i)=>`<div class=&quot;wl&quot;><div><b>${SYM[x.s].n} ${TFN[x.tf]}</b> <span class=&quot;mut&quot;>${x.types.length} signal types</span></div><div><button class=&quot;chip&quot; data-al=&quot;ed&quot; data-i=&quot;${i}&quot;>Edit</button> <button class=&quot;chip&quot; data-al=&quot;rm&quot; data-i=&quot;${i}&quot;>Remove</button></div></div>
  <div class=&quot;row&quot; id=&quot;ed${i}&quot; style=&quot;display:${x.open?&quot;flex&quot;:&quot;none&quot;};padding:2px 0 6px&quot;>${EVT.map(t=>`<label class=&quot;chip ${x.types.includes(t[0])?&quot;on&quot;:&quot;&quot;}&quot; style=&quot;padding:2px 8px&quot;><input type=&quot;checkbox&quot; class=&quot;sr&quot; data-al=&quot;ty&quot; data-i=&quot;${i}&quot; data-t=&quot;${t[0]}&quot; ${x.types.includes(t[0])?&quot;checked&quot;:&quot;&quot;}>${t[1]}</label>`).join(&quot;&quot;)}</div>`).join(&quot;&quot;)}
@@ -2077,7 +2114,7 @@ ui();alUI();if(al.on||al.watch.length)$(&quot;aldet&quot;).open=true;size();bias
 </body>
 </html>
 "></iframe>
-<iframe id="f-journal" class="fr" title="Journal" allow="screen-wake-lock" srcdoc="<!DOCTYPE html>
+<iframe id="f-journal" class="fr" title="Trade Journal" allow="screen-wake-lock" srcdoc="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
 <head>
 <meta charset=&quot;utf-8&quot;>
@@ -2215,8 +2252,8 @@ html.emb nav#side{display:none}@media(min-width:761px){html.emb #top{padding-rig
 </head>
 <body>
 <nav id=&quot;side&quot;><div class=&quot;brand&quot;>Tracelyt</div>
-<a href=&quot;ftm-monitor.html&quot;>🪙 <span>Binance Coins</span></a>
-<a class=&quot;on&quot; href=&quot;journal.html&quot;>📓 <span>Journal your Trades</span></a>
+<a href=&quot;ftm-monitor.html&quot;>🪙 <span>Binance Spot</span></a>
+<a class=&quot;on&quot; href=&quot;journal.html&quot;>📓 <span>Trade Journal</span></a>
 <button id=&quot;sc&quot; title=&quot;Collapse menu&quot;>‹</button></nav>
 <header id=&quot;top&quot;><h1><span>Trade Journal</span></h1>
 <div id=&quot;tabs&quot;><button class=&quot;chip&quot; data-go=&quot;#/&quot;>Dashboard</button><button class=&quot;chip&quot; data-go=&quot;#/trades&quot;>Trades</button><button class=&quot;chip&quot; data-go=&quot;#/new&quot;>+ New trade</button><button class=&quot;chip&quot; data-go=&quot;#/lab&quot;>Strategy Lab</button><button class=&quot;chip&quot; data-go=&quot;#/risk&quot;>Risk calc</button></div>
@@ -2647,12 +2684,12 @@ function show(n){
  try{fr[n].contentWindow.focus()}catch(e){}
  place()
 }
-const ind=$(".ind");let indFirst=true;
-function place(){const b=$("nav#side button.i.on");if(!ind||!b)return;const h=Math.round(b.offsetHeight*.56);ind.style.height=h+"px";if(indFirst)ind.style.transition="none";ind.style.transform="translateY("+Math.round(b.offsetTop+(b.offsetHeight-h)/2)+"px)";if(indFirst){indFirst=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{ind.style.transition=""}))}}
-window.addEventListener("resize",place);window.addEventListener("load",()=>{indFirst=true;place()});
+const ind=$(".ind"),pill=$(".pill");let indFirst=true;
+function place(){const b=$("nav#side button.i.on");if(!ind||!b)return;const h=Math.round(b.offsetHeight*.56);ind.style.height=h+"px";if(pill)pill.style.height=b.offsetHeight+"px";if(indFirst){ind.style.transition="none";if(pill)pill.style.transition="none"}ind.style.transform="translateY("+Math.round(b.offsetTop+(b.offsetHeight-h)/2)+"px)";if(pill)pill.style.transform="translateY("+b.offsetTop+"px)";if(indFirst){indFirst=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{ind.style.transition="";if(pill)pill.style.transition=""}))}}
+window.addEventListener("resize",place);$("#side").addEventListener("transitionend",e=>{if(e.propertyName=="width")place()});window.addEventListener("load",()=>{indFirst=true;place()});
 function go(n){try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:"/"+n,title:n})}catch(e){}if(location.hash=="#"+n)show(n);else location.hash="#"+n}
 // both sections stay loaded, so the monitor keeps running (live data and alerts) while you write in the journal
-document.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)go(b.dataset.s);if(e.target.closest("#sc")){document.documentElement.classList.toggle("sc");try{localStorage["ftm.sc"]=document.documentElement.classList.contains("sc")?"1":""}catch(x){}}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)go(b.dataset.s);if(e.target.closest("#sc")){document.documentElement.classList.toggle("sc");try{localStorage["ftm.sc"]=document.documentElement.classList.contains("sc")?"1":""}catch(x){}place()}});
 window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
 window.addEventListener("message",e=>{
  const d=e.data;if(!d||!d.t)return;
@@ -2679,8 +2716,8 @@ s:[
 ["ul",["<b>Coin</b>: a digital money, like BTC or ETH.","<b>Pair</b>: Tracelyt shows every coin against USDT, a coin that stays near one US dollar. So \"BTC\" means the BTC/USDT pair, and its price is in dollars.","<b>Spot</b>: normal buying and selling of the real coin. It is not futures and it has no leverage.","<b>Volume</b>: how many dollars were traded in a period of time.","<b>Market cap</b>: the total value of all coins of that type in the market. Think of it as the size of the coin. Small coins can move much faster than big ones.","<b>Candle</b>: a short summary of price for one minute. Tracelyt builds its price, volume and CVD numbers from one-minute candles.","<b>Pump</b> and <b>dump</b>: a fast rise and a fast fall.","<b>Funding</b> (futures only): a small payment that long and short traders send each other, usually every 8 hours. When the number is positive, longs pay shorts.","<b>Open interest</b> (futures only): the total dollar size of all open futures positions. <b>Open interest change %</b> shows by what percent that size grew or shrank in a period, for example +5% in the last hour. <b>OI / market cap</b> compares that size with the coin's market cap."]],
 ["tip","On the <b>Binance Futures</b> page you may see a small <b>×1000</b> next to a coin, for example <b>PEPE ×1000</b>. It means Binance Futures sells that coin in packs of 1000. Tracelyt still shows the price of one single coin, so it matches the spot price."]]],
 [0,"🗺️","A tour of the screen",[
-"Here is the Binance Coins page from top to bottom. The Binance Futures page is almost the same. It lists every Binance Futures contract, calls the groups <b>Sectors</b> (Binance's own futures tags, not the spot categories), and adds <b>Funding</b>, <b>Open interest</b>, <b>OI / market cap</b> and <b>Open interest change %</b>:",
-["ol",["<b>Left menu</b>: <b>Binance Coins</b> (the spot scanner), <b>Binance Futures</b> (the scanner for every futures contract, with its own sectors, table settings, pins and alerts), <b>Technical</b> (price action chart for BTC and gold) and <b>Journal your Trades</b>. The <b>Learn</b> button at the top right opens this course.","<b>Moving strip</b>: coins that moved most in the last 5 minutes, scrolling across the top.","<b>Search, Include, Exclude</b> boxes, plus the buttons <b>Effects</b> and <b>Share image</b>.","<b>Categories</b>: chips you tap to choose groups of coins.","<b>Period, Metrics, Columns and Setups</b>: this is where you build your table.","<b>Category pulse</b>: tiles that show which categories are moving.","<b>Alerts (ntfy)</b> and <b>Alert history</b>: phone alerts.","<b>The table</b>: one row for each coin, with live numbers."]],
+"Here is the Binance Spot page from top to bottom. The Binance Futures page is almost the same. It lists every Binance Futures contract, calls the groups <b>Sectors</b> (Binance's own futures tags, not the spot categories), and adds <b>Funding</b>, <b>Open interest</b>, <b>OI / market cap</b> and <b>Open interest change %</b>:",
+["ol",["<b>Left menu</b>: <b>Binance Spot</b> (the spot scanner), <b>Binance Futures</b> (the scanner for every futures contract, with its own sectors, table settings, pins and alerts), <b>Technical Analysis</b> (price action chart for BTC and gold) and <b>Trade Journal</b>. The <b>Learn</b> button at the top right opens this course.","<b>Moving strip</b>: coins that moved most in the last 5 minutes, scrolling across the top.","<b>Search, Include, Exclude</b> boxes, plus the buttons <b>Effects</b> and <b>Share image</b>.","<b>Categories</b>: chips you tap to choose groups of coins.","<b>Period, Metrics, Columns and Setups</b>: this is where you build your table.","<b>Category pulse</b>: tiles that show which categories are moving.","<b>Alerts (ntfy)</b> and <b>Alert history</b>: phone alerts.","<b>The table</b>: one row for each coin, with live numbers."]],
 ["tip","Boxes like Category pulse and Alerts open and close when you tap their title. Close what you do not need."]]],
 [1,"🗂️","Categories",[
 "Binance puts coins into groups called categories, for example AI or Meme. Under <b>Categories</b> you see one chip for each group, with the number of coins inside it.",
@@ -2792,7 +2829,7 @@ s:[
 ["ul",["Pick the market at the top left and the <b>timeframe</b>: 1m, 5m, 15m, 1h, 4h, 1D or 1W. The whole chart is redrawn for that timeframe.","<b>Mouse wheel</b> zooms, <b>drag</b> moves the chart, and <b>double click</b> or <b>Reset view</b> goes back to the latest candles. On a phone, drag with one finger and pinch with two.","Move the mouse over a candle to see its numbers and any signal on it.","The chips under the top bar switch each drawing <b>on or off</b>: Trend, Support / Resistance, Trendlines, Chart patterns and Candlesticks. Turn some off if the chart feels crowded.","<b>Sensitivity</b> decides how big a swing must be to count. <b>Detailed</b> finds smaller swings, <b>Major only</b> keeps just the big structure."]],
 ["warn","Tracelyt only reads <b>closed candles</b>. The last candle is still forming, so it is drawn but not used. This stops signals from appearing and disappearing while a candle is moving."],
 ["tip","<b>Gold here is Binance XAUUSDT</b>, a perpetual contract that trades 24 hours a day. Its price can be a little different from OANDA or spot gold on TradingView. Weekend candles (shaded grey) are made only by Binance traders, because the normal gold market is closed, so be extra careful with them."],
-["act","Open Technical","technical"]]],
+["act","Open Technical Analysis","technical"]]],
 [7,"✏️","What the drawings mean",[
 "Each layer is a different way to read the same candles. None of them is a guarantee. They are tools that help you see where price reacted before.",
 ["ul",["<b>Trend</b>: the small labels on the swings. <b>HH</b> higher high, <b>HL</b> higher low, <b>LH</b> lower high, <b>LL</b> lower low. Higher highs and higher lows mean an uptrend, lower highs and lower lows mean a downtrend. The top line of the chart also shows Uptrend, Downtrend or Sideways.","<b>Support / Resistance</b>: shaded zones where price turned at least twice. Each zone runs from the wick tip to the edge of the body, because price usually reacts in that area, not on one exact line. Green is below price (support), red is above it (resistance). The label shows the touches, for example <b>Support · 3 touches · was resistance</b>, which means the zone changed its role after a break. The price tag on the right axis shows the middle of the zone. Only the 2 nearest supports and 2 nearest resistances are drawn.","<b>Break, Fakeout, Retest, Rejection</b>: a <b>Break</b> is a close beyond a zone. If price closes back inside within 3 candles it is marked <b>Fakeout</b>, a trap. <b>Retest</b> means price came back to the broken level and held it. <b>Rejection</b> is a wick that poked through a zone but closed back on the right side.","<b>Trendlines</b>: a rising line under the bodies of higher lows (support) or a falling line over the bodies of lower highs (resistance). The line starts from a <b>candle body</b>, not from a wick, and the dots show the bodies it touches (at least 2). A wick may poke through, but if candle bodies cut through the line it is not drawn. A dashed line is already broken. <b>Trendline break</b> is a close beyond it, and <b>Trendline fakeout</b> is a close back on the other side.","<b>Chart patterns</b>: double and triple tops and bottoms, head and shoulders (and inverse), triangles, wedges, channels, rectangles, flags and pennants. Tracelyt is strict: a pattern needs to be big enough, and triangles, wedges and channels need 5 or more touches with no candle body cutting through the lines. Dots mark the points the pattern is made of, a white dashed line is the neckline, a ring marks the breakout candle and a dotted line is the target. A pattern is shown only while it is live: <b>forming</b> (price still inside), <b>breakout</b> in the last 15 candles, or <b>failed</b>. Often the chart shows no pattern at all, and that is normal.","<b>Candlesticks</b>: small markers such as engulfing, hammer, star or doji. Only patterns that formed at a support or resistance zone are shown, because those matter more, and only the newest few. Turn on <b>+ weak candle patterns</b> to see all of them, faded."]],
@@ -2800,14 +2837,14 @@ s:[
 ["warn","The drawings come from fixed rules. They can miss a pattern or show one you would not draw yourself, and a signal can fail. Always look at the chart with your own eyes, and use a stop loss. This is not a signal service and not financial advice."]]],
 [7,"🔔","Technical alerts",[
 "Technical alerts message your phone when a new signal forms on a chart you watch. They use the same free <b>ntfy</b> app as the other pages.",
-["ol",["In the <b>Alerts</b> box on the Technical page, type your ntfy topic (it is filled in for you if you already set one on Binance Coins) and press <b>Send test</b>.","Choose a market and timeframe at the top, then press <b>+ Watch</b>. You can watch several charts, for example BTC 15m and Gold 1h.","Press <b>Edit</b> on a watch to choose which signals alert you: breakouts, fakeouts, retests, rejection wicks, trendline breaks, chart patterns and candles at key levels.","Tick <b>Alerts on</b>. The first check only records what is already on the chart, so you will not get a flood of old signals."]],
+["ol",["In the <b>Alerts</b> box on the Technical page, type your ntfy topic (it is filled in for you if you already set one on Binance Spot) and press <b>Send test</b>.","Choose a market and timeframe at the top, then press <b>+ Watch</b>. You can watch several charts, for example BTC 15m and Gold 1h.","Press <b>Edit</b> on a watch to choose which signals alert you: breakouts, fakeouts, retests, rejection wicks, trendline breaks, chart patterns and candles at key levels.","Tick <b>Alerts on</b>. The first check only records what is already on the chart, so you will not get a flood of old signals."]],
 ["ul",["Alerts look at <b>closed candles</b> only, so a 1h watch can send a new signal at most once an hour.","The same signal is never sent twice.","Alerts work only while Tracelyt is open in a browser tab, like the other alerts. The <b>History</b> list shows what was sent."]],
 ["tip","Start with a few signal types on one or two charts. Many watches on small timeframes means many messages."],
-["act","Open Technical","technical"]]],
+["act","Open Technical Analysis","technical"]]],
 [8,"📓","Why keep a journal?",[
 "Most traders repeat the same mistakes again and again without noticing. A journal makes them visible.",
 ["ul",["Write each trade with screenshots, your plan and your feelings.","Tick the rules you followed and the mistakes you made.","See your profit calendar, win rate and equity curve.","Find your most repeated mistake and what it cost you."]],
-"Open it from the left menu <b>Journal your Trades</b>, or press <b>📓</b> next to a coin.",
+"Open it from the left menu <b>Trade Journal</b>, or press <b>📓</b> next to a coin.",
 ["warn","Your journal is saved only in this browser on this device. If you clear browser data, use a private window or change phone, it is gone, unless you made a backup (last lesson of this chapter)."],
 ["act","Open the Journal","journal"]]],
 [8,"🧰","Set up Strategy Lab first",[
@@ -2858,7 +2895,7 @@ s:[
 ["ol",["Open Tracelyt and look at <b>Category pulse</b>.","Pick a hot category, press <b>Show in table</b> and sort by 5-Minute Volume Momentum.","Check Price change, CVD %, Price vs. period high and Depth.","Open 📈 and read the chart.","Plan: entry, stop loss, and size with the Risk calc. Write it in the Journal <b>before</b> you enter.","After the trade: close it and review it the same day.","Once a week: check the Dashboard and your mistakes, and make a backup."]],
 ["tip","Tracelyt is a scanner, not a signal. It shows where attention is. Your plan, your risk control and your patience decide your result."],
 "🎉 That is the whole course. You can open any lesson again from <b>Contents</b>.",
-["act","Open Binance Coins","monitor"]]]
+["act","Open Binance Spot","monitor"]]]
 ]};
 
 // Tracelyt seekhein, Roman Urdu. Same lessons and same order as tut_en.js
@@ -2879,8 +2916,8 @@ s:[
 ["ul",["<b>Coin</b>: digital paisa, jaise BTC ya ETH.","<b>Pair</b>: Tracelyt har coin ko USDT ke muqable mein dikhata hai. USDT aisa coin hai jo taqreeban aik US dollar ke barabar rehta hai. To \"BTC\" ka matlab BTC/USDT pair hai, aur is ki price dollar mein hoti hai.","<b>Spot</b>: asli coin ki aam khareed o farokht. Yeh futures nahi hai aur is mein leverage nahi hota.","<b>Volume</b>: aik muddat mein kitne dollar ki trading hui.","<b>Market cap</b>: us coin ke tamam coins ki kul qeemat. Isay coin ka size samjhein. Chhote coins bare coins se bohat tez move kar sakte hain.","<b>Candle</b>: aik minute ki price ka mukhtasar khulasa. Tracelyt apne price, volume aur CVD ke numbers aik minute ki candles se banata hai.","<b>Pump</b> aur <b>dump</b>: tez barhna aur tez girna.","<b>Funding</b> (sirf futures mein): long aur short traders aik doosre ko chhoti si payment karte hain, aam tor par har 8 ghante baad. Number positive ho to longs, shorts ko pay karte hain.","<b>Open interest</b> (sirf futures mein): tamam khuli futures positions ka kul dollar size. <b>Open interest change %</b> dikhata hai ke kisi muddat mein yeh size kitne percent barha ya ghata, jaise pichle 1 ghante mein +5%. <b>OI / market cap</b> is size ko coin ke market cap se compare karta hai."]],
 ["tip","<b>Binance Futures</b> page par kisi coin ke naam ke saath chota sa <b>×1000</b> nazar aa sakta hai, jaise <b>PEPE ×1000</b>. Iska matlab hai ke Binance Futures us coin ko 1000 ke pack mein bechta hai. Tracelyt phir bhi aik coin ki price dikhata hai, is liye woh spot price se milti hai."]]],
 [0,"🗺️","Screen ka daura",[
-"Binance Coins page upar se neeche aise hai. Binance Futures ka page taqreeban aisa hi hai. Is mein Binance Futures ka har contract hota hai, groups ko <b>Sectors</b> kehte hain (yeh Binance ke apne futures tags hain, spot categories nahi), aur <b>Funding</b>, <b>Open interest</b>, <b>OI / market cap</b> aur <b>Open interest change %</b> aur milte hain:",
-["ol",["<b>Left menu</b>: <b>Binance Coins</b> (spot scanner), <b>Binance Futures</b> (har futures contract ke liye scanner, is ke apne sectors, table settings, pins aur alerts alag rehte hain), <b>Technical</b> (BTC aur gold ka price action chart) aur <b>Journal your Trades</b>. Upar daayein taraf <b>Learn</b> button yeh course kholta hai.","<b>Chalti hui patti</b>: pichle 5 minute mein sab se zyada move karne wale coins, upar chalte rehte hain.","<b>Search, Include, Exclude</b> ke boxes, aur <b>Effects</b> aur <b>Share image</b> ke buttons.","<b>Categories</b>: chips jin par tap karke coins ke groups chunte hain.","<b>Period, Metrics, Columns aur Setups</b>: yahan aap apna table banate hain.","<b>Category pulse</b>: tiles jo dikhate hain ke kaun si categories move kar rahi hain.","<b>Alerts (ntfy)</b> aur <b>Alert history</b>: phone alerts.","<b>Table</b>: har coin ki aik row, live numbers ke saath."]],
+"Binance Spot page upar se neeche aise hai. Binance Futures ka page taqreeban aisa hi hai. Is mein Binance Futures ka har contract hota hai, groups ko <b>Sectors</b> kehte hain (yeh Binance ke apne futures tags hain, spot categories nahi), aur <b>Funding</b>, <b>Open interest</b>, <b>OI / market cap</b> aur <b>Open interest change %</b> aur milte hain:",
+["ol",["<b>Left menu</b>: <b>Binance Spot</b> (spot scanner), <b>Binance Futures</b> (har futures contract ke liye scanner, is ke apne sectors, table settings, pins aur alerts alag rehte hain), <b>Technical Analysis</b> (BTC aur gold ka price action chart) aur <b>Trade Journal</b>. Upar daayein taraf <b>Learn</b> button yeh course kholta hai.","<b>Chalti hui patti</b>: pichle 5 minute mein sab se zyada move karne wale coins, upar chalte rehte hain.","<b>Search, Include, Exclude</b> ke boxes, aur <b>Effects</b> aur <b>Share image</b> ke buttons.","<b>Categories</b>: chips jin par tap karke coins ke groups chunte hain.","<b>Period, Metrics, Columns aur Setups</b>: yahan aap apna table banate hain.","<b>Category pulse</b>: tiles jo dikhate hain ke kaun si categories move kar rahi hain.","<b>Alerts (ntfy)</b> aur <b>Alert history</b>: phone alerts.","<b>Table</b>: har coin ki aik row, live numbers ke saath."]],
 ["tip","Category pulse aur Alerts jaise boxes un ke title par tap karne se khulte aur band hote hain. Jo zaroorat nahi usay band rakhein."]]],
 [1,"🗂️","Categories",[
 "Binance coins ko groups mein baanta hai jinhein categories kehte hain, jaise AI ya Meme. <b>Categories</b> ke neeche har group ka aik chip hota hai, jis mein us group ke coins ki ginti likhi hoti hai.",
@@ -2992,7 +3029,7 @@ s:[
 ["ul",["Upar left se market aur <b>timeframe</b> chunein: 1m, 5m, 15m, 1h, 4h, 1D ya 1W. Poora chart usi timeframe ke hisaab se dobara banta hai.","<b>Mouse wheel</b> zoom karta hai, <b>drag</b> se chart hilta hai, aur <b>double click</b> ya <b>Reset view</b> latest candles par wapas le jata hai. Phone par aik ungli se drag aur do ungliyon se pinch karein.","Mouse ko kisi candle par le jayein to us ke numbers aur us par bana signal nazar aata hai.","Top bar ke neeche chips har drawing ko <b>on ya off</b> karte hain: Trend, Support / Resistance, Trendlines, Chart patterns aur Candlesticks. Chart bhara hua lage to kuch band kar dein.","<b>Sensitivity</b> tay karti hai ke swing kitni bari ho to count ho. <b>Detailed</b> chhote swings bhi dhoondta hai, <b>Major only</b> sirf bara structure rakhta hai."]],
 ["warn","Tracelyt sirf <b>band (closed) candles</b> parhta hai. Aakhri candle abhi ban rahi hoti hai, woh draw hoti hai magar use nahi hoti. Is se candle chalti hui ho to signals aate jaate nahi."],
 ["tip","<b>Yahan Gold ka matlab Binance XAUUSDT</b> hai, aik perpetual contract jo 24 ghante chalta hai. Is ka price OANDA ya TradingView ke spot gold se thora alag ho sakta hai. Weekend ki candles (grey shade) sirf Binance ke traders banate hain kyun ke aam gold market band hoti hai, in par khaas ehtiyaat karein."],
-["act","Technical kholein","technical"]]],
+["act","Technical Analysis kholein","technical"]]],
 [7,"✏️","Drawings ka matlab",[
 "Har layer wohi candles parhne ka aik alag tareeqa hai. Koi bhi guarantee nahi hai. Yeh tools hain jo dikhate hain ke price pehle kahan react hua.",
 ["ul",["<b>Trend</b>: swings par chhote labels. <b>HH</b> higher high, <b>HL</b> higher low, <b>LH</b> lower high, <b>LL</b> lower low. Higher highs aur higher lows ka matlab uptrend, lower highs aur lower lows ka matlab downtrend. Chart ki upar wali line mein bhi Uptrend, Downtrend ya Sideways likha hota hai.","<b>Support / Resistance</b>: shade kiye hue zones jahan price kam az kam 2 baar palta. Har zone wick ki nok se body ke kinare tak hota hai, kyun ke price aam taur par us area mein react karta hai, kisi aik exact line par nahi. Green price ke neeche (support), red price ke upar (resistance). Label mein touches likhe hote hain, jaise <b>Support · 3 touches · was resistance</b>, yaani zone break ke baad apna role badal chuka hai. Right axis ka price tag zone ka beech dikhata hai. Sirf 2 qareebi supports aur 2 qareebi resistances draw hote hain.","<b>Break, Fakeout, Retest, Rejection</b>: <b>Break</b> yaani zone ke paar close. Agar price 3 candles ke andar wapas andar close kare to <b>Fakeout</b> likha jata hai, yaani trap. <b>Retest</b> ka matlab price toote hue level par wapas aaya aur us ne use thaam liya. <b>Rejection</b> woh wick hai jo zone ke paar gayi lekin close sahi taraf wapas hua.","<b>Trendlines</b>: higher lows ki <b>bodies</b> ke neeche charhti line (support) ya lower highs ki bodies ke upar girti line (resistance). Line <b>candle body</b> se shuru hoti hai, wick se nahi, aur dots un bodies ko dikhate hain jin ko woh touch karti hai (kam az kam 2). Wick line ke paar ja sakti hai, lekin agar candle bodies line ko kaat dein to line draw nahi hoti. Dashed line pehle hi toot chuki hai. <b>Trendline break</b> us ke paar close hai, aur <b>Trendline fakeout</b> dusri taraf wapas close hai.","<b>Chart patterns</b>: double aur triple top aur bottom, head and shoulders (aur inverse), triangles, wedges, channels, rectangles, flags aur pennants. Tracelyt strict hai: pattern kaafi bara hona chahiye, aur triangle, wedge aur channel ke liye 5 ya zyada touches chahiye jab ke koi candle body lines ko na kaate. Dots un points ko dikhate hain jin se pattern bana hai, safaid dashed line neckline hai, ring breakout candle hai aur dotted line target hai. Pattern sirf tab dikhta hai jab woh live ho: <b>forming</b> (price abhi andar), pichli 15 candles mein <b>breakout</b>, ya <b>failed</b>. Aksar chart par koi pattern nahi hota, aur yeh bilkul theek hai.","<b>Candlesticks</b>: chhote markers jaise engulfing, hammer, star ya doji. Sirf woh patterns dikhte hain jo support ya resistance zone par bane, kyun ke woh zyada ahem hain, aur sirf sab se naye chand. <b>+ weak candle patterns</b> on karein to sab dikhte hain, halke rang mein."]],
@@ -3000,14 +3037,14 @@ s:[
 ["warn","Yeh drawings fixed rules se bantay hain. Koi pattern chhoot sakta hai ya aisa pattern aa sakta hai jo aap khud draw na karte, aur signal fail bhi ho sakta hai. Chart hamesha apni aankhon se bhi dekhein aur stop loss lagayein. Yeh signal service nahi hai aur financial advice nahi hai."]]],
 [7,"🔔","Technical alerts",[
 "Technical alerts aap ke phone par message bhejte hain jab kisi aise chart par naya signal bane jo aap ne watch par rakha ho. Yeh baqi pages wali free <b>ntfy</b> app hi use karte hain.",
-["ol",["Technical page ke <b>Alerts</b> box mein apna ntfy topic likhein (agar Binance Coins par pehle laga hua hai to khud bhar jata hai) aur <b>Send test</b> dabayein.","Upar market aur timeframe chunein, phir <b>+ Watch</b> dabayein. Aap kai charts watch kar sakte hain, jaise BTC 15m aur Gold 1h.","Kisi watch par <b>Edit</b> dabayein aur chunein ke kaun se signals alert dein: breakouts, fakeouts, retests, rejection wicks, trendline breaks, chart patterns aur key levels par candles.","<b>Alerts on</b> par tick karein. Pehli check sirf wohi record karti hai jo chart par pehle se hai, is liye purane signals ka dher nahi aata."]],
+["ol",["Technical page ke <b>Alerts</b> box mein apna ntfy topic likhein (agar Binance Spot par pehle laga hua hai to khud bhar jata hai) aur <b>Send test</b> dabayein.","Upar market aur timeframe chunein, phir <b>+ Watch</b> dabayein. Aap kai charts watch kar sakte hain, jaise BTC 15m aur Gold 1h.","Kisi watch par <b>Edit</b> dabayein aur chunein ke kaun se signals alert dein: breakouts, fakeouts, retests, rejection wicks, trendline breaks, chart patterns aur key levels par candles.","<b>Alerts on</b> par tick karein. Pehli check sirf wohi record karti hai jo chart par pehle se hai, is liye purane signals ka dher nahi aata."]],
 ["ul",["Alerts sirf <b>band candles</b> dekhte hain, is liye 1h watch par naya signal ziyada se ziyada ghante mein aik baar aa sakta hai.","Aik hi signal do baar nahi bheja jata.","Alerts tab hi chalte hain jab Tracelyt browser ke tab mein khula ho, baqi alerts ki tarah. <b>History</b> list dikhati hai kya bheja gaya."]],
 ["tip","Pehle aik ya do charts par chand signal types se shuru karein. Chhote timeframes par bohat saari watches ka matlab bohat saare messages."],
-["act","Technical kholein","technical"]]],
+["act","Technical Analysis kholein","technical"]]],
 [8,"📓","Journal kyun rakhein?",[
 "Zyada tar traders bina notice kiye wohi ghaltiyan baar baar dohrate hain. Journal unhein nazar ke samne le aata hai.",
 ["ul",["Har trade screenshots, apne plan aur apni feelings ke saath likhein.","Woh rules tick karein jin par amal kiya aur woh ghaltiyan jo ki.","Apna profit calendar, win rate aur equity curve dekhein.","Apni sab se zyada dohrai jane wali ghalti aur us ki qeemat dhoondein."]],
-"Isay left menu ke <b>Journal your Trades</b> se kholein, ya kisi coin ke saath <b>📓</b> dabayein.",
+"Isay left menu ke <b>Trade Journal</b> se kholein, ya kisi coin ke saath <b>📓</b> dabayein.",
 ["warn","Aap ka journal sirf is device ke is browser mein save hota hai. Browser data saaf karne, private window use karne ya phone badalne par woh khatam ho jata hai, agar aap ne backup na liya ho (is chapter ki aakhri lesson)."],
 ["act","Journal kholein","journal"]]],
 [8,"🧰","Pehle Strategy Lab set karein",[
@@ -3058,7 +3095,7 @@ s:[
 ["ol",["Tracelyt kholein aur <b>Category pulse</b> dekhein.","Hot category chunein, <b>Show in table</b> dabayein aur 5-Minute Volume Momentum se sort karein.","Price change, CVD %, Price vs. period high aur Depth dekhein.","📈 kholein aur chart parhein.","Plan: entry, stop loss, aur Risk calc se size. Enter karne se <b>pehle</b> Journal mein likhein.","Trade ke baad: usay band karein aur usi din review karein.","Hafte mein aik baar: Dashboard aur apni ghaltiyan dekhein, aur backup banayein."]],
 ["tip","Tracelyt scanner hai, signal nahi. Yeh dikhata hai ke logon ki tawajjo kahan hai. Aap ka plan, risk par qaboo aur sabr aap ka nateeja tay karte hain."],
 "🎉 Poora course yahi tha. Kisi bhi lesson ko dobara <b>Fehrist</b> se khol sakte hain.",
-["act","Binance Coins kholein","monitor"]]]
+["act","Binance Spot kholein","monitor"]]]
 ]};
 
 // Tracelyt سیکھیں, Urdu. Same lessons and same order as tut_en.js. Latin words and numbers sit inside <b> or <span class=l> so they stay left to right
@@ -3079,8 +3116,8 @@ s:[
 ["ul",["<b>Coin</b>: ڈیجیٹل پیسہ، جیسے <span class=l>BTC</span> یا <span class=l>ETH</span>۔","<b>Pair</b>: Tracelyt ہر کوائن کو USDT کے مقابلے میں دکھاتا ہے۔ USDT ایسا کوائن ہے جو تقریباً ایک امریکی ڈالر کے برابر رہتا ہے۔ تو <span class=l>BTC</span> کا مطلب <span class=l>BTC/USDT</span> جوڑی ہے، اور اس کی قیمت ڈالر میں ہوتی ہے۔","<b>Spot</b>: اصلی کوائن کی عام خرید و فروخت۔ یہ فیوچرز نہیں ہے اور اس میں لیوریج نہیں ہوتا۔","<b>Volume</b>: ایک مدت میں کتنے ڈالر کی ٹریڈنگ ہوئی۔","<b>Market cap</b>: اس کوائن کے تمام کوائنز کی کل قیمت۔ اسے کوائن کا سائز سمجھیں۔ چھوٹے کوائن بڑے کوائنز سے بہت تیز حرکت کر سکتے ہیں۔","<b>Candle</b>: ایک منٹ کی قیمت کا مختصر خلاصہ۔ Tracelyt اپنے پرائس، وولیوم اور <span class=l>CVD</span> کے نمبرز ایک منٹ کی کینڈلز سے بناتا ہے۔","<b>Pump</b> اور <b>dump</b>: تیزی سے بڑھنا اور تیزی سے گرنا۔","<b>Funding</b> (صرف فیوچرز میں): لانگ اور شارٹ ٹریڈرز ایک دوسرے کو چھوٹی سی ادائیگی کرتے ہیں، عام طور پر ہر <span class=l>8</span> گھنٹے بعد۔ نمبر مثبت ہو تو لانگ والے شارٹ والوں کو ادا کرتے ہیں۔","<b>Open interest</b> (صرف فیوچرز میں): تمام کھلی فیوچرز پوزیشنز کا کل ڈالر سائز۔ <b>Open interest change %</b> بتاتا ہے کہ کسی مدت میں یہ سائز کتنے فیصد بڑھا یا گھٹا، جیسے پچھلے ایک گھنٹے میں <span class=l>+5%</span>۔ <b>OI / market cap</b> اس سائز کا موازنہ کوائن کے مارکیٹ کیپ سے کرتا ہے۔"]],
 ["tip","<b>Binance Futures</b> کے صفحے پر کسی کوائن کے نام کے ساتھ چھوٹا سا <b>×1000</b> نظر آ سکتا ہے، جیسے <b>PEPE ×1000</b>۔ اس کا مطلب ہے کہ Binance فیوچرز اس کوائن کو <span class=l>1000</span> کے پیک میں بیچتا ہے۔ Tracelyt پھر بھی ایک کوائن کی قیمت دکھاتا ہے، اس لیے وہ اسپاٹ قیمت سے ملتی ہے۔"]]],
 [0,"🗺️","اسکرین کا دورہ",[
-"Binance Coins کا صفحہ اوپر سے نیچے ایسے ہے۔ <b>Binance Futures</b> کا صفحہ تقریباً ایسا ہی ہے۔ اس میں Binance فیوچرز کا ہر کنٹریکٹ ہوتا ہے، گروپس کو <b>Sectors</b> کہتے ہیں (یہ Binance کے اپنے فیوچرز ٹیگز ہیں، اسپاٹ کیٹیگریز نہیں)، اور <b>Funding</b>، <b>Open interest</b>، <b>OI / market cap</b> اور <b>Open interest change %</b> مزید ملتے ہیں:",
-["ol",["<b>Left menu</b>: <b>Binance Coins</b> (اسپاٹ اسکینر)، <b>Binance Futures</b> (ہر فیوچرز کنٹریکٹ کے لیے اسکینر، اس کے اپنے سیکٹرز، ٹیبل سیٹنگز، پنز اور الرٹس الگ رہتے ہیں)، <b>Technical</b> (<span class=l>BTC</span> اور گولڈ کا پرائس ایکشن چارٹ) اور <b>Journal your Trades</b>۔ اوپر دائیں طرف <b>Learn</b> بٹن یہ کورس کھولتا ہے۔","<b>چلتی ہوئی پٹی</b>: پچھلے <span class=l>5</span> منٹ میں سب سے زیادہ حرکت کرنے والے کوائنز، اوپر چلتے رہتے ہیں۔","<b>Search, Include, Exclude</b> کے باکس، اور <b>Effects</b> اور <b>Share image</b> کے بٹن۔","<b>Categories</b>: چپس جن پر ٹیپ کر کے کوائنز کے گروپ چنتے ہیں۔","<b>Period, Metrics, Columns</b> اور <b>Setups</b>: یہاں آپ اپنا ٹیبل بناتے ہیں۔","<b>Category pulse</b>: ٹائلز جو دکھاتی ہیں کہ کون سی کیٹیگریز حرکت کر رہی ہیں۔","<b>Alerts (ntfy)</b> اور <b>Alert history</b>: فون الرٹس۔","<b>ٹیبل</b>: ہر کوائن کی ایک قطار، لائیو نمبرز کے ساتھ۔"]],
+"Binance Spot کا صفحہ اوپر سے نیچے ایسے ہے۔ <b>Binance Futures</b> کا صفحہ تقریباً ایسا ہی ہے۔ اس میں Binance فیوچرز کا ہر کنٹریکٹ ہوتا ہے، گروپس کو <b>Sectors</b> کہتے ہیں (یہ Binance کے اپنے فیوچرز ٹیگز ہیں، اسپاٹ کیٹیگریز نہیں)، اور <b>Funding</b>، <b>Open interest</b>، <b>OI / market cap</b> اور <b>Open interest change %</b> مزید ملتے ہیں:",
+["ol",["<b>Left menu</b>: <b>Binance Spot</b> (اسپاٹ اسکینر)، <b>Binance Futures</b> (ہر فیوچرز کنٹریکٹ کے لیے اسکینر، اس کے اپنے سیکٹرز، ٹیبل سیٹنگز، پنز اور الرٹس الگ رہتے ہیں)، <b>Technical Analysis</b> (<span class=l>BTC</span> اور گولڈ کا پرائس ایکشن چارٹ) اور <b>Trade Journal</b>۔ اوپر دائیں طرف <b>Learn</b> بٹن یہ کورس کھولتا ہے۔","<b>چلتی ہوئی پٹی</b>: پچھلے <span class=l>5</span> منٹ میں سب سے زیادہ حرکت کرنے والے کوائنز، اوپر چلتے رہتے ہیں۔","<b>Search, Include, Exclude</b> کے باکس، اور <b>Effects</b> اور <b>Share image</b> کے بٹن۔","<b>Categories</b>: چپس جن پر ٹیپ کر کے کوائنز کے گروپ چنتے ہیں۔","<b>Period, Metrics, Columns</b> اور <b>Setups</b>: یہاں آپ اپنا ٹیبل بناتے ہیں۔","<b>Category pulse</b>: ٹائلز جو دکھاتی ہیں کہ کون سی کیٹیگریز حرکت کر رہی ہیں۔","<b>Alerts (ntfy)</b> اور <b>Alert history</b>: فون الرٹس۔","<b>ٹیبل</b>: ہر کوائن کی ایک قطار، لائیو نمبرز کے ساتھ۔"]],
 ["tip","Category pulse اور Alerts جیسے باکس ان کے عنوان پر ٹیپ کرنے سے کھلتے اور بند ہوتے ہیں۔ جس کی ضرورت نہ ہو اسے بند رکھیں۔"]]],
 [1,"🗂️","Categories",[
 "Binance کوائنز کو گروپس میں بانٹتا ہے جنہیں کیٹیگریز کہتے ہیں، جیسے <span class=l>AI</span> یا <span class=l>Meme</span>۔ <b>Categories</b> کے نیچے ہر گروپ کا ایک چپ ہوتا ہے، جس میں اس گروپ کے کوائنز کی گنتی لکھی ہوتی ہے۔",
@@ -3192,7 +3229,7 @@ s:[
 ["ul",["اوپر بائیں طرف سے مارکیٹ اور <b>ٹائم فریم</b> چنیں: <span class=l>1m, 5m, 15m, 1h, 4h, 1D</span> یا <span class=l>1W</span>۔ پورا چارٹ اسی ٹائم فریم کے حساب سے دوبارہ بنتا ہے۔","<b>ماؤس وہیل</b> زوم کرتا ہے، <b>ڈریگ</b> سے چارٹ ہلتا ہے، اور <b>ڈبل کلک</b> یا <b>Reset view</b> تازہ ترین کینڈلز پر واپس لے جاتا ہے۔ فون پر ایک انگلی سے ڈریگ اور دو انگلیوں سے پنچ کریں۔","ماؤس کسی کینڈل پر لے جائیں تو اس کے نمبرز اور اس پر بنا سگنل نظر آتا ہے۔","ٹاپ بار کے نیچے چپس ہر ڈرائنگ کو <b>آن یا آف</b> کرتی ہیں: ٹرینڈ، سپورٹ / ریزسٹنس، ٹرینڈ لائنز، چارٹ پیٹرنز اور کینڈل اسٹکس۔ چارٹ بھرا ہوا لگے تو کچھ بند کر دیں۔","<b>Sensitivity</b> طے کرتی ہے کہ سوئنگ کتنی بڑی ہو تو گنی جائے۔ <b>Detailed</b> چھوٹے سوئنگز بھی ڈھونڈتی ہے، <b>Major only</b> صرف بڑا اسٹرکچر رکھتی ہے۔"]],
 ["warn","Tracelyt صرف <b>بند (closed) کینڈلز</b> پڑھتا ہے۔ آخری کینڈل ابھی بن رہی ہوتی ہے، وہ ڈرا ہوتی ہے مگر استعمال نہیں ہوتی۔ اس سے کینڈل چلتی ہوئی ہو تو سگنلز آتے جاتے نہیں۔"],
 ["tip","<b>یہاں Gold</b> کا مطلب <b>Binance XAUUSDT</b> ہے، ایک <span class=l>perpetual</span> کنٹریکٹ جو <span class=l>24</span> گھنٹے چلتا ہے۔ اس کی قیمت <b>OANDA</b> یا <b>TradingView</b> کے اسپاٹ گولڈ سے تھوڑی مختلف ہو سکتی ہے۔ ویک اینڈ کی کینڈلز (گرے شیڈ) صرف <b>Binance</b> کے ٹریڈرز بناتے ہیں کیونکہ عام گولڈ مارکیٹ بند ہوتی ہے، ان پر خاص احتیاط کریں۔"],
-["act","Technical کھولیں","technical"]]],
+["act","Technical Analysis کھولیں","technical"]]],
 [7,"✏️","ڈرائنگز کا مطلب",[
 "ہر لیئر انہی کینڈلز کو پڑھنے کا ایک الگ طریقہ ہے۔ کوئی بھی گارنٹی نہیں ہے۔ یہ ٹولز ہیں جو دکھاتے ہیں کہ قیمت پہلے کہاں ری ایکٹ ہوئی۔",
 ["ul",["<b>Trend</b>: سوئنگز پر چھوٹے لیبلز۔ <b>HH</b> ہائر ہائی، <b>HL</b> ہائر لو، <b>LH</b> لوئر ہائی، <b>LL</b> لوئر لو۔ ہائر ہائیز اور ہائر لوز کا مطلب اپ ٹرینڈ، لوئر ہائیز اور لوئر لوز کا مطلب ڈاؤن ٹرینڈ۔ چارٹ کی اوپر والی لائن میں بھی <span class=l>Uptrend</span>، <span class=l>Downtrend</span> یا <span class=l>Sideways</span> لکھا ہوتا ہے۔","<b>Support / Resistance</b>: شیڈ کیے ہوئے زونز جہاں قیمت کم از کم <span class=l>2</span> بار پلٹی۔ ہر زون وِک کی نوک سے باڈی کے کنارے تک ہوتا ہے، کیونکہ قیمت عموماً اسی علاقے میں ری ایکٹ کرتی ہے، کسی ایک ٹھیک لائن پر نہیں۔ گرین قیمت کے نیچے (سپورٹ)، ریڈ قیمت کے اوپر (ریزسٹنس)۔ لیبل میں ٹچز لکھے ہوتے ہیں، جیسے <b>Support · 3 touches · was resistance</b>، یعنی زون بریک کے بعد اپنا کردار بدل چکا ہے۔ رائٹ ایکسس کا پرائس ٹیگ زون کا درمیان دکھاتا ہے۔ صرف <span class=l>2</span> قریبی سپورٹس اور <span class=l>2</span> قریبی ریزسٹنسز ڈرا ہوتی ہیں۔","<b>Break, Fakeout, Retest, Rejection</b>: <b>Break</b> یعنی زون کے پار کلوز۔ اگر قیمت <span class=l>3</span> کینڈلز کے اندر واپس اندر کلوز کرے تو <b>Fakeout</b> لکھا جاتا ہے، یعنی ٹریپ۔ <b>Retest</b> کا مطلب قیمت ٹوٹے ہوئے لیول پر واپس آئی اور اس نے اسے تھام لیا۔ <b>Rejection</b> وہ وِک ہے جو زون کے پار گئی مگر کلوز صحیح طرف واپس ہوا۔","<b>Trendlines</b>: ہائر لوز کی <b>باڈیز</b> کے نیچے چڑھتی لائن (سپورٹ) یا لوئر ہائیز کی باڈیز کے اوپر گرتی لائن (ریزسٹنس)۔ لائن <b>کینڈل باڈی</b> سے شروع ہوتی ہے، وِک سے نہیں، اور ڈاٹس ان باڈیز کو دکھاتے ہیں جنہیں وہ چھوتی ہے (کم از کم <span class=l>2</span>)۔ وِک لائن کے پار جا سکتی ہے، لیکن اگر کینڈل باڈیز لائن کو کاٹ دیں تو لائن ڈرا نہیں ہوتی۔ ڈیشڈ لائن پہلے ہی ٹوٹ چکی ہے۔ <b>Trendline break</b> اس کے پار کلوز ہے، اور <b>Trendline fakeout</b> دوسری طرف واپس کلوز ہے۔","<b>Chart patterns</b>: ڈبل اور ٹرپل ٹاپ اور بوٹم، ہیڈ اینڈ شولڈرز (اور انورس)، ٹرائی اینگلز، ویجز، چینلز، ریکٹینگلز، فلیگز اور پینینٹس۔ Tracelyt سخت ہے: پیٹرن کافی بڑا ہونا چاہیے، اور ٹرائی اینگل، ویج اور چینل کے لیے <span class=l>5</span> یا زیادہ ٹچز چاہئیں جبکہ کوئی کینڈل باڈی لائنوں کو نہ کاٹے۔ ڈاٹس ان پوائنٹس کو دکھاتے ہیں جن سے پیٹرن بنا ہے، سفید ڈیشڈ لائن نیک لائن ہے، رِنگ بریک آؤٹ کینڈل ہے اور ڈاٹڈ لائن ٹارگٹ ہے۔ پیٹرن صرف تب دکھتا ہے جب وہ لائیو ہو: <b>forming</b> (قیمت ابھی اندر)، پچھلی <span class=l>15</span> کینڈلز میں <b>breakout</b>، یا <b>failed</b>۔ اکثر چارٹ پر کوئی پیٹرن نہیں ہوتا، اور یہ بالکل ٹھیک ہے۔","<b>Candlesticks</b>: چھوٹے مارکرز جیسے انگلفنگ، ہیمر، اسٹار یا ڈوجی۔ صرف وہی پیٹرنز دکھتے ہیں جو سپورٹ یا ریزسٹنس زون پر بنے، کیونکہ وہ زیادہ اہم ہیں، اور صرف سب سے نئے چند۔ <b>+ weak candle patterns</b> آن کریں تو سب دکھتے ہیں، ہلکے رنگ میں۔"]],
@@ -3200,14 +3237,14 @@ s:[
 ["warn","یہ ڈرائنگز مقررہ اصولوں سے بنتی ہیں۔ کوئی پیٹرن چھوٹ سکتا ہے یا ایسا پیٹرن آ سکتا ہے جو آپ خود ڈرا نہ کرتے، اور سگنل فیل بھی ہو سکتا ہے۔ چارٹ ہمیشہ اپنی آنکھوں سے بھی دیکھیں اور اسٹاپ لاس لگائیں۔ یہ سگنل سروس نہیں ہے اور فنانشل ایڈوائس نہیں ہے۔"]]],
 [7,"🔔","Technical الرٹس",[
 "Technical الرٹس آپ کے فون پر پیغام بھیجتے ہیں جب کسی ایسے چارٹ پر نیا سگنل بنے جو آپ نے واچ پر رکھا ہو۔ یہ باقی صفحات والی مفت <b>ntfy</b> ایپ ہی استعمال کرتے ہیں۔",
-["ol",["<b>Technical</b> صفحے کے <b>Alerts</b> باکس میں اپنا <b>ntfy</b> <span class=l>topic</span> لکھیں (اگر <b>Binance Coins</b> پر پہلے سے لگا ہو تو خود بھر جاتا ہے) اور <b>Send test</b> دبائیں۔","اوپر مارکیٹ اور ٹائم فریم چنیں، پھر <b>+ Watch</b> دبائیں۔ آپ کئی چارٹس واچ کر سکتے ہیں، جیسے <span class=l>BTC 15m</span> اور <span class=l>Gold 1h</span>۔","کسی واچ پر <b>Edit</b> دبائیں اور چنیں کہ کون سے سگنلز الرٹ دیں: بریک آؤٹس، فیک آؤٹس، ری ٹیسٹس، ریجیکشن وِکس، ٹرینڈ لائن بریکس، چارٹ پیٹرنز اور اہم لیولز پر کینڈلز۔","<b>Alerts on</b> پر ٹک کریں۔ پہلی چیک صرف وہی ریکارڈ کرتی ہے جو چارٹ پر پہلے سے ہے، اس لیے پرانے سگنلز کا ڈھیر نہیں آتا۔"]],
+["ol",["<b>Technical</b> صفحے کے <b>Alerts</b> باکس میں اپنا <b>ntfy</b> <span class=l>topic</span> لکھیں (اگر <b>Binance Spot</b> پر پہلے سے لگا ہو تو خود بھر جاتا ہے) اور <b>Send test</b> دبائیں۔","اوپر مارکیٹ اور ٹائم فریم چنیں، پھر <b>+ Watch</b> دبائیں۔ آپ کئی چارٹس واچ کر سکتے ہیں، جیسے <span class=l>BTC 15m</span> اور <span class=l>Gold 1h</span>۔","کسی واچ پر <b>Edit</b> دبائیں اور چنیں کہ کون سے سگنلز الرٹ دیں: بریک آؤٹس، فیک آؤٹس، ری ٹیسٹس، ریجیکشن وِکس، ٹرینڈ لائن بریکس، چارٹ پیٹرنز اور اہم لیولز پر کینڈلز۔","<b>Alerts on</b> پر ٹک کریں۔ پہلی چیک صرف وہی ریکارڈ کرتی ہے جو چارٹ پر پہلے سے ہے، اس لیے پرانے سگنلز کا ڈھیر نہیں آتا۔"]],
 ["ul",["الرٹس صرف <b>بند کینڈلز</b> دیکھتے ہیں، اس لیے <span class=l>1h</span> واچ پر نیا سگنل زیادہ سے زیادہ گھنٹے میں ایک بار آ سکتا ہے۔","ایک ہی سگنل دو بار نہیں بھیجا جاتا۔","الرٹس تب ہی چلتے ہیں جب Tracelyt براؤزر کے ٹیب میں کھلا ہو، باقی الرٹس کی طرح۔ <b>History</b> لسٹ دکھاتی ہے کیا بھیجا گیا۔"]],
 ["tip","پہلے ایک یا دو چارٹس پر چند سگنل ٹائپس سے شروع کریں۔ چھوٹے ٹائم فریمز پر بہت ساری واچز کا مطلب بہت سارے پیغامات۔"],
-["act","Technical کھولیں","technical"]]],
+["act","Technical Analysis کھولیں","technical"]]],
 [8,"📓","جرنل کیوں رکھیں؟",[
 "زیادہ تر ٹریڈرز بغیر نوٹس کیے وہی غلطیاں بار بار دہراتے ہیں۔ جرنل انہیں نظر کے سامنے لے آتا ہے۔",
 ["ul",["ہر ٹریڈ اسکرین شاٹس، اپنے پلان اور اپنی فیلنگز کے ساتھ لکھیں۔","وہ رولز ٹک کریں جن پر عمل کیا اور وہ غلطیاں جو کیں۔","اپنا پرافٹ کیلنڈر، win rate اور equity curve دیکھیں۔","اپنی سب سے زیادہ دہرائی جانے والی غلطی اور اس کی قیمت ڈھونڈیں۔"]],
-"اسے left menu کے <b>Journal your Trades</b> سے کھولیں، یا کسی کوائن کے ساتھ <b>📓</b> دبائیں۔",
+"اسے left menu کے <b>Trade Journal</b> سے کھولیں، یا کسی کوائن کے ساتھ <b>📓</b> دبائیں۔",
 ["warn","آپ کا جرنل صرف اس ڈیوائس کے اس براؤزر میں محفوظ ہوتا ہے۔ براؤزر ڈیٹا صاف کرنے، پرائیویٹ ونڈو استعمال کرنے یا فون بدلنے پر وہ ختم ہو جاتا ہے، اگر آپ نے بیک اپ نہ لیا ہو (اس باب کا آخری سبق)۔"],
 ["act","جرنل کھولیں","journal"]]],
 [8,"🧰","پہلے Strategy Lab سیٹ کریں",[
@@ -3258,7 +3295,7 @@ s:[
 ["ol",["Tracelyt کھولیں اور <b>Category pulse</b> دیکھیں۔","ہاٹ کیٹیگری چنیں، <b>Show in table</b> دبائیں اور <span class=l>5-Minute Volume Momentum</span> سے ترتیب دیں۔","Price change، <span class=l>CVD %</span>، Price vs. period high اور Depth دیکھیں۔","📈 کھولیں اور چارٹ پڑھیں۔","پلان: انٹری، اسٹاپ لاس، اور Risk calc سے سائز۔ انٹری لینے سے <b>پہلے</b> جرنل میں لکھیں۔","ٹریڈ کے بعد: اسے بند کریں اور اسی دن ریویو کریں۔","ہفتے میں ایک بار: ڈیش بورڈ اور اپنی غلطیاں دیکھیں، اور بیک اپ بنائیں۔"]],
 ["tip","Tracelyt اسکینر ہے، سگنل نہیں۔ یہ دکھاتا ہے کہ لوگوں کی توجہ کہاں ہے۔ آپ کا پلان، رسک پر قابو اور صبر آپ کا نتیجہ طے کرتے ہیں۔"],
 "🎉 پورا کورس یہی تھا۔ کسی بھی سبق کو دوبارہ <b>فہرست</b> سے کھول سکتے ہیں۔",
-["act","Binance Coins کھولیں","monitor"]]]
+["act","Binance Spot کھولیں","monitor"]]]
 ]};
 
 // Learn Tracelyt: a full beginner-to-advanced course in English, Roman Urdu and Urdu.
