@@ -439,6 +439,8 @@ th button:hover,th button:focus-visible{color:var(--ac);transform:scale(1.25)}
 tbody td{height:40px;border-bottom:1px solid #ffffff0b;font-size:13.5px}
 tbody tr:hover{background:linear-gradient(90deg,#ff8a2a1f,#ff8a2a08 70%)}
 .pair{background:#0e1530;border-right:1px solid #ffffff10;padding-left:12px;font-size:14px;letter-spacing:.015em}
+tbody td.pair{padding-bottom:1px}
+@media(hover:none){tbody td.pair{padding-bottom:0;padding-top:1px}}
 tbody tr:hover .pair{background:#1a2347;box-shadow:inset 3px 0 0 var(--ac)}
 td.pair::before{content:attr(data-i);display:inline-grid;place-items:center;width:25px;height:25px;margin-right:10px;border-radius:50%;vertical-align:middle;font-size:11.5px;font-weight:800;color:#fff;text-shadow:0 1px 2px #0007;background:radial-gradient(circle at 30% 24%,hsl(var(--ah,30) 88% 64%),hsl(var(--ah,30) 72% 34%));box-shadow:0 0 0 2px #0e1530,0 0 0 3px hsl(var(--ah,30) 75% 55%/.5),0 5px 12px -3px hsl(var(--ah,30) 85% 45%/.6);transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
 tbody tr:hover .pair::before{transform:scale(1.12) rotate(-6deg)}
@@ -461,23 +463,25 @@ tbody td[data-h=&quot;9&quot;]{--m:1.00}
 tbody td.pos,tbody td.neg{font-weight:600}
 tbody td.pos{background-image:linear-gradient(90deg,transparent 10%,rgba(47,209,139,calc(.03 + var(--m,0)*.22)))}
 tbody td.neg{background-image:linear-gradient(90deg,transparent 10%,rgba(255,92,108,calc(.03 + var(--m,0)*.22)))}
-tbody td.pos .num,tbody td.neg .num{padding-left:13px;background-repeat:no-repeat;background-position:0 55%;background-size:8px 8px}
-tbody td.pos .num{background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 0.5L7.8 7.5H0.2Z' fill='rgb(47,209,139)'/%3E%3C/svg%3E&quot;)}
-tbody td.neg .num{background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 7.5L7.8 0.5H0.2Z' fill='rgb(255,92,108)'/%3E%3C/svg%3E&quot;)}
+tbody td.pos .num::before,tbody td.neg .num::before{font-size:8px;margin-right:5px;vertical-align:2px;opacity:.75}
+tbody td.pos .num::before{content:&quot;\25B2&quot;}
+tbody td.neg .num::before{content:&quot;\25BC&quot;}
 .hb{background:linear-gradient(90deg,hsl(var(--h,215) 70% 50%/.05),hsl(var(--h,215) 78% 56%/.34));border-radius:0 8px 8px 0}
 td.hc .num{background:linear-gradient(135deg,#2fd18b58,#16a36d30);box-shadow:inset 0 0 0 1px #2fd18b80;font-weight:700;border-radius:8px;padding:3px 9px}
-/* row actions: their space is always reserved, so hovering only fades and slides them in (no layout work) */
-.pair .jb{opacity:0;transform:translateX(-6px);pointer-events:none;vertical-align:middle;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1),color .2s}
+/* row actions sit right after the name (their static position) but take no space, so hovering only fades and slides them in: no layout work */
+.pair .jb{position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;padding:0;opacity:0;transform:translateX(-6px);pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1),color .2s}
+.pair .jb.pb{margin-left:6px;font-size:14px;line-height:16px;text-align:center;color:#6f7ba3}
+.pair a.jb{margin-left:26px}
+.pair button.jb[data-j]{margin-left:48px}
 tr:hover .pair .jb{opacity:.7;transform:none;pointer-events:auto}
 tr:hover .pair .jb:hover{opacity:1;color:var(--ac)}
-.pair .jb.pb{font-size:14px;margin-left:6px;color:#6f7ba3}
 .pair .jb.pb.on{opacity:1;transform:none;pointer-events:auto;color:#ffc35c;text-shadow:0 0 10px #ffc35c99}
-.pair a.jb,.pair button.jb[data-j]{display:inline-block;font-size:0;width:16px;height:16px;margin-left:6px;background:no-repeat center/contain}
+.pair a.jb,.pair button.jb[data-j]{font-size:0;background:no-repeat center/contain}
 .pair a.jb{background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgb(230,235,247)' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l5-6 4 4 8-9'/%3E%3Cpath d='M15 6h5v5'/%3E%3C/svg%3E&quot;)}
 .pair button.jb[data-j]{background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgb(230,235,247)' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2.5'/%3E%3Cpath d='M9 8h6M9 12h6M9 16h3'/%3E%3C/svg%3E&quot;)}
 .pair a.jb:hover{background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgb(255,138,42)' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l5-6 4 4 8-9'/%3E%3Cpath d='M15 6h5v5'/%3E%3C/svg%3E&quot;)}
 .pair button.jb[data-j]:hover{background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgb(255,138,42)' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2.5'/%3E%3Cpath d='M9 8h6M9 12h6M9 16h3'/%3E%3C/svg%3E&quot;)}
-@media(hover:none){.pair .jb{opacity:.55;transform:none;pointer-events:auto}}
+@media(hover:none){.pair .jb{opacity:.55;transform:none;pointer-events:auto;margin-top:-7px}.pair .jb.pb{margin-left:4px}.pair a.jb{margin-left:24px}.pair button.jb[data-j]{margin-left:45px}}
 /* movers ticker */
 #tick{border-radius:14px;background:linear-gradient(180deg,#131b3a,#0f1630);border-color:#2a3760}
 #tk{gap:12px;align-items:center}
@@ -488,8 +492,8 @@ tr:hover .pair .jb:hover{opacity:1;color:var(--ac)}
 /* status line */
 #st{display:inline-flex;align-items:center;padding:4px 14px 4px 12px;border-radius:99px;background:#111830;border:1px solid var(--line);margin:8px 2px}
 /* category pulse tiles (own layout box: a number rolling in one tile never re-lays out the page) */
-.tile{display:flex;flex-direction:column;contain:layout style;border-radius:18px;padding:13px 15px;border-color:#ffffff14;box-shadow:0 12px 30px -16px #000d;transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .3s}
-.tile:hover{transform:translateY(-3px);border-color:#ff8a2a77}
+.tile{display:flex;flex-direction:column;border-radius:18px;padding:13px 15px;border-color:#ffffff14;box-shadow:0 12px 30px -16px #000d;transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s}
+.tile:hover{transform:translateY(-3px);box-shadow:0 18px 38px -16px #000e,0 0 0 1px #ff8a2a55}
 .tile .nm{font-weight:700;font-size:14px;letter-spacing:.02em}
 .tile .big{font-size:31px;letter-spacing:-.025em;line-height:1.15;text-shadow:0 0 26px color-mix(in srgb,currentColor 45%,transparent)}
 .tile .br{height:8px;border-radius:99px;margin:10px 0 6px}
@@ -505,23 +509,23 @@ tr:hover .pair .jb:hover{opacity:1;color:var(--ac)}
 @media(max-width:700px){.wrap{border-radius:14px}td.pair::before{width:22px;height:22px;margin-right:8px;font-size:10.5px}tr.radar .pair::after{left:23px}.tile .big{font-size:27px}}
 html.lite .tile:hover,html.lite tbody tr:hover .pair::before{transform:none}
 html.lite #tk>span.tl::before{animation:none}
-html.lite .wrap{box-shadow:none;background:#0c1226}
-html.lite thead th{background:#171f40}
-html.lite thead tr:first-child th[colspan]{background:#1d2650}
-html.lite thead tr:nth-child(2) th{background:#141c3b}
-html.lite thead .pair{background:#171f40}
-html.lite td.pair::before{box-shadow:0 0 0 2px #0e1530,0 0 0 3px hsl(var(--ah,30) 75% 55%/.5);text-shadow:none;transition:none}
-html.lite tbody td.pos,html.lite tbody td.neg{background-image:none}
-html.lite tbody td.pos[data-h]{background-color:rgba(47,209,139,calc(.03 + var(--m,0)*.18))}
-html.lite tbody td.neg[data-h]{background-color:rgba(255,92,108,calc(.03 + var(--m,0)*.18))}
-html.lite .hb{background:hsl(var(--h,215) 70% 50%/.22);border-radius:0}
-html.lite td.hc .num{background:#2fd18b44}
-html.lite tbody tr:hover{background:#ff8a2a14}
-html.lite td.n[data-r],html.lite .pair .jb.pb.on{text-shadow:none}
-html.lite .tile{box-shadow:none}
-html.lite .tile .big{text-shadow:none}
-html.lite .tile .br i,html.lite .rb{box-shadow:none}
-html.lite .tile .tb,html.lite .tile .tb:hover{background:#ffffff0a}
+html.lm .wrap{box-shadow:none;background:#0c1226}
+html.lm thead th{background:#171f40}
+html.lm thead tr:first-child th[colspan]{background:#1d2650}
+html.lm thead tr:nth-child(2) th{background:#141c3b}
+html.lm thead .pair{background:#171f40}
+html.lm td.pair::before{box-shadow:0 0 0 2px #0e1530,0 0 0 3px hsl(var(--ah,30) 75% 55%/.5);text-shadow:none;transition:none}
+html.lm tbody td.pos,html.lm tbody td.neg{background-image:none}
+html.lm tbody td.pos[data-h]{background-color:rgba(47,209,139,calc(.03 + var(--m,0)*.18))}
+html.lm tbody td.neg[data-h]{background-color:rgba(255,92,108,calc(.03 + var(--m,0)*.18))}
+html.lm .hb{background:hsl(var(--h,215) 70% 50%/.22);border-radius:0}
+html.lm td.hc .num{background:#2fd18b44}
+html.lm tbody tr:hover{background:#ff8a2a14}
+html.lm td.n[data-r],html.lm .pair .jb.pb.on{text-shadow:none}
+html.lm .tile{box-shadow:none}
+html.lm .tile .big{text-shadow:none}
+html.lm .tile .br i,html.lm .rb{box-shadow:none}
+html.lm .tile .tb,html.lm .tile .tb:hover{background:#ffffff0a}
 </style>
 </head>
 <body>
@@ -973,7 +977,7 @@ function render(){
  const csig=keys.join();
  SPEC=[...C.map(c=>({k:c[0],cls:&quot;&quot;})),...P.flatMap((p,gi)=>M.map((m,i)=>({k:p[0]+&quot;|&quot;+m[0],p:p[0],m:m[0],cls:(i?&quot;&quot;:&quot;g &quot;)+(gi%2?&quot;a&quot;:&quot;&quot;)})))];
  if(csig!==curC||!T.tHead){
-  const wd=[44,208,...C.map(c=>c[0]==&quot;mcap&quot;?104:c[0]==&quot;oi&quot;?116:c[0]==&quot;upd&quot;?92:96),...SPEC.slice(C.length).map(()=>112)];
+  const wd=[44,176,...C.map(c=>c[0]==&quot;mcap&quot;?104:c[0]==&quot;oi&quot;?116:c[0]==&quot;upd&quot;?92:96),...SPEC.slice(C.length).map(()=>112)];
   T.style.setProperty(&quot;--tw&quot;,wd.reduce((a,b)=>a+b,0)+&quot;px&quot;);
   T.innerHTML=`<colgroup>${wd.map(w=>`<col style=&quot;width:${w}px&quot;>`).join(&quot;&quot;)}</colgroup><thead></thead><tbody><tr class=sp><td colspan=${wd.length}></td></tr><tr class=sp><td colspan=${wd.length}></td></tr></tbody>`;
   rowMap.clear();curC=csig;curH=&quot;&quot;;curLo=-1;prevIdx=new Map();
@@ -1188,7 +1192,7 @@ try{new Worker(URL.createObjectURL(new Blob([&quot;setInterval(()=>postMessage(0
 // Effects switch: manual chip, plus an automatic switch-off if the frame rate stays low
 const root=document.documentElement;let litePref=null;try{litePref=localStorage.lite}catch(e){}
 const lite=()=>root.classList.contains(&quot;lite&quot;);
-function setLite(on,auto){root.classList.toggle(&quot;lite&quot;,on);$(&quot;lt&quot;).textContent=on?(auto?&quot;Effects off (auto)&quot;:&quot;Effects off&quot;):&quot;Effects on&quot;}
+function setLite(on,auto){root.classList.toggle(&quot;lite&quot;,on);root.classList.toggle(&quot;lm&quot;,on&amp;&amp;!auto);$(&quot;lt&quot;).textContent=on?(auto?&quot;Effects off (auto)&quot;:&quot;Effects off&quot;):&quot;Effects on&quot;}
 if(litePref==&quot;1&quot;)setLite(true);
 $(&quot;lt&quot;).onclick=()=>{setLite(!lite());litePref=lite()?&quot;1&quot;:&quot;0&quot;;try{localStorage.lite=litePref}catch(e){}};
 (function(){let n=0,t0=0,bad=0;function f(t){if(!t0)t0=t;n++;const d=t-t0;if(d>4000){n=0;t0=t;bad=0}else if(d>3000){if(n*1000/d<40&amp;&amp;!lite()&amp;&amp;litePref!==&quot;0&quot;){if(++bad>=2)setLite(true,1)}else bad=0;n=0;t0=t}requestAnimationFrame(f)}requestAnimationFrame(f)})();
