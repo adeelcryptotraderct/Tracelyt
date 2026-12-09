@@ -1079,7 +1079,7 @@ async function cycle(){
   await cg;await pm;{const key=A.map(c=>c.sym).join();if(key!==wsKey){wsKey=key;wsOpen()}}
   if(!document.hidden){render();tick(A)}
   checkAlerts(A);
-  status(`${ok}/${A.length} coins synced at ${new Date().toLocaleTimeString()}${wsLive()?&quot; | live stream on&quot;:&quot; | live stream off, refreshing every 15 s&quot;}`+(FUT||Object.keys(tags).length?&quot;&quot;:&quot; | Binance categories did not load, paste the JSON below&quot;)+(FUT&amp;&amp;oErr?&quot; | Open interest could not load, so those cells show —&quot;:&quot;&quot;)+(FUT&amp;&amp;o1Pause>Date.now()?&quot; | 1-minute open interest is paused for a few minutes to stay within Binance limits&quot;:&quot;&quot;)+(miss.length?` | FTM coins not on Binance spot or perps: ${miss.join(&quot;, &quot;)}`:&quot;&quot;)+(cgErr?&quot; | CoinGecko failed, so market cap and volume momentum show —&quot;:&quot;&quot;));
+  status(`${ok}/${A.length} coins synced at ${new Date().toLocaleTimeString()}${wsLive()?&quot; | live stream on&quot;:&quot; | live stream off, refreshing every 15 s&quot;}`+(FUT||Object.keys(tags).length?&quot;&quot;:&quot; | &quot;+(BY?&quot;Categories&quot;:&quot;Binance categories&quot;)+&quot; did not load, paste the JSON below&quot;)+(FUT&amp;&amp;oErr?&quot; | Open interest could not load, so those cells show —&quot;:&quot;&quot;)+(FUT&amp;&amp;o1Pause>Date.now()?&quot; | 1-minute open interest is paused for a few minutes to stay within Binance limits&quot;:&quot;&quot;)+(miss.length?` | FTM coins not on Binance spot or perps: ${miss.join(&quot;, &quot;)}`:&quot;&quot;)+(cgErr?&quot; | CoinGecko failed, so market cap and volume momentum show —&quot;:&quot;&quot;));
  }catch(e){status(BY&amp;&amp;Date.now()<bHold?&quot;Bybit asked us to slow down. Trying again in a few minutes…&quot;:&quot;Could not reach &quot;+EX+&quot;. Retrying in 15 seconds…&quot;,1)}
  bar(wsLive()?&quot;live&quot;:&quot;run&quot;);lastEnd=Date.now();running=0;tm=setTimeout(cycle,wsLive()?60000:15000);
 }
@@ -1114,8 +1114,10 @@ if(FUT){
  document.querySelector(&quot;#al>.sub&quot;).textContent+=&quot; These are the Futures alerts: Binance Spot has its own separate rules and history.&quot;;
 }
 if(BY){
- $(&quot;mk&quot;).textContent=&quot;Bybit spot data: every USDT pair on Bybit loads by default. Categories come from Binance's coin list, so a coin Binance does not list has no category and shows under All only. Number of trades and CVD are not shown because Bybit's candles do not carry them.&quot;;
+ $(&quot;mk&quot;).textContent=&quot;Bybit spot data: every USDT pair on Bybit loads by default. Bybit does not publish coin categories, so the groups are taken from Binance's public coin list: a coin that list does not have shows under All only. Prices, volume and moves are all Bybit's. Number of trades and CVD are not shown because Bybit's candles do not carry them.&quot;;
  document.querySelector(&quot;h1&quot;).insertAdjacentHTML(&quot;beforeend&quot;,'<small class=&quot;fb&quot;>Bybit Spot</small>');
+ document.querySelector(&quot;#pulse>summary .mut&quot;).textContent=&quot;(which categories are moving on Bybit)&quot;;
+ $(&quot;pj&quot;).closest(&quot;details&quot;).querySelector(&quot;summary&quot;).textContent=&quot;Categories not loading? Paste the category JSON&quot;;
  document.querySelector(&quot;#al>.sub&quot;).textContent+=&quot; These are the Bybit Spot alerts: Binance Spot has its own separate rules and history.&quot;;
 }
 // Journal this coin: sends the coin, the live price and a snapshot of what the scanner showed to the journal
@@ -1193,7 +1195,7 @@ function plFill(el,o,i,anim){
 function plRender(){
  const g=$(&quot;pl-grid&quot;),sm=$(&quot;pl-sum&quot;);
  if(!plD)return;
- if(plD.none){sm.textContent=FUT?&quot;Binance Futures has not given sector tags for these contracts yet. Check again in a moment.&quot;:&quot;Binance categories have not loaded yet. If this stays empty, use the paste box (Categories not loading) above.&quot;;return}
+ if(plD.none){sm.textContent=FUT?&quot;Binance Futures has not given sector tags for these contracts yet. Check again in a moment.&quot;:(BY?&quot;Categories&quot;:&quot;Binance categories&quot;)+&quot; have not loaded yet. If this stays empty, use the paste box (Categories not loading) above.&quot;;return}
  const hrs=plD.hrs,grp={};
  const liq=plD.coins.filter(x=>x.d>=PL.mv);
  for(const o of liq)for(const t of o.c.tg)if(!(FUT&amp;&amp;t==&quot;TradFi&quot;))(grp[t]||(grp[t]=[])).push(o);
