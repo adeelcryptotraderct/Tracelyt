@@ -426,6 +426,76 @@ details.box>summary::before{content:&quot;&quot;;display:inline-block;vertical-a
 details.box[open]>summary::before{transform:rotate(90deg)}
 details.box>summary .mut{font-size:12px;font-weight:500;color:#aab6d6}
 details.box>summary .agq{vertical-align:1px;font-weight:600}
+
+/* ===== coins area: premium look (CSS only; the table logic is unchanged) ===== */
+.wrap{border-radius:18px;border:1px solid #2a3760;background:linear-gradient(180deg,#0f1630,#0b1124);box-shadow:0 22px 50px -24px #000d,0 0 0 1px #ffffff06 inset;scrollbar-width:thin;scrollbar-color:#34436f transparent}
+thead th{background:linear-gradient(180deg,#1b2449,#131b3a);color:#aab6da;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border-bottom:1px solid #2e3b6c;padding:8px 10px}
+thead tr:first-child th[colspan]{height:36px;color:#ffd9b8;font-size:12px;letter-spacing:.09em;background:linear-gradient(180deg,#26305c,#1a2347);box-shadow:inset 0 -2px 0 #ff8a2acc}
+thead tr:nth-child(2) th{top:36px;background:linear-gradient(180deg,#171f40,#131b3a)}
+thead .pair{background:linear-gradient(180deg,#1b2449,#131b3a)}
+th.g,td.g{border-left:1px solid #2c3869}
+th button{font-size:12px;margin-left:4px;color:#6c79a3;transition:color .15s,transform .15s;display:inline-block}
+th button:hover,th button:focus-visible{color:var(--ac);transform:scale(1.25)}
+tbody td{height:40px;border-bottom:1px solid #ffffff0b;font-size:13.5px}
+tbody tr{transition:background .25s}
+tbody tr:hover{background:linear-gradient(90deg,#ff8a2a1f,#ff8a2a08 70%)}
+.pair{background:#0e1530;border-right:1px solid #ffffff10;padding-left:12px;font-size:14px;letter-spacing:.015em}
+tbody tr:hover .pair{background:#1a2347;box-shadow:inset 3px 0 0 var(--ac)}
+td.pair::before{content:attr(data-i);display:inline-grid;place-items:center;width:25px;height:25px;margin-right:10px;border-radius:50%;vertical-align:middle;font-size:11.5px;font-weight:800;color:#fff;text-shadow:0 1px 2px #0007;background:radial-gradient(circle at 30% 24%,hsl(var(--ah,30) 88% 64%),hsl(var(--ah,30) 72% 34%));box-shadow:0 0 0 2px #0e1530,0 0 0 3px hsl(var(--ah,30) 75% 55%/.5),0 5px 12px -3px hsl(var(--ah,30) 85% 45%/.6);transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+tbody tr:hover .pair::before{transform:scale(1.12) rotate(-6deg)}
+tr.radar .pair::after{left:25px}
+td.n{text-align:center;color:#6f7ba3;font-size:12px;padding:0 4px}
+td.n[data-r]{font-size:14px;font-weight:800}
+td.n[data-r=&quot;1&quot;]{color:#ffd24a;text-shadow:0 0 12px #ffd24acc}
+td.n[data-r=&quot;2&quot;]{color:#dbe3f6;text-shadow:0 0 10px #dbe3f688}
+td.n[data-r=&quot;3&quot;]{color:#e8a066;text-shadow:0 0 10px #e8a06688}
+tbody td.pos,tbody td.neg{font-weight:600}
+tbody td.pos{background-image:linear-gradient(90deg,transparent 10%,rgba(47,209,139,calc(.03 + var(--m,0)*.22)))}
+tbody td.neg{background-image:linear-gradient(90deg,transparent 10%,rgba(255,92,108,calc(.03 + var(--m,0)*.22)))}
+tbody td.pos .num::before,tbody td.neg .num::before{font-size:8px;margin-right:5px;vertical-align:2px;opacity:.75}
+tbody td.pos .num::before{content:&quot;\25B2&quot;}
+tbody td.neg .num::before{content:&quot;\25BC&quot;}
+.hb{background:linear-gradient(90deg,hsl(var(--h,215) 70% 50%/.05),hsl(var(--h,215) 78% 56%/.34));border-radius:0 8px 8px 0}
+td.hc .num{background:linear-gradient(135deg,#2fd18b58,#16a36d30);box-shadow:inset 0 0 0 1px #2fd18b80;font-weight:700;border-radius:8px;padding:3px 9px}
+/* row actions slide out on hover; pinned stars stay visible */
+.pair .jb{max-width:0;opacity:0;margin-left:0;overflow:hidden;vertical-align:middle;transition:max-width .25s,opacity .2s,margin .25s,transform .2s,color .2s}
+tr:hover .pair .jb{max-width:24px;opacity:.7;margin-left:6px}
+tr:hover .pair .jb:hover{opacity:1;color:var(--ac)}
+.pair .jb.pb{font-size:14px;color:#6f7ba3}
+.pair .jb.pb.on{max-width:24px;opacity:1;margin-left:6px;color:#ffc35c;text-shadow:0 0 10px #ffc35c99}
+.pair a.jb,.pair button.jb[data-j]{font-size:0;width:16px;height:16px;position:relative}
+.pair a.jb::before,.pair button.jb[data-j]::before{content:&quot;&quot;;position:absolute;inset:0;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.pair a.jb{--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l5-6 4 4 8-9'/%3E%3Cpath d='M15 6h5v5'/%3E%3C/svg%3E&quot;)}
+.pair button.jb[data-j]{--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2.5'/%3E%3Cpath d='M9 8h6M9 12h6M9 16h3'/%3E%3C/svg%3E&quot;)}
+@media(hover:none){.pair .jb{max-width:24px;opacity:.55;margin-left:5px}}
+/* movers ticker */
+#tick{border-radius:14px;background:linear-gradient(180deg,#131b3a,#0f1630);border-color:#2a3760}
+#tk{gap:12px;align-items:center}
+#tk>span{display:inline-flex;gap:7px;align-items:center;padding:3px 12px;border-radius:99px;background:#ffffff0a;border:1px solid #ffffff12}
+#tk>span.tl{background:#ff8a2a1f;border-color:#ff8a2a66;color:#ffd2a8;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:11px}
+#tk>span.tl::before{content:&quot;&quot;;width:7px;height:7px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px var(--ac);animation:blink 1.4s ease-in-out infinite}
+#tk i.pos{color:var(--up)}#tk i.neg{color:var(--dn)}
+/* status line */
+#st{display:inline-flex;align-items:center;padding:4px 14px 4px 12px;border-radius:99px;background:#111830;border:1px solid var(--line);margin:8px 2px}
+/* category pulse tiles */
+.tile{border-radius:18px;padding:13px 15px;border-color:#ffffff14;box-shadow:0 12px 30px -16px #000d;transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s}
+.tile:hover{transform:translateY(-3px);box-shadow:0 18px 38px -16px #000e,0 0 0 1px #ff8a2a55}
+.tile .nm{font-weight:700;font-size:14px;letter-spacing:.02em}
+.tile .big{font-size:31px;letter-spacing:-.025em;line-height:1.15;text-shadow:0 0 26px color-mix(in srgb,currentColor 45%,transparent)}
+.tile .br{height:8px;border-radius:99px;margin:10px 0 6px}
+.tile .br i{border-radius:99px;background:linear-gradient(90deg,#1ea36d,#43f0ac);box-shadow:0 0 10px #2fd18b88}
+.rb{padding:2px 10px;box-shadow:0 2px 8px -2px #0009}
+.rb.r1{background:linear-gradient(135deg,#ffe58a,#e8a800)}
+.rb.r2{background:linear-gradient(135deg,#f1f5ff,#aab6d4)}
+.rb.r3{background:linear-gradient(135deg,#f0b283,#c9773a)}
+.tile .tp .chip{border-radius:99px;padding:2px 10px;background:#ffffff0a;border-color:#ffffff14}
+.tile .tp .chip:hover{background:#ff8a2a1f;border-color:#ff8a2a88}
+.tile{display:flex;flex-direction:column}
+.tile .tb{margin-top:auto;border-radius:10px;padding:6px;background:linear-gradient(180deg,#ffffff0d,#ffffff04)}
+.tile .tb:hover{background:linear-gradient(180deg,#ff8a2a33,#ff8a2a14);border-color:#ff8a2a99}
+@media(max-width:700px){.wrap{border-radius:14px}td.pair::before{width:22px;height:22px;margin-right:8px;font-size:10.5px}tr.radar .pair::after{left:23px}.tile .big{font-size:27px}}
+html.lite .tile:hover,html.lite tbody tr:hover .pair::before{transform:none}
+html.lite #tk>span.tl::before{animation:none}
 </style>
 </head>
 <body>
@@ -720,7 +790,7 @@ function stats(c,N){
  return{chg:(last/k[s][1]-1)*100,hi:(last/hi-1)*100,vol:v,trd:BY?null:n,cvd:BY?null:2*tb-v,cvdp:v&amp;&amp;!BY?(2*tb-v)/v*100:null,to:c.mc?v*1440/N/c.mc*100:null,oic:oiChg(c,N)};
 }
 
-let curC=&quot;&quot;,curH=&quot;&quot;,RW=[],SPEC=[],RH=33,BUF=8,RHm=0,curLo=-1,curHi=-1,prevIdx=new Map(),rollBudget=150,lastR=0,sc=0;const rowMap=new Map();
+let curC=&quot;&quot;,curH=&quot;&quot;,RW=[],SPEC=[],RH=40,BUF=8,RHm=0,curLo=-1,curHi=-1,prevIdx=new Map(),rollBudget=150,lastR=0,sc=0;const rowMap=new Map();
 const RM=typeof matchMedia==&quot;function&quot;&amp;&amp;matchMedia(&quot;(prefers-reduced-motion:reduce)&quot;).matches;
 const FM={chg:sg,hi:sg,to:v=>v.toFixed(2)+&quot;%&quot;,cvd:v=>(v<0?&quot;-&quot;:&quot;+&quot;)+&quot;$&quot;+cp(Math.abs(v)),cvdp:sg,trd:v=>Math.round(v).toLocaleString(&quot;en&quot;),vol:v=>&quot;$&quot;+cp(v),oic:sg,fund:v=>(v>0?&quot;+&quot;:&quot;&quot;)+v.toFixed(4)+&quot;%&quot;,oip:v=>v.toFixed(v>=10?1:v>=.1?2:3)+&quot;%&quot;};
 const rolls=new Map();let rr=0;
@@ -758,7 +828,7 @@ function fill(r,vis,sp,tds){
   }
   const st=r.st[s.p],v=st?st[s.m]:null,ch=s.m==&quot;chg&quot;||s.m==&quot;hi&quot;||s.m==&quot;cvd&quot;||s.m==&quot;cvdp&quot;||s.m==&quot;oic&quot;;
   put(td,v,FM[s.m],ch,vis);
-  if(ch){td.classList.toggle(&quot;pos&quot;,v>0);td.classList.toggle(&quot;neg&quot;,v<0)}
+  if(ch){td.classList.toggle(&quot;pos&quot;,v>0);td.classList.toggle(&quot;neg&quot;,v<0);if(s.m==&quot;chg&quot;){const mm=Math.min(1,Math.abs(v||0)/(.3*Math.sqrt(s.p))).toFixed(2);if(td._mm!==mm){td._mm=mm;td.style.setProperty(&quot;--m&quot;,mm)}}}
   else if(s.m==&quot;to&quot;){
    const ratio=v==null?0:v/(s.p<=15?TH.short:TH.long),hc=ratio>=1,hb=td.firstChild;
    hb.style.setProperty(&quot;--w&quot;,Math.min(1,ratio/1.6).toFixed(3));hb.style.setProperty(&quot;--h&quot;,(215-65*Math.min(1,ratio)).toFixed(0));
@@ -772,7 +842,7 @@ function fill(r,vis,sp,tds){
 }
 function mk(r,sp){
  const tr=document.createElement(&quot;tr&quot;);
- tr.innerHTML=`<td class=&quot;l n&quot;></td><td class=&quot;l pair&quot;>${r.c.s}${r.c.f&amp;&amp;!FUT?&quot;<span class=f>F</span>&quot;:&quot;&quot;}${FUT&amp;&amp;r.c.m>1?`<span class=f title=&quot;${esc(r.c.sym)} is priced per ${r.c.m} coins. This table shows the price of one coin.&quot;>×${r.c.m>=1e6?&quot;1M&quot;:r.c.m}</span>`:&quot;&quot;}<button class=&quot;jb pb${pins.includes(r.c.s)?&quot; on&quot;:&quot;&quot;}&quot; data-pin=&quot;${r.c.s}&quot; title=&quot;${pins.includes(r.c.s)?&quot;Unpin&quot;:&quot;Pin to top&quot;}&quot;>${pins.includes(r.c.s)?&quot;★&quot;:&quot;☆&quot;}</button><a class=&quot;jb&quot; href=&quot;https://www.tradingview.com/chart/?symbol=${BY?&quot;BYBIT&quot;:&quot;BINANCE&quot;}:${r.c.sym}${r.c.f?&quot;.P&quot;:&quot;&quot;}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; title=&quot;Open chart on TradingView&quot;>📈</a><button class=&quot;jb&quot; data-j=&quot;${r.c.s}&quot; title=&quot;Journal this coin&quot;>📓</button></td>`+sp.map(s=>`<td class=&quot;${s.cls}${s.m==&quot;to&quot;?&quot; tc&quot;:&quot;&quot;}&quot;>${s.m==&quot;to&quot;?&quot;<i class=hb></i>&quot;:&quot;&quot;}<span class=&quot;num&quot;>—</span></td>`).join(&quot;&quot;);
+ tr.innerHTML=`<td class=&quot;l n&quot;></td><td class=&quot;l pair&quot; data-i=&quot;${esc(r.c.s.charAt(0))}&quot; style=&quot;--ah:${[...r.c.s].reduce((a,ch)=>(a*31+ch.charCodeAt(0))%360,11)}&quot;>${r.c.s}${r.c.f&amp;&amp;!FUT?&quot;<span class=f>F</span>&quot;:&quot;&quot;}${FUT&amp;&amp;r.c.m>1?`<span class=f title=&quot;${esc(r.c.sym)} is priced per ${r.c.m} coins. This table shows the price of one coin.&quot;>×${r.c.m>=1e6?&quot;1M&quot;:r.c.m}</span>`:&quot;&quot;}<button class=&quot;jb pb${pins.includes(r.c.s)?&quot; on&quot;:&quot;&quot;}&quot; data-pin=&quot;${r.c.s}&quot; title=&quot;${pins.includes(r.c.s)?&quot;Unpin&quot;:&quot;Pin to top&quot;}&quot;>${pins.includes(r.c.s)?&quot;★&quot;:&quot;☆&quot;}</button><a class=&quot;jb&quot; href=&quot;https://www.tradingview.com/chart/?symbol=${BY?&quot;BYBIT&quot;:&quot;BINANCE&quot;}:${r.c.sym}${r.c.f?&quot;.P&quot;:&quot;&quot;}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; title=&quot;Open chart on TradingView&quot;>📈</a><button class=&quot;jb&quot; data-j=&quot;${r.c.s}&quot; title=&quot;Journal this coin&quot;>📓</button></td>`+sp.map(s=>`<td class=&quot;${s.cls}${s.m==&quot;to&quot;?&quot; tc&quot;:&quot;&quot;}&quot;>${s.m==&quot;to&quot;?&quot;<i class=hb></i>&quot;:&quot;&quot;}<span class=&quot;num&quot;>—</span></td>`).join(&quot;&quot;);
  tr._n=tr.children[0];tr._t=[...tr.children].slice(2);return tr;
 }
 // Only the rows on screen (plus a small buffer) exist in the DOM; spacer rows keep the scrollbar honest
@@ -791,7 +861,7 @@ function paint(force){
  const kids=tb.children,sT=tb.firstElementChild,sB=tb.lastElementChild,same=kids.length===order.length+2&amp;&amp;order.every((tr,j)=>kids[j+1]===tr);
  if(!same)tb.replaceChildren(sT,...order,sB);
  sT.firstElementChild.style.height=lo*RH+&quot;px&quot;;sB.firstElementChild.style.height=(n-hi)*RH+&quot;px&quot;;
- for(let i=lo;i<hi;i++){const tr=order[i-lo];if(tr._n.textContent!=i+1)tr._n.textContent=i+1;fill(RW[i],i>=vlo&amp;&amp;i<=vhi,SPEC,tr._t)}
+ for(let i=lo;i<hi;i++){const tr=order[i-lo];if(tr._n.textContent!=i+1){tr._n.textContent=i+1;if(i<3&amp;&amp;!pins.length)tr._n.dataset.r=i+1;else delete tr._n.dataset.r}fill(RW[i],i>=vlo&amp;&amp;i<=vhi,SPEC,tr._t)}
  if(!RHm&amp;&amp;order.length){const h=order[0].offsetHeight;if(h>10){RHm=1;if(h!==RH){RH=h;paint(1);return}}}
  if(!RM&amp;&amp;!lite()&amp;&amp;force){
   const fr=new Set(fresh2.map(x=>x[0]));
@@ -877,7 +947,7 @@ function render(){
  const csig=keys.join();
  SPEC=[...C.map(c=>({k:c[0],cls:&quot;&quot;})),...P.flatMap((p,gi)=>M.map((m,i)=>({k:p[0]+&quot;|&quot;+m[0],p:p[0],m:m[0],cls:(i?&quot;&quot;:&quot;g &quot;)+(gi%2?&quot;a&quot;:&quot;&quot;)})))];
  if(csig!==curC||!T.tHead){
-  const wd=[44,150,...C.map(c=>c[0]==&quot;mcap&quot;?104:c[0]==&quot;oi&quot;?116:c[0]==&quot;upd&quot;?92:96),...SPEC.slice(C.length).map(()=>112)];
+  const wd=[44,176,...C.map(c=>c[0]==&quot;mcap&quot;?104:c[0]==&quot;oi&quot;?116:c[0]==&quot;upd&quot;?92:96),...SPEC.slice(C.length).map(()=>112)];
   T.style.setProperty(&quot;--tw&quot;,wd.reduce((a,b)=>a+b,0)+&quot;px&quot;);
   T.innerHTML=`<colgroup>${wd.map(w=>`<col style=&quot;width:${w}px&quot;>`).join(&quot;&quot;)}</colgroup><thead></thead><tbody><tr class=sp><td colspan=${wd.length}></td></tr><tr class=sp><td colspan=${wd.length}></td></tr></tbody>`;
   rowMap.clear();curC=csig;curH=&quot;&quot;;curLo=-1;prevIdx=new Map();
