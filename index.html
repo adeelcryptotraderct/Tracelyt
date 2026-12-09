@@ -41,7 +41,7 @@ nav#side .ic{width:22px;text-align:center;flex:none}
 html.sc{--sw:64px}html.sc nav#side .t{display:none}
 #stage{position:fixed;left:var(--sw);top:0;right:0;bottom:0;transition:left .3s cubic-bezier(.2,.8,.2,1)}
 .fr{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;visibility:hidden;transform:translateX(var(--dx,0px)) scale(.985);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
-#f-monitor{--dx:-40px}#f-futures{--dx:0px}#f-technical{--dx:20px}#f-journal{--dx:40px}
+#f-monitor{--dx:-40px}#f-futures{--dx:-10px}#f-bybit{--dx:10px}#f-technical{--dx:25px}#f-journal{--dx:40px}
 .fr.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 @media(max-width:760px){.tag{display:none}nav#side{left:0;right:0;top:0;bottom:auto;width:auto;height:58px;flex-direction:row;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.brand,#sc{display:none}#stage{left:0;top:58px}nav#side{padding-right:56px;gap:4px}nav#side button.i{flex:1 1 0;min-width:0;justify-content:center;gap:6px;padding:8px 6px}nav#side button.i .t{display:none}nav#side button.i .s{display:inline}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -93,6 +93,11 @@ nav#side button.i.on .tp{animation:tpo .4s .6s cubic-bezier(.2,1.4,.3,1) both,tp
 @keyframes tdw{from{stroke-dashoffset:20}}
 @keyframes tpo{from{opacity:0;transform:scale(.2)}}
 @keyframes tpl{50%{transform:scale(1.6);opacity:.7}}
+.bz{transform-origin:50% 50%}
+nav#side button.i:hover .bz{animation:bzf .7s ease}
+nav#side button.i.on .bz{animation:bzf .7s ease,bzl 3.6s 1.6s ease-in-out infinite}
+@keyframes bzf{40%{transform:scaleX(.08)}}
+@keyframes bzl{45%{transform:scaleX(.08)}55%{transform:scaleX(1)}}
 .jl{stroke-dasharray:6}
 nav#side button.i:hover .jl,nav#side button.i.on .jl{animation:jdw .45s var(--d,0s) ease both}
 nav#side button.i.on .jc{animation:jbk 4s 1.5s ease-in-out infinite}
@@ -103,6 +108,8 @@ nav#side button.i.on .jc{animation:jbk 4s 1.5s ease-in-out infinite}
 #sc:hover{color:var(--ac);border-color:#ff8a2a66}
 html.sc #sc{transform:rotate(180deg)}
 @media(max-width:760px){.pill{display:none}nav#side button.i.on{background:#ff8a2a1f;border-color:#ff8a2a66}nav#side button.i{--bx:0px;--by:-8px}}
+/* phone: only the open page shows its name, so five or more pages still fit in one row */
+@media(max-width:760px){nav#side button.i .s{display:none}nav#side button.i.on .s{display:inline}nav#side button.i{transition:flex .4s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s,transform .2s}nav#side button.i.on{flex:2.4 1 0}}
 #lrn{position:fixed;top:10px;right:26px;z-index:45;display:flex;align-items:center;gap:7px;height:32px;padding:0 14px 0 8px;border-radius:999px;border:1px solid #ff8a2a66;background:#0d1328ee;color:#ffd2a8;font:600 12.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;transition:transform .2s,background .2s,box-shadow .2s}
 #lrn:hover{background:#ff8a2a22;transform:translateY(-1px);box-shadow:0 4px 18px #ff8a2a33}
 #lrn:focus-visible,#tut button:focus-visible{outline:2px solid #ffb36b;outline-offset:2px}
@@ -191,8 +198,9 @@ html.sc #sc{transform:rotate(180deg)}
 <nav id="side"><div class="ind"></div><div class="pill"></div><div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:8px"><defs><linearGradient id="lgS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1a"/><stop offset=".55" stop-color="#ff9a2a"/><stop offset="1" stop-color="#ffd24a"/></linearGradient></defs><path class="lg" d="M2.67 16 L6.59 16 L8.84 11.39 L11.49 15.11 L14.23 8.65 L15.9 10.31 L18.05 6.4" stroke="url(#lgS)" stroke-width="1.86"/><g class="dt"><circle cx="18.05" cy="6.4" r="2.94" fill="#ffd24a" opacity=".16"/><circle cx="18.05" cy="6.4" r="2.06" fill="#ffd24a" opacity=".3"/><circle cx="18.05" cy="6.4" r="1.18" fill="#fff4d6"/></g></svg><span class="t">Tracelyt</span></div><div class="tag">Binance coin scanner and trade journal</div>
 <button class="i on" data-s="monitor" style="--k:0" title="Binance Spot"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="cd" style="--d:0s" d="M5 3v14"/><path class="cd" style="--d:.08s" d="M10 5v10"/><path class="cd" style="--d:.16s" d="M15 2v14"/><rect class="cd" style="--d:0s" x="3.5" y="6" width="3" height="7" rx="1"/><rect class="cd" style="--d:.08s" x="8.5" y="7" width="3" height="6" rx="1"/><rect class="cd" style="--d:.16s" x="13.5" y="4" width="3" height="8" rx="1"/></svg></span><span class="t">Binance Spot</span><span class="s">Spot</span></button>
 <button class="i" data-s="futures" style="--k:1" title="Binance Futures"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="fu"><path d="M6 16V4M6 4L3 7M6 4l3 3"/></g><g class="fd"><path d="M14 4v12M14 16l-3-3M14 16l3-3"/></g></svg></span><span class="t">Binance Futures</span><span class="s">Futures</span></button>
-<button class="i" data-s="technical" style="--k:2" title="Technical Analysis"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v14h14"/><path class="tl" d="M5.5 13.5l3.5-4 2.5 2.5 4-6"/><circle class="tp" cx="15.5" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg></span><span class="t">Technical Analysis</span><span class="s">Technical</span></button>
-<button class="i" data-s="journal" style="--k:3" title="Trade Journal"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="jc"><rect x="4.5" y="2.5" width="12" height="15" rx="2"/><path d="M2.5 6.5h3M2.5 10h3M2.5 13.5h3"/><path class="jl" style="--d:.05s" d="M8.5 7h5"/><path class="jl" style="--d:.2s" d="M8.5 10.5h5"/><path class="jl" style="--d:.35s" d="M8.5 14h3"/></g></svg></span><span class="t">Trade Journal</span><span class="s">Journal</span></button>
+<button class="i" data-s="bybit" style="--k:2" title="Bybit Spot"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="bz"><rect x="2.5" y="4.5" width="15" height="11" rx="3"/><path d="M6.6 8v4M6.6 8h1.5a1 1 0 010 2H6.6M6.6 10h1.8a1 1 0 010 2H6.6M11 8l1.4 2.2L13.8 8M12.4 10.2V12"/></g></svg></span><span class="t">Bybit Spot</span><span class="s">Bybit</span></button>
+<button class="i" data-s="technical" style="--k:3" title="Technical Analysis"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v14h14"/><path class="tl" d="M5.5 13.5l3.5-4 2.5 2.5 4-6"/><circle class="tp" cx="15.5" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg></span><span class="t">Technical Analysis</span><span class="s">Technical</span></button>
+<button class="i" data-s="journal" style="--k:4" title="Trade Journal"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="jc"><rect x="4.5" y="2.5" width="12" height="15" rx="2"/><path d="M2.5 6.5h3M2.5 10h3M2.5 13.5h3"/><path class="jl" style="--d:.05s" d="M8.5 7h5"/><path class="jl" style="--d:.2s" d="M8.5 10.5h5"/><path class="jl" style="--d:.35s" d="M8.5 14h3"/></g></svg></span><span class="t">Trade Journal</span><span class="s">Journal</span></button>
 <button id="sc" title="Collapse menu" aria-label="Collapse menu">‹</button></nav>
 <noscript>Tracelyt needs JavaScript. It is a Binance coin scanner (volume momentum, CVD, orderbook depth, category pulse, alerts) with a built-in trade journal.</noscript>
 <button id="lrn" type="button" aria-haspopup="dialog"><i>?</i><span>Learn</span></button>
@@ -441,7 +449,7 @@ details.box>summary .agq{vertical-align:1px;font-weight:600}
 <div class=&quot;disc&quot;>Tracelyt shows market data and is not financial advice. Trading crypto is risky.</div>
 <script>
 const MODE=&quot;spot&quot;;
-const FUT=MODE==&quot;fut&quot;,KP=FUT?&quot;f.&quot;:&quot;&quot;;   // Futures keeps its own settings, alerts, pins and history under &quot;f.&quot; keys
+const FUT=MODE==&quot;fut&quot;,BY=MODE==&quot;by&quot;,KP=FUT?&quot;f.&quot;:BY?&quot;by.&quot;:&quot;&quot;,EX=BY?&quot;Bybit&quot;:&quot;Binance&quot;;   // Futures and Bybit keep their own settings, alerts, pins and history under &quot;f.&quot; and &quot;by.&quot; keys
 const LIST=[];
 const PER=[[1,&quot;1-Minute&quot;],[5,&quot;5-Minute&quot;],[15,&quot;15-Minute&quot;],[30,&quot;30-Minute&quot;],[60,&quot;1-Hour&quot;],[120,&quot;2-Hour&quot;],[180,&quot;3-Hour&quot;],[240,&quot;4-Hour&quot;],[360,&quot;6-Hour&quot;],[480,&quot;8-Hour&quot;],[720,&quot;12-Hour&quot;],[1440,&quot;24-Hour&quot;]];
 const MET=[[&quot;chg&quot;,&quot;Price change&quot;],[&quot;hi&quot;,&quot;Price vs. period high&quot;],[&quot;vol&quot;,&quot;Volume&quot;],[&quot;trd&quot;,&quot;Number of trades&quot;],[&quot;to&quot;,&quot;Volume Momentum&quot;],[&quot;cvd&quot;,&quot;CVD&quot;],[&quot;cvdp&quot;,&quot;CVD %&quot;]];
@@ -450,6 +458,7 @@ const DEPM=[[&quot;dr&quot;,&quot;Depth ratio&quot;],[&quot;dp&quot;,&quot;Depth
 if(FUT)DEPM.push([&quot;oip&quot;,&quot;OI / market cap&quot;]);
 const NPM=new Set(DEPM.map(m=>m[0]));   // alert metrics that have no period: they read the current value of a coin
 if(FUT){MET.push([&quot;oic&quot;,&quot;Open interest change %&quot;]);COL.push([&quot;fund&quot;,&quot;Funding&quot;],[&quot;oi&quot;,&quot;Open interest&quot;],[&quot;oip&quot;,&quot;OI / market cap&quot;])}   // futures only: open interest change per period, funding rate and open interest columns
+if(BY)MET.splice(0,MET.length,...MET.filter(m=>![&quot;trd&quot;,&quot;cvd&quot;,&quot;cvdp&quot;].includes(m[0])));   // Bybit candles carry no trade count and no taker-buy volume, so those metrics are not offered
 const TH={short:70,long:20}; // turnover highlight in %: windows up to 15m use short, longer windows use long
 if(FUT){TH.short*=5;TH.long*=5}   // Binance futures trades roughly 5 to 10 times the volume of its spot market, so the same surge needs a higher bar
 const S=[&quot;https://api.binance.com/api/v3&quot;,&quot;https://data-api.binance.vision/api/v3&quot;],F=&quot;https://fapi.binance.com/fapi/v1&quot;,CG=&quot;https://api.coingecko.com/api/v3/coins/markets&quot;;
@@ -457,6 +466,7 @@ let sel={p:[1,5,15,60,240,480,720],m:[&quot;chg&quot;,&quot;to&quot;],c:[&quot;p
 const FB=new Set(LIST.map(s=>/^k[A-Z]/.test(s)?s.slice(1):s)),TG=&quot;https://www.binance.com/bapi/asset/v2/public/asset-service/product/get-products?includeEtf=true&quot;;
 const FD={p:[1,5,15,60,240],m:[&quot;chg&quot;,&quot;to&quot;,&quot;oic&quot;],c:[&quot;price&quot;,&quot;fund&quot;,&quot;oi&quot;,&quot;oip&quot;],g:[&quot;ALL&quot;]};   // futures defaults: every contract, no category needs picking
 if(FUT)Object.assign(sel,FD);
+if(BY)sel.g=[&quot;ALL&quot;];   // every Bybit USDT pair loads by default (a saved choice below still wins)
 try{Object.assign(sel,JSON.parse(localStorage[KP+&quot;sel&quot;]))}catch(e){}
 if(FUT&amp;&amp;!sel.v2)Object.assign(sel,FD,{v2:1});
 if(FUT&amp;&amp;!sel.v3){sel.v3=1;if(!sel.c.includes(&quot;oip&quot;))sel.c.push(&quot;oip&quot;);try{localStorage[KP+&quot;sel&quot;]=JSON.stringify(sel)}catch(e){}}   // the first futures version had spot categories, start clean
@@ -491,6 +501,43 @@ const kw=x=>x<100?1:x<500?2:x<=1000?5:10;   // futures request weight for a klin
 const slow=r=>{if(r.status==429||r.status==418)wHold=Math.max(wHold,Date.now()+(r.status==418?3e5:6e4))};
 async function fut(p,w){await gate(w||1);const r=await fetch(F+p);try{const u=r.headers&amp;&amp;r.headers.get&amp;&amp;r.headers.get(&quot;x-mbx-used-weight-1m&quot;);if(u!=null&amp;&amp;u!==&quot;&quot;&amp;&amp;isFinite(+u)){uw=+u;uwT=Date.now()}}catch(e){}if(!r.ok){slow(r);throw new Error(&quot;fut&quot;)}return r.json()}
 async function pool(a,n,fn){let i=0;await Promise.all(Array(n).fill().map(async()=>{while(i<a.length){const x=a[i++];try{await fn(x)}catch(e){}}}))}
+// Bybit spot: public v5 REST (tickers, 1-minute klines, orderbook) and its own WebSocket. Everything is turned into the same 1-minute rows Binance gives.
+// Bybit allows 600 requests per 5 seconds per IP and bans the IP for 10 minutes above that, so this keeps to 200 and stops at once when told to slow down.
+const BYB=[&quot;https://api.bybit.com/v5&quot;,&quot;https://api.bytick.com/v5&quot;];let byi=0,bq=[],bHold=0;
+async function bgate(){for(;;){const n=Date.now();if(n<bHold)throw new Error(&quot;bybit pause&quot;);while(bq.length&amp;&amp;n-bq[0]>=5e3)bq.shift();if(bq.length<200){bq.push(n);return}await sleep(Math.max(60,bq[0]+5e3-n))}}
+async function bybit(p){
+ await bgate();
+ for(let k=0;k<2;k++){
+  let r;try{r=await fetch(BYB[(byi+k)%2]+p)}catch(e){continue}
+  if(r.status==403||r.status==429){bHold=Date.now()+(r.status==403?6e5:6e4);throw new Error(&quot;bybit limit&quot;)}
+  if(!r.ok)continue;
+  let j;try{j=await r.json()}catch(e){continue}
+  if(j&amp;&amp;j.retCode===0&amp;&amp;j.result){byi=(byi+k)%2;return j.result}
+  if(j&amp;&amp;(j.retCode==10006||j.retCode==10018))bHold=Date.now()+6e4;
+  throw new Error(&quot;bybit&quot;)
+ }
+ throw new Error(&quot;bybit&quot;)
+}
+const rowB=r=>[+r[0],+r[1],+r[2],+r[3],+r[4],+r[6],0,0];   // Bybit: [start, open, high, low, close, volume, turnover]; turnover is the quote volume
+async function klB(c,n){
+ const u=&quot;/market/kline?category=spot&amp;symbol=&quot;+c.sym+&quot;&amp;interval=1&amp;limit=&quot;;
+ let a=((await bybit(u+Math.min(n,1000))).list||[]).map(rowB).reverse();   // Bybit lists the newest candle first
+ if(n>1000&amp;&amp;a.length){const b=((await bybit(u+(n-1000)+&quot;&amp;end=&quot;+(a[0][0]-1))).list||[]).map(rowB).reverse();a=b.concat(a)}
+ return a;
+}
+async function t24B(){return((await bybit(&quot;/market/tickers?category=spot&quot;)).list||[]).map(x=>{const l=+x.lastPrice,p=+x.price24hPcnt;return{symbol:x.symbol,quoteVolume:+x.turnover24h,lastPrice:l,openPrice:l/(1+p||1)}})}
+async function resolveB(){
+ const j=await bybit(&quot;/market/tickers?category=spot&quot;),old=new Map(all.map(c=>[c.sym,c])),out=[];
+ for(const x of j.list||[]){
+  const s=x.symbol||&quot;&quot;,b=s.slice(0,-4);
+  if(s.length<5||!s.endsWith(&quot;USDT&quot;)||!/^[A-Z0-9]+$/.test(b)||/(2L|2S|3L|3S|5L|5S)$/.test(b))continue;   // USDT pairs only, leveraged tokens left out
+  const c=old.get(s)||{k:[],t:0,ftm:0};
+  Object.assign(c,{s:b,sym:s,f:0,m:1,cg:b.toLowerCase(),tg:tags[b]||[]});out.push(c);
+ }
+ if(!out.length)throw new Error(&quot;empty&quot;);
+ all=out;miss=[];allT=Date.now();
+ byKey=new Map(all.map(c=>[(c.f?&quot;F&quot;:&quot;S&quot;)+c.sym,c]));
+}
 
 // Every Binance spot USDT pair; FTM coins missing on spot fall back to Binance perps
 async function resolve(){
@@ -631,6 +678,7 @@ function act(){
 const row=r=>[r[0],+r[1],+r[2],+r[3],+r[4],+r[7],r[8],+r[10]];
 // Binance returns max 1000 candles per call, so 24h (1440) is fetched in two pages
 async function kl(c,n){
+ if(BY)return klB(c,n);
  const u=&quot;/klines?symbol=&quot;+c.sym+&quot;&amp;interval=1m&amp;limit=&quot;,g=c.f?fut:spot;
   let a=(await g(u+Math.min(n,1000),kw(Math.min(n,1000)))).map(row);
  if(n>1000&amp;&amp;a.length){const b=(await g(u+(n-1000)+&quot;&amp;endTime=&quot;+(a[0][0]-1),kw(n-1000))).map(row);a=b.concat(a)}
@@ -667,7 +715,7 @@ function stats(c,N){
  const s=k.length-N,last=k[k.length-1][4];
  let lo=1/0,hi=0,v=0,n=0,tb=0;
  for(let i=s;i<k.length;i++){const x=k[i];if(x[3]<lo)lo=x[3];if(x[2]>hi)hi=x[2];v+=x[5];n+=x[6];tb+=x[7]}
- return{chg:(last/k[s][1]-1)*100,hi:(last/hi-1)*100,vol:v,trd:n,cvd:2*tb-v,cvdp:v?(2*tb-v)/v*100:null,to:c.mc?v*1440/N/c.mc*100:null,oic:oiChg(c,N)};
+ return{chg:(last/k[s][1]-1)*100,hi:(last/hi-1)*100,vol:v,trd:BY?null:n,cvd:BY?null:2*tb-v,cvdp:v&amp;&amp;!BY?(2*tb-v)/v*100:null,to:c.mc?v*1440/N/c.mc*100:null,oic:oiChg(c,N)};
 }
 
 let curC=&quot;&quot;,curH=&quot;&quot;,RW=[],SPEC=[],RH=33,BUF=8,RHm=0,curLo=-1,curHi=-1,prevIdx=new Map(),rollBudget=150,lastR=0,sc=0;const rowMap=new Map();
@@ -722,7 +770,7 @@ function fill(r,vis,sp,tds){
 }
 function mk(r,sp){
  const tr=document.createElement(&quot;tr&quot;);
- tr.innerHTML=`<td class=&quot;l n&quot;></td><td class=&quot;l pair&quot;>${r.c.s}${r.c.f&amp;&amp;!FUT?&quot;<span class=f>F</span>&quot;:&quot;&quot;}${FUT&amp;&amp;r.c.m>1?`<span class=f title=&quot;${esc(r.c.sym)} is priced per ${r.c.m} coins. This table shows the price of one coin.&quot;>×${r.c.m>=1e6?&quot;1M&quot;:r.c.m}</span>`:&quot;&quot;}<button class=&quot;jb pb${pins.includes(r.c.s)?&quot; on&quot;:&quot;&quot;}&quot; data-pin=&quot;${r.c.s}&quot; title=&quot;${pins.includes(r.c.s)?&quot;Unpin&quot;:&quot;Pin to top&quot;}&quot;>${pins.includes(r.c.s)?&quot;★&quot;:&quot;☆&quot;}</button><a class=&quot;jb&quot; href=&quot;https://www.tradingview.com/chart/?symbol=BINANCE:${r.c.sym}${r.c.f?&quot;.P&quot;:&quot;&quot;}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; title=&quot;Open chart on TradingView&quot;>📈</a><button class=&quot;jb&quot; data-j=&quot;${r.c.s}&quot; title=&quot;Journal this coin&quot;>📓</button></td>`+sp.map(s=>`<td class=&quot;${s.cls}${s.m==&quot;to&quot;?&quot; tc&quot;:&quot;&quot;}&quot;>${s.m==&quot;to&quot;?&quot;<i class=hb></i>&quot;:&quot;&quot;}<span class=&quot;num&quot;>—</span></td>`).join(&quot;&quot;);
+ tr.innerHTML=`<td class=&quot;l n&quot;></td><td class=&quot;l pair&quot;>${r.c.s}${r.c.f&amp;&amp;!FUT?&quot;<span class=f>F</span>&quot;:&quot;&quot;}${FUT&amp;&amp;r.c.m>1?`<span class=f title=&quot;${esc(r.c.sym)} is priced per ${r.c.m} coins. This table shows the price of one coin.&quot;>×${r.c.m>=1e6?&quot;1M&quot;:r.c.m}</span>`:&quot;&quot;}<button class=&quot;jb pb${pins.includes(r.c.s)?&quot; on&quot;:&quot;&quot;}&quot; data-pin=&quot;${r.c.s}&quot; title=&quot;${pins.includes(r.c.s)?&quot;Unpin&quot;:&quot;Pin to top&quot;}&quot;>${pins.includes(r.c.s)?&quot;★&quot;:&quot;☆&quot;}</button><a class=&quot;jb&quot; href=&quot;https://www.tradingview.com/chart/?symbol=${BY?&quot;BYBIT&quot;:&quot;BINANCE&quot;}:${r.c.sym}${r.c.f?&quot;.P&quot;:&quot;&quot;}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; title=&quot;Open chart on TradingView&quot;>📈</a><button class=&quot;jb&quot; data-j=&quot;${r.c.s}&quot; title=&quot;Journal this coin&quot;>📓</button></td>`+sp.map(s=>`<td class=&quot;${s.cls}${s.m==&quot;to&quot;?&quot; tc&quot;:&quot;&quot;}&quot;>${s.m==&quot;to&quot;?&quot;<i class=hb></i>&quot;:&quot;&quot;}<span class=&quot;num&quot;>—</span></td>`).join(&quot;&quot;);
  tr._n=tr.children[0];tr._t=[...tr.children].slice(2);return tr;
 }
 // Only the rows on screen (plus a small buffer) exist in the DOM; spacer rows keep the scrollbar honest
@@ -790,6 +838,7 @@ async function depthSweep(){
  dBusy=1;const A=act().filter(c=>c.k.length);let bad=0;
  await pool(A,6,async c=>{
   if(bad)return;
+  if(BY){try{const j=await bybit(&quot;/market/orderbook?category=spot&amp;symbol=&quot;+c.sym+&quot;&amp;limit=100&quot;);depthOf({bids:j.b,asks:j.a},c)}catch(e){if(Date.now()<bHold)bad=1}return}
   if(c.f)await gate(5);
   const r=await fetch((c.f?F:S[si])+&quot;/depth?symbol=&quot;+c.sym+&quot;&amp;limit=100&quot;);
   if(c.f)slow(r);
@@ -797,7 +846,7 @@ async function depthSweep(){
   if(r.ok)depthOf(await r.json(),c);
  });
  dBack=bad?Math.min(dBack*2,8):1;   // back off if Binance says slow down
- dNext=Date.now()+Math.max(6e4,A.length*5/(FUT?900:3000)*6e4)*dBack;dBusy=0;render();
+ dNext=Date.now()+Math.max(6e4,A.length*(BY?1:5)/(FUT?900:3000)*6e4)*dBack;dBusy=0;render();
 }
 setInterval(()=>{if(!dBusy&amp;&amp;all.length&amp;&amp;wantDepth()&amp;&amp;Date.now()>=dNext)depthSweep()},3000);
 
@@ -806,7 +855,7 @@ function statsAll(c,Ns){
  const last=k[L-1][4],mx=Math.min(Ns[Ns.length-1],L);let lo=1/0,hi=0,v=0,n=0,tb=0,j=0;
  for(let i=1;i<=mx&amp;&amp;j<Ns.length;i++){
   const x=k[L-i];if(x[3]<lo)lo=x[3];if(x[2]>hi)hi=x[2];v+=x[5];n+=x[6];tb+=x[7];
-  while(j<Ns.length&amp;&amp;Ns[j]===i){out[i]={chg:(last/x[1]-1)*100,hi:(last/hi-1)*100,vol:v,trd:n,cvd:2*tb-v,cvdp:v?(2*tb-v)/v*100:null,to:c.mc?v*1440/i/c.mc*100:null,oic:oiChg(c,i)};j++}
+  while(j<Ns.length&amp;&amp;Ns[j]===i){out[i]={chg:(last/x[1]-1)*100,hi:(last/hi-1)*100,vol:v,trd:BY?null:n,cvd:BY?null:2*tb-v,cvdp:v&amp;&amp;!BY?(2*tb-v)/v*100:null,to:c.mc?v*1440/i/c.mc*100:null,oic:oiChg(c,i)};j++}
  }
  return out;
 }
@@ -855,7 +904,7 @@ $(&quot;pj&quot;).oninput=e=>{try{if(setTags(JSON.parse(e.target.value))){cats()
 // Alerts: rules run on the active coins after every refresh and post to ntfy
 let al={topic:&quot;&quot;,on:false,rules:[],pri:5};let lastEnd=0,lastAct=0,wl=null;const fired={};
 try{Object.assign(al,JSON.parse(localStorage[KP+&quot;al&quot;]))}catch(e){}
-if(FUT&amp;&amp;!al.topic)try{const o=JSON.parse(localStorage.al);al.topic=o.topic||&quot;&quot;;al.pri=o.pri||5}catch(e){}   // start from the topic already set up on Binance Spot
+if((FUT||BY)&amp;&amp;!al.topic)try{const o=JSON.parse(localStorage.al);al.topic=o.topic||&quot;&quot;;al.pri=o.pri||5}catch(e){}   // start from the topic already set up on Binance Spot
 al.rules=(al.rules||[]).map(r=>{const n=(r.c||[]).length;r.c=(r.c||[]).filter(d=>NPM.has(d.m)||MK.has(d.m));if(r.c.length<n){r.on=false;r.name=(r.name||&quot;Rule&quot;)+&quot; (old metric removed)&quot;}return r}).filter(r=>r.c.length);
 const saveAl=()=>{try{localStorage[KP+&quot;al&quot;]=JSON.stringify(al)}catch(e){}};
 const esc=s=>String(s).replace(/&amp;/g,&quot;&amp;amp;&quot;).replace(/&quot;/g,&quot;&amp;quot;&quot;).replace(/</g,&quot;&amp;lt;&quot;);
@@ -888,7 +937,7 @@ function logA(t){$(&quot;sys&quot;).textContent=new Date().toLocaleTimeString()+
 const okT=t=>/^[A-Za-z0-9_-]{1,64}$/.test(t);let warned=0;
 async function notify(title,msg){
  if(!okT(al.topic)){logA(&quot;Topic can only use letters, numbers, - and _ (max 64). Fix the topic and try again.&quot;);return false}
- try{const r=await fetch(&quot;https://ntfy.sh&quot;,{method:&quot;POST&quot;,body:JSON.stringify({topic:al.topic,title:FUT?&quot;[Futures] &quot;+title:title,message:msg,priority:al.pri||5,tags:[&quot;chart_with_upwards_trend&quot;]})});if(!r.ok){logA(`ntfy rejected the message (${r.status}). Check the topic name.`);return false}return true}catch(e){logA(&quot;ntfy send failed&quot;);return false}
+ try{const r=await fetch(&quot;https://ntfy.sh&quot;,{method:&quot;POST&quot;,body:JSON.stringify({topic:al.topic,title:FUT?&quot;[Futures] &quot;+title:BY?&quot;[Bybit] &quot;+title:title,message:msg,priority:al.pri||5,tags:[&quot;chart_with_upwards_trend&quot;]})});if(!r.ok){logA(`ntfy rejected the message (${r.status}). Check the topic name.`);return false}return true}catch(e){logA(&quot;ntfy send failed&quot;);return false}
 }
 const pend=new Map(),nid=()=>Date.now()+&quot;-&quot;+Math.random().toString(36).slice(2,7);let hold=0;
 const setS=(id,s)=>{const x=hist.find(y=>y.id===id);if(x)x.s=s};
@@ -974,10 +1023,33 @@ function onMsg(e,fut){
  c.t=Date.now();dirty=true;
  if(Date.now()-lastFlush>=1000)flush();else sched();
 }
+function onMsgB(e,s){
+ let m;try{m=JSON.parse(e.data)}catch(x){return}
+ if(!m||typeof m.topic!=&quot;string&quot;||m.topic.slice(0,8)!=&quot;kline.1.&quot;||!Array.isArray(m.data))return;
+ s._ok=1;wsFails=0;
+ const c=byKey.get(&quot;S&quot;+m.topic.slice(8));if(!c||!c.k.length)return;
+ for(const k of m.data){
+  const row=[+k.start,+k.open,+k.high,+k.low,+k.close,+k.turnover,0,0],a=c.k,L=a[a.length-1];
+  if(L[0]===row[0])a[a.length-1]=row;else if(row[0]>L[0]){a.push(row);if(a.length>CAP())trim(c)}
+ }
+ c.t=Date.now();dirty=true;
+ if(Date.now()-lastFlush>=1000)flush();else sched();
+}
+// Bybit spot allows 10 topics per subscribe message and wants a ping every 20 seconds. The stream only counts as live once a candle has arrived.
+function wsBy(A){
+ for(let i=0;i<A.length;i+=400){
+  const part=A.slice(i,i+400),s=new WebSocket(&quot;wss://stream.bybit.com/v5/public/spot&quot;);wsList.push(s);
+  s.onopen=()=>{const p=part.map(c=>&quot;kline.1.&quot;+c.sym);let j=0;(function nx(){if(s.readyState!==1||j>=p.length)return;s.send(JSON.stringify({op:&quot;subscribe&quot;,args:p.slice(j,j+10)}));j+=10;setTimeout(nx,150)})();s._pg=setInterval(()=>{try{if(s.readyState===1)s.send('{&quot;op&quot;:&quot;ping&quot;}')}catch(e){}},2e4)};
+  s.onmessage=e=>onMsgB(e,s);
+  s.onclose=()=>{clearInterval(s._pg);if(s._x)return;s._ok=0;wsFails++;setTimeout(()=>{if(!s._x)wsOpen()},Math.min(30000,2000*wsFails))};
+  s.onerror=()=>{};
+ }
+}
 function wsOpen(){
  wsList.forEach(s=>{s._x=1;try{s.close()}catch(e){}});wsList=[];
  if(typeof WebSocket!=&quot;function&quot;)return;
- const A=act(),go=(fut,cs,url)=>{
+ const A=act();if(BY){wsBy(A);return}
+ const go=(fut,cs,url)=>{
   for(let i=0;i<cs.length;i+=700){
    const part=cs.slice(i,i+700),s=new WebSocket(url);s._f=fut;wsList.push(s);
    s.onopen=()=>{const p=part.map(c=>c.sym.toLowerCase()+&quot;@kline_1m&quot;);let j=0;(function nx(){if(s.readyState!==1||j>=p.length)return;s.send(JSON.stringify({method:&quot;SUBSCRIBE&quot;,params:p.slice(j,j+100),id:j+1}));j+=100;setTimeout(nx,300)})()};
@@ -998,7 +1070,7 @@ async function cycle(){
  try{
   if(!all.length||(FUT&amp;&amp;Date.now()-allT>108e5)){   // futures: new contracts are listed often, so the list is refreshed every 3 hours
   const first=!all.length;
-  try{if(first)status(&quot;Finding coins on Binance…&quot;);if(!FUT)await loadTags();await(FUT?resolveF():resolve());if(FUT)fixSel();cats()}catch(e){if(first)throw e}
+  try{if(first)status(&quot;Finding coins on &quot;+EX+&quot;…&quot;);if(!FUT)await loadTags();await(FUT?resolveF():BY?resolveB():resolve());if(FUT)fixSel();cats()}catch(e){if(first)throw e}
  }
   const A=act();status(`Loading ${A.length} coins…`);
   const cg=loadCG(A),pm=FUT?prem():0;let ok=0;
@@ -1008,7 +1080,7 @@ async function cycle(){
   if(!document.hidden){render();tick(A)}
   checkAlerts(A);
   status(`${ok}/${A.length} coins synced at ${new Date().toLocaleTimeString()}${wsLive()?&quot; | live stream on&quot;:&quot; | live stream off, refreshing every 15 s&quot;}`+(FUT||Object.keys(tags).length?&quot;&quot;:&quot; | Binance categories did not load, paste the JSON below&quot;)+(FUT&amp;&amp;oErr?&quot; | Open interest could not load, so those cells show —&quot;:&quot;&quot;)+(FUT&amp;&amp;o1Pause>Date.now()?&quot; | 1-minute open interest is paused for a few minutes to stay within Binance limits&quot;:&quot;&quot;)+(miss.length?` | FTM coins not on Binance spot or perps: ${miss.join(&quot;, &quot;)}`:&quot;&quot;)+(cgErr?&quot; | CoinGecko failed, so market cap and volume momentum show —&quot;:&quot;&quot;));
- }catch(e){status(&quot;Could not reach Binance. Retrying in 15 seconds…&quot;,1)}
+ }catch(e){status(BY&amp;&amp;Date.now()<bHold?&quot;Bybit asked us to slow down. Trying again in a few minutes…&quot;:&quot;Could not reach &quot;+EX+&quot;. Retrying in 15 seconds…&quot;,1)}
  bar(wsLive()?&quot;live&quot;:&quot;run&quot;);lastEnd=Date.now();running=0;tm=setTimeout(cycle,wsLive()?60000:15000);
 }
 const kids=[...document.body.children].filter(e=>e.tagName!=&quot;SCRIPT&quot;&amp;&amp;e.id!=&quot;bar&quot;&amp;&amp;e.id!=&quot;toasts&quot;);
@@ -1041,14 +1113,19 @@ if(FUT){
  document.querySelector(&quot;h1&quot;).insertAdjacentHTML(&quot;beforeend&quot;,'<small class=&quot;fb&quot;>Futures</small>');
  document.querySelector(&quot;#al>.sub&quot;).textContent+=&quot; These are the Futures alerts: Binance Spot has its own separate rules and history.&quot;;
 }
+if(BY){
+ $(&quot;mk&quot;).textContent=&quot;Bybit spot data: every USDT pair on Bybit loads by default. Categories come from Binance's coin list, so a coin Binance does not list has no category and shows under All only. Number of trades and CVD are not shown because Bybit's candles do not carry them.&quot;;
+ document.querySelector(&quot;h1&quot;).insertAdjacentHTML(&quot;beforeend&quot;,'<small class=&quot;fb&quot;>Bybit Spot</small>');
+ document.querySelector(&quot;#al>.sub&quot;).textContent+=&quot; These are the Bybit Spot alerts: Binance Spot has its own separate rules and history.&quot;;
+}
 // Journal this coin: sends the coin, the live price and a snapshot of what the scanner showed to the journal
 function toJournal(sym){
  const c=all.find(x=>x.s==sym);if(!c)return;
  const px=c.k.length?c.k[c.k.length-1][4]/(FUT?1:c.m):0,S=statsAll(c,[5,15,60]),f=(v,d)=>v==null?&quot;-&quot;:v.toFixed(d),bits=[];
- [5,15,60].forEach(N=>{const s=S[N];if(s)bits.push((N<60?N+&quot;m&quot;:&quot;1h&quot;)+&quot;: change &quot;+f(s.chg,2)+&quot;%, volume momentum &quot;+f(s.to,0)+&quot;%, CVD &quot;+f(s.cvdp,0)+&quot;%&quot;)});
+ [5,15,60].forEach(N=>{const s=S[N];if(s)bits.push((N<60?N+&quot;m&quot;:&quot;1h&quot;)+&quot;: change &quot;+f(s.chg,2)+&quot;%, volume momentum &quot;+f(s.to,0)+&quot;%&quot;+(BY?&quot;&quot;:&quot;, CVD &quot;+f(s.cvdp,0)+&quot;%&quot;))});
  if(c.dep)bits.push(&quot;depth ratio &quot;+f(c.dep.dr,2)+&quot;x&quot;);
  if(FUT&amp;&amp;c.fr!=null)bits.push(&quot;funding &quot;+f(c.fr,4)+&quot;%&quot;+(c.oiv!=null?&quot;, open interest $&quot;+cp(c.oiv):&quot;&quot;));
- const m={t:&quot;journal&quot;,inst:FUT?c.sym.replace(/(USDT|USDC)$/,&quot;&quot;):c.s,entry:px?+px.toPrecision(8):&quot;&quot;,why:&quot;Found on the &quot;+(FUT?&quot;futures &quot;:&quot;&quot;)+&quot;monitor at &quot;+new Date().toLocaleTimeString()+(c.f?&quot; (perps price)&quot;:&quot;&quot;)+&quot;.\n&quot;+bits.join(&quot;\n&quot;)+&quot;\n\nMy plan:\n&quot;};
+ const m={t:&quot;journal&quot;,inst:FUT?c.sym.replace(/(USDT|USDC)$/,&quot;&quot;):c.s,entry:px?+px.toPrecision(8):&quot;&quot;,why:&quot;Found on the &quot;+(FUT?&quot;futures &quot;:BY?&quot;Bybit &quot;:&quot;&quot;)+&quot;monitor at &quot;+new Date().toLocaleTimeString()+(c.f?&quot; (perps price)&quot;:&quot;&quot;)+&quot;.\n&quot;+bits.join(&quot;\n&quot;)+&quot;\n\nMy plan:\n&quot;};
  if(window.parent!==window)window.parent.postMessage(m,&quot;*&quot;);
  else{try{m.at=Date.now();localStorage[&quot;jr.pre&quot;]=JSON.stringify(m)}catch(e){}location.href=&quot;journal.html#/new&quot;}
 }
@@ -1068,8 +1145,14 @@ async function plLoad(){
   const sc=all.filter(c=>FUT?!c.x:!c.f&amp;&amp;c.tg&amp;&amp;c.tg.length);   // futures: every crypto contract counts for the market line, only sector-tagged ones form tiles
   if(!sc.some(c=>c.tg&amp;&amp;c.tg.length)){plD={none:1}}
   else{
-   const t24=await(FUT?fut(&quot;/ticker/24hr&quot;,40):spot(&quot;/ticker/24hr?type=MINI&quot;)),v24=new Map(t24.map(x=>[x.symbol,+x.quoteVolume])),win=new Map();
+   const t24=await(BY?t24B():FUT?fut(&quot;/ticker/24hr&quot;,40):spot(&quot;/ticker/24hr?type=MINI&quot;)),v24=new Map(t24.map(x=>[x.symbol,+x.quoteVolume])),win=new Map();
    if(PL.w==&quot;24h&quot;)for(const x of t24)win.set(x.symbol,{o:+x.openPrice,l:+x.lastPrice,v:+x.quoteVolume});
+   else if(BY){
+    // Bybit has no rolling-window ticker either: 1h and 4h come from the last 60 or 240 one-minute candles of coins above the volume floor
+    const n=PL.w==&quot;1h&quot;?60:240,need=[];
+    for(const c of sc){if(!(v24.get(c.sym)>=PL.mv))continue;if(c.k.length>=n){const a=c.k.slice(-n);win.set(c.sym,{o:a[0][1],l:a[n-1][4],v:a.reduce((t,r)=>t+r[5],0)})}else need.push(c)}
+    await pool(need,6,async c=>{const a=await klB(c,n);if(a.length)win.set(c.sym,{o:a[0][1],l:a[a.length-1][4],v:a.reduce((t,r)=>t+r[5],0)})});
+   }
    else if(FUT){
     // futures has no rolling-window ticker, so 1h and 4h come from recent candles (1m x 60, 5m x 48) of coins above the volume floor
     const iv=PL.w==&quot;1h&quot;?[&quot;1m&quot;,60]:[&quot;5m&quot;,48],n=PL.w==&quot;1h&quot;?60:240,need=[];
@@ -1274,7 +1357,7 @@ function shareImg(){
  x.textAlign=&quot;left&quot;;x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;700&quot;,26);x.fillText((dir<0?&quot;TOP &quot;:&quot;LOWEST &quot;)+rows.length+&quot; BY&quot;,64,200);
  let fs=62;x.font=F(&quot;800&quot;,fs);while(x.measureText(title).width>W-128&amp;&amp;fs>34){fs-=2;x.font=F(&quot;800&quot;,fs)}
  x.fillStyle=&quot;#ffffff&quot;;x.fillText(title,64,270);
- x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;500&quot;,26);x.fillText((FUT?&quot;Binance futures · live scan&quot;:&quot;Binance spot · live scan&quot;),64,314);
+ x.fillStyle=&quot;#8b97b8&quot;;x.font=F(&quot;500&quot;,26);x.fillText((FUT?&quot;Binance futures · live scan&quot;:BY?&quot;Bybit spot · live scan&quot;:&quot;Binance spot · live scan&quot;),64,314);
  const y0=360,rh=78;
  x.font=F(&quot;700&quot;,20);x.fillStyle=&quot;#8b97b8&quot;;x.textAlign=&quot;left&quot;;x.fillText(&quot;#&quot;,64,y0);x.fillText(&quot;COIN&quot;,124,y0);x.textAlign=&quot;right&quot;;cols.forEach(c=>x.fillText(c[0],c[2],y0));
  rows.forEach((r,i)=>{
@@ -1401,6 +1484,7 @@ chips();render();cycle();
 </html>
 "></iframe>
 <iframe id="f-futures" class="fr" title="Binance Futures" allow="screen-wake-lock"></iframe>
+<iframe id="f-bybit" class="fr" title="Bybit Spot" allow="screen-wake-lock"></iframe>
 <iframe id="f-technical" class="fr" title="Technical Analysis" allow="screen-wake-lock" data-src="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
 <head>
@@ -2667,17 +2751,21 @@ loadAll().then(()=>{afUI();route()}).catch(()=>{V.innerHTML=`<p class=&quot;neg&
 </div>
 <script>
 "use strict";
-const $=s=>document.querySelector(s),S=["monitor","futures","technical","journal"],fr={monitor:$("#f-monitor"),futures:$("#f-futures"),technical:$("#f-technical"),journal:$("#f-journal")};
+const $=s=>document.querySelector(s),S=["monitor","futures","bybit","technical","journal"],fr={monitor:$("#f-monitor"),futures:$("#f-futures"),bybit:$("#f-bybit"),technical:$("#f-technical"),journal:$("#f-journal")};
 // The Futures page is the same scanner switched to Binance perpetuals. It is created from the scanner page on first use,
 // so Binance is not asked for two sets of data at start-up (it loads at start-up only if Futures alerts are switched on)
 let futOn=0;
 function loadFut(){if(futOn)return;futOn=1;fr.futures.srcdoc=fr.monitor.srcdoc.replace('const MODE="spot"','const MODE="fut"')}
+// Bybit Spot is the same scanner switched to Bybit's spot market, created on first use too (at start-up if its alerts are switched on)
+let byOn=0;
+function loadBy(){if(byOn)return;byOn=1;fr.bybit.srcdoc=fr.monitor.srcdoc.replace('const MODE="spot"','const MODE="by"')}
 // The Technical page (price action chart) is also created on first use, or at start-up if its alerts are switched on
 let techOn=0;
 function loadTech(){if(techOn)return;techOn=1;fr.technical.srcdoc=fr.technical.dataset.src}
 function show(n){
  if(!fr[n])n="monitor";
  if(n=="futures")loadFut();
+ if(n=="bybit")loadBy();
  if(n=="technical")loadTech();
  S.forEach(k=>{fr[k].classList.toggle("on",k==n);$('[data-s="'+k+'"]').classList.toggle("on",k==n)});
  try{localStorage["ftm.sec"]=n}catch(e){}
@@ -2717,7 +2805,7 @@ s:[
 ["tip","On the <b>Binance Futures</b> page you may see a small <b>×1000</b> next to a coin, for example <b>PEPE ×1000</b>. It means Binance Futures sells that coin in packs of 1000. Tracelyt still shows the price of one single coin, so it matches the spot price."]]],
 [0,"🗺️","A tour of the screen",[
 "Here is the Binance Spot page from top to bottom. The Binance Futures page is almost the same. It lists every Binance Futures contract, calls the groups <b>Sectors</b> (Binance's own futures tags, not the spot categories), and adds <b>Funding</b>, <b>Open interest</b>, <b>OI / market cap</b> and <b>Open interest change %</b>:",
-["ol",["<b>Left menu</b>: <b>Binance Spot</b> (the spot scanner), <b>Binance Futures</b> (the scanner for every futures contract, with its own sectors, table settings, pins and alerts), <b>Technical Analysis</b> (price action chart for BTC and gold) and <b>Trade Journal</b>. The <b>Learn</b> button at the top right opens this course.","<b>Moving strip</b>: coins that moved most in the last 5 minutes, scrolling across the top.","<b>Search, Include, Exclude</b> boxes, plus the buttons <b>Effects</b> and <b>Share image</b>.","<b>Categories</b>: chips you tap to choose groups of coins.","<b>Period, Metrics, Columns and Setups</b>: this is where you build your table.","<b>Category pulse</b>: tiles that show which categories are moving.","<b>Alerts (ntfy)</b> and <b>Alert history</b>: phone alerts.","<b>The table</b>: one row for each coin, with live numbers."]],
+["ol",["<b>Left menu</b>: <b>Binance Spot</b> (the spot scanner), <b>Binance Futures</b> (the scanner for every futures contract, with its own sectors, table settings, pins and alerts), <b>Bybit Spot</b> (the same scanner for Bybit's spot market; Bybit does not give the number of trades or CVD, so those are missing there), <b>Technical Analysis</b> (price action chart for BTC and gold) and <b>Trade Journal</b>. The <b>Learn</b> button at the top right opens this course.","<b>Moving strip</b>: coins that moved most in the last 5 minutes, scrolling across the top.","<b>Search, Include, Exclude</b> boxes, plus the buttons <b>Effects</b> and <b>Share image</b>.","<b>Categories</b>: chips you tap to choose groups of coins.","<b>Period, Metrics, Columns and Setups</b>: this is where you build your table.","<b>Category pulse</b>: tiles that show which categories are moving.","<b>Alerts (ntfy)</b> and <b>Alert history</b>: phone alerts.","<b>The table</b>: one row for each coin, with live numbers."]],
 ["tip","Boxes like Category pulse and Alerts open and close when you tap their title. Close what you do not need."]]],
 [1,"🗂️","Categories",[
 "Binance puts coins into groups called categories, for example AI or Meme. Under <b>Categories</b> you see one chip for each group, with the number of coins inside it.",
@@ -2917,7 +3005,7 @@ s:[
 ["tip","<b>Binance Futures</b> page par kisi coin ke naam ke saath chota sa <b>×1000</b> nazar aa sakta hai, jaise <b>PEPE ×1000</b>. Iska matlab hai ke Binance Futures us coin ko 1000 ke pack mein bechta hai. Tracelyt phir bhi aik coin ki price dikhata hai, is liye woh spot price se milti hai."]]],
 [0,"🗺️","Screen ka daura",[
 "Binance Spot page upar se neeche aise hai. Binance Futures ka page taqreeban aisa hi hai. Is mein Binance Futures ka har contract hota hai, groups ko <b>Sectors</b> kehte hain (yeh Binance ke apne futures tags hain, spot categories nahi), aur <b>Funding</b>, <b>Open interest</b>, <b>OI / market cap</b> aur <b>Open interest change %</b> aur milte hain:",
-["ol",["<b>Left menu</b>: <b>Binance Spot</b> (spot scanner), <b>Binance Futures</b> (har futures contract ke liye scanner, is ke apne sectors, table settings, pins aur alerts alag rehte hain), <b>Technical Analysis</b> (BTC aur gold ka price action chart) aur <b>Trade Journal</b>. Upar daayein taraf <b>Learn</b> button yeh course kholta hai.","<b>Chalti hui patti</b>: pichle 5 minute mein sab se zyada move karne wale coins, upar chalte rehte hain.","<b>Search, Include, Exclude</b> ke boxes, aur <b>Effects</b> aur <b>Share image</b> ke buttons.","<b>Categories</b>: chips jin par tap karke coins ke groups chunte hain.","<b>Period, Metrics, Columns aur Setups</b>: yahan aap apna table banate hain.","<b>Category pulse</b>: tiles jo dikhate hain ke kaun si categories move kar rahi hain.","<b>Alerts (ntfy)</b> aur <b>Alert history</b>: phone alerts.","<b>Table</b>: har coin ki aik row, live numbers ke saath."]],
+["ol",["<b>Left menu</b>: <b>Binance Spot</b> (spot scanner), <b>Binance Futures</b> (har futures contract ke liye scanner, is ke apne sectors, table settings, pins aur alerts alag rehte hain), <b>Bybit Spot</b> (Bybit ke spot market ka wahi scanner; Bybit trades ki ginti aur CVD nahi deta, is liye woh wahan nahi hain), <b>Technical Analysis</b> (BTC aur gold ka price action chart) aur <b>Trade Journal</b>. Upar daayein taraf <b>Learn</b> button yeh course kholta hai.","<b>Chalti hui patti</b>: pichle 5 minute mein sab se zyada move karne wale coins, upar chalte rehte hain.","<b>Search, Include, Exclude</b> ke boxes, aur <b>Effects</b> aur <b>Share image</b> ke buttons.","<b>Categories</b>: chips jin par tap karke coins ke groups chunte hain.","<b>Period, Metrics, Columns aur Setups</b>: yahan aap apna table banate hain.","<b>Category pulse</b>: tiles jo dikhate hain ke kaun si categories move kar rahi hain.","<b>Alerts (ntfy)</b> aur <b>Alert history</b>: phone alerts.","<b>Table</b>: har coin ki aik row, live numbers ke saath."]],
 ["tip","Category pulse aur Alerts jaise boxes un ke title par tap karne se khulte aur band hote hain. Jo zaroorat nahi usay band rakhein."]]],
 [1,"🗂️","Categories",[
 "Binance coins ko groups mein baanta hai jinhein categories kehte hain, jaise AI ya Meme. <b>Categories</b> ke neeche har group ka aik chip hota hai, jis mein us group ke coins ki ginti likhi hoti hai.",
@@ -3117,7 +3205,7 @@ s:[
 ["tip","<b>Binance Futures</b> کے صفحے پر کسی کوائن کے نام کے ساتھ چھوٹا سا <b>×1000</b> نظر آ سکتا ہے، جیسے <b>PEPE ×1000</b>۔ اس کا مطلب ہے کہ Binance فیوچرز اس کوائن کو <span class=l>1000</span> کے پیک میں بیچتا ہے۔ Tracelyt پھر بھی ایک کوائن کی قیمت دکھاتا ہے، اس لیے وہ اسپاٹ قیمت سے ملتی ہے۔"]]],
 [0,"🗺️","اسکرین کا دورہ",[
 "Binance Spot کا صفحہ اوپر سے نیچے ایسے ہے۔ <b>Binance Futures</b> کا صفحہ تقریباً ایسا ہی ہے۔ اس میں Binance فیوچرز کا ہر کنٹریکٹ ہوتا ہے، گروپس کو <b>Sectors</b> کہتے ہیں (یہ Binance کے اپنے فیوچرز ٹیگز ہیں، اسپاٹ کیٹیگریز نہیں)، اور <b>Funding</b>، <b>Open interest</b>، <b>OI / market cap</b> اور <b>Open interest change %</b> مزید ملتے ہیں:",
-["ol",["<b>Left menu</b>: <b>Binance Spot</b> (اسپاٹ اسکینر)، <b>Binance Futures</b> (ہر فیوچرز کنٹریکٹ کے لیے اسکینر، اس کے اپنے سیکٹرز، ٹیبل سیٹنگز، پنز اور الرٹس الگ رہتے ہیں)، <b>Technical Analysis</b> (<span class=l>BTC</span> اور گولڈ کا پرائس ایکشن چارٹ) اور <b>Trade Journal</b>۔ اوپر دائیں طرف <b>Learn</b> بٹن یہ کورس کھولتا ہے۔","<b>چلتی ہوئی پٹی</b>: پچھلے <span class=l>5</span> منٹ میں سب سے زیادہ حرکت کرنے والے کوائنز، اوپر چلتے رہتے ہیں۔","<b>Search, Include, Exclude</b> کے باکس، اور <b>Effects</b> اور <b>Share image</b> کے بٹن۔","<b>Categories</b>: چپس جن پر ٹیپ کر کے کوائنز کے گروپ چنتے ہیں۔","<b>Period, Metrics, Columns</b> اور <b>Setups</b>: یہاں آپ اپنا ٹیبل بناتے ہیں۔","<b>Category pulse</b>: ٹائلز جو دکھاتی ہیں کہ کون سی کیٹیگریز حرکت کر رہی ہیں۔","<b>Alerts (ntfy)</b> اور <b>Alert history</b>: فون الرٹس۔","<b>ٹیبل</b>: ہر کوائن کی ایک قطار، لائیو نمبرز کے ساتھ۔"]],
+["ol",["<b>Left menu</b>: <b>Binance Spot</b> (اسپاٹ اسکینر)، <b>Binance Futures</b> (ہر فیوچرز کنٹریکٹ کے لیے اسکینر، اس کے اپنے سیکٹرز، ٹیبل سیٹنگز، پنز اور الرٹس الگ رہتے ہیں)، <b>Bybit Spot</b> (<span class=l>Bybit</span> کی اسپاٹ مارکیٹ کا وہی اسکینر؛ <span class=l>Bybit</span> ٹریڈز کی گنتی اور <span class=l>CVD</span> نہیں دیتا، اس لیے یہ وہاں نہیں ہیں)، <b>Technical Analysis</b> (<span class=l>BTC</span> اور گولڈ کا پرائس ایکشن چارٹ) اور <b>Trade Journal</b>۔ اوپر دائیں طرف <b>Learn</b> بٹن یہ کورس کھولتا ہے۔","<b>چلتی ہوئی پٹی</b>: پچھلے <span class=l>5</span> منٹ میں سب سے زیادہ حرکت کرنے والے کوائنز، اوپر چلتے رہتے ہیں۔","<b>Search, Include, Exclude</b> کے باکس، اور <b>Effects</b> اور <b>Share image</b> کے بٹن۔","<b>Categories</b>: چپس جن پر ٹیپ کر کے کوائنز کے گروپ چنتے ہیں۔","<b>Period, Metrics, Columns</b> اور <b>Setups</b>: یہاں آپ اپنا ٹیبل بناتے ہیں۔","<b>Category pulse</b>: ٹائلز جو دکھاتی ہیں کہ کون سی کیٹیگریز حرکت کر رہی ہیں۔","<b>Alerts (ntfy)</b> اور <b>Alert history</b>: فون الرٹس۔","<b>ٹیبل</b>: ہر کوائن کی ایک قطار، لائیو نمبرز کے ساتھ۔"]],
 ["tip","Category pulse اور Alerts جیسے باکس ان کے عنوان پر ٹیپ کرنے سے کھلتے اور بند ہوتے ہیں۔ جس کی ضرورت نہ ہو اسے بند رکھیں۔"]]],
 [1,"🗂️","Categories",[
 "Binance کوائنز کو گروپس میں بانٹتا ہے جنہیں کیٹیگریز کہتے ہیں، جیسے <span class=l>AI</span> یا <span class=l>Meme</span>۔ <b>Categories</b> کے نیچے ہر گروپ کا ایک چپ ہوتا ہے، جس میں اس گروپ کے کوائنز کی گنتی لکھی ہوتی ہے۔",
@@ -3425,6 +3513,7 @@ s:[
 
 
 try{if(JSON.parse(localStorage["f.al"]).on)loadFut()}catch(e){}
+try{if(JSON.parse(localStorage["by.al"]).on)loadBy()}catch(e){}
 try{if(JSON.parse(localStorage["t.al"]).on)loadTech()}catch(e){}
 let start=location.hash.slice(1);try{start=start||localStorage["ftm.sec"]}catch(e){}
 show(start||"monitor");
