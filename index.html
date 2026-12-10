@@ -2701,6 +2701,128 @@ td.pos,td.neg{font-weight:700;font-variant-numeric:tabular-nums}
  th,td{padding:9px 8px}
 }
 /* ===== journal premium: end ===== */
+/* ===== market notes: start (daily BTC and alts journal) ===== */
+#tabs [data-go=&quot;#/market&quot;]{--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v18h18'/%3E%3Cpath d='M7 15l4-4 3 3 5-6'/%3E%3C/svg%3E&quot;)}
+.st[data-ic=fl]{--gl:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffe2c4' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3c1 4-4 5-4 10a4 4 0 0 0 8 0c0-2-1-3-2-4 0 2-1 3-2 3 0-3 2-5 0-9z'/%3E%3C/svg%3E&quot;)}
+.mbs{font-size:21px!important;letter-spacing:.01em}.mbs i{font-style:normal;margin-right:12px}
+
+/* pills */
+.bp{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;padding:3px 11px;border-radius:99px;border:1px solid #ffffff22;background:#ffffff0a;color:#c3cce6;white-space:nowrap}
+.bp.v-bull{color:#7df0bd;border-color:#2fd18b66;background:#2fd18b18}.bp.v-bull::before{content:&quot;\25B2&quot;;font-size:7px}
+.bp.v-bear{color:#ff9aa6;border-color:#ff5c6c66;background:#ff5c6c18}.bp.v-bear::before{content:&quot;\25BC&quot;;font-size:7px}
+.bp.v-range{color:#ffd28a;border-color:#ffb84a66;background:#ffb84a18}.bp.v-range::before{content:&quot;\2194&quot;;font-size:10px}
+.bp.v-neu{color:#aab6da;border-color:#8a97c455;background:#8a97c41a}.bp.v-neu::before{content:&quot;\25CF&quot;;font-size:7px}
+.rvb{display:inline-flex;align-items:center;font-weight:700;font-size:11.5px;padding:2px 10px;border-radius:99px;border:1px solid #ffffff22;white-space:nowrap}
+.rvb::before{margin-right:5px;font-size:10px}
+.rvb.v-right{color:#7df0bd;border-color:#2fd18b66;background:#2fd18b18}.rvb.v-right::before{content:&quot;\2713&quot;}
+.rvb.v-partly{color:#ffd28a;border-color:#ffb84a66;background:#ffb84a18}.rvb.v-partly::before{content:&quot;\00BD&quot;}
+.rvb.v-wrong{color:#ff9aa6;border-color:#ff5c6c66;background:#ff5c6c18}.rvb.v-wrong::before{content:&quot;\2715&quot;}
+.sgd{display:inline-flex;gap:4px;align-items:center}.sgd i{width:9px;height:9px;border-radius:50%;background:#ffffff1c}
+.sgd i.v-bull{background:var(--up);box-shadow:0 0 8px #2fd18b88}.sgd i.v-bear{background:var(--dn);box-shadow:0 0 8px #ff5c6c88}.sgd i.v-neu{background:#7f8bb0}
+
+/* segmented colours */
+.seg button.v-bull.on,.seg button.v-strong.on,.seg button.v-right.on{background:linear-gradient(135deg,#3be09a,#1fa86c);color:#03170d;box-shadow:0 8px 18px -8px #2fd18bcc,inset 0 1px 0 #ffffff55}
+.seg button.v-bear.on,.seg button.v-weak.on,.seg button.v-wrong.on{background:linear-gradient(135deg,#ff7a88,#e03a4e);color:#fff;box-shadow:0 8px 18px -8px #ff5c6ccc,inset 0 1px 0 #ffffff44}
+.seg button.v-range.on,.seg button.v-mixed.on,.seg button.v-partly.on{background:linear-gradient(135deg,#ffd77a,#f0a020);color:#241600;box-shadow:0 8px 18px -8px #ffb84acc,inset 0 1px 0 #ffffff55}
+.seg button.v-neu.on{background:linear-gradient(135deg,#9fb0e0,#6577b0);color:#0a1022;box-shadow:0 8px 18px -8px #6577b0cc,inset 0 1px 0 #ffffff44}
+.seg.sg button{padding:6px 12px;font-size:12.5px}
+
+/* home */
+.chd .chip{flex:none;white-space:nowrap}
+.chd .chip[data-mcm=&quot;0&quot;]{width:auto;padding:0 15px;font-size:13px;font-weight:600}
+.f>.seg{align-self:flex-start;max-width:100%;overflow-x:auto}
+.mmore{display:block;margin:14px auto 2px;padding:8px 18px}
+.mleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:12px;color:var(--mut)}
+.mleg span{display:inline-flex;align-items:center;gap:7px}.mleg i{width:11px;height:11px;border-radius:4px;border:1px solid #ffffff22}
+.mleg .v-bull{background:#2fd18b88;border-color:#2fd18b}.mleg .v-bear{background:#ff5c6c88;border-color:#ff5c6c}.mleg .v-range{background:#ffb84a77;border-color:#ffb84a}.mleg .nb{background:#6ea8ff66;border-color:#6ea8ff}
+@media(min-width:1001px){#view>.mkw>.card:first-child{position:sticky;top:12px}}
+.mtb{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.mtb input{flex:1 1 230px;min-width:0}
+.mnudge{margin:0 0 14px;padding:11px 16px;border-radius:14px;border:1px solid #ff8a2a55;background:linear-gradient(90deg,#ff8a2a1c,#ff8a2a08)}
+.mnudge a{color:#ffb36b;font-weight:700;cursor:pointer;text-decoration:underline}
+#view>.mkw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:start}
+#view>.mkw>.card{margin-bottom:0}
+@media(max-width:1000px){#view>.mkw{grid-template-columns:minmax(0,1fr)}}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.mcal>b{font-weight:500;color:var(--mut);text-align:center;font-size:12px}
+.kd{min-height:64px;border-radius:12px;padding:6px 8px;border:1px solid #ffffff12;background:#ffffff05;display:flex;flex-direction:column;gap:2px;animation:pop .45s cubic-bezier(.2,1.2,.3,1) both;animation-delay:min(calc(var(--i)*12ms),360ms);transition:transform .2s;min-width:0}
+.kd .n{font-size:11px;color:var(--mut)}.kd .bl{font-size:11px;font-weight:700;white-space:nowrap}.kd .pl{font-size:10.5px;font-variant-numeric:tabular-nums;margin-top:auto;white-space:nowrap}
+.kd.emp0{visibility:hidden;border:0;animation:none}
+.kd.fut{opacity:.38}
+.kd.can{cursor:pointer}.kd.can:hover{transform:translateY(-3px)}
+.kd.emp.can:hover{border-color:#ff8a2a66;background:#ff8a2a12}
+.kd.v-bull{background:linear-gradient(180deg,#2fd18b3a,#2fd18b12);border-color:#2fd18b88}.kd.v-bull .bl{color:#7df0bd}
+.kd.v-bear{background:linear-gradient(180deg,#ff5c6c3a,#ff5c6c12);border-color:#ff5c6c88}.kd.v-bear .bl{color:#ff9aa6}
+.kd.v-range{background:linear-gradient(180deg,#ffb84a30,#ffb84a10);border-color:#ffb84a88}.kd.v-range .bl{color:#ffd28a}
+.kd.nb{background:linear-gradient(180deg,#6ea8ff2a,#6ea8ff0e);border-color:#6ea8ff77}.kd.nb .bl{color:#a9c9ff}
+.kd.today{box-shadow:0 0 0 2px #ff8a2acc,0 0 18px -4px #ff8a2a88}
+.mrows{display:flex;flex-direction:column;gap:10px}
+.mrow{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 16px 13px 18px;border-radius:16px;border:1px solid #ffffff12;background:linear-gradient(180deg,#141c3a,#0f1630);cursor:pointer;position:relative;animation:rise .4s both;animation-delay:min(calc(var(--i)*18ms),400ms);transition:border-color .2s,background .2s}
+.mrow::before{content:&quot;&quot;;position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--bc,#35477c)}
+.mrow.v-bull{--bc:var(--up)}.mrow.v-bear{--bc:var(--dn)}.mrow.v-range{--bc:#ffb84a}
+.mrow:hover{border-color:#ff8a2a66;background:linear-gradient(90deg,#ff8a2a16,transparent 80%),linear-gradient(180deg,#141c3a,#0f1630)}
+.mdt{text-align:center;line-height:1.1}.mdt b{display:block;font-size:25px;font-variant-numeric:tabular-nums}.mdt span{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.mtop{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.mpx,.mal{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.msn{margin-top:6px;color:#9aa6c8;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mside{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-variant-numeric:tabular-nums}
+
+/* form */
+.mkd h2{margin:2px 0 0;font-size:26px;letter-spacing:-.015em}
+.mlk{margin-left:10px;font-size:11.5px;padding:3px 10px;color:var(--mut);vertical-align:2px}
+.conf{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#0a102288;border:1px solid #ffffff10}
+.cfb{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#ffffff10}
+.cfb i{display:block;transition:width .4s}
+.cfb .b{background:linear-gradient(90deg,#1fa86c,#3be09a)}.cfb .n{background:#6f7da8}.cfb .r{background:linear-gradient(90deg,#e03a4e,#ff7a88)}
+.cfl{display:flex;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
+.mw{margin:10px 0 0;padding:8px 12px;border-radius:11px;background:#ffb84a14;border:1px solid #ffb84a55;color:#ffd28a;font-size:12.5px}
+.msg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.ms{border:1px solid #ffffff12;border-radius:16px;padding:13px;background:#0a102299;transition:border-color .2s,box-shadow .2s;min-width:0}
+.ms:has(.seg .v-bull.on),.ms.vw.v-bull{border-color:#2fd18b55}
+.ms:has(.seg .v-bear.on),.ms.vw.v-bear{border-color:#ff5c6c55}
+.msh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}.msh b{font-size:14.5px}
+.ms textarea,#view textarea[data-m]{min-height:96px;overflow:hidden;resize:vertical}
+[data-sid].over{border-color:var(--ac)!important;box-shadow:0 0 0 3px #ff8a2a22}
+.mim{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-top:9px}.mim .thumbs{margin:0}
+.mcr{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.mcr input[data-mc$=&quot;|c&quot;]{width:112px;text-transform:uppercase;font-weight:700}
+.mcr select{width:124px}
+.mcr input[data-mc$=&quot;|n&quot;]{flex:1 1 180px;min-width:0}
+.scn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.scn .f textarea{min-height:110px}
+.f.bu>span::before,.f.be>span::before,.sv.bu::before,.sv.be::before{content:&quot;&quot;;display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.f.bu>span::before,.sv.bu::before{background:var(--up)}.f.be>span::before,.sv.be::before{background:var(--dn)}
+
+/* view */
+.lvl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.lvl span{border:1px solid #ffffff1c;border-radius:99px;padding:5px 14px;font-size:12.5px;font-weight:600;background:#ffffff08;white-space:nowrap}
+.lvl .s{border-color:#2fd18b55;background:#2fd18b12;color:#7df0bd}.lvl .r{border-color:#ff5c6c55;background:#ff5c6c12;color:#ff9aa6}.lvl .i{border-color:#ffb84a55;background:#ffb84a12;color:#ffd28a}
+.hero.mkh.v-bull{--hg:#2fd18b30}.hero.mkh.v-bear{--hg:#ff5c6c30}.hero.mkh.v-range{--hg:#ffb84a2c}
+.cfw{min-width:min(100%,260px);flex:0 1 330px}
+.tags .alp.v-strong{border-color:#2fd18b55;background:#2fd18b12;color:#7df0bd}.tags .alp.v-weak{border-color:#ff5c6c55;background:#ff5c6c12;color:#ff9aa6}.tags .alp.v-mixed{border-color:#ffb84a55;background:#ffb84a12;color:#ffd28a}
+.ms.vw{background:#0a102277}.ms.vw .gal{margin-top:10px}.ms.vw>div[style]{line-height:1.55}
+.cns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.cn{border:1px solid #ffffff1c;background:#ffffff08;border-radius:12px;padding:5px 12px;font-size:12.5px}.cn i{font-style:normal;color:var(--mut)}
+.cn.v-bull{border-color:#2fd18b66;background:#2fd18b14}.cn.v-bear{border-color:#ff5c6c66;background:#ff5c6c14}
+.sv{padding-left:14px;border-left:3px solid #35477c}.sv b{display:block;margin-bottom:4px}
+.sv.bu{border-color:var(--up)}.sv.be{border-color:var(--dn)}.sv.ls{border-color:var(--ac)}
+.sv.bu::before,.sv.be::before{display:none}
+.sv>div[style]{line-height:1.55}
+
+@media(max-width:760px){
+ .mrow{grid-template-columns:44px minmax(0,1fr);gap:10px;padding:11px 12px 11px 14px}
+ .mside{grid-column:2;flex-direction:row;align-items:center;gap:10px}
+ .mdt b{font-size:21px}
+}
+@media(max-width:600px){
+ .kd{min-height:48px;padding:5px 5px}.kd .bl{display:none}.kd .pl{font-size:9.5px}
+ .mkd h2{font-size:21px}
+ .mbs{font-size:18px!important}
+ .mtb .btn{flex:1 1 100%}
+ .mtb .seg{flex:1 1 100%}.mtb .seg button{flex:1}
+ .mcr input[data-mc$=&quot;|c&quot;],.mcr select{flex:1 1 40%;width:auto}
+}
+/* ===== market notes: end ===== */
 </style>
 </head>
 <body>
@@ -2709,7 +2831,7 @@ td.pos,td.neg{font-weight:700;font-variant-numeric:tabular-nums}
 <a class=&quot;on&quot; href=&quot;journal.html&quot;>📓 <span>Trade Journal</span></a>
 <button id=&quot;sc&quot; title=&quot;Collapse menu&quot;>‹</button></nav>
 <header id=&quot;top&quot;><h1><span>Trade Journal</span></h1>
-<div id=&quot;tabs&quot;><button class=&quot;chip&quot; data-go=&quot;#/&quot;>Dashboard</button><button class=&quot;chip&quot; data-go=&quot;#/trades&quot;>Trades</button><button class=&quot;chip&quot; data-go=&quot;#/new&quot;>+ New trade</button><button class=&quot;chip&quot; data-go=&quot;#/lab&quot;>Strategy Lab</button><button class=&quot;chip&quot; data-go=&quot;#/risk&quot;>Risk calc</button></div>
+<div id=&quot;tabs&quot;><button class=&quot;chip&quot; data-go=&quot;#/&quot;>Dashboard</button><button class=&quot;chip&quot; data-go=&quot;#/trades&quot;>Trades</button><button class=&quot;chip&quot; data-go=&quot;#/new&quot;>+ New trade</button><button class=&quot;chip&quot; data-go=&quot;#/market&quot;>Market</button><button class=&quot;chip&quot; data-go=&quot;#/lab&quot;>Strategy Lab</button><button class=&quot;chip&quot; data-go=&quot;#/risk&quot;>Risk calc</button></div>
 <div class=&quot;right&quot;><select id=&quot;af&quot;></select><button class=&quot;chip&quot; id=&quot;csv&quot; title=&quot;Download your trades as a spreadsheet file&quot;>Export CSV</button><button class=&quot;chip&quot; id=&quot;ex&quot;>Export backup</button><button class=&quot;chip&quot; id=&quot;im&quot;>Import backup</button><input type=&quot;file&quot; id=&quot;imf&quot; accept=&quot;.json&quot; hidden></div></header>
 <main id=&quot;view&quot;></main>
 <div class=&quot;disc&quot;>Tracelyt shows market data and is not financial advice. Trading crypto is risky.</div>
@@ -2729,6 +2851,9 @@ const DEF={rules:[&quot;Risk max 1% of account&quot;,&quot;Stop loss placed befo
 const ld=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}};
 let cfg=ld(&quot;jr.cfg&quot;,null)||{accs:[{id:&quot;a1&quot;,n:&quot;Main account&quot;,bal:0}],strats:[],rules:DEF.rules.map(t=>({id:uid(),t})),mist:Object.entries(DEF.mist).flatMap(([p,a])=>a.map(t=>({id:uid(),p,t})))};
 const saveCfg=()=>{try{localStorage[&quot;jr.cfg&quot;]=JSON.stringify(cfg)}catch(e){}};
+const DEFSEC=[[&quot;tech&quot;,&quot;Technical&quot;,&quot;Trend, structure, support and resistance, EMA, RSI, the higher timeframe picture ...&quot;],[&quot;ob&quot;,&quot;Orderbook&quot;,&quot;Big bid and ask walls, imbalance, spoofing, where the liquidity sits ...&quot;],[&quot;cvd&quot;,&quot;CVD&quot;,&quot;Spot CVD vs futures CVD, divergence with price, who is aggressive ...&quot;],[&quot;liq&quot;,&quot;Liquidations&quot;,&quot;Liquidation clusters and heatmap, recent long and short liquidations, likely sweep targets ...&quot;],[&quot;der&quot;,&quot;OI and funding&quot;,&quot;Open interest change, funding rate, long/short ratio ...&quot;],[&quot;mac&quot;,&quot;Macro and news&quot;,&quot;DXY, stocks, ETF flows, news and events today ...&quot;]];
+const defSec=()=>DEFSEC.map(([id,n,h])=>({id,n,h}));
+if(!Array.isArray(cfg.msec))cfg.msec=defSec();
 let T=[],AF=&quot;all&quot;,F=null,cal={y:new Date().getFullYear(),m:new Date().getMonth()},listQ=&quot;&quot;,rtok=0,lt=0;
 const V=$(&quot;#view&quot;);
 const n2=(v,d=2)=>Number(v).toLocaleString(&quot;en&quot;,{maximumFractionDigits:d});
@@ -2758,9 +2883,9 @@ function slide(w,d){if(RM||!w)return;w.style.setProperty(&quot;--sx&quot;,d>0?&q
 document.addEventListener(&quot;pointerdown&quot;,e=>{if(RM)return;const b=e.target.closest&amp;&amp;e.target.closest(&quot;.btn,.chip&quot;);if(!b)return;const r=b.getBoundingClientRect(),z=Math.max(r.width,r.height)*2.2,p=document.createElement(&quot;span&quot;);p.className=&quot;rp&quot;;p.style.cssText=&quot;width:&quot;+z+&quot;px;height:&quot;+z+&quot;px;left:&quot;+(e.clientX-r.left-z/2)+&quot;px;top:&quot;+(e.clientY-r.top-z/2)+&quot;px&quot;;b.append(p);setTimeout(()=>p.remove(),650)});
 
 /* ---------- storage: trades and screenshots in IndexedDB, settings in localStorage ---------- */
-const DB=new Promise((ok,no)=>{const r=indexedDB.open(&quot;ftm-journal&quot;,1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore(&quot;trades&quot;,{keyPath:&quot;id&quot;});d.createObjectStore(&quot;imgs&quot;,{keyPath:&quot;k&quot;}).createIndex(&quot;t&quot;,&quot;t&quot;)};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const DB=new Promise((ok,no)=>{const r=indexedDB.open(&quot;ftm-journal&quot;,2);r.onupgradeneeded=e=>{const d=r.result;if(e.oldVersion<1){d.createObjectStore(&quot;trades&quot;,{keyPath:&quot;id&quot;});d.createObjectStore(&quot;imgs&quot;,{keyPath:&quot;k&quot;}).createIndex(&quot;t&quot;,&quot;t&quot;)}if(e.oldVersion<2)d.createObjectStore(&quot;market&quot;,{keyPath:&quot;d&quot;})};r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>no(r.error);r.onblocked=()=>toast(&quot;Close your other Tracelyt tabs and refresh, the journal is updating.&quot;,1)});
 const idb=(st,mode,fn)=>DB.then(d=>new Promise((ok,no)=>{const t=d.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>ok(q&amp;&amp;q.result);t.onerror=()=>no(t.error)}));
-const loadAll=async()=>{T=await idb(&quot;trades&quot;,&quot;readonly&quot;,s=>s.getAll())};
+const loadAll=async()=>{T=await idb(&quot;trades&quot;,&quot;readonly&quot;,s=>s.getAll());MK=await idb(&quot;market&quot;,&quot;readonly&quot;,s=>s.getAll())};
 async function putTrade(t,blobs){
  await idb(&quot;trades&quot;,&quot;readwrite&quot;,s=>s.put(t));
  if(blobs)await idb(&quot;imgs&quot;,&quot;readwrite&quot;,s=>{const q=s.index(&quot;t&quot;).getAllKeys(t.id);q.onsuccess=()=>{q.result.forEach(k=>s.delete(k));blobs.forEach((b,i)=>s.put({k:t.id+&quot;:&quot;+i,t:t.id,i,b}))};return q});
@@ -3003,20 +3128,22 @@ function lab(){
  V.innerHTML=`<div class=&quot;two&quot;><section class=&quot;card&quot;><h3>Accounts</h3><p class=&quot;mut&quot;>Add every account you trade. You pick one when you log a trade.</p>${cfg.accs.map(a=>`<div class=&quot;lr&quot;><input data-c=&quot;accs&quot; data-id=&quot;${a.id}&quot; data-f=&quot;n&quot; value=&quot;${esc(a.n)}&quot;><input data-c=&quot;accs&quot; data-id=&quot;${a.id}&quot; data-f=&quot;bal&quot; type=&quot;number&quot; step=&quot;any&quot; style=&quot;max-width:140px&quot; value=&quot;${a.bal||&quot;&quot;}&quot; placeholder=&quot;Start balance $&quot;>${del(&quot;accs&quot;,a.id)}</div>`).join(&quot;&quot;)}<button class=&quot;chip&quot; data-add=&quot;accs&quot;>+ Add account</button></section>
 <section class=&quot;card&quot;><h3>Rule book</h3><p class=&quot;mut&quot;>These appear as tick boxes in every trade.</p>${cfg.rules.map(r=>`<div class=&quot;lr&quot;><input data-c=&quot;rules&quot; data-id=&quot;${r.id}&quot; data-f=&quot;t&quot; value=&quot;${esc(r.t)}&quot;>${del(&quot;rules&quot;,r.id)}</div>`).join(&quot;&quot;)}<button class=&quot;chip&quot; data-add=&quot;rules&quot;>+ Add rule</button></section></div>
 <section class=&quot;card&quot; style=&quot;margin-top:14px&quot;><h3>Strategies</h3><p class=&quot;mut&quot;>Write the conditions of your setup, one per line. When you log a trade with this strategy they appear as tick boxes.</p>${cfg.strats.map(s=>`<div class=&quot;card&quot; style=&quot;background:#0a0f1e88&quot;><div class=&quot;lr&quot;><input data-c=&quot;strats&quot; data-id=&quot;${s.id}&quot; data-f=&quot;n&quot; value=&quot;${esc(s.n)}&quot; placeholder=&quot;Strategy name&quot;>${del(&quot;strats&quot;,s.id)}</div><textarea data-c=&quot;strats&quot; data-id=&quot;${s.id}&quot; data-f=&quot;d&quot; placeholder=&quot;Description&quot;>${esc(s.d)}</textarea><textarea data-c=&quot;strats&quot; data-id=&quot;${s.id}&quot; data-f=&quot;c&quot; placeholder=&quot;Conditions, one per line&quot;>${esc((s.c||[]).join(&quot;\n&quot;))}</textarea></div>`).join(&quot;&quot;)}<button class=&quot;chip&quot; data-add=&quot;strats&quot;>+ Add strategy</button></section>
-<section class=&quot;card&quot;><h3>Mistakes list</h3><p class=&quot;mut&quot;>These appear as tick boxes in each trade, grouped by when the mistake happens.</p>${cfg.mist.map(m=>`<div class=&quot;lr&quot;><select data-c=&quot;mist&quot; data-id=&quot;${m.id}&quot; data-f=&quot;p&quot;>${P3.map(([p,l])=>`<option value=&quot;${p}&quot;${m.p==p?&quot; selected&quot;:&quot;&quot;}>${l}</option>`).join(&quot;&quot;)}</select><input data-c=&quot;mist&quot; data-id=&quot;${m.id}&quot; data-f=&quot;t&quot; value=&quot;${esc(m.t)}&quot;>${del(&quot;mist&quot;,m.id)}</div>`).join(&quot;&quot;)}<button class=&quot;chip&quot; data-add=&quot;mist&quot;>+ Add mistake</button></section>`;
+<section class=&quot;card&quot;><h3>Mistakes list</h3><p class=&quot;mut&quot;>These appear as tick boxes in each trade, grouped by when the mistake happens.</p>${cfg.mist.map(m=>`<div class=&quot;lr&quot;><select data-c=&quot;mist&quot; data-id=&quot;${m.id}&quot; data-f=&quot;p&quot;>${P3.map(([p,l])=>`<option value=&quot;${p}&quot;${m.p==p?&quot; selected&quot;:&quot;&quot;}>${l}</option>`).join(&quot;&quot;)}</select><input data-c=&quot;mist&quot; data-id=&quot;${m.id}&quot; data-f=&quot;t&quot; value=&quot;${esc(m.t)}&quot;>${del(&quot;mist&quot;,m.id)}</div>`).join(&quot;&quot;)}<button class=&quot;chip&quot; data-add=&quot;mist&quot;>+ Add mistake</button></section>
+<section class=&quot;card&quot; style=&quot;margin-top:14px&quot;><h3>Market note sections</h3><p class=&quot;mut&quot;>These are the boxes you fill in for the BTC analysis in every daily market note (Technical, Orderbook, CVD ...). Rename them, add your own or remove the ones you do not use. Old notes keep what you wrote.</p>${cfg.msec.map(m=>`<div class=&quot;lr&quot;><input data-c=&quot;msec&quot; data-id=&quot;${m.id}&quot; data-f=&quot;n&quot; value=&quot;${esc(m.n)}&quot; style=&quot;max-width:210px&quot; placeholder=&quot;Box name&quot;><input data-c=&quot;msec&quot; data-id=&quot;${m.id}&quot; data-f=&quot;h&quot; value=&quot;${esc(m.h||&quot;&quot;)}&quot; placeholder=&quot;Hint shown inside the box&quot;>${del(&quot;msec&quot;,m.id)}</div>`).join(&quot;&quot;)}<button class=&quot;chip&quot; data-add=&quot;msec&quot;>+ Add box</button></section>`;
 }
 
 /* ---------- backup ---------- */
 const dl=(txt,name)=>{const a=document.createElement(&quot;a&quot;);a.href=URL.createObjectURL(new Blob([txt],{type:&quot;application/json&quot;}));a.download=name;a.click()};
 const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function exportAll(){
- const ts=await idb(&quot;trades&quot;,&quot;readonly&quot;,s=>s.getAll()),im=await idb(&quot;imgs&quot;,&quot;readonly&quot;,s=>s.getAll()),imgs=[];
+ const ts=await idb(&quot;trades&quot;,&quot;readonly&quot;,s=>s.getAll()),mk=await idb(&quot;market&quot;,&quot;readonly&quot;,s=>s.getAll()),im=await idb(&quot;imgs&quot;,&quot;readonly&quot;,s=>s.getAll()),imgs=[];
  for(const x of im)imgs.push({k:x.k,t:x.t,i:x.i,d:await b64(x.b)});
- dl(JSON.stringify({v:1,cfg,trades:ts,imgs}),&quot;journal-backup-&quot;+dk(Date.now())+&quot;.json&quot;);toast(&quot;Backup downloaded&quot;);
+ dl(JSON.stringify({v:1,cfg,trades:ts,market:mk,imgs}),&quot;journal-backup-&quot;+dk(Date.now())+&quot;.json&quot;);toast(&quot;Backup downloaded&quot;);
 }
 async function importAll(f){
- try{const j=JSON.parse(await f.text());if(j.cfg){cfg=j.cfg;saveCfg()}
+ try{const j=JSON.parse(await f.text());if(j.cfg){cfg=j.cfg;if(!Array.isArray(cfg.msec))cfg.msec=defSec();saveCfg()}
   for(const t of j.trades||[])await idb(&quot;trades&quot;,&quot;readwrite&quot;,s=>s.put(t));
+  for(const m of j.market||[])await idb(&quot;market&quot;,&quot;readwrite&quot;,s=>s.put(m));
   for(const x of j.imgs||[]){const b=await(await fetch(x.d)).blob();await idb(&quot;imgs&quot;,&quot;readwrite&quot;,s=>s.put({k:x.k,t:x.t,i:x.i,b}))}
   await loadAll();afUI();route();toast(&quot;Backup imported&quot;)}catch(e){toast(&quot;That file is not a valid backup&quot;,1)}
 }
@@ -3070,14 +3197,240 @@ function riskCalc(){
 document.addEventListener(&quot;input&quot;,e=>{if(e.target.closest&amp;&amp;e.target.closest(&quot;#rk&quot;))riskCalc()});
 document.addEventListener(&quot;change&quot;,e=>{if(e.target.id==&quot;rk-acc&quot;&amp;&amp;e.target.value){$(&quot;#rk-bal&quot;).value=e.target.value;riskCalc()}});
 
+/* ---------- market notes: daily BTC and alts journal ---------- */
+let mFl=Promise.resolve(),MK=[],M=null,MB=[],mT=0,mDI=0,mFocus=&quot;&quot;,mq=&quot;&quot;,mbf=&quot;all&quot;,mshow=30,mcal={y:new Date().getFullYear(),m:new Date().getMonth()};
+const SG=[[&quot;bull&quot;,&quot;Bullish&quot;],[&quot;neu&quot;,&quot;Neutral&quot;],[&quot;bear&quot;,&quot;Bearish&quot;]],BIAS=[[&quot;bull&quot;,&quot;Bullish&quot;],[&quot;range&quot;,&quot;Range&quot;],[&quot;bear&quot;,&quot;Bearish&quot;]],
+ ALS=[[&quot;strong&quot;,&quot;Strong&quot;],[&quot;mixed&quot;,&quot;Mixed&quot;],[&quot;weak&quot;,&quot;Weak&quot;]],DOM=[[&quot;up&quot;,&quot;Rising&quot;],[&quot;flat&quot;,&quot;Flat&quot;],[&quot;down&quot;,&quot;Falling&quot;]],REV=[[&quot;right&quot;,&quot;Right&quot;],[&quot;partly&quot;,&quot;Partly&quot;],[&quot;wrong&quot;,&quot;Wrong&quot;]],
+ SGL=Object.fromEntries(SG),BL=Object.fromEntries(BIAS),ALL=Object.fromEntries(ALS),DML=Object.fromEntries(DOM),RVL=Object.fromEntries(REV);
+const todayK=()=>dk(Date.now());
+const pd=k=>{const[y,m,d]=k.split(&quot;-&quot;).map(Number);return new Date(y,m-1,d)};
+const fdate=(k,o)=>pd(k).toLocaleDateString(&quot;en&quot;,o||{weekday:&quot;long&quot;,day:&quot;numeric&quot;,month:&quot;long&quot;,year:&quot;numeric&quot;});
+const getP=(o,p)=>p.split(&quot;.&quot;).reduce((a,k)=>a==null?a:a[k],o);
+const setP=(o,p,v)=>{const a=p.split(&quot;.&quot;),l=a.pop();for(const k of a)o=o[k]||(o[k]={});o[l]=v};
+const mblank=d=>({d,bias:&quot;&quot;,conf:3,px:&quot;&quot;,sup:&quot;&quot;,res:&quot;&quot;,inv:&quot;&quot;,sg:{},tx:{},sn:{},al:{sc:&quot;&quot;,dom:&quot;&quot;,tx:&quot;&quot;,coins:[]},sc:{bull:&quot;&quot;,bear:&quot;&quot;},plan:&quot;&quot;,rv:{res:&quot;&quot;,tx:&quot;&quot;,les:&quot;&quot;},imgs:[],uAt:0});
+const mfull=e=>{const b=mblank(e.d),c=JSON.parse(JSON.stringify(e));for(const k of[&quot;al&quot;,&quot;sc&quot;,&quot;rv&quot;])c[k]=Object.assign(b[k],c[k]);return Object.assign(b,c)};
+const hasT=o=>Object.values(o||{}).some(v=>String(v||&quot;&quot;).trim());
+const mEmpty=m=>!(m.bias||String(m.px).trim()||hasT({a:m.sup,b:m.res,c:m.inv})||Object.values(m.sg).some(Boolean)||hasT(m.tx)||m.al.sc||m.al.dom||hasT({a:m.al.tx})||m.al.coins.some(c=>c.c.trim()||c.n.trim())||hasT(m.sc)||hasT({a:m.plan})||hasT(m.rv)||m.imgs.length);
+const secIds=m=>{const a=cfg.msec.map(s=>s.id);Object.keys(m.sn||{}).forEach(i=>{if(!a.includes(i)&amp;&amp;(m.sg[i]||String(m.tx[i]||&quot;&quot;).trim()||m.imgs.some(x=>x.s==i)))a.push(i)});return a};
+const secName=(m,i)=>{const s=cfg.msec.find(x=>x.id==i);return s?s.n:(m.sn&amp;&amp;m.sn[i])||&quot;Section&quot;};
+const pxs=v=>v===&quot;&quot;||v==null||isNaN(+v)?&quot;&quot;:&quot;$&quot;+n2(+v,2);
+const ou=new WeakMap(),burl=b=>{let u=ou.get(b);if(!u){u=URL.createObjectURL(b);ou.set(b,u)}return u};
+const grow=t=>{t.style.height=&quot;auto&quot;;t.style.height=Math.max(96,Math.min(t.scrollHeight+2,640))+&quot;px&quot;};
+const setSv=t=>{const s=$(&quot;#msv&quot;);if(s)s.textContent=t};
+
+/* storage */
+const mKey=d=>&quot;m:&quot;+d;
+async function putM(e,blobs){
+ await idb(&quot;market&quot;,&quot;readwrite&quot;,s=>s.put(e));
+ if(blobs)await idb(&quot;imgs&quot;,&quot;readwrite&quot;,s=>{const q=s.index(&quot;t&quot;).getAllKeys(mKey(e.d));q.onsuccess=()=>{q.result.forEach(k=>s.delete(k));blobs.forEach((b,i)=>s.put({k:mKey(e.d)+&quot;:&quot;+i,t:mKey(e.d),i,b}))};return q});
+ const i=MK.findIndex(x=>x.d==e.d);i<0?MK.push(e):MK[i]=e;
+}
+async function delM(d){
+ await idb(&quot;market&quot;,&quot;readwrite&quot;,s=>s.delete(d));
+ await idb(&quot;imgs&quot;,&quot;readwrite&quot;,s=>{const q=s.index(&quot;t&quot;).getAllKeys(mKey(d));q.onsuccess=()=>q.result.forEach(k=>s.delete(k));return q});
+ MK=MK.filter(x=>x.d!=d);
+}
+const getMImgs=d=>getImgs(mKey(d));
+async function mSave(){
+ clearTimeout(mT);mT=0;
+ if(!M)return;
+ if(mEmpty(M)&amp;&amp;!MK.some(x=>x.d==M.d)){setSv(&quot;&quot;);return}
+ const ids=secIds(M);M.sn={};ids.forEach(i=>M.sn[i]=secName(M,i));
+ const e=JSON.parse(JSON.stringify(M));e.uAt=Date.now();
+ const bl=mDI?MB.slice():null;mDI=0;
+ try{await putM(e,bl);setSv(&quot;Saved ✓&quot;)}catch(x){setSv(&quot;Could not save&quot;);toast(&quot;Could not save this note&quot;,1)}
+}
+const mSaveSoon=()=>{clearTimeout(mT);mT=setTimeout(mSave,700);setSv(&quot;Saving ...&quot;)};
+
+/* analysis helpers */
+function mConf(m){
+ const c={bull:0,neu:0,bear:0};secIds(m).forEach(i=>{if(c[m.sg[i]]!=null)c[m.sg[i]]++});
+ const n=c.bull+c.neu+c.bear,net=c.bull-c.bear;
+ return{...c,n,net,v:!n?&quot;&quot;:net>=2?&quot;bull&quot;:net<=-2?&quot;bear&quot;:&quot;mixed&quot;};
+}
+function confHTML(m){
+ const c=mConf(m);
+ if(!c.n)return`<span class=&quot;mut&quot;>Pick Bullish, Neutral or Bearish on each box and the confluence shows up here.</span>`;
+ const w=k=>(c[k]/c.n*100).toFixed(1)+&quot;%&quot;,lbl=c.v==&quot;bull&quot;?&quot;Leaning bullish&quot;:c.v==&quot;bear&quot;?&quot;Leaning bearish&quot;:&quot;Mixed signals&quot;;
+ const clash=(m.bias==&quot;bull&quot;&amp;&amp;c.v==&quot;bear&quot;)||(m.bias==&quot;bear&quot;&amp;&amp;c.v==&quot;bull&quot;);
+ return`<div class=&quot;cfb&quot;><i class=&quot;b&quot; style=&quot;width:${w(&quot;bull&quot;)}&quot;></i><i class=&quot;n&quot; style=&quot;width:${w(&quot;neu&quot;)}&quot;></i><i class=&quot;r&quot; style=&quot;width:${w(&quot;bear&quot;)}&quot;></i></div><div class=&quot;cfl&quot;><b class=&quot;${c.v==&quot;bull&quot;?&quot;pos&quot;:c.v==&quot;bear&quot;?&quot;neg&quot;:&quot;&quot;}&quot;>${lbl}</b><span class=&quot;mut&quot;>${c.bull} bullish · ${c.neu} neutral · ${c.bear} bearish</span></div>${clash?`<p class=&quot;mw&quot;>Your overall bias is ${BL[m.bias]}, but most boxes say the opposite. Double check before you trade.</p>`:&quot;&quot;}`;
+}
+const mConfUI=()=>{const e=$(&quot;#mconf&quot;);if(e&amp;&amp;M)e.innerHTML=confHTML(M)};
+function dayMap(){
+ const by={};for(const t of fT()){if(t.status!=&quot;closed&quot;)continue;const k=dk(t.cAt||t.oAt),o=by[k]||(by[k]={p:0,n:0});o.p+=t.pnl;o.n++}
+ return by;
+}
+const bp=b=>b?`<span class=&quot;bp v-${b}&quot;>${BL[b]}</span>`:&quot;&quot;;
+const rvb=r=>r?`<span class=&quot;rvb v-${r}&quot;>${RVL[r]}</span>`:&quot;&quot;;
+const sgp=s=>s?`<span class=&quot;bp v-${s}&quot;>${SGL[s]}</span>`:&quot;&quot;;
+
+/* ---------- entry form ---------- */
+const mseg=(p,o,cur,cls)=>`<div class=&quot;seg${cls?&quot; &quot;+cls:&quot;&quot;}&quot;>${o.map(([v,l])=>`<button type=&quot;button&quot; data-ms=&quot;${p}:${v}&quot; class=&quot;v-${v}${cur==v?&quot; on&quot;:&quot;&quot;}&quot;>${l}</button>`).join(&quot;&quot;)}</div>`;
+const mta=(p,ph,m)=>`<textarea data-m=&quot;${p}&quot; placeholder=&quot;${esc(ph)}&quot;>${esc(getP(m,p))}</textarea>`;
+const mimg=sid=>`<div class=&quot;mim&quot;><div class=&quot;thumbs&quot; data-th=&quot;${sid}&quot;></div><button type=&quot;button&quot; class=&quot;chip&quot; data-madd=&quot;${sid}&quot;>+ Screenshot</button></div>`;
+function coinsHTML(m){
+ return m.al.coins.map((c,i)=>`<div class=&quot;mcr&quot;><input data-mc=&quot;${i}|c&quot; value=&quot;${esc(c.c)}&quot; placeholder=&quot;SOL&quot; maxlength=&quot;14&quot;><select data-mc=&quot;${i}|b&quot;>${[[&quot;&quot;,&quot;Bias&quot;],...SG].map(([v,l])=>`<option value=&quot;${v}&quot;${c.b==v?&quot; selected&quot;:&quot;&quot;}>${l}</option>`).join(&quot;&quot;)}</select><input data-mc=&quot;${i}|n&quot; value=&quot;${esc(c.n)}&quot; placeholder=&quot;Level or reason&quot;><button type=&quot;button&quot; class=&quot;x&quot; data-mrmc=&quot;${i}&quot;>×</button></div>`).join(&quot;&quot;)||`<p class=&quot;mut&quot; style=&quot;margin:0 0 8px&quot;>No coins yet. Add the ones you are watching today.</p>`;
+}
+function mformHTML(){
+ const m=M,secs=secIds(m).map(i=>{const s=cfg.msec.find(x=>x.id==i);return`<div class=&quot;ms&quot; data-sid=&quot;${i}&quot;><div class=&quot;msh&quot;><b>${esc(secName(m,i))}</b>${mseg(&quot;sg.&quot;+i,SG,m.sg[i],&quot;sg&quot;)}</div>${mta(&quot;tx.&quot;+i,(s&amp;&amp;s.h)||&quot;Write what you see here ...&quot;,m)}${mimg(i)}</div>`}).join(&quot;&quot;);
+ return`<div class=&quot;row&quot;><button class=&quot;btn ghost&quot; data-go=&quot;#/market&quot;>‹ Market</button></div>
+<div class=&quot;fs card&quot;><div class=&quot;mkd&quot;><span class=&quot;mut&quot;>Market note</span><h2>${fdate(m.d)}</h2></div><h3 style=&quot;margin-top:14px&quot;><span>1</span>The big picture</h3><div class=&quot;grid&quot;>
+<label class=&quot;f&quot;><span>BTC price now</span><input data-m=&quot;px&quot; type=&quot;number&quot; step=&quot;any&quot; min=&quot;0&quot; value=&quot;${esc(m.px)}&quot; placeholder=&quot;97250&quot;></label>
+<div class=&quot;f&quot;><span>My overall bias for today</span>${mseg(&quot;bias&quot;,BIAS,m.bias,&quot;sg&quot;)}</div>
+<div class=&quot;f&quot;><span>How sure am I (1 to 5)</span>${mseg(&quot;conf&quot;,[[1,&quot;1&quot;],[2,&quot;2&quot;],[3,&quot;3&quot;],[4,&quot;4&quot;],[5,&quot;5&quot;]],m.conf)}</div>
+<label class=&quot;f&quot;><span>Support levels</span><input data-m=&quot;sup&quot; value=&quot;${esc(m.sup)}&quot; placeholder=&quot;95,800 / 94,200&quot;></label>
+<label class=&quot;f&quot;><span>Resistance levels</span><input data-m=&quot;res&quot; value=&quot;${esc(m.res)}&quot; placeholder=&quot;98,500 / 100,000&quot;></label>
+<label class=&quot;f&quot;><span>Invalidation (where my view is wrong)</span><input data-m=&quot;inv&quot; value=&quot;${esc(m.inv)}&quot; placeholder=&quot;Daily close below 94,000&quot;></label></div></div>
+<div class=&quot;fs card&quot;><h3><span>2</span>BTC analysis <button type=&quot;button&quot; class=&quot;chip mlk&quot; data-go=&quot;#/lab&quot;>Edit boxes</button></h3><div id=&quot;mconf&quot; class=&quot;conf&quot;></div><div class=&quot;msg&quot;>${secs||`<p class=&quot;mut&quot;>No boxes yet. Add some in Strategy Lab, under Market note sections.</p>`}</div></div>
+<div class=&quot;fs card&quot; data-sid=&quot;alts&quot;><h3><span>3</span>Alts</h3><div class=&quot;grid&quot;><div class=&quot;f&quot;><span>How do alts look?</span>${mseg(&quot;al.sc&quot;,ALS,m.al.sc,&quot;sg&quot;)}</div><div class=&quot;f&quot;><span>BTC dominance</span>${mseg(&quot;al.dom&quot;,DOM,m.al.dom)}</div></div>
+<p class=&quot;mut&quot; style=&quot;margin:14px 0 6px&quot;>Coins I am watching</p><div id=&quot;mcoins&quot;>${coinsHTML(m)}</div><button type=&quot;button&quot; class=&quot;chip&quot; id=&quot;maddc&quot;>+ Add coin</button>
+<div style=&quot;margin-top:12px&quot;>${mta(&quot;al.tx&quot;,&quot;Which alts are strong, which are weak, where is the money going, sectors in play ...&quot;,m)}</div>${mimg(&quot;alts&quot;)}</div>
+<div class=&quot;fs card&quot;><h3><span>4</span>Plan for today</h3><div class=&quot;scn&quot;><label class=&quot;f bu&quot;><span>If bullish ... (what must happen, what I do)</span>${mta(&quot;sc.bull&quot;,&quot;If BTC holds above ... I look for longs on ...&quot;,m)}</label><label class=&quot;f be&quot;><span>If bearish ... (what must happen, what I do)</span>${mta(&quot;sc.bear&quot;,&quot;If BTC loses ... I stay out or look for ...&quot;,m)}</label></div>
+<label class=&quot;f&quot; style=&quot;margin-top:12px&quot;><span>My plan and rules for today</span>${mta(&quot;plan&quot;,&quot;What I will trade, what I will not trade, my max risk ...&quot;,m)}</label></div>
+<div class=&quot;fs card&quot; data-sid=&quot;rv&quot;><h3><span>5</span>End of day review <small class=&quot;mut&quot;>(fill this at night)</small></h3><div class=&quot;f&quot;><span>Was my analysis right?</span>${mseg(&quot;rv.res&quot;,REV,m.rv.res,&quot;sg&quot;)}</div>
+<div class=&quot;scn&quot; style=&quot;margin-top:12px&quot;><label class=&quot;f&quot;><span>What actually happened</span>${mta(&quot;rv.tx&quot;,&quot;How did BTC and the alts really move compared to my plan ...&quot;,m)}</label><label class=&quot;f&quot;><span>Lesson for tomorrow</span>${mta(&quot;rv.les&quot;,&quot;What did I miss, what will I do differently ...&quot;,m)}</label></div>${mimg(&quot;rv&quot;)}</div>
+<input type=&quot;file&quot; id=&quot;mfi&quot; accept=&quot;image/*&quot; multiple hidden>
+<div class=&quot;row&quot;><button class=&quot;btn&quot; id=&quot;mdone&quot;>Done</button><span class=&quot;mut&quot; id=&quot;msv&quot;></span><button class=&quot;btn ghost&quot; id=&quot;mdel&quot; data-d=&quot;${m.d}&quot; style=&quot;margin-left:auto&quot;>Delete note</button></div>`;
+}
+function mTh(){
+ $$(&quot;[data-th]&quot;).forEach(el=>{const s=el.dataset.th;el.innerHTML=M.imgs.map((x,i)=>x.s==s&amp;&amp;MB[i]?`<div class=&quot;thumb&quot;><img data-lb src=&quot;${burl(MB[i])}&quot; alt=&quot;&quot;><button type=&quot;button&quot; class=&quot;x&quot; data-mrm=&quot;${i}&quot;>×</button></div>`:&quot;&quot;).join(&quot;&quot;)});
+}
+async function addMFiles(fs,sid){
+ if(!M)return;
+ const ids=$$(&quot;[data-sid]&quot;).map(x=>x.dataset.sid);if(!ids.includes(sid))sid=ids[0]||&quot;alts&quot;;
+ for(const f of fs){if(!M)return;if(M.imgs.length>=24){toast(&quot;Maximum 24 screenshots per note&quot;,1);break}const b=await shrink(f);if(!M)return;M.imgs.push({s:sid});MB.push(b)}
+ if(!M)return;mDI=1;mTh();mSaveSoon();
+}
+async function mform(d){
+ const tk=++rtok;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||isNaN(pd(d))){V.innerHTML=`<p class=&quot;mut&quot;>That date is not valid.</p>`;return}
+ await mFl;if(tk!=rtok)return;
+ const e=MK.find(x=>x.d==d),m=e?mfull(e):mblank(d),b=e?await getMImgs(d):[];
+ if(tk!=rtok)return;
+ M=m;MB=b;mDI=0;mFocus=&quot;&quot;;
+ V.innerHTML=mformHTML();mTh();mConfUI();$$(&quot;#view textarea&quot;).forEach(grow);
+}
+
+/* ---------- entry view ---------- */
+async function mview(d){
+ const tk=++rtok;await mFl;if(tk!=rtok)return;
+ const e=MK.find(x=>x.d==d);
+ if(!e){V.innerHTML=`<div class=&quot;row&quot;><button class=&quot;btn ghost&quot; data-go=&quot;#/market&quot;>‹ Market</button></div><section class=&quot;card&quot;><p>There is no market note for <b>${esc(d)}</b> yet.</p><button class=&quot;btn&quot; data-go=&quot;#/market/edit/${esc(d)}&quot;>Write it</button></section>`;return}
+ const im=await getMImgs(d);if(tk!=rtok)return;
+ const m=mfull(e),urls=im.map(burl),ds=MK.map(x=>x.d).sort(),k=ds.indexOf(d),pv=ds[k-1],nx=ds[k+1];
+ const gal=s=>{const a=m.imgs.map((x,i)=>x.s==s&amp;&amp;urls[i]?`<img data-lb src=&quot;${urls[i]}&quot; alt=&quot;Screenshot&quot;>`:&quot;&quot;).join(&quot;&quot;);return a?`<div class=&quot;gal&quot;>${a}</div>`:&quot;&quot;};
+ const have=s=>String(m.tx[s]||&quot;&quot;).trim()||m.sg[s]||m.imgs.some(x=>x.s==s);
+ const secs=secIds(m).filter(have).map(i=>`<div class=&quot;ms vw ${m.sg[i]?&quot;v-&quot;+m.sg[i]:&quot;&quot;}&quot;><div class=&quot;msh&quot;><b>${esc(secName(m,i))}</b>${sgp(m.sg[i])}</div>${txt(m.tx[i])}${gal(i)}</div>`).join(&quot;&quot;);
+ const al=m.al,alsOn=al.sc||al.dom||String(al.tx).trim()||al.coins.some(c=>c.c.trim())||m.imgs.some(x=>x.s==&quot;alts&quot;);
+ const coins=al.coins.filter(c=>c.c.trim()).map(c=>`<span class=&quot;cn ${c.b?&quot;v-&quot;+c.b:&quot;&quot;}&quot;><b>${esc(c.c.trim().toUpperCase())}</b>${c.b?` ${SGL[c.b]}`:&quot;&quot;}${c.n.trim()?` <i>${esc(c.n)}</i>`:&quot;&quot;}</span>`).join(&quot;&quot;);
+ const planOn=hasT(m.sc)||String(m.plan).trim(),rvOn=hasT(m.rv)||m.imgs.some(x=>x.s==&quot;rv&quot;);
+ const dm=dayMap()[d],ts=fT().filter(t=>dk(t.cAt||t.oAt)==d);
+ V.innerHTML=`<div class=&quot;row&quot;><button class=&quot;btn ghost&quot; data-go=&quot;#/market&quot;>‹ Market</button>${pv?`<button class=&quot;chip&quot; data-go=&quot;#/market/${pv}&quot;>‹ ${fdate(pv,{day:&quot;numeric&quot;,month:&quot;short&quot;})}</button>`:&quot;&quot;}${nx?`<button class=&quot;chip&quot; data-go=&quot;#/market/${nx}&quot;>${fdate(nx,{day:&quot;numeric&quot;,month:&quot;short&quot;})} ›</button>`:&quot;&quot;}<button class=&quot;btn&quot; data-go=&quot;#/market/edit/${d}&quot; style=&quot;margin-left:auto&quot;>Edit</button><button class=&quot;btn ghost&quot; id=&quot;mdel&quot; data-d=&quot;${d}&quot;>Delete</button></div>
+<section class=&quot;card hero mkh ${m.bias?&quot;v-&quot;+m.bias:&quot;&quot;}&quot;><div class=&quot;row&quot; style=&quot;justify-content:space-between;align-items:flex-start;margin:0&quot;><div><span class=&quot;mut&quot;>Market note</span><h3 style=&quot;font-size:21px;margin:2px 0 8px&quot;>${fdate(d)}</h3><div class=&quot;tags&quot;>${bp(m.bias)}${pxs(m.px)?`<span>BTC ${pxs(m.px)}</span>`:&quot;&quot;}<span>Sure ${dots(m.conf||0)}</span></div></div><div class=&quot;cfw&quot;>${confHTML(m)}</div></div>
+${m.sup||m.res||m.inv?`<div class=&quot;lvl&quot;>${m.sup?`<span class=&quot;s&quot;>Support ${esc(m.sup)}</span>`:&quot;&quot;}${m.res?`<span class=&quot;r&quot;>Resistance ${esc(m.res)}</span>`:&quot;&quot;}${m.inv?`<span class=&quot;i&quot;>Invalidation ${esc(m.inv)}</span>`:&quot;&quot;}</div>`:&quot;&quot;}</section>
+${secs?`<section class=&quot;card&quot;><h3>BTC analysis</h3><div class=&quot;msg&quot;>${secs}</div></section>`:&quot;&quot;}
+${alsOn?`<section class=&quot;card&quot;><h3>Alts</h3><div class=&quot;tags&quot;>${al.sc?`<span class=&quot;alp v-${al.sc}&quot;>Alts ${ALL[al.sc]}</span>`:&quot;&quot;}${al.dom?`<span>BTC dominance ${DML[al.dom]}</span>`:&quot;&quot;}</div>${coins?`<div class=&quot;cns&quot;>${coins}</div>`:&quot;&quot;}${txt(al.tx)}${gal(&quot;alts&quot;)}</section>`:&quot;&quot;}
+${planOn?`<section class=&quot;card&quot;><h3>Plan for today</h3><div class=&quot;scn&quot;>${String(m.sc.bull).trim()?`<div class=&quot;sv bu&quot;><b>If bullish</b>${txt(m.sc.bull)}</div>`:&quot;&quot;}${String(m.sc.bear).trim()?`<div class=&quot;sv be&quot;><b>If bearish</b>${txt(m.sc.bear)}</div>`:&quot;&quot;}</div>${String(m.plan).trim()?`<p style=&quot;margin:12px 0 4px&quot;><b>My plan and rules</b></p>${txt(m.plan)}`:&quot;&quot;}</section>`:&quot;&quot;}
+${rvOn?`<section class=&quot;card&quot;><h3>End of day review ${rvb(m.rv.res)}</h3><div class=&quot;scn&quot;>${String(m.rv.tx).trim()?`<div class=&quot;sv&quot;><b>What actually happened</b>${txt(m.rv.tx)}</div>`:&quot;&quot;}${String(m.rv.les).trim()?`<div class=&quot;sv ls&quot;><b>Lesson for tomorrow</b>${txt(m.rv.les)}</div>`:&quot;&quot;}</div>${gal(&quot;rv&quot;)}</section>`:`<section class=&quot;card&quot;><h3>End of day review</h3><p class=&quot;mut&quot; style=&quot;margin:0&quot;>${d<=todayK()?&quot;No review written yet. Press Edit and fill it in, it is how you find out if your reading of the market is any good.&quot;:&quot;You can review this note once the day is over.&quot;}</p></section>`}
+${ts.length?`<section class=&quot;card&quot;><h3>Your trades this day ${dm?`<span class=&quot;${cl(dm.p)}&quot; style=&quot;margin-left:8px&quot;>${usd(dm.p)}</span>`:&quot;&quot;}</h3>${ts.map(t=>`<div class=&quot;lr&quot;><b>${esc(t.inst)}</b> <i class=&quot;sd ${t.side}&quot;>${t.side}</i><span class=&quot;mut&quot;>${esc(t.stratN||&quot;&quot;)}</span><span class=&quot;${t.status==&quot;closed&quot;?cl(t.pnl):&quot;mut&quot;}&quot; style=&quot;margin-left:auto&quot;>${t.status==&quot;closed&quot;?usd(t.pnl):&quot;Open&quot;}</span><button class=&quot;chip&quot; data-go=&quot;#/trade/${t.id}&quot;>Open</button></div>`).join(&quot;&quot;)}</section>`:&quot;&quot;}`;
+}
+
+/* ---------- market home: stats, calendar, list ---------- */
+function mStreak(){
+ const s=new Set(MK.map(x=>x.d));let n=0,d=new Date();d.setHours(0,0,0,0);
+ if(!s.has(dk(d)))d.setDate(d.getDate()-1);
+ while(s.has(dk(d))){n++;d.setDate(d.getDate()-1)}
+ return n;
+}
+function mcalHTML(){
+ const dm=dayMap(),by=Object.fromEntries(MK.map(e=>[e.d,e])),today=todayK(),lead=(new Date(mcal.y,mcal.m,1).getDay()+6)%7,days=new Date(mcal.y,mcal.m+1,0).getDate();
+ const cells=[];for(let i=0;i<lead;i++)cells.push(0);for(let d=1;d<=days;d++)cells.push(d);while(cells.length%7)cells.push(0);
+ let i=0,h=`<div class=&quot;chd&quot;><b>${new Date(mcal.y,mcal.m,1).toLocaleString(&quot;en&quot;,{month:&quot;long&quot;,year:&quot;numeric&quot;})}</b><button class=&quot;chip&quot; data-mcm=&quot;-1&quot;>‹</button><button class=&quot;chip&quot; data-mcm=&quot;0&quot;>Today</button><button class=&quot;chip&quot; data-mcm=&quot;1&quot;>›</button></div><div class=&quot;mcal&quot;>`+[&quot;Mon&quot;,&quot;Tue&quot;,&quot;Wed&quot;,&quot;Thu&quot;,&quot;Fri&quot;,&quot;Sat&quot;,&quot;Sun&quot;].map(x=>`<b>${x}</b>`).join(&quot;&quot;);
+ for(const d of cells){
+  if(!d){h+=`<div class=&quot;kd emp0&quot;></div>`;continue}
+  const key=mcal.y+&quot;-&quot;+String(mcal.m+1).padStart(2,&quot;0&quot;)+&quot;-&quot;+String(d).padStart(2,&quot;0&quot;),e=by[key],o=dm[key],fut=key>today;
+  h+=`<div class=&quot;kd ${e?(e.bias?&quot;v-&quot;+e.bias:&quot;nb&quot;):fut?&quot;fut&quot;:&quot;emp&quot;}${key==today?&quot; today&quot;:&quot;&quot;}${fut&amp;&amp;!e?&quot;&quot;:&quot; can&quot;}&quot; style=&quot;--i:${i++}&quot; data-mk=&quot;${key}&quot; title=&quot;${e?&quot;Open this note&quot;:fut?&quot;&quot;:&quot;Write a note for this day&quot;}&quot;><span class=&quot;n&quot;>${d}</span>${e?`<span class=&quot;bl&quot;>${e.bias?BL[e.bias]:&quot;Note&quot;}</span>`:&quot;&quot;}${o?`<span class=&quot;pl ${cl(o.p)}&quot;>${usd0(o.p)}</span>`:&quot;&quot;}</div>`;
+ }
+ return h+&quot;</div>&quot;;
+}
+const mhay=e=>[e.sup,e.res,e.inv,e.plan,e.al&amp;&amp;e.al.tx,(e.al&amp;&amp;e.al.coins||[]).map(c=>c.c+&quot; &quot;+c.n).join(&quot; &quot;),e.sc&amp;&amp;e.sc.bull,e.sc&amp;&amp;e.sc.bear,e.rv&amp;&amp;e.rv.tx,e.rv&amp;&amp;e.rv.les,...Object.values(e.tx||{})].filter(Boolean).join(&quot; &quot;).toLowerCase();
+const msn=e=>{const t=[...Object.values(e.tx||{}),e.al&amp;&amp;e.al.tx,e.plan].find(x=>x&amp;&amp;String(x).trim());return t?String(t).trim().replace(/\s+/g,&quot; &quot;).slice(0,150):&quot;&quot;};
+function mrows(){
+ if(!MK.length)return`<p class=&quot;mut pad&quot;>No market notes yet. Every day write your BTC analysis (technical, orderbook, CVD, liquidations ...), then the alts, and review it at night. Press &quot;Today's note&quot; to start.</p>`;
+ const q=mq.trim().toLowerCase(),dm=dayMap(),a=MK.filter(e=>(mbf==&quot;all&quot;||e.bias==mbf)&amp;&amp;(!q||e.d.includes(q)||mhay(e).includes(q))).sort((x,y)=>y.d<x.d?-1:1);
+ if(!a.length)return`<p class=&quot;mut pad&quot;>No note matches this filter.</p>`;
+ return`<div class=&quot;mrows&quot;>`+a.slice(0,mshow).map((e,i)=>{
+  const m=mfull(e),o=dm[e.d],sn=msn(e),pr=pxs(e.px);
+  return`<div class=&quot;mrow ${e.bias?&quot;v-&quot;+e.bias:&quot;&quot;}&quot; data-go=&quot;#/market/${e.d}&quot; style=&quot;--i:${i}&quot;><div class=&quot;mdt&quot;><b>${+e.d.slice(8)}</b><span>${fdate(e.d,{weekday:&quot;short&quot;,month:&quot;short&quot;})}</span></div><div class=&quot;mmain&quot;><div class=&quot;mtop&quot;>${bp(e.bias)}${pr?`<span class=&quot;mpx&quot;>BTC ${pr}</span>`:&quot;&quot;}<span class=&quot;sgd&quot;>${secIds(m).map(s=>`<i class=&quot;${m.sg[s]?&quot;v-&quot;+m.sg[s]:&quot;x&quot;}&quot; title=&quot;${esc(secName(m,s))}${m.sg[s]?&quot;: &quot;+SGL[m.sg[s]]:&quot;&quot;}&quot;></i>`).join(&quot;&quot;)}</span>${m.al.sc?`<span class=&quot;mal&quot;>Alts ${ALL[m.al.sc]}</span>`:&quot;&quot;}</div>${sn?`<div class=&quot;msn&quot;>${esc(sn)}</div>`:&quot;&quot;}</div><div class=&quot;mside&quot;>${rvb(m.rv.res)}${o?`<b class=&quot;${cl(o.p)}&quot;>${usd(o.p)}</b>`:&quot;&quot;}</div></div>`}).join(&quot;&quot;)+`</div>`+(a.length>mshow?`<button class=&quot;chip mmore&quot; data-mmore=&quot;1&quot;>Show older notes (${a.length-mshow} more)</button>`:&quot;&quot;);
+}
+async function mhome(){
+ const tk=++rtok;await mFl;if(tk!=rtok)return;
+ const ym=todayK().slice(0,7),rv=MK.filter(e=>e.rv&amp;&amp;e.rv.res),right=rv.filter(e=>e.rv.res==&quot;right&quot;).length,part=rv.filter(e=>e.rv.res==&quot;partly&quot;).length,acc=rv.length?(right+part/2)/rv.length*100:null;
+ const c30=MK.filter(e=>e.d>=dk(Date.now()-29*864e5)),cnt=b=>c30.filter(e=>e.bias==b).length;
+ const card=(l,v,f,ic,bar)=>`<div class=&quot;st&quot; data-ic=&quot;${ic}&quot;${bar!=null?` style=&quot;--v:${Math.max(0,Math.min(1,bar)).toFixed(3)}&quot;`:&quot;&quot;}><span>${l}</span><b data-cu=&quot;${v}&quot; data-f=&quot;${f}&quot;>0</b></div>`;
+ const hasToday=MK.some(e=>e.d==todayK());
+ V.innerHTML=`<div class=&quot;cards&quot;>${card(&quot;Market notes&quot;,MK.length,&quot;int&quot;,&quot;n&quot;)}${card(&quot;Day streak&quot;,mStreak(),&quot;int&quot;,&quot;fl&quot;)}${acc==null?`<div class=&quot;st&quot; data-ic=&quot;wr&quot; title=&quot;Needs the end of day review on your notes&quot;><span>Analysis accuracy</span><b class=&quot;mut&quot;>-</b></div>`:card(&quot;Analysis accuracy&quot;,acc,&quot;pct&quot;,&quot;wr&quot;,acc/100)}<div class=&quot;st&quot; data-ic=&quot;pf&quot;><span>Bias, last 30 days</span><b class=&quot;mbs&quot;><i class=&quot;pos&quot;>${cnt(&quot;bull&quot;)}</i><i style=&quot;color:#ffd28a&quot;>${cnt(&quot;range&quot;)}</i><i class=&quot;neg&quot;>${cnt(&quot;bear&quot;)}</i></b></div></div>
+<div class=&quot;mtb&quot;><input id=&quot;mq&quot; placeholder=&quot;Search your notes (coin, level, word ...)&quot; value=&quot;${esc(mq)}&quot;><div class=&quot;seg mflt sg&quot;>${[[&quot;all&quot;,&quot;All&quot;],...BIAS].map(([v,l])=>`<button type=&quot;button&quot; data-mbf=&quot;${v}&quot; class=&quot;v-${v}${mbf==v?&quot; on&quot;:&quot;&quot;}&quot;>${l}</button>`).join(&quot;&quot;)}</div><button class=&quot;btn&quot; data-go=&quot;#/market/edit/${todayK()}&quot;>${hasToday?&quot;Edit today's note&quot;:&quot;Today's note&quot;}</button></div>
+${hasToday||!MK.length?&quot;&quot;:`<div class=&quot;mnudge&quot;>You have not written today's market note yet. <a data-go=&quot;#/market/edit/${todayK()}&quot;>Write it now</a></div>`}
+<div class=&quot;mkw&quot;><section class=&quot;card&quot;><h3>Calendar <span class=&quot;mut&quot;>(colour is your bias, number is your trade result)</span></h3><div id=&quot;mcalw&quot;>${mcalHTML()}</div><div class=&quot;mleg&quot;><span><i class=&quot;v-bull&quot;></i>Bullish</span><span><i class=&quot;v-range&quot;></i>Range</span><span><i class=&quot;v-bear&quot;></i>Bearish</span><span><i class=&quot;nb&quot;></i>No bias</span></div></section><section class=&quot;card&quot;><h3>Notes</h3><div id=&quot;mrw&quot;>${mrows()}</div></section></div>`;
+ $$(&quot;[data-cu]&quot;).forEach(cu);
+ let lt2=0;$(&quot;#mq&quot;).oninput=e=>{mq=e.target.value;mshow=30;clearTimeout(lt2);lt2=setTimeout(()=>{$(&quot;#mrw&quot;).innerHTML=mrows()},150)};
+}
+
+/* ---------- market events ---------- */
+document.addEventListener(&quot;click&quot;,async e=>{
+ const q=s=>e.target.closest&amp;&amp;e.target.closest(s);let x;
+ if(x=q(&quot;[data-ms]&quot;)&amp;&amp;M){
+  x=q(&quot;[data-ms]&quot;);const s=x.dataset.ms,i=s.indexOf(&quot;:&quot;),p=s.slice(0,i);let v=s.slice(i+1);
+  if(p==&quot;conf&quot;)v=+v;else if(getP(M,p)==v)v=&quot;&quot;;
+  setP(M,p,v);$$(&quot;[data-ms]&quot;).forEach(b=>{const bs=b.dataset.ms;if(bs.slice(0,bs.indexOf(&quot;:&quot;))==p)b.classList.toggle(&quot;on&quot;,b===x&amp;&amp;v!==&quot;&quot;)});
+  if(p==&quot;bias&quot;||p.startsWith(&quot;sg.&quot;))mConfUI();mSaveSoon();return;
+ }
+ if(M){
+  if(x=q(&quot;[data-madd]&quot;)){mFocus=x.dataset.madd;$(&quot;#mfi&quot;).click();return}
+  if(x=q(&quot;[data-mrm]&quot;)){const i=+x.dataset.mrm;M.imgs.splice(i,1);MB.splice(i,1);mDI=1;mTh();mSaveSoon();return}
+  if(q(&quot;#maddc&quot;)){M.al.coins.push({c:&quot;&quot;,b:&quot;&quot;,n:&quot;&quot;});$(&quot;#mcoins&quot;).innerHTML=coinsHTML(M);const a=$$(&quot;#mcoins [data-mc$='|c']&quot;);a[a.length-1].focus();mSaveSoon();return}
+  if(x=q(&quot;[data-mrmc]&quot;)){M.al.coins.splice(+x.dataset.mrmc,1);$(&quot;#mcoins&quot;).innerHTML=coinsHTML(M);mSaveSoon();return}
+  if(q(&quot;#mdone&quot;)){await mSave();location.hash=MK.some(y=>y.d==M.d)?&quot;#/market/&quot;+M.d:&quot;#/market&quot;;return}
+ }
+ if(x=q(&quot;#mdel&quot;)){const d=x.dataset.d;if(confirm(&quot;Delete this market note and its screenshots?&quot;)){clearTimeout(mT);mT=0;M=null;await delM(d);toast(&quot;Note deleted&quot;);location.hash=&quot;#/market&quot;}return}
+ if(x=q(&quot;[data-mmore]&quot;)){mshow+=30;$(&quot;#mrw&quot;).innerHTML=mrows();return}
+ if(x=q(&quot;[data-mbf]&quot;)){mbf=x.dataset.mbf;mshow=30;$$(&quot;[data-mbf]&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,b===x));$(&quot;#mrw&quot;).innerHTML=mrows();return}
+ if(x=q(&quot;[data-mcm]&quot;)){const d=+x.dataset.mcm;if(!d){mcal={y:new Date().getFullYear(),m:new Date().getMonth()}}else{mcal.m+=d;if(mcal.m<0){mcal.m=11;mcal.y--}if(mcal.m>11){mcal.m=0;mcal.y++}}$(&quot;#mcalw&quot;).innerHTML=mcalHTML();slide($(&quot;#mcalw&quot;),d);return}
+ if(x=q(&quot;[data-mk]&quot;)&amp;&amp;q(&quot;.can&quot;)){x=q(&quot;[data-mk]&quot;);const k=x.dataset.mk;location.hash=MK.some(y=>y.d==k)?&quot;#/market/&quot;+k:&quot;#/market/edit/&quot;+k;return}
+});
+document.addEventListener(&quot;input&quot;,e=>{
+ const t=e.target;if(!M||!t.closest||!t.closest(&quot;#view&quot;))return;
+ if(t.dataset.m){setP(M,t.dataset.m,t.value);if(t.tagName==&quot;TEXTAREA&quot;)grow(t);mSaveSoon()}
+ else if(t.dataset.mc){const[i,f]=t.dataset.mc.split(&quot;|&quot;);if(M.al.coins[+i]){M.al.coins[+i][f]=t.value;mSaveSoon()}}
+});
+document.addEventListener(&quot;change&quot;,async e=>{
+ const t=e.target;
+ if(t.id==&quot;mfi&quot;&amp;&amp;M){await addMFiles([...t.files],mFocus);t.value=&quot;&quot;}
+});
+document.addEventListener(&quot;focusin&quot;,e=>{if(!M||!e.target.closest)return;const s=e.target.closest(&quot;[data-sid]&quot;);if(s)mFocus=s.dataset.sid});
+document.addEventListener(&quot;paste&quot;,e=>{
+ if(!M)return;const fs=[...(e.clipboardData&amp;&amp;e.clipboardData.files||[])].filter(f=>f.type.startsWith(&quot;image/&quot;));
+ if(fs.length){e.preventDefault();addMFiles(fs,mFocus)}
+});
+document.addEventListener(&quot;dragover&quot;,e=>{if(!M)return;e.preventDefault();const s=e.target.closest&amp;&amp;e.target.closest(&quot;[data-sid]&quot;);$$(&quot;[data-sid].over&quot;).forEach(x=>x!==s&amp;&amp;x.classList.remove(&quot;over&quot;));if(s)s.classList.add(&quot;over&quot;)});
+document.addEventListener(&quot;dragleave&quot;,e=>{if(M&amp;&amp;!e.relatedTarget)$$(&quot;[data-sid].over&quot;).forEach(x=>x.classList.remove(&quot;over&quot;))});
+document.addEventListener(&quot;drop&quot;,e=>{
+ if(!M)return;e.preventDefault();const s=e.target.closest&amp;&amp;e.target.closest(&quot;[data-sid]&quot;);$$(&quot;[data-sid].over&quot;).forEach(x=>x.classList.remove(&quot;over&quot;));
+ addMFiles([...e.dataTransfer.files].filter(f=>f.type.startsWith(&quot;image/&quot;)),s?s.dataset.sid:mFocus);
+});
+window.addEventListener(&quot;pagehide&quot;,()=>{if(mT)mSave()});
+document.addEventListener(&quot;visibilitychange&quot;,()=>{if(document.hidden&amp;&amp;mT)mSave()});
+
 /* ---------- router and events ---------- */
 function afUI(){$(&quot;#af&quot;).innerHTML=`<option value=&quot;all&quot;>All accounts</option>`+cfg.accs.map(a=>`<option value=&quot;${a.id}&quot;${AF==a.id?&quot; selected&quot;:&quot;&quot;}>${esc(a.n)}</option>`).join(&quot;&quot;)}
 function route(){
- const[a=&quot;&quot;,b]=(location.hash||&quot;#/&quot;).slice(2).split(&quot;/&quot;),cur=a==&quot;trade&quot;?&quot;trades&quot;:a==&quot;edit&quot;?&quot;new&quot;:a;
+ const[a=&quot;&quot;,b,c]=(location.hash||&quot;#/&quot;).slice(2).split(&quot;/&quot;),cur=a==&quot;trade&quot;?&quot;trades&quot;:a==&quot;edit&quot;?&quot;new&quot;:a;
  $$(&quot;#tabs [data-go]&quot;).forEach(x=>x.classList.toggle(&quot;on&quot;,x.dataset.go.slice(2)==cur));
  if(!RM){V.classList.remove(&quot;in&quot;);void V.offsetWidth;V.classList.add(&quot;in&quot;)}
+ mFl=mT?mSave():Promise.resolve();M=null;MB=[];
  ++rtok;
- if(a==&quot;trades&quot;)list();else if(a==&quot;new&quot;)form();else if(a==&quot;edit&quot;)form(b);else if(a==&quot;trade&quot;)detail(b);else if(a==&quot;lab&quot;)lab();else if(a==&quot;risk&quot;)risk();else dash();
+ if(a==&quot;trades&quot;)list();else if(a==&quot;new&quot;)form();else if(a==&quot;edit&quot;)form(b);else if(a==&quot;trade&quot;)detail(b);else if(a==&quot;lab&quot;)lab();else if(a==&quot;risk&quot;)risk();else if(a==&quot;market&quot;)(b==&quot;edit&quot;?mform(c||todayK()):b==&quot;new&quot;?mform(todayK()):b?mview(b):mhome());else dash();
  scrollTo(0,0);
 }
 window.addEventListener(&quot;hashchange&quot;,route);
@@ -3099,7 +3452,7 @@ document.addEventListener(&quot;click&quot;,async e=>{
  if(q(&quot;#save&quot;)){saveForm();return}
  if(q(&quot;#cancel&quot;)){location.hash=&quot;#/trades&quot;;return}
  if(x=q(&quot;#del&quot;)){if(confirm(&quot;Delete this trade and its screenshots?&quot;)){await delTrade(x.dataset.id);toast(&quot;Trade deleted&quot;);location.hash=&quot;#/trades&quot;}return}
- if(x=q(&quot;[data-add]&quot;)){const c=x.dataset.add;if(c==&quot;accs&quot;)cfg.accs.push({id:uid(),n:&quot;New account&quot;,bal:0});if(c==&quot;rules&quot;)cfg.rules.push({id:uid(),t:&quot;&quot;});if(c==&quot;strats&quot;)cfg.strats.push({id:uid(),n:&quot;New strategy&quot;,d:&quot;&quot;,c:[]});if(c==&quot;mist&quot;)cfg.mist.push({id:uid(),p:&quot;pre&quot;,t:&quot;&quot;});saveCfg();lab();afUI();return}
+ if(x=q(&quot;[data-add]&quot;)){const c=x.dataset.add;if(c==&quot;accs&quot;)cfg.accs.push({id:uid(),n:&quot;New account&quot;,bal:0});if(c==&quot;rules&quot;)cfg.rules.push({id:uid(),t:&quot;&quot;});if(c==&quot;strats&quot;)cfg.strats.push({id:uid(),n:&quot;New strategy&quot;,d:&quot;&quot;,c:[]});if(c==&quot;mist&quot;)cfg.mist.push({id:uid(),p:&quot;pre&quot;,t:&quot;&quot;});if(c==&quot;msec&quot;)cfg.msec.push({id:uid(),n:&quot;New box&quot;,h:&quot;&quot;});saveCfg();lab();afUI();return}
  if(x=q(&quot;[data-del]&quot;)){const[c,id]=x.dataset.del.split(&quot;:&quot;);cfg[c]=cfg[c].filter(i=>i.id!=id);saveCfg();lab();afUI();return}
  if(q(&quot;#csv&quot;)){exportCSV();return}
  if(q(&quot;#ex&quot;)){exportAll();return}
@@ -3131,7 +3484,7 @@ document.addEventListener(&quot;dragleave&quot;,e=>{if($(&quot;#dz&quot;)&amp;&a
 document.addEventListener(&quot;drop&quot;,e=>{if($(&quot;#dz&quot;)){e.preventDefault();$(&quot;#dz&quot;).classList.remove(&quot;over&quot;);addFiles([...e.dataTransfer.files].filter(f=>f.type.startsWith(&quot;image/&quot;)))}});
 document.addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Escape&quot;)$(&quot;#lb&quot;).hidden=true});
 try{if(localStorage[&quot;jr.sc&quot;])document.documentElement.classList.add(&quot;sc&quot;)}catch(e){}
-window.J={calc,build,put:putTrade,reload:async()=>{await loadAll();route()},get F(){return F},get T(){return T},cfg:()=>cfg};
+window.J={calc,build,put:putTrade,reload:async()=>{await loadAll();route()},get F(){return F},get T(){return T},get MK(){return MK},cfg:()=>cfg};
 loadAll().then(()=>{afUI();route()}).catch(()=>{V.innerHTML=`<p class=&quot;neg&quot;>Your browser blocked local storage for this page, so the journal cannot save. Try Chrome or Safari normally (not private mode).</p>`});
 </script>
 </body>
