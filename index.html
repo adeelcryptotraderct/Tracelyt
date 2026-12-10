@@ -1664,7 +1664,7 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
  <div class=&quot;grp seg&quot; id=&quot;md&quot;></div>
  <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Step</span><select id=&quot;st&quot; title=&quot;Group nearby prices into one row. Auto picks a step that fits the screen&quot;></select></div>
  <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Range</span><select id=&quot;rg&quot; title=&quot;Show this share of the price on each side, for example ±1%. The step and the number of rows follow the price by themselves. Off: use Step and Rows yourself&quot;></select><span class=&quot;mut&quot; id=&quot;rgt&quot;></span></div>
- <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Rulers</span><select id=&quot;rl&quot; title=&quot;Keep both depth rulers at this distance from the price. They move by themselves as the price moves. Drag a ruler to place it by hand again&quot;></select></div>
+ <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Rulers</span><select id=&quot;rl&quot; title=&quot;Keep both depth rulers at this distance from the price. They move by themselves as the price moves. Dragging either ruler sets this too&quot;></select></div>
  <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Rows</span><select id=&quot;rw&quot; title=&quot;How many price rows to show on each side of the price. With Range on, this is the most rows shown&quot;></select></div>
  <div id=&quot;live&quot;><i></i><span id=&quot;lt&quot;>connecting</span></div>
 </div>
@@ -1694,7 +1694,7 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
    <p>Strips: the small cells to the left of the size show how much each exchange has on that row, in the same order as the dots in the title row.</p>
    <p>Step groups nearby prices into one row, from one tick up to 10% of the price. Drag the price column up or down to change it, or use the Step box.</p>
    <p>Range shows a share of the price on each side, for example ±1%. Step and rows are picked for you and change by themselves as the price moves, so the ladder keeps covering the same share. Set it to Off to choose Step and Rows yourself. If the feeds are not deep enough for the range, the bar tells you how far they reach.</p>
-   <p>The two dashed lines are the depth rulers. Drag each one towards the price to look at nearby orders only, or away to see more. Each label shows the total inside the ruler, how far it is from the price, and the depth delta. Rows outside a ruler fade and do not count. Pick a distance in the Rulers box, for example ±1%, and both rulers stay that far from the price on their own while it moves. Drag a ruler to take it back by hand.</p>
+   <p>The two dashed lines are the depth rulers. They always sit at the same distance from the price. Drag either one towards the price to look at nearby orders only, or away to see more: the other follows, and both stay at that distance (for example 1%) while the price moves, until you change it. You can also pick a distance in the Rulers box. Each label shows the total inside the ruler, how far it is from the price, and the depth delta. Rows outside a ruler fade away. Off or Reset puts them back at the outer rows.</p>
    <p>Depth curve: the line is the running total away from the price, and the shading under it is the same thing as an area.</p>
    <p>An amber corner on a size cell means some exchange does not reach that price (its feed is too short), so the row only holds what the others know. Switch an exchange off if you do not want that. Binance and Bybit only send the nearest orders; OKX sends up to a few thousand levels; Coinbase sends its whole book, which is what lets a wide step show far prices.</p>
    <p>Coinbase is quoted in USD, the others in USDT, so its price can sit a little away from theirs. Small steps next to the price can show &quot;Venues differ&quot;; wide steps hide it.</p>
@@ -2025,9 +2025,9 @@ function segs(){
  sg(&quot;un&quot;,&quot;unit&quot;,[[&quot;coin&quot;,&quot;Coin&quot;],[&quot;usd&quot;,&quot;USD&quot;]]);sg(&quot;bs&quot;,&quot;bars&quot;,[[&quot;lvl&quot;,&quot;Row size&quot;],[&quot;cum&quot;,&quot;Running total&quot;],[&quot;off&quot;,&quot;Off&quot;]]);sg(&quot;hm&quot;,&quot;hm&quot;,[[1,&quot;On&quot;],[0,&quot;Off&quot;]]);sg(&quot;sp&quot;,&quot;strips&quot;,[[1,&quot;On&quot;],[0,&quot;Off&quot;]]);
  sg(&quot;ht&quot;,&quot;heat&quot;,[[&quot;x&quot;,&quot;Both together&quot;],[&quot;i&quot;,&quot;Each own&quot;]]);sg(&quot;dn&quot;,&quot;dline&quot;,[[0,&quot;Off&quot;],[1,&quot;On&quot;]]);sg(&quot;pr&quot;,&quot;dim&quot;,[[0,&quot;Normal&quot;],[1,&quot;Dim&quot;]]);
  sg(&quot;al&quot;,&quot;align&quot;,[[&quot;levels&quot;,&quot;Levels&quot;],[&quot;center&quot;,&quot;Centre&quot;],[&quot;last&quot;,&quot;Last price&quot;]]);sg(&quot;cm&quot;,&quot;cmp&quot;,[[0,&quot;Normal&quot;],[1,&quot;Compact&quot;],[2,&quot;Tight&quot;]])}
-const rulA=()=>sel.rpc>0?effA:sel.ra,rulB=()=>sel.rpc>0?effB:sel.rb;   // ruler rows: set by hand, or kept at a share of the price
-function rulerOpts(){const L=[0,0.25,0.5,1,2,5];if(sel.rpc&amp;&amp;!L.includes(sel.rpc))L.push(sel.rpc);
- $(&quot;rl&quot;).innerHTML=L.map(v=>'<option value=&quot;'+v+'&quot;'+(sel.rpc==v?&quot; selected&quot;:&quot;&quot;)+'>'+(v?&quot;±&quot;+v+&quot;%&quot;:&quot;Manual&quot;)+'</option>').join(&quot;&quot;)}
+const rulA=()=>effA,rulB=()=>effB;   // ruler rows. Both rulers always sit at the same distance from the price: sel.rpc is that distance in percent (0 = off, at the outer rows)
+function rulerOpts(){const L=[0,0.25,0.5,1,2,5];if(sel.rpc&amp;&amp;!L.includes(sel.rpc)){L.push(sel.rpc);L.sort((a,b)=>a-b)}
+ $(&quot;rl&quot;).innerHTML=L.map(v=>'<option value=&quot;'+v+'&quot;'+(sel.rpc==v?&quot; selected&quot;:&quot;&quot;)+'>'+(v?&quot;±&quot;+(+v.toFixed(2))+&quot;%&quot;:&quot;Off&quot;)+'</option>').join(&quot;&quot;)}
 function rangeOpts(){const L=[0,0.25,0.5,1,2,5];if(sel.rp&amp;&amp;!L.includes(sel.rp))L.push(sel.rp);
  $(&quot;rg&quot;).innerHTML=L.map(v=>'<option value=&quot;'+v+'&quot;'+(sel.rp==v?&quot; selected&quot;:&quot;&quot;)+'>'+(v?&quot;±&quot;+v+&quot;%&quot;:&quot;Off&quot;)+'</option>').join(&quot;&quot;)}
 function rowsOpts(){$(&quot;rw&quot;).innerHTML=[0,10,15,20,30,40,60,80].map(n=>'<option value=&quot;'+n+'&quot;'+(sel.rows==n?&quot; selected&quot;:&quot;&quot;)+'>'+(n?n+&quot; each side&quot;:&quot;Fit screen&quot;)+'</option>').join(&quot;&quot;)}
@@ -2052,7 +2052,7 @@ $(&quot;sym&quot;).addEventListener(&quot;focus&quot;,e=>e.target.select());
 document.addEventListener(&quot;keydown&quot;,e=>{if((e.ctrlKey||e.metaKey)&amp;&amp;String(e.key).toLowerCase()==&quot;k&quot;){e.preventDefault();$(&quot;sym&quot;).focus()}});
 $(&quot;st&quot;).addEventListener(&quot;change&quot;,e=>{sel.sk=+e.target.value;save();bump()});
 $(&quot;rw&quot;).addEventListener(&quot;change&quot;,e=>{sel.rows=+e.target.value;save();scrolled=0;bump()});
-$(&quot;rl&quot;).addEventListener(&quot;change&quot;,e=>{sel.rpc=+e.target.value;if(!sel.rpc){sel.ra=effA;sel.rb=effB}save();bump()});
+$(&quot;rl&quot;).addEventListener(&quot;change&quot;,e=>{sel.rpc=+e.target.value;save();bump()});
 $(&quot;rg&quot;).addEventListener(&quot;change&quot;,e=>{sel.rp=+e.target.value;autoSk=0;rgSk=0;save();scrolled=0;bump()});
 
 // ---------- the books to draw ----------
@@ -2101,6 +2101,7 @@ function compute(){
  rgOn=!sel.sk&amp;&amp;rng>0;
  if(rng>0){N=Math.min(sel.sk>0?80:N0,need(sk));if(N!==lastN){lastN=N;scrolled=0}}
  const shared=sel.align==&quot;levels&quot;?OF.anchors(groups.flatMap(g=>g.xs.map(i=>exo[i])),sk):null;
+ if(!(sel.rpc>0)){effA=0;effB=0}
  const buildAll=()=>{P=[];
   for(const g of groups){
    const o={ex:g.xs.map(i=>exo[i]),mode:g.mode,sk,n:N,unit:sel.unit,heat:sel.heat,ka:rulA(),kb:rulB(),ext:true};
@@ -2108,11 +2109,11 @@ function compute(){
    else if(sel.align==&quot;last&quot;){const lt=lastTradeOf(g.xs);if(lt)o.pivot=OF.key(lt.p)}
    const r=OF.build(o);if(!r)continue;r.xs=g.xs;r.dec=OF.stepDec(sk);P.push(r)}};
  buildAll();
- // rulers kept at a share of the price: find the row that sits closest to it on each side. They move on their own as the price moves
- if(sel.rpc>0&amp;&amp;P.length){const r0=P[0],mid=(r0.bb+r0.ba)/2,T=mid*sel.rpc/100;
-  const pick=(kf,cur)=>{let k=Math.round(kf);if(cur>0&amp;&amp;Math.abs(kf-cur)<=.75)k=cur;k=Math.max(1,Math.min(N,k));return k>=N?0:k};   // 0.25 row of slack so it does not flicker between two rows
-  const kA=pick((mid+T-r0.a0)/r0.sk+1,effA),kB=pick((r0.b0-(mid-T))/r0.sk+1,effB);
-  if(kA!==effA||kB!==effB){effA=kA;effB=kB;buildAll()}}
+ // the rulers: both sit at the same distance from the middle of the ladder, so they always show the same percent. They move on their own as the price moves
+ if(sel.rpc>0&amp;&amp;P.length){const r0=P[0],c=(r0.a0+r0.b0)/2,g=r0.a0-r0.b0,T=c*sel.rpc/100;
+  const kf=(T-g/2)/r0.sk+1;let k=Math.round(kf);if(effA>0&amp;&amp;Math.abs(kf-effA)<=.75)k=effA;   // a little slack so it does not flicker between two rows
+  k=Math.max(1,Math.min(N,k));if(k>=N)k=0;
+  if(k!==effA||k!==effB){effA=k;effB=k;buildAll()}}
  if(!P.length)return;R=P[0];remember();
  {let tx=&quot;&quot;;if(rng>0){let wd=-1;R.live.forEach((i,j)=>{const c=R.per[j].cov,b=R.per[j],d=Math.min(c.lo!=null?b.bb-c.lo:1e18,c.hi!=null?c.hi-b.ba:1e18);if(d>wd)wd=d});
    tx=&quot;±&quot;+rpv+&quot;%&quot;+(rpv!=sel.rp?&quot; (rulers)&quot;:&quot;&quot;)+&quot; = &quot;+OF.fmtP(Math.round(rng),OF.stepDec(sk))+&quot; · step &quot;+stepText(sk)+&quot; · &quot;+N+&quot; rows&quot;+(wd<rng?&quot; · deepest feed reaches ±&quot;+(wd/midK*100).toFixed(2)+&quot;%&quot;:&quot;&quot;)}
@@ -2228,7 +2229,7 @@ function paint(){
  // the two depth rulers, each with the total inside it, how far it is from the price and the depth delta
  const vr=vis,mid0=(R.bb+R.ba)/2,st=R.stats;
  for(const isAsk of [true,false]){
-  const k=ruler(isAsk?rulA():rulB()),y=isAsk?midTop-k*RH:midTop+MID+k*RH,kk=isAsk?R.a0+(k-1)*R.sk:R.b0-(k-1)*R.sk,pct=Math.abs((kk-mid0)/mid0*100);
+  const k=ruler(isAsk?rulA():rulB()),y=isAsk?midTop-k*RH:midTop+MID+k*RH,kk=isAsk?R.a0+(k-1)*R.sk:R.b0-(k-1)*R.sk,cc=(R.a0+R.b0)/2,pct=Math.abs((kk-cc)/cc*100);
   ctx.strokeStyle=DR&amp;&amp;DR.t==(isAsk?&quot;ra&quot;:&quot;rb&quot;)?&quot;rgba(255,255,255,.9)&quot;:&quot;rgba(255,255,255,.4)&quot;;ctx.lineWidth=1;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(0,y+.5);ctx.lineTo(CW,y+.5);ctx.stroke();ctx.setLineDash([]);
   const dlt=st.delta,gc=dlt>=0?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;,seg=[[OF.fmtQ(isAsk?st.askSum:st.bidSum),&quot;#e6ebf7&quot;],[pct.toFixed(pct<1?2:1)+&quot;%&quot;,&quot;#9aa7c8&quot;],[OF.fmtQ(Math.abs(dlt)),gc],[dlt>=0?&quot;▲&quot;:&quot;▼&quot;,gc]];
   ctx.font=&quot;600 10.5px system-ui,sans-serif&quot;;let w=16;for(const g of seg){g.w=ctx.measureText(g[0]).width;w+=g.w+6}
@@ -2273,9 +2274,10 @@ cv.addEventListener(&quot;pointermove&quot;,e=>{
  const p=xy(e);HX=p.x;HY=p.y;
  if(DR){
   const midTop=HEAD+N*RH;
-  if((DR.t==&quot;ra&quot;||DR.t==&quot;rb&quot;)&amp;&amp;sel.rpc>0){sel.ra=effA;sel.rb=effB;sel.rpc=0;rulerOpts()}   // dragging a ruler takes it back by hand
-  if(DR.t==&quot;ra&quot;){const k=Math.max(1,Math.min(N,Math.round((midTop-p.y)/RH)));sel.ra=k>=N?0:k;bump()}
-  else if(DR.t==&quot;rb&quot;){const k=Math.max(1,Math.min(N,Math.round((p.y-midTop-MID)/RH)));sel.rb=k>=N?0:k;bump()}
+  if(DR.t==&quot;ra&quot;||DR.t==&quot;rb&quot;){   // dragging either ruler moves both: they stay at that distance from the price until you change it
+   const k=Math.max(1,Math.min(N,Math.round(DR.t==&quot;ra&quot;?(midTop-p.y)/RH:(p.y-midTop-MID)/RH)));
+   if(k>=N){sel.rpc=0;effA=0;effB=0}else{const c=(R.a0+R.b0)/2,d=(R.a0-R.b0)/2+(k-1)*R.sk;sel.rpc=Math.max(.001,Math.round(d/c*1e5)/1e3);effA=k;effB=k}
+   rulerOpts();bump()}
   else{const i=Math.max(0,Math.min(STEPS.length-1,DR.i0+Math.round((DR.y0-p.y)/18)));if(STEPS[i]&amp;&amp;sel.sk!=STEPS[i]){sel.sk=STEPS[i];$(&quot;st&quot;).value=String(sel.sk);bump()}}   // up = bigger rows
   return}
  const h=hit(p.x,p.y,6);cv.style.cursor=h==&quot;ra&quot;||h==&quot;rb&quot;||h==&quot;price&quot;?&quot;ns-resize&quot;:h==&quot;hdr&quot;?&quot;pointer&quot;:&quot;default&quot;;
@@ -2300,7 +2302,7 @@ function side(){
   let h=&quot;&quot;;P.forEach((r,i)=>{const s=r.stats;
    if(P.length>1)h+='<div class=&quot;pt&quot;>'+partName(r)+'</div>';
    h+='<div class=&quot;kv&quot;><span>Bids in view</span><span class=&quot;pos&quot;>'+OF.fmtQ(s.bidSum)+u+'</span></div><div class=&quot;kv&quot;><span>Asks in view</span><span class=&quot;neg&quot;>'+OF.fmtQ(s.askSum)+u+'</span></div><div class=&quot;kv&quot;><span>Delta</span><span class=&quot;'+(s.delta>=0?&quot;pos&quot;:&quot;neg&quot;)+'&quot;>'+sg(s.delta)+u+'</span></div><div class=&quot;kv&quot;><span>Bid share</span><span>'+(s.imb*100).toFixed(1)+'%</span></div>';
-   if(i==0)h+='<div class=&quot;kv&quot;><span>Rulers at</span><span>'+(r.ib?&quot;−&quot;+(((r.bb-r.B[r.ib-1].k)/r.bb)*100).toFixed(2):&quot;0&quot;)+&quot;% / +&quot;+(r.ia?(((r.A[r.ia-1].k-r.ba)/r.ba)*100).toFixed(2):&quot;0&quot;)+'%</span></div>'});
+   if(i==0)h+='<div class=&quot;kv&quot;><span>Rulers at</span><span>'+(()=>{const cc=(r.a0+r.b0)/2,a=r.ia?(r.A[r.ia-1].k-cc)/cc*100:0,b=r.ib?(cc-r.B[r.ib-1].k)/cc*100:0;return a.toFixed(2)==b.toFixed(2)?&quot;±&quot;+a.toFixed(2)+&quot;%&quot;:&quot;−&quot;+b.toFixed(2)+&quot;% / +&quot;+a.toFixed(2)+&quot;%&quot;})()+'</span></div>'});
   setH(&quot;dsum&quot;,h)}
  else{setT(&quot;dlb&quot;,&quot;Bids&quot;);setT(&quot;dla&quot;,&quot;Asks&quot;);setT(&quot;dld&quot;,&quot;Δ&quot;);setH(&quot;dsum&quot;,'<div class=&quot;note&quot;>Waiting for data…</div>');if(SC_.dli!==&quot;50%&quot;){SC_.dli=&quot;50%&quot;;$(&quot;dli&quot;).style.width=&quot;50%&quot;}}
  $(&quot;dl&quot;).style.opacity=R?&quot;1&quot;:&quot;.4&quot;;
