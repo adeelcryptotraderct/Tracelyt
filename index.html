@@ -1664,6 +1664,7 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
  <div class=&quot;grp seg&quot; id=&quot;md&quot;></div>
  <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Step</span><select id=&quot;st&quot; title=&quot;Group nearby prices into one row. Auto picks a step that fits the screen&quot;></select></div>
  <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Range</span><select id=&quot;rg&quot; title=&quot;Show this share of the price on each side, for example ±1%. The step and the number of rows follow the price by themselves. Off: use Step and Rows yourself&quot;></select><span class=&quot;mut&quot; id=&quot;rgt&quot;></span></div>
+ <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Rulers</span><select id=&quot;rl&quot; title=&quot;Keep both depth rulers at this distance from the price. They move by themselves as the price moves. Drag a ruler to place it by hand again&quot;></select></div>
  <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Rows</span><select id=&quot;rw&quot; title=&quot;How many price rows to show on each side of the price. With Range on, this is the most rows shown&quot;></select></div>
  <div id=&quot;live&quot;><i></i><span id=&quot;lt&quot;>connecting</span></div>
 </div>
@@ -1685,7 +1686,7 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
    <div class=&quot;row&quot;><span>Prices</span><div class=&quot;grp seg&quot; id=&quot;pr&quot;></div></div>
    <div class=&quot;row&quot; id=&quot;arow&quot;><span>Align</span><div class=&quot;grp seg&quot; id=&quot;al&quot;></div></div>
    <div class=&quot;row&quot;><span>Density</span><div class=&quot;grp seg&quot; id=&quot;cm&quot;></div></div>
-   <div class=&quot;row&quot;><span>Rulers</span><button class=&quot;chip&quot; id=&quot;rr&quot; title=&quot;Put both depth rulers back at the outer rows&quot;>Reset</button></div>
+   <div class=&quot;row&quot;><span>Rulers</span><button class=&quot;chip&quot; id=&quot;rr&quot; title=&quot;Put both depth rulers back at the outer rows and switch Rulers to Manual&quot;>Reset</button></div>
   </div>
   <details class=&quot;box&quot;><summary>How to read it</summary><div class=&quot;note&quot;>
    <p>Red rows above the line are asks (sell orders waiting), green rows below are bids (buy orders waiting). The line shows the last trade.</p>
@@ -1693,7 +1694,7 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
    <p>Strips: the small cells to the left of the size show how much each exchange has on that row, in the same order as the dots in the title row.</p>
    <p>Step groups nearby prices into one row, from one tick up to 10% of the price. Drag the price column up or down to change it, or use the Step box.</p>
    <p>Range shows a share of the price on each side, for example ±1%. Step and rows are picked for you and change by themselves as the price moves, so the ladder keeps covering the same share. Set it to Off to choose Step and Rows yourself. If the feeds are not deep enough for the range, the bar tells you how far they reach.</p>
-   <p>The two dashed lines are the depth rulers. Drag each one towards the price to look at nearby orders only, or away to see more. Each label shows the total inside the ruler, how far it is from the price, and the depth delta. Rows outside a ruler fade and do not count.</p>
+   <p>The two dashed lines are the depth rulers. Drag each one towards the price to look at nearby orders only, or away to see more. Each label shows the total inside the ruler, how far it is from the price, and the depth delta. Rows outside a ruler fade and do not count. Pick a distance in the Rulers box, for example ±1%, and both rulers stay that far from the price on their own while it moves. Drag a ruler to take it back by hand.</p>
    <p>Depth curve: the line is the running total away from the price, and the shading under it is the same thing as an area.</p>
    <p>An amber corner on a size cell means some exchange does not reach that price (its feed is too short), so the row only holds what the others know. Switch an exchange off if you do not want that. Binance and Bybit only send the nearest orders; OKX sends up to a few thousand levels; Coinbase sends its whole book, which is what lets a wide step show far prices.</p>
    <p>Coinbase is quoted in USD, the others in USDT, so its price can sit a little away from theirs. Small steps next to the price can show &quot;Venues differ&quot;; wide steps hide it.</p>
@@ -1866,7 +1867,7 @@ const $=id=>document.getElementById(id);
 const ST=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},SV=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const DEFREC=[&quot;BTC&quot;,&quot;ETH&quot;,&quot;SOL&quot;,&quot;BNB&quot;,&quot;XRP&quot;,&quot;DOGE&quot;];
-let sel=Object.assign({base:&quot;BTC&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
+let sel=Object.assign({base:&quot;BTC&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
 sel.on=Object.assign({},ON0,sel.on);delete sel.step;sel.sk=+sel.sk>0?+sel.sk:0;sel.rp=+sel.rp>0?+sel.rp:0;
 if(![0,1,2].includes(sel.cmp))sel.cmp=0;
 if(!/^[A-Z0-9]{2,15}$/.test(sel.base))sel.base=&quot;BTC&quot;;
@@ -1874,7 +1875,7 @@ if(!Array.isArray(sel.rec))sel.rec=DEFREC.slice();
 if(sel.mode!=&quot;sep&quot;)sel.mode=&quot;agg&quot;;
 if(![&quot;levels&quot;,&quot;center&quot;,&quot;last&quot;].includes(sel.align))sel.align=&quot;levels&quot;;
 if(![&quot;lvl&quot;,&quot;cum&quot;,&quot;off&quot;].includes(sel.bars))sel.bars=&quot;lvl&quot;;
-if(!(sel.ra>=0))sel.ra=0;if(!(sel.rb>=0))sel.rb=0;
+if(!(sel.ra>=0))sel.ra=0;if(!(sel.rb>=0))sel.rb=0;sel.rpc=+sel.rpc>0?+sel.rpc:0;
 let SYM=sel.base+&quot;USDT&quot;;
 const save=()=>SV(&quot;o.sel&quot;,sel);
 let shellOn=true,tabOn=true;const active=()=>shellOn&amp;&amp;tabOn;
@@ -2024,10 +2025,13 @@ function segs(){
  sg(&quot;un&quot;,&quot;unit&quot;,[[&quot;coin&quot;,&quot;Coin&quot;],[&quot;usd&quot;,&quot;USD&quot;]]);sg(&quot;bs&quot;,&quot;bars&quot;,[[&quot;lvl&quot;,&quot;Row size&quot;],[&quot;cum&quot;,&quot;Running total&quot;],[&quot;off&quot;,&quot;Off&quot;]]);sg(&quot;hm&quot;,&quot;hm&quot;,[[1,&quot;On&quot;],[0,&quot;Off&quot;]]);sg(&quot;sp&quot;,&quot;strips&quot;,[[1,&quot;On&quot;],[0,&quot;Off&quot;]]);
  sg(&quot;ht&quot;,&quot;heat&quot;,[[&quot;x&quot;,&quot;Both together&quot;],[&quot;i&quot;,&quot;Each own&quot;]]);sg(&quot;dn&quot;,&quot;dline&quot;,[[0,&quot;Off&quot;],[1,&quot;On&quot;]]);sg(&quot;pr&quot;,&quot;dim&quot;,[[0,&quot;Normal&quot;],[1,&quot;Dim&quot;]]);
  sg(&quot;al&quot;,&quot;align&quot;,[[&quot;levels&quot;,&quot;Levels&quot;],[&quot;center&quot;,&quot;Centre&quot;],[&quot;last&quot;,&quot;Last price&quot;]]);sg(&quot;cm&quot;,&quot;cmp&quot;,[[0,&quot;Normal&quot;],[1,&quot;Compact&quot;],[2,&quot;Tight&quot;]])}
+const rulA=()=>sel.rpc>0?effA:sel.ra,rulB=()=>sel.rpc>0?effB:sel.rb;   // ruler rows: set by hand, or kept at a share of the price
+function rulerOpts(){const L=[0,0.25,0.5,1,2,5];if(sel.rpc&amp;&amp;!L.includes(sel.rpc))L.push(sel.rpc);
+ $(&quot;rl&quot;).innerHTML=L.map(v=>'<option value=&quot;'+v+'&quot;'+(sel.rpc==v?&quot; selected&quot;:&quot;&quot;)+'>'+(v?&quot;±&quot;+v+&quot;%&quot;:&quot;Manual&quot;)+'</option>').join(&quot;&quot;)}
 function rangeOpts(){const L=[0,0.25,0.5,1,2,5];if(sel.rp&amp;&amp;!L.includes(sel.rp))L.push(sel.rp);
  $(&quot;rg&quot;).innerHTML=L.map(v=>'<option value=&quot;'+v+'&quot;'+(sel.rp==v?&quot; selected&quot;:&quot;&quot;)+'>'+(v?&quot;±&quot;+v+&quot;%&quot;:&quot;Off&quot;)+'</option>').join(&quot;&quot;)}
 function rowsOpts(){$(&quot;rw&quot;).innerHTML=[0,10,15,20,30,40,60,80].map(n=>'<option value=&quot;'+n+'&quot;'+(sel.rows==n?&quot; selected&quot;:&quot;&quot;)+'>'+(n?n+&quot; each side&quot;:&quot;Fit screen&quot;)+'</option>').join(&quot;&quot;)}
-let autoSk=0,autoAt=0,autoN=0,lastTk=0,STEPS=[],stepsSig=&quot;&quot;,rgSk=0,rgAt=0,rgSig=&quot;&quot;,rgTx=&quot;&quot;,lastN=0;
+let effA=0,effB=0,autoSk=0,autoAt=0,autoN=0,lastTk=0,STEPS=[],stepsSig=&quot;&quot;,rgSk=0,rgAt=0,rgSig=&quot;&quot;,rgTx=&quot;&quot;,lastN=0,rcExt=0,rgOn=0;
 function stepText(sk){return OF.fmtP(sk,OF.stepDec(sk))}
 function stepOpts(){lastTk=OF.tickKey();
  $(&quot;st&quot;).innerHTML='<option value=&quot;0&quot;>Auto'+(autoSk?&quot; (&quot;+stepText(autoSk)+&quot;)&quot;:&quot;&quot;)+'</option>'+STEPS.map(k=>'<option value=&quot;'+k+'&quot;>'+stepText(k)+'</option>').join(&quot;&quot;);
@@ -2040,7 +2044,7 @@ document.addEventListener(&quot;click&quot;,e=>{
  const x=e.target.closest(&quot;#exs button&quot;);if(x){const id=x.dataset.x;sel.on[id]=sel.on[id]?0:1;if(!EXS.some(q=>sel.on[q.id]))sel.on[id]=1;save();segs();
   for(const q of EXS){const f=FD[q.id];if(sel.on[q.id]&amp;&amp;f.st==&quot;off&quot;&amp;&amp;active())f.start();if(!sel.on[q.id]&amp;&amp;f.st!=&quot;off&quot;)f.stop()}bump();return}
  const m=e.target.closest(&quot;#md button&quot;);if(m){sel.mode=m.dataset.m;save();segs();bump();return}
- if(e.target.closest(&quot;#rr&quot;)){sel.ra=0;sel.rb=0;save();bump();return}
+ if(e.target.closest(&quot;#rr&quot;)){sel.ra=0;sel.rb=0;sel.rpc=0;effA=0;effB=0;rulerOpts();save();bump();return}
  const k=e.target.closest(&quot;button[data-k]&quot;);if(k){let v=k.dataset.v;if(/^\d+$/.test(v))v=+v;sel[k.dataset.k]=v;save();segs();scrolled=0;bump()}});
 $(&quot;sym&quot;).addEventListener(&quot;change&quot;,e=>setSym(e.target.value));
 $(&quot;sym&quot;).addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Enter&quot;){setSym(e.target.value);e.target.blur()}});
@@ -2048,6 +2052,7 @@ $(&quot;sym&quot;).addEventListener(&quot;focus&quot;,e=>e.target.select());
 document.addEventListener(&quot;keydown&quot;,e=>{if((e.ctrlKey||e.metaKey)&amp;&amp;String(e.key).toLowerCase()==&quot;k&quot;){e.preventDefault();$(&quot;sym&quot;).focus()}});
 $(&quot;st&quot;).addEventListener(&quot;change&quot;,e=>{sel.sk=+e.target.value;save();bump()});
 $(&quot;rw&quot;).addEventListener(&quot;change&quot;,e=>{sel.rows=+e.target.value;save();scrolled=0;bump()});
+$(&quot;rl&quot;).addEventListener(&quot;change&quot;,e=>{sel.rpc=+e.target.value;if(!sel.rpc){sel.ra=effA;sel.rb=effB}save();bump()});
 $(&quot;rg&quot;).addEventListener(&quot;change&quot;,e=>{sel.rp=+e.target.value;autoSk=0;rgSk=0;save();scrolled=0;bump()});
 
 // ---------- the books to draw ----------
@@ -2080,23 +2085,37 @@ function compute(){
   const sg=Math.round(Math.log10(Math.max(1,(bb+ba)/2))*3)+&quot;:&quot;+OF.D();if(sg!==stepsSig){stepsSig=sg;STEPS=OF.steps((bb+ba)/2);stepOpts()}}
  let sk;
  // Range: the ladder always covers this share of the price on each side. The step and the number of rows follow the price by themselves
- const N0=N,rng=sel.rp>0&amp;&amp;midK>0?midK*sel.rp/100:0,need=v=>Math.max(3,Math.ceil(rng/v-1e-9));
+ const N0=N,need=v=>Math.max(3,Math.ceil(rng/v-1e-9));
+ const autoPick=()=>{if(!autoSk||autoN!=N||Date.now()-autoAt>3000){autoSk=OF.autoStep(groups[0].xs.map(i=>exo[i]),N,true);autoN=N;autoAt=Date.now();const o=$(&quot;st&quot;).options[0];if(o)o.textContent=&quot;Auto (&quot;+stepText(autoSk)+&quot;)&quot;}return autoSk};
+ let rng=sel.rp>0&amp;&amp;midK>0?midK*sel.rp/100:0,rpv=sel.rp;
+ // a ruler needs room: if the ladder would stop before the distance set in Rulers, it reaches out as far as the ruler
+ if(!rng&amp;&amp;sel.rpc>0&amp;&amp;midK>0){const rr=midK*sel.rpc/100,b=sel.sk>0?(STEPS.includes(sel.sk)?sel.sk:nearStep(sel.sk)):autoPick();
+  if(N0*b<(rcExt?rr*1.1:rr)){rng=rr;rpv=sel.rpc;rcExt=1}else rcExt=0}
+ else if(!sel.rpc)rcExt=0;
  if(sel.sk>0){if(!STEPS.includes(sel.sk)){sel.sk=nearStep(sel.sk);$(&quot;st&quot;).value=String(sel.sk)}sk=sel.sk}
  else if(rng>0){
-  const sig=sel.rp+&quot;:&quot;+N0+&quot;:&quot;+stepsSig,nd=rgSk?need(rgSk):0;
-  if(!rgSk||rgSig!=sig||nd>N0||(nd<=N0*.45&amp;&amp;Date.now()-rgAt>3000)){let pick=STEPS[STEPS.length-1];for(const v of STEPS){if(need(v)<=N0){pick=v;break}}rgSk=pick;rgSig=sig;rgAt=Date.now();autoSk=pick;const o=$(&quot;st&quot;).options[0];if(o)o.textContent=&quot;Auto (&quot;+stepText(pick)+&quot;)&quot;}
+  const sig=rpv+&quot;:&quot;+N0+&quot;:&quot;+stepsSig,nd=rgSk?need(rgSk):0;
+  if(!rgSk||rgSig!=sig||nd>N0||(nd<=N0*.45&amp;&amp;Date.now()-rgAt>3000)){let pick=STEPS[STEPS.length-1];for(const v of STEPS){if(need(v)<=N0){pick=v;break}}rgSk=pick;rgSig=sig;rgAt=Date.now();const o=$(&quot;st&quot;).options[0];if(o)o.textContent=&quot;Auto (&quot;+stepText(pick)+&quot;)&quot;}
   sk=rgSk}
- else{if(!autoSk||autoN!=N||Date.now()-autoAt>3000){autoSk=OF.autoStep(groups[0].xs.map(i=>exo[i]),N,true);autoN=N;autoAt=Date.now();const o=$(&quot;st&quot;).options[0];if(o)o.textContent=&quot;Auto (&quot;+stepText(autoSk)+&quot;)&quot;}sk=autoSk}
+ else sk=autoPick();
+ rgOn=!sel.sk&amp;&amp;rng>0;
  if(rng>0){N=Math.min(sel.sk>0?80:N0,need(sk));if(N!==lastN){lastN=N;scrolled=0}}
  const shared=sel.align==&quot;levels&quot;?OF.anchors(groups.flatMap(g=>g.xs.map(i=>exo[i])),sk):null;
- for(const g of groups){
-  const o={ex:g.xs.map(i=>exo[i]),mode:g.mode,sk,n:N,unit:sel.unit,heat:sel.heat,ka:sel.ra,kb:sel.rb,ext:true};
-  if(shared){o.a0=shared.a0;o.b0=shared.b0}
-  else if(sel.align==&quot;last&quot;){const lt=lastTradeOf(g.xs);if(lt)o.pivot=OF.key(lt.p)}
-  const r=OF.build(o);if(!r)continue;r.xs=g.xs;r.dec=OF.stepDec(sk);P.push(r)}
+ const buildAll=()=>{P=[];
+  for(const g of groups){
+   const o={ex:g.xs.map(i=>exo[i]),mode:g.mode,sk,n:N,unit:sel.unit,heat:sel.heat,ka:rulA(),kb:rulB(),ext:true};
+   if(shared){o.a0=shared.a0;o.b0=shared.b0}
+   else if(sel.align==&quot;last&quot;){const lt=lastTradeOf(g.xs);if(lt)o.pivot=OF.key(lt.p)}
+   const r=OF.build(o);if(!r)continue;r.xs=g.xs;r.dec=OF.stepDec(sk);P.push(r)}};
+ buildAll();
+ // rulers kept at a share of the price: find the row that sits closest to it on each side. They move on their own as the price moves
+ if(sel.rpc>0&amp;&amp;P.length){const r0=P[0],mid=(r0.bb+r0.ba)/2,T=mid*sel.rpc/100;
+  const pick=(kf,cur)=>{let k=Math.round(kf);if(cur>0&amp;&amp;Math.abs(kf-cur)<=.75)k=cur;k=Math.max(1,Math.min(N,k));return k>=N?0:k};   // 0.25 row of slack so it does not flicker between two rows
+  const kA=pick((mid+T-r0.a0)/r0.sk+1,effA),kB=pick((r0.b0-(mid-T))/r0.sk+1,effB);
+  if(kA!==effA||kB!==effB){effA=kA;effB=kB;buildAll()}}
  if(!P.length)return;R=P[0];remember();
  {let tx=&quot;&quot;;if(rng>0){let wd=-1;R.live.forEach((i,j)=>{const c=R.per[j].cov,b=R.per[j],d=Math.min(c.lo!=null?b.bb-c.lo:1e18,c.hi!=null?c.hi-b.ba:1e18);if(d>wd)wd=d});
-   tx=&quot;±&quot;+sel.rp+&quot;% = &quot;+OF.fmtP(Math.round(rng),OF.stepDec(sk))+&quot; · step &quot;+stepText(sk)+&quot; · &quot;+N+&quot; rows&quot;+(wd<rng?&quot; · deepest feed reaches ±&quot;+(wd/midK*100).toFixed(2)+&quot;%&quot;:&quot;&quot;)}
+   tx=&quot;±&quot;+rpv+&quot;%&quot;+(rpv!=sel.rp?&quot; (rulers)&quot;:&quot;&quot;)+&quot; = &quot;+OF.fmtP(Math.round(rng),OF.stepDec(sk))+&quot; · step &quot;+stepText(sk)+&quot; · &quot;+N+&quot; rows&quot;+(wd<rng?&quot; · deepest feed reaches ±&quot;+(wd/midK*100).toFixed(2)+&quot;%&quot;:&quot;&quot;)}
   if(tx!==rgTx){rgTx=tx;$(&quot;rgt&quot;).textContent=tx}}
  // the columns: an added-together part is one column, a side-by-side part has one per book
  for(const r of P){
@@ -2209,7 +2228,7 @@ function paint(){
  // the two depth rulers, each with the total inside it, how far it is from the price and the depth delta
  const vr=vis,mid0=(R.bb+R.ba)/2,st=R.stats;
  for(const isAsk of [true,false]){
-  const k=ruler(isAsk?sel.ra:sel.rb),y=isAsk?midTop-k*RH:midTop+MID+k*RH,kk=isAsk?R.a0+(k-1)*R.sk:R.b0-(k-1)*R.sk,pct=Math.abs((kk-mid0)/mid0*100);
+  const k=ruler(isAsk?rulA():rulB()),y=isAsk?midTop-k*RH:midTop+MID+k*RH,kk=isAsk?R.a0+(k-1)*R.sk:R.b0-(k-1)*R.sk,pct=Math.abs((kk-mid0)/mid0*100);
   ctx.strokeStyle=DR&amp;&amp;DR.t==(isAsk?&quot;ra&quot;:&quot;rb&quot;)?&quot;rgba(255,255,255,.9)&quot;:&quot;rgba(255,255,255,.4)&quot;;ctx.lineWidth=1;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(0,y+.5);ctx.lineTo(CW,y+.5);ctx.stroke();ctx.setLineDash([]);
   const dlt=st.delta,gc=dlt>=0?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;,seg=[[OF.fmtQ(isAsk?st.askSum:st.bidSum),&quot;#e6ebf7&quot;],[pct.toFixed(pct<1?2:1)+&quot;%&quot;,&quot;#9aa7c8&quot;],[OF.fmtQ(Math.abs(dlt)),gc],[dlt>=0?&quot;▲&quot;:&quot;▼&quot;,gc]];
   ctx.font=&quot;600 10.5px system-ui,sans-serif&quot;;let w=16;for(const g of seg){g.w=ctx.measureText(g[0]).width;w+=g.w+6}
@@ -2224,12 +2243,12 @@ function pickCell(x,y){
  const c=colAt(x);if(!c)return null;const row=(ask?c.R.A:c.R.B)[r];if(!row)return null;return{c,ci:cols.indexOf(c),ask,r,row}}
 function hit(x,y,pad){
  if(!R)return&quot;none&quot;;const midTop=HEAD+N*RH;
- if(Math.abs(y-(midTop-ruler(sel.ra)*RH))<=pad)return&quot;ra&quot;;if(Math.abs(y-(midTop+MID+ruler(sel.rb)*RH))<=pad)return&quot;rb&quot;;   // a ruler resting on the top or bottom edge must stay easy to grab
+ if(Math.abs(y-(midTop-ruler(rulA())*RH))<=pad)return&quot;ra&quot;;if(Math.abs(y-(midTop+MID+ruler(rulB())*RH))<=pad)return&quot;rb&quot;;   // a ruler resting on the top or bottom edge must stay easy to grab
  if(y<HEAD-4)return&quot;hdr&quot;;
  const pc=sel.cmp?76:92;
  if(perCol()){const c=colAt(x);if(c&amp;&amp;x<c.sx&amp;&amp;y>=HEAD)return&quot;price&quot;}else if(x<pc&amp;&amp;y>=HEAD)return&quot;price&quot;;
  return&quot;row&quot;}
-function stepIdx(){const cur=sel.sk>0?sel.sk:autoSk;let bi=0,bd=Infinity;STEPS.forEach((v,i)=>{const d=Math.abs(v-cur);if(d<bd){bd=d;bi=i}});return bi}
+function stepIdx(){const cur=sel.sk>0?sel.sk:rgOn?rgSk:autoSk;let bi=0,bd=Infinity;STEPS.forEach((v,i)=>{const d=Math.abs(v-cur);if(d<bd){bd=d;bi=i}});return bi}
 function xy(e){const b=cv.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}}
 function hover(){
  const tip=$(&quot;tip&quot;);const p=pickCell(HX,HY);
@@ -2254,6 +2273,7 @@ cv.addEventListener(&quot;pointermove&quot;,e=>{
  const p=xy(e);HX=p.x;HY=p.y;
  if(DR){
   const midTop=HEAD+N*RH;
+  if((DR.t==&quot;ra&quot;||DR.t==&quot;rb&quot;)&amp;&amp;sel.rpc>0){sel.ra=effA;sel.rb=effB;sel.rpc=0;rulerOpts()}   // dragging a ruler takes it back by hand
   if(DR.t==&quot;ra&quot;){const k=Math.max(1,Math.min(N,Math.round((midTop-p.y)/RH)));sel.ra=k>=N?0:k;bump()}
   else if(DR.t==&quot;rb&quot;){const k=Math.max(1,Math.min(N,Math.round((p.y-midTop-MID)/RH)));sel.rb=k>=N?0:k;bump()}
   else{const i=Math.max(0,Math.min(STEPS.length-1,DR.i0+Math.round((DR.y0-p.y)/18)));if(STEPS[i]&amp;&amp;sel.sk!=STEPS[i]){sel.sk=STEPS[i];$(&quot;st&quot;).value=String(sel.sk);bump()}}   // up = bigger rows
@@ -2323,7 +2343,7 @@ try{new ResizeObserver(()=>bump()).observe(lw)}catch(e){}
  if(!r||!r.ok)return;const a=await r.json(),s=new Set();for(const x of a)if(/USDT$/.test(x.symbol)&amp;&amp;x.symbol.length>5)s.add(x.symbol.slice(0,-4));
  $(&quot;syl&quot;).innerHTML=[...s].sort().map(b=>'<option value=&quot;'+b+'&quot;>').join(&quot;&quot;)}catch(e){}})();
 
-$(&quot;sym&quot;).value=sel.base;chips();segs();rangeOpts();rowsOpts();stepOpts();
+$(&quot;sym&quot;).value=sel.base;chips();segs();rangeOpts();rulerOpts();rowsOpts();stepOpts();
 startFeeds();bump();tick();
 </script>
 </body>
