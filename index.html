@@ -1654,19 +1654,40 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
 @media(max-width:900px){body{overflow-y:auto}#main{flex-direction:column;flex:none}#lw{overflow:visible;flex:none}#side{width:auto;border-left:0;border-top:1px solid var(--line);overflow:visible}#live{margin-left:0}#dl{position:static}}
 @media(max-width:760px){#bar{padding-right:14px}}
 #rgt{font-size:11px;white-space:nowrap}
+#sc{display:none;flex:1;min-width:0;overflow:auto;padding:14px;flex-direction:column;gap:12px}
+body.scv #sc{display:flex}body.scv #lw,body.scv #side,body.scv .lo{display:none}
+#sch{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#sch .grp{gap:6px}#sst{font-size:12px}
+#sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(480px,100%),1fr));gap:12px;align-items:start}
+#sgrid .box{container-type:inline-size;overflow-x:auto}
+.stb{width:100%;border-collapse:collapse;font-size:12.5px}
+.stb th{font-weight:600;color:var(--mut);text-align:right;padding:3px 6px;font-size:11px;white-space:nowrap}
+.stb th:first-child,.stb td:first-child{text-align:left}
+.stb td{padding:5px 6px;border-top:1px solid #1a2342;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stb tr[data-b]{cursor:pointer}.stb tr[data-b]:hover td{background:#16204a}
+.stb .cn{font-weight:700}.stb small{font-weight:400;font-size:10.5px}
+.stb td.bi{text-align:left}
+.bb{display:inline-block;width:56px;height:7px;border-radius:4px;background:#ff5c6c88;overflow:hidden;vertical-align:middle;margin-right:7px}
+.bb i{display:block;height:100%;background:#2fd18bcc}
+.am{color:#ffb703}
+@container (max-width:560px){.stb .hv{display:none}}
+@container (max-width:430px){.stb .hm{display:none}}
+@media(max-width:900px){#sc{flex:none;overflow:visible}}
+@media(max-width:640px){#sc{padding:12px 10px}}
 </style>
 </head>
 <body>
 <div id=&quot;bar&quot;>
  <div class=&quot;grp&quot;><span class=&quot;ttl&quot;>Orderflow</span></div>
- <div class=&quot;grp&quot;><input id=&quot;sym&quot; type=&quot;text&quot; list=&quot;syl&quot; autocomplete=&quot;off&quot; spellcheck=&quot;false&quot; aria-label=&quot;Coin&quot; title=&quot;Type a coin, for example BTC or SOL, then press Enter&quot;><span class=&quot;mut&quot;>/</span><select id=&quot;qt&quot; aria-label=&quot;Quote&quot; title=&quot;The pair every spot exchange loads: BTC/USDT, BTC/USDC, BTC/FDUSD or BTC/USD. An exchange that does not list that pair says so. The perpetual books always use USDT&quot;></select><datalist id=&quot;syl&quot;></datalist></div>
- <div class=&quot;grp&quot; id=&quot;chips&quot;></div>
- <div class=&quot;grp seg&quot; id=&quot;exs&quot; title=&quot;Which exchanges to include&quot;></div>
- <div class=&quot;grp seg&quot; id=&quot;md&quot;></div>
- <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Step</span><select id=&quot;st&quot; title=&quot;Group nearby prices into one row. Auto picks a step that fits the screen&quot;></select></div>
- <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Range</span><select id=&quot;rg&quot; title=&quot;Show this share of the price on each side, for example ±1%. The step and the number of rows follow the price by themselves. Off: use Step and Rows yourself&quot;></select><span class=&quot;mut&quot; id=&quot;rgt&quot;></span></div>
- <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Rulers</span><select id=&quot;rl&quot; title=&quot;Keep both depth rulers at this distance from the price. They move by themselves as the price moves. Dragging either ruler sets this too&quot;></select></div>
- <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Rows</span><select id=&quot;rw&quot; title=&quot;How many price rows to show on each side of the price. With Range on, this is the most rows shown&quot;></select></div>
+ <div class=&quot;grp seg&quot; id=&quot;vw&quot; title=&quot;Ladder: the live order books of one coin. Scanner: which Binance coins have the most one-sided order book&quot;></div>
+ <div class=&quot;grp lo&quot;><input id=&quot;sym&quot; type=&quot;text&quot; list=&quot;syl&quot; autocomplete=&quot;off&quot; spellcheck=&quot;false&quot; aria-label=&quot;Coin&quot; title=&quot;Type a coin, for example BTC or SOL, then press Enter&quot;><span class=&quot;mut&quot;>/</span><select id=&quot;qt&quot; aria-label=&quot;Quote&quot; title=&quot;The pair every spot exchange loads: BTC/USDT, BTC/USDC, BTC/FDUSD or BTC/USD. All stables loads every stable pair an exchange has and adds them together. An exchange that does not list a pair says so. The perpetual books always use USDT&quot;></select><datalist id=&quot;syl&quot;></datalist></div>
+ <div class=&quot;grp lo&quot; id=&quot;chips&quot;></div>
+ <div class=&quot;grp seg lo&quot; id=&quot;exs&quot; title=&quot;Which exchanges to include&quot;></div>
+ <div class=&quot;grp seg lo&quot; id=&quot;md&quot;></div>
+ <div class=&quot;grp lo&quot;><span class=&quot;mut&quot;>Step</span><select id=&quot;st&quot; title=&quot;Group nearby prices into one row. Auto picks a step that fits the screen&quot;></select></div>
+ <div class=&quot;grp lo&quot;><span class=&quot;mut&quot;>Range</span><select id=&quot;rg&quot; title=&quot;Show this share of the price on each side, for example ±1%. The step and the number of rows follow the price by themselves. Off: use Step and Rows yourself&quot;></select><span class=&quot;mut&quot; id=&quot;rgt&quot;></span></div>
+ <div class=&quot;grp lo&quot;><span class=&quot;mut&quot;>Rulers</span><select id=&quot;rl&quot; title=&quot;Keep both depth rulers at this distance from the price. They move by themselves as the price moves. Dragging either ruler sets this too&quot;></select></div>
+ <div class=&quot;grp lo&quot;><span class=&quot;mut&quot;>Rows</span><select id=&quot;rw&quot; title=&quot;How many price rows to show on each side of the price. With Range on, this is the most rows shown&quot;></select></div>
  <div id=&quot;live&quot;><i></i><span id=&quot;lt&quot;>connecting</span></div>
 </div>
 <div id=&quot;main&quot;>
@@ -1674,6 +1695,27 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
   <div id=&quot;dl&quot;><span class=&quot;pos&quot; id=&quot;dlb&quot;>Bids</span><div class=&quot;bar&quot;><i id=&quot;dli&quot;></i></div><span class=&quot;neg&quot; id=&quot;dla&quot;>Asks</span><b id=&quot;dld&quot; title=&quot;Resting bids minus resting asks inside the rows shown. It is orders waiting in the book, not trades that already happened&quot;>Δ</b></div>
   <div id=&quot;cvw&quot;><div id=&quot;cvi&quot;><canvas id=&quot;cv&quot;></canvas><div id=&quot;tip&quot;></div><div id=&quot;msg&quot;></div></div></div>
  </div>
+ <section id=&quot;sc&quot;>
+  <div id=&quot;sch&quot;>
+   <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Distance</span><select id=&quot;sd&quot; title=&quot;Only orders this close to the price are counted, on both sides&quot;></select></div>
+   <div class=&quot;grp&quot;><span class=&quot;mut&quot;>24h volume above</span><select id=&quot;sv&quot; title=&quot;Leave out coins that trade less than this a day. A shorter list is read again sooner&quot;></select></div>
+   <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Shallow books</span><span class=&quot;seg&quot; id=&quot;sh&quot; title=&quot;Some big coins (BTC, ETH) have so many small orders near the price that the 500 levels Binance gives reach only a tiny part of the distance. Leave out: they are not listed. Include: they are measured as far as they reach, and that distance is shown next to the coin&quot;></span></div>
+   <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Show</span><select id=&quot;sr&quot;></select></div>
+   <span class=&quot;mut&quot; id=&quot;sst&quot;></span>
+  </div>
+  <div id=&quot;sgrid&quot;>
+   <div class=&quot;box&quot;><h3 class=&quot;pos&quot;>Most bullish</h3><div id=&quot;sbu&quot;></div></div>
+   <div class=&quot;box&quot;><h3 class=&quot;neg&quot;>Most bearish</h3><div id=&quot;sbe&quot;></div></div>
+  </div>
+  <details class=&quot;box&quot;><summary>How to read it</summary><div class=&quot;note&quot;>
+   <p>The Scanner reads the order books of Binance's USDT pairs one coin at a time, about one a second, always the coin that has waited longest. So each row shows that coin's book as it was when it was last read (see Updated). It is a rotating scan, not a live stream like the Ladder. The two lists you are looking at are read again sooner than the rest.</p>
+   <p>Imbalance = (bids − asks) ÷ (bids + asks), counting only the orders within the Distance from the price, in USDT. +50% means the bids are three times the asks, −50% the other way round.</p>
+   <p>Binance only gives the nearest 500 levels. Big coins such as BTC and ETH have so many small orders near the price that 500 levels reach only a small part of 1%, so they are left out unless you choose Shallow books: Include. They are then measured as far as they reach, and that distance is shown in amber next to the coin.</p>
+   <p>Biggest order is the largest single order as a share of the bigger side. When it is high (amber), one order makes most of the picture, and it can be taken away at any moment.</p>
+   <p>A one-sided book is not a prediction. Orders are placed and pulled in a second. Use the Scanner to find coins that are worth a look, then click one to open it in the Ladder, where you can see the books of several exchanges.</p>
+   <p>It uses part of Binance's request limit, which all Tracelyt pages share, and it slows down by itself when that is nearly used up. The Ladder stops while the Scanner is open, and starts again when you go back.</p>
+  </div></details>
+ </section>
  <aside id=&quot;side&quot;>
   <div class=&quot;box&quot;><h3>Depth delta</h3><div id=&quot;dsum&quot;></div></div>
   <div class=&quot;box&quot;><h3>Exchanges</h3><div id=&quot;exl&quot;></div></div>
@@ -1698,7 +1740,7 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
    <p>The two dashed lines are the depth rulers. They always sit at the same distance from the price. Drag either one towards the price to look at nearby orders only, or away to see more: the other follows, and both stay at that distance (for example 1%) while the price moves, until you change it. You can also pick a distance in the Rulers box. Each label shows the total inside the ruler, how far it is from the price, and the depth delta. Rows outside a ruler fade away. Off or Reset puts them back at the outer rows.</p>
    <p>Depth curve: the line is the running total away from the price, and the shading under it is the same thing as an area.</p>
    <p>An amber corner on a size cell means some exchange does not reach that price (its feed is too short), so the row only holds what the others know. Switch an exchange off if you do not want that. Binance and Bybit only send the nearest orders; Kraken sends the nearest 1000 levels per side; OKX sends up to a few thousand levels; Coinbase, Bitget and Bitstamp send their whole book, which is what lets a wide step show far prices.</p>
-   <p>Quote chooses the pair that every spot exchange loads, for example BTC/USDC. Coinbase has few USDT pairs, so while Quote is USDT it shows its USD pair. USDT, USDC and USD books can trade a little apart, so small steps next to the price can show &quot;Venues differ&quot;; wide steps hide it. An exchange that does not list the pair is marked &quot;not listed for this pair&quot; in the Exchanges box. The perpetual books always use USDT.</p>
+   <p>Quote chooses the pair that every spot exchange loads, for example BTC/USDC. <b>All stables</b> loads every stable pair each exchange has (USDT, USDC, FDUSD and USD where they exist) and adds the books of one exchange together, so you see the whole liquidity of the coin. Binance adds USDT, USDC and FDUSD; Kraken and Bitstamp add USD, USDT and USDC; Coinbase adds USD and USDC; Bybit, OKX and Bitget add USDT and USDC. A pair an exchange does not have for that coin is skipped, and the Exchanges box shows which pairs are loaded. Coinbase has few USDT pairs, so while Quote is USDT it shows its USD pair. USDT, USDC and USD books can trade a little apart, so small steps next to the price can show &quot;Venues differ&quot;; wide steps hide it. An exchange that does not list the pair is marked &quot;not listed for this pair&quot; in the Exchanges box. The perpetual books always use USDT.</p>
    <p>Click the title row to switch between added together and side by side. Perp books are never added to spot books.</p>
    <p>This is the live book only. The page keeps no history, so close it and it starts again.</p>
     </div></details>
@@ -1857,7 +1899,7 @@ if(typeof module!==&quot;undefined&quot;&amp;&amp;module.exports)module.exports=
 <script>
 &quot;use strict&quot;;
 // Nine order books can be shown: Binance, Bybit, OKX, Coinbase, Bitget, Kraken and Bitstamp spot, and the Binance and Bybit perpetuals.
-// Quote picks the pair every spot book loads (BTC/USDT, BTC/USDC, BTC/FDUSD or BTC/USD). The perpetuals always use USDT.
+// Quote picks the pair every spot book loads (BTC/USDT, BTC/USDC, BTC/FDUSD or BTC/USD), or All stables: every stable pair an exchange has, added together. The perpetuals always use USDT.
 // Spot books can be added together (same pair, same prices). A perpetual book is never added to a spot book, it gets a column of its own.
 const EXS=[{id:&quot;bn&quot;,name:&quot;Binance&quot;,perp:0,col:&quot;#f0b90b&quot;},{id:&quot;by&quot;,name:&quot;Bybit&quot;,perp:0,col:&quot;#4cc2ff&quot;},
  {id:&quot;ok&quot;,name:&quot;OKX&quot;,perp:0,col:&quot;#b794f6&quot;,note:&quot;Whole book, refreshed every few seconds&quot;},
@@ -1867,36 +1909,40 @@ const EXS=[{id:&quot;bn&quot;,name:&quot;Binance&quot;,perp:0,col:&quot;#f0b90b&
  {id:&quot;bt&quot;,name:&quot;Bitstamp&quot;,perp:0,col:&quot;#a3e635&quot;,note:&quot;Whole book, kept in step with the live changes&quot;},
  {id:&quot;bf&quot;,name:&quot;Binance&quot;,perp:1,col:&quot;#f0b90b&quot;},{id:&quot;yf&quot;,name:&quot;Bybit&quot;,perp:1,col:&quot;#4cc2ff&quot;}];
 const ON0={bn:1,by:1,ok:1,cb:1,bg:0,kr:0,bt:0,bf:0,yf:0};
-const QS=[&quot;USDT&quot;,&quot;USDC&quot;,&quot;FDUSD&quot;,&quot;USD&quot;];
+const QS=[&quot;USDT&quot;,&quot;USDC&quot;,&quot;FDUSD&quot;,&quot;USD&quot;,&quot;ALL&quot;];
+const QN=q=>q==&quot;ALL&quot;?&quot;All stables&quot;:q;
+// &quot;All stables&quot;: the stable pairs each exchange has for a coin. Every pair is loaded and the books of one exchange are added together
+const QL={bn:[&quot;USDT&quot;,&quot;USDC&quot;,&quot;FDUSD&quot;],by:[&quot;USDT&quot;,&quot;USDC&quot;],ok:[&quot;USDT&quot;,&quot;USDC&quot;],cb:[&quot;USD&quot;,&quot;USDC&quot;],bg:[&quot;USDT&quot;,&quot;USDC&quot;],kr:[&quot;USD&quot;,&quot;USDT&quot;,&quot;USDC&quot;],bt:[&quot;USD&quot;,&quot;USDT&quot;,&quot;USDC&quot;]};
 const exName=i=>EXS[i].name+(EXS[i].perp?&quot; perp&quot;:&quot;&quot;);
 const $=id=>document.getElementById(id);
 const ST=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},SV=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const DEFREC=[&quot;BTC&quot;,&quot;ETH&quot;,&quot;SOL&quot;,&quot;BNB&quot;,&quot;XRP&quot;,&quot;DOGE&quot;];
-let sel=Object.assign({base:&quot;BTC&quot;,q:&quot;USDT&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
+let sel=Object.assign({base:&quot;BTC&quot;,q:&quot;USDT&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,view:&quot;lad&quot;,sd:1,sv:2e7,sr:15,ss:1,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
 sel.on=Object.assign({},ON0,sel.on);delete sel.step;sel.sk=+sel.sk>0?+sel.sk:0;sel.rp=+sel.rp>0?+sel.rp:0;
 if(![0,1,2].includes(sel.cmp))sel.cmp=0;
 if(!/^[A-Z0-9]{2,15}$/.test(sel.base))sel.base=&quot;BTC&quot;;
 if(!QS.includes(sel.q))sel.q=&quot;USDT&quot;;
+if(sel.view!=&quot;scan&quot;)sel.view=&quot;lad&quot;;
+if(![0.25,0.5,1,2,5].includes(+sel.sd))sel.sd=1;sel.sd=+sel.sd;sel.sv=+sel.sv>0?+sel.sv:2e7;if(![10,15,25,40].includes(+sel.sr))sel.sr=15;sel.sr=+sel.sr;sel.ss=sel.ss?1:0;
 if(!Array.isArray(sel.rec))sel.rec=DEFREC.slice();
 if(sel.mode!=&quot;sep&quot;)sel.mode=&quot;agg&quot;;
 if(![&quot;levels&quot;,&quot;center&quot;,&quot;last&quot;].includes(sel.align))sel.align=&quot;levels&quot;;
 if(![&quot;lvl&quot;,&quot;cum&quot;,&quot;off&quot;].includes(sel.bars))sel.bars=&quot;lvl&quot;;
 if(!(sel.ra>=0))sel.ra=0;if(!(sel.rb>=0))sel.rb=0;sel.rpc=+sel.rpc>0?+sel.rpc:0;
-let SYM=sel.base+sel.q;
 const save=()=>SV(&quot;o.sel&quot;,sel);
-let shellOn=true,tabOn=true;const active=()=>shellOn&amp;&amp;tabOn;
+let shellOn=true,tabOn=true;const active=()=>shellOn&amp;&amp;tabOn&amp;&amp;sel.view!=&quot;scan&quot;;   // the ladder feeds stop while the Scanner is open
 let dirty=true;const bump=()=>{dirty=true};
 
 // ---------- Binance: snapshot plus diff stream (spot and perpetual) ----------
 const WSB=[&quot;wss://stream.binance.com:9443&quot;,&quot;wss://data-stream.binance.vision&quot;],RB=[&quot;https://api.binance.com/api/v3&quot;,&quot;https://data-api.binance.vision/api/v3&quot;];
 function covDist(bk){const b=OF.best(bk),c=bk.cover();let d=Infinity;if(c.lo!=null)d=Math.min(d,b.bb-c.lo);if(c.hi!=null)d=Math.min(d,c.hi-b.ba);return d}
-function mkBn(id,o){
+function mkBn(id,o,qf=()=>sel.q){
  const F={id,book:new OF.BnBook(o.fut),st:&quot;off&quot;,ws:null,gen:0,tries:0,hi:0,tr:null,snapAt:0,cov0:Infinity,snapG:0,rt:0,nextSnap:0,uw:0,uwT:0,sym:&quot;&quot;};
  F.stop=function(keep){F.gen++;clearTimeout(F.rt);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book.reset();F.tr=null;if(!keep)F.st=&quot;off&quot;;bump()};
  F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&amp;&amp;active()&amp;&amp;sel.on[id]){F.hi++;F.start()}},Math.min(30000,1500*(++F.tries)))};
  F.start=function(){
-  F.stop();const g=F.gen,sym=o.fut?sel.base+&quot;USDT&quot;:SYM,s=sym.toLowerCase();F.sym=sym;F.st=&quot;conn&quot;;
+  F.stop();const g=F.gen,sym=o.fut?sel.base+&quot;USDT&quot;:sel.base+qf(),s=sym.toLowerCase();F.sym=sym;F.st=&quot;conn&quot;;
   let w;try{w=new WebSocket(o.ws(F.hi,s))}catch(e){F.st=&quot;retry&quot;;return F.retry(g)}
   F.ws=w;
   w.onopen=()=>{if(g!==F.gen)return;F.tries=0;F.snap(g,sym)};
@@ -1930,13 +1976,13 @@ function mkBn(id,o){
  return F}
 
 // ---------- Bybit: orderbook topic (snapshot, then changes), spot and perpetual ----------
-function mkBy(id,o){
+function mkBy(id,o,qf=()=>sel.q){
  const F={id,book:new OF.ByBook(o.depths[0]),st:&quot;off&quot;,ws:null,gen:0,tries:0,di:0,tr:null,pg:0,rt:0,sym:&quot;&quot;};
  F.stop=function(keep){F.gen++;clearTimeout(F.rt);clearInterval(F.pg);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book=new OF.ByBook(o.depths[F.di]);F.tr=null;if(!keep)F.st=&quot;off&quot;;bump()};
  F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&amp;&amp;active()&amp;&amp;sel.on[id])F.start(true)},Math.min(30000,1500*(++F.tries)))};
  F.sub=function(){try{F.ws.send(JSON.stringify({op:&quot;subscribe&quot;,req_id:&quot;ob&quot;,args:[&quot;orderbook.&quot;+o.depths[F.di]+&quot;.&quot;+F.sym]}))}catch(e){}};
  F.start=function(keepDepth){
-  if(!keepDepth)F.di=0;F.stop();const g=F.gen,sym=o.perp?sel.base+&quot;USDT&quot;:SYM;F.sym=sym;F.st=&quot;conn&quot;;
+  if(!keepDepth)F.di=0;F.stop();const g=F.gen,sym=o.perp?sel.base+&quot;USDT&quot;:sel.base+qf();F.sym=sym;F.st=&quot;conn&quot;;
   let w;try{w=new WebSocket(o.url)}catch(e){F.st=&quot;retry&quot;;return F.retry(g)}
   F.ws=w;
   w.onopen=()=>{if(g!==F.gen)return;F.tries=0;F.sub();try{w.send(JSON.stringify({op:&quot;subscribe&quot;,req_id:&quot;tr&quot;,args:[&quot;publicTrade.&quot;+sym]}))}catch(e){}
@@ -1954,14 +2000,14 @@ function mkBy(id,o){
 
 // ---------- OKX: the whole book from the public REST endpoint, asked again every few seconds ----------
 const OKH=[&quot;https://www.okx.com&quot;,&quot;https://aws.okx.com&quot;];
-function mkOk(id){
+function mkOk(id,qf=()=>sel.q){
  const F={id,book:new OF.FullBook(),st:&quot;off&quot;,gen:0,tm:0,vi:0,hi:0,fails:0,tr:null};
  F.stop=function(keep){F.gen++;clearTimeout(F.tm);F.book.reset();F.tr=null;if(!keep)F.st=&quot;off&quot;;bump()};
  F.start=function(){F.stop();F.fails=0;F.st=&quot;conn&quot;;F.poll(F.gen)};
  // the full-book request first; if the exchange refuses that size, a smaller one, and last the 400-level book
  const V=[[&quot;books-full&quot;,5000],[&quot;books-full&quot;,1000],[&quot;books&quot;,400]];
  F.poll=async function(g){
-  const inst=sel.base+&quot;-&quot;+sel.q;let res=null,net=false;
+  const inst=sel.base+&quot;-&quot;+qf();let res=null,net=false;
   for(let n=0;n<V.length&amp;&amp;!res;n++){const vi=(F.vi+n)%V.length,ep=V[vi][0],sz=V[vi][1];let r;
    try{r=await fetch(OKH[F.hi%OKH.length]+&quot;/api/v5/market/&quot;+ep+&quot;?instId=&quot;+inst+&quot;&amp;sz=&quot;+sz)}catch(e){net=true;break}
    if(g!==F.gen)return;
@@ -1978,12 +2024,12 @@ function mkOk(id){
  return F}
 
 // ---------- Coinbase: the level2 channel sends every level, then the changes ----------
-function mkCb(id){
+function mkCb(id,qf=()=>sel.q){
  const F={id,book:new OF.FullBook(),st:&quot;off&quot;,ws:null,gen:0,tries:0,rt:0,wd:0,tr:null};
  F.stop=function(keep){F.gen++;clearTimeout(F.rt);clearTimeout(F.wd);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book.reset();F.tr=null;if(!keep)F.st=&quot;off&quot;;bump()};
  F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&amp;&amp;active()&amp;&amp;sel.on[id])F.start()},Math.min(30000,1500*(++F.tries)))};
  F.start=function(){
-  F.stop();const g=F.gen,pid=sel.base+&quot;-&quot;+(sel.q==&quot;USDT&quot;?&quot;USD&quot;:sel.q);F.st=&quot;conn&quot;;
+  F.stop();const g=F.gen,pid=sel.base+&quot;-&quot;+(qf()==&quot;USDT&quot;?&quot;USD&quot;:qf());F.st=&quot;conn&quot;;
   let w;try{w=new WebSocket(&quot;wss://advanced-trade-ws.coinbase.com&quot;)}catch(e){F.st=&quot;retry&quot;;return F.retry(g)}
   F.ws=w;
   w.onopen=()=>{if(g!==F.gen)return;F.tries=0;
@@ -2006,13 +2052,13 @@ function mkCb(id){
 const noPair=(F,g)=>{if(g!==F.gen)return;F.st=&quot;nopair&quot;;F.stop(true);F.st=&quot;nopair&quot;;bump()};
 
 // ---------- Bitget: the books channel sends every level, then the changes ----------
-function mkBg(id){
+function mkBg(id,qf=()=>sel.q){
  const F={id,book:new OF.FullBook(),st:&quot;off&quot;,ws:null,gen:0,tries:0,rt:0,wd:0,pg:0,tr:null,snapAt:0,cov0:Infinity,sym:&quot;&quot;};
  F.stop=function(keep){F.gen++;clearTimeout(F.rt);clearTimeout(F.wd);clearInterval(F.pg);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book.reset();F.tr=null;if(!keep)F.st=&quot;off&quot;;bump()};
  F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&amp;&amp;active()&amp;&amp;sel.on[id])F.start()},Math.min(30000,1500*(++F.tries)))};
  F.resync=function(){F.start()};
  F.start=function(){
-  F.stop();const g=F.gen,sym=sel.base+sel.q;F.sym=sym;F.st=&quot;conn&quot;;
+  F.stop();const g=F.gen,sym=sel.base+qf();F.sym=sym;F.st=&quot;conn&quot;;
   let w;try{w=new WebSocket(&quot;wss://ws.bitget.com/v2/ws/public&quot;)}catch(e){F.st=&quot;retry&quot;;return F.retry(g)}
   F.ws=w;
   w.onopen=()=>{if(g!==F.gen)return;F.tries=0;
@@ -2033,7 +2079,7 @@ function mkBg(id){
 
 // ---------- Kraken: the book channel (nearest 1000 levels per side), snapshot then changes ----------
 // A level that drops out of the subscribed depth is not deleted by the exchange, so the book is cut back to its depth after every message.
-function mkKr(id){
+function mkKr(id,qf=()=>sel.q){
  const DEP=[1000,500,100];
  const F={id,book:null,st:&quot;off&quot;,ws:null,gen:0,tries:0,rt:0,wd:0,di:0,tr:null,snapAt:0,cov0:Infinity,sym:&quot;&quot;,pair:&quot;&quot;,fb:false,fa:false};
  // a side that came back full at the snapshot is known only as far as its farthest level (also when it later gets a little thinner); a side that did not is whole
@@ -2050,7 +2096,7 @@ function mkKr(id){
   while(ex-->0){let w=null;for(const k of m.keys())if(w==null||(bid?k<w:k>w))w=k;m.delete(w)}}};
  const lv=a=>{const o=[];for(const x of a||[])o.push([x.price,x.qty]);return o};
  F.start=function(keepDepth){
-  if(!keepDepth)F.di=0;F.stop();const g=F.gen,pair=sel.base+&quot;/&quot;+sel.q;F.pair=pair;F.sym=pair;F.st=&quot;conn&quot;;
+  if(!keepDepth)F.di=0;F.stop();const g=F.gen,pair=sel.base+&quot;/&quot;+qf();F.pair=pair;F.sym=pair;F.st=&quot;conn&quot;;
   let w;try{w=new WebSocket(&quot;wss://ws.kraken.com/v2&quot;)}catch(e){F.st=&quot;retry&quot;;return F.retry(g)}
   F.ws=w;
   w.onopen=()=>{if(g!==F.gen)return;F.tries=0;F.sub();
@@ -2074,7 +2120,7 @@ function mkKr(id){
 // ---------- Bitstamp: the whole book from its public REST endpoint, kept in step with the diff channel ----------
 // The diffs are kept for a while. After each REST download, the ones that came later than the download (microtimestamp) are applied on top of it.
 // The book is downloaded again every 90 seconds, so a missed change cannot stay for long.
-function mkBt(id){
+function mkBt(id,qf=()=>sel.q){
  const F={id,book:new OF.FullBook(),st:&quot;off&quot;,ws:null,gen:0,tries:0,rt:0,wd:0,sn:0,snB:0,tr:null,buf:[],snapAt:0,cov0:Infinity,sym:&quot;&quot;};
  F.stop=function(keep){F.gen++;clearTimeout(F.rt);clearTimeout(F.wd);clearInterval(F.sn);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book.reset();F.buf=[];F.tr=null;if(!keep)F.st=&quot;off&quot;;bump()};
  F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&amp;&amp;active()&amp;&amp;sel.on[id])F.start()},Math.min(30000,1500*(++F.tries)))};
@@ -2096,7 +2142,7 @@ function mkBt(id){
    if(g===F.gen&amp;&amp;F.st!=&quot;live&quot;){F.st=blocked?&quot;blocked&quot;:&quot;retry&quot;;bump();if(!blocked)F.retry(g)}
   }finally{if(F.snB===g)F.snB=0}};
  F.start=function(){
-  F.stop();const g=F.gen,pr=(sel.base+sel.q).toLowerCase();F.sym=pr;F.st=&quot;conn&quot;;
+  F.stop();const g=F.gen,pr=(sel.base+qf()).toLowerCase();F.sym=pr;F.st=&quot;conn&quot;;
   let w;try{w=new WebSocket(&quot;wss://ws.bitstamp.net&quot;)}catch(e){F.st=&quot;retry&quot;;return F.retry(g)}
   F.ws=w;
   w.onopen=()=>{if(g!==F.gen)return;F.tries=0;
@@ -2116,15 +2162,43 @@ function mkBt(id){
   w.onerror=()=>{try{w.close()}catch(e){}}};
  return F}
 
-const FD={
- bn:mkBn(&quot;bn&quot;,{fut:0,lim:5000,cap:6000,w:260,ws:(hi,s)=>WSB[hi%2]+&quot;/stream?streams=&quot;+s+&quot;@depth@100ms/&quot;+s+&quot;@aggTrade&quot;,rest:sym=>RB.map(h=>h+&quot;/depth?symbol=&quot;+sym+&quot;&amp;limit=5000&quot;)}),
- by:mkBy(&quot;by&quot;,{url:&quot;wss://stream.bybit.com/v5/public/spot&quot;,depths:[1000,200,50]}),
+const MKF={
+ bn:qf=>mkBn(&quot;bn&quot;,{fut:0,lim:5000,cap:6000,w:260,ws:(hi,s)=>WSB[hi%2]+&quot;/stream?streams=&quot;+s+&quot;@depth@100ms/&quot;+s+&quot;@aggTrade&quot;,rest:sym=>RB.map(h=>h+&quot;/depth?symbol=&quot;+sym+&quot;&amp;limit=5000&quot;)},qf),
+ by:qf=>mkBy(&quot;by&quot;,{url:&quot;wss://stream.bybit.com/v5/public/spot&quot;,depths:[1000,200,50]},qf),
  // perpetual books: Binance USD-M futures (depth lives on the /public path) and Bybit linear
- bf:mkBn(&quot;bf&quot;,{fut:1,lim:1000,cap:2400,w:30,ws:(hi,s)=>&quot;wss://fstream.binance.com/public/stream?streams=&quot;+s+&quot;@depth@100ms&quot;,rest:sym=>[&quot;https://fapi.binance.com/fapi/v1/depth?symbol=&quot;+sym+&quot;&amp;limit=1000&quot;]}),
- yf:mkBy(&quot;yf&quot;,{url:&quot;wss://stream.bybit.com/v5/public/linear&quot;,depths:[500,200,50],perp:1}),
- ok:mkOk(&quot;ok&quot;),cb:mkCb(&quot;cb&quot;),bg:mkBg(&quot;bg&quot;),kr:mkKr(&quot;kr&quot;),bt:mkBt(&quot;bt&quot;)};
-function startFeeds(){if(!active())return;for(const e of EXS)if(sel.on[e.id])FD[e.id].start()}
-function stopFeeds(){for(const e of EXS)FD[e.id].stop()}
+ bf:qf=>mkBn(&quot;bf&quot;,{fut:1,lim:1000,cap:2400,w:30,ws:(hi,s)=>&quot;wss://fstream.binance.com/public/stream?streams=&quot;+s+&quot;@depth@100ms&quot;,rest:sym=>[&quot;https://fapi.binance.com/fapi/v1/depth?symbol=&quot;+sym+&quot;&amp;limit=1000&quot;]},qf),
+ yf:qf=>mkBy(&quot;yf&quot;,{url:&quot;wss://stream.bybit.com/v5/public/linear&quot;,depths:[500,200,50],perp:1},qf),
+ ok:qf=>mkOk(&quot;ok&quot;,qf),cb:qf=>mkCb(&quot;cb&quot;,qf),bg:qf=>mkBg(&quot;bg&quot;,qf),kr:qf=>mkKr(&quot;kr&quot;,qf),bt:qf=>mkBt(&quot;bt&quot;,qf)};
+// An exchange has one feed per stable pair. The first one is FD[id]; the others only exist (and only run) while Quote is All stables.
+const qList=id=>sel.q==&quot;ALL&quot;&amp;&amp;QL[id]?QL[id]:[sel.q];
+const FD={},VX={};
+for(const id in MKF){FD[id]=MKF[id](()=>qList(id)[0]);VX[id]=[FD[id]]}
+const nOf=id=>qList(id).length;
+const vf=(id,k)=>VX[id][k]||(VX[id][k]=MKF[id](()=>qList(id)[k]));
+const vfs=id=>{const a=[];for(let k=0;k<nOf(id);k++)a.push(vf(id,k));return a};
+const XT={},MG={};
+const stopT=id=>{for(const t of XT[id]||[])clearTimeout(t);XT[id]=[]};
+function startVenue(id){stopT(id);const n=nOf(id);MG[id]=null;
+ for(let k=n;k<VX[id].length;k++)if(VX[id][k])VX[id][k].stop();
+ vf(id,0).start();
+ for(let k=1;k<n;k++){const F=vf(id,k);XT[id].push(setTimeout(()=>{if(active()&amp;&amp;sel.on[id]&amp;&amp;k<nOf(id)&amp;&amp;F.st==&quot;off&quot;)F.start()},350*k))}}   // the extra pairs load a little later, so the requests do not all arrive together
+function stopVenue(id){stopT(id);MG[id]=null;for(const F of VX[id])F.stop()}
+// what an exchange shows as one: its best state, its latest trade, and its books added together
+const SP=[&quot;live&quot;,&quot;limit&quot;,&quot;conn&quot;,&quot;retry&quot;,&quot;blocked&quot;,&quot;nopair&quot;,&quot;off&quot;];
+function VS(id){let b=&quot;off&quot;,bi=SP.length;for(const F of vfs(id)){const i=SP.indexOf(F.st);if(i>=0&amp;&amp;i<bi){bi=i;b=F.st}}return b}
+function VT(id){let t=null;for(const F of vfs(id))if(F.tr&amp;&amp;(!t||F.tr.t>t.t))t=F.tr;return t}
+// Added together: the same price from two pairs is summed. The sum is only complete as far as the shortest feed that is cut off reaches
+function VB(id){
+ const fs=vfs(id);if(fs.length==1)return fs[0].book;
+ const m=MG[id];if(m&amp;&amp;m.tk===tkN)return m.book;
+ const b={bids:new Map(),asks:new Map(),live:false,lo:null,hi:null,cover(){return{lo:this.lo,hi:this.hi}}};
+ for(const F of fs){if(F.st!=&quot;live&quot;||!OF.live({on:true,book:F.book}))continue;const s=F.book;
+  for(const[k,q]of s.bids)b.bids.set(k,(b.bids.get(k)||0)+q);
+  for(const[k,q]of s.asks)b.asks.set(k,(b.asks.get(k)||0)+q);
+  const c=s.cover();if(c.lo!=null)b.lo=b.lo==null?c.lo:Math.max(b.lo,c.lo);if(c.hi!=null)b.hi=b.hi==null?c.hi:Math.min(b.hi,c.hi);b.live=true}
+ MG[id]={tk:tkN,book:b};return b}
+function startFeeds(){if(!active())return;for(const e of EXS)if(sel.on[e.id])startVenue(e.id)}
+function stopFeeds(){for(const e of EXS)stopVenue(e.id)}
 function setActive(){if(active())startFeeds();else{stopFeeds();bump()}}
 window.addEventListener(&quot;message&quot;,e=>{const d=e.data;if(d&amp;&amp;d.t==&quot;vis&quot;){const was=active();shellOn=!!d.on;if(active()!==was)setActive()}});
 let hidT=0;document.addEventListener(&quot;visibilitychange&quot;,()=>{clearTimeout(hidT);if(document.hidden){hidT=setTimeout(()=>{tabOn=false;setActive()},60000)}else if(!tabOn){tabOn=true;setActive()}});
@@ -2133,8 +2207,8 @@ let hidT=0;document.addEventListener(&quot;visibilitychange&quot;,()=>{clearTime
 function setSym(raw){
  let b=String(raw||&quot;&quot;).toUpperCase().replace(/[^A-Z0-9]/g,&quot;&quot;);if(b.length>4&amp;&amp;b.slice(-4)==&quot;USDT&quot;)b=b.slice(0,-4);
  if(!/^[A-Z0-9]{2,15}$/.test(b)){$(&quot;sym&quot;).value=sel.base;return}
- if(b==sel.base&amp;&amp;EXS.some(e=>FD[e.id].st!=&quot;off&quot;)){$(&quot;sym&quot;).value=b;return}
- sel.base=b;SYM=b+sel.q;save();$(&quot;sym&quot;).value=b;
+ if(b==sel.base&amp;&amp;EXS.some(e=>VS(e.id)!=&quot;off&quot;)){$(&quot;sym&quot;).value=b;return}
+ sel.base=b;save();$(&quot;sym&quot;).value=b;
  OF.resetD();sel.sk=0;autoSk=0;stepsSig=&quot;&quot;;STEPS=[];save();scrolled=0;stepOpts();chips();stopFeeds();startFeeds();bump()}
 let recFor=&quot;&quot;;   // a coin joins the quick list only once its book has actually loaded, so a typo does not stay there
 function remember(){if(recFor===sel.base)return;recFor=sel.base;if(!sel.rec.includes(sel.base)){sel.rec=[sel.base].concat(sel.rec).slice(0,8);save();chips()}}
@@ -2151,7 +2225,7 @@ function rulerOpts(){const L=[0,0.25,0.5,1,2,5];if(sel.rpc&amp;&amp;!L.includes(
  $(&quot;rl&quot;).innerHTML=L.map(v=>'<option value=&quot;'+v+'&quot;'+(sel.rpc==v?&quot; selected&quot;:&quot;&quot;)+'>'+(v?&quot;±&quot;+(+v.toFixed(2))+&quot;%&quot;:&quot;Off&quot;)+'</option>').join(&quot;&quot;)}
 function rangeOpts(){const L=[0,0.25,0.5,1,2,5];if(sel.rp&amp;&amp;!L.includes(sel.rp))L.push(sel.rp);
  $(&quot;rg&quot;).innerHTML=L.map(v=>'<option value=&quot;'+v+'&quot;'+(sel.rp==v?&quot; selected&quot;:&quot;&quot;)+'>'+(v?&quot;±&quot;+v+&quot;%&quot;:&quot;Off&quot;)+'</option>').join(&quot;&quot;)}
-function qtOpts(){$(&quot;qt&quot;).innerHTML=QS.map(q=>'<option value=&quot;'+q+'&quot;'+(sel.q==q?&quot; selected&quot;:&quot;&quot;)+'>'+q+'</option>').join(&quot;&quot;)}
+function qtOpts(){$(&quot;qt&quot;).innerHTML=QS.map(q=>'<option value=&quot;'+q+'&quot;'+(sel.q==q?&quot; selected&quot;:&quot;&quot;)+'>'+QN(q)+'</option>').join(&quot;&quot;)}
 function rowsOpts(){$(&quot;rw&quot;).innerHTML=[0,10,15,20,30,40,60,80].map(n=>'<option value=&quot;'+n+'&quot;'+(sel.rows==n?&quot; selected&quot;:&quot;&quot;)+'>'+(n?n+&quot; each side&quot;:&quot;Fit screen&quot;)+'</option>').join(&quot;&quot;)}
 let effA=0,effB=0,autoSk=0,autoAt=0,autoN=0,lastTk=0,STEPS=[],stepsSig=&quot;&quot;,rgSk=0,rgAt=0,rgSig=&quot;&quot;,rgTx=&quot;&quot;,lastN=0,rcExt=0,rgOn=0;
 function stepText(sk){return OF.fmtP(sk,OF.stepDec(sk))}
@@ -2164,7 +2238,7 @@ function toggleAgg(){if(spotLive()<2)return;sel.mode=sel.mode==&quot;agg&quot;?&
 document.addEventListener(&quot;click&quot;,e=>{
  const c=e.target.closest(&quot;#chips .chip&quot;);if(c)return setSym(c.dataset.b);
  const x=e.target.closest(&quot;#exs button&quot;);if(x){const id=x.dataset.x;sel.on[id]=sel.on[id]?0:1;if(!EXS.some(q=>sel.on[q.id]))sel.on[id]=1;save();segs();
-  for(const q of EXS){const f=FD[q.id];if(sel.on[q.id]&amp;&amp;f.st==&quot;off&quot;&amp;&amp;active())f.start();if(!sel.on[q.id]&amp;&amp;f.st!=&quot;off&quot;)f.stop()}bump();return}
+  for(const q of EXS){const id=q.id,v=VS(id);if(sel.on[id]&amp;&amp;v==&quot;off&quot;&amp;&amp;active())startVenue(id);if(!sel.on[id]&amp;&amp;v!=&quot;off&quot;)stopVenue(id)}bump();return}
  const m=e.target.closest(&quot;#md button&quot;);if(m){sel.mode=m.dataset.m;save();segs();bump();return}
  if(e.target.closest(&quot;#rr&quot;)){sel.ra=0;sel.rb=0;sel.rpc=0;effA=0;effB=0;rulerOpts();save();bump();return}
  const k=e.target.closest(&quot;button[data-k]&quot;);if(k){let v=k.dataset.v;if(/^\d+$/.test(v))v=+v;sel[k.dataset.k]=v;save();segs();scrolled=0;bump()}});
@@ -2175,7 +2249,7 @@ document.addEventListener(&quot;keydown&quot;,e=>{if((e.ctrlKey||e.metaKey)&amp;
 $(&quot;st&quot;).addEventListener(&quot;change&quot;,e=>{sel.sk=+e.target.value;save();bump()});
 $(&quot;rw&quot;).addEventListener(&quot;change&quot;,e=>{sel.rows=+e.target.value;save();scrolled=0;bump()});
 $(&quot;rl&quot;).addEventListener(&quot;change&quot;,e=>{sel.rpc=+e.target.value;save();bump()});
-$(&quot;qt&quot;).addEventListener(&quot;change&quot;,e=>{if(!QS.includes(e.target.value)||e.target.value==sel.q)return;sel.q=e.target.value;SYM=sel.base+sel.q;
+$(&quot;qt&quot;).addEventListener(&quot;change&quot;,e=>{if(!QS.includes(e.target.value)||e.target.value==sel.q)return;sel.q=e.target.value;
  OF.resetD();sel.sk=0;autoSk=0;stepsSig=&quot;&quot;;STEPS=[];save();scrolled=0;stepOpts();stopFeeds();startFeeds();bump()});
 $(&quot;rg&quot;).addEventListener(&quot;change&quot;,e=>{sel.rp=+e.target.value;autoSk=0;rgSk=0;save();scrolled=0;bump()});
 
@@ -2185,8 +2259,8 @@ const UP=[47,209,139],DN=[255,92,108];
 let P=[],R=null,cols=[],N=20,RH=22,DPR=1,CW=0,CH=0,HEAD=24,MID=38,scrolled=0,HOV=null,HX=0,HY=0,DR=null;
 const stwOf=c=>(c.xi==-1&amp;&amp;sel.strips&amp;&amp;c.R.live.length>1)?c.R.live.length*7+5:0;   // width of the little per-exchange cells left of the size
 const MONO='ui-monospace,SFMono-Regular,Menlo,Consolas,&quot;Liberation Mono&quot;,monospace';
-function lastTradeOf(xs){let t=null;for(const i of xs){const f=FD[EXS[i].id];if(sel.on[EXS[i].id]&amp;&amp;f.tr&amp;&amp;(!t||f.tr.t>t.t))t=f.tr}return t}
-const liveI=i=>!!sel.on[EXS[i].id]&amp;&amp;active()&amp;&amp;OF.live({on:true,book:FD[EXS[i].id].book});
+function lastTradeOf(xs){let t=null;for(const i of xs){const x=sel.on[EXS[i].id]&amp;&amp;VT(EXS[i].id);if(x&amp;&amp;(!t||x.t>t.t))t=x}return t}
+const liveI=i=>!!sel.on[EXS[i].id]&amp;&amp;active()&amp;&amp;OF.live({on:true,book:VB(EXS[i].id)});
 const ruler=v=>v>0?Math.min(v,N):N;
 const perCol=()=>sel.align!=&quot;levels&quot;&amp;&amp;cols.length>1;
 function compute(){
@@ -2197,14 +2271,14 @@ function compute(){
  N=sel.rows||Math.max(stacked?12:6,Math.min(80,Math.floor((avail-HEAD-MID)/(2*RH))));
  const L=EXS.map((e,i)=>i).filter(liveI);
  P=[];R=null;cols=[];if(!L.length)return;
- const exo=EXS.map((e,i)=>({id:e.id,book:FD[e.id].book,on:true}));
+ const exo=EXS.map((e,i)=>({id:e.id,book:sel.on[e.id]?VB(e.id):FD[e.id].book,on:true}));
  let spot=L.filter(i=>!EXS[i].perp),perp=L.filter(i=>EXS[i].perp);
  // a perpetual whose price is nowhere near the spot price is a different contract size (for example a 1000x contract): leave it out
- if(spot.length&amp;&amp;perp.length){const sb=OF.best(FD[EXS[spot[0]].id].book),sm=(sb.bb+sb.ba)/2;perp=perp.filter(i=>{const b=OF.best(FD[EXS[i].id].book),m=(b.bb+b.ba)/2;return m/sm>.8&amp;&amp;m/sm<1.25})}
+ if(spot.length&amp;&amp;perp.length){const sb=OF.best(exo[spot[0]].book),sm=(sb.bb+sb.ba)/2;perp=perp.filter(i=>{const b=OF.best(exo[i].book),m=(b.bb+b.ba)/2;return m/sm>.8&amp;&amp;m/sm<1.25})}
  const groups=[];if(spot.length)groups.push({xs:spot,mode:sel.mode});for(const i of perp)groups.push({xs:[i],mode:&quot;agg&quot;});
  if(!groups.length)return;
  let midK=0;
- {let bb=-1,ba=Infinity;for(const i of L){const b=OF.best(FD[EXS[i].id].book);if(b.bb>bb)bb=b.bb;if(b.ba<ba)ba=b.ba}
+ {let bb=-1,ba=Infinity;for(const i of L){const b=OF.best(exo[i].book);if(b.bb>bb)bb=b.bb;if(b.ba<ba)ba=b.ba}
   midK=(bb+ba)/2;
   const sg=Math.round(Math.log10(Math.max(1,(bb+ba)/2))*3)+&quot;:&quot;+OF.D();if(sg!==stepsSig){stepsSig=sg;STEPS=OF.steps((bb+ba)/2);stepOpts()}}
  let sk;
@@ -2338,7 +2412,7 @@ function paint(){
   // when the two exchanges disagree a little, the best bid of one is above the best ask of the other: say so instead of showing a negative spread
   if(sp<0){ctx.fillStyle=&quot;#ffb703&quot;;ctx.fillText(&quot;Venues differ by &quot;+OF.fmtP(-sp,pd),x1-8,midTop+MID/2)}
   else ctx.fillText((x1-x0>=330?&quot;Spread &quot;:&quot;&quot;)+OF.fmtP(sp,pd)+((x1-x0>=330)?&quot; (&quot;+(sp/mid*100).toFixed(3)+&quot;%)&quot;:&quot;&quot;),x1-8,midTop+MID/2);
-  if(x1-x0>=400){let bq=0,aq=0;for(const i of Rp.xs){const bk=FD[EXS[i].id].book;bq+=bk.bids.get(Rp.bb)||0;aq+=bk.asks.get(Rp.ba)||0}
+  if(x1-x0>=400){let bq=0,aq=0;for(const i of Rp.xs){const bk=VB(EXS[i].id);bq+=bk.bids.get(Rp.bb)||0;aq+=bk.asks.get(Rp.ba)||0}
    if(sel.unit==&quot;usd&quot;){bq*=px/OF.SC;aq*=px/OF.SC}
    const cx=(x0+x1)/2;ctx.textAlign=&quot;right&quot;;ctx.fillStyle=&quot;#2fd18b&quot;;ctx.fillText(OF.fmtQ(bq),cx-7,midTop+MID/2);ctx.textAlign=&quot;center&quot;;ctx.fillStyle=&quot;#44507a&quot;;ctx.fillText(&quot;|&quot;,cx,midTop+MID/2);ctx.textAlign=&quot;left&quot;;ctx.fillStyle=&quot;#ff5c6c&quot;;ctx.fillText(OF.fmtQ(aq),cx+7,midTop+MID/2)}};
  if(per){const seen=new Set();for(const c of cols){if(seen.has(c.R))continue;seen.add(c.R);const cs=cols.filter(q=>q.R==c.R);strip(cs[0].x0,cs[cs.length-1].x1,c.R,c.R.xs)}}
@@ -2431,36 +2505,148 @@ function side(){
  else{setT(&quot;dlb&quot;,&quot;Bids&quot;);setT(&quot;dla&quot;,&quot;Asks&quot;);setT(&quot;dld&quot;,&quot;Δ&quot;);setH(&quot;dsum&quot;,'<div class=&quot;note&quot;>Waiting for data…</div>');if(SC_.dli!==&quot;50%&quot;){SC_.dli=&quot;50%&quot;;$(&quot;dli&quot;).style.width=&quot;50%&quot;}}
  $(&quot;dl&quot;).style.opacity=R?&quot;1&quot;:&quot;.4&quot;;
  let h=&quot;&quot;;
- for(let i=0;i<EXS.length;i++){const e=EXS[i],f=FD[e.id],on=!!sel.on[e.id];let st=!on?&quot;off&quot;:!active()?&quot;paused&quot;:f.st,bb=&quot;&quot;;
-  if(st==&quot;live&quot;&amp;&amp;OF.live({on:true,book:f.book})){const b=OF.best(f.book),c=f.book.cover(),mid=(b.bb+b.ba)/2;
+ for(let i=0;i<EXS.length;i++){const e=EXS[i],on=!!sel.on[e.id],bk=VB(e.id);let st=!on?&quot;off&quot;:!active()?&quot;paused&quot;:VS(e.id),bb=&quot;&quot;;
+  if(st==&quot;live&quot;&amp;&amp;OF.live({on:true,book:bk})){const b=OF.best(bk),c=bk.cover(),mid=(b.bb+b.ba)/2;
    const lo=c.lo!=null?&quot;−&quot;+((b.bb-c.lo)/mid*100).toFixed(2)+&quot;%&quot;:&quot;full&quot;,hi=c.hi!=null?&quot;+&quot;+((c.hi-b.ba)/mid*100).toFixed(2)+&quot;%&quot;:&quot;full&quot;;
    bb='<div class=&quot;s&quot;>Best bid '+OF.fmtP(b.bb,OF.D())+' · ask '+OF.fmtP(b.ba,OF.D())+'</div><div class=&quot;s&quot;>Feed reaches '+lo+' / '+hi+'</div>';
-   if(e.note)bb+='<div class=&quot;s&quot;>'+e.note+'</div>';
+   if(e.note&amp;&amp;!(e.id==&quot;cb&quot;&amp;&amp;sel.q==&quot;ALL&quot;))bb+='<div class=&quot;s&quot;>'+e.note+'</div>';
    if(e.perp&amp;&amp;R&amp;&amp;!P.some(r=>r.xs.includes(i)))bb+='<div class=&quot;s&quot; style=&quot;color:#ffb703&quot;>Price is far from spot (different contract size), not shown</div>'}
+  if(on&amp;&amp;active()&amp;&amp;nOf(e.id)>1)bb+='<div class=&quot;s&quot;>Pairs: '+vfs(e.id).map((F,k)=>qList(e.id)[k]+' '+(F.st==&quot;live&quot;?&quot;✓&quot;:F.st==&quot;nopair&quot;?&quot;✗ not listed&quot;:F.st==&quot;blocked&quot;?&quot;✗ blocked&quot;:&quot;…&quot;)).join(&quot; · &quot;)+'</div>';
   h+='<div class=&quot;ex '+(st==&quot;live&quot;?&quot;ok&quot;:st==&quot;off&quot;||st==&quot;nopair&quot;?&quot;&quot;:&quot;wait&quot;)+'&quot;><div class=&quot;h&quot;><i></i>'+exName(i)+'<span class=&quot;mut&quot; style=&quot;font-weight:400&quot;>'+(st==&quot;off&quot;?&quot;off&quot;:stText[st]||st)+'</span></div>'+bb+'</div>'}
  setH(&quot;exl&quot;,h);
- const any=EXS.some((e,i)=>liveI(i)),wait=EXS.some(e=>sel.on[e.id]&amp;&amp;[&quot;conn&quot;,&quot;retry&quot;,&quot;limit&quot;].includes(FD[e.id].st));
+ const any=EXS.some((e,i)=>liveI(i)),wait=EXS.some(e=>sel.on[e.id]&amp;&amp;[&quot;conn&quot;,&quot;retry&quot;,&quot;limit&quot;].includes(VS(e.id)));
  const live=$(&quot;live&quot;);live.className=any&amp;&amp;active()?&quot;ok&quot;:wait?&quot;poll&quot;:&quot;&quot;;setT(&quot;lt&quot;,!active()?&quot;paused&quot;:any?&quot;live&quot;:wait?&quot;connecting&quot;:&quot;no data&quot;);
  $(&quot;arow&quot;).style.display=cols.length>1?&quot;&quot;:&quot;none&quot;;$(&quot;sprow&quot;).style.display=cols.some(c=>c.xi==-1&amp;&amp;c.R.live.length>1)?&quot;&quot;:&quot;none&quot;;$(&quot;hrow&quot;).style.display=R&amp;&amp;!R.agg?&quot;&quot;:&quot;none&quot;;
  let m=&quot;&quot;;
- if(!R){const on=EXS.filter(e=>sel.on[e.id]);
+ if(!R){const on=EXS.filter(e=>sel.on[e.id]),pr=sel.q==&quot;ALL&quot;?sel.base+&quot; (any stable pair)&quot;:sel.base+&quot;/&quot;+sel.q;
   if(!active())m=&quot;<b>Paused</b>It restarts when you come back to this page.&quot;;
-  else if(on.length&amp;&amp;on.every(e=>FD[e.id].st==&quot;nopair&quot;))m=&quot;<b>&quot;+sel.base+&quot;/&quot;+sel.q+&quot; is not listed here</b>Try another coin or quote, or switch on another market.&quot;;
-  else if(on.some(e=>FD[e.id].st==&quot;limit&quot;))m=&quot;<b>Waiting</b>Binance asked for fewer requests. The book loads again in a moment.&quot;;
-  else m=&quot;<b>Connecting…</b>Loading the order book for &quot;+sel.base+&quot;/&quot;+sel.q+&quot;.&quot;;}
+  else if(on.length&amp;&amp;on.every(e=>VS(e.id)==&quot;nopair&quot;))m=&quot;<b>&quot;+pr+&quot; is not listed here</b>Try another coin or quote, or switch on another market.&quot;;
+  else if(on.some(e=>VS(e.id)==&quot;limit&quot;))m=&quot;<b>Waiting</b>Binance asked for fewer requests. The book loads again in a moment.&quot;;
+  else m=&quot;<b>Connecting…</b>Loading the order book for &quot;+pr+&quot;.&quot;;}
  setH(&quot;msg&quot;,m)}
+
+// ---------- Scanner: which Binance coins have the most one-sided order book ----------
+// Binance's depth request (500 levels) costs 25 of the 6000 request points a minute. So the coins are read one after another, about one a second,
+// the one that has waited longest first (the ones on screen count three times as long). Every row is the book at the moment that coin was last read.
+const STB=new Set([&quot;USDC&quot;,&quot;FDUSD&quot;,&quot;TUSD&quot;,&quot;USDP&quot;,&quot;DAI&quot;,&quot;BUSD&quot;,&quot;AEUR&quot;,&quot;EUR&quot;,&quot;EURI&quot;,&quot;USDE&quot;,&quot;USD1&quot;,&quot;XUSD&quot;,&quot;PYUSD&quot;,&quot;RLUSD&quot;,&quot;UST&quot;]);
+const SCN={uni:[],uniAt:0,coins:new Map(),skip:new Map(),busy:0,nextAt:0,hold:0,uw:0,uwT:0,err:&quot;&quot;,fails:0,pace:1100,over:0,press:0,wait:0};
+const scanOn=()=>shellOn&amp;&amp;tabOn&amp;&amp;sel.view==&quot;scan&quot;;
+async function sget(path){let last;for(const h of RB){try{const r=await fetch(h+path);
+ try{const x=r.headers.get(&quot;x-mbx-used-weight-1m&quot;);if(x!=null&amp;&amp;x!==&quot;&quot;&amp;&amp;isFinite(+x)){SCN.uw=+x;SCN.uwT=Date.now()}}catch(e){}return r}catch(e){last=e}}throw last}
+const limitHold=(r,d)=>{SCN.hold=Date.now()+((+r.headers.get(&quot;retry-after&quot;)||d)*1000)+500;SCN.err=&quot;limit&quot;};
+async function loadUni(){
+ const r=await sget(&quot;/ticker/24hr&quot;);
+ if(r.status==429||r.status==418){limitHold(r,60);return}
+ if(!r.ok)throw 0;
+ const a=await r.json();if(!Array.isArray(a))throw 0;
+ const out=[];
+ for(const x of a){const sy=String(x.symbol);if(sy.length<6||sy.slice(-4)!=&quot;USDT&quot;)continue;const base=sy.slice(0,-4);
+  if(!/^[A-Z0-9]{2,15}$/.test(base)||STB.has(base))continue;
+  const px=+x.lastPrice,vol=+x.quoteVolume;if(!(px>0)||!(vol>=1e6))continue;
+  if(Math.abs(px-1)<.03&amp;&amp;(+x.highPrice-+x.lowPrice)/px<.012)continue;   // a coin that stays at one dollar is a stablecoin
+  out.push({base,sym:sy,vol})}
+ SCN.uni=out;SCN.uniAt=Date.now();SCN.err=&quot;&quot;;SCN.fails=0;
+ for(const u of out){const c=SCN.coins.get(u.base);if(c)c.vol=u.vol}
+ for(const k of [...SCN.coins.keys()])if(!out.some(u=>u.base==k))SCN.coins.delete(k)}
+// the book as two running totals in USDT: how far each level is from the middle price (in percent), and the total up to that level
+function digest(u,j){
+ const B=j.bids,A=j.asks;if(!B.length||!A.length)return null;
+ const mid=(+B[0][0]+ +A[0][0])/2;if(!(mid>0))return null;
+ const side=(L,bid)=>{const n=L.length,pc=new Float64Array(n),cu=new Float64Array(n),mx=new Float64Array(n);let c=0,m=0;
+  for(let i=0;i<n;i++){const p=+L[i][0],v=p*+L[i][1];c+=v;if(v>m)m=v;pc[i]=(bid?mid-p:p-mid)/mid*100;cu[i]=c;mx[i]=m}
+  return{pc,cu,mx}};
+ return{base:u.base,sym:u.sym,t:Date.now(),mid,bid:side(B,true),ask:side(A,false),vol:u.vol,ext:0}}
+async function scanOne(u){
+ const r=await sget(&quot;/depth?symbol=&quot;+u.sym+&quot;&amp;limit=500&quot;);
+ if(r.status==429||r.status==418){limitHold(r,30);return}
+ if(r.status==400){SCN.skip.set(u.base,Date.now()+3600000);return}   // not trading right now
+ if(!r.ok)throw 0;
+ const j=await r.json();if(!j||!j.bids||!j.asks)throw 0;
+ const c=digest(u,j);if(!c){SCN.skip.set(u.base,Date.now()+600000);return}
+ SCN.coins.set(u.base,c);SCN.err=&quot;&quot;;SCN.fails=0}
+function pickNext(){const now=Date.now();let best=null,bs=0;
+ for(const u of SCN.uni){if(u.vol<sel.sv||(SCN.skip.get(u.base)||0)>now)continue;const c=SCN.coins.get(u.base);
+  const sc=(c?(now-c.t)*(c.ext?3:1):1e12)+u.vol*1e-9;if(sc>bs){bs=sc;best=u}}
+ return bs<20000?null:best}   // everything was read in the last 20 seconds: rest
+async function scanTick(){
+ if(!scanOn()||SCN.busy)return;const now=Date.now();if(now<SCN.hold||now<SCN.nextAt)return;
+ SCN.busy=1;let used=0;
+ try{
+  used=now-SCN.uwT<60000?SCN.uw:0;
+  if(used+25>4500){SCN.wait=1;SCN.nextAt=SCN.uwT+60500;return}   // stay well below the limit that all Tracelyt pages share
+  SCN.wait=0;
+  if(!SCN.uni.length||now-SCN.uniAt>300000){await loadUni();return}
+  const u=pickNext();if(!u){SCN.nextAt=now+1500;return}
+  await scanOne(u)}
+ catch(e){SCN.fails++;SCN.err=&quot;net&quot;;SCN.nextAt=Date.now()+Math.min(30000,2000*SCN.fails)}
+ finally{SCN.busy=0;if(SCN.nextAt<=now)SCN.nextAt=Date.now()+(used>3000?2500:SCN.pace)}}
+const atD=(S,d)=>{let lo=0,hi=S.pc.length;while(lo<hi){const m=(lo+hi)>>1;if(S.pc[m]<=d)lo=m+1;else hi=m}return lo?{usd:S.cu[lo-1],mx:S.mx[lo-1]}:{usd:0,mx:0}};
+// bids and asks inside distance d. A book that does not reach d is measured as far as the shallower side reaches
+function measure(c,d){const reach=Math.min(c.bid.pc[c.bid.pc.length-1],c.ask.pc[c.ask.pc.length-1]),full=reach>=d,dd=full?d:reach;
+ const b=atD(c.bid,dd),a=atD(c.ask,dd),t=b.usd+a.usd;if(!(t>0))return null;
+ const big=b.usd>=a.usd?b:a;return{full,dd,b:b.usd,a:a.usd,bias:(b.usd-a.usd)/t*100,wall:big.mx/big.usd*100}}
+const usdF=v=>&quot;$&quot;+OF.fmtQ(v),ageT=t=>{const x=Math.max(0,Math.round((Date.now()-t)/1000));return x<90?x+&quot; s&quot;:Math.round(x/60)+&quot; min&quot;};
+function scRow(x){const c=x.c,m=x.m,sh=m.b/(m.b+m.a)*100;
+ return'<tr data-b=&quot;'+c.base+'&quot;><td class=&quot;cn&quot;>'+c.base+(m.full?&quot;&quot;:' <small class=&quot;am&quot; title=&quot;This book only reaches ±'+m.dd.toFixed(2)+'% from the price&quot;>±'+m.dd.toFixed(2)+'%</small>')+'</td>'+
+ '<td class=&quot;bi&quot;><span class=&quot;bb&quot;><i style=&quot;width:'+sh.toFixed(1)+'%&quot;></i></span><b class=&quot;'+(m.bias>=0?&quot;pos&quot;:&quot;neg&quot;)+'&quot;>'+(m.bias>=0?&quot;+&quot;:&quot;−&quot;)+Math.abs(m.bias).toFixed(0)+'%</b></td>'+
+ '<td>'+usdF(m.b)+'</td><td>'+usdF(m.a)+'</td><td class=&quot;hm'+(m.wall>=40?&quot; am&quot;:&quot;&quot;)+'&quot;>'+m.wall.toFixed(0)+'%</td><td class=&quot;hv&quot;>'+usdF(c.vol)+'</td><td class=&quot;hv mut age&quot; data-t=&quot;'+c.t+'&quot;>'+ageT(c.t)+'</td></tr>'}
+const SCH='<thead><tr><th>Coin</th><th style=&quot;text-align:left&quot; title=&quot;Bids minus asks inside the distance, as a share of both together. +100% is only bids, −100% only asks. The bar shows the share of bids&quot;>Imbalance</th><th title=&quot;Value of the buy orders waiting inside the distance&quot;>Bids</th><th title=&quot;Value of the sell orders waiting inside the distance&quot;>Asks</th><th class=&quot;hm&quot; title=&quot;The biggest single order as a share of the bigger side. A high number means one order makes most of the picture, and it can be taken away at any time&quot;>Biggest order</th><th class=&quot;hv&quot;>24h volume</th><th class=&quot;hv&quot; title=&quot;When this coin\'s book was last read&quot;>Updated</th></tr></thead>';
+const scTbl=(a,empty)=>a.length?'<table class=&quot;stb&quot;>'+SCH+'<tbody>'+a.map(scRow).join(&quot;&quot;)+'</tbody></table>':'<div class=&quot;note&quot; style=&quot;padding:6px 2px&quot;>'+empty+'</div>';
+function scRender(){
+ if(sel.view!=&quot;scan&quot;)return;
+ const now=Date.now(),un=SCN.uni.filter(u=>u.vol>=sel.sv),list=[];let hid=0,done=0;
+ for(const u of un){const c=SCN.coins.get(u.base);if(!c)continue;done++;const m=measure(c,sel.sd);if(!m)continue;if(!m.full&amp;&amp;sel.ss){hid++;continue}list.push({c,m})}
+ const bu=list.filter(x=>x.m.bias>0).sort((a,b)=>b.m.bias-a.m.bias).slice(0,sel.sr),be=list.filter(x=>x.m.bias<0).sort((a,b)=>a.m.bias-b.m.bias).slice(0,sel.sr);
+ for(const c of SCN.coins.values())c.ext=0;for(const x of bu.concat(be))x.c.ext=1;
+ const frozen=SCN.over||now-SCN.press<700,empty=SCN.coins.size?&quot;No coin on this side right now.&quot;:&quot;Waiting for the first coins…&quot;;
+ if(!frozen){setH(&quot;sbu&quot;,scTbl(bu,empty));setH(&quot;sbe&quot;,scTbl(be,empty))}
+ for(const td of $(&quot;sgrid&quot;).querySelectorAll(&quot;td.age&quot;))td.textContent=ageT(+td.dataset.t);
+ const rt=un.length*SCN.pace/1000,rtx=rt<90?Math.round(rt)+&quot; s&quot;:(rt/60).toFixed(1)+&quot; min&quot;;
+ let t;
+ if(SCN.err==&quot;limit&quot;&amp;&amp;now<SCN.hold)t=&quot;Binance asked for fewer requests. Waiting a moment.&quot;;
+ else if(SCN.err==&quot;net&quot;)t=&quot;Cannot reach Binance. Trying again.&quot;;
+ else if(SCN.wait&amp;&amp;now<SCN.nextAt)t=&quot;Waiting: Binance's request limit is nearly used up (other Tracelyt pages count too).&quot;;
+ else if(!SCN.uni.length)t=&quot;Loading the coin list…&quot;;
+ else t=&quot;Read &quot;+done+&quot; of &quot;+un.length+&quot; coins · a full round takes about &quot;+rtx;
+ if(hid)t+=&quot; · &quot;+hid+&quot; with a shallow book left out&quot;;
+ if(now-SCN.uwT<60000&amp;&amp;SCN.uw)t+=&quot; · request points used: &quot;+SCN.uw+&quot; of 6000 a minute&quot;;
+ if(SCN.over)t+=&quot; · list held while the pointer is on it&quot;;
+ setT(&quot;sst&quot;,t);
+ const ok=SCN.coins.size>0&amp;&amp;!(SCN.err&amp;&amp;(SCN.err!=&quot;limit&quot;||now<SCN.hold))&amp;&amp;!(SCN.wait&amp;&amp;now<SCN.nextAt);   // the little light at the top right
+ $(&quot;live&quot;).className=ok?&quot;ok&quot;:&quot;poll&quot;;setT(&quot;lt&quot;,ok?&quot;scanning&quot;:SCN.coins.size?&quot;waiting&quot;:&quot;loading&quot;)}
+setInterval(scanTick,250);setInterval(scRender,500);
+function scOpts(){
+ const so=(id,L,cur,f)=>{$(id).innerHTML=L.map(v=>'<option value=&quot;'+v+'&quot;'+(cur==v?&quot; selected&quot;:&quot;&quot;)+'>'+f(v)+'</option>').join(&quot;&quot;)};
+ so(&quot;sd&quot;,[0.25,0.5,1,2,5],sel.sd,v=>&quot;±&quot;+v+&quot;%&quot;);so(&quot;sv&quot;,[1e6,5e6,1e7,2e7,5e7,1e8],sel.sv,v=>&quot;$&quot;+(v/1e6)+&quot;M&quot;);so(&quot;sr&quot;,[10,15,25,40],sel.sr,v=>v+&quot; each&quot;);
+ $(&quot;sh&quot;).innerHTML=[[1,&quot;Leave out&quot;],[0,&quot;Include&quot;]].map(a=>'<button data-s=&quot;'+a[0]+'&quot; class=&quot;'+(sel.ss==a[0]?&quot;on&quot;:&quot;&quot;)+'&quot;>'+a[1]+'</button>').join(&quot;&quot;)}
+for(const [id,key] of [[&quot;sd&quot;,&quot;sd&quot;],[&quot;sv&quot;,&quot;sv&quot;],[&quot;sr&quot;,&quot;sr&quot;]])$(id).addEventListener(&quot;change&quot;,e=>{sel[key]=+e.target.value;save();scRender()});
+$(&quot;sh&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-s]&quot;);if(!b)return;sel.ss=+b.dataset.s;save();scOpts();scRender()});
+$(&quot;sgrid&quot;).addEventListener(&quot;mouseenter&quot;,()=>{SCN.over=1});$(&quot;sgrid&quot;).addEventListener(&quot;mouseleave&quot;,()=>{SCN.over=0;scRender()});
+$(&quot;sgrid&quot;).addEventListener(&quot;touchstart&quot;,()=>{SCN.press=Date.now()},{passive:true});
+$(&quot;sgrid&quot;).addEventListener(&quot;click&quot;,e=>{const r=e.target.closest(&quot;tr[data-b]&quot;);if(r)openCoin(r.dataset.b)});
+// the Scanner reads Binance's USDT pairs, so a coin opened from it loads as USDT (or all stables), not as a quote it may not have
+function openCoin(b){
+ if(!(sel.q==&quot;USDT&quot;||sel.q==&quot;ALL&quot;)){sel.q=&quot;USDT&quot;;qtOpts()}
+ SCN.over=0;sel.view=&quot;lad&quot;;sel.base=b;$(&quot;sym&quot;).value=b;OF.resetD();sel.sk=0;autoSk=0;stepsSig=&quot;&quot;;STEPS=[];scrolled=0;save();
+ applyView();stepOpts();chips();stopFeeds();setActive();bump()}
+function applyView(){
+ document.body.classList.toggle(&quot;scv&quot;,sel.view==&quot;scan&quot;);
+ $(&quot;vw&quot;).innerHTML=[[&quot;lad&quot;,&quot;Ladder&quot;],[&quot;scan&quot;,&quot;Scanner&quot;]].map(a=>'<button data-v=&quot;'+a[0]+'&quot; class=&quot;'+(sel.view==a[0]?&quot;on&quot;:&quot;&quot;)+'&quot;>'+a[1]+'</button>').join(&quot;&quot;);
+ if(sel.view==&quot;scan&quot;){SCN.nextAt=0;scRender()}else{scrolled=0;bump()}}
+function setView(v){if(v==sel.view)return;sel.view=v;save();applyView();setActive()}
+$(&quot;vw&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-v]&quot;);if(b)setView(b.dataset.v)});
 
 // ---------- loop ----------
 let tkN=0;
 function tick(){
- if(!dirty)return;dirty=false;tkN++;
+ if(!dirty)return;dirty=false;if(sel.view==&quot;scan&quot;)return;tkN++;
  compute();size();if(HOV&amp;&amp;HY>=0&amp;&amp;!DR)hover();else paint();
  if(R&amp;&amp;!scrolled&amp;&amp;lw.scrollHeight>lw.clientHeight+4){scrolled=1;lw.scrollTop=Math.max(0,HEAD+N*RH+MID/2-lw.clientHeight/2+$(&quot;dl&quot;).offsetHeight)}
  if(tkN%3==0||!R||!SC_.dsum||SC_.dsum.indexOf(&quot;Waiting&quot;)>=0)side();$(&quot;msg&quot;).style.top=Math.max(80,(HEAD+N*RH-60))+&quot;px&quot;}
 setInterval(()=>{if(active())dirty=true},1000);   // the book itself marks the page dirty on every update; this only keeps the status text fresh
 setInterval(tick,100);
 // a Binance book only covers the nearest levels; once the price has moved a long way the part still known gets thin, so load it again
-setInterval(()=>{for(const id of [&quot;bn&quot;,&quot;bf&quot;,&quot;bg&quot;,&quot;kr&quot;]){const f=FD[id];if(active()&amp;&amp;f.st==&quot;live&quot;&amp;&amp;sel.on[id]&amp;&amp;Date.now()-f.snapAt>45000&amp;&amp;f.cov0<Infinity&amp;&amp;OF.live({on:true,book:f.book})&amp;&amp;covDist(f.book)<f.cov0*.5)f.resync(f.gen,f.sym)}},2000);
+setInterval(()=>{for(const id of [&quot;bn&quot;,&quot;bf&quot;,&quot;bg&quot;,&quot;kr&quot;])for(const f of VX[id]){if(active()&amp;&amp;f.st==&quot;live&quot;&amp;&amp;sel.on[id]&amp;&amp;Date.now()-f.snapAt>45000&amp;&amp;f.cov0<Infinity&amp;&amp;OF.live({on:true,book:f.book})&amp;&amp;covDist(f.book)<f.cov0*.5)f.resync(f.gen,f.sym)}},2000);
 window.addEventListener(&quot;resize&quot;,()=>{scrolled=0;bump()});
 try{new ResizeObserver(()=>bump()).observe(lw)}catch(e){}
 
@@ -2469,7 +2655,7 @@ try{new ResizeObserver(()=>bump()).observe(lw)}catch(e){}
  if(!r||!r.ok)return;const a=await r.json(),s=new Set();for(const x of a)if(/USDT$/.test(x.symbol)&amp;&amp;x.symbol.length>5)s.add(x.symbol.slice(0,-4));
  $(&quot;syl&quot;).innerHTML=[...s].sort().map(b=>'<option value=&quot;'+b+'&quot;>').join(&quot;&quot;)}catch(e){}})();
 
-$(&quot;sym&quot;).value=sel.base;qtOpts();chips();segs();rangeOpts();rulerOpts();rowsOpts();stepOpts();
+$(&quot;sym&quot;).value=sel.base;qtOpts();chips();segs();rangeOpts();rulerOpts();rowsOpts();stepOpts();scOpts();applyView();
 startFeeds();bump();tick();
 </script>
 </body>
