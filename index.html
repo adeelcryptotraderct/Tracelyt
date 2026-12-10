@@ -1607,7 +1607,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:13px/1.
 body{display:flex;flex-direction:column;overflow:hidden}
 button,select,input{font:inherit;color:inherit}
 .mut{color:var(--mut)}.pos{color:var(--up)}.neg{color:var(--dn)}
-#bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 150px 10px 14px;border-bottom:1px solid var(--line);background:#0d1328}
+#bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 150px 10px 14px;border-bottom:1px solid var(--line);background:#0d1328}
 .grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .ttl{font-weight:700;letter-spacing:.04em;color:var(--ac);margin-right:2px}
 .seg button,.chip{background:none;border:1px solid var(--line);color:var(--mut);padding:5px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
@@ -1617,6 +1617,7 @@ button,select,input{font:inherit;color:inherit}
 .seg button.on i{background:var(--c)}
 .seg button.perp{border-style:dashed}
 .seg .gap{width:6px}
+#exs button{padding:5px 7px}#exs button i{margin-right:5px}
 .pt{margin:8px 0 2px;font-weight:600;font-size:12px}.pt:first-child{margin-top:0}
 select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-width:0}
 #sym{width:96px;text-transform:uppercase;font-weight:600}
@@ -1658,7 +1659,7 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
 <body>
 <div id=&quot;bar&quot;>
  <div class=&quot;grp&quot;><span class=&quot;ttl&quot;>Orderflow</span></div>
- <div class=&quot;grp&quot;><input id=&quot;sym&quot; type=&quot;text&quot; list=&quot;syl&quot; autocomplete=&quot;off&quot; spellcheck=&quot;false&quot; aria-label=&quot;Coin&quot; title=&quot;Type a coin, for example BTC or SOL, then press Enter&quot;><span class=&quot;mut&quot;>/ USDT</span><datalist id=&quot;syl&quot;></datalist></div>
+ <div class=&quot;grp&quot;><input id=&quot;sym&quot; type=&quot;text&quot; list=&quot;syl&quot; autocomplete=&quot;off&quot; spellcheck=&quot;false&quot; aria-label=&quot;Coin&quot; title=&quot;Type a coin, for example BTC or SOL, then press Enter&quot;><span class=&quot;mut&quot;>/</span><select id=&quot;qt&quot; aria-label=&quot;Quote&quot; title=&quot;The pair every spot exchange loads: BTC/USDT, BTC/USDC, BTC/FDUSD or BTC/USD. An exchange that does not list that pair says so. The perpetual books always use USDT&quot;></select><datalist id=&quot;syl&quot;></datalist></div>
  <div class=&quot;grp&quot; id=&quot;chips&quot;></div>
  <div class=&quot;grp seg&quot; id=&quot;exs&quot; title=&quot;Which exchanges to include&quot;></div>
  <div class=&quot;grp seg&quot; id=&quot;md&quot;></div>
@@ -1696,8 +1697,8 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
    <p>Range shows a share of the price on each side, for example ±1%. Step and rows are picked for you and change by themselves as the price moves, so the ladder keeps covering the same share. Set it to Off to choose Step and Rows yourself. If the feeds are not deep enough for the range, the bar tells you how far they reach.</p>
    <p>The two dashed lines are the depth rulers. They always sit at the same distance from the price. Drag either one towards the price to look at nearby orders only, or away to see more: the other follows, and both stay at that distance (for example 1%) while the price moves, until you change it. You can also pick a distance in the Rulers box. Each label shows the total inside the ruler, how far it is from the price, and the depth delta. Rows outside a ruler fade away. Off or Reset puts them back at the outer rows.</p>
    <p>Depth curve: the line is the running total away from the price, and the shading under it is the same thing as an area.</p>
-   <p>An amber corner on a size cell means some exchange does not reach that price (its feed is too short), so the row only holds what the others know. Switch an exchange off if you do not want that. Binance and Bybit only send the nearest orders; OKX sends up to a few thousand levels; Coinbase sends its whole book, which is what lets a wide step show far prices.</p>
-   <p>Coinbase is quoted in USD, the others in USDT, so its price can sit a little away from theirs. Small steps next to the price can show &quot;Venues differ&quot;; wide steps hide it.</p>
+   <p>An amber corner on a size cell means some exchange does not reach that price (its feed is too short), so the row only holds what the others know. Switch an exchange off if you do not want that. Binance and Bybit only send the nearest orders; Kraken sends the nearest 1000 levels per side; OKX sends up to a few thousand levels; Coinbase, Bitget and Bitstamp send their whole book, which is what lets a wide step show far prices.</p>
+   <p>Quote chooses the pair that every spot exchange loads, for example BTC/USDC. Coinbase has few USDT pairs, so while Quote is USDT it shows its USD pair. USDT, USDC and USD books can trade a little apart, so small steps next to the price can show &quot;Venues differ&quot;; wide steps hide it. An exchange that does not list the pair is marked &quot;not listed for this pair&quot; in the Exchanges box. The perpetual books always use USDT.</p>
    <p>Click the title row to switch between added together and side by side. Perp books are never added to spot books.</p>
    <p>This is the live book only. The page keeps no history, so close it and it starts again.</p>
     </div></details>
@@ -1855,28 +1856,34 @@ if(typeof module!==&quot;undefined&quot;&amp;&amp;module.exports)module.exports=
 </script>
 <script>
 &quot;use strict&quot;;
-// Six order books can be shown: Binance, Bybit, OKX and Coinbase spot, and the Binance and Bybit perpetuals.
+// Nine order books can be shown: Binance, Bybit, OKX, Coinbase, Bitget, Kraken and Bitstamp spot, and the Binance and Bybit perpetuals.
+// Quote picks the pair every spot book loads (BTC/USDT, BTC/USDC, BTC/FDUSD or BTC/USD). The perpetuals always use USDT.
 // Spot books can be added together (same pair, same prices). A perpetual book is never added to a spot book, it gets a column of its own.
 const EXS=[{id:&quot;bn&quot;,name:&quot;Binance&quot;,perp:0,col:&quot;#f0b90b&quot;},{id:&quot;by&quot;,name:&quot;Bybit&quot;,perp:0,col:&quot;#4cc2ff&quot;},
  {id:&quot;ok&quot;,name:&quot;OKX&quot;,perp:0,col:&quot;#b794f6&quot;,note:&quot;Whole book, refreshed every few seconds&quot;},
- {id:&quot;cb&quot;,name:&quot;Coinbase&quot;,perp:0,col:&quot;#ff8fbf&quot;,note:&quot;USD pair, so its price can sit a little away from the USDT books&quot;},
+ {id:&quot;cb&quot;,name:&quot;Coinbase&quot;,perp:0,col:&quot;#ff8fbf&quot;,note:&quot;USD pair while Quote is USDT, so its price can sit a little away from the USDT books&quot;},
+ {id:&quot;bg&quot;,name:&quot;Bitget&quot;,perp:0,col:&quot;#19d3c5&quot;},
+ {id:&quot;kr&quot;,name:&quot;Kraken&quot;,perp:0,col:&quot;#ff8a3d&quot;,note:&quot;Nearest 1000 levels on each side&quot;},
+ {id:&quot;bt&quot;,name:&quot;Bitstamp&quot;,perp:0,col:&quot;#a3e635&quot;,note:&quot;Whole book, kept in step with the live changes&quot;},
  {id:&quot;bf&quot;,name:&quot;Binance&quot;,perp:1,col:&quot;#f0b90b&quot;},{id:&quot;yf&quot;,name:&quot;Bybit&quot;,perp:1,col:&quot;#4cc2ff&quot;}];
-const ON0={bn:1,by:1,ok:1,cb:1,bf:0,yf:0};
+const ON0={bn:1,by:1,ok:1,cb:1,bg:0,kr:0,bt:0,bf:0,yf:0};
+const QS=[&quot;USDT&quot;,&quot;USDC&quot;,&quot;FDUSD&quot;,&quot;USD&quot;];
 const exName=i=>EXS[i].name+(EXS[i].perp?&quot; perp&quot;:&quot;&quot;);
 const $=id=>document.getElementById(id);
 const ST=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},SV=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const DEFREC=[&quot;BTC&quot;,&quot;ETH&quot;,&quot;SOL&quot;,&quot;BNB&quot;,&quot;XRP&quot;,&quot;DOGE&quot;];
-let sel=Object.assign({base:&quot;BTC&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
+let sel=Object.assign({base:&quot;BTC&quot;,q:&quot;USDT&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
 sel.on=Object.assign({},ON0,sel.on);delete sel.step;sel.sk=+sel.sk>0?+sel.sk:0;sel.rp=+sel.rp>0?+sel.rp:0;
 if(![0,1,2].includes(sel.cmp))sel.cmp=0;
 if(!/^[A-Z0-9]{2,15}$/.test(sel.base))sel.base=&quot;BTC&quot;;
+if(!QS.includes(sel.q))sel.q=&quot;USDT&quot;;
 if(!Array.isArray(sel.rec))sel.rec=DEFREC.slice();
 if(sel.mode!=&quot;sep&quot;)sel.mode=&quot;agg&quot;;
 if(![&quot;levels&quot;,&quot;center&quot;,&quot;last&quot;].includes(sel.align))sel.align=&quot;levels&quot;;
 if(![&quot;lvl&quot;,&quot;cum&quot;,&quot;off&quot;].includes(sel.bars))sel.bars=&quot;lvl&quot;;
 if(!(sel.ra>=0))sel.ra=0;if(!(sel.rb>=0))sel.rb=0;sel.rpc=+sel.rpc>0?+sel.rpc:0;
-let SYM=sel.base+&quot;USDT&quot;;
+let SYM=sel.base+sel.q;
 const save=()=>SV(&quot;o.sel&quot;,sel);
 let shellOn=true,tabOn=true;const active=()=>shellOn&amp;&amp;tabOn;
 let dirty=true;const bump=()=>{dirty=true};
@@ -1885,11 +1892,11 @@ let dirty=true;const bump=()=>{dirty=true};
 const WSB=[&quot;wss://stream.binance.com:9443&quot;,&quot;wss://data-stream.binance.vision&quot;],RB=[&quot;https://api.binance.com/api/v3&quot;,&quot;https://data-api.binance.vision/api/v3&quot;];
 function covDist(bk){const b=OF.best(bk),c=bk.cover();let d=Infinity;if(c.lo!=null)d=Math.min(d,b.bb-c.lo);if(c.hi!=null)d=Math.min(d,c.hi-b.ba);return d}
 function mkBn(id,o){
- const F={id,book:new OF.BnBook(o.fut),st:&quot;off&quot;,ws:null,gen:0,tries:0,hi:0,tr:null,snapAt:0,cov0:Infinity,snapG:0,rt:0,nextSnap:0,uw:0,uwT:0};
+ const F={id,book:new OF.BnBook(o.fut),st:&quot;off&quot;,ws:null,gen:0,tries:0,hi:0,tr:null,snapAt:0,cov0:Infinity,snapG:0,rt:0,nextSnap:0,uw:0,uwT:0,sym:&quot;&quot;};
  F.stop=function(keep){F.gen++;clearTimeout(F.rt);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book.reset();F.tr=null;if(!keep)F.st=&quot;off&quot;;bump()};
  F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&amp;&amp;active()&amp;&amp;sel.on[id]){F.hi++;F.start()}},Math.min(30000,1500*(++F.tries)))};
  F.start=function(){
-  F.stop();const g=F.gen,sym=SYM,s=sym.toLowerCase();F.st=&quot;conn&quot;;
+  F.stop();const g=F.gen,sym=o.fut?sel.base+&quot;USDT&quot;:SYM,s=sym.toLowerCase();F.sym=sym;F.st=&quot;conn&quot;;
   let w;try{w=new WebSocket(o.ws(F.hi,s))}catch(e){F.st=&quot;retry&quot;;return F.retry(g)}
   F.ws=w;
   w.onopen=()=>{if(g!==F.gen)return;F.tries=0;F.snap(g,sym)};
@@ -1924,12 +1931,12 @@ function mkBn(id,o){
 
 // ---------- Bybit: orderbook topic (snapshot, then changes), spot and perpetual ----------
 function mkBy(id,o){
- const F={id,book:new OF.ByBook(o.depths[0]),st:&quot;off&quot;,ws:null,gen:0,tries:0,di:0,tr:null,pg:0,rt:0};
+ const F={id,book:new OF.ByBook(o.depths[0]),st:&quot;off&quot;,ws:null,gen:0,tries:0,di:0,tr:null,pg:0,rt:0,sym:&quot;&quot;};
  F.stop=function(keep){F.gen++;clearTimeout(F.rt);clearInterval(F.pg);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book=new OF.ByBook(o.depths[F.di]);F.tr=null;if(!keep)F.st=&quot;off&quot;;bump()};
  F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&amp;&amp;active()&amp;&amp;sel.on[id])F.start(true)},Math.min(30000,1500*(++F.tries)))};
- F.sub=function(){try{F.ws.send(JSON.stringify({op:&quot;subscribe&quot;,req_id:&quot;ob&quot;,args:[&quot;orderbook.&quot;+o.depths[F.di]+&quot;.&quot;+SYM]}))}catch(e){}};
+ F.sub=function(){try{F.ws.send(JSON.stringify({op:&quot;subscribe&quot;,req_id:&quot;ob&quot;,args:[&quot;orderbook.&quot;+o.depths[F.di]+&quot;.&quot;+F.sym]}))}catch(e){}};
  F.start=function(keepDepth){
-  if(!keepDepth)F.di=0;F.stop();const g=F.gen,sym=SYM;F.st=&quot;conn&quot;;
+  if(!keepDepth)F.di=0;F.stop();const g=F.gen,sym=o.perp?sel.base+&quot;USDT&quot;:SYM;F.sym=sym;F.st=&quot;conn&quot;;
   let w;try{w=new WebSocket(o.url)}catch(e){F.st=&quot;retry&quot;;return F.retry(g)}
   F.ws=w;
   w.onopen=()=>{if(g!==F.gen)return;F.tries=0;F.sub();try{w.send(JSON.stringify({op:&quot;subscribe&quot;,req_id:&quot;tr&quot;,args:[&quot;publicTrade.&quot;+sym]}))}catch(e){}
@@ -1954,7 +1961,7 @@ function mkOk(id){
  // the full-book request first; if the exchange refuses that size, a smaller one, and last the 400-level book
  const V=[[&quot;books-full&quot;,5000],[&quot;books-full&quot;,1000],[&quot;books&quot;,400]];
  F.poll=async function(g){
-  const inst=sel.base+&quot;-USDT&quot;;let res=null,net=false;
+  const inst=sel.base+&quot;-&quot;+sel.q;let res=null,net=false;
   for(let n=0;n<V.length&amp;&amp;!res;n++){const vi=(F.vi+n)%V.length,ep=V[vi][0],sz=V[vi][1];let r;
    try{r=await fetch(OKH[F.hi%OKH.length]+&quot;/api/v5/market/&quot;+ep+&quot;?instId=&quot;+inst+&quot;&amp;sz=&quot;+sz)}catch(e){net=true;break}
    if(g!==F.gen)return;
@@ -1976,7 +1983,7 @@ function mkCb(id){
  F.stop=function(keep){F.gen++;clearTimeout(F.rt);clearTimeout(F.wd);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book.reset();F.tr=null;if(!keep)F.st=&quot;off&quot;;bump()};
  F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&amp;&amp;active()&amp;&amp;sel.on[id])F.start()},Math.min(30000,1500*(++F.tries)))};
  F.start=function(){
-  F.stop();const g=F.gen,pid=sel.base+&quot;-USD&quot;;F.st=&quot;conn&quot;;
+  F.stop();const g=F.gen,pid=sel.base+&quot;-&quot;+(sel.q==&quot;USDT&quot;?&quot;USD&quot;:sel.q);F.st=&quot;conn&quot;;
   let w;try{w=new WebSocket(&quot;wss://advanced-trade-ws.coinbase.com&quot;)}catch(e){F.st=&quot;retry&quot;;return F.retry(g)}
   F.ws=w;
   w.onopen=()=>{if(g!==F.gen)return;F.tries=0;
@@ -1995,13 +2002,127 @@ function mkCb(id){
   w.onerror=()=>{try{w.close()}catch(e){}}};
  return F}
 
+// A feed that finds out its market does not exist says so the same way everywhere
+const noPair=(F,g)=>{if(g!==F.gen)return;F.st=&quot;nopair&quot;;F.stop(true);F.st=&quot;nopair&quot;;bump()};
+
+// ---------- Bitget: the books channel sends every level, then the changes ----------
+function mkBg(id){
+ const F={id,book:new OF.FullBook(),st:&quot;off&quot;,ws:null,gen:0,tries:0,rt:0,wd:0,pg:0,tr:null,snapAt:0,cov0:Infinity,sym:&quot;&quot;};
+ F.stop=function(keep){F.gen++;clearTimeout(F.rt);clearTimeout(F.wd);clearInterval(F.pg);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book.reset();F.tr=null;if(!keep)F.st=&quot;off&quot;;bump()};
+ F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&amp;&amp;active()&amp;&amp;sel.on[id])F.start()},Math.min(30000,1500*(++F.tries)))};
+ F.resync=function(){F.start()};
+ F.start=function(){
+  F.stop();const g=F.gen,sym=sel.base+sel.q;F.sym=sym;F.st=&quot;conn&quot;;
+  let w;try{w=new WebSocket(&quot;wss://ws.bitget.com/v2/ws/public&quot;)}catch(e){F.st=&quot;retry&quot;;return F.retry(g)}
+  F.ws=w;
+  w.onopen=()=>{if(g!==F.gen)return;F.tries=0;
+   try{w.send(JSON.stringify({op:&quot;subscribe&quot;,args:[{instType:&quot;SPOT&quot;,channel:&quot;books&quot;,instId:sym},{instType:&quot;SPOT&quot;,channel:&quot;trade&quot;,instId:sym}]}))}catch(e){}
+   F.pg=setInterval(()=>{try{w.readyState===1&amp;&amp;w.send(&quot;ping&quot;)}catch(e){}},25000);
+   F.wd=setTimeout(()=>{if(g===F.gen&amp;&amp;F.st!=&quot;live&quot;)noPair(F,g)},25000)};
+  w.onmessage=e=>{if(g!==F.gen)return;if(e.data===&quot;pong&quot;)return;let m;try{m=JSON.parse(e.data)}catch(x){return}
+   if(m.event==&quot;error&quot;){if(!m.arg||m.arg.channel!=&quot;trade&quot;)noPair(F,g);return}
+   const ch=m.arg&amp;&amp;m.arg.channel,d=m.data&amp;&amp;m.data[0];
+   if(ch==&quot;books&quot;&amp;&amp;d&amp;&amp;d.bids&amp;&amp;d.asks){
+    if(m.action==&quot;snapshot&quot;){const n=Math.min(d.bids.length,d.asks.length);F.book.set(d.bids,d.asks,n);F.st=&quot;live&quot;;F.snapAt=Date.now();F.cov0=covDist(F.book);clearTimeout(F.wd)}   // the farthest level it sent is the edge of what is known
+    else if(F.book.live){for(const x of d.bids)F.book.upd(true,x[0],x[1]);for(const x of d.asks)F.book.upd(false,x[0],x[1])}
+    bump()}
+   else if(ch==&quot;trade&quot;&amp;&amp;m.data&amp;&amp;m.data.length){const x=m.data[m.data.length-1];F.tr={p:+x.price,t:+x.ts||Date.now(),s:String(x.side).toLowerCase()==&quot;buy&quot;?&quot;buy&quot;:&quot;sell&quot;};bump()}};
+  w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st=&quot;retry&quot;;F.book.reset();bump();F.retry(g)};
+  w.onerror=()=>{try{w.close()}catch(e){}}};
+ return F}
+
+// ---------- Kraken: the book channel (nearest 1000 levels per side), snapshot then changes ----------
+// A level that drops out of the subscribed depth is not deleted by the exchange, so the book is cut back to its depth after every message.
+function mkKr(id){
+ const DEP=[1000,500,100];
+ const F={id,book:null,st:&quot;off&quot;,ws:null,gen:0,tries:0,rt:0,wd:0,di:0,tr:null,snapAt:0,cov0:Infinity,sym:&quot;&quot;,pair:&quot;&quot;,fb:false,fa:false};
+ // a side that came back full at the snapshot is known only as far as its farthest level (also when it later gets a little thinner); a side that did not is whole
+ const mkBook=d=>{const b=new OF.ByBook(d);b.cover=function(){let lo=null,hi=null;
+  if(F.fb){lo=Infinity;for(const k of this.bids.keys())if(k<lo)lo=k;if(lo===Infinity)lo=null}
+  if(F.fa){hi=-Infinity;for(const k of this.asks.keys())if(k>hi)hi=k;if(hi===-Infinity)hi=null}
+  return{lo,hi}};return b};
+ F.book=mkBook(DEP[0]);
+ F.stop=function(keep){F.gen++;clearTimeout(F.rt);clearTimeout(F.wd);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book=mkBook(DEP[F.di]);F.fb=F.fa=false;F.tr=null;if(!keep)F.st=&quot;off&quot;;bump()};
+ F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&amp;&amp;active()&amp;&amp;sel.on[id])F.start(true)},Math.min(30000,1500*(++F.tries)))};
+ F.resync=function(){F.start(true)};
+ F.sub=function(){try{F.ws.send(JSON.stringify({method:&quot;subscribe&quot;,params:{channel:&quot;book&quot;,symbol:[F.pair],depth:DEP[F.di]},req_id:11}))}catch(e){}};
+ F.trunc=function(){const D=F.book.depth;for(const bid of [true,false]){const m=bid?F.book.bids:F.book.asks;let ex=m.size-D;
+  while(ex-->0){let w=null;for(const k of m.keys())if(w==null||(bid?k<w:k>w))w=k;m.delete(w)}}};
+ const lv=a=>{const o=[];for(const x of a||[])o.push([x.price,x.qty]);return o};
+ F.start=function(keepDepth){
+  if(!keepDepth)F.di=0;F.stop();const g=F.gen,pair=sel.base+&quot;/&quot;+sel.q;F.pair=pair;F.sym=pair;F.st=&quot;conn&quot;;
+  let w;try{w=new WebSocket(&quot;wss://ws.kraken.com/v2&quot;)}catch(e){F.st=&quot;retry&quot;;return F.retry(g)}
+  F.ws=w;
+  w.onopen=()=>{if(g!==F.gen)return;F.tries=0;F.sub();
+   try{w.send(JSON.stringify({method:&quot;subscribe&quot;,params:{channel:&quot;trade&quot;,symbol:[pair],snapshot:false},req_id:12}))}catch(e){}
+   F.wd=setTimeout(()=>{if(g===F.gen&amp;&amp;F.st!=&quot;live&quot;)noPair(F,g)},25000)};
+  w.onmessage=e=>{if(g!==F.gen)return;let m;try{m=JSON.parse(e.data)}catch(x){return}
+   if(m.method==&quot;subscribe&quot;&amp;&amp;m.success===false){
+    if(m.req_id==12)return;
+    // a depth it does not offer: try a smaller one; anything else means the pair does not exist there
+    if(/depth/i.test(String(m.error||&quot;&quot;))&amp;&amp;F.di<DEP.length-1){F.di++;F.book=mkBook(DEP[F.di]);F.sub()}else noPair(F,g);return}
+   const d=m.data&amp;&amp;m.data[0];
+   if(m.channel==&quot;book&quot;&amp;&amp;d){
+    if(m.type==&quot;snapshot&quot;){F.fb=(d.bids||[]).length>=DEP[F.di]*.9;F.fa=(d.asks||[]).length>=DEP[F.di]*.9}
+    if(F.book.msg(m.type==&quot;snapshot&quot;?&quot;snapshot&quot;:&quot;delta&quot;,{b:lv(d.bids),a:lv(d.asks)})){F.trunc();
+     if(m.type==&quot;snapshot&quot;){F.st=&quot;live&quot;;F.snapAt=Date.now();F.cov0=covDist(F.book);clearTimeout(F.wd)}bump()}}
+   else if(m.channel==&quot;trade&quot;&amp;&amp;m.data&amp;&amp;m.data.length){const x=m.data[m.data.length-1];F.tr={p:+x.price,t:Date.parse(x.timestamp)||Date.now(),s:x.side==&quot;buy&quot;?&quot;buy&quot;:&quot;sell&quot;};bump()}};
+  w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st=&quot;retry&quot;;F.book=mkBook(DEP[F.di]);F.fb=F.fa=false;bump();F.retry(g)};
+  w.onerror=()=>{try{w.close()}catch(e){}}};
+ return F}
+
+// ---------- Bitstamp: the whole book from its public REST endpoint, kept in step with the diff channel ----------
+// The diffs are kept for a while. After each REST download, the ones that came later than the download (microtimestamp) are applied on top of it.
+// The book is downloaded again every 90 seconds, so a missed change cannot stay for long.
+function mkBt(id){
+ const F={id,book:new OF.FullBook(),st:&quot;off&quot;,ws:null,gen:0,tries:0,rt:0,wd:0,sn:0,snB:0,tr:null,buf:[],snapAt:0,cov0:Infinity,sym:&quot;&quot;};
+ F.stop=function(keep){F.gen++;clearTimeout(F.rt);clearTimeout(F.wd);clearInterval(F.sn);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book.reset();F.buf=[];F.tr=null;if(!keep)F.st=&quot;off&quot;;bump()};
+ F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&amp;&amp;active()&amp;&amp;sel.on[id])F.start()},Math.min(30000,1500*(++F.tries)))};
+ F.ap=function(x){for(const l of x.b)F.book.upd(true,l[0],l[1]);for(const l of x.a)F.book.upd(false,l[0],l[1])};
+ F.snap=async function(g,pr){
+  if(F.snB===g)return;F.snB=g;
+  try{let blocked=true;
+   for(let i=0;i<4&amp;&amp;g===F.gen;i++){
+    let r;try{r=await fetch(&quot;https://www.bitstamp.net/api/v2/order_book/&quot;+pr+&quot;/&quot;)}catch(e){await sleep(2500);continue}
+    blocked=false;if(g!==F.gen)return;
+    if(r.status==404||r.status==400){noPair(F,g);return}
+    if(!r.ok){await sleep(2500);continue}
+    let j;try{j=await r.json()}catch(e){continue}
+    if(g!==F.gen)return;if(!j||!j.bids||!j.asks)continue;
+    F.book.set(j.bids,j.asks,0);
+    const mt=+j.microtimestamp||(+j.timestamp*1e6)||0,rest=F.buf.filter(x=>x.t>mt);
+    for(const x of rest)F.ap(x);
+    F.st=&quot;live&quot;;F.snapAt=Date.now();clearTimeout(F.wd);bump();return}
+   if(g===F.gen&amp;&amp;F.st!=&quot;live&quot;){F.st=blocked?&quot;blocked&quot;:&quot;retry&quot;;bump();if(!blocked)F.retry(g)}
+  }finally{if(F.snB===g)F.snB=0}};
+ F.start=function(){
+  F.stop();const g=F.gen,pr=(sel.base+sel.q).toLowerCase();F.sym=pr;F.st=&quot;conn&quot;;
+  let w;try{w=new WebSocket(&quot;wss://ws.bitstamp.net&quot;)}catch(e){F.st=&quot;retry&quot;;return F.retry(g)}
+  F.ws=w;
+  w.onopen=()=>{if(g!==F.gen)return;F.tries=0;
+   try{w.send(JSON.stringify({event:&quot;bts:subscribe&quot;,data:{channel:&quot;diff_order_book_&quot;+pr}}));w.send(JSON.stringify({event:&quot;bts:subscribe&quot;,data:{channel:&quot;live_trades_&quot;+pr}}))}catch(e){}
+   F.snap(g,pr);F.sn=setInterval(()=>{if(F.st==&quot;live&quot;)F.snap(g,pr)},90000)};
+  w.onmessage=e=>{if(g!==F.gen)return;let m;try{m=JSON.parse(e.data)}catch(x){return}
+   const ev=m.event,ch=String(m.channel||&quot;&quot;);
+   if(ev==&quot;data&quot;&amp;&amp;ch.indexOf(&quot;diff_order_book_&quot;)==0&amp;&amp;m.data){const d=m.data;
+    const x={t:+d.microtimestamp||(+d.timestamp*1e6)||0,at:Date.now(),b:d.bids||[],a:d.asks||[]};
+    if(F.book.live)F.ap(x);
+    F.buf.push(x);const old=x.at-30000;while(F.buf.length&amp;&amp;(F.buf[0].at<old||F.buf.length>5000))F.buf.shift();
+    if(F.book.live)bump()}
+   else if(ev==&quot;trade&quot;&amp;&amp;m.data){const d=m.data;F.tr={p:+d.price,t:+(d.microtimestamp/1000)||Date.now(),s:d.type==0?&quot;buy&quot;:&quot;sell&quot;};bump()}
+   else if(ev==&quot;bts:error&quot;&amp;&amp;ch.indexOf(&quot;diff_order_book_&quot;)==0)noPair(F,g);
+   else if(ev==&quot;bts:request_reconnect&quot;){F.stop(true);F.st=&quot;retry&quot;;F.retry(F.gen)}};
+  w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st=&quot;retry&quot;;F.book.reset();bump();F.retry(g)};
+  w.onerror=()=>{try{w.close()}catch(e){}}};
+ return F}
+
 const FD={
  bn:mkBn(&quot;bn&quot;,{fut:0,lim:5000,cap:6000,w:260,ws:(hi,s)=>WSB[hi%2]+&quot;/stream?streams=&quot;+s+&quot;@depth@100ms/&quot;+s+&quot;@aggTrade&quot;,rest:sym=>RB.map(h=>h+&quot;/depth?symbol=&quot;+sym+&quot;&amp;limit=5000&quot;)}),
  by:mkBy(&quot;by&quot;,{url:&quot;wss://stream.bybit.com/v5/public/spot&quot;,depths:[1000,200,50]}),
  // perpetual books: Binance USD-M futures (depth lives on the /public path) and Bybit linear
  bf:mkBn(&quot;bf&quot;,{fut:1,lim:1000,cap:2400,w:30,ws:(hi,s)=>&quot;wss://fstream.binance.com/public/stream?streams=&quot;+s+&quot;@depth@100ms&quot;,rest:sym=>[&quot;https://fapi.binance.com/fapi/v1/depth?symbol=&quot;+sym+&quot;&amp;limit=1000&quot;]}),
- yf:mkBy(&quot;yf&quot;,{url:&quot;wss://stream.bybit.com/v5/public/linear&quot;,depths:[500,200,50]}),
- ok:mkOk(&quot;ok&quot;),cb:mkCb(&quot;cb&quot;)};
+ yf:mkBy(&quot;yf&quot;,{url:&quot;wss://stream.bybit.com/v5/public/linear&quot;,depths:[500,200,50],perp:1}),
+ ok:mkOk(&quot;ok&quot;),cb:mkCb(&quot;cb&quot;),bg:mkBg(&quot;bg&quot;),kr:mkKr(&quot;kr&quot;),bt:mkBt(&quot;bt&quot;)};
 function startFeeds(){if(!active())return;for(const e of EXS)if(sel.on[e.id])FD[e.id].start()}
 function stopFeeds(){for(const e of EXS)FD[e.id].stop()}
 function setActive(){if(active())startFeeds();else{stopFeeds();bump()}}
@@ -2013,7 +2134,7 @@ function setSym(raw){
  let b=String(raw||&quot;&quot;).toUpperCase().replace(/[^A-Z0-9]/g,&quot;&quot;);if(b.length>4&amp;&amp;b.slice(-4)==&quot;USDT&quot;)b=b.slice(0,-4);
  if(!/^[A-Z0-9]{2,15}$/.test(b)){$(&quot;sym&quot;).value=sel.base;return}
  if(b==sel.base&amp;&amp;EXS.some(e=>FD[e.id].st!=&quot;off&quot;)){$(&quot;sym&quot;).value=b;return}
- sel.base=b;SYM=b+&quot;USDT&quot;;save();$(&quot;sym&quot;).value=b;
+ sel.base=b;SYM=b+sel.q;save();$(&quot;sym&quot;).value=b;
  OF.resetD();sel.sk=0;autoSk=0;stepsSig=&quot;&quot;;STEPS=[];save();scrolled=0;stepOpts();chips();stopFeeds();startFeeds();bump()}
 let recFor=&quot;&quot;;   // a coin joins the quick list only once its book has actually loaded, so a typo does not stay there
 function remember(){if(recFor===sel.base)return;recFor=sel.base;if(!sel.rec.includes(sel.base)){sel.rec=[sel.base].concat(sel.rec).slice(0,8);save();chips()}}
@@ -2030,6 +2151,7 @@ function rulerOpts(){const L=[0,0.25,0.5,1,2,5];if(sel.rpc&amp;&amp;!L.includes(
  $(&quot;rl&quot;).innerHTML=L.map(v=>'<option value=&quot;'+v+'&quot;'+(sel.rpc==v?&quot; selected&quot;:&quot;&quot;)+'>'+(v?&quot;±&quot;+(+v.toFixed(2))+&quot;%&quot;:&quot;Off&quot;)+'</option>').join(&quot;&quot;)}
 function rangeOpts(){const L=[0,0.25,0.5,1,2,5];if(sel.rp&amp;&amp;!L.includes(sel.rp))L.push(sel.rp);
  $(&quot;rg&quot;).innerHTML=L.map(v=>'<option value=&quot;'+v+'&quot;'+(sel.rp==v?&quot; selected&quot;:&quot;&quot;)+'>'+(v?&quot;±&quot;+v+&quot;%&quot;:&quot;Off&quot;)+'</option>').join(&quot;&quot;)}
+function qtOpts(){$(&quot;qt&quot;).innerHTML=QS.map(q=>'<option value=&quot;'+q+'&quot;'+(sel.q==q?&quot; selected&quot;:&quot;&quot;)+'>'+q+'</option>').join(&quot;&quot;)}
 function rowsOpts(){$(&quot;rw&quot;).innerHTML=[0,10,15,20,30,40,60,80].map(n=>'<option value=&quot;'+n+'&quot;'+(sel.rows==n?&quot; selected&quot;:&quot;&quot;)+'>'+(n?n+&quot; each side&quot;:&quot;Fit screen&quot;)+'</option>').join(&quot;&quot;)}
 let effA=0,effB=0,autoSk=0,autoAt=0,autoN=0,lastTk=0,STEPS=[],stepsSig=&quot;&quot;,rgSk=0,rgAt=0,rgSig=&quot;&quot;,rgTx=&quot;&quot;,lastN=0,rcExt=0,rgOn=0;
 function stepText(sk){return OF.fmtP(sk,OF.stepDec(sk))}
@@ -2053,6 +2175,8 @@ document.addEventListener(&quot;keydown&quot;,e=>{if((e.ctrlKey||e.metaKey)&amp;
 $(&quot;st&quot;).addEventListener(&quot;change&quot;,e=>{sel.sk=+e.target.value;save();bump()});
 $(&quot;rw&quot;).addEventListener(&quot;change&quot;,e=>{sel.rows=+e.target.value;save();scrolled=0;bump()});
 $(&quot;rl&quot;).addEventListener(&quot;change&quot;,e=>{sel.rpc=+e.target.value;save();bump()});
+$(&quot;qt&quot;).addEventListener(&quot;change&quot;,e=>{if(!QS.includes(e.target.value)||e.target.value==sel.q)return;sel.q=e.target.value;SYM=sel.base+sel.q;
+ OF.resetD();sel.sk=0;autoSk=0;stepsSig=&quot;&quot;;STEPS=[];save();scrolled=0;stepOpts();stopFeeds();startFeeds();bump()});
 $(&quot;rg&quot;).addEventListener(&quot;change&quot;,e=>{sel.rp=+e.target.value;autoSk=0;rgSk=0;save();scrolled=0;bump()});
 
 // ---------- the books to draw ----------
@@ -2120,7 +2244,7 @@ function compute(){
   if(tx!==rgTx){rgTx=tx;$(&quot;rgt&quot;).textContent=tx}}
  // the columns: an added-together part is one column, a side-by-side part has one per book
  for(const r of P){
-  if(r.agg){const xs=r.live.map(l=>r.xs[l]);cols.push({R:r,xi:-1,name:xs.map(exName).join(&quot; + &quot;),col:xs.length==1?EXS[xs[0]].col:&quot;#c8d2ee&quot;,xs})}
+  if(r.agg){const xs=r.live.map(l=>r.xs[l]);cols.push({R:r,xi:-1,name:xs.length>4?xs.length+&quot; exchanges&quot;:xs.map(exName).join(&quot; + &quot;),col:xs.length==1?EXS[xs[0]].col:&quot;#c8d2ee&quot;,xs})}
   else for(const l of r.live)cols.push({R:r,xi:l,name:exName(r.xs[l]),col:EXS[r.xs[l]].col,xs:[r.xs[l]]})}}
 function size(){
  const n=Math.max(1,cols.length),pc=sel.cmp?76:92;
@@ -2291,7 +2415,7 @@ $(&quot;cvw&quot;).addEventListener(&quot;scroll&quot;,()=>bump());
 
 // ---------- the side panel ----------
 const SC_={};const setT=(id,t)=>{if(SC_[id]!==t){SC_[id]=t;$(id).textContent=t}};const setH=(id,h)=>{if(SC_[id]!==h){SC_[id]=h;$(id).innerHTML=h}};
-const stText={off:&quot;off&quot;,conn:&quot;connecting…&quot;,live:&quot;live&quot;,retry:&quot;reconnecting…&quot;,nopair:&quot;not listed for this coin&quot;,limit:&quot;waiting, request limit&quot;,paused:&quot;paused&quot;,blocked:&quot;not reachable from this browser&quot;};
+const stText={off:&quot;off&quot;,conn:&quot;connecting…&quot;,live:&quot;live&quot;,retry:&quot;reconnecting…&quot;,nopair:&quot;not listed for this pair&quot;,limit:&quot;waiting, request limit&quot;,paused:&quot;paused&quot;,blocked:&quot;not reachable from this browser&quot;};
 const partName=r=>r.live.map(l=>exName(r.xs[l])).join(&quot; + &quot;);
 function side(){
  const u=sel.unit==&quot;usd&quot;?&quot;&quot;:&quot; &quot;+sel.base,sg=d=>(d>=0?&quot;+&quot;:&quot;−&quot;)+OF.fmtQ(Math.abs(d));
@@ -2321,9 +2445,9 @@ function side(){
  let m=&quot;&quot;;
  if(!R){const on=EXS.filter(e=>sel.on[e.id]);
   if(!active())m=&quot;<b>Paused</b>It restarts when you come back to this page.&quot;;
-  else if(on.length&amp;&amp;on.every(e=>FD[e.id].st==&quot;nopair&quot;))m=&quot;<b>&quot;+sel.base+&quot;/USDT is not listed here</b>Try another coin, or switch on another market.&quot;;
+  else if(on.length&amp;&amp;on.every(e=>FD[e.id].st==&quot;nopair&quot;))m=&quot;<b>&quot;+sel.base+&quot;/&quot;+sel.q+&quot; is not listed here</b>Try another coin or quote, or switch on another market.&quot;;
   else if(on.some(e=>FD[e.id].st==&quot;limit&quot;))m=&quot;<b>Waiting</b>Binance asked for fewer requests. The book loads again in a moment.&quot;;
-  else m=&quot;<b>Connecting…</b>Loading the order book for &quot;+sel.base+&quot;/USDT.&quot;;}
+  else m=&quot;<b>Connecting…</b>Loading the order book for &quot;+sel.base+&quot;/&quot;+sel.q+&quot;.&quot;;}
  setH(&quot;msg&quot;,m)}
 
 // ---------- loop ----------
@@ -2336,7 +2460,7 @@ function tick(){
 setInterval(()=>{if(active())dirty=true},1000);   // the book itself marks the page dirty on every update; this only keeps the status text fresh
 setInterval(tick,100);
 // a Binance book only covers the nearest levels; once the price has moved a long way the part still known gets thin, so load it again
-setInterval(()=>{for(const id of [&quot;bn&quot;,&quot;bf&quot;]){const f=FD[id];if(active()&amp;&amp;f.st==&quot;live&quot;&amp;&amp;sel.on[id]&amp;&amp;Date.now()-f.snapAt>45000&amp;&amp;f.cov0<Infinity&amp;&amp;OF.live({on:true,book:f.book})&amp;&amp;covDist(f.book)<f.cov0*.5)f.resync(f.gen,SYM)}},2000);
+setInterval(()=>{for(const id of [&quot;bn&quot;,&quot;bf&quot;,&quot;bg&quot;,&quot;kr&quot;]){const f=FD[id];if(active()&amp;&amp;f.st==&quot;live&quot;&amp;&amp;sel.on[id]&amp;&amp;Date.now()-f.snapAt>45000&amp;&amp;f.cov0<Infinity&amp;&amp;OF.live({on:true,book:f.book})&amp;&amp;covDist(f.book)<f.cov0*.5)f.resync(f.gen,f.sym)}},2000);
 window.addEventListener(&quot;resize&quot;,()=>{scrolled=0;bump()});
 try{new ResizeObserver(()=>bump()).observe(lw)}catch(e){}
 
@@ -2345,7 +2469,7 @@ try{new ResizeObserver(()=>bump()).observe(lw)}catch(e){}
  if(!r||!r.ok)return;const a=await r.json(),s=new Set();for(const x of a)if(/USDT$/.test(x.symbol)&amp;&amp;x.symbol.length>5)s.add(x.symbol.slice(0,-4));
  $(&quot;syl&quot;).innerHTML=[...s].sort().map(b=>'<option value=&quot;'+b+'&quot;>').join(&quot;&quot;)}catch(e){}})();
 
-$(&quot;sym&quot;).value=sel.base;chips();segs();rangeOpts();rulerOpts();rowsOpts();stepOpts();
+$(&quot;sym&quot;).value=sel.base;qtOpts();chips();segs();rangeOpts();rulerOpts();rowsOpts();stepOpts();
 startFeeds();bump();tick();
 </script>
 </body>
