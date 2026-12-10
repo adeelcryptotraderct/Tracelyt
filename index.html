@@ -1652,6 +1652,7 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
 .lg i{display:inline-block;width:12px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
 @media(max-width:900px){body{overflow-y:auto}#main{flex-direction:column;flex:none}#lw{overflow:visible;flex:none}#side{width:auto;border-left:0;border-top:1px solid var(--line);overflow:visible}#live{margin-left:0}#dl{position:static}}
 @media(max-width:760px){#bar{padding-right:14px}}
+#rgt{font-size:11px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1662,7 +1663,8 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
  <div class=&quot;grp seg&quot; id=&quot;exs&quot; title=&quot;Which exchanges to include&quot;></div>
  <div class=&quot;grp seg&quot; id=&quot;md&quot;></div>
  <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Step</span><select id=&quot;st&quot; title=&quot;Group nearby prices into one row. Auto picks a step that fits the screen&quot;></select></div>
- <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Rows</span><select id=&quot;rw&quot; title=&quot;How many price rows to show on each side of the price&quot;></select></div>
+ <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Range</span><select id=&quot;rg&quot; title=&quot;Show this share of the price on each side, for example ±1%. The step and the number of rows follow the price by themselves. Off: use Step and Rows yourself&quot;></select><span class=&quot;mut&quot; id=&quot;rgt&quot;></span></div>
+ <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Rows</span><select id=&quot;rw&quot; title=&quot;How many price rows to show on each side of the price. With Range on, this is the most rows shown&quot;></select></div>
  <div id=&quot;live&quot;><i></i><span id=&quot;lt&quot;>connecting</span></div>
 </div>
 <div id=&quot;main&quot;>
@@ -1690,6 +1692,7 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
    <p>The brighter a size cell, the bigger that order is compared with the biggest one on screen. Bars show the same size, or the running total away from the price when you pick &quot;Running total&quot;. When books are added together the bar is cut into one part per exchange, separated by thin dark lines.</p>
    <p>Strips: the small cells to the left of the size show how much each exchange has on that row, in the same order as the dots in the title row.</p>
    <p>Step groups nearby prices into one row, from one tick up to 10% of the price. Drag the price column up or down to change it, or use the Step box.</p>
+   <p>Range shows a share of the price on each side, for example ±1%. Step and rows are picked for you and change by themselves as the price moves, so the ladder keeps covering the same share. Set it to Off to choose Step and Rows yourself. If the feeds are not deep enough for the range, the bar tells you how far they reach.</p>
    <p>The two dashed lines are the depth rulers. Drag each one towards the price to look at nearby orders only, or away to see more. Each label shows the total inside the ruler, how far it is from the price, and the depth delta. Rows outside a ruler fade and do not count.</p>
    <p>Depth curve: the line is the running total away from the price, and the shading under it is the same thing as an area.</p>
    <p>An amber corner on a size cell means some exchange does not reach that price (its feed is too short), so the row only holds what the others know. Switch an exchange off if you do not want that. Binance and Bybit only send the nearest orders; OKX sends up to a few thousand levels; Coinbase sends its whole book, which is what lets a wide step show far prices.</p>
@@ -1863,8 +1866,8 @@ const $=id=>document.getElementById(id);
 const ST=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},SV=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const DEFREC=[&quot;BTC&quot;,&quot;ETH&quot;,&quot;SOL&quot;,&quot;BNB&quot;,&quot;XRP&quot;,&quot;DOGE&quot;];
-let sel=Object.assign({base:&quot;BTC&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
-sel.on=Object.assign({},ON0,sel.on);delete sel.step;sel.sk=+sel.sk>0?+sel.sk:0;
+let sel=Object.assign({base:&quot;BTC&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
+sel.on=Object.assign({},ON0,sel.on);delete sel.step;sel.sk=+sel.sk>0?+sel.sk:0;sel.rp=+sel.rp>0?+sel.rp:0;
 if(![0,1,2].includes(sel.cmp))sel.cmp=0;
 if(!/^[A-Z0-9]{2,15}$/.test(sel.base))sel.base=&quot;BTC&quot;;
 if(!Array.isArray(sel.rec))sel.rec=DEFREC.slice();
@@ -2021,8 +2024,10 @@ function segs(){
  sg(&quot;un&quot;,&quot;unit&quot;,[[&quot;coin&quot;,&quot;Coin&quot;],[&quot;usd&quot;,&quot;USD&quot;]]);sg(&quot;bs&quot;,&quot;bars&quot;,[[&quot;lvl&quot;,&quot;Row size&quot;],[&quot;cum&quot;,&quot;Running total&quot;],[&quot;off&quot;,&quot;Off&quot;]]);sg(&quot;hm&quot;,&quot;hm&quot;,[[1,&quot;On&quot;],[0,&quot;Off&quot;]]);sg(&quot;sp&quot;,&quot;strips&quot;,[[1,&quot;On&quot;],[0,&quot;Off&quot;]]);
  sg(&quot;ht&quot;,&quot;heat&quot;,[[&quot;x&quot;,&quot;Both together&quot;],[&quot;i&quot;,&quot;Each own&quot;]]);sg(&quot;dn&quot;,&quot;dline&quot;,[[0,&quot;Off&quot;],[1,&quot;On&quot;]]);sg(&quot;pr&quot;,&quot;dim&quot;,[[0,&quot;Normal&quot;],[1,&quot;Dim&quot;]]);
  sg(&quot;al&quot;,&quot;align&quot;,[[&quot;levels&quot;,&quot;Levels&quot;],[&quot;center&quot;,&quot;Centre&quot;],[&quot;last&quot;,&quot;Last price&quot;]]);sg(&quot;cm&quot;,&quot;cmp&quot;,[[0,&quot;Normal&quot;],[1,&quot;Compact&quot;],[2,&quot;Tight&quot;]])}
+function rangeOpts(){const L=[0,0.25,0.5,1,2,5];if(sel.rp&amp;&amp;!L.includes(sel.rp))L.push(sel.rp);
+ $(&quot;rg&quot;).innerHTML=L.map(v=>'<option value=&quot;'+v+'&quot;'+(sel.rp==v?&quot; selected&quot;:&quot;&quot;)+'>'+(v?&quot;±&quot;+v+&quot;%&quot;:&quot;Off&quot;)+'</option>').join(&quot;&quot;)}
 function rowsOpts(){$(&quot;rw&quot;).innerHTML=[0,10,15,20,30,40,60,80].map(n=>'<option value=&quot;'+n+'&quot;'+(sel.rows==n?&quot; selected&quot;:&quot;&quot;)+'>'+(n?n+&quot; each side&quot;:&quot;Fit screen&quot;)+'</option>').join(&quot;&quot;)}
-let autoSk=0,autoAt=0,autoN=0,lastTk=0,STEPS=[],stepsSig=&quot;&quot;;
+let autoSk=0,autoAt=0,autoN=0,lastTk=0,STEPS=[],stepsSig=&quot;&quot;,rgSk=0,rgAt=0,rgSig=&quot;&quot;,rgTx=&quot;&quot;,lastN=0;
 function stepText(sk){return OF.fmtP(sk,OF.stepDec(sk))}
 function stepOpts(){lastTk=OF.tickKey();
  $(&quot;st&quot;).innerHTML='<option value=&quot;0&quot;>Auto'+(autoSk?&quot; (&quot;+stepText(autoSk)+&quot;)&quot;:&quot;&quot;)+'</option>'+STEPS.map(k=>'<option value=&quot;'+k+'&quot;>'+stepText(k)+'</option>').join(&quot;&quot;);
@@ -2043,6 +2048,7 @@ $(&quot;sym&quot;).addEventListener(&quot;focus&quot;,e=>e.target.select());
 document.addEventListener(&quot;keydown&quot;,e=>{if((e.ctrlKey||e.metaKey)&amp;&amp;String(e.key).toLowerCase()==&quot;k&quot;){e.preventDefault();$(&quot;sym&quot;).focus()}});
 $(&quot;st&quot;).addEventListener(&quot;change&quot;,e=>{sel.sk=+e.target.value;save();bump()});
 $(&quot;rw&quot;).addEventListener(&quot;change&quot;,e=>{sel.rows=+e.target.value;save();scrolled=0;bump()});
+$(&quot;rg&quot;).addEventListener(&quot;change&quot;,e=>{sel.rp=+e.target.value;autoSk=0;rgSk=0;save();scrolled=0;bump()});
 
 // ---------- the books to draw ----------
 const cv=$(&quot;cv&quot;),ctx=cv.getContext(&quot;2d&quot;),lw=$(&quot;lw&quot;);
@@ -2068,11 +2074,20 @@ function compute(){
  if(spot.length&amp;&amp;perp.length){const sb=OF.best(FD[EXS[spot[0]].id].book),sm=(sb.bb+sb.ba)/2;perp=perp.filter(i=>{const b=OF.best(FD[EXS[i].id].book),m=(b.bb+b.ba)/2;return m/sm>.8&amp;&amp;m/sm<1.25})}
  const groups=[];if(spot.length)groups.push({xs:spot,mode:sel.mode});for(const i of perp)groups.push({xs:[i],mode:&quot;agg&quot;});
  if(!groups.length)return;
+ let midK=0;
  {let bb=-1,ba=Infinity;for(const i of L){const b=OF.best(FD[EXS[i].id].book);if(b.bb>bb)bb=b.bb;if(b.ba<ba)ba=b.ba}
+  midK=(bb+ba)/2;
   const sg=Math.round(Math.log10(Math.max(1,(bb+ba)/2))*3)+&quot;:&quot;+OF.D();if(sg!==stepsSig){stepsSig=sg;STEPS=OF.steps((bb+ba)/2);stepOpts()}}
  let sk;
+ // Range: the ladder always covers this share of the price on each side. The step and the number of rows follow the price by themselves
+ const N0=N,rng=sel.rp>0&amp;&amp;midK>0?midK*sel.rp/100:0,need=v=>Math.max(3,Math.ceil(rng/v-1e-9));
  if(sel.sk>0){if(!STEPS.includes(sel.sk)){sel.sk=nearStep(sel.sk);$(&quot;st&quot;).value=String(sel.sk)}sk=sel.sk}
+ else if(rng>0){
+  const sig=sel.rp+&quot;:&quot;+N0+&quot;:&quot;+stepsSig,nd=rgSk?need(rgSk):0;
+  if(!rgSk||rgSig!=sig||nd>N0||(nd<=N0*.45&amp;&amp;Date.now()-rgAt>3000)){let pick=STEPS[STEPS.length-1];for(const v of STEPS){if(need(v)<=N0){pick=v;break}}rgSk=pick;rgSig=sig;rgAt=Date.now();autoSk=pick;const o=$(&quot;st&quot;).options[0];if(o)o.textContent=&quot;Auto (&quot;+stepText(pick)+&quot;)&quot;}
+  sk=rgSk}
  else{if(!autoSk||autoN!=N||Date.now()-autoAt>3000){autoSk=OF.autoStep(groups[0].xs.map(i=>exo[i]),N,true);autoN=N;autoAt=Date.now();const o=$(&quot;st&quot;).options[0];if(o)o.textContent=&quot;Auto (&quot;+stepText(autoSk)+&quot;)&quot;}sk=autoSk}
+ if(rng>0){N=Math.min(sel.sk>0?80:N0,need(sk));if(N!==lastN){lastN=N;scrolled=0}}
  const shared=sel.align==&quot;levels&quot;?OF.anchors(groups.flatMap(g=>g.xs.map(i=>exo[i])),sk):null;
  for(const g of groups){
   const o={ex:g.xs.map(i=>exo[i]),mode:g.mode,sk,n:N,unit:sel.unit,heat:sel.heat,ka:sel.ra,kb:sel.rb,ext:true};
@@ -2080,6 +2095,9 @@ function compute(){
   else if(sel.align==&quot;last&quot;){const lt=lastTradeOf(g.xs);if(lt)o.pivot=OF.key(lt.p)}
   const r=OF.build(o);if(!r)continue;r.xs=g.xs;r.dec=OF.stepDec(sk);P.push(r)}
  if(!P.length)return;R=P[0];remember();
+ {let tx=&quot;&quot;;if(rng>0){let wd=-1;R.live.forEach((i,j)=>{const c=R.per[j].cov,b=R.per[j],d=Math.min(c.lo!=null?b.bb-c.lo:1e18,c.hi!=null?c.hi-b.ba:1e18);if(d>wd)wd=d});
+   tx=&quot;±&quot;+sel.rp+&quot;% = &quot;+OF.fmtP(Math.round(rng),OF.stepDec(sk))+&quot; · step &quot;+stepText(sk)+&quot; · &quot;+N+&quot; rows&quot;+(wd<rng?&quot; · deepest feed reaches ±&quot;+(wd/midK*100).toFixed(2)+&quot;%&quot;:&quot;&quot;)}
+  if(tx!==rgTx){rgTx=tx;$(&quot;rgt&quot;).textContent=tx}}
  // the columns: an added-together part is one column, a side-by-side part has one per book
  for(const r of P){
   if(r.agg){const xs=r.live.map(l=>r.xs[l]);cols.push({R:r,xi:-1,name:xs.map(exName).join(&quot; + &quot;),col:xs.length==1?EXS[xs[0]].col:&quot;#c8d2ee&quot;,xs})}
@@ -2305,7 +2323,7 @@ try{new ResizeObserver(()=>bump()).observe(lw)}catch(e){}
  if(!r||!r.ok)return;const a=await r.json(),s=new Set();for(const x of a)if(/USDT$/.test(x.symbol)&amp;&amp;x.symbol.length>5)s.add(x.symbol.slice(0,-4));
  $(&quot;syl&quot;).innerHTML=[...s].sort().map(b=>'<option value=&quot;'+b+'&quot;>').join(&quot;&quot;)}catch(e){}})();
 
-$(&quot;sym&quot;).value=sel.base;chips();segs();rowsOpts();stepOpts();
+$(&quot;sym&quot;).value=sel.base;chips();segs();rangeOpts();rowsOpts();stepOpts();
 startFeeds();bump();tick();
 </script>
 </body>
@@ -3585,6 +3603,12 @@ const dk=t=>{const d=new Date(t);return d.getFullYear()+&quot;-&quot;+String(d.g
 const ldt=t=>new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16);
 const sessOf=t=>{const h=new Date(t).getUTCHours();return h<7?&quot;Asia&quot;:h<12?&quot;London&quot;:h<21?&quot;New York&quot;:&quot;Asia&quot;};
 const pipDef=s=>/XAU|GOLD/i.test(s)?0.1:/JPY/i.test(s)?0.01:0.0001;
+// lot size helpers. A forex pair is two fiat codes (EURUSD). Gold, silver, coins and indices are priced in dollars.
+const FIAT=&quot;USD EUR GBP JPY CHF CAD AUD NZD SEK NOK DKK MXN ZAR TRY CNH SGD HKD PLN HUF CZK&quot;.split(&quot; &quot;);
+const pairOf=s=>{const m=String(s||&quot;&quot;).toUpperCase().replace(/[^A-Z]/g,&quot;&quot;).match(/^([A-Z]{3})([A-Z]{3})/);return m&amp;&amp;FIAT.includes(m[1])&amp;&amp;FIAT.includes(m[2])?[m[1],m[2]]:null};
+const lotDef=s=>/XAU|GOLD/i.test(s)?100:/XAG|SILVER/i.test(s)?5000:pairOf(s)?100000:1;   // units in 1 lot
+const qMode=s=>{const p=pairOf(s);return !p||p[1]==&quot;USD&quot;?&quot;u&quot;:p[0]==&quot;USD&quot;?&quot;i&quot;:&quot;x&quot;};          // u: result already in $, i: divide by price (USDJPY), x: cross pair, needs a rate
+const qCur=s=>{const p=pairOf(s);return p?p[1]:&quot;quote currency&quot;};
 const hue=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,11);
 const sm=()=>innerWidth<=600,usd0=v=>(v<0?&quot;-&quot;:v>0?&quot;+&quot;:&quot;&quot;)+&quot;$&quot;+n2(Math.abs(v),0);
 const dots=n=>`<i class=&quot;cf&quot;>${&quot;●&quot;.repeat(n)}<s>${&quot;●&quot;.repeat(5-n)}</s></i>`;
@@ -3621,17 +3645,19 @@ async function delTrade(id){
 const getImgs=id=>idb(&quot;imgs&quot;,&quot;readonly&quot;,s=>s.index(&quot;t&quot;).getAll(id)).then(a=>a.sort((x,y)=>x.i-y.i).map(x=>x.b));
 
 /* ---------- result maths ---------- */
-// qty: size is coin quantity. usd: size is dollars (position value). pips: size is the whole position (100%), closes are % of it and $ come from $ per pip.
+// qty: size is coin quantity. usd: size is dollars (position value). lot: size is lots, 1 lot = lotU units, closes are lots. pips (old trades only): size is the whole position (100%), closes are % of it and $ come from $ per pip.
 function calc(t){
  const dir=t.side==&quot;short&quot;?-1:1,e=+t.entry||0,sz=+t.size||0,ps=+t.pipSize||0.0001,vp=+t.pipVal||0;
  const cl=(t.closes||[]).filter(c=>+c.amt>0&amp;&amp;+c.price>0);let g=0,pips=0,done=0;
+ const lu=+t.lotU||lotDef(t.inst),qm=qMode(t.inst),rt=p=>qm==&quot;i&quot;?1/p:qm==&quot;x&quot;?(+t.qr||0):1;
  for(const c of cl){const a=+c.amt,p=+c.price;done+=a;
   if(t.st==&quot;qty&quot;)g+=dir*(p-e)*a;
   else if(t.st==&quot;usd&quot;)g+=e?dir*(p-e)*a/e:0;
+  else if(t.st==&quot;lot&quot;)g+=dir*(p-e)*a*lu*rt(p);
   else{const pp=dir*(p-e)/ps;pips+=pp*a/100;g+=pp*vp*a/100}}
  const total=t.st==&quot;pips&quot;?100:sz,rem=Math.max(0,total-done),net=g-(+t.fees||0);
  let risk=0;const sl=+t.sl;
- if(sl&amp;&amp;e){const dd=Math.abs(e-sl);risk=t.st==&quot;qty&quot;?dd*sz:t.st==&quot;usd&quot;?dd/e*sz:dd/ps*vp}
+ if(sl&amp;&amp;e){const dd=Math.abs(e-sl);risk=t.st==&quot;qty&quot;?dd*sz:t.st==&quot;usd&quot;?dd/e*sz:t.st==&quot;lot&quot;?dd*sz*lu*rt(sl):dd/ps*vp}
  return{pnl:net,gross:g,pips,rem,total,done,risk,r:risk?net/risk:null,closedFull:cl.length>0&amp;&amp;rem<=total*1e-6}
 }
 function stats(ts){
@@ -3732,8 +3758,8 @@ const txt=s=>s?`<div style=&quot;white-space:pre-wrap&quot;>${esc(s)}</div>`:&qu
 async function detail(id){
  const tk=++rtok,t=T.find(x=>x.id==id);if(!t){V.innerHTML=`<p class=&quot;mut&quot;>Trade not found.</p>`;return}
  const c=calc(t),imgs=await getImgs(id);if(tk!=rtok)return;
- const pl=Object.fromEntries(P3),unit=t.st==&quot;qty&quot;?&quot;coins&quot;:t.st==&quot;usd&quot;?&quot;$&quot;:&quot;position&quot;;
- const closes=(t.closes||[]).map((x,i)=>{const one=calc({...t,closes:[x],fees:0});return`<tr><td>TP${i+1}</td><td>${n2(x.amt,6)}${t.st==&quot;pips&quot;?&quot;%&quot;:&quot;&quot;}</td><td>${n2(x.price,8)}</td><td class=&quot;${cl(one.gross)}&quot;>${usd(one.gross)}</td><td>${esc(x.note||&quot;&quot;)}</td></tr>`}).join(&quot;&quot;);
+ const pl=Object.fromEntries(P3),unit=t.st==&quot;qty&quot;?&quot;coins&quot;:t.st==&quot;usd&quot;?&quot;$&quot;:t.st==&quot;lot&quot;?&quot;lot (&quot;+n2(t.size*(+t.lotU||lotDef(t.inst)),4)+&quot; units)&quot;:&quot;position&quot;;
+ const closes=(t.closes||[]).map((x,i)=>{const one=calc({...t,closes:[x],fees:0});return`<tr><td>TP${i+1}</td><td>${n2(x.amt,6)}${t.st==&quot;pips&quot;?&quot;%&quot;:t.st==&quot;lot&quot;?&quot; lot&quot;:&quot;&quot;}</td><td>${n2(x.price,8)}</td><td class=&quot;${cl(one.gross)}&quot;>${usd(one.gross)}</td><td>${esc(x.note||&quot;&quot;)}</td></tr>`}).join(&quot;&quot;);
  V.innerHTML=`<div class=&quot;row&quot;><button class=&quot;btn ghost&quot; data-go=&quot;#/trades&quot;>‹ Trades</button><button class=&quot;btn&quot; data-go=&quot;#/edit/${id}&quot;>Edit</button><button class=&quot;btn ghost&quot; id=&quot;del&quot; data-id=&quot;${id}&quot;>Delete</button></div>
 <section class=&quot;card hero ${t.status==&quot;closed&quot;?t.pnl>0?&quot;w&quot;:t.pnl<0?&quot;l&quot;:&quot;&quot;:&quot;o&quot;}&quot;><div class=&quot;row&quot; style=&quot;justify-content:space-between&quot;><div><h3 style=&quot;font-size:20px&quot;><span class=&quot;ci&quot; data-i=&quot;${esc(t.inst.charAt(0).toUpperCase())}&quot; style=&quot;--ah:${hue(t.inst)}&quot;>${esc(t.inst)}</span> <i class=&quot;sd ${t.side}&quot;>${t.side}</i></h3><span class=&quot;mut&quot;>${new Date(t.oAt).toLocaleString()} · ${esc(t.sess||&quot;&quot;)} · ${esc(t.accN||&quot;&quot;)}</span></div><div style=&quot;text-align:right&quot;><div class=&quot;big ${t.status==&quot;closed&quot;?cl(t.pnl):&quot;mut&quot;}&quot; ${t.status==&quot;closed&quot;?`data-cu=&quot;${t.pnl}&quot; data-f=&quot;usd&quot;`:&quot;&quot;}>${t.status==&quot;closed&quot;?&quot;0&quot;:&quot;Open&quot;}</div><span class=&quot;mut&quot;>${c.r!=null&amp;&amp;t.status==&quot;closed&quot;?n2(c.r)+&quot;R · &quot;:&quot;&quot;}${t.st==&quot;pips&quot;&amp;&amp;t.closes.length?n2(c.pips,1)+&quot; pips · &quot;:&quot;&quot;}${dots(t.conf||0)}</span></div></div>
 <div class=&quot;tags&quot;><span class=&quot;en&quot;>Entry ${n2(t.entry,8)}</span>${t.sl?`<span class=&quot;sl&quot;>SL ${n2(t.sl,8)}</span>`:&quot;&quot;}${t.tp?`<span class=&quot;tp&quot;>TP ${n2(t.tp,8)}</span>`:&quot;&quot;}<span>Size ${n2(t.size,6)} ${unit}</span>${t.fees?`<span>Fees $${n2(t.fees)}</span>`:&quot;&quot;}${t.stratN?`<span>Strategy: ${esc(t.stratN)}</span>`:&quot;&quot;}${(t.emo||[]).map(e=>`<span>${esc(e)}</span>`).join(&quot;&quot;)}</div></section>
@@ -3747,11 +3773,11 @@ ${sec(&quot;Review&quot;,`<p><b>Did I follow my plan?</b> ${esc({yes:&quot;Yes&q
 }
 
 /* ---------- trade form ---------- */
-const blank=()=>({id:uid(),acc:(cfg.accs[0]||{}).id||&quot;&quot;,inst:&quot;&quot;,side:&quot;long&quot;,sess:sessOf(Date.now()),oAtS:ldt(Date.now()),st:&quot;usd&quot;,size:&quot;&quot;,entry:&quot;&quot;,sl:&quot;&quot;,tp:&quot;&quot;,pipSize:&quot;&quot;,pipVal:&quot;&quot;,fees:&quot;&quot;,conf:3,strat:&quot;&quot;,stK:[],rK:[],emo:[],why:&quot;&quot;,mp:{pre:[],dur:[],cls:[]},mn:{pre:&quot;&quot;,dur:&quot;&quot;,cls:&quot;&quot;},closes:[],cAtS:&quot;&quot;,plan:&quot;&quot;,fav:&quot;&quot;,good:&quot;&quot;,bad:&quot;&quot;,imgs:[]});
+const blank=()=>({id:uid(),acc:(cfg.accs[0]||{}).id||&quot;&quot;,inst:&quot;&quot;,side:&quot;long&quot;,sess:sessOf(Date.now()),oAtS:ldt(Date.now()),st:&quot;usd&quot;,size:&quot;&quot;,entry:&quot;&quot;,sl:&quot;&quot;,tp:&quot;&quot;,pipSize:&quot;&quot;,pipVal:&quot;&quot;,lotU:&quot;&quot;,qr:&quot;&quot;,fees:&quot;&quot;,conf:3,strat:&quot;&quot;,stK:[],rK:[],emo:[],why:&quot;&quot;,mp:{pre:[],dur:[],cls:[]},mn:{pre:&quot;&quot;,dur:&quot;&quot;,cls:&quot;&quot;},closes:[],cAtS:&quot;&quot;,plan:&quot;&quot;,fav:&quot;&quot;,good:&quot;&quot;,bad:&quot;&quot;,imgs:[]});
 const num=v=>v===&quot;&quot;||v==null?0:+v;
 function build(){
  const a=cfg.accs.find(x=>x.id==F.acc),s=cfg.strats.find(x=>x.id==F.strat);
- const t={id:F.id,acc:F.acc,accN:a?a.n:&quot;&quot;,inst:F.inst.trim(),side:F.side,sess:F.sess,oAt:new Date(F.oAtS).getTime()||Date.now(),st:F.st,size:num(F.size),entry:num(F.entry),sl:num(F.sl),tp:num(F.tp),pipSize:num(F.pipSize)||pipDef(F.inst),pipVal:num(F.pipVal),fees:num(F.fees),conf:F.conf,strat:F.strat,stratN:s?s.n:&quot;&quot;,stK:F.stK,stA:s?s.c:[],rK:F.rK,rA:cfg.rules.map(r=>r.t),emo:F.emo,why:F.why,mp:F.mp,mn:F.mn,closes:F.closes.filter(c=>num(c.amt)>0&amp;&amp;num(c.price)>0).map(c=>({amt:num(c.amt),price:num(c.price),note:c.note||&quot;&quot;})),plan:F.plan,fav:F.fav,good:F.good,bad:F.bad,imgN:F.imgs.length};
+ const t={id:F.id,acc:F.acc,accN:a?a.n:&quot;&quot;,inst:F.inst.trim(),side:F.side,sess:F.sess,oAt:new Date(F.oAtS).getTime()||Date.now(),st:F.st,size:num(F.size),entry:num(F.entry),sl:num(F.sl),tp:num(F.tp),pipSize:num(F.pipSize)||pipDef(F.inst),pipVal:num(F.pipVal),lotU:F.st==&quot;lot&quot;?(num(F.lotU)||lotDef(F.inst)):0,qr:F.st==&quot;lot&quot;?num(F.qr):0,fees:num(F.fees),conf:F.conf,strat:F.strat,stratN:s?s.n:&quot;&quot;,stK:F.stK,stA:s?s.c:[],rK:F.rK,rA:cfg.rules.map(r=>r.t),emo:F.emo,why:F.why,mp:F.mp,mn:F.mn,closes:F.closes.filter(c=>num(c.amt)>0&amp;&amp;num(c.price)>0).map(c=>({amt:num(c.amt),price:num(c.price),note:c.note||&quot;&quot;})),plan:F.plan,fav:F.fav,good:F.good,bad:F.bad,imgN:F.imgs.length};
  const c=calc(t);t.pnl=c.pnl;t.r=c.r;t.pips=c.pips;t.status=c.closedFull?&quot;closed&quot;:&quot;open&quot;;
  t.cAt=t.closes.length?(F.cAtS?new Date(F.cAtS).getTime():Date.now()):0;
  return t;
@@ -3775,8 +3801,9 @@ ${fld(&quot;Opened at&quot;,inp(&quot;oAtS&quot;,&quot;datetime-local&quot;))}
 ${fld(&quot;Entry price&quot;,inp(&quot;entry&quot;,&quot;number&quot;,'step=&quot;any&quot; min=&quot;0&quot;'))}
 ${fld(&quot;Stop loss (optional)&quot;,inp(&quot;sl&quot;,&quot;number&quot;,'step=&quot;any&quot; min=&quot;0&quot;'))}
 ${fld(&quot;Take profit plan (optional)&quot;,inp(&quot;tp&quot;,&quot;number&quot;,'step=&quot;any&quot; min=&quot;0&quot;'))}
-${fld(&quot;Position size in&quot;,seg(&quot;st&quot;,[[&quot;qty&quot;,&quot;Coin quantity&quot;],[&quot;usd&quot;,&quot;Dollars&quot;],[&quot;pips&quot;,&quot;Pips&quot;]]))}
+${fld(&quot;Position size in&quot;,seg(&quot;st&quot;,[[&quot;qty&quot;,&quot;Coin quantity&quot;],[&quot;usd&quot;,&quot;Dollars&quot;],[&quot;lot&quot;,&quot;Lot size&quot;]].concat(F.st==&quot;pips&quot;?[[&quot;pips&quot;,&quot;Pips (old)&quot;]]:[])))}
 ${fld('<span id=&quot;szl&quot;></span>',inp(&quot;size&quot;,&quot;number&quot;,'step=&quot;any&quot; min=&quot;0&quot;'))}
+<div id=&quot;lotx&quot; class=&quot;grid&quot; style=&quot;grid-column:1/-1&quot;>${fld(&quot;1 lot = how many units&quot;,inp(&quot;lotU&quot;,&quot;number&quot;,'step=&quot;any&quot; min=&quot;0&quot;'))}<div id=&quot;qrf&quot;>${fld('<span id=&quot;qrl&quot;></span>',inp(&quot;qr&quot;,&quot;number&quot;,'step=&quot;any&quot; min=&quot;0&quot;'))}</div><p class=&quot;mut&quot; id=&quot;lotinfo&quot; style=&quot;grid-column:1/-1;margin:0&quot;></p></div>
 <div id=&quot;pipx&quot; class=&quot;grid&quot; style=&quot;grid-column:1/-1&quot;>${fld(&quot;Pip size&quot;,inp(&quot;pipSize&quot;,&quot;number&quot;,'step=&quot;any&quot; placeholder=&quot;XAU 0.1, forex 0.0001&quot;'))}${fld(&quot;$ per pip for your full position&quot;,inp(&quot;pipVal&quot;,&quot;number&quot;,'step=&quot;any&quot;'))}</div>
 ${fld(&quot;Fees in $ (optional)&quot;,inp(&quot;fees&quot;,&quot;number&quot;,'step=&quot;any&quot; min=&quot;0&quot;'))}
 ${fld(&quot;Confidence&quot;,seg(&quot;conf&quot;,[[1,&quot;1&quot;],[2,&quot;2&quot;],[3,&quot;3&quot;],[4,&quot;4&quot;],[5,&quot;5&quot;]]))}
@@ -3796,18 +3823,32 @@ function stUI(){
  $(&quot;#rk&quot;).innerHTML=cfg.rules.length?chk(cfg.rules.map(r=>r.t),F.rK,&quot;rK&quot;):`<span class=&quot;mut&quot;>No rules yet. Add them in Strategy Lab.</span>`;
 }
 function modeUI(){
- $(&quot;#szl&quot;).textContent=F.st==&quot;qty&quot;?&quot;Quantity (coins)&quot;:F.st==&quot;usd&quot;?&quot;Amount in $&quot;:&quot;Position (100 = whole position)&quot;;
+ $(&quot;#szl&quot;).textContent=F.st==&quot;qty&quot;?&quot;Quantity (coins)&quot;:F.st==&quot;usd&quot;?&quot;Amount in $&quot;:F.st==&quot;lot&quot;?&quot;Lot size (for example 0.10)&quot;:&quot;Position (100 = whole position)&quot;;
  $(&quot;#pipx&quot;).style.display=F.st==&quot;pips&quot;?&quot;&quot;:&quot;none&quot;;
+ $(&quot;#lotx&quot;).style.display=F.st==&quot;lot&quot;?&quot;&quot;:&quot;none&quot;;
  if(F.st==&quot;pips&quot;&amp;&amp;!F.size){F.size=100;$('[data-k=&quot;size&quot;]').value=100}
  closesUI();previewUI();
 }
 function closesUI(){
- const u=F.st==&quot;qty&quot;?&quot;Quantity&quot;:F.st==&quot;usd&quot;?&quot;$ amount&quot;:&quot;% of position&quot;;
+ const u=F.st==&quot;qty&quot;?&quot;Quantity&quot;:F.st==&quot;usd&quot;?&quot;$ amount&quot;:F.st==&quot;lot&quot;?&quot;Lots closed&quot;:&quot;% of position&quot;;
  $(&quot;#cl&quot;).innerHTML=F.closes.map((c,i)=>`<div class=&quot;lr&quot;><span class=&quot;tp&quot;>TP${i+1}</span><input data-cl=&quot;${i}|amt&quot; type=&quot;number&quot; step=&quot;any&quot; placeholder=&quot;${u}&quot; value=&quot;${esc(c.amt)}&quot;><input data-cl=&quot;${i}|price&quot; type=&quot;number&quot; step=&quot;any&quot; placeholder=&quot;Exit price&quot; value=&quot;${esc(c.price)}&quot;><input data-cl=&quot;${i}|note&quot; placeholder=&quot;Level or reason&quot; value=&quot;${esc(c.note)}&quot;><button type=&quot;button&quot; class=&quot;x&quot; data-rmcl=&quot;${i}&quot;>×</button></div>`).join(&quot;&quot;)||`<p class=&quot;mut&quot;>No exits yet.</p>`;
 }
+function lotUI(t){
+ const on=F.st==&quot;lot&quot;,qm=qMode(F.inst),lu=num(F.lotU)||lotDef(F.inst);
+ $(&quot;#qrf&quot;).style.display=on&amp;&amp;qm==&quot;x&quot;?&quot;&quot;:&quot;none&quot;;
+ $(&quot;#qrl&quot;).textContent=&quot;$ value of 1 &quot;+qCur(F.inst)+(qm==&quot;x&quot;?&quot; (needed for this pair)&quot;:&quot;&quot;);
+ $('[data-k=&quot;lotU&quot;]').placeholder=&quot;Auto: &quot;+n2(lotDef(F.inst));
+ if(!on){$(&quot;#lotinfo&quot;).textContent=&quot;&quot;;return}
+ const lots=num(F.size),e=num(F.entry);if(!(lots>0)){$(&quot;#lotinfo&quot;).textContent=&quot;Type your lot size. 1 lot = &quot;+n2(lu)+&quot; units&quot;+(F.inst.trim()?&quot; for &quot;+F.inst.trim().toUpperCase():&quot;&quot;)+&quot;. Change the units box only if your broker uses a different size.&quot;;return}
+ const one=p=>calc({...t,closes:[{amt:lots,price:p}],fees:0}).gross,qm2=qm==&quot;x&quot;&amp;&amp;!num(F.qr);
+ let h=&quot;Position: &quot;+n2(lots,4)+&quot; lot = &quot;+n2(lots*lu,4)+&quot; units&quot;;
+ if(e&amp;&amp;!qm2)h+=&quot; (worth about $&quot;+n2(lots*lu*e*(qm==&quot;i&quot;?1/e:qm==&quot;x&quot;?num(F.qr):1),0)+&quot;)&quot;;
+ if(qm2)h+=&quot;. Type the $ value of 1 &quot;+qCur(F.inst)+&quot; to see the dollars.&quot;;
+ else{if(num(F.sl)&amp;&amp;e)h+=&quot; · If stop loss hits: &quot;+usd(one(num(F.sl)));if(num(F.tp)&amp;&amp;e)h+=&quot; · If take profit hits: &quot;+usd(one(num(F.tp)))}
+ $(&quot;#lotinfo&quot;).textContent=h}
 function previewUI(){
- const t=build(),c=calc(t);
- $(&quot;#pv&quot;).innerHTML=`<div class=&quot;pvb&quot;><span>Result</span><b class=&quot;${cl(c.pnl)}&quot;>${t.closes.length?usd(c.pnl):&quot;-&quot;}</b></div><div class=&quot;pvb&quot;><span>R multiple</span><b>${c.r==null||!t.closes.length?&quot;-&quot;:n2(c.r)+&quot;R&quot;}</b></div>${F.st==&quot;pips&quot;?`<div class=&quot;pvb&quot;><span>Pips</span><b>${n2(c.pips,1)}</b></div>`:&quot;&quot;}<div class=&quot;pvb&quot;><span>Still open</span><b>${c.closedFull?&quot;nothing&quot;:n2(c.rem,6)+(F.st==&quot;usd&quot;?&quot; $&quot;:F.st==&quot;pips&quot;?&quot; %&quot;:&quot;&quot;)}</b></div><div class=&quot;pvb&quot;><span>Status</span><b>${c.closedFull?&quot;Closed&quot;:&quot;Open&quot;}</b></div>`;
+ const t=build(),c=calc(t);lotUI(t);
+ $(&quot;#pv&quot;).innerHTML=`<div class=&quot;pvb&quot;><span>Result</span><b class=&quot;${cl(c.pnl)}&quot;>${t.closes.length?usd(c.pnl):&quot;-&quot;}</b></div><div class=&quot;pvb&quot;><span>R multiple</span><b>${c.r==null||!t.closes.length?&quot;-&quot;:n2(c.r)+&quot;R&quot;}</b></div>${F.st==&quot;pips&quot;?`<div class=&quot;pvb&quot;><span>Pips</span><b>${n2(c.pips,1)}</b></div>`:&quot;&quot;}<div class=&quot;pvb&quot;><span>Still open</span><b>${c.closedFull?&quot;nothing&quot;:n2(c.rem,6)+(F.st==&quot;usd&quot;?&quot; $&quot;:F.st==&quot;pips&quot;?&quot; %&quot;:F.st==&quot;lot&quot;?&quot; lot&quot;:&quot;&quot;)}</b></div><div class=&quot;pvb&quot;><span>Status</span><b>${c.closedFull?&quot;Closed&quot;:&quot;Open&quot;}</b></div>`;
 }
 function imgsUI(){
  $(&quot;#ic&quot;).textContent=F.imgs.length+&quot;/10&quot;;
@@ -3833,7 +3874,7 @@ async function form(id){
  if(id&amp;&amp;!t){V.innerHTML=`<p class=&quot;mut&quot;>Trade not found.</p>`;return}
  F=blank();
  if(!t)usePre();
- if(t){Object.assign(F,JSON.parse(JSON.stringify(t)));F.oAtS=ldt(t.oAt);F.cAtS=t.cAt?ldt(t.cAt):&quot;&quot;;F.mp=Object.assign({pre:[],dur:[],cls:[]},t.mp);F.mn=Object.assign({pre:&quot;&quot;,dur:&quot;&quot;,cls:&quot;&quot;},t.mn);F.imgs=await getImgs(id);F.sessMan=1}
+ if(t){Object.assign(F,JSON.parse(JSON.stringify(t)));F.oAtS=ldt(t.oAt);F.cAtS=t.cAt?ldt(t.cAt):&quot;&quot;;F.mp=Object.assign({pre:[],dur:[],cls:[]},t.mp);F.mn=Object.assign({pre:&quot;&quot;,dur:&quot;&quot;,cls:&quot;&quot;},t.mn);F.imgs=await getImgs(id);F.sessMan=1;if(t.st==&quot;lot&quot;&amp;&amp;+t.lotU==lotDef(t.inst))F.lotU=&quot;&quot;}
  if(tk!=rtok)return;
  V.innerHTML=formHTML(!!t);stUI();imgsUI();modeUI();
 }
@@ -3841,6 +3882,7 @@ async function saveForm(){
  if(!F.inst.trim())return toast(&quot;Write the instrument first&quot;,1);
  if(!num(F.entry)||!num(F.size))return toast(&quot;Entry price and size are required&quot;,1);
  if(F.st==&quot;pips&quot;&amp;&amp;!num(F.pipVal))return toast(&quot;Pips mode needs the $ per pip value&quot;,1);
+ if(F.st==&quot;lot&quot;&amp;&amp;qMode(F.inst)==&quot;x&quot;&amp;&amp;!num(F.qr))return toast(&quot;This is a cross pair. Type the $ value of 1 &quot;+qCur(F.inst)+&quot; so the result is in dollars&quot;,1);
  const t=build();await putTrade(t,F.imgs);toast(&quot;Trade saved&quot;);if(t.status==&quot;closed&quot;&amp;&amp;t.pnl>0)confetti(innerWidth/2,innerHeight*.35,70);location.hash=&quot;#/trade/&quot;+t.id;
 }
 
@@ -3880,7 +3922,7 @@ function exportCSV(){
  const rows=ts.map(t=>{
   const hasC=t.closes&amp;&amp;t.closes.length,mist=Object.values(t.mp||{}).flat().join(&quot;; &quot;),emo=Array.isArray(t.emo)?t.emo.join(&quot;; &quot;):t.emo;
   return[
-   [dt(t.oAt)],[t.status==&quot;closed&quot;?dt(t.cAt):&quot;&quot;],[t.accN,1],[t.inst,1],[t.side,1],[t.status,1],[t.sess,1],[t.entry],[t.size],[t.st==&quot;qty&quot;?&quot;coins&quot;:t.st==&quot;usd&quot;?&quot;usd&quot;:&quot;pips (% of position)&quot;],[t.sl||&quot;&quot;],[t.tp||&quot;&quot;],[t.fees||&quot;&quot;],
+   [dt(t.oAt)],[t.status==&quot;closed&quot;?dt(t.cAt):&quot;&quot;],[t.accN,1],[t.inst,1],[t.side,1],[t.status,1],[t.sess,1],[t.entry],[t.size],[t.st==&quot;qty&quot;?&quot;coins&quot;:t.st==&quot;usd&quot;?&quot;usd&quot;:t.st==&quot;lot&quot;?&quot;lots&quot;:&quot;pips (% of position)&quot;],[t.sl||&quot;&quot;],[t.tp||&quot;&quot;],[t.fees||&quot;&quot;],
    [hasC?(+t.pnl).toFixed(2):&quot;&quot;],[t.r!=null&amp;&amp;isFinite(t.r)?(+t.r).toFixed(2):&quot;&quot;],[t.st==&quot;pips&quot;&amp;&amp;hasC?(+t.pips).toFixed(1):&quot;&quot;],[t.stratN,1],[t.conf,1],[emo,1],[mist,1],[t.why,1]
   ].map(c=>cell(c[0],c[1])).join(&quot;,&quot;)});
  const csv=&quot;﻿&quot;+[H.map(h=>cell(h)).join(&quot;,&quot;),...rows].join(&quot;\r\n&quot;)+&quot;\r\n&quot;;
@@ -4183,7 +4225,7 @@ document.addEventListener(&quot;click&quot;,async e=>{
 });
 document.addEventListener(&quot;input&quot;,e=>{
  const t=e.target;if(!F)return;
- if(t.dataset.k){const k=t.dataset.k;if(k.startsWith(&quot;mn.&quot;))F.mn[k.slice(3)]=t.value;else F[k]=t.value;if(k==&quot;oAtS&quot;&amp;&amp;!F.sessMan){F.sess=sessOf(new Date(t.value).getTime()||Date.now());$('[data-k=&quot;sess&quot;]').value=F.sess}if(k==&quot;sess&quot;)F.sessMan=1;if(&quot;entry,size,sl,pipSize,pipVal,fees,cAtS,inst&quot;.includes(k))previewUI()}
+ if(t.dataset.k){const k=t.dataset.k;if(k.startsWith(&quot;mn.&quot;))F.mn[k.slice(3)]=t.value;else F[k]=t.value;if(k==&quot;oAtS&quot;&amp;&amp;!F.sessMan){F.sess=sessOf(new Date(t.value).getTime()||Date.now());$('[data-k=&quot;sess&quot;]').value=F.sess}if(k==&quot;sess&quot;)F.sessMan=1;if(&quot;entry,size,sl,tp,pipSize,pipVal,lotU,qr,fees,cAtS,inst&quot;.split(&quot;,&quot;).includes(k))previewUI()}
  if(t.dataset.cl){const[i,f]=t.dataset.cl.split(&quot;|&quot;);F.closes[+i][f]=t.value;previewUI()}
 });
 document.addEventListener(&quot;change&quot;,async e=>{
@@ -4418,7 +4460,7 @@ s:[
 [8,"✍️","Logging a new trade",[
 "Press <b>+ New trade</b>, or 📓 next to a coin. The form has 8 parts. Fill parts 1 to 6 <b>before</b> you enter the trade, and parts 7 and 8 after.",
 ["ol",["<b>Screenshots</b>: up to 10. Ctrl+V pastes a copied picture.","<b>Trade details</b>: Account, Instrument (the coin), Direction (Long / Buy or Short / Sell), Session, Opened at, Entry price, Stop loss, Take profit plan, Position size, Fees and Confidence from 1 to 5.","<b>Strategy and rules</b>: tick the conditions you really saw and the rules you followed.","<b>Why I opened this trade</b>: write your plan, and tap how you feel: Calm, Confident, Anxious, FOMO, Revenge, Bored, Greedy or Tired.","<b>Mistakes before entry</b> and <b>Mistakes during the trade</b>."]],
-"<b>Position size in</b> has three modes: Coin quantity, Dollars and Pips. For crypto use Coin quantity or Dollars. Pips is for forex and gold.",
+"<b>Position size in</b> has three modes: Coin quantity, Dollars and Lot size. For crypto use Coin quantity or Dollars. Lot size is for forex and gold: type your lot size and Tracelyt works out the position and the result for you.",
 ["tip","Press <b>Save trade</b>. A trade without exits stays <b>Open</b> and you can edit it later."],
 ["act","Start a new trade","j-new"]]],
 [8,"🏁","Closing and reviewing a trade",[
@@ -4618,7 +4660,7 @@ s:[
 [8,"✍️","Nayi trade likhna",[
 "<b>+ New trade</b> dabayein, ya kisi coin ke saath 📓. Form ke 8 hisse hain. Hissa 1 se 6 trade mein <b>enter karne se pehle</b> bharein, aur 7 aur 8 baad mein.",
 ["ol",["<b>Screenshots</b>: 10 tak. Ctrl+V se copy ki hui tasveer paste hoti hai.","<b>Trade details</b>: Account, Instrument (coin), Direction (Long / Buy ya Short / Sell), Session, Opened at, Entry price, Stop loss, Take profit plan, Position size, Fees aur Confidence 1 se 5.","<b>Strategy and rules</b>: jo conditions waqai dekhi aur jin rules par amal kiya unhein tick karein.","<b>Why I opened this trade</b>: apna plan likhein, aur tap karein ke aap kaisa mehsoos kar rahe hain: Calm, Confident, Anxious, FOMO, Revenge, Bored, Greedy ya Tired.","<b>Mistakes before entry</b> aur <b>Mistakes during the trade</b>."]],
-"<b>Position size in</b> ke teen mode hain: Coin quantity, Dollars aur Pips. Crypto ke liye Coin quantity ya Dollars use karein. Pips forex aur gold ke liye hai.",
+"<b>Position size in</b> ke teen mode hain: Coin quantity, Dollars aur Lot size. Crypto ke liye Coin quantity ya Dollars use karein. Lot size forex aur gold ke liye hai: bas apna lot size likhein, position aur result khud nikal aata hai.",
 ["tip","<b>Save trade</b> dabayein. Jis trade mein exit nahi hota woh <b>Open</b> rehti hai aur baad mein edit ho sakti hai."],
 ["act","Nayi trade shuru karein","j-new"]]],
 [8,"🏁","Trade band karna aur review",[
@@ -4818,7 +4860,7 @@ s:[
 [8,"✍️","نئی ٹریڈ لکھنا",[
 "<b>+ New trade</b> دبائیں، یا کسی کوائن کے ساتھ 📓۔ فارم کے 8 حصے ہیں۔ حصہ 1 سے 6 ٹریڈ میں <b>انٹری لینے سے پہلے</b> بھریں، اور 7 اور 8 بعد میں۔",
 ["ol",["<b>Screenshots</b>: 10 تک۔ <span class=l>Ctrl+V</span> سے کاپی کی ہوئی تصویر پیسٹ ہوتی ہے۔","<b>Trade details</b>: <span class=l>Account, Instrument</span> (کوائن)، <span class=l>Direction</span> (<span class=l>Long / Buy</span> یا <span class=l>Short / Sell</span>)، <span class=l>Session</span>، <span class=l>Opened at</span>، <span class=l>Entry price</span>، <span class=l>Stop loss</span>، <span class=l>Take profit plan</span>، <span class=l>Position size</span>، <span class=l>Fees</span> اور <span class=l>Confidence</span> 1 سے 5۔","<b>Strategy and rules</b>: جو شرطیں واقعی دیکھیں اور جن رولز پر عمل کیا انہیں ٹک کریں۔","<b>Why I opened this trade</b>: اپنا پلان لکھیں، اور ٹیپ کریں کہ آپ کیسا محسوس کر رہے ہیں: <span class=l>Calm</span>، <span class=l>Confident</span>، <span class=l>Anxious</span>، <span class=l>FOMO</span>، <span class=l>Revenge</span>، <span class=l>Bored</span>، <span class=l>Greedy</span> یا <span class=l>Tired</span>۔","<b>Mistakes before entry</b> اور <b>Mistakes during the trade</b>۔"]],
-"<b>Position size in</b> کے تین موڈ ہیں: <span class=l>Coin quantity, Dollars</span> اور <span class=l>Pips</span>۔ کرپٹو کے لیے Coin quantity یا Dollars استعمال کریں۔ Pips فاریکس اور گولڈ کے لیے ہے۔",
+"<b>Position size in</b> کے تین موڈ ہیں: <span class=l>Coin quantity, Dollars</span> اور <span class=l>Lot size</span>۔ کرپٹو کے لیے Coin quantity یا Dollars استعمال کریں۔ Lot size فاریکس اور گولڈ کے لیے ہے: بس اپنا lot size لکھیں، پوزیشن اور نتیجہ خود نکل آتا ہے۔",
 ["tip","<b>Save trade</b> دبائیں۔ جس ٹریڈ میں ایگزٹ نہیں ہوتا وہ <b>Open</b> رہتی ہے اور بعد میں ایڈیٹ ہو سکتی ہے۔"],
 ["act","نئی ٹریڈ شروع کریں","j-new"]]],
 [8,"🏁","ٹریڈ بند کرنا اور ریویو",[
