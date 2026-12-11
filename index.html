@@ -1717,6 +1717,51 @@ body.scb #side{display:none}
 #pk .act .pri{background:var(--ac);border-color:var(--ac);color:#1c1000;font-weight:700}#pk .act .pri:hover{color:#1c1000;filter:brightness(1.08)}
 #pk .msg{font-size:12px;color:var(--mut);min-height:16px;text-align:center}
 @media(max-width:700px){#pk{padding:8px}#pk .pb{padding:12px}#pk img{max-height:46vh}}
+#lane{position:fixed;z-index:20;width:252px;background:linear-gradient(180deg,#0f1630,#0c1226);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 40px #0008;overflow:hidden;box-sizing:border-box;font-size:13px}
+#lane[hidden]{display:none}
+#lane .lh{position:absolute;left:14px;right:14px;top:12px}
+#lane .lt{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;color:#fff;white-space:nowrap}
+#lane .lt i{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 8px var(--up);animation:lnp 1.4s infinite;flex:none}
+@keyframes lnp{50%{opacity:.35}}
+#lane .cnt{margin-left:auto;font-size:11.5px;font-weight:600;color:#ffd58a;background:#ffb7031f;border:1px solid #ffb70344;border-radius:999px;padding:1px 9px}
+#lane .ls{font-size:11.5px;color:var(--mut);margin-top:3px}
+#lane .lab{position:absolute;left:14px;right:14px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#6c7aa3;font-weight:600}
+#lwc,#lpc,#lwe{position:absolute;left:14px;right:14px}
+#lwe{font-size:11.5px;color:#6c7aa3}#lwe[hidden]{display:none}
+#lane .lab,#lwc,#lpc,#lwe{transition:top .35s cubic-bezier(.2,.8,.2,1)}
+#lane .cd{position:absolute;left:0;right:0;background:#111a38;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-sizing:border-box;transition:top .35s cubic-bezier(.2,.8,.2,1),height .3s ease,opacity .3s ease,box-shadow .3s ease;outline:0;cursor:default}
+#lane .cd:focus-visible{box-shadow:0 0 0 2px #ff8a2a99}
+#lane .cd .in{padding:8px 10px}
+#lane .l1{display:flex;align-items:center;gap:8px}
+#lane .pill{font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 6px;letter-spacing:.04em}
+#lane .ask{border-left:3px solid var(--dn)}#lane .bid{border-left:3px solid var(--up)}
+#lane .ask .pill{background:#ff5c6c2e;color:#ff8f9a}#lane .bid .pill{background:#2fd18b26;color:#5be0a8}
+#lane .px{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#lane .qt{font-size:10.5px;color:var(--mut)}
+#lane .r{margin-left:auto;font-size:11px;color:var(--mut)}#lane .r b{color:#ffc94d}
+#lane .amt{font:700 15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin-top:5px}
+#lane .big{font:700 21px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#ffc94d;margin-top:4px}
+#lane .big small{font:500 12px system-ui,sans-serif;color:var(--mut);margin-left:6px}
+#lane .meta{font-size:11px;color:var(--mut);margin-top:3px;line-height:1.45}
+#lane .bar{display:block;height:4px;border-radius:2px;background:#ffffff12;margin-top:6px;overflow:hidden}#lane .bar i{display:block;height:100%}
+#lane .ask .bar i{background:#ff5c6c99}#lane .bid .bar i{background:#2fd18b99}
+#lane .cd.judging,#lane .cd.fresh{box-shadow:0 0 0 1px #ffb703,0 0 16px #ffb70366}
+#lane .lf{position:absolute;left:14px;right:14px;bottom:10px;font-size:10.5px;color:#6c7aa3;line-height:1.35}
+#lane .lk{display:block;margin-top:5px;background:none;border:0;color:#ffd58a;padding:0;cursor:pointer;font-size:11.5px;text-decoration:underline}
+#lane .lk[hidden]{display:none}
+#lane.strip{position:static;display:flex;align-items:center;gap:10px;width:auto;height:46px;margin:6px 10px 0;padding:0 12px;overflow-x:auto;overflow-y:hidden;border-radius:12px;background:#0d1328;box-shadow:none;white-space:nowrap}
+#lane.strip .lh{position:static;flex:none}#lane.strip .ls,#lane.strip .lab,#lane.strip .lf,#lane.strip #lwe{display:none}
+#lane.strip #lwc,#lane.strip #lpc{position:static;display:flex;gap:6px;align-items:center;flex:none}
+#lane.strip #lwc:not(:empty):before{content:&quot;Watching&quot;;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#6c7aa3;margin-right:2px}
+#lane.strip #lpc:not(:empty):before{content:&quot;Pulled&quot;;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#6c7aa3;margin-right:2px}
+#lane.strip .cd{position:static;height:auto!important;flex:none;border-radius:8px}
+#lane.strip .cd .in{display:flex;align-items:center;gap:8px;padding:4px 9px}
+#lane.strip .amt,#lane.strip .big{margin:0;font-size:13px}#lane.strip .big small,#lane.strip .meta,#lane.strip .bar,#lane.strip .r,#lane.strip .qt{display:none}
+#lane.strip .wc{opacity:.8!important;border-style:dashed}
+#lane.strip .lh{order:0}#lane.strip #lpc{order:1}#lane.strip #lwc{order:2}
+@media(max-width:600px){#lane.strip #lwc:not(:empty):before,#lane.strip #lpc:not(:empty):before{display:none}#lane.strip{gap:8px;padding:0 10px}#lane.strip .cd .in{gap:6px;padding:4px 8px}}
+#fxc{position:fixed;left:0;top:0;pointer-events:none;z-index:30}
+@media(prefers-reduced-motion:reduce){#lane .lt i{animation:none}#lane .cd{transition:none}}
 </style>
 </head>
 <body>
@@ -1736,6 +1781,12 @@ body.scb #side{display:none}
 <div id=&quot;main&quot;>
  <div id=&quot;lw&quot;>
   <div id=&quot;dl&quot;><span class=&quot;pos&quot; id=&quot;dlb&quot;>Bids</span><div class=&quot;bar&quot;><i id=&quot;dli&quot;></i></div><span class=&quot;neg&quot; id=&quot;dla&quot;>Asks</span><b id=&quot;dld&quot; title=&quot;Resting bids minus resting asks inside the rows shown. It is orders waiting in the book, not trades that already happened&quot;>Δ</b><button id=&quot;spb&quot; aria-expanded=&quot;false&quot; title=&quot;Big orders that left the Binance book without being traded (a possible sign of spoofing)&quot;>Spoof watch</button><button id=&quot;pcb&quot; class=&quot;pcbtn&quot; data-w=&quot;lad&quot; aria-expanded=&quot;false&quot; title=&quot;Make a clean picture of this Ladder to share&quot;>Picture</button></div>
+  <aside id=&quot;lane&quot; role=&quot;region&quot; aria-label=&quot;Spoof lane&quot; hidden>
+   <div class=&quot;lh&quot;><div class=&quot;lt&quot;><i></i>Spoof lane<span class=&quot;cnt&quot; id=&quot;lcnt&quot;>0 pulled</span></div><div class=&quot;ls&quot;>Big orders that vanish without trading</div></div>
+   <div class=&quot;lab&quot; id=&quot;lwl&quot;>Watching now</div><div id=&quot;lwc&quot;></div><div id=&quot;lwe&quot; hidden>Nothing big on the book right now</div>
+   <div class=&quot;lab&quot; id=&quot;lpl&quot;>Pulled · last 15 min</div><div id=&quot;lpc&quot;></div>
+   <div class=&quot;lf&quot;><span>A pulled wall is a clue, not proof. Binance spot books only.</span><button class=&quot;lk&quot; id=&quot;lall&quot; hidden>All pulled walls</button></div>
+  </aside>
   <div id=&quot;cvw&quot;><div id=&quot;cvi&quot;><canvas id=&quot;cv&quot;></canvas><div id=&quot;tip&quot;></div><div id=&quot;msg&quot;></div></div></div>
  </div>
  <section id=&quot;sc&quot;>
@@ -1972,7 +2023,7 @@ const $=id=>document.getElementById(id);
 const ST=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},SV=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const DEFREC=[&quot;BTC&quot;,&quot;ETH&quot;,&quot;SOL&quot;,&quot;BNB&quot;,&quot;XRP&quot;,&quot;DOGE&quot;];
-let sel=Object.assign({base:&quot;BTC&quot;,q:&quot;ALL&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,view:&quot;both&quot;,sw:0,spm:1,pr:12,pk:8,ps:&quot;auto&quot;,sd:1,sv:0,sm:2e4,sr:15,ss:1,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
+let sel=Object.assign({base:&quot;BTC&quot;,q:&quot;ALL&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,view:&quot;both&quot;,sw:0,spm:1,pr:12,pk:8,ps:&quot;auto&quot;,sl:1,sa:1,sd:1,sv:0,sm:2e4,sr:15,ss:1,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
 sel.on=Object.assign({},ON0,sel.on);delete sel.step;sel.sk=+sel.sk>0?+sel.sk:0;sel.rp=+sel.rp>0?+sel.rp:0;
 if(![0,1,2].includes(sel.cmp))sel.cmp=0;
 if(!/^[A-Z0-9]{2,15}$/.test(sel.base))sel.base=&quot;BTC&quot;;
@@ -1981,7 +2032,7 @@ if(!QS.includes(sel.q))sel.q=&quot;ALL&quot;;
 if(![&quot;lad&quot;,&quot;both&quot;,&quot;scan&quot;].includes(sel.view))sel.view=&quot;both&quot;;
 if(![0.25,0.5,1,2,5].includes(+sel.sd))sel.sd=1;sel.sd=+sel.sd;sel.sv=+sel.sv>=0?+sel.sv:0;if(![0,5e3,2e4,1e5,5e5].includes(+sel.sm))sel.sm=2e4;sel.sm=+sel.sm;if(![10,15,25,40].includes(+sel.sr))sel.sr=15;sel.sr=+sel.sr;sel.ss=sel.ss?1:0;
 if(!Array.isArray(sel.rec))sel.rec=DEFREC.slice();
-if(![0,25e3,1e5,5e5].includes(+sel.sw))sel.sw=0;sel.sw=+sel.sw;sel.spm=sel.spm===0?0:1;
+if(![0,25e3,1e5,5e5].includes(+sel.sw))sel.sw=0;sel.sw=+sel.sw;sel.spm=sel.spm===0?0:1;sel.sl=sel.sl===0?0:1;sel.sa=sel.sa===0?0:1;
 if(![8,12,16,0].includes(+sel.pr))sel.pr=12;sel.pr=+sel.pr;if(![5,8,10,15].includes(+sel.pk))sel.pk=8;sel.pk=+sel.pk;if(![&quot;auto&quot;,&quot;sq&quot;,&quot;pt&quot;].includes(sel.ps))sel.ps=&quot;auto&quot;;
 if(!Array.isArray(sel.closed))sel.closed=[];sel.closed=sel.closed.filter(b=>/^[A-Z0-9]{2,15}$/.test(b)).slice(0,12);
 if(sel.mode!=&quot;sep&quot;)sel.mode=&quot;agg&quot;;
@@ -2030,19 +2081,21 @@ function spPost(F,pre){
   if(nq>=oq){if(nq*p>=s.T*.5){if(!L)s.lv.set(lk,{pk:nq,tp:now,t0:now});else if(nq>=L.pk){L.pk=nq;L.tp=now}}continue}
   if(!L)continue;
   if(L.pk*p<s.T){if(nq<=0)s.lv.delete(lk);continue}
-  if(nq<=L.pk*.4){s.pend.push({side,k,p,pk:L.pk,tp:L.tp,t0:L.t0,nq,due:now+500,mid:s.mid});s.lv.delete(lk)}}
+  if(nq<=L.pk*.4){const x={side,k,p,pk:L.pk,tp:L.tp,t0:L.t0,nq,due:now+500,mid:s.mid};try{x.fl=lnLift(F,x)}catch(z){}s.pend.push(x);s.lv.delete(lk)}}
+ if(s.lv.size!==s.n0){s.n0=s.lv.size;lnSoon()}
  spJudge(F,s,now)}
 function spJudge(F,s,now){
  let n=0;
  while(s.pend.length&amp;&amp;s.pend[0].due<=now){const x=s.pend.shift(),v=s.tr.get(x.side+&quot;:&quot;+x.k);let filled=0;
   if(v)for(let i=0;i<v.length;i+=2)if(v[i]>=x.tp-100)filled+=v[i+1];
   const drop=x.pk-x.nq,gone=Math.max(0,drop-filled),dist=x.mid?Math.abs(x.k-x.mid)/x.mid*100:0;
-  if(dist>3)continue;                                       // far from the price: not a wall that is trying to move anything
+  if(dist>3){try{lnDecide(x,&quot;none&quot;)}catch(z){}continue}                                       // far from the price: not a wall that is trying to move anything
   const e={t:now,b:sel.base,q:F.sym.slice(sel.base.length),k:x.k,ask:x.side==1,wall:x.pk*x.p,gone:gone*x.p,hit:drop>0?Math.min(1,filled/drop):0,life:Math.max(0,x.due-500-x.t0),dist};
-  if(gone>=drop*.6){e.type=&quot;pull&quot;;
+  if(gone>=drop*.6){e.type=&quot;pull&quot;;e.id=++LN.id;
    const o=SPE.find(z=>z.type==&quot;pull&quot;&amp;&amp;z.b==e.b&amp;&amp;z.k==e.k&amp;&amp;z.ask==e.ask&amp;&amp;now-z.t<1e4);   // the same price pulled again within 10 s: one row, counted
-   if(o){o.n=(o.n||1)+1;o.t=now;o.wall=Math.max(o.wall,e.wall);o.gone=Math.max(o.gone,e.gone);o.hit=Math.min(o.hit,e.hit);n++}else{SPE.unshift(e);n++}}
-  else if(filled>=drop*.6){e.type=&quot;hit&quot;;SPE.unshift(e)}}
+   if(o){o.n=(o.n||1)+1;o.t=now;o.wall=Math.max(o.wall,e.wall);o.gone=Math.max(o.gone,e.gone);o.hit=Math.min(o.hit,e.hit);n++;try{lnDecide(x,&quot;pull&quot;,o,1)}catch(z){}}else{SPE.unshift(e);n++;try{lnDecide(x,&quot;pull&quot;,e,0)}catch(z){}}}
+  else if(filled>=drop*.6){e.type=&quot;hit&quot;;SPE.unshift(e);try{lnDecide(x,&quot;hit&quot;,e)}catch(z){}}
+  else{try{lnDecide(x,&quot;none&quot;)}catch(z){}}}
  if(n){while(SPE.length>300)SPE.pop();spRender();bump()}}
 function spRecent(ms){const now=Date.now();return SPE.filter(e=>e.type==&quot;pull&quot;&amp;&amp;e.b==sel.base&amp;&amp;now-e.t<ms)}
 const spWallOf=()=>{let T=0;for(const f of vfs(&quot;bn&quot;)){const s=f.sp;if(s&amp;&amp;s.T>T)T=s.T}return T||(sel.sw>0?sel.sw:SP_FLOOR)};
@@ -2051,6 +2104,7 @@ function spRender(){
  const now=Date.now();while(SPE.length&amp;&amp;now-SPE[SPE.length-1].t>SP_AGE)SPE.pop();
  const rec=spRecent(SP_AGE),fresh=rec.length&amp;&amp;now-rec[0].t<3e4;
  const b=$(&quot;spb&quot;);b.textContent=&quot;Spoof watch&quot;+(rec.length?&quot; · &quot;+rec.length:&quot;&quot;);b.classList.toggle(&quot;on&quot;,rec.length>0);b.classList.toggle(&quot;hot&quot;,!!fresh);
+ try{lnRender()}catch(z){}
  if(!spOpen)return;
  const ago=t=>{const x=Math.round((now-t)/1e3);return x<60?x+&quot; s&quot;:Math.floor(x/60)+&quot; min&quot;},dec=R?R.dec:2;
  const hits=SPE.filter(e=>e.type==&quot;hit&quot;&amp;&amp;e.b==sel.base).length,on=EXS.some(e=>e.id==&quot;bn&quot;&amp;&amp;sel.on.bn&amp;&amp;VS(&quot;bn&quot;)==&quot;live&quot;);
@@ -2062,9 +2116,9 @@ function spRender(){
  setH(&quot;spr&quot;,h)}
 function spPlace(){const r=$(&quot;spb&quot;).getBoundingClientRect(),w=Math.min(560,innerWidth-16),el=$(&quot;spl&quot;);el.style.width=w+&quot;px&quot;;el.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+&quot;px&quot;;el.style.top=(r.bottom+6)+&quot;px&quot;}
 function spToggle(on){spOpen=on?1:0;$(&quot;spl&quot;).hidden=!spOpen;$(&quot;spb&quot;).setAttribute(&quot;aria-expanded&quot;,spOpen?&quot;true&quot;:&quot;false&quot;);
- if(spOpen){$(&quot;spl&quot;).innerHTML='<h4>Walls pulled from the Binance book<small>'+sel.base+', last 15 minutes</small></h4><div class=&quot;ctl&quot;><label>Wall size <select id=&quot;sws&quot;>'+[[0,&quot;Auto&quot;],[25e3,&quot;$25K and up&quot;],[1e5,&quot;$100K and up&quot;],[5e5,&quot;$500K and up&quot;]].map(o=>'<option value=&quot;'+o[0]+'&quot;'+(sel.sw==o[0]?&quot; selected&quot;:&quot;&quot;)+'>'+o[1]+'</option>').join(&quot;&quot;)+'</select></label><label>Marks on the ladder <select id=&quot;spmk&quot;><option value=&quot;1&quot;'+(sel.spm?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.spm?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label></div><div id=&quot;spr&quot;></div>';SC_.spr=null;spPlace()}
+ if(spOpen){$(&quot;spl&quot;).innerHTML='<h4>Walls pulled from the Binance book<small>'+sel.base+', last 15 minutes</small></h4><div class=&quot;ctl&quot;><label>Wall size <select id=&quot;sws&quot;>'+[[0,&quot;Auto&quot;],[25e3,&quot;$25K and up&quot;],[1e5,&quot;$100K and up&quot;],[5e5,&quot;$500K and up&quot;]].map(o=>'<option value=&quot;'+o[0]+'&quot;'+(sel.sw==o[0]?&quot; selected&quot;:&quot;&quot;)+'>'+o[1]+'</option>').join(&quot;&quot;)+'</select></label><label>Spoof lane <select id=&quot;spln&quot;><option value=&quot;1&quot;'+(sel.sl?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.sl?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label><label>Animations <select id=&quot;span&quot;><option value=&quot;1&quot;'+(sel.sa?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.sa?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label><label>Ghost line on the ladder <select id=&quot;spmk&quot;><option value=&quot;1&quot;'+(sel.spm?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.spm?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label></div><div id=&quot;spr&quot;></div>';SC_.spr=null;spPlace()}
  spRender()}
-setInterval(()=>{const now=Date.now();for(const f of (VX.bn||[]))if(f.sp)try{spJudge(f,f.sp,now)}catch(e){}spRender()},500);
+setInterval(()=>{const now=Date.now();for(const f of (VX.bn||[]))if(f.sp)try{spJudge(f,f.sp,now)}catch(e){}spRender();if(sel.spm&amp;&amp;spRecent(8e3).length)bump()},500);
 function mkBn(id,o,qf=()=>sel.q){
  const F={id,book:new OF.BnBook(o.fut),st:&quot;off&quot;,ws:null,gen:0,tries:0,hi:0,tr:null,snapAt:0,cov0:Infinity,snapG:0,rt:0,nextSnap:0,uw:0,uwT:0,sym:&quot;&quot;,lim:o.lim0||o.lim};
  F.stop=function(keep){F.gen++;clearTimeout(F.rt);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book.reset();F.tr=null;F.sp=null;if(!keep)F.st=&quot;off&quot;;bump()};
@@ -2372,6 +2426,7 @@ const spotLive=()=>EXS.filter(e=>!e.perp&amp;&amp;sel.on[e.id]).length;
 function toggleAgg(){if(spotLive()<2)return;sel.mode=sel.mode==&quot;agg&quot;?&quot;sep&quot;:&quot;agg&quot;;save();segs();bump()}
 document.addEventListener(&quot;click&quot;,e=>{
  if(e.target.closest(&quot;#spb&quot;))return spToggle(!spOpen);
+ if(e.target.closest(&quot;#lall&quot;))return spToggle(1);
  if(spOpen&amp;&amp;!e.target.closest(&quot;#spl&quot;))spToggle(0);
  const cx=e.target.closest(&quot;#chips .cx&quot;);if(cx)return closeTab(cx.dataset.cx);
  if(e.target.closest(&quot;#cadd&quot;)){$(&quot;sym&quot;).value=&quot;&quot;;csDirty=0;$(&quot;sym&quot;).focus();csOpen();return}
@@ -2421,7 +2476,7 @@ $(&quot;sym&quot;).addEventListener(&quot;keydown&quot;,e=>{
  if(e.key==&quot;Escape&quot;){csDirty=0;$(&quot;sym&quot;).value=sel.base;csClose();e.target.blur();return}
  if(e.key==&quot;Enter&quot;){e.preventDefault();const r=csIsOpen&amp;&amp;csHot>=0?rs[csHot]:null;if(r)csPick(r.dataset.b);else{const v=$(&quot;sym&quot;).value;e.target.blur();if(v.trim())setSym(v)}}});
 $(&quot;cs&quot;).addEventListener(&quot;mousedown&quot;,e=>e.preventDefault());
-$(&quot;spl&quot;).addEventListener(&quot;change&quot;,e=>{if(e.target.id==&quot;sws&quot;){sel.sw=+e.target.value;save();for(const f of vfs(&quot;bn&quot;))if(f.sp)f.sp.tT=0;spRender()}else if(e.target.id==&quot;spmk&quot;){sel.spm=+e.target.value?1:0;save();bump();spRender()}});
+$(&quot;spl&quot;).addEventListener(&quot;change&quot;,e=>{if(e.target.id==&quot;sws&quot;){sel.sw=+e.target.value;save();for(const f of vfs(&quot;bn&quot;))if(f.sp)f.sp.tT=0;spRender()}else if(e.target.id==&quot;spmk&quot;){sel.spm=+e.target.value?1:0;save();bump();spRender()}else if(e.target.id==&quot;spln&quot;){sel.sl=+e.target.value?1:0;save();bump();try{lnRender()}catch(z){}}else if(e.target.id==&quot;span&quot;){sel.sa=+e.target.value?1:0;save()}});
 document.addEventListener(&quot;keydown&quot;,e=>{if(e.key!=&quot;Escape&quot;)return;if(PIC.on)picClose();else if(spOpen)spToggle(0)});
 window.addEventListener(&quot;resize&quot;,()=>{if(spOpen)spPlace()});
 $(&quot;cs&quot;).addEventListener(&quot;click&quot;,e=>{const r=e.target.closest(&quot;.r&quot;);if(r)csPick(r.dataset.b)});
@@ -2448,7 +2503,7 @@ function compute(){
  RH=[22,17,13][sel.cmp];MID=sel.cmp==2?30:38;
  // wide screen: the ladder fills the box it sits in. Stacked (phone): the page scrolls, so size it from the screen height instead
  const stacked=window.matchMedia&amp;&amp;window.matchMedia(&quot;(max-width:900px)&quot;).matches;
- const avail=(stacked?window.innerHeight-$(&quot;bar&quot;).offsetHeight:lw.clientHeight)-$(&quot;dl&quot;).offsetHeight-8;
+ const avail=(stacked?window.innerHeight-$(&quot;bar&quot;).offsetHeight:lw.clientHeight)-$(&quot;dl&quot;).offsetHeight-8-(LN.mode==&quot;strip&quot;?LN_STRIP:0);
  N=sel.rows||Math.max(stacked?12:6,Math.min(80,Math.floor((avail-HEAD-MID)/(2*RH))));
  const L=EXS.map((e,i)=>i).filter(liveI);
  P=[];R=null;cols=[];if(!L.length)return;
@@ -2504,11 +2559,12 @@ function compute(){
 function size(){
  const n=Math.max(1,cols.length),pc=sel.cmp?76:92;
  const maxW=n==1?640:perCol()?1500:1300,need=(perCol()?0:pc)+cols.reduce((t,c)=>t+(perCol()?230:170)+stwOf(c),0);
- const W=Math.max(300,Math.min(lw.clientWidth,maxW),R?need:0);
+ const lm=lnMode(R?need:0),aw=lw.clientWidth-(lm==&quot;side&quot;?LN_RES:0),W=Math.max(300,Math.min(aw,maxW),R?need:0);
  const H=HEAD+N*RH+MID+N*RH;
  DPR=Math.min(2,window.devicePixelRatio||1);
  if(W!=CW||H!=CH||cv.width!=Math.round(W*DPR)){CW=W;CH=H;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+&quot;px&quot;;cv.style.height=H+&quot;px&quot;;$(&quot;cvi&quot;).style.width=W+&quot;px&quot;}
- $(&quot;cvw&quot;).style.width=Math.min(CW,lw.clientWidth)+&quot;px&quot;;$(&quot;dl&quot;).style.width=Math.min(lw.clientWidth,CW)+&quot;px&quot;}
+ const ml=lm==&quot;side&quot;?Math.max(14,Math.floor((lw.clientWidth-W-LN_RES)/2))+&quot;px&quot;:&quot;&quot;;$(&quot;cvw&quot;).style.marginLeft=ml;$(&quot;dl&quot;).style.marginLeft=ml;
+ $(&quot;cvw&quot;).style.width=Math.min(CW,aw)+&quot;px&quot;;$(&quot;dl&quot;).style.width=Math.min(aw,CW)+&quot;px&quot;}
 function geom(){
  const pc=sel.cmp?76:92,per=perCol(),n=Math.max(1,cols.length),bw=per?CW/n:(CW-pc)/n;
  cols.forEach((c,i)=>{c.x0=per?i*bw:pc+i*bw;c.x1=c.x0+bw;c.px=per?c.x0+8:8;const off=per?pc:0;
@@ -2547,7 +2603,7 @@ function paint(){
  const segBar=(c,y,c0,vals,scale)=>{let tot=0;for(const v of vals)tot+=v;if(!(tot>0))return;const f=tot>scale?scale/tot:1;let x=c.bx;
   for(let k=0;k<vals.length;k++){const w=c.bwid*vals[k]/scale*f;if(!(w>0))continue;ctx.fillStyle=col(c0,k%2==0?.85:.5);ctx.fillRect(x,y+pad,Math.max(.5,w),RH-2*pad);x+=w;ctx.fillStyle=&quot;rgba(8,12,28,.95)&quot;;ctx.fillRect(x-.5,y+pad,1,RH-2*pad)}};
  const maxRows=ask=>Math.max(...P.map(r=>ask?r.nA:r.nB));
- const spE=sel.spm?spRecent(3e4):[];
+ const spE=sel.spm?spRecent(8e3):[];
  const drawSide=(isAsk)=>{
   const c0=isAsk?DN:UP,cnt=maxRows(isAsk);
   for(let r=0;r<cnt;r++){
@@ -2574,8 +2630,8 @@ function paint(){
       if(multi)segBar(c,y,c0,c.R.live.map(l=>cumM?row.cq[l]:(row.u[l]?0:row.q[l])),bm);
       else{ctx.fillStyle=col(c0,.7);ctx.fillRect(c.bx,y+pad,Math.max(1,c.bwid*Math.min(1,bv/bm)),RH-2*pad)}}}
     if(spE.length&amp;&amp;(c.xi==-1||EXS[c.xi].id==&quot;bn&quot;)){const sk=c.R.sk;let ev=null;for(const e of spE)if(e.ask==isAsk&amp;&amp;(isAsk?Math.ceil(e.k/sk)*sk:Math.floor(e.k/sk)*sk)==row.k){ev=e;break}
-     if(ev){const al=Math.max(0,1-(Date.now()-ev.t)/3e4);if(al>0){spDrawn++;ctx.save();ctx.globalAlpha=al;ctx.strokeStyle=&quot;#ffb703&quot;;ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.strokeRect(c.bx+.5,y+1.5,c.bwid-1,RH-3);ctx.setLineDash([]);
-      ctx.fillStyle=&quot;#ffd58a&quot;;ctx.textAlign=&quot;right&quot;;ctx.font=&quot;600 &quot;+(fs-1)+&quot;px &quot;+MONO;ctx.fillText(&quot;\u2715 &quot;+csFmt(ev.gone)+&quot; pulled&quot;,c.bx+c.bwid-6,y+RH/2);ctx.restore()}}}}
+     if(ev){const al=Math.max(0,1-(Date.now()-ev.t)/8e3)*.75;if(al>0){spDrawn++;const cy=y+RH/2+.5;ctx.save();ctx.globalAlpha=al;ctx.strokeStyle=&quot;#ffb703&quot;;ctx.fillStyle=&quot;#ffb703&quot;;ctx.lineWidth=1.2;ctx.setLineDash([2,5]);ctx.beginPath();ctx.moveTo(c.sx,cy);ctx.lineTo(c.bx+c.bwid,cy);ctx.stroke();ctx.setLineDash([]);
+      ctx.beginPath();ctx.moveTo(c.sx-8,cy-4);ctx.lineTo(c.sx-2,cy);ctx.lineTo(c.sx-8,cy+4);ctx.closePath();ctx.fill();ctx.restore()}}}}
    ctx.globalAlpha=1;
    if(HOV&amp;&amp;HOV.ask==isAsk&amp;&amp;HOV.r==r){const hc=cols[HOV.ci];ctx.strokeStyle=&quot;rgba(255,255,255,.55)&quot;;ctx.lineWidth=1;if(per&amp;&amp;hc)ctx.strokeRect(hc.x0+.5,y+.5,hc.x1-hc.x0-1,RH-1);else ctx.strokeRect(.5,y+.5,CW-1,RH-1)}}
   ctx.globalAlpha=1};
@@ -2846,6 +2902,153 @@ function applyView(){
 function setView(v){if(v==sel.view)return;const was=active();sel.view=v;save();applyView();if(active()!==was)setActive();else bump()}
 $(&quot;vw&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-v]&quot;);if(b)setView(b.dataset.v)});
 
+// ---------- Spoof lane: big walls that are on the book now, and the ones that were pulled, beside the Ladder ----------
+// A wall that falls lifts off its row as a ghost; 0.5 s later, when the trades have been counted, it either flies into the lane (pulled), melts back into the row (eaten by trades) or fades.
+const LN_W=252,LN_RES=284,LN_MINW=520,LN_FLY=820,WH=58,PH=104,LN_STRIP=52;
+const LN={cards:new Map(),fly:[],hov:null,pin:null,pinT:0,gT:0,raf:0,mode:&quot;off&quot;,fc:null,fx:null,d:1,id:0,wSl:3,pSl:3,wTop:100,pTop:300,nW:0,h:600,soon:0,ring:[]};
+const lnAnim=()=>!!sel.sa&amp;&amp;!(window.matchMedia&amp;&amp;matchMedia(&quot;(prefers-reduced-motion: reduce)&quot;).matches);
+// side: next to the Ladder when there is room; strip: one row above it; off: switched off or the Scanner is alone
+function lnMode(need){
+ let m=&quot;off&quot;;
+ if(sel.sl&amp;&amp;sel.view!=&quot;scan&quot;){const stacked=window.matchMedia&amp;&amp;matchMedia(&quot;(max-width:900px)&quot;).matches,w=lw.clientWidth;m=(!stacked&amp;&amp;w-LN_RES>=Math.max(LN_MINW,need))?&quot;side&quot;:&quot;strip&quot;}
+ if(m!==LN.mode){LN.mode=m;document.body.classList.toggle(&quot;lns&quot;,m==&quot;side&quot;);const e=$(&quot;lane&quot;);if(m!=&quot;side&quot;)e.style.cssText=&quot;&quot;;e.classList.toggle(&quot;strip&quot;,m==&quot;strip&quot;);e.hidden=m==&quot;off&quot;;dirty=true;if(m!=&quot;off&quot;)lnRender();else if(LN.fc)lnKick()}
+ return m}
+function lnPlace(){
+ if(LN.mode!=&quot;side&quot;)return;
+ const e=$(&quot;lane&quot;),b=cv.getBoundingClientRect(),d=$(&quot;dl&quot;).getBoundingClientRect(),top=Math.max(0,Math.round(d.top)),h=Math.max(320,Math.round(Math.min(b.bottom,innerHeight-8)-top));
+ e.style.left=Math.round(b.right+18)+&quot;px&quot;;e.style.top=top+&quot;px&quot;;e.style.height=h+&quot;px&quot;;e.style.width=LN_W+&quot;px&quot;;
+ LN.h=h;LN.wSl=h>=640?3:2;lnLayout()}
+// the lane is a column: header, what is on the book now (0 to 3 cards), then what was pulled; the second part moves down as the first one grows
+function lnLayout(){
+ if(LN.mode!=&quot;side&quot;)return;
+ const wl=78,wt=wl+22,wh=LN.nW?LN.nW*(WH+6):26,pl=wt+wh+10,pt=pl+22;
+ LN.wTop=wt;LN.pTop=pt;LN.pSl=Math.max(1,Math.min(5,Math.floor((LN.h-pt-58)/(PH+8))));
+ $(&quot;lwl&quot;).style.top=wl+&quot;px&quot;;$(&quot;lwc&quot;).style.top=wt+&quot;px&quot;;$(&quot;lwe&quot;).style.top=wt+&quot;px&quot;;$(&quot;lpl&quot;).style.top=pl+&quot;px&quot;;$(&quot;lpc&quot;).style.top=pt+&quot;px&quot;}
+// the position of a price on the Ladder, in page coordinates; null when that price is not on a row that is on screen
+function lnRow(ask,k){
+ if(!R||!cols.length||!R.sk)return null;
+ const rows=ask?R.A:R.B,sk=R.sk,bk=ask?Math.ceil(k/sk)*sk:Math.floor(k/sk)*sk;let r=-1;
+ for(let i=0;i<rows.length&amp;&amp;i<N;i++)if(rows[i].k===bk){r=i;break}
+ if(r<0)return null;
+ const b=cv.getBoundingClientRect(),midTop=HEAD+N*RH,y=ask?midTop-(r+1)*RH:midTop+MID+r*RH,c=cols.find(q=>q.xi==-1||EXS[q.xi].id==&quot;bn&quot;)||cols[0];
+ if(b.top+y+RH<0||b.top+y>innerHeight)return null;
+ return{top:b.top+y,cy:b.top+y+RH/2,left:b.left,w:b.width,right:b.right,bx:b.left+c.bx,bw:c.bwid}}
+function lnWatch(now){
+ const out=[];
+ for(const f of vfs(&quot;bn&quot;)){const s=f.sp;if(!s||!s.mid||f.book.live===false)continue;const qt=f.sym.slice(sel.base.length);
+  for(const[lk,L]of s.lv){const i=lk.indexOf(&quot;:&quot;),ask=lk.slice(0,i)==&quot;1&quot;,k=+lk.slice(i+1),q=(ask?f.book.asks:f.book.bids).get(k)||0,usd=q*k/1e8;
+   if(usd<s.T||Math.abs(k-s.mid)/s.mid>.03)continue;
+   out.push({id:&quot;w:&quot;+f.sym+&quot;:&quot;+lk,ask,k,usd,since:L.t0,qt,judging:0})}
+  for(const x of s.pend){if(Math.abs(x.k-s.mid)/s.mid>.03)continue;
+   out.push({id:&quot;w:&quot;+f.sym+&quot;:&quot;+x.side+&quot;:&quot;+x.k,ask:x.side==1,k:x.k,usd:x.pk*x.p,since:x.t0,qt,judging:1})}}
+ out.sort((a,b)=>b.judging-a.judging||b.usd-a.usd);return out.slice(0,LN.wSl)}
+const lnDur=ms=>{const x=Math.max(0,Math.round(ms/1e3));return x<90?x+&quot; s&quot;:Math.round(x/60)+&quot; min&quot;};
+function lnRender(){
+ if(LN.mode==&quot;off&quot;)return;
+ const now=Date.now(),side=LN.mode==&quot;side&quot;,dec=R?R.dec:2,quote=sel.q==&quot;ALL&quot;;
+ const rec=SPE.filter(e=>e.type==&quot;pull&quot;&amp;&amp;e.b==sel.base&amp;&amp;now-e.t<SP_AGE&amp;&amp;!(e.arrive>now)).sort((x,y)=>y.t-x.t),watch=lnWatch(now);
+ $(&quot;lcnt&quot;).textContent=rec.length+&quot; pulled&quot;;$(&quot;lall&quot;).hidden=!rec.length;
+ if(LN.nW!==watch.length){LN.nW=watch.length;lnLayout()}
+ $(&quot;lwe&quot;).hidden=watch.length>0||!side;
+ const mx=Math.max(1,...watch.map(w=>w.usd)),want=[];
+ watch.forEach((w,i)=>want.push({id:w.id,kind:&quot;w&quot;,ask:w.ask,k:w.k,top:i*(WH+6),h:WH,judging:w.judging,
+  html:'<div class=&quot;l1&quot;><span class=&quot;pill&quot;>'+(w.ask?&quot;ASK&quot;:&quot;BID&quot;)+'</span><span class=&quot;px&quot;>'+OF.fmtP(w.k,dec)+'</span>'+(quote?'<span class=&quot;qt&quot;>'+w.qt+'</span>':'')+'<span class=&quot;r&quot;>'+(w.judging?&quot;<b>checking trades</b>&quot;:&quot;on book &quot;+lnDur(now-w.since))+'</span></div><div class=&quot;amt&quot;>'+csFmt(w.usd)+'<span class=&quot;bar&quot;><i style=&quot;width:'+Math.round(w.usd/mx*100)+'%&quot;></i></span></div>'}));
+ rec.slice(0,side?LN.pSl:LN_MAXS).forEach((e,i)=>{const ago=(now-e.arrive>0?now-e.arrive:now-e.t)/1e3;
+  want.push({id:&quot;p:&quot;+e.id,kind:&quot;p&quot;,ask:e.ask,k:e.k,top:i*(PH+8),h:PH-8,ev:e,
+   html:'<div class=&quot;l1&quot;><span class=&quot;pill&quot;>'+(e.ask?&quot;ASK&quot;:&quot;BID&quot;)+'</span><span class=&quot;px&quot;>'+OF.fmtP(e.k,dec)+'</span>'+(e.n>1?'<span class=&quot;mut&quot;>×'+e.n+'</span>':'')+(quote?'<span class=&quot;qt&quot;>'+e.q+'</span>':'')+'<span class=&quot;r&quot;>'+(ago<1.5?&quot;just now&quot;:lnDur(ago*1e3)+&quot; ago&quot;)+'</span></div><div class=&quot;big&quot;>'+csFmt(e.gone)+'<small>pulled</small></div><div class=&quot;meta&quot;>'+Math.round(e.hit*100)+'% traded · on book '+(e.life<1e3?&quot;<1 s&quot;:e.life<6e4?Math.round(e.life/1e3)+&quot; s&quot;:Math.round(e.life/6e4)+&quot; min&quot;)+'<br>'+e.dist.toFixed(2)+'% from the price</div>'})});
+ const keep=new Set(want.map(x=>x.id));
+ for(const[id,c]of LN.cards)if(!keep.has(id)&amp;&amp;!c.gone){c.gone=1;c.el.style.opacity=&quot;0&quot;;if(side)c.el.style.height=&quot;0&quot;;setTimeout(()=>{c.el.remove();if(LN.cards.get(id)===c)LN.cards.delete(id)},400)}
+ for(const w of want){let c=LN.cards.get(w.id);
+  if(!c||c.gone){if(c)c.el.remove();
+   c={el:document.createElement(&quot;div&quot;),html:&quot;&quot;,kind:w.kind,born:now,cu:0};c.el.className=&quot;cd &quot;+(w.ask?&quot;ask&quot;:&quot;bid&quot;)+(w.kind==&quot;p&quot;?&quot; pc fresh&quot;:&quot; wc&quot;);c.el.tabIndex=0;c.el.dataset.id=w.id;
+   c.el.style.opacity=&quot;0&quot;;if(side){c.el.style.height=&quot;0&quot;;c.el.style.top=w.top+&quot;px&quot;}
+   (w.kind==&quot;w&quot;?$(&quot;lwc&quot;):$(&quot;lpc&quot;)).appendChild(c.el);LN.cards.set(w.id,c);
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{c.el.style.opacity=&quot;1&quot;;if(LN.mode==&quot;side&quot;)c.el.style.height=w.h+&quot;px&quot;}));
+   if(w.kind==&quot;p&quot;)setTimeout(()=>c.el.classList.remove(&quot;fresh&quot;),900)}
+  c.ask=w.ask;c.k=w.k;c.ev=w.ev;
+  if(c.html!==w.html&amp;&amp;!c.cu){c.html=w.html;c.el.innerHTML='<div class=&quot;in&quot;>'+w.html+'</div>';if(w.kind==&quot;p&quot;&amp;&amp;c.born===now&amp;&amp;lnAnim())lnCount(c,w)}
+  if(side){c.el.style.top=w.top+&quot;px&quot;;if(!c.gone&amp;&amp;c.el.style.height!==w.h+&quot;px&quot;&amp;&amp;now-c.born>80)c.el.style.height=w.h+&quot;px&quot;}
+  c.el.classList.toggle(&quot;judging&quot;,!!w.judging)}}
+const LN_MAXS=8;
+function lnSoon(){if(!LN.soon)LN.soon=setTimeout(()=>{LN.soon=0;try{lnRender()}catch(z){}},150)}
+function lnCount(c,w){   // the amount counts up while the card settles
+ const b=c.el.querySelector(&quot;.big&quot;);if(!b)return;const tx=b.firstChild,fin=w.ev.gone,t0=performance.now();c.cu=1;
+ const step=ts=>{const u=Math.min(1,(ts-t0)/520),e=1-Math.pow(1-u,3);tx.nodeValue=csFmt(fin*e)||&quot;$0&quot;;if(u<1)requestAnimationFrame(step);else{c.cu=0;tx.nodeValue=csFmt(fin)}};
+ requestAnimationFrame(step)}
+// ---- the picture on top: flights, flashes, the line from a card to its row
+function lnFxInit(){if(LN.fc)return;const c=document.createElement(&quot;canvas&quot;);c.id=&quot;fxc&quot;;document.body.appendChild(c);LN.fc=c;LN.fx=c.getContext(&quot;2d&quot;);lnFxSize()}
+function lnFxSize(){const c=LN.fc;if(!c)return;LN.d=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(innerWidth*LN.d);c.height=Math.round(innerHeight*LN.d);c.style.width=innerWidth+&quot;px&quot;;c.style.height=innerHeight+&quot;px&quot;}
+function lnKick(){if(!LN.raf){lnFxInit();LN.raf=requestAnimationFrame(lnFrame)}}
+function lnLift(F,x){
+ if(LN.mode==&quot;off&quot;||!lnAnim()||sel.view==&quot;scan&quot;)return null;
+ const ask=x.side==1,g=lnRow(ask,x.k);if(!g)return null;
+ const f={t0:Date.now(),state:&quot;wait&quot;,ask,k:x.k,usd:x.pk*x.p,g,tj:0,ev:null,done:0};
+ LN.fly.push(f);if(LN.fly.length>8)LN.fly.shift();lnKick();return f}
+// what the trades said: &quot;pull&quot; (ev is the event, merged: it joined a card that is already there), &quot;hit&quot; or &quot;none&quot;
+function lnDecide(x,res,ev,merged){
+ const f=x.fl,now=Date.now();
+ if(!f||f.done)return;
+ f.tj=now;
+ if(res==&quot;pull&quot;){f.state=&quot;fly&quot;;f.ev=ev;if(!merged)ev.arrive=now+LN_FLY;setTimeout(()=>{lnRender();bump()},LN_FLY+40)}
+ else f.state=res==&quot;hit&quot;?&quot;eat&quot;:&quot;fade&quot;;
+ lnKick()}
+const lnEz=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,lnEo=u=>1-Math.pow(1-u,3),lnCl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lnLp=(a,b,u)=>a+(b-a)*u;
+const lnBz=(S,C,D,u)=>({x:(1-u)*(1-u)*S.x+2*(1-u)*u*C.x+u*u*D.x,y:(1-u)*(1-u)*S.y+2*(1-u)*u*C.y+u*u*D.y});
+function lnTarget(){if(LN.mode==&quot;side&quot;){const r=$(&quot;lane&quot;).getBoundingClientRect();return{x:r.left+14+62,y:r.top+LN.pTop+(PH-8)/2-6}}const r=$(&quot;lpc&quot;).getBoundingClientRect();return{x:r.left+46,y:r.top+r.height/2}}
+function lnGuideId(){const now=Date.now();return LN.hov||(LN.pinT>now?LN.pin:null)}
+function lnFrame(){
+ LN.raf=0;const o=LN.fx;if(!o)return;const now=Date.now();
+ o.setTransform(LN.d,0,0,LN.d,0,0);o.clearRect(0,0,innerWidth,innerHeight);
+ if(LN.mode==&quot;off&quot;||sel.view==&quot;scan&quot;){LN.fly.length=0;LN.ring.length=0;return}
+ let live=0;const D=lnTarget();
+ for(const f of LN.fly){
+  const g=f.g,dt=now-f.t0;
+  if(dt<560){const a=Math.pow(1-dt/560,2)*.55;o.fillStyle=&quot;rgba(255,214,120,&quot;+a+&quot;)&quot;;o.fillRect(g.left,g.top,g.w,RH)}
+  const col=f.ask?[255,92,108]:[47,209,139],amber=[255,201,77],cx=g.bx+g.bw*.55;
+  const rect=(x,y,w,h,r)=>{o.beginPath();if(o.roundRect)o.roundRect(x-w/2,y-h/2,w,h,r);else o.rect(x-w/2,y-h/2,w,h)};
+  if(f.state==&quot;wait&quot;){   // lifted off its row, waiting for the trades to be counted
+   const p=.5+.5*Math.sin(dt/70),y=g.cy-Math.min(5,dt/90);
+   o.save();o.shadowColor=&quot;rgba(255,183,3,.7)&quot;;o.shadowBlur=14;o.fillStyle=&quot;rgba(&quot;+col.join(&quot;,&quot;)+&quot;,&quot;+(.38+.18*p)+&quot;)&quot;;rect(cx,y,g.bw*.9,RH-6,4);o.fill();o.restore();
+   o.strokeStyle=&quot;rgba(255,214,120,&quot;+(.55+.3*p)+&quot;)&quot;;o.lineWidth=1;rect(cx,y,g.bw*.9,RH-6,4);o.stroke();live++;if(dt>3000)f.done=1;continue}
+  const tt=now-f.tj;
+  if(f.state==&quot;fly&quot;){
+   const u=lnCl(tt/LN_FLY);if(u>=1){f.done=1;LN.ring.push({t0:now,x:D.x,y:D.y});continue}
+   const S={x:cx,y:g.cy-5},C={x:(S.x+D.x)/2+40,y:Math.min(S.y,D.y)-110},P=lnBz(S,C,D,lnEz(u));
+   for(let i=1;i<=14;i++){const Q=lnBz(S,C,D,lnEz(Math.max(0,u-i*.022)));o.fillStyle=&quot;rgba(255,196,60,&quot;+(1-i/15)*.55+&quot;)&quot;;o.beginPath();o.arc(Q.x,Q.y,lnLp(7,1.5,i/14),0,6.3);o.fill()}
+   const wd=lnLp(g.bw*.9,86,lnEo(u)),ht=lnLp(RH-6,34,lnEo(u)),m=col.map((v,k)=>Math.round(lnLp(v,amber[k],lnEo(u))));
+   o.save();o.shadowColor=&quot;rgba(255,183,3,.85)&quot;;o.shadowBlur=20;o.fillStyle=&quot;rgba(&quot;+m.join(&quot;,&quot;)+&quot;,&quot;+lnLp(.7,.96,u)+&quot;)&quot;;rect(P.x,P.y,wd,ht,lnLp(4,12,lnEo(u)));o.fill();o.restore();
+   o.strokeStyle=&quot;rgba(255,230,160,.9)&quot;;o.lineWidth=1.2;rect(P.x,P.y,wd,ht,lnLp(4,12,lnEo(u)));o.stroke();
+   if(u>.35){o.fillStyle=&quot;rgba(20,12,0,&quot;+lnCl((u-.35)/.3)+&quot;)&quot;;o.font=&quot;700 14px &quot;+MONO;o.textAlign=&quot;center&quot;;o.textBaseline=&quot;middle&quot;;o.fillText(csFmt(f.usd),P.x,P.y+1)}
+   live++;continue}
+  if(f.state==&quot;eat&quot;){   // the trades ate it: the ghost sinks back into its row
+   const u=lnCl(tt/480);if(u>=1){f.done=1;continue}
+   const e=lnEo(u);o.save();o.globalAlpha=1-u;o.fillStyle=&quot;rgba(47,209,139,.55)&quot;;rect(cx,g.cy-5*(1-e),g.bw*.9*(1-e*.5),(RH-6)*(1-e),4);o.fill();
+   o.fillStyle=&quot;rgba(230,255,240,.9)&quot;;o.font=&quot;600 11px system-ui,sans-serif&quot;;o.textAlign=&quot;center&quot;;o.textBaseline=&quot;middle&quot;;o.fillText(&quot;traded&quot;,cx,g.cy-12-e*10);o.restore();live++;continue}
+  const u=lnCl(tt/320);if(u>=1){f.done=1;continue}   // fade: it was never judged a wall worth showing
+  o.save();o.globalAlpha=(1-u)*.5;o.fillStyle=&quot;rgba(&quot;+col.join(&quot;,&quot;)+&quot;,.6)&quot;;rect(cx,g.cy-5,g.bw*.9,RH-6,4);o.fill();o.restore();live++}
+ LN.fly=LN.fly.filter(f=>!f.done);
+ for(const r of LN.ring){const rt=(now-r.t0)/520;if(rt>=1)continue;const a=1-rt;o.strokeStyle=&quot;rgba(255,201,77,&quot;+a*.9+&quot;)&quot;;o.lineWidth=2;o.beginPath();o.arc(r.x,r.y,12+rt*60,0,6.3);o.stroke();o.strokeStyle=&quot;rgba(255,201,77,&quot;+a*.5+&quot;)&quot;;o.beginPath();o.arc(r.x,r.y,6+rt*34,0,6.3);o.stroke();live++}
+ LN.ring=LN.ring.filter(r=>now-r.t0<520);
+ // pointing at a card shows its level on the Ladder
+ const gid=lnGuideId(),c=gid&amp;&amp;LN.cards.get(gid);
+ if(c&amp;&amp;!c.gone){const row=lnRow(c.ask,c.k);
+  if(row){const cr=c.el.getBoundingClientRect(),gp=lnCl((now-LN.gT)/380),side=LN.mode==&quot;side&quot;,al=LN.hov?1:lnCl((LN.pinT-now)/400);
+   o.save();o.globalAlpha=al;o.fillStyle=&quot;rgba(255,183,3,.13)&quot;;o.fillRect(row.left,row.top,row.w,RH);o.setLineDash([5,4]);o.lineDashOffset=-now/40;o.strokeStyle=&quot;rgba(255,201,77,.95)&quot;;o.lineWidth=1.2;o.strokeRect(row.left+.5,row.top+.5,row.w-1,RH-1);o.setLineDash([]);
+   if(side){const cy=cr.top+cr.height/2,pts=[[cr.left,cy],[row.right+10,cy],[row.right+10,row.cy],[row.right-6,row.cy]];let L=0;const sg=[];for(let i=1;i<4;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);sg.push(d);L+=d}
+    o.strokeStyle=&quot;rgba(255,201,77,.95)&quot;;o.lineWidth=1.6;o.beginPath();let rem=gp*L;o.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<4&amp;&amp;rem>0;i++){const d=sg[i-1],q=Math.min(1,rem/d);o.lineTo(pts[i-1][0]+(pts[i][0]-pts[i-1][0])*q,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*q);rem-=d}o.stroke()}
+   if(gp>.9||!side){const lab=OF.fmtP(c.k,R.dec)+(c.kind==&quot;p&quot;?&quot;  was here&quot;:&quot;  is here&quot;),tw=Math.min(row.w-24,150);o.fillStyle=&quot;#2a1d00&quot;;o.strokeStyle=&quot;#ffc94d&quot;;o.lineWidth=1;o.beginPath();o.roundRect?o.roundRect(row.right-tw-12,row.cy-10,tw,20,10):o.rect(row.right-tw-12,row.cy-10,tw,20);o.fill();o.stroke();
+    o.fillStyle=&quot;#ffd58a&quot;;o.font=&quot;600 11.5px system-ui,sans-serif&quot;;o.textAlign=&quot;center&quot;;o.textBaseline=&quot;middle&quot;;o.fillText(lab,row.right-tw/2-12,row.cy+.5)}
+   o.restore();live++}}
+ if(live||LN.hov||LN.pinT>now)LN.raf=requestAnimationFrame(lnFrame)}
+{const l=$(&quot;lane&quot;);
+ const idOf=e=>{const c=e.target.closest&amp;&amp;e.target.closest(&quot;.cd&quot;);return c?c.dataset.id:null};
+ l.addEventListener(&quot;pointerover&quot;,e=>{const id=idOf(e);if(id&amp;&amp;id!==LN.hov){LN.hov=id;LN.gT=Date.now();lnKick()}});
+ l.addEventListener(&quot;pointerout&quot;,e=>{const id=idOf(e);if(id&amp;&amp;id===LN.hov&amp;&amp;!(e.relatedTarget&amp;&amp;e.relatedTarget.closest&amp;&amp;e.relatedTarget.closest(&quot;.cd&quot;)===e.target.closest(&quot;.cd&quot;))){LN.hov=null;lnKick()}});
+ l.addEventListener(&quot;focusin&quot;,e=>{const id=idOf(e);if(id){LN.hov=id;LN.gT=Date.now();lnKick()}});
+ l.addEventListener(&quot;focusout&quot;,()=>{LN.hov=null;lnKick()});
+ l.addEventListener(&quot;click&quot;,e=>{const id=idOf(e);if(id){LN.pin=id;LN.pinT=Date.now()+4500;LN.gT=Date.now();lnKick()}})}
+window.addEventListener(&quot;resize&quot;,lnFxSize);
+
 // ---------- Picture: a clean image of the Ladder or the Scanner, to share ----------
 const PIC={on:0,what:&quot;lad&quot;,blob:null,url:&quot;&quot;,tok:0,name:&quot;&quot;,busy:0};
 const PF=&quot;system-ui,-apple-system,Segoe UI,Roboto,sans-serif&quot;;
@@ -2992,8 +3195,8 @@ $(&quot;pk&quot;).addEventListener(&quot;click&quot;,async e=>{
 // ---------- loop ----------
 let tkN=0;
 function tick(){
- if(!dirty)return;dirty=false;if(sel.view==&quot;scan&quot;)return;tkN++;
- compute();size();if(HOV&amp;&amp;HY>=0&amp;&amp;!DR)hover();else paint();
+ if(!dirty)return;dirty=false;if(sel.view==&quot;scan&quot;){if(LN.mode!=&quot;off&quot;)lnMode(0);return}tkN++;
+ compute();size();lnPlace();if(HOV&amp;&amp;HY>=0&amp;&amp;!DR)hover();else paint();
  if(R&amp;&amp;!scrolled&amp;&amp;lw.scrollHeight>lw.clientHeight+4){scrolled=1;lw.scrollTop=Math.max(0,HEAD+N*RH+MID/2-lw.clientHeight/2+$(&quot;dl&quot;).offsetHeight)}
  if(tkN%3==0||!R||!SC_.dsum||SC_.dsum.indexOf(&quot;Waiting&quot;)>=0)side();$(&quot;msg&quot;).style.top=Math.max(80,(HEAD+N*RH-60))+&quot;px&quot;}
 setInterval(()=>{if(active())dirty=true},1000);   // the book itself marks the page dirty on every update; this only keeps the status text fresh
