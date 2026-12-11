@@ -3025,7 +3025,8 @@ function hmFrame(){
  if(Math.abs(LN.win-tw)>.5){zoom=true;LN.win=lnAnim()?LN.win+(tw-LN.win)*.16:tw}else LN.win=tw;
  LN.fx=LN.fx.filter(f=>now-f.t0<(f.t==&quot;new&quot;?1200:f.jt?2200:3000));
  if(sel.hv==&quot;zn&quot;&amp;&amp;LN.zpT&amp;&amp;now>LN.zpT){LN.zpT=0;if(!LN.zin)znSet(null)}
- const busy=zoom||LN.fx.length>0||LN.hov||LN.pinT>now||LN.fdraw||(sel.hv==&quot;zn&quot;&amp;&amp;(LN.zh!=null||LN.zRt>now||(ZN.last&amp;&amp;now-ZN.last.t<1400)));
+ if(LN.srP&amp;&amp;now>LN.srP){LN.srP=0;if(!LN.sin)LN.sr=null}
+ const busy=zoom||LN.fx.length>0||LN.hov||(LN.sr&amp;&amp;sel.hv!=&quot;zn&quot;)||LN.pinT>now||LN.fdraw||(sel.hv==&quot;zn&quot;&amp;&amp;(LN.zh!=null||LN.zRt>now||(ZN.last&amp;&amp;now-ZN.last.t<1400)));
  if(busy||now-LN.last>=100){LN.last=now;hmDraw(now);hmFxDraw(now)}
  LN.raf=requestAnimationFrame(hmFrame)}
 function hmDraw(now,force){
@@ -3087,10 +3088,49 @@ function hmDraw(now,force){
  // the count
  const cnt=pulled+&quot; pulled&quot;+(pulled?&quot; \u00b7 &quot;+(sel.hu==&quot;coin&quot;?hmCoin(pcoin)+&quot; &quot;+sel.base:csFmt(pamt)):&quot;&quot;);if(cnt!==LN.cnt){LN.cnt=cnt;$(&quot;hmc&quot;).textContent=cnt;$(&quot;hmc&quot;).title=&quot;Pulled in the last &quot;+(LN.win>=120?Math.round(LN.win/60)+&quot; min&quot;:LN.win+&quot; s&quot;)+(pulled?&quot;: &quot;+cnt:&quot;&quot;)+&quot;. Click for the list.&quot;}
  if(LN.ub!==sel.base+sel.hu){LN.ub=sel.base+sel.hu;hmUnits()}
+ if(!force)hmSides(q,now,Wp,PH,TO);
  // pointing at a bar
  if(hv&amp;&amp;hmMatch(hv)){const y=rm.get(hmKey(hv));if(y!=null){
    const te=hv.te||now,x0=(now-te)/Wms*Wp;
    if(x0<Wp){hmTip(q,hv,now,x0+(hv.out==&quot;pulled&quot;?9:0),TO+y,Wp,Wms)}}}}
+// ---- the two sides: what was pulled above the price (sell side, red) and under it (buy side, green).
+// Point at a row and the numbers become &quot;from the price to that row&quot;. Counted like the header: walls that were pulled inside the time window.
+// &quot;Now&quot; is the last 10 seconds, and the big walls that are standing on the book right now (they could still be pulled).
+const HM_BH=34;
+function hmSideSum(now,ask,kb){
+ const Wms=LN.win*1e3,sk=R.sk,r={u:0,c:0,n:0,u10:0,c10:0,n10:0,su:0,sc:0,sn:0};
+ for(let i=0;i<EPS.length;i++){const e=EPS[i];if(e.ask!==ask||!hmMatch(e))continue;
+  if(kb!=null){const b=ask?Math.ceil(e.k/sk)*sk:Math.floor(e.k/sk)*sk;if(ask?b>kb:b<kb)continue}
+  if(!e.te){r.su+=e.cur;r.sc+=e.cur/e.p;r.sn++;continue}
+  if(e.out!==&quot;pulled&quot;||now-e.te>Wms)continue;
+  const c=e.amt/e.p;r.u+=e.amt;r.c+=c;r.n++;if(now-e.te<=1e4){r.u10+=e.amt;r.c10+=c;r.n10++}}
+ return r}
+const hmFit=(q,list,w)=>{for(const t of list)if(q.measureText(t).width<=w)return t;return list[list.length-1]};
+function hmBar(q,Wp,y,ask,s,label,wtxt,coin){
+ const col=ask?&quot;255,92,108&quot;:&quot;47,209,139&quot;,x=4,w=Wp-8,h=HM_BH,A=(u,c)=>coin?(c>0?hmCoin(c):&quot;0&quot;):(u>0?csFmt(u):&quot;$0&quot;);
+ q.save();q.fillStyle=&quot;rgba(11,17,36,.88)&quot;;q.beginPath();q.roundRect?q.roundRect(x,y,w,h,8):q.rect(x,y,w,h);q.fill();
+ q.strokeStyle=&quot;rgba(&quot;+col+&quot;,.55)&quot;;q.lineWidth=1;q.stroke();q.fillStyle=&quot;rgb(&quot;+col+&quot;)&quot;;q.fillRect(x,y+7,3,h-14);
+ q.textBaseline=&quot;middle&quot;;q.textAlign=&quot;right&quot;;q.font=&quot;700 14px &quot;+MONO;q.fillStyle=s.n?&quot;#ffc94d&quot;:&quot;#6c7aa3&quot;;
+ const big=A(s.u,s.c)+(coin?&quot; &quot;+sel.base:&quot;&quot;);q.fillText(big,x+w-8,y+11);const bw=q.measureText(big).width;
+ q.textAlign=&quot;left&quot;;q.font=&quot;700 10.5px system-ui,sans-serif&quot;;q.fillStyle=ask?&quot;#ff8f9a&quot;:&quot;#5be0a8&quot;;q.fillText(hmFit(q,[label[0],label[1]],w-bw-30),x+11,y+11);
+ q.font=&quot;10px system-ui,sans-serif&quot;;q.fillStyle=&quot;#8b97b8&quot;;
+ const n=s.n+(s.n==1?&quot; wall&quot;:&quot; walls&quot;);
+ q.fillText(hmFit(q,[wtxt+&quot; · &quot;+n+&quot; · 10 s &quot;+A(s.u10,s.c10)+&quot; · on book &quot;+A(s.su,s.sc),n+&quot; · 10 s &quot;+A(s.u10,s.c10)+&quot; · on book &quot;+A(s.su,s.sc),s.n+&quot; · 10 s &quot;+A(s.u10,s.c10)+&quot; · book &quot;+A(s.su,s.sc),n+&quot; · 10 s &quot;+A(s.u10,s.c10)],w-18),x+11,y+25);
+ q.restore()}
+function hmSides(q,now,Wp,PH,TO){
+ const sr=LN.sr,rw=sr?(sr.ask?R.A:R.B)[sr.r]:null,coin=sel.hu==&quot;coin&quot;,mid=(R.bb+R.ba)/2/OF.SC,Wm=LN.win>=120?Math.round(LN.win/60)+&quot; min&quot;:LN.win+&quot; s&quot;,sd=LN.sd||(LN.sd={});
+ const sa=hmSideSum(now,true,sr&amp;&amp;sr.ask&amp;&amp;rw?rw.k:null),sb=hmSideSum(now,false,sr&amp;&amp;!sr.ask&amp;&amp;rw?rw.k:null);sd.a=sa;sd.b=sb;sd.on=rw?(sr.ask?&quot;a&quot;:&quot;b&quot;):null;
+ // the part of the plot between the price and the row you point at
+ if(rw){const ask=sr.ask,col=ask?&quot;255,92,108&quot;:&quot;47,209,139&quot;,ry=ask?TO+(N-1-sr.r)*RH:TO+N*RH+MID+sr.r*RH,my=TO+N*RH+MID/2,ey=ask?ry:ry+RH,y0=Math.min(ey,my),y1=Math.max(ey,my);
+  q.save();q.fillStyle=&quot;rgba(&quot;+col+&quot;,.10)&quot;;q.fillRect(0,y0,Wp,y1-y0);q.fillStyle=&quot;rgba(&quot;+col+&quot;,.16)&quot;;q.fillRect(0,ry,Wp,RH);
+  q.setLineDash([5,4]);q.lineDashOffset=lnAnim()?-now/40:0;q.strokeStyle=&quot;rgba(255,201,77,.95)&quot;;q.lineWidth=1.2;q.beginPath();q.moveTo(0,ey+.5);q.lineTo(Wp,ey+.5);q.stroke();q.setLineDash([]);
+  q.strokeStyle=&quot;rgba(255,255,255,.35)&quot;;q.lineWidth=1;q.beginPath();q.moveTo(0,my+.5);q.lineTo(Wp,my+.5);q.stroke();q.restore()}
+ hmBar(q,Wp,TO+4,true,sa,sr&amp;&amp;sr.ask&amp;&amp;rw?[&quot;SELL → &quot;+OF.fmtP(rw.k,R.dec),&quot;SELL →&quot;]:[&quot;SELL pulled&quot;,&quot;SELL&quot;],Wm,coin);
+ hmBar(q,Wp,TO+PH-4-HM_BH,false,sb,sr&amp;&amp;!sr.ask&amp;&amp;rw?[&quot;BUY → &quot;+OF.fmtP(rw.k,R.dec),&quot;BUY →&quot;]:[&quot;BUY pulled&quot;,&quot;BUY&quot;],Wm,coin);
+ if(rw){const ask=sr.ask,p=rw.k/OF.SC,pc=(p-mid)/mid*100,t=OF.fmtP(rw.k,R.dec)+&quot;  &quot;+(pc>=0?&quot;+&quot;:&quot;−&quot;)+Math.abs(pc).toFixed(2)+&quot;%&quot;,cy=ask?TO+(N-1-sr.r)*RH+RH/2:TO+N*RH+MID+sr.r*RH+RH/2;
+  q.save();q.font=&quot;600 11px &quot;+MONO;const tw=q.measureText(t).width+16,left=(LN.srx||0)>Wp*.5,px=left?6:Wp-tw-6;
+  q.fillStyle=&quot;#2a1d00&quot;;q.strokeStyle=&quot;#ffc94d&quot;;q.lineWidth=1;q.beginPath();q.roundRect?q.roundRect(px,cy-9,tw,18,9):q.rect(px,cy-9,tw,18);q.fill();q.stroke();
+  q.fillStyle=&quot;#ffd58a&quot;;q.textAlign=&quot;center&quot;;q.textBaseline=&quot;middle&quot;;q.fillText(t,px+tw/2,cy+.5);q.restore()}}
 function hmTip(q,e,now,x0,top,Wp){
  const dec=R.dec,tw=Math.min(236,Wp-4),th=e.out==&quot;pulled&quot;?106:92,tx=hmCl(x0+6,2,Wp-tw-2),ty=top-th-10<HM_TO+4?top+RH+10:top-th-10,col=e.ask?&quot;#ff5c6c&quot;:&quot;#2fd18b&quot;;
  q.save();q.fillStyle=&quot;#111a38&quot;;q.strokeStyle=&quot;#ffb70388&quot;;q.lineWidth=1;q.beginPath();q.roundRect?q.roundRect(tx,ty,tw,th,10):q.rect(tx,ty,tw,th);q.fill();q.stroke();
@@ -3113,6 +3153,8 @@ function lnFxSize(){const c=LN.fc;if(!c)return;LN.fd=Math.min(2,window.devicePix
 function hmGuide(now){
  if(sel.hv==&quot;zn&quot;)return LN.zg?{zone:LN.zg,al:1}:null;
  if(LN.hov)return{ask:LN.hov.ask,k:LN.hov.k,txt:LN.hov.te?&quot;was here&quot;:&quot;is here&quot;,al:1};
+ if(LN.sr&amp;&amp;R){const rw=(LN.sr.ask?R.A:R.B)[LN.sr.r];if(rw){const mid=(R.bb+R.ba)/2/OF.SC,p=rw.k/OF.SC,hf=R.sk/OF.SC/2,pc=(p-mid)/mid*100,txt=OF.fmtP(rw.k,R.dec)+&quot;  &quot;+(pc>=0?&quot;+&quot;:&quot;\u2212&quot;)+Math.abs(pc).toFixed(2)+&quot;%&quot;;
+  return{zone:LN.sr.ask?{lo:mid,hi:p+hf,txt,col:&quot;255,92,108&quot;}:{lo:p-hf,hi:mid,txt,col:&quot;47,209,139&quot;},al:1}}}
  if(LN.pinT>now&amp;&amp;LN.pin)return{ask:LN.pin.ask,k:LN.pin.k,txt:LN.pin.te?&quot;was here&quot;:&quot;is here&quot;,al:hmCl((LN.pinT-now)/400)};
  if(LN.gd)return{ask:LN.gd.ask,k:LN.gd.k,txt:LN.gd.txt,al:1};
  return null}
@@ -3138,7 +3180,7 @@ function hmFxDraw(now){
    if(f.jt&amp;&amp;f.res==&quot;hit&quot;){const u=(now-f.jt)/1e3;if(u<1.2){flash(&quot;120,255,190&quot;,.35*(1-hmCl(u/.5)));ring(&quot;190,255,225&quot;,u/1.2);
      o.font=&quot;700 11.5px system-ui,sans-serif&quot;;o.textAlign=&quot;left&quot;;o.textBaseline=&quot;middle&quot;;o.fillStyle=&quot;rgba(210,255,235,&quot;+(1-hmCl(u/1.2))+&quot;)&quot;;o.fillText(&quot;traded, not pulled&quot;,LN.px+10,cy-10-hmEo(u/1.2)*12)}}}}
  if(g&amp;&amp;g.zone){const z=g.zone,b=cv.getBoundingClientRect(),midTop=HEAD+N*RH,x1=side?xr:b.right,gp=hmCl((now-LN.gT)/220);let y0=1e9,y1=-1e9;
-  o.save();o.globalAlpha=Math.max(.35,gp);o.fillStyle=&quot;rgba(255,183,3,.14)&quot;;
+  o.save();o.globalAlpha=Math.max(.35,gp);o.fillStyle=z.col?&quot;rgba(&quot;+z.col+&quot;,.16)&quot;:&quot;rgba(255,183,3,.14)&quot;;
   for(let r=0;r<N;r++)for(let a=1;a>=0;a--){const rw=(a?R.A:R.B)[r];if(!rw)continue;const p=rw.k/OF.SC;if(p<z.lo-1e-9||p>=z.hi-1e-9)continue;const y=b.top+(a?midTop-(r+1)*RH:midTop+MID+r*RH);if(y+RH<0||y>innerHeight)continue;o.fillRect(b.left,y,x1-b.left,RH);y0=Math.min(y0,y);y1=Math.max(y1,y+RH)}
   if(y1>y0){o.setLineDash([5,4]);o.lineDashOffset=anim?-now/40:0;o.strokeStyle=&quot;rgba(255,201,77,.95)&quot;;o.lineWidth=1.2;o.strokeRect(b.left+.5,y0+.5,x1-b.left-1,y1-y0-1);o.setLineDash([]);
    const tw=Math.min(b.width-24,150),px=b.right-tw-12,cy=(y0+y1)/2;o.fillStyle=&quot;#2a1d00&quot;;o.strokeStyle=&quot;#ffc94d&quot;;o.lineWidth=1;o.beginPath();o.roundRect?o.roundRect(px,cy-10,tw,20,10):o.rect(px,cy-10,tw,20);o.fill();o.stroke();
@@ -3183,22 +3225,27 @@ function lnRender(){
  l.addEventListener(&quot;pointerout&quot;,e=>{if(cardOf(e)&amp;&amp;!(e.relatedTarget&amp;&amp;e.relatedTarget.closest&amp;&amp;e.relatedTarget.closest(&quot;.cd&quot;)))setG(null)});
  l.addEventListener(&quot;focusin&quot;,e=>{const c=cardOf(e);if(c)setG(c)});l.addEventListener(&quot;focusout&quot;,()=>setG(null));
  l.addEventListener(&quot;click&quot;,e=>{const c=cardOf(e);if(c){LN.pin={ask:c.ask,k:c.k,te:c.kind==&quot;p&quot;?1:0};LN.pinT=Date.now()+4500;setG(c);setTimeout(()=>{if(Date.now()>=LN.pinT-50)setG(null)},4600)}});
- const hitAt=(x,y)=>{for(let i=LN.hit.length-1;i>=0;i--){const h=LN.hit[i];if(y>=h.y&amp;&amp;y<=h.y+RH&amp;&amp;x>=h.x0-9&amp;&amp;x<=h.x1+3)return h.e}return null};
+ const inBar=y=>y>=HM_TO&amp;&amp;y<HM_TO+4+HM_BH||y>HM_TO+LN.ph-4-HM_BH&amp;&amp;y<=HM_TO+LN.ph;
+ const srAt=(x,y)=>{if(x<0||x>LN.w||y<HM_TO||y>=HM_TO+LN.ph||!R)return null;const yy=y-HM_TO;
+  if(yy<N*RH){const r=N-1-Math.floor(yy/RH);return R.A[r]?{ask:true,r}:null}
+  if(yy<N*RH+MID)return null;const r=Math.floor((yy-N*RH-MID)/RH);return r<N&amp;&amp;R.B[r]?{ask:false,r}:null};
+ const srSet=(s2,x)=>{LN.srx=x;if(!s2!=!LN.sr||(s2&amp;&amp;(s2.ask!==LN.sr.ask||s2.r!==LN.sr.r))){LN.sr=s2;LN.gT=Date.now();return 1}return 0};
+ const hitAt=(x,y)=>{if(inBar(y))return null;for(let i=LN.hit.length-1;i>=0;i--){const h=LN.hit[i];if(y>=h.y&amp;&amp;y<=h.y+RH&amp;&amp;x>=h.x0-9&amp;&amp;x<=h.x1+3)return h.e}return null};
  const zoneAt=y=>{const zi=LN.zi;return zi&amp;&amp;y>=HM_TO&amp;&amp;y<HM_TO+zi.Z*RH?zi.top-Math.floor((y-HM_TO)/RH):null};
  const rstAt=(x,y)=>sel.hv==&quot;zn&quot;&amp;&amp;y<HM_TO&amp;&amp;x>=LN.w-84&amp;&amp;LN.zi&amp;&amp;LN.zi.ag.tn>0;
  v.addEventListener(&quot;pointermove&quot;,e=>{const r=v.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   if(sel.hv==&quot;zn&quot;){LN.zin=1;const zh=zoneAt(y);if(zh!==LN.zh){LN.zpT=0;znSet(zh)}v.style.cursor=zh!=null||rstAt(x,y)?&quot;pointer&quot;:&quot;&quot;;hmKick();return}
-  const h=hitAt(x,y);if(h!==LN.hov){LN.hov=h;LN.gT=Date.now();v.style.cursor=h?&quot;pointer&quot;:&quot;&quot;;hmKick()}});
- v.addEventListener(&quot;pointerleave&quot;,()=>{LN.zin=0;if(sel.hv==&quot;zn&quot;){if(!(LN.zpT>Date.now()))znSet(null);v.style.cursor=&quot;&quot;;hmKick();return}if(LN.hov){LN.hov=null;v.style.cursor=&quot;&quot;;hmKick()}});
+  LN.sin=1;LN.srP=0;const h=hitAt(x,y),ch=srSet(srAt(x,y),x);if(h!==LN.hov){LN.hov=h;LN.gT=Date.now();v.style.cursor=h?&quot;pointer&quot;:&quot;&quot;;hmKick()}else if(ch)hmKick()});
+ v.addEventListener(&quot;pointerleave&quot;,()=>{LN.zin=0;if(sel.hv==&quot;zn&quot;){if(!(LN.zpT>Date.now()))znSet(null);v.style.cursor=&quot;&quot;;hmKick();return}LN.sin=0;if(!(LN.srP>Date.now()))LN.sr=null;LN.hov=null;v.style.cursor=&quot;&quot;;hmKick()});
  v.addEventListener(&quot;click&quot;,e=>{const r=v.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   if(sel.hv==&quot;zn&quot;){
    if(rstAt(x,y)){if(LN.zRt>Date.now()){znReset(sel.base);LN.zRt=0;LN.cnt=&quot;&quot;;znSet(null)}else{LN.zRt=Date.now()+3e3;setTimeout(hmKick,3100)}hmKick();return}
    const zh=zoneAt(y);znSet(zh);LN.zpT=zh!=null?Date.now()+4500:0;hmKick();return}
-  const h=hitAt(x,y);LN.pin=h;LN.pinT=h?Date.now()+4500:0;LN.gT=Date.now();hmKick()});
+  const h=hitAt(x,y);LN.pin=h;LN.pinT=h?Date.now()+4500:0;LN.gT=Date.now();if(!h){const s2=srAt(x,y);if(s2){srSet(s2,x);LN.srP=Date.now()+4500;setTimeout(hmKick,4600)}}hmKick()});
  $(&quot;hmch&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;
   if(b.dataset.w){sel.hw=+b.dataset.w}else if(b.dataset.z){sel.hz=+b.dataset.z;LN.cnt=&quot;&quot;;LN.zi=null;znSet(null)}else return;save();hmChips();hmKick()});
  $(&quot;hmt&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-v]&quot;);if(!b||b.dataset.v==sel.hv)return;
-  sel.hv=b.dataset.v;save();LN.cnt=&quot;&quot;;LN.hov=null;LN.pin=null;LN.pinT=0;LN.zpT=0;LN.zRt=0;znSet(null);hmChipsBuild();hmKick()})}
+  sel.hv=b.dataset.v;save();LN.cnt=&quot;&quot;;LN.hov=null;LN.sr=null;LN.srP=0;LN.pin=null;LN.pinT=0;LN.zpT=0;LN.zRt=0;znSet(null);hmChipsBuild();hmKick()})}
 function hmUnits(){const b=$(&quot;hmu&quot;).children;b[0].classList.toggle(&quot;on&quot;,sel.hu!=&quot;coin&quot;);b[1].classList.toggle(&quot;on&quot;,sel.hu==&quot;coin&quot;);b[1].textContent=sel.base;b[1].title=&quot;Amounts in &quot;+sel.base;b[0].title=&quot;Amounts in dollars&quot;}
 function hmUnit(u){sel.hu=u;save();LN.cnt=&quot;&quot;;hmUnits();dirty=true;hmKick();try{lnRender()}catch(z){}try{spRender()}catch(z){}}
 function hmChips(){for(const b of $(&quot;hmch&quot;).children)b.classList.toggle(&quot;on&quot;,b.dataset.z!==undefined?+b.dataset.z===sel.hz:+b.dataset.w===sel.hw)}
