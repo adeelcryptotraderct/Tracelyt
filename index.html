@@ -1621,7 +1621,21 @@ button,select,input{font:inherit;color:inherit}
 .pt{margin:8px 0 2px;font-weight:600;font-size:12px}.pt:first-child{margin-top:0}
 select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-width:0}
 #sym{width:96px;text-transform:uppercase;font-weight:600}
-#chips{gap:4px}#chips .chip{padding:3px 9px;font-size:12px}
+#chips{gap:2px 3px}#chips .chip{padding:3px 9px;font-size:12px}
+#chips .tb{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#chips .tb .chip{border:0;border-radius:0;background:none;padding:3px 0 3px 6px}
+#chips .tb:hover{border-color:#34447a}#chips .tb.on{background:#ff8a2a1f;border-color:#ff8a2a77}
+#chips .tb .cx{background:none;border:0;color:var(--mut);padding:0 4px 0 2px;cursor:pointer;font-size:13px;line-height:1;opacity:.6}
+#chips .tb .cx:hover{color:var(--dn);opacity:1}#chips .tb.on .cx{color:#ffd2a8}
+#chips .chip.add{border-style:dashed;font-size:14px;line-height:1;padding:3px 7px}
+@media(max-width:700px){#chips .tb .cx{padding:0 9px 0 5px;font-size:16px}#chips .tb .chip{padding-left:9px}#chips .chip.add{padding:3px 12px}}
+#cs{position:fixed;z-index:60;background:#0e1530;border:1px solid #34447a;border-radius:10px;box-shadow:0 12px 32px #000a;max-height:min(62vh,460px);overflow:auto;padding:4px}
+#cs[hidden]{display:none}
+#cs .h{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:7px 8px 3px}
+#cs .r{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;cursor:pointer}
+#cs .r b{min-width:62px;font-weight:700}#cs .r .v{margin-left:auto;color:var(--mut);font-size:12px}
+#cs .r .t{font-size:11px;color:var(--mut)}#cs .r.cur b{color:#ffd2a8}
+#cs .r:hover,#cs .r.hot{background:#1b2750}#cs .none{padding:10px 8px;color:var(--mut)}
 #live{font-size:11px;display:flex;gap:6px;align-items:center;color:var(--mut);margin-left:auto}
 #live i{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block}
 #live.ok i{background:var(--up);box-shadow:0 0 8px var(--up)}#live.poll i{background:#ffb703}
@@ -1686,7 +1700,7 @@ body.scb #side{display:none}
 <div id=&quot;bar&quot;>
  <div class=&quot;grp&quot;><span class=&quot;ttl&quot;>Orderflow</span></div>
  <div class=&quot;grp seg&quot; id=&quot;vw&quot; title=&quot;Ladder: the live order books of one coin. Scanner: which Binance coins have the most one-sided order book. Both: Ladder and Scanner on one screen, click a coin in the Scanner to see its books&quot;></div>
- <div class=&quot;grp lo&quot;><input id=&quot;sym&quot; type=&quot;text&quot; list=&quot;syl&quot; autocomplete=&quot;off&quot; spellcheck=&quot;false&quot; aria-label=&quot;Coin&quot; title=&quot;Type a coin, for example BTC or SOL, then press Enter&quot;><span class=&quot;mut&quot;>/</span><select id=&quot;qt&quot; aria-label=&quot;Quote&quot; title=&quot;The pair every spot exchange loads: BTC/USDT, BTC/USDC, BTC/FDUSD or BTC/USD. All stables loads every stable pair an exchange has and adds them together. An exchange that does not list a pair says so. The perpetual books always use USDT&quot;></select><datalist id=&quot;syl&quot;></datalist></div>
+ <div class=&quot;grp lo&quot;><input id=&quot;sym&quot; type=&quot;text&quot; autocomplete=&quot;off&quot; autocapitalize=&quot;characters&quot; spellcheck=&quot;false&quot; placeholder=&quot;Search coin&quot; aria-label=&quot;Coin&quot; title=&quot;Search any Binance coin: type a few letters, for example PEPE or SOL (Ctrl+K)&quot;><span class=&quot;mut&quot;>/</span><select id=&quot;qt&quot; aria-label=&quot;Quote&quot; title=&quot;The pair every spot exchange loads: BTC/USDT, BTC/USDC, BTC/FDUSD or BTC/USD. All stables loads every stable pair an exchange has and adds them together. An exchange that does not list a pair says so. The perpetual books always use USDT&quot;></select></div>
  <div class=&quot;grp lo&quot; id=&quot;chips&quot;></div>
  <div class=&quot;grp seg lo&quot; id=&quot;exs&quot; title=&quot;Which exchanges to include&quot;></div>
  <div class=&quot;grp seg lo&quot; id=&quot;md&quot;></div>
@@ -1754,6 +1768,7 @@ body.scb #side{display:none}
     </div></details>
  </aside>
 </div>
+<div id=&quot;cs&quot; role=&quot;listbox&quot; aria-label=&quot;Coins&quot; hidden></div>
 <script>// Tracelyt Orderflow engine: local order books for Binance and Bybit spot, price grouping, cross-exchange aggregation and depth delta.
 // No page code in here, so it can be tested on its own (node) and is placed inside orderflow.html by build.py.
 (function(root){
@@ -1935,6 +1950,7 @@ if(!QS.includes(sel.q))sel.q=&quot;ALL&quot;;
 if(![&quot;lad&quot;,&quot;both&quot;,&quot;scan&quot;].includes(sel.view))sel.view=&quot;both&quot;;
 if(![0.25,0.5,1,2,5].includes(+sel.sd))sel.sd=1;sel.sd=+sel.sd;sel.sv=+sel.sv>=0?+sel.sv:0;if(![0,5e3,2e4,1e5,5e5].includes(+sel.sm))sel.sm=2e4;sel.sm=+sel.sm;if(![10,15,25,40].includes(+sel.sr))sel.sr=15;sel.sr=+sel.sr;sel.ss=sel.ss?1:0;
 if(!Array.isArray(sel.rec))sel.rec=DEFREC.slice();
+if(!Array.isArray(sel.closed))sel.closed=[];sel.closed=sel.closed.filter(b=>/^[A-Z0-9]{2,15}$/.test(b)).slice(0,12);
 if(sel.mode!=&quot;sep&quot;)sel.mode=&quot;agg&quot;;
 if(![&quot;levels&quot;,&quot;center&quot;,&quot;last&quot;].includes(sel.align))sel.align=&quot;levels&quot;;
 if(![&quot;lvl&quot;,&quot;cum&quot;,&quot;off&quot;].includes(sel.bars))sel.bars=&quot;lvl&quot;;
@@ -2221,8 +2237,14 @@ function setSym(raw){
  sel.base=b;save();$(&quot;sym&quot;).value=b;
  OF.resetD();sel.sk=0;autoSk=0;stepsSig=&quot;&quot;;STEPS=[];save();scrolled=0;stepOpts();chips();stopFeeds();startFeeds();bump()}
 let recFor=&quot;&quot;;   // a coin joins the quick list only once its book has actually loaded, so a typo does not stay there
-function remember(){if(recFor===sel.base)return;recFor=sel.base;if(!sel.rec.includes(sel.base)){sel.rec=[sel.base].concat(sel.rec).slice(0,8);save();chips()}}
-function chips(){$(&quot;chips&quot;).innerHTML=sel.rec.map(b=>'<button class=&quot;chip'+(b==sel.base?&quot; on&quot;:&quot;&quot;)+'&quot; data-b=&quot;'+b+'&quot;>'+b+'</button>').join(&quot;&quot;)}
+const MAXTAB=12;
+function addTab(b){sel.closed=sel.closed.filter(x=>x!=b);if(!sel.rec.includes(b))sel.rec=[b].concat(sel.rec).slice(0,MAXTAB)}
+function remember(){if(recFor===sel.base)return;recFor=sel.base;if(!sel.rec.includes(sel.base)){addTab(sel.base);save();chips()}}
+function chips(){$(&quot;chips&quot;).innerHTML=sel.rec.map(b=>'<span class=&quot;tb'+(b==sel.base?&quot; on&quot;:&quot;&quot;)+'&quot;><button class=&quot;chip'+(b==sel.base?&quot; on&quot;:&quot;&quot;)+'&quot; data-b=&quot;'+b+'&quot;>'+b+'</button><button class=&quot;cx&quot; data-cx=&quot;'+b+'&quot; title=&quot;Close the '+b+' tab&quot; aria-label=&quot;Close '+b+'&quot;>\u00d7</button></span>').join(&quot;&quot;)+
+ '<button class=&quot;chip add&quot; id=&quot;cadd&quot; title=&quot;Open a coin: search any Binance coin, or reopen a closed tab&quot; aria-label=&quot;Open a coin&quot;>+</button>'}
+// closing the tab you are looking at moves to its neighbour; the closed coin can be reopened from the + list
+function closeTab(b){const i=sel.rec.indexOf(b);if(i<0)return;sel.rec.splice(i,1);sel.closed=[b].concat(sel.closed.filter(x=>x!=b)).slice(0,12);
+ if(b==sel.base&amp;&amp;sel.rec.length)setSym(sel.rec[Math.min(i,sel.rec.length-1)]);else{save();chips()}}
 function segs(){
  $(&quot;exs&quot;).innerHTML=EXS.map(e=>(e.id==&quot;bf&quot;?'<span class=&quot;gap&quot;></span>':'')+'<button data-x=&quot;'+e.id+'&quot; class=&quot;'+(e.perp?&quot;perp &quot;:&quot;&quot;)+(sel.on[e.id]?&quot;on&quot;:&quot;&quot;)+'&quot; style=&quot;--c:'+e.col+'&quot; title=&quot;'+exName(EXS.indexOf(e))+(e.perp?&quot; perpetual futures&quot;:&quot; spot&quot;)+'&quot;><i></i>'+exName(EXS.indexOf(e))+'</button>').join(&quot;&quot;);
  $(&quot;md&quot;).innerHTML=[[&quot;agg&quot;,&quot;Added together&quot;],[&quot;sep&quot;,&quot;Side by side&quot;]].map(a=>'<button data-m=&quot;'+a[0]+'&quot; class=&quot;'+(sel.mode==a[0]?&quot;on&quot;:&quot;&quot;)+'&quot; title=&quot;'+(a[0]==&quot;agg&quot;?&quot;One ladder: same prices from both spot books are added up&quot;:&quot;One column per spot book, on the same price rows&quot;)+'&quot;>'+a[1]+'</button>').join(&quot;&quot;);
@@ -2246,15 +2268,56 @@ const nearStep=k=>{let b=STEPS[0],d=Infinity;for(const v of STEPS){const x=Math.
 const spotLive=()=>EXS.filter(e=>!e.perp&amp;&amp;sel.on[e.id]).length;
 function toggleAgg(){if(spotLive()<2)return;sel.mode=sel.mode==&quot;agg&quot;?&quot;sep&quot;:&quot;agg&quot;;save();segs();bump()}
 document.addEventListener(&quot;click&quot;,e=>{
- const c=e.target.closest(&quot;#chips .chip&quot;);if(c)return setSym(c.dataset.b);
+ const cx=e.target.closest(&quot;#chips .cx&quot;);if(cx)return closeTab(cx.dataset.cx);
+ if(e.target.closest(&quot;#cadd&quot;)){$(&quot;sym&quot;).value=&quot;&quot;;csDirty=0;$(&quot;sym&quot;).focus();csOpen();return}
+ const c=e.target.closest(&quot;#chips .chip[data-b]&quot;);if(c)return setSym(c.dataset.b);
  const x=e.target.closest(&quot;#exs button&quot;);if(x){const id=x.dataset.x;sel.on[id]=sel.on[id]?0:1;if(!EXS.some(q=>sel.on[q.id]))sel.on[id]=1;save();segs();
   for(const q of EXS){const id=q.id,v=VS(id);if(sel.on[id]&amp;&amp;v==&quot;off&quot;&amp;&amp;active())startVenue(id);if(!sel.on[id]&amp;&amp;v!=&quot;off&quot;)stopVenue(id)}bump();return}
  const m=e.target.closest(&quot;#md button&quot;);if(m){sel.mode=m.dataset.m;save();segs();bump();return}
  if(e.target.closest(&quot;#rr&quot;)){sel.ra=0;sel.rb=0;sel.rpc=0;effA=0;effB=0;rulerOpts();save();bump();return}
  const k=e.target.closest(&quot;button[data-k]&quot;);if(k){let v=k.dataset.v;if(/^\d+$/.test(v))v=+v;sel[k.dataset.k]=v;save();segs();scrolled=0;bump()}});
-$(&quot;sym&quot;).addEventListener(&quot;change&quot;,e=>setSym(e.target.value));
-$(&quot;sym&quot;).addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Enter&quot;){setSym(e.target.value);e.target.blur()}});
-$(&quot;sym&quot;).addEventListener(&quot;focus&quot;,e=>e.target.select());
+// ---------- coin search: every Binance coin, typed or picked from the list ----------
+// The list is the same 24 h price list the Scanner uses (one request, kept for 10 minutes), biggest coins first.
+let NAMES=[],csDirty=0,csHot=-1,csIsOpen=0,csBusy=0;
+const csFmt=v=>v>=1e9?&quot;$&quot;+(v/1e9).toFixed(1)+&quot;B&quot;:v>=1e6?&quot;$&quot;+(v/1e6).toFixed(1)+&quot;M&quot;:v>=1e3?&quot;$&quot;+Math.round(v/1e3)+&quot;K&quot;:v>0?&quot;$&quot;+Math.round(v):&quot;&quot;;
+const csAll=()=>SCN.groups.length?SCN.groups.map(g=>({b:g.base,v:g.cv})):NAMES.map(b=>({b,v:0}));
+const csQuery=()=>{let q=csDirty?$(&quot;sym&quot;).value.toUpperCase().replace(/[^A-Z0-9]/g,&quot;&quot;):&quot;&quot;;if(q.length>4&amp;&amp;q.slice(-4)==&quot;USDT&quot;)q=q.slice(0,-4);return q};
+async function csLoad(){if(csBusy||(SCN.uniAt&amp;&amp;Date.now()-SCN.uniAt<6e5)||Date.now()<SCN.hold)return;csBusy=1;try{await loadUni()}catch(e){}csBusy=0;if(csIsOpen)csRender()}
+function csRow(b,v,note){return '<div class=&quot;r'+(b==sel.base?&quot; cur&quot;:&quot;&quot;)+'&quot; role=&quot;option&quot; data-b=&quot;'+b+'&quot;><b>'+b+'</b><span class=&quot;t&quot;>'+(note||&quot;&quot;)+'</span><span class=&quot;v&quot;>'+csFmt(v)+'</span></div>'}
+function csRender(){
+ const q=csQuery(),all=csAll(),open=new Set(sel.rec),vol=new Map(all.map(x=>[x.b,x.v]));let h=&quot;&quot;;
+ if(!q){
+  const cl=sel.closed.filter(b=>!open.has(b));
+  if(cl.length)h+='<div class=&quot;h&quot;>Recently closed</div>'+cl.map(b=>csRow(b,vol.get(b)||0,&quot;reopen&quot;)).join(&quot;&quot;);
+  h+='<div class=&quot;h&quot;>Biggest coins today</div>'+(SCN.groups.length?all.slice(0,30).map(x=>csRow(x.b,x.v,open.has(x.b)?&quot;open&quot;:&quot;&quot;)).join(&quot;&quot;):'<div class=&quot;none&quot;>'+(csBusy?&quot;Loading the Binance coin list…&quot;:&quot;Type a coin, for example PEPE&quot;)+'</div>');
+ }else{
+  const ex=[],pre=[],inc=[];for(const x of all){if(x.b==q)ex.push(x);else if(x.b.startsWith(q))pre.push(x);else if(x.b.includes(q))inc.push(x)}
+  const m=ex.concat(pre,inc).slice(0,40);
+  h=m.length?m.map(x=>csRow(x.b,x.v,open.has(x.b)?&quot;open&quot;:&quot;&quot;)).join(&quot;&quot;):'<div class=&quot;none&quot;>'+(all.length?&quot;No Binance coin like “&quot;+q+&quot;”. Enter tries it anyway.&quot;:csBusy?&quot;Loading the Binance coin list…&quot;:&quot;Enter opens “&quot;+q+&quot;”.&quot;)+'</div>';
+ }
+ const el=$(&quot;cs&quot;);el.innerHTML=h;csHot=q&amp;&amp;el.querySelector(&quot;.r&quot;)?0:-1;csMark()}
+function csMark(){const rs=$(&quot;cs&quot;).querySelectorAll(&quot;.r&quot;);rs.forEach((r,i)=>r.classList.toggle(&quot;hot&quot;,i==csHot));if(csHot>=0&amp;&amp;rs[csHot])rs[csHot].scrollIntoView({block:&quot;nearest&quot;})}
+function csPlace(){const r=$(&quot;sym&quot;).getBoundingClientRect(),w=Math.min(340,innerWidth-16),el=$(&quot;cs&quot;);el.style.width=w+&quot;px&quot;;el.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+&quot;px&quot;;el.style.top=(r.bottom+6)+&quot;px&quot;}
+function csOpen(){csIsOpen=1;$(&quot;cs&quot;).hidden=false;csPlace();csRender();csLoad()}
+function csClose(){if(!csIsOpen)return;csIsOpen=0;csDirty=0;$(&quot;cs&quot;).hidden=true;if(!$(&quot;sym&quot;).value.trim())$(&quot;sym&quot;).value=sel.base}
+function csPick(b){csClose();if(csAll().some(x=>x.b==b))addTab(b);setSym(b);save();chips();$(&quot;sym&quot;).blur()}
+(async()=>{try{let r;for(const h of RB){try{r=await fetch(h+&quot;/ticker/price?symbolStatus=TRADING&quot;);if(!r.ok)r=await fetch(h+&quot;/ticker/price&quot;);if(r.ok)break}catch(e){}}
+ if(!r||!r.ok)return;const a=await r.json(),n=new Set();for(const x of a)if(/USDT$/.test(x.symbol)&amp;&amp;x.symbol.length>5)n.add(x.symbol.slice(0,-4));NAMES=[...n].sort()}catch(e){}})();
+$(&quot;sym&quot;).addEventListener(&quot;change&quot;,e=>{if(csIsOpen&amp;&amp;csDirty)return;setSym(e.target.value)});
+$(&quot;sym&quot;).addEventListener(&quot;input&quot;,()=>{csDirty=1;if(!csIsOpen)csOpen();else csRender()});
+$(&quot;sym&quot;).addEventListener(&quot;focus&quot;,e=>{e.target.select();csDirty=0;csOpen()});
+// leaving the box: a complete coin name that was typed is opened (as before); half a name is dropped, the coin on screen stays
+$(&quot;sym&quot;).addEventListener(&quot;blur&quot;,()=>{let v=$(&quot;sym&quot;).value.toUpperCase().replace(/[^A-Z0-9]/g,&quot;&quot;);if(v.length>4&amp;&amp;v.slice(-4)==&quot;USDT&quot;)v=v.slice(0,-4);csClose();
+ if(!v||v==sel.base){$(&quot;sym&quot;).value=sel.base;return}
+ const all=csAll();if(!all.length||all.some(x=>x.b==v)){if(all.length)addTab(v);setSym(v);save();chips()}else $(&quot;sym&quot;).value=sel.base});
+$(&quot;sym&quot;).addEventListener(&quot;keydown&quot;,e=>{
+ const rs=[...$(&quot;cs&quot;).querySelectorAll(&quot;.r&quot;)];
+ if(e.key==&quot;ArrowDown&quot;||e.key==&quot;ArrowUp&quot;){e.preventDefault();if(!csIsOpen)csOpen();if(rs.length){csHot=e.key==&quot;ArrowDown&quot;?(csHot+1)%rs.length:(csHot<=0?rs.length-1:csHot-1);csMark()}return}
+ if(e.key==&quot;Escape&quot;){csDirty=0;$(&quot;sym&quot;).value=sel.base;csClose();e.target.blur();return}
+ if(e.key==&quot;Enter&quot;){e.preventDefault();const r=csIsOpen&amp;&amp;csHot>=0?rs[csHot]:null;if(r)csPick(r.dataset.b);else{const v=$(&quot;sym&quot;).value;e.target.blur();if(v.trim())setSym(v)}}});
+$(&quot;cs&quot;).addEventListener(&quot;mousedown&quot;,e=>e.preventDefault());
+$(&quot;cs&quot;).addEventListener(&quot;click&quot;,e=>{const r=e.target.closest(&quot;.r&quot;);if(r)csPick(r.dataset.b)});
+window.addEventListener(&quot;resize&quot;,()=>{if(csIsOpen)csPlace()});
 document.addEventListener(&quot;keydown&quot;,e=>{if((e.ctrlKey||e.metaKey)&amp;&amp;String(e.key).toLowerCase()==&quot;k&quot;){e.preventDefault();$(&quot;sym&quot;).focus()}});
 $(&quot;st&quot;).addEventListener(&quot;change&quot;,e=>{sel.sk=+e.target.value;save();bump()});
 $(&quot;rw&quot;).addEventListener(&quot;change&quot;,e=>{sel.rows=+e.target.value;save();scrolled=0;bump()});
@@ -2684,11 +2747,6 @@ setInterval(tick,100);
 setInterval(()=>{for(const id of [&quot;bn&quot;,&quot;bf&quot;,&quot;bg&quot;,&quot;kr&quot;])for(const f of VX[id]){if(active()&amp;&amp;f.st==&quot;live&quot;&amp;&amp;sel.on[id]&amp;&amp;Date.now()-f.snapAt>45000&amp;&amp;f.cov0<Infinity&amp;&amp;OF.live({on:true,book:f.book})&amp;&amp;covDist(f.book)<f.cov0*.5)f.resync(f.gen,f.sym)}},2000);
 window.addEventListener(&quot;resize&quot;,()=>{scrolled=0;bump()});
 try{new ResizeObserver(()=>bump()).observe(lw)}catch(e){}
-
-// coin suggestions from Binance's price list (only USDT pairs that trade)
-(async()=>{try{let r;for(const h of RB){try{r=await fetch(h+&quot;/ticker/price?symbolStatus=TRADING&quot;);if(!r.ok)r=await fetch(h+&quot;/ticker/price&quot;);if(r.ok)break}catch(e){}}
- if(!r||!r.ok)return;const a=await r.json(),s=new Set();for(const x of a)if(/USDT$/.test(x.symbol)&amp;&amp;x.symbol.length>5)s.add(x.symbol.slice(0,-4));
- $(&quot;syl&quot;).innerHTML=[...s].sort().map(b=>'<option value=&quot;'+b+'&quot;>').join(&quot;&quot;)}catch(e){}})();
 
 $(&quot;sym&quot;).value=sel.base;qtOpts();chips();segs();rangeOpts();rulerOpts();rowsOpts();stepOpts();scOpts();applyView();
 startFeeds();bump();tick();
