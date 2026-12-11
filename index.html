@@ -1769,12 +1769,14 @@ body.scb #side{display:none}
 #hmp .ch button{font:600 11px system-ui,sans-serif;color:#8b97b8;border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:#111a38;cursor:pointer}
 #hmp .ch button.on{color:#ffd58a;border-color:#ffb70366;background:#ffb7031c}
 #hmp .sub{position:absolute;left:14px;top:30px;font-size:11px;color:#6c7aa3;display:flex;align-items:center;gap:8px;white-space:nowrap}
-#hmp .cnt{font:600 11px system-ui,sans-serif;color:#ffd58a;background:#ffb7031f;border:1px solid #ffb70344;border-radius:999px;padding:0 8px;line-height:15px;cursor:pointer}
+#hmp .tabs{display:flex;gap:1px}#hmp .tabs button{font:700 13.5px system-ui,sans-serif;color:#7a87aa;background:none;border:0;border-radius:6px;padding:2px 6px;cursor:pointer}#hmp .tabs button.on{color:#fff;background:#ffffff14}#hmp .tabs button:not(.on):hover{color:#c9d3ee}
+#hmp .cam{margin-left:4px;display:flex;align-items:center;justify-content:center;width:26px;height:19px;border:1px solid var(--line);border-radius:6px;background:#111a38;color:#8b97b8;cursor:pointer;padding:0;flex:none}#hmp .cam:hover{color:#ffd58a;border-color:#ffb70366}
+#hmp .cnt{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;font:600 11px system-ui,sans-serif;color:#ffd58a;background:#ffb7031f;border:1px solid #ffb70344;border-radius:999px;padding:0 8px;line-height:15px;cursor:pointer}
 #hmp .un{margin-left:auto;display:flex;gap:2px}#hmp .un button{font:600 10.5px system-ui,sans-serif;color:#8b97b8;border:1px solid var(--line);border-radius:6px;padding:0 6px;line-height:15px;background:#111a38;cursor:pointer;max-width:56px;overflow:hidden;text-overflow:ellipsis}#hmp .un button.on{color:#ffd58a;border-color:#ffb70366;background:#ffb7031c}
 #hmp .sub{right:12px}
 #hmv{position:absolute;display:block;touch-action:manipulation}
 #hmp.nr .lt{font-size:13px;gap:6px}#hmp.nr .ch{gap:2px}#hmp.nr .ch button{font-size:10.5px;padding:1px 4px}
-#hmp.nr2 .lt{font-size:12.5px}#hmp.nr2 .lt i{display:none}#hmp.nr2 .ch button{font-size:10px;padding:1px 3px}
+#hmp.nr .tabs button{font-size:12.5px;padding:2px 5px}#hmp.nr2 .tabs button{font-size:12px;padding:2px 4px}#hmp.nr2 .lt{font-size:12.5px}#hmp.nr2 .lt i{display:none}#hmp.nr2 .ch button{font-size:10px;padding:1px 3px}
 @media(prefers-reduced-motion:reduce){#hmp .lt i{animation:none}}
 #fxc{position:fixed;left:0;top:0;pointer-events:none;z-index:30}
 @media(prefers-reduced-motion:reduce){#lane .lt i{animation:none}#lane .cd{transition:none}}
@@ -1804,8 +1806,8 @@ body.scb #side{display:none}
    <div class=&quot;lf&quot;><span>A pulled wall is a clue, not proof. Binance spot books only.</span><button class=&quot;lk&quot; id=&quot;lall&quot; hidden>All pulled walls</button></div>
   </aside>
   <aside id=&quot;hmp&quot; role=&quot;region&quot; aria-label=&quot;Spoof heatmap&quot; hidden>
-   <div class=&quot;hh&quot;><div class=&quot;lt&quot;><i></i>Spoof heatmap</div><div class=&quot;ch&quot; id=&quot;hmch&quot;><button data-w=&quot;120&quot;>2m</button><button data-w=&quot;300&quot;>5m</button><button data-w=&quot;900&quot;>15m</button><button data-w=&quot;1800&quot;>30m</button></div></div>
-   <div class=&quot;sub&quot;><button class=&quot;cnt&quot; id=&quot;hmc&quot; title=&quot;Open the list of pulled walls&quot;>0 pulled</button><div class=&quot;un&quot; id=&quot;hmu&quot; role=&quot;group&quot; aria-label=&quot;Amounts in&quot;><button data-u=&quot;usd&quot;>$</button><button data-u=&quot;coin&quot;>BTC</button></div></div>
+   <div class=&quot;hh&quot;><div class=&quot;lt&quot;><i></i><div class=&quot;tabs&quot; id=&quot;hmt&quot; role=&quot;tablist&quot; aria-label=&quot;Spoof views&quot;><button data-v=&quot;hm&quot; role=&quot;tab&quot;>Heatmap</button><button data-v=&quot;zn&quot; role=&quot;tab&quot;>Zones</button></div></div><div class=&quot;ch&quot; id=&quot;hmch&quot;><button data-w=&quot;120&quot;>2m</button><button data-w=&quot;300&quot;>5m</button><button data-w=&quot;900&quot;>15m</button><button data-w=&quot;1800&quot;>30m</button></div></div>
+   <div class=&quot;sub&quot;><button class=&quot;cnt&quot; id=&quot;hmc&quot; title=&quot;Open the list of pulled walls&quot;>0 pulled</button><div class=&quot;un&quot; id=&quot;hmu&quot; role=&quot;group&quot; aria-label=&quot;Amounts in&quot;><button data-u=&quot;usd&quot;>$</button><button data-u=&quot;coin&quot;>BTC</button></div><button class=&quot;cam pcbtn&quot; data-w=&quot;spoof&quot; aria-expanded=&quot;false&quot; title=&quot;Make a picture of the spoofing to share&quot; aria-label=&quot;Make a picture of the spoofing&quot;><svg width=&quot;15&quot; height=&quot;13&quot; viewBox=&quot;0 0 15 13&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot; stroke-linejoin=&quot;round&quot;><path d=&quot;M1.5 3.5h2.6l1-1.7h4.8l1 1.7h2.6v8h-12z&quot;/><circle cx=&quot;7.5&quot; cy=&quot;7.3&quot; r=&quot;2.3&quot;/></svg></button></div>
    <canvas id=&quot;hmv&quot; aria-label=&quot;Wall bars over time; a cross is a wall that was pulled&quot;></canvas>
   </aside>
   <div id=&quot;cvw&quot;><div id=&quot;cvi&quot;><canvas id=&quot;cv&quot;></canvas><div id=&quot;tip&quot;></div><div id=&quot;msg&quot;></div></div></div>
@@ -1868,7 +1870,7 @@ body.scb #side{display:none}
 <div id=&quot;spl&quot; hidden></div>
 <div id=&quot;pk&quot; hidden><div class=&quot;pb&quot; role=&quot;dialog&quot; aria-label=&quot;Picture to share&quot;>
  <div class=&quot;ph&quot;><b>Picture to share</b><button class=&quot;chip&quot; id=&quot;pkx&quot; aria-label=&quot;Close&quot;>✕</button></div>
- <div class=&quot;ctl&quot;><div class=&quot;g&quot;><span class=&quot;mut&quot;>Picture of</span><span class=&quot;seg&quot; id=&quot;pkw&quot;></span></div><div class=&quot;g&quot;><span class=&quot;mut&quot; id=&quot;pkl&quot;>Rows each side</span><span class=&quot;seg&quot; id=&quot;pkr&quot;></span></div><div class=&quot;g&quot;><span class=&quot;mut&quot;>Shape</span><span class=&quot;seg&quot; id=&quot;pks&quot;></span></div></div>
+ <div class=&quot;ctl&quot;><div class=&quot;g&quot;><span class=&quot;mut&quot;>Picture of</span><span class=&quot;seg&quot; id=&quot;pkw&quot;></span></div><div class=&quot;g&quot; id=&quot;pkvg&quot; hidden><span class=&quot;mut&quot;>Show</span><span class=&quot;seg&quot; id=&quot;pkv&quot;></span></div><div class=&quot;g&quot;><span class=&quot;mut&quot; id=&quot;pkl&quot;>Rows each side</span><span class=&quot;seg&quot; id=&quot;pkr&quot;></span></div><div class=&quot;g&quot;><span class=&quot;mut&quot;>Shape</span><span class=&quot;seg&quot; id=&quot;pks&quot;></span></div></div>
  <div class=&quot;pv&quot;><img id=&quot;pki&quot; alt=&quot;Preview of the picture&quot; style=&quot;display:none&quot;><div class=&quot;msg&quot; id=&quot;pkm&quot;></div></div>
  <div class=&quot;act&quot;><button class=&quot;chip pri&quot; id=&quot;pkd&quot; disabled>Download PNG</button><button class=&quot;chip&quot; id=&quot;pkc&quot; disabled>Copy image</button><button class=&quot;chip&quot; id=&quot;pksh&quot; hidden>Share…</button><button class=&quot;chip&quot; id=&quot;pkre&quot; title=&quot;Take the picture again with the latest data&quot;>Take again</button></div>
 </div></div>
@@ -2044,7 +2046,7 @@ const $=id=>document.getElementById(id);
 const ST=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},SV=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const DEFREC=[&quot;BTC&quot;,&quot;ETH&quot;,&quot;SOL&quot;,&quot;BNB&quot;,&quot;XRP&quot;,&quot;DOGE&quot;];
-let sel=Object.assign({base:&quot;BTC&quot;,q:&quot;ALL&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,view:&quot;both&quot;,sw:0,spm:1,pr:12,pk:8,ps:&quot;auto&quot;,sl:1,sa:1,hw:300,hu:&quot;usd&quot;,sd:1,sv:0,sm:2e4,sr:15,ss:1,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
+let sel=Object.assign({base:&quot;BTC&quot;,q:&quot;ALL&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,view:&quot;both&quot;,sw:0,spm:1,pr:12,pk:8,ps:&quot;auto&quot;,sl:1,sa:1,hw:300,hu:&quot;usd&quot;,hv:&quot;hm&quot;,hz:1,sd:1,sv:0,sm:2e4,sr:15,ss:1,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
 sel.on=Object.assign({},ON0,sel.on);delete sel.step;sel.sk=+sel.sk>0?+sel.sk:0;sel.rp=+sel.rp>0?+sel.rp:0;
 if(![0,1,2].includes(sel.cmp))sel.cmp=0;
 if(!/^[A-Z0-9]{2,15}$/.test(sel.base))sel.base=&quot;BTC&quot;;
@@ -2053,7 +2055,7 @@ if(!QS.includes(sel.q))sel.q=&quot;ALL&quot;;
 if(![&quot;lad&quot;,&quot;both&quot;,&quot;scan&quot;].includes(sel.view))sel.view=&quot;both&quot;;
 if(![0.25,0.5,1,2,5].includes(+sel.sd))sel.sd=1;sel.sd=+sel.sd;sel.sv=+sel.sv>=0?+sel.sv:0;if(![0,5e3,2e4,1e5,5e5].includes(+sel.sm))sel.sm=2e4;sel.sm=+sel.sm;if(![10,15,25,40].includes(+sel.sr))sel.sr=15;sel.sr=+sel.sr;sel.ss=sel.ss?1:0;
 if(!Array.isArray(sel.rec))sel.rec=DEFREC.slice();
-if(![0,25e3,1e5,5e5].includes(+sel.sw))sel.sw=0;sel.sw=+sel.sw;sel.spm=sel.spm===0?0:1;sel.sl=sel.sl===0?0:1;sel.sa=sel.sa===0?0:1;sel.hw=[120,300,900,1800].includes(sel.hw)?sel.hw:300;sel.hu=sel.hu==&quot;coin&quot;?&quot;coin&quot;:&quot;usd&quot;;
+if(![0,25e3,1e5,5e5].includes(+sel.sw))sel.sw=0;sel.sw=+sel.sw;sel.spm=sel.spm===0?0:1;sel.sl=sel.sl===0?0:1;sel.sa=sel.sa===0?0:1;sel.hw=[120,300,900,1800].includes(sel.hw)?sel.hw:300;sel.hu=sel.hu==&quot;coin&quot;?&quot;coin&quot;:&quot;usd&quot;;sel.hv=sel.hv==&quot;zn&quot;?&quot;zn&quot;:&quot;hm&quot;;sel.hz=[0,1,2].includes(sel.hz)?sel.hz:1;
 if(![8,12,16,0].includes(+sel.pr))sel.pr=12;sel.pr=+sel.pr;if(![5,8,10,15].includes(+sel.pk))sel.pk=8;sel.pk=+sel.pk;if(![&quot;auto&quot;,&quot;sq&quot;,&quot;pt&quot;].includes(sel.ps))sel.ps=&quot;auto&quot;;
 if(!Array.isArray(sel.closed))sel.closed=[];sel.closed=sel.closed.filter(b=>/^[A-Z0-9]{2,15}$/.test(b)).slice(0,12);
 if(sel.mode!=&quot;sep&quot;)sel.mode=&quot;agg&quot;;
@@ -2114,7 +2116,7 @@ function spJudge(F,s,now){
   const drop=x.pk-x.nq,gone=Math.max(0,drop-filled),dist=x.mid?Math.abs(x.k-x.mid)/x.mid*100:0;
   if(dist>3){try{hmDecide(x,&quot;none&quot;)}catch(z){}continue}                                       // far from the price: not a wall that is trying to move anything
   const e={t:now,b:sel.base,q:F.sym.slice(sel.base.length),k:x.k,ask:x.side==1,wall:x.pk*x.p,gone:gone*x.p,hit:drop>0?Math.min(1,filled/drop):0,life:Math.max(0,x.due-500-x.t0),dist};
-  if(gone>=drop*.6){e.type=&quot;pull&quot;;e.id=++LN.id;
+  if(gone>=drop*.6){e.type=&quot;pull&quot;;e.id=++LN.id;try{znAdd(e)}catch(z){}
    const o=SPE.find(z=>z.type==&quot;pull&quot;&amp;&amp;z.b==e.b&amp;&amp;z.k==e.k&amp;&amp;z.ask==e.ask&amp;&amp;now-z.t<1e4);   // the same price pulled again within 10 s: one row, counted
    if(o){o.n=(o.n||1)+1;o.t=now;o.wall=Math.max(o.wall,e.wall);o.gone=Math.max(o.gone,e.gone);o.hit=Math.min(o.hit,e.hit);n++;try{hmDecide(x,&quot;pull&quot;,o,e.gone)}catch(z){}}else{SPE.unshift(e);n++;try{hmDecide(x,&quot;pull&quot;,e,e.gone)}catch(z){}}}
   else if(filled>=drop*.6){e.type=&quot;hit&quot;;SPE.unshift(e);try{hmDecide(x,&quot;hit&quot;,e,e.wall)}catch(z){}}
@@ -2135,6 +2137,10 @@ function spRender(){
  if(rec.length)h+='<table><thead><tr><th>When</th><th>Side</th><th>Price</th><th>Wall</th><th>Pulled</th><th>Traded</th><th>On book</th><th>From price</th></tr></thead><tbody>'+
   rec.slice(0,14).map(e=>'<tr><td>'+ago(e.t)+' ago</td><td class=&quot;'+(e.ask?&quot;ask&quot;:&quot;bid&quot;)+'&quot;>'+(e.ask?&quot;Ask&quot;:&quot;Bid&quot;)+'</td><td>'+OF.fmtP(e.k,dec)+(e.n>1?' <span class=&quot;mut&quot;>\u00d7'+e.n+'</span>':'')+'</td><td>'+csFmt(e.wall)+'</td><td>'+csFmt(e.gone)+'</td><td>'+Math.round(e.hit*100)+'%</td><td>'+(e.life<6e4?Math.round(e.life/1e3)+&quot; s&quot;:Math.round(e.life/6e4)+&quot; min&quot;)+'</td><td>'+e.dist.toFixed(2)+'%</td></tr>').join(&quot;&quot;)+'</tbody></table>';
  else h+='<div class=&quot;none&quot;>'+(on?&quot;No wall of &quot;+csFmt(spWallOf())+&quot; or more has been pulled yet.&quot;:&quot;Nothing to watch: the Binance book is not loaded.&quot;)+'</div>';
+ {const px=R?(R.bb+R.ba)/2/OF.SC:0;
+  if(px>0){const ag=znAgg(sel.base,ZN_SZ[sel.hz]||5,px);
+   if(ag.tn){const dz=znDec(ag.fs),a=[...ag.zs].sort((x,y)=>(y[1][0]+y[1][1])-(x[1][0]+x[1][1])).slice(0,6);
+    h+='<h4>Zones with the most pulled<small>since '+znWhen(ag.since)+', kept up to 24 h</small></h4><table><thead><tr><th>Zone</th><th>Bids</th><th>Asks</th><th>Total</th><th>Walls</th></tr></thead><tbody>'+a.map(([zi,r])=>'<tr><td>'+znP(zi*ag.w,dz)+'–'+znP((zi+1)*ag.w,dz)+'</td><td class=&quot;bid&quot;>'+znA(r[0],r[5])+'</td><td class=&quot;ask&quot;>'+znA(r[1],r[6])+'</td><td>'+znA(r[0]+r[1],r[5]+r[6])+'</td><td>'+(r[2]+r[3])+'</td></tr>').join(&quot;&quot;)+'</tbody></table>'}}}
  h+='<p class=&quot;note&quot;>'+(hits?hits+&quot; wall&quot;+(hits>1?&quot;s were&quot;:&quot; was&quot;)+&quot; eaten by trades instead (a real order). &quot;:&quot;&quot;)+'A pulled wall is a big order that left the book without being traded. It can be spoofing, or a trader changing their mind, so it is a clue, not proof. Only the Binance books (USDT, USDC and FDUSD pairs) are watched, and only walls within 3% of the price. Walls under '+csFmt(spWallOf())+' are ignored'+(sel.sw>0?&quot;.&quot;:&quot; (Auto: about the biggest 3% of the orders near the price, never under $15K).&quot;)+'</p>';
  setH(&quot;spr&quot;,h)}
 function spPlace(){const r=$(&quot;spb&quot;).getBoundingClientRect(),w=Math.min(560,innerWidth-16),el=$(&quot;spl&quot;);el.style.width=w+&quot;px&quot;;el.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+&quot;px&quot;;el.style.top=(r.bottom+6)+&quot;px&quot;}
@@ -2994,10 +3000,10 @@ function epScan(F,s,now){
   else{e.cur=usd;if(!s.lv.has(lk))s.lv.set(lk,{pk:e.pq,tp:now,t0:e.ts})}}}
 // ---- moments: a wall appears, a wall falls (the trades are counted 0.5 s later), the verdict
 function hmNew(e){
- const now=Date.now();if(!lnAnim()||LN.mode!=&quot;side&quot;||e.pk<1.5*e.T||now-LN.newT<1500)return;
+ const now=Date.now();if(!lnAnim()||LN.mode!=&quot;side&quot;||sel.hv==&quot;zn&quot;||e.pk<1.5*e.T||now-LN.newT<1500)return;
  LN.newT=now;LN.fx.push({t:&quot;new&quot;,ep:e,t0:now});hmKick()}
 function hmFall(x){
- const now=Date.now();if(!lnAnim()||LN.mode!=&quot;side&quot;||now-LN.fallT<250)return;LN.fallT=now;
+ const now=Date.now();if(!lnAnim()||LN.mode!=&quot;side&quot;||sel.hv==&quot;zn&quot;||now-LN.fallT<250)return;LN.fallT=now;
  const f={t:&quot;fall&quot;,ep:x.ep,t0:Date.now(),res:null,jt:0};x.fx=f;LN.fx.push(f);if(LN.fx.length>14)LN.fx.shift();hmKick()}
 function hmDecide(x,res,ev,amt){
  const e=x.ep;if(!e)return;
@@ -3018,10 +3024,12 @@ function hmFrame(){
  const now=Date.now(),tw=sel.hw;let zoom=false;
  if(Math.abs(LN.win-tw)>.5){zoom=true;LN.win=lnAnim()?LN.win+(tw-LN.win)*.16:tw}else LN.win=tw;
  LN.fx=LN.fx.filter(f=>now-f.t0<(f.t==&quot;new&quot;?1200:f.jt?2200:3000));
- const busy=zoom||LN.fx.length>0||LN.hov||LN.pinT>now||LN.fdraw;
+ if(sel.hv==&quot;zn&quot;&amp;&amp;LN.zpT&amp;&amp;now>LN.zpT){LN.zpT=0;if(!LN.zin)znSet(null)}
+ const busy=zoom||LN.fx.length>0||LN.hov||LN.pinT>now||LN.fdraw||(sel.hv==&quot;zn&quot;&amp;&amp;(LN.zh!=null||LN.zRt>now||(ZN.last&amp;&amp;now-ZN.last.t<1400)));
  if(busy||now-LN.last>=100){LN.last=now;hmDraw(now);hmFxDraw(now)}
  LN.raf=requestAnimationFrame(hmFrame)}
-function hmDraw(now){
+function hmDraw(now,force){
+ if(sel.hv==&quot;zn&quot;&amp;&amp;!force){znDraw(now);return}
  const c=$(&quot;hmv&quot;),q=c.getContext(&quot;2d&quot;),d=LN.d,Wp=LN.w,PH=LN.ph,TO=HM_TO,Wms=LN.win*1e3,anim=lnAnim();
  q.setTransform(d,0,0,d,0,0);q.clearRect(0,0,Wp,PH+TO);
  const rm=LN.rm;rm.clear();for(let r=0;r<N;r++){if(R.A[r])rm.set(&quot;1:&quot;+R.A[r].k,(N-1-r)*RH);if(R.B[r])rm.set(&quot;0:&quot;+R.B[r].k,N*RH+MID+r*RH)}
@@ -3103,12 +3111,13 @@ function hmTip(q,e,now,x0,top,Wp){
 function lnFxInit(){if(LN.fc)return;const c=document.createElement(&quot;canvas&quot;);c.id=&quot;fxc&quot;;document.body.appendChild(c);LN.fc=c;LN.fo=c.getContext(&quot;2d&quot;);lnFxSize()}
 function lnFxSize(){const c=LN.fc;if(!c)return;LN.fd=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(innerWidth*LN.fd);c.height=Math.round(innerHeight*LN.fd);c.style.width=innerWidth+&quot;px&quot;;c.style.height=innerHeight+&quot;px&quot;}
 function hmGuide(now){
+ if(sel.hv==&quot;zn&quot;)return LN.zg?{zone:LN.zg,al:1}:null;
  if(LN.hov)return{ask:LN.hov.ask,k:LN.hov.k,txt:LN.hov.te?&quot;was here&quot;:&quot;is here&quot;,al:1};
  if(LN.pinT>now&amp;&amp;LN.pin)return{ask:LN.pin.ask,k:LN.pin.k,txt:LN.pin.te?&quot;was here&quot;:&quot;is here&quot;,al:hmCl((LN.pinT-now)/400)};
  if(LN.gd)return{ask:LN.gd.ask,k:LN.gd.k,txt:LN.gd.txt,al:1};
  return null}
 function hmFxDraw(now){
- const g=hmGuide(now),side=LN.mode==&quot;side&quot;,items=side?LN.fx:[];
+ const g=hmGuide(now),side=LN.mode==&quot;side&quot;,items=side&amp;&amp;sel.hv!=&quot;zn&quot;?LN.fx:[];
  if(!g&amp;&amp;!items.length){if(LN.fdraw&amp;&amp;LN.fo){LN.fo.setTransform(LN.fd,0,0,LN.fd,0,0);LN.fo.clearRect(0,0,innerWidth,innerHeight)}LN.fdraw=0;return}
  lnFxInit();const o=LN.fo,D=LN.fd;o.setTransform(D,0,0,D,0,0);o.clearRect(0,0,innerWidth,innerHeight);LN.fdraw=1;
  const xr=side?LN.px+LN.w:null,anim=lnAnim();
@@ -3128,7 +3137,14 @@ function hmFxDraw(now){
      const amt=f.ep.amt;o.font=&quot;700 13px &quot;+MONO;o.textAlign=&quot;left&quot;;o.textBaseline=&quot;middle&quot;;o.fillStyle=&quot;rgba(255,213,120,&quot;+(1-hmCl((u-.55)/.45))+&quot;)&quot;;o.fillText(hmAmt(amt*hmCl(u*2.2),f.ep.k)+&quot; pulled&quot;,LN.px+16,cy-12-hmEo(u)*14)}}
    if(f.jt&amp;&amp;f.res==&quot;hit&quot;){const u=(now-f.jt)/1e3;if(u<1.2){flash(&quot;120,255,190&quot;,.35*(1-hmCl(u/.5)));ring(&quot;190,255,225&quot;,u/1.2);
      o.font=&quot;700 11.5px system-ui,sans-serif&quot;;o.textAlign=&quot;left&quot;;o.textBaseline=&quot;middle&quot;;o.fillStyle=&quot;rgba(210,255,235,&quot;+(1-hmCl(u/1.2))+&quot;)&quot;;o.fillText(&quot;traded, not pulled&quot;,LN.px+10,cy-10-hmEo(u/1.2)*12)}}}}
- if(g){const r=lnRow(g.ask,g.k);
+ if(g&amp;&amp;g.zone){const z=g.zone,b=cv.getBoundingClientRect(),midTop=HEAD+N*RH,x1=side?xr:b.right,gp=hmCl((now-LN.gT)/220);let y0=1e9,y1=-1e9;
+  o.save();o.globalAlpha=Math.max(.35,gp);o.fillStyle=&quot;rgba(255,183,3,.14)&quot;;
+  for(let r=0;r<N;r++)for(let a=1;a>=0;a--){const rw=(a?R.A:R.B)[r];if(!rw)continue;const p=rw.k/OF.SC;if(p<z.lo-1e-9||p>=z.hi-1e-9)continue;const y=b.top+(a?midTop-(r+1)*RH:midTop+MID+r*RH);if(y+RH<0||y>innerHeight)continue;o.fillRect(b.left,y,x1-b.left,RH);y0=Math.min(y0,y);y1=Math.max(y1,y+RH)}
+  if(y1>y0){o.setLineDash([5,4]);o.lineDashOffset=anim?-now/40:0;o.strokeStyle=&quot;rgba(255,201,77,.95)&quot;;o.lineWidth=1.2;o.strokeRect(b.left+.5,y0+.5,x1-b.left-1,y1-y0-1);o.setLineDash([]);
+   const tw=Math.min(b.width-24,150),px=b.right-tw-12,cy=(y0+y1)/2;o.fillStyle=&quot;#2a1d00&quot;;o.strokeStyle=&quot;#ffc94d&quot;;o.lineWidth=1;o.beginPath();o.roundRect?o.roundRect(px,cy-10,tw,20,10):o.rect(px,cy-10,tw,20);o.fill();o.stroke();
+   o.fillStyle=&quot;#ffd58a&quot;;o.font=&quot;600 11.5px system-ui,sans-serif&quot;;o.textAlign=&quot;center&quot;;o.textBaseline=&quot;middle&quot;;o.fillText(z.txt,px+tw/2,cy+.5)}
+  o.restore()}
+ else if(g){const r=lnRow(g.ask,g.k);
   if(r){const x1=side?xr:r.right,gp=hmCl((now-LN.gT)/220);
    o.save();o.globalAlpha=g.al*Math.max(.35,gp);o.fillStyle=&quot;rgba(255,183,3,.12)&quot;;o.fillRect(r.left,r.top,x1-r.left,RH);o.setLineDash([5,4]);o.lineDashOffset=anim?-now/40:0;o.strokeStyle=&quot;rgba(255,201,77,.95)&quot;;o.lineWidth=1.2;o.strokeRect(r.left+.5,r.top+.5,x1-r.left-1,RH-1);o.setLineDash([]);
    const lab=OF.fmtP(g.k,R.dec)+&quot;  &quot;+g.txt,tw=Math.min(r.w-24,150),px=r.right-tw-12;o.fillStyle=&quot;#2a1d00&quot;;o.strokeStyle=&quot;#ffc94d&quot;;o.lineWidth=1;o.beginPath();o.roundRect?o.roundRect(px,r.cy-10,tw,20,10):o.rect(px,r.cy-10,tw,20);o.fill();o.stroke();
@@ -3168,24 +3184,127 @@ function lnRender(){
  l.addEventListener(&quot;focusin&quot;,e=>{const c=cardOf(e);if(c)setG(c)});l.addEventListener(&quot;focusout&quot;,()=>setG(null));
  l.addEventListener(&quot;click&quot;,e=>{const c=cardOf(e);if(c){LN.pin={ask:c.ask,k:c.k,te:c.kind==&quot;p&quot;?1:0};LN.pinT=Date.now()+4500;setG(c);setTimeout(()=>{if(Date.now()>=LN.pinT-50)setG(null)},4600)}});
  const hitAt=(x,y)=>{for(let i=LN.hit.length-1;i>=0;i--){const h=LN.hit[i];if(y>=h.y&amp;&amp;y<=h.y+RH&amp;&amp;x>=h.x0-9&amp;&amp;x<=h.x1+3)return h.e}return null};
- v.addEventListener(&quot;pointermove&quot;,e=>{const r=v.getBoundingClientRect(),h=hitAt(e.clientX-r.left,e.clientY-r.top);if(h!==LN.hov){LN.hov=h;LN.gT=Date.now();v.style.cursor=h?&quot;pointer&quot;:&quot;&quot;;hmKick()}});
- v.addEventListener(&quot;pointerleave&quot;,()=>{if(LN.hov){LN.hov=null;v.style.cursor=&quot;&quot;;hmKick()}});
- v.addEventListener(&quot;click&quot;,e=>{const r=v.getBoundingClientRect(),h=hitAt(e.clientX-r.left,e.clientY-r.top);LN.pin=h;LN.pinT=h?Date.now()+4500:0;LN.gT=Date.now();hmKick()});
- $(&quot;hmch&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-w]&quot;);if(!b)return;sel.hw=+b.dataset.w;save();hmChips();hmKick()})}
+ const zoneAt=y=>{const zi=LN.zi;return zi&amp;&amp;y>=HM_TO&amp;&amp;y<HM_TO+zi.Z*RH?zi.top-Math.floor((y-HM_TO)/RH):null};
+ const rstAt=(x,y)=>sel.hv==&quot;zn&quot;&amp;&amp;y<HM_TO&amp;&amp;x>=LN.w-84&amp;&amp;LN.zi&amp;&amp;LN.zi.ag.tn>0;
+ v.addEventListener(&quot;pointermove&quot;,e=>{const r=v.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(sel.hv==&quot;zn&quot;){LN.zin=1;const zh=zoneAt(y);if(zh!==LN.zh){LN.zpT=0;znSet(zh)}v.style.cursor=zh!=null||rstAt(x,y)?&quot;pointer&quot;:&quot;&quot;;hmKick();return}
+  const h=hitAt(x,y);if(h!==LN.hov){LN.hov=h;LN.gT=Date.now();v.style.cursor=h?&quot;pointer&quot;:&quot;&quot;;hmKick()}});
+ v.addEventListener(&quot;pointerleave&quot;,()=>{LN.zin=0;if(sel.hv==&quot;zn&quot;){if(!(LN.zpT>Date.now()))znSet(null);v.style.cursor=&quot;&quot;;hmKick();return}if(LN.hov){LN.hov=null;v.style.cursor=&quot;&quot;;hmKick()}});
+ v.addEventListener(&quot;click&quot;,e=>{const r=v.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(sel.hv==&quot;zn&quot;){
+   if(rstAt(x,y)){if(LN.zRt>Date.now()){znReset(sel.base);LN.zRt=0;LN.cnt=&quot;&quot;;znSet(null)}else{LN.zRt=Date.now()+3e3;setTimeout(hmKick,3100)}hmKick();return}
+   const zh=zoneAt(y);znSet(zh);LN.zpT=zh!=null?Date.now()+4500:0;hmKick();return}
+  const h=hitAt(x,y);LN.pin=h;LN.pinT=h?Date.now()+4500:0;LN.gT=Date.now();hmKick()});
+ $(&quot;hmch&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;
+  if(b.dataset.w){sel.hw=+b.dataset.w}else if(b.dataset.z){sel.hz=+b.dataset.z;LN.cnt=&quot;&quot;;LN.zi=null;znSet(null)}else return;save();hmChips();hmKick()});
+ $(&quot;hmt&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-v]&quot;);if(!b||b.dataset.v==sel.hv)return;
+  sel.hv=b.dataset.v;save();LN.cnt=&quot;&quot;;LN.hov=null;LN.pin=null;LN.pinT=0;LN.zpT=0;LN.zRt=0;znSet(null);hmChipsBuild();hmKick()})}
 function hmUnits(){const b=$(&quot;hmu&quot;).children;b[0].classList.toggle(&quot;on&quot;,sel.hu!=&quot;coin&quot;);b[1].classList.toggle(&quot;on&quot;,sel.hu==&quot;coin&quot;);b[1].textContent=sel.base;b[1].title=&quot;Amounts in &quot;+sel.base;b[0].title=&quot;Amounts in dollars&quot;}
 function hmUnit(u){sel.hu=u;save();LN.cnt=&quot;&quot;;hmUnits();dirty=true;hmKick();try{lnRender()}catch(z){}try{spRender()}catch(z){}}
-function hmChips(){for(const b of $(&quot;hmch&quot;).children)b.classList.toggle(&quot;on&quot;,+b.dataset.w===sel.hw)}
-hmChips();hmUnits();
+function hmChips(){for(const b of $(&quot;hmch&quot;).children)b.classList.toggle(&quot;on&quot;,b.dataset.z!==undefined?+b.dataset.z===sel.hz:+b.dataset.w===sel.hw)}
+// the chips on the right depend on the tab: how far back (Heatmap) or how big a zone is (Zones)
+function hmChipsBuild(){const z=sel.hv==&quot;zn&quot;;
+ $(&quot;hmch&quot;).innerHTML=z?[[0,&quot;Fine&quot;,&quot;A zone is about 0.08% of the price&quot;],[1,&quot;Auto&quot;,&quot;A zone is about 0.2% of the price&quot;],[2,&quot;Wide&quot;,&quot;A zone is about 0.4% of the price&quot;]].map(a=>'<button data-z=&quot;'+a[0]+'&quot; title=&quot;'+a[2]+'&quot;>'+a[1]+'</button>').join(&quot;&quot;):[[120,&quot;2m&quot;],[300,&quot;5m&quot;],[900,&quot;15m&quot;],[1800,&quot;30m&quot;]].map(a=>'<button data-w=&quot;'+a[0]+'&quot;>'+a[1]+'</button>').join(&quot;&quot;);
+ for(const b of $(&quot;hmt&quot;).children){const on=b.dataset.v==sel.hv;b.classList.toggle(&quot;on&quot;,on);b.setAttribute(&quot;aria-selected&quot;,on?&quot;true&quot;:&quot;false&quot;)}
+ hmChips()}
+hmChipsBuild();hmUnits();
 $(&quot;hmu&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-u]&quot;);if(b)hmUnit(b.dataset.u)});
 window.addEventListener(&quot;resize&quot;,()=>{lnFxSize();LN.pcache=&quot;&quot;});
 
-// ---------- Picture: a clean image of the Ladder or the Scanner, to share ----------
-const PIC={on:0,what:&quot;lad&quot;,blob:null,url:&quot;&quot;,tok:0,name:&quot;&quot;,busy:0};
+// ---------- Spoof zones: how much was pulled in each price zone, added up as it happens ----------
+// Every pulled wall is added to the price zone it was in (a zone is about 0.2% of the price, like 48,900 to 49,000 for a coin at 49,000).
+// The sums are kept for 12 to 24 hours, also when the page is closed, and they can be cleared by hand.
+const ZN={d:new Map(),ver:0,dirty:0,sv:0,aggK:&quot;&quot;,agg:null,last:null};
+const ZN_GEN=12*36e5,ZN_KEY=&quot;o.zn&quot;,ZN_SZ=[2,5,10],ZN_NB=6,ZN_MAXI=1500;
+const znNice=v=>{const e=Math.pow(10,Math.floor(Math.log10(v))),m=v/e;return(m<1.414?1:m<3.162?2:m<7.071?5:10)*e};
+const znDec=w=>Math.max(0,Math.min(9,Math.ceil(-Math.log10(w)-1e-9)));
+const znP=(v,dec)=>v.toLocaleString(&quot;en-US&quot;,{minimumFractionDigits:dec,maximumFractionDigits:dec});
+const znWhen=t=>{const d=new Date(t),tm=d.toLocaleTimeString([],{hour:&quot;numeric&quot;,minute:&quot;2-digit&quot;});return Date.now()-t>18*36e5?d.toLocaleDateString([],{day:&quot;numeric&quot;,month:&quot;short&quot;})+&quot; &quot;+tm:tm};
+function znRoll(z,now){while(now-z.g>ZN_GEN){z.p=z.c;z.pt0=z.t0;z.c=new Map();z.t0=0;z.g+=ZN_GEN;ZN.ver++;ZN.dirty=1}}
+// a bucket is one fine step of the price: [bids $, asks $, bids n, asks n, last time, bids coins, asks coins]
+function znAdd(e){
+ const p=e.k/1e8;if(!(p>0)||!(e.gone>0))return;
+ let z=ZN.d.get(e.b);if(!z){z={fs:znNice(p*4e-4),g:e.t,t0:0,pt0:0,c:new Map(),p:new Map(),lw:0};ZN.d.set(e.b,z)}
+ znRoll(z,e.t);
+ const i=Math.floor(p/z.fs+1e-7);let r=z.c.get(i);if(!r){r=[0,0,0,0,0,0,0];z.c.set(i,r)}
+ const a=e.ask?1:0;r[a]+=e.gone;r[2+a]++;r[4]=e.t;r[5+a]+=e.gone/p;if(!z.t0)z.t0=e.t;z.lw=e.t;
+ ZN.ver++;ZN.dirty=1;ZN.last={b:e.b,i,t:e.t}}
+// the zones of one coin: m fine steps each; zs maps the zone number to the same seven numbers, added up
+function znAgg(base,m,px){
+ const z=ZN.d.get(base);
+ if(!z){const fs=znNice(px*4e-4);return{w:fs*m,fs,m,zs:new Map(),tu:0,tn:0,tc:0,since:0}}
+ znRoll(z,Date.now());
+ const key=base+&quot;|&quot;+m+&quot;|&quot;+ZN.ver;if(ZN.aggK===key)return ZN.agg;
+ const zs=new Map();let tu=0,tn=0,tc=0;
+ for(const mp of[z.p,z.c])for(const[i,r]of mp){const zi=Math.floor(i/m);let q=zs.get(zi);if(!q){q=[0,0,0,0,0,0,0];zs.set(zi,q)}
+  for(let j=0;j<4;j++)q[j]+=r[j];if(r[4]>q[4])q[4]=r[4];q[5]+=r[5];q[6]+=r[6];tu+=r[0]+r[1];tn+=r[2]+r[3];tc+=r[5]+r[6]}
+ const ag={w:z.fs*m,fs:z.fs,m,zs,tu,tn,tc,since:z.pt0||z.t0};ZN.aggK=key;ZN.agg=ag;return ag}
+function znSave(){
+ if(!ZN.dirty)return;ZN.dirty=0;ZN.sv=Date.now();
+ try{const bs=[...ZN.d].filter(([b,z])=>z.c.size||z.p.size).sort((a,b)=>b[1].lw-a[1].lw).slice(0,ZN_NB),o={};
+  const cut=m=>{let a=[...m];if(a.length>ZN_MAXI){a.sort((x,y)=>(y[1][0]+y[1][1])-(x[1][0]+x[1][1]));a=a.slice(0,ZN_MAXI)}return a.map(([i,r])=>[i,r.map(v=>Math.round(v*100)/100)])};
+  for(const[b,z]of bs)o[b]={fs:z.fs,g:z.g,t0:z.t0,pt0:z.pt0,lw:z.lw,c:cut(z.c),p:cut(z.p)};
+  localStorage[ZN_KEY]=JSON.stringify(o)}catch(e){}}
+function znLoad(){
+ try{const o=JSON.parse(localStorage[ZN_KEY]||&quot;{}&quot;),now=Date.now();
+  for(const b in o){const v=o[b];if(!v||!(v.fs>0)||!(v.g>0)||now-v.g>2*ZN_GEN)continue;
+   ZN.d.set(b,{fs:v.fs,g:v.g,t0:v.t0||0,pt0:v.pt0||0,lw:v.lw||0,c:new Map(v.c||[]),p:new Map(v.p||[])})}}catch(e){}}
+function znReset(b){const z=ZN.d.get(b);if(!z)return;z.c=new Map();z.p=new Map();z.t0=0;z.pt0=0;z.g=Date.now();ZN.ver++;ZN.dirty=1;ZN.last=null;znSave()}
+znLoad();
+addEventListener(&quot;pagehide&quot;,znSave);document.addEventListener(&quot;visibilitychange&quot;,()=>{if(document.hidden)znSave()});
+// the Zones tab: the zones around the price, higher prices on top like the Ladder
+function znDraw(now){
+ const c=$(&quot;hmv&quot;),q=c.getContext(&quot;2d&quot;),d=LN.d,Wp=LN.w,PH=LN.ph,TO=HM_TO,anim=lnAnim();
+ q.setTransform(d,0,0,d,0,0);q.clearRect(0,0,Wp,PH+TO);
+ const mid=(R.bb+R.ba)/2/OF.SC,m=ZN_SZ[sel.hz]||5,ag=znAgg(sel.base,m,mid),w=ag.w,dec=znDec(ag.fs),Z=2*N+1,zc=Math.floor(mid/w+1e-9),top=zc+N,coin=sel.hu==&quot;coin&quot;;
+ const val=r=>coin?r[5]+r[6]:r[0]+r[1],fmt=v=>coin?hmCoin(v):csFmt(v);
+ let mx=0;for(let i=0;i<Z;i++){const r=ag.zs.get(top-i);if(r)mx=Math.max(mx,val(r))}
+ q.font=&quot;700 10.5px &quot;+MONO;const lw0=Math.ceil(q.measureText(znP(top*w,dec)+&quot;–&quot;+znP((top+1)*w,dec)).width)+16,bx=Math.max(Math.min(108,Math.round(Wp*.38)),Math.min(lw0,Math.round(Wp*.58))),bw=Math.max(24,Wp-bx-56);
+ LN.zi={top,Z,w,ag,dec,bx,bw};
+ // above the rows: since when, and the reset
+ q.font=&quot;600 10.5px system-ui,sans-serif&quot;;q.textBaseline=&quot;alphabetic&quot;;q.textAlign=&quot;left&quot;;q.fillStyle=&quot;#8b97b8&quot;;
+ q.fillText(ag.tn?&quot;since &quot;+znWhen(ag.since):&quot;nothing pulled yet&quot;,4,TO-6);
+ if(ag.tn){const ask=LN.zRt>now;q.textAlign=&quot;right&quot;;q.fillStyle=ask?&quot;#ffc94d&quot;:&quot;#6c7aa3&quot;;const t=ask?&quot;Tap again to clear&quot;:&quot;Clear&quot;;q.fillText(t,Wp-2,TO-6);if(!ask){const tw=q.measureText(t).width;q.fillStyle=&quot;#6c7aa3&quot;;q.fillRect(Wp-2-tw,TO-4,tw,1)}}
+ q.textBaseline=&quot;middle&quot;;
+ for(let i=0;i<Z;i++){const zi=top-i,y=TO+i*RH,r=ag.zs.get(zi),cur=zi==zc;
+  if(i%2==0){q.fillStyle=&quot;rgba(255,255,255,.018)&quot;;q.fillRect(0,y,Wp,RH)}
+  if(cur){q.fillStyle=&quot;rgba(255,183,3,.09)&quot;;q.fillRect(0,y,Wp,RH);q.fillStyle=&quot;#ffc94d&quot;;q.fillRect(0,y+2,2.5,RH-4)}
+  if(anim&amp;&amp;ZN.last&amp;&amp;ZN.last.b==sel.base&amp;&amp;Math.floor(ZN.last.i/m)==zi){const u=(now-ZN.last.t)/1300;if(u<1){q.fillStyle=&quot;rgba(255,201,77,&quot;+.34*(1-u)+&quot;)&quot;;q.fillRect(0,y,Wp,RH)}}
+  if(LN.zh===zi){q.fillStyle=&quot;rgba(255,183,3,.13)&quot;;q.fillRect(0,y,Wp,RH)}
+  q.font=(cur?&quot;700 &quot;:&quot;500 &quot;)+&quot;10.5px &quot;+MONO;q.textAlign=&quot;left&quot;;q.fillStyle=cur?&quot;#ffd58a&quot;:r?&quot;#a9b5d4&quot;:&quot;#4a5578&quot;;
+  q.fillText(znP(zi*w,dec)+&quot;–&quot;+znP((zi+1)*w,dec),7,y+RH/2+.5);
+  if(r){const t=val(r),L=Math.max(3,bw*t/mx),ub=coin?r[5]:r[0],ua=coin?r[6]:r[1],wb=L*ub/((ub+ua)||1);
+   q.fillStyle=&quot;rgba(47,209,139,.62)&quot;;q.fillRect(bx,y+5,wb,RH-10);q.fillStyle=&quot;rgba(255,92,108,.62)&quot;;q.fillRect(bx+wb,y+5,L-wb,RH-10);
+   q.fillStyle=&quot;rgba(255,255,255,.2)&quot;;q.fillRect(bx,y+5,L,1);
+   q.textAlign=&quot;right&quot;;q.font=&quot;700 11px &quot;+MONO;q.fillStyle=&quot;#ffe3a3&quot;;q.fillText(fmt(t),Wp-6,y+RH/2+.5)}}
+ const cnt=ag.tn?ag.tn+&quot; pulled · &quot;+(coin?hmCoin(ag.tc)+&quot; &quot;+sel.base:csFmt(ag.tu)):&quot;0 pulled&quot;;
+ if(cnt!==LN.cnt){LN.cnt=cnt;$(&quot;hmc&quot;).textContent=cnt;$(&quot;hmc&quot;).title=(ag.tn?&quot;Added up since &quot;+znWhen(ag.since)+&quot; (kept up to 24 h). &quot;:&quot;&quot;)+&quot;Click for the list.&quot;}
+ if(LN.ub!==sel.base+sel.hu){LN.ub=sel.base+sel.hu;hmUnits()}
+ const zh=LN.zh;
+ if(zh!=null&amp;&amp;zh<=top&amp;&amp;zh>top-Z)znTip(q,ag,zh,top-zh,Wp,dec,coin,now)}
+function znTip(q,ag,zi,i,Wp,dec,coin,now){
+ const r=ag.zs.get(zi),y=HM_TO+i*RH,tw=Math.min(236,Wp-4),th=r?112:58,tx=Wp-tw-2,ty=y-th-6<HM_TO+2?y+RH+6:y-th-6,w=ag.w;
+ q.save();q.fillStyle=&quot;#111a38&quot;;q.strokeStyle=&quot;#ffb70388&quot;;q.lineWidth=1;q.beginPath();q.roundRect?q.roundRect(tx,ty,tw,th,10):q.rect(tx,ty,tw,th);q.fill();q.stroke();
+ q.fillStyle=&quot;#ffc94d&quot;;q.fillRect(tx,ty+10,3,th-20);q.textAlign=&quot;left&quot;;q.textBaseline=&quot;middle&quot;;
+ q.fillStyle=&quot;#e6ebf7&quot;;q.font=&quot;600 13px &quot;+MONO;q.fillText(znP(zi*w,dec)+&quot;–&quot;+znP((zi+1)*w,dec),tx+14,ty+17);
+ if(!r){q.fillStyle=&quot;#8b97b8&quot;;q.font=&quot;12px system-ui,sans-serif&quot;;q.fillText(&quot;Nothing pulled in this zone yet.&quot;,tx+14,ty+40);q.restore();return}
+ const tot=coin?r[5]+r[6]:r[0]+r[1],all=coin?ag.tc:ag.tu,A=(u,c)=>znA(u,c);
+ q.fillStyle=&quot;#ffc94d&quot;;q.font=&quot;700 21px &quot;+MONO;const t=A(r[0]+r[1],r[5]+r[6]),aw=q.measureText(t).width;q.fillText(t,tx+14,ty+43);
+ q.fillStyle=&quot;#8b97b8&quot;;q.font=&quot;500 12px system-ui,sans-serif&quot;;q.fillText(&quot;pulled&quot;,tx+14+aw+8,ty+44);
+ q.font=&quot;11.5px system-ui,sans-serif&quot;;q.fillStyle=&quot;#5be0a8&quot;;q.fillText(&quot;Bids &quot;+A(r[0],r[5])+&quot; · &quot;+r[2]+&quot;×&quot;,tx+14,ty+67);q.fillStyle=&quot;#ff8f9a&quot;;q.fillText(&quot;Asks &quot;+A(r[1],r[6])+&quot; · &quot;+r[3]+&quot;×&quot;,tx+14,ty+83);
+ q.fillStyle=&quot;#8b97b8&quot;;q.font=&quot;11px system-ui,sans-serif&quot;;const ago=Math.max(0,Math.round((Date.now()-r[4])/1e3));
+ q.fillText(Math.round(tot/(all||1)*100)+&quot;% of all pulled · last &quot;+(ago<90?ago+&quot; s&quot;:Math.round(ago/60)+&quot; min&quot;)+&quot; ago&quot;,tx+14,ty+100);
+ q.restore()}
+const znA=(u,c,short)=>sel.hu==&quot;coin&quot;?hmCoin(c)+(short?&quot;&quot;:&quot; &quot;+sel.base):u>0?csFmt(u):&quot;$0&quot;;
+// the zone the pointer is on (or null): its price range is also lit on the Ladder
+function znSet(zh){LN.zh=zh;const zi=LN.zi;LN.zg=zh!=null&amp;&amp;zi?{lo:zh*zi.w,hi:(zh+1)*zi.w,txt:znP(zh*zi.w,zi.dec)+&quot;–&quot;+znP((zh+1)*zi.w,zi.dec)}:null;LN.gT=Date.now()}
+// ---------- Picture: a clean image of the Ladder, the Scanner or the spoofing, to share ----------
+const PIC={on:0,what:&quot;lad&quot;,sv:&quot;zn&quot;,blob:null,url:&quot;&quot;,tok:0,name:&quot;&quot;,busy:0};
 const PF=&quot;system-ui,-apple-system,Segoe UI,Roboto,sans-serif&quot;;
 const picRR=(o,x,y,w,h,r)=>{o.beginPath();if(o.roundRect)o.roundRect(x,y,w,h,r);else o.rect(x,y,w,h)};
 const picWhen=()=>{const d=new Date();return d.toLocaleDateString([],{day:&quot;numeric&quot;,month:&quot;short&quot;,year:&quot;numeric&quot;})+&quot; · &quot;+d.toLocaleTimeString([],{hour:&quot;2-digit&quot;,minute:&quot;2-digit&quot;,timeZoneName:&quot;short&quot;})};
 const picStamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,&quot;0&quot;);return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+&quot;-&quot;+p(d.getHours())+p(d.getMinutes())};
-const picAvail=()=>({lad:sel.view!=&quot;scan&quot;&amp;&amp;!!R&amp;&amp;cols.length>0,scan:sel.view!=&quot;lad&quot;&amp;&amp;!!(SCN.pic&amp;&amp;(SCN.pic.bu.length||SCN.pic.be.length))});
+const picAvail=()=>({lad:sel.view!=&quot;scan&quot;&amp;&amp;!!R&amp;&amp;cols.length>0,spoof:sel.view!=&quot;scan&quot;&amp;&amp;!!R&amp;&amp;cols.length>0,scan:sel.view!=&quot;lad&quot;&amp;&amp;!!(SCN.pic&amp;&amp;(SCN.pic.bu.length||SCN.pic.be.length))});
 // the top line (brand, what it is, when) and the bottom line (address, note) of every picture
 function picBrand(o,x,y,w,tag){
  o.save();o.strokeStyle=&quot;#ff8a2a&quot;;o.lineWidth=2.2;o.lineCap=&quot;round&quot;;o.lineJoin=&quot;round&quot;;o.beginPath();o.moveTo(x,y+14);o.lineTo(x+6,y+7);o.lineTo(x+11,y+11);o.lineTo(x+19,y+2);o.stroke();
@@ -3265,6 +3384,71 @@ function picScan(){
   const ny=top+body+16;o.textAlign=&quot;left&quot;;o.textBaseline=&quot;middle&quot;;o.font=&quot;500 11px &quot;+PF;o.fillStyle=&quot;#6c7aa3&quot;;
   o.fillText(&quot;Imbalance = (bids − asks) ÷ (bids + asks), orders within ±&quot;+sel.sd+&quot;% of the price.&quot;,PX,ny+4);o.fillText(&quot;Orders can be pulled at any moment: a clue, not a prediction.&quot;,PX,ny+20);
   picFoot(o,PX,ny+34-0,W-2*PX)}}}
+// the Spoof pictures: the zones, or the Ladder next to the heatmap
+function hmRaw(S,K){
+ const c=$(&quot;hmv&quot;),sv={d:LN.d,w:c.width,h:c.height,hov:LN.hov,pin:LN.pinT,zh:LN.zh};let out=null;
+ try{LN.hov=null;LN.pinT=0;LN.zh=null;LN.d=S;c.width=Math.round(LN.w*S);c.height=Math.round((LN.ph+HM_TO)*S);hmDraw(Date.now(),1);
+  const y0=HM_TO+(N-K)*RH,hh=K*RH*2+MID;
+  out=document.createElement(&quot;canvas&quot;);out.width=c.width;out.height=Math.round((HEAD+hh)*S);const o=out.getContext(&quot;2d&quot;);
+  o.drawImage(c,0,0,c.width,HM_TO*S,0,(HEAD-HM_TO)*S,c.width,HM_TO*S);
+  o.drawImage(c,0,y0*S,c.width,hh*S,0,HEAD*S,c.width,hh*S);out.cssH=HEAD+hh}
+ catch(e){out=null}
+ finally{LN.d=sv.d;c.width=sv.w;c.height=sv.h;LN.hov=sv.hov;LN.pinT=sv.pin;LN.zh=sv.zh;LN.cnt=&quot;&quot;;try{hmDraw(Date.now())}catch(e){}}
+ return out}
+function picSpHm(){
+ if(LN.mode!=&quot;side&quot;||!LN.w||!R||!cols.length)return null;
+ const K=Math.max(1,Math.min(N,sel.pr>0?sel.pr:N)),PX=32,gap=18,HW=LN.w,W=CW+gap+HW+2*PX,L=picLadderRaw(2,K),Hm=hmRaw(2,K);if(!L||!Hm)return null;
+ const ph=L.cssH,top=132,H=top+ph+18+74+44,lt=lastTradeOf(R.xs),mid=(R.bb+R.ba)/2,px=lt?lt.p*OF.SC:mid,pd=Math.max(R.dec,OF.D()),pair=sel.q==&quot;ALL&quot;?&quot;All stables&quot;:sel.q,x0=PX,x1=PX+CW+gap;
+ let pn=0,pu=0,pc=0;const now=Date.now(),Wms=LN.win*1e3,wl=LN.win>=120?Math.round(LN.win/60)+&quot; min&quot;:LN.win+&quot; s&quot;;
+ for(const e of EPS)if(hmMatch(e)&amp;&amp;e.out==&quot;pulled&quot;&amp;&amp;e.te&amp;&amp;now-e.te<=Wms){pn++;pu+=e.amt;pc+=e.amt/e.p}
+ return{w:W,h:H,draw(o){
+  picBrand(o,PX,26,W-2*PX,&quot;Spoof heatmap&quot;);
+  o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.font=&quot;700 34px &quot;+PF;o.fillStyle=&quot;#ffffff&quot;;o.fillText(sel.base,PX,82);
+  const bw=o.measureText(sel.base).width;o.font=&quot;500 20px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;/ &quot;+pair,PX+bw+10,84);
+  o.textAlign=&quot;right&quot;;o.font=&quot;700 30px &quot;+MONO;o.fillStyle=lt?(lt.s==&quot;buy&quot;?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;):&quot;#e6ebf7&quot;;o.fillText(OF.fmtP(px,pd),W-PX,80);
+  o.textAlign=&quot;left&quot;;o.font=&quot;500 13px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;Binance spot book · big orders over the last &quot;+wl+&quot; · now is on the left of the heatmap&quot;,PX,108);
+  o.save();picRR(o,x0,top,CW,ph,12);o.fillStyle=&quot;rgba(7,11,26,.8)&quot;;o.fill();o.clip();o.drawImage(L,0,0,L.width,L.height,x0,top,CW,ph);o.restore();
+  o.strokeStyle=&quot;#1f2a4a&quot;;o.lineWidth=1;picRR(o,x0+.5,top+.5,CW-1,ph-1,12);o.stroke();
+  o.save();picRR(o,x1,top,HW,ph,12);const g=o.createLinearGradient(0,top,0,top+ph);g.addColorStop(0,&quot;#0f1630&quot;);g.addColorStop(1,&quot;#0b1124&quot;);o.fillStyle=g;o.fill();o.clip();o.drawImage(Hm,0,0,Hm.width,Hm.height,x1,top,HW,ph);o.restore();
+  o.strokeStyle=&quot;#1f2a4a&quot;;picRR(o,x1+.5,top+.5,HW-1,ph-1,12);o.stroke();
+  const sy=top+ph+18;o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.font=&quot;600 11.5px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;PULLED IN THE LAST &quot;+wl.toUpperCase(),x0,sy+5);
+  o.font=&quot;700 24px &quot;+MONO;o.fillStyle=&quot;#ffc94d&quot;;o.fillText(pn?(sel.hu==&quot;coin&quot;?hmCoin(pc)+&quot; &quot;+sel.base:csFmt(pu)):&quot;nothing&quot;,x0,sy+32);
+  const tw=o.measureText(pn?(sel.hu==&quot;coin&quot;?hmCoin(pc)+&quot; &quot;+sel.base:csFmt(pu)):&quot;nothing&quot;).width;o.font=&quot;500 14px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(pn?&quot;in &quot;+pn+&quot; wall&quot;+(pn>1?&quot;s&quot;:&quot;&quot;):&quot;&quot;,x0+tw+12,sy+33);
+  o.font=&quot;500 11.5px &quot;+PF;o.fillStyle=&quot;#6c7aa3&quot;;o.fillText(&quot;A cross is a big order that left the book without being traded: a clue, not proof.&quot;,x0,sy+58);
+  picFoot(o,PX,sy+74,W-2*PX)}}}
+function picSpZn(){
+ if(!R)return null;
+ const mid=(R.bb+R.ba)/2/OF.SC;if(!(mid>0))return null;
+ const m=ZN_SZ[sel.hz]||5,ag=znAgg(sel.base,m,mid),coin=sel.hu==&quot;coin&quot;,w=ag.w,dec=znDec(ag.fs),K=Math.max(4,Math.min(15,sel.pr>0?sel.pr:15)),Z=2*K+1,zc=Math.floor(mid/w+1e-9),top=zc+K;
+ const PX=32,W=640,RW=34,tp=180,H=tp+Z*RW+14+58+44,pair=sel.q==&quot;ALL&quot;?&quot;All stables&quot;:sel.q,pd=Math.max(R.dec,OF.D());
+ const val=r=>coin?r[5]+r[6]:r[0]+r[1],fmt=v=>coin?hmCoin(v)+&quot; &quot;+sel.base:csFmt(v);
+ let mx=0;for(let i=0;i<Z;i++){const r=ag.zs.get(top-i);if(r)mx=Math.max(mx,val(r))}
+ let tb=0,ta=0;for(const r of ag.zs.values()){tb+=coin?r[5]:r[0];ta+=coin?r[6]:r[1]}
+ const tot=tb+ta;
+ return{w:W,h:H,draw(o){
+  picBrand(o,PX,26,W-2*PX,&quot;Spoof zones&quot;);
+  o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.font=&quot;700 34px &quot;+PF;o.fillStyle=&quot;#ffffff&quot;;o.fillText(sel.base,PX,82);
+  const bw=o.measureText(sel.base).width;o.font=&quot;500 20px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;/ &quot;+pair,PX+bw+10,84);
+  o.textAlign=&quot;right&quot;;o.font=&quot;700 30px &quot;+MONO;o.fillStyle=&quot;#e6ebf7&quot;;o.fillText(OF.fmtP(mid*OF.SC,pd),W-PX,80);
+  o.textAlign=&quot;left&quot;;o.font=&quot;500 13px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;Big orders pulled from the Binance spot book, added up per price zone&quot;,PX,108);
+  o.font=&quot;600 11.5px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(ag.tn?&quot;PULLED SINCE &quot;+znWhen(ag.since).toUpperCase():&quot;PULLED&quot;,PX,138);
+  o.font=&quot;700 26px &quot;+MONO;o.fillStyle=&quot;#ffc94d&quot;;const big=ag.tn?fmt(tot):&quot;nothing yet&quot;;o.fillText(big,PX,164);
+  const bt=o.measureText(big).width;o.font=&quot;500 14px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(ag.tn?&quot;in &quot;+ag.tn+&quot; wall&quot;+(ag.tn>1?&quot;s&quot;:&quot;&quot;):&quot;&quot;,PX+bt+12,165);
+  if(ag.tn){o.textAlign=&quot;right&quot;;o.font=&quot;600 13px &quot;+PF;o.fillStyle=&quot;#2fd18b&quot;;const sb=Math.round(tb/(tot||1)*100);o.fillText(&quot;bids &quot;+sb+&quot;%&quot;,W-PX-84,160);o.fillStyle=&quot;#ff5c6c&quot;;o.fillText(&quot;asks &quot;+(100-sb)+&quot;%&quot;,W-PX,160)}
+  const lx=PX,bx=PX+200,bwid=W-PX-bx-118;
+  o.fillStyle=&quot;#1f2a4a&quot;;o.fillRect(PX,tp-6,W-2*PX,1);
+  for(let i=0;i<Z;i++){const zi=top-i,y=tp+i*RW,cy=y+RW/2,r=ag.zs.get(zi),cur=zi==zc;
+   if(i%2==0){o.fillStyle=&quot;rgba(255,255,255,.025)&quot;;o.fillRect(PX-8,y,W-2*PX+16,RW)}
+   if(cur){o.fillStyle=&quot;rgba(255,183,3,.11)&quot;;o.fillRect(PX-8,y,W-2*PX+16,RW);o.fillStyle=&quot;#ffc94d&quot;;o.fillRect(PX-8,y+3,3,RW-6)}
+   const lab=znP(zi*w,dec)+&quot;\u2013&quot;+znP((zi+1)*w,dec);o.textAlign=&quot;left&quot;;o.font=(cur?&quot;700 &quot;:&quot;500 &quot;)+&quot;15px &quot;+MONO;o.fillStyle=cur?&quot;#ffd58a&quot;:r?&quot;#c9d3ee&quot;:&quot;#4a5578&quot;;o.fillText(lab,lx,cy+.5);
+   if(cur){const lw2=o.measureText(lab).width;o.font=&quot;600 11px &quot;+PF;o.fillStyle=&quot;#ffc94d&quot;;o.fillText(&quot;\u25c2 price&quot;,lx+lw2+8,cy+.5)}
+   if(r){const t=val(r),Lw=Math.max(4,bwid*t/mx),ub=coin?r[5]:r[0],ua=coin?r[6]:r[1],wb=Lw*ub/((ub+ua)||1);
+    o.fillStyle=&quot;rgba(47,209,139,.72)&quot;;o.fillRect(bx,cy-7,wb,14);o.fillStyle=&quot;rgba(255,92,108,.72)&quot;;o.fillRect(bx+wb,cy-7,Lw-wb,14);
+    o.textAlign=&quot;right&quot;;o.font=&quot;700 15px &quot;+MONO;o.fillStyle=&quot;#ffe3a3&quot;;o.fillText(fmt(t),W-PX,cy+.5)}}
+  const ny=tp+Z*RW+14;o.textAlign=&quot;left&quot;;o.font=&quot;500 11px &quot;+PF;o.fillStyle=&quot;#6c7aa3&quot;;
+  o.fillText(&quot;Green is bid walls that were pulled, red is ask walls. A pulled wall is a big order that left the book without being traded:&quot;,PX,ny+6);
+  o.fillText(&quot;a clue, not proof. Binance spot only, walls within 3% of the price. One zone is about &quot;+(w/mid*100).toFixed(2)+&quot;% of the price.&quot;,PX,ny+24);
+  picFoot(o,PX,ny+40,W-2*PX)}}}
 // the finished picture: as big as the content (Auto), or put in the middle of a square or a 4:5 frame
 function picCanvas(pc){
  let OW,OH,sc,ox=0,oy=0;
@@ -3277,9 +3461,10 @@ function picCanvas(pc){
 const picMsg=t=>{const e=$(&quot;pkm&quot;);if(e)e.textContent=t||&quot;&quot;};
 function picUi(){
  const av=picAvail();
- $(&quot;pkw&quot;).innerHTML=[[&quot;lad&quot;,&quot;Ladder&quot;],[&quot;scan&quot;,&quot;Scanner&quot;]].map(a=>'<button data-w=&quot;'+a[0]+'&quot; class=&quot;'+(PIC.what==a[0]?&quot;on&quot;:&quot;&quot;)+'&quot;'+(av[a[0]]?&quot;&quot;:' disabled title=&quot;'+(a[0]==&quot;lad&quot;?&quot;The Ladder has no data yet, or only the Scanner is open&quot;:&quot;Open Both or Scanner first, and wait for the first coins&quot;)+'&quot;')+'>'+a[1]+'</button>').join(&quot;&quot;);
- const sc=PIC.what==&quot;scan&quot;,L=sc?[5,8,10,15]:[8,12,16,0],cur=sc?sel.pk:sel.pr;
- $(&quot;pkl&quot;).textContent=sc?&quot;Coins each side&quot;:&quot;Rows each side&quot;;
+ $(&quot;pkw&quot;).innerHTML=[[&quot;lad&quot;,&quot;Ladder&quot;],[&quot;scan&quot;,&quot;Scanner&quot;],[&quot;spoof&quot;,&quot;Spoof&quot;]].map(a=>'<button data-w=&quot;'+a[0]+'&quot; class=&quot;'+(PIC.what==a[0]?&quot;on&quot;:&quot;&quot;)+'&quot;'+(av[a[0]]?&quot;&quot;:' disabled title=&quot;'+(a[0]==&quot;scan&quot;?&quot;Open Both or Scanner first, and wait for the first coins&quot;:&quot;The Ladder has no data yet, or only the Scanner is open&quot;)+'&quot;')+'>'+a[1]+'</button>').join(&quot;&quot;);
+ const sc=PIC.what==&quot;scan&quot;,sp=PIC.what==&quot;spoof&quot;,hmOk=LN.mode==&quot;side&quot;&amp;&amp;LN.w>0,L=sc?[5,8,10,15]:[8,12,16,0],cur=sc?sel.pk:sel.pr;
+ $(&quot;pkvg&quot;).hidden=!sp;$(&quot;pkv&quot;).innerHTML=[[&quot;zn&quot;,&quot;Zones&quot;],[&quot;hm&quot;,&quot;Ladder + heatmap&quot;]].map(a=>'<button data-v=&quot;'+a[0]+'&quot; class=&quot;'+(PIC.sv==a[0]?&quot;on&quot;:&quot;&quot;)+'&quot;'+(a[0]==&quot;hm&quot;&amp;&amp;!hmOk?' disabled title=&quot;The heatmap is not on the screen: make the window wider&quot;':&quot;&quot;)+'>'+a[1]+'</button>').join(&quot;&quot;);
+ $(&quot;pkl&quot;).textContent=sc?&quot;Coins each side&quot;:sp&amp;&amp;PIC.sv==&quot;zn&quot;?&quot;Zones each side&quot;:&quot;Rows each side&quot;;
  $(&quot;pkr&quot;).innerHTML=L.map(v=>'<button data-r=&quot;'+v+'&quot; class=&quot;'+(cur==v?&quot;on&quot;:&quot;&quot;)+'&quot;>'+(v?v:&quot;All&quot;)+'</button>').join(&quot;&quot;);
  $(&quot;pks&quot;).innerHTML=[[&quot;auto&quot;,&quot;Auto&quot;],[&quot;sq&quot;,&quot;Square&quot;],[&quot;pt&quot;,&quot;Portrait&quot;]].map(a=>'<button data-s=&quot;'+a[0]+'&quot; class=&quot;'+(sel.ps==a[0]?&quot;on&quot;:&quot;&quot;)+'&quot;>'+a[1]+'</button>').join(&quot;&quot;)}
 function picMake(){
@@ -3287,7 +3472,8 @@ function picMake(){
  if(!av[PIC.what]){if(av.lad)PIC.what=&quot;lad&quot;;else if(av.scan)PIC.what=&quot;scan&quot;}
  picUi();
  const img=$(&quot;pki&quot;);let pc=null;
- if(av[PIC.what]){try{pc=PIC.what==&quot;scan&quot;?picScan():picLad()}catch(e){pc=null}}
+ if(PIC.what==&quot;spoof&quot;&amp;&amp;PIC.sv==&quot;hm&quot;&amp;&amp;!(LN.mode==&quot;side&quot;&amp;&amp;LN.w>0)){PIC.sv=&quot;zn&quot;;picUi()}
+ if(av[PIC.what]){try{pc=PIC.what==&quot;scan&quot;?picScan():PIC.what==&quot;spoof&quot;?(PIC.sv==&quot;hm&quot;?picSpHm():picSpZn()):picLad()}catch(e){pc=null}}
  for(const id of [&quot;pkd&quot;,&quot;pkc&quot;,&quot;pksh&quot;])$(id).disabled=!pc;
  if(!pc){PIC.blob=null;img.removeAttribute(&quot;src&quot;);img.style.display=&quot;none&quot;;picMsg(av.lad||av.scan?&quot;Could not make the picture. Try again.&quot;:&quot;Nothing to show yet. Wait until the Ladder says live, or the Scanner has read a few coins.&quot;);return}
  let cvn=null;try{cvn=picCanvas(pc)}catch(e){cvn=null}
@@ -3296,13 +3482,13 @@ function picMake(){
  cvn.toBlob(b=>{if(tok!=PIC.tok||!PIC.on)return;
   if(!b){picMsg(&quot;Could not make the picture. Try again.&quot;);return}
   if(PIC.url)URL.revokeObjectURL(PIC.url);PIC.blob=b;PIC.url=URL.createObjectURL(b);
-  PIC.name=&quot;tracelyt-&quot;+(PIC.what==&quot;scan&quot;?&quot;scanner&quot;:sel.base+&quot;-orderbook&quot;)+&quot;-&quot;+picStamp()+&quot;.png&quot;;
+  PIC.name=&quot;tracelyt-&quot;+(PIC.what==&quot;scan&quot;?&quot;scanner&quot;:PIC.what==&quot;spoof&quot;?sel.base+&quot;-spoof-&quot;+(PIC.sv==&quot;hm&quot;?&quot;heatmap&quot;:&quot;zones&quot;):sel.base+&quot;-orderbook&quot;)+&quot;-&quot;+picStamp()+&quot;.png&quot;;
   img.src=PIC.url;img.style.display=&quot;block&quot;;picMsg(cvn.width+&quot; × &quot;+cvn.height+&quot; px · &quot;+Math.round(b.size/1024)+&quot; KB&quot;)},&quot;image/png&quot;)}
 const picBtns=()=>document.querySelectorAll(&quot;.pcbtn&quot;);
 function picOpen(w){
  if(PIC.on)return;PIC.on=1;spOpen&amp;&amp;spToggle(0);
  $(&quot;pk&quot;).hidden=false;for(const b of picBtns())b.setAttribute(&quot;aria-expanded&quot;,&quot;true&quot;);
- const av=picAvail();PIC.what=w==&quot;scan&quot;?&quot;scan&quot;:&quot;lad&quot;;if(!av[PIC.what]&amp;&amp;(PIC.what==&quot;scan&quot;?av.lad:av.scan))PIC.what=PIC.what==&quot;scan&quot;?&quot;lad&quot;:&quot;scan&quot;;
+ const av=picAvail();PIC.what=w==&quot;scan&quot;?&quot;scan&quot;:w==&quot;spoof&quot;?&quot;spoof&quot;:&quot;lad&quot;;if(w==&quot;spoof&quot;)PIC.sv=sel.hv==&quot;hm&quot;&amp;&amp;LN.mode==&quot;side&quot;?&quot;hm&quot;:&quot;zn&quot;;if(!av[PIC.what]&amp;&amp;(PIC.what==&quot;scan&quot;?av.lad:av.scan))PIC.what=PIC.what==&quot;scan&quot;?&quot;lad&quot;:&quot;scan&quot;;
  try{$(&quot;pksh&quot;).hidden=!(navigator.canShare&amp;&amp;navigator.canShare({files:[new File([new Blob([&quot;x&quot;])],&quot;a.png&quot;,{type:&quot;image/png&quot;})]}))}catch(e){$(&quot;pksh&quot;).hidden=true}
  picMake()}
 function picClose(){
@@ -3314,6 +3500,7 @@ $(&quot;pk&quot;).addEventListener(&quot;click&quot;,async e=>{
  const t=e.target.closest(&quot;button&quot;);if(!t||t.disabled)return;
  if(t.id==&quot;pkx&quot;){picClose();return}
  if(t.dataset.w){PIC.what=t.dataset.w;picMake();return}
+ if(t.dataset.v){PIC.sv=t.dataset.v;picMake();return}
  if(t.dataset.r!==undefined){if(PIC.what==&quot;scan&quot;)sel.pk=+t.dataset.r;else sel.pr=+t.dataset.r;save();picMake();return}
  if(t.dataset.s){sel.ps=t.dataset.s;save();picMake();return}
  if(t.id==&quot;pkre&quot;){picMake();return}
