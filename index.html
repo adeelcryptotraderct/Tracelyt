@@ -1646,6 +1646,17 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
 #dl .bar{flex:1;height:8px;border-radius:4px;background:#ff5c6c66;overflow:hidden;min-width:60px}
 #dl .bar i{display:block;height:100%;background:#2fd18bcc;width:50%}
 #dl b{min-width:78px;text-align:center}
+#spb{background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:2px 9px;cursor:pointer;white-space:nowrap;font-size:12px}
+#spb:hover{color:var(--tx);border-color:#34447a}#spb.on{border-color:#ffb70399;color:#ffd58a}#spb.hot{background:#ffb70322}
+#spl{position:fixed;z-index:60;background:#0e1530;border:1px solid #34447a;border-radius:10px;box-shadow:0 12px 32px #000a;max-height:min(70vh,520px);overflow:auto;padding:10px 12px;font-size:12px}
+#spl[hidden]{display:none}
+#spl h4{margin:0 0 6px;font-size:13px}#spl h4 small{color:var(--mut);font-weight:400;margin-left:6px}
+#spl .ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:6px 0 8px;color:var(--mut)}
+#spl select{background:#0a0f1e;border:1px solid var(--line);border-radius:7px;padding:2px 6px}
+#spl table{width:100%;border-collapse:collapse}#spl th{font-weight:400;color:var(--mut);text-align:right;padding:3px 6px;font-size:11px}#spl td{padding:4px 6px;text-align:right;border-top:1px solid #ffffff0d}
+#spl th:first-child,#spl td:first-child{text-align:left}
+#spl .bid{color:var(--up);font-weight:700}#spl .ask{color:var(--dn);font-weight:700}
+#spl .note{color:var(--mut);margin:8px 0 0;line-height:1.5}#spl .none{color:var(--mut);padding:10px 0}
 #cv{display:block}
 #tip{position:absolute;display:none;pointer-events:none;z-index:5;min-width:150px;background:#111830f5;border:1px solid #34447a;border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.55}
 #tip .kv{display:flex;justify-content:space-between;gap:14px}
@@ -1712,7 +1723,7 @@ body.scb #side{display:none}
 </div>
 <div id=&quot;main&quot;>
  <div id=&quot;lw&quot;>
-  <div id=&quot;dl&quot;><span class=&quot;pos&quot; id=&quot;dlb&quot;>Bids</span><div class=&quot;bar&quot;><i id=&quot;dli&quot;></i></div><span class=&quot;neg&quot; id=&quot;dla&quot;>Asks</span><b id=&quot;dld&quot; title=&quot;Resting bids minus resting asks inside the rows shown. It is orders waiting in the book, not trades that already happened&quot;>Δ</b></div>
+  <div id=&quot;dl&quot;><span class=&quot;pos&quot; id=&quot;dlb&quot;>Bids</span><div class=&quot;bar&quot;><i id=&quot;dli&quot;></i></div><span class=&quot;neg&quot; id=&quot;dla&quot;>Asks</span><b id=&quot;dld&quot; title=&quot;Resting bids minus resting asks inside the rows shown. It is orders waiting in the book, not trades that already happened&quot;>Δ</b><button id=&quot;spb&quot; aria-expanded=&quot;false&quot; title=&quot;Big orders that left the Binance book without being traded (a possible sign of spoofing)&quot;>Spoof watch</button></div>
   <div id=&quot;cvw&quot;><div id=&quot;cvi&quot;><canvas id=&quot;cv&quot;></canvas><div id=&quot;tip&quot;></div><div id=&quot;msg&quot;></div></div></div>
  </div>
  <section id=&quot;sc&quot;>
@@ -1769,6 +1780,7 @@ body.scb #side{display:none}
  </aside>
 </div>
 <div id=&quot;cs&quot; role=&quot;listbox&quot; aria-label=&quot;Coins&quot; hidden></div>
+<div id=&quot;spl&quot; hidden></div>
 <script>// Tracelyt Orderflow engine: local order books for Binance and Bybit spot, price grouping, cross-exchange aggregation and depth delta.
 // No page code in here, so it can be tested on its own (node) and is placed inside orderflow.html by build.py.
 (function(root){
@@ -1941,7 +1953,7 @@ const $=id=>document.getElementById(id);
 const ST=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},SV=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const DEFREC=[&quot;BTC&quot;,&quot;ETH&quot;,&quot;SOL&quot;,&quot;BNB&quot;,&quot;XRP&quot;,&quot;DOGE&quot;];
-let sel=Object.assign({base:&quot;BTC&quot;,q:&quot;ALL&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,view:&quot;both&quot;,sd:1,sv:0,sm:2e4,sr:15,ss:1,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
+let sel=Object.assign({base:&quot;BTC&quot;,q:&quot;ALL&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,view:&quot;both&quot;,sw:0,spm:1,sd:1,sv:0,sm:2e4,sr:15,ss:1,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
 sel.on=Object.assign({},ON0,sel.on);delete sel.step;sel.sk=+sel.sk>0?+sel.sk:0;sel.rp=+sel.rp>0?+sel.rp:0;
 if(![0,1,2].includes(sel.cmp))sel.cmp=0;
 if(!/^[A-Z0-9]{2,15}$/.test(sel.base))sel.base=&quot;BTC&quot;;
@@ -1950,6 +1962,7 @@ if(!QS.includes(sel.q))sel.q=&quot;ALL&quot;;
 if(![&quot;lad&quot;,&quot;both&quot;,&quot;scan&quot;].includes(sel.view))sel.view=&quot;both&quot;;
 if(![0.25,0.5,1,2,5].includes(+sel.sd))sel.sd=1;sel.sd=+sel.sd;sel.sv=+sel.sv>=0?+sel.sv:0;if(![0,5e3,2e4,1e5,5e5].includes(+sel.sm))sel.sm=2e4;sel.sm=+sel.sm;if(![10,15,25,40].includes(+sel.sr))sel.sr=15;sel.sr=+sel.sr;sel.ss=sel.ss?1:0;
 if(!Array.isArray(sel.rec))sel.rec=DEFREC.slice();
+if(![0,25e3,1e5,5e5].includes(+sel.sw))sel.sw=0;sel.sw=+sel.sw;sel.spm=sel.spm===0?0:1;
 if(!Array.isArray(sel.closed))sel.closed=[];sel.closed=sel.closed.filter(b=>/^[A-Z0-9]{2,15}$/.test(b)).slice(0,12);
 if(sel.mode!=&quot;sep&quot;)sel.mode=&quot;agg&quot;;
 if(![&quot;levels&quot;,&quot;center&quot;,&quot;last&quot;].includes(sel.align))sel.align=&quot;levels&quot;;
@@ -1962,9 +1975,79 @@ let dirty=true;const bump=()=>{dirty=true};
 // ---------- Binance: snapshot plus diff stream (spot and perpetual) ----------
 const WSB=[&quot;wss://stream.binance.com:9443&quot;,&quot;wss://data-stream.binance.vision&quot;],RB=[&quot;https://api.binance.com/api/v3&quot;,&quot;https://data-api.binance.vision/api/v3&quot;];
 function covDist(bk){const b=OF.best(bk),c=bk.cover();let d=Infinity;if(c.lo!=null)d=Math.min(d,b.bb-c.lo);if(c.hi!=null)d=Math.min(d,c.hi-b.ba);return d}
+// ---------- Spoof watch: big orders that leave a Binance book without being traded ----------
+// Binance sends every change of a price level (depth) and every trade. A &quot;wall&quot; is a level that holds at least WALL dollars (Auto: about the biggest 3% of the orders
+// near the price, never under $15,000). When a wall falls to under 40% of its peak and the trades at that price since the peak explain less than 40% of what went,
+// it was pulled, not eaten. That can be spoofing or a trader changing their mind, so it is a clue, not proof. Only the Binance spot books are watched.
+const SPE=[];                                    // newest first: {t,b,q,k,ask,wall,gone,hit,life,dist,type:&quot;pull&quot;|&quot;hit&quot;}
+const SP_AGE=9e5,SP_FLOOR=15000;
+let spDrawn=0;
+function spState(F){return F.sp||(F.sp={lv:new Map(),tr:new Map(),T:SP_FLOOR,tT:0,trT:0,mid:0,pend:[],snapAt:-1})}
+function spCalc(F,s,now){
+ s.tT=now;const B=F.book;let bb=0,ba=Infinity;for(const k of B.bids.keys())if(k>bb)bb=k;for(const k of B.asks.keys())if(k<ba)ba=k;
+ if(!bb||ba===Infinity)return;
+ const mid=(bb+ba)/2,lo=mid*.98,hi=mid*1.02,a=[];s.mid=mid;
+ for(const[k,q]of B.bids)if(k>=lo)a.push(q*k/1e8);for(const[k,q]of B.asks)if(k<=hi)a.push(q*k/1e8);
+ let T=SP_FLOOR;if(sel.sw>0)T=sel.sw;else if(a.length>=10){a.sort((x,y)=>x-y);T=Math.max(SP_FLOOR,a[Math.floor(a.length*.97)],5*a[a.length>>1])}
+ s.T=T;
+ if(now-s.trT>1e4){s.trT=now;for(const[k,v]of s.tr){let i=0;while(i<v.length&amp;&amp;v[i]<now-6e4)i+=2;if(i>=v.length)s.tr.delete(k);else if(i)v.splice(0,i)}}}
+function spTrade(F,d){
+ const p=+d.p,q=+d.q;if(!(p>0&amp;&amp;q>0))return;const s=spState(F),k=(d.m?0:1)+&quot;:&quot;+Math.round(p*1e8);   // m: the buyer was the maker, so a sell hit a bid
+ let v=s.tr.get(k);if(!v){v=[];s.tr.set(k,v)}v.push(Date.now(),q)}
+// the sizes before an update is applied: [side(0 bid, 1 ask), key, price, old size, new size]
+function spPre(F,d){
+ const B=F.book;if(!B.live)return null;const out=[];
+ for(let side=0;side<2;side++){const arr=side?d.a:d.b,m=side?B.asks:B.bids;if(!arr)continue;
+  for(let i=0;i<arr.length;i++){const p=+arr[i][0],q=+arr[i][1],k=Math.round(p*1e8);
+   if(side==0&amp;&amp;B.lo!=null&amp;&amp;k<B.lo)continue;if(side==1&amp;&amp;B.hi!=null&amp;&amp;k>B.hi)continue;
+   out.push([side,k,p,m.get(k)||0,q])}}
+ return out}
+function spPost(F,pre){
+ const s=spState(F),now=Date.now();
+ if(s.snapAt!==F.snapAt){s.snapAt=F.snapAt;s.lv.clear();s.pend.length=0}
+ if(now-s.tT>2e3)spCalc(F,s,now);
+ for(let i=0;i<pre.length;i++){const[side,k,p,oq,nq]=pre[i],lk=side+&quot;:&quot;+k;let L=s.lv.get(lk);
+  if(nq>=oq){if(nq*p>=s.T*.5){if(!L)s.lv.set(lk,{pk:nq,tp:now,t0:now});else if(nq>=L.pk){L.pk=nq;L.tp=now}}continue}
+  if(!L)continue;
+  if(L.pk*p<s.T){if(nq<=0)s.lv.delete(lk);continue}
+  if(nq<=L.pk*.4){s.pend.push({side,k,p,pk:L.pk,tp:L.tp,t0:L.t0,nq,due:now+500,mid:s.mid});s.lv.delete(lk)}}
+ spJudge(F,s,now)}
+function spJudge(F,s,now){
+ let n=0;
+ while(s.pend.length&amp;&amp;s.pend[0].due<=now){const x=s.pend.shift(),v=s.tr.get(x.side+&quot;:&quot;+x.k);let filled=0;
+  if(v)for(let i=0;i<v.length;i+=2)if(v[i]>=x.tp-100)filled+=v[i+1];
+  const drop=x.pk-x.nq,gone=Math.max(0,drop-filled),dist=x.mid?Math.abs(x.k-x.mid)/x.mid*100:0;
+  if(dist>3)continue;                                       // far from the price: not a wall that is trying to move anything
+  const e={t:now,b:sel.base,q:F.sym.slice(sel.base.length),k:x.k,ask:x.side==1,wall:x.pk*x.p,gone:gone*x.p,hit:drop>0?Math.min(1,filled/drop):0,life:Math.max(0,x.due-500-x.t0),dist};
+  if(gone>=drop*.6){e.type=&quot;pull&quot;;
+   const o=SPE.find(z=>z.type==&quot;pull&quot;&amp;&amp;z.b==e.b&amp;&amp;z.k==e.k&amp;&amp;z.ask==e.ask&amp;&amp;now-z.t<1e4);   // the same price pulled again within 10 s: one row, counted
+   if(o){o.n=(o.n||1)+1;o.t=now;o.wall=Math.max(o.wall,e.wall);o.gone=Math.max(o.gone,e.gone);o.hit=Math.min(o.hit,e.hit);n++}else{SPE.unshift(e);n++}}
+  else if(filled>=drop*.6){e.type=&quot;hit&quot;;SPE.unshift(e)}}
+ if(n){while(SPE.length>300)SPE.pop();spRender();bump()}}
+function spRecent(ms){const now=Date.now();return SPE.filter(e=>e.type==&quot;pull&quot;&amp;&amp;e.b==sel.base&amp;&amp;now-e.t<ms)}
+const spWallOf=()=>{let T=0;for(const f of vfs(&quot;bn&quot;)){const s=f.sp;if(s&amp;&amp;s.T>T)T=s.T}return T||(sel.sw>0?sel.sw:SP_FLOOR)};
+let spOpen=0;
+function spRender(){
+ const now=Date.now();while(SPE.length&amp;&amp;now-SPE[SPE.length-1].t>SP_AGE)SPE.pop();
+ const rec=spRecent(SP_AGE),fresh=rec.length&amp;&amp;now-rec[0].t<3e4;
+ const b=$(&quot;spb&quot;);b.textContent=&quot;Spoof watch&quot;+(rec.length?&quot; · &quot;+rec.length:&quot;&quot;);b.classList.toggle(&quot;on&quot;,rec.length>0);b.classList.toggle(&quot;hot&quot;,!!fresh);
+ if(!spOpen)return;
+ const ago=t=>{const x=Math.round((now-t)/1e3);return x<60?x+&quot; s&quot;:Math.floor(x/60)+&quot; min&quot;},dec=R?R.dec:2;
+ const hits=SPE.filter(e=>e.type==&quot;hit&quot;&amp;&amp;e.b==sel.base).length,on=EXS.some(e=>e.id==&quot;bn&quot;&amp;&amp;sel.on.bn&amp;&amp;VS(&quot;bn&quot;)==&quot;live&quot;);
+ let h=&quot;&quot;;
+ if(rec.length)h+='<table><thead><tr><th>When</th><th>Side</th><th>Price</th><th>Wall</th><th>Pulled</th><th>Traded</th><th>On book</th><th>From price</th></tr></thead><tbody>'+
+  rec.slice(0,14).map(e=>'<tr><td>'+ago(e.t)+' ago</td><td class=&quot;'+(e.ask?&quot;ask&quot;:&quot;bid&quot;)+'&quot;>'+(e.ask?&quot;Ask&quot;:&quot;Bid&quot;)+'</td><td>'+OF.fmtP(e.k,dec)+(e.n>1?' <span class=&quot;mut&quot;>\u00d7'+e.n+'</span>':'')+'</td><td>'+csFmt(e.wall)+'</td><td>'+csFmt(e.gone)+'</td><td>'+Math.round(e.hit*100)+'%</td><td>'+(e.life<6e4?Math.round(e.life/1e3)+&quot; s&quot;:Math.round(e.life/6e4)+&quot; min&quot;)+'</td><td>'+e.dist.toFixed(2)+'%</td></tr>').join(&quot;&quot;)+'</tbody></table>';
+ else h+='<div class=&quot;none&quot;>'+(on?&quot;No wall of &quot;+csFmt(spWallOf())+&quot; or more has been pulled yet.&quot;:&quot;Nothing to watch: the Binance book is not loaded.&quot;)+'</div>';
+ h+='<p class=&quot;note&quot;>'+(hits?hits+&quot; wall&quot;+(hits>1?&quot;s were&quot;:&quot; was&quot;)+&quot; eaten by trades instead (a real order). &quot;:&quot;&quot;)+'A pulled wall is a big order that left the book without being traded. It can be spoofing, or a trader changing their mind, so it is a clue, not proof. Only the Binance books (USDT, USDC and FDUSD pairs) are watched, and only walls within 3% of the price. Walls under '+csFmt(spWallOf())+' are ignored'+(sel.sw>0?&quot;.&quot;:&quot; (Auto: about the biggest 3% of the orders near the price, never under $15K).&quot;)+'</p>';
+ setH(&quot;spr&quot;,h)}
+function spPlace(){const r=$(&quot;spb&quot;).getBoundingClientRect(),w=Math.min(560,innerWidth-16),el=$(&quot;spl&quot;);el.style.width=w+&quot;px&quot;;el.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+&quot;px&quot;;el.style.top=(r.bottom+6)+&quot;px&quot;}
+function spToggle(on){spOpen=on?1:0;$(&quot;spl&quot;).hidden=!spOpen;$(&quot;spb&quot;).setAttribute(&quot;aria-expanded&quot;,spOpen?&quot;true&quot;:&quot;false&quot;);
+ if(spOpen){$(&quot;spl&quot;).innerHTML='<h4>Walls pulled from the Binance book<small>'+sel.base+', last 15 minutes</small></h4><div class=&quot;ctl&quot;><label>Wall size <select id=&quot;sws&quot;>'+[[0,&quot;Auto&quot;],[25e3,&quot;$25K and up&quot;],[1e5,&quot;$100K and up&quot;],[5e5,&quot;$500K and up&quot;]].map(o=>'<option value=&quot;'+o[0]+'&quot;'+(sel.sw==o[0]?&quot; selected&quot;:&quot;&quot;)+'>'+o[1]+'</option>').join(&quot;&quot;)+'</select></label><label>Marks on the ladder <select id=&quot;spmk&quot;><option value=&quot;1&quot;'+(sel.spm?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.spm?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label></div><div id=&quot;spr&quot;></div>';SC_.spr=null;spPlace()}
+ spRender()}
+setInterval(()=>{const now=Date.now();for(const f of (VX.bn||[]))if(f.sp)try{spJudge(f,f.sp,now)}catch(e){}spRender()},500);
 function mkBn(id,o,qf=()=>sel.q){
  const F={id,book:new OF.BnBook(o.fut),st:&quot;off&quot;,ws:null,gen:0,tries:0,hi:0,tr:null,snapAt:0,cov0:Infinity,snapG:0,rt:0,nextSnap:0,uw:0,uwT:0,sym:&quot;&quot;,lim:o.lim0||o.lim};
- F.stop=function(keep){F.gen++;clearTimeout(F.rt);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book.reset();F.tr=null;if(!keep)F.st=&quot;off&quot;;bump()};
+ F.stop=function(keep){F.gen++;clearTimeout(F.rt);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book.reset();F.tr=null;F.sp=null;if(!keep)F.st=&quot;off&quot;;bump()};
  F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&amp;&amp;active()&amp;&amp;sel.on[id]){F.hi++;F.start()}},Math.min(30000,1500*(++F.tries)))};
  F.start=function(){
   F.stop();const g=F.gen,sym=o.fut?sel.base+&quot;USDT&quot;:sel.base+qf(),s=sym.toLowerCase();F.sym=sym;F.st=&quot;conn&quot;;F.lim=o.lim0||o.lim;
@@ -1972,8 +2055,8 @@ function mkBn(id,o,qf=()=>sel.q){
   F.ws=w;
   w.onopen=()=>{if(g!==F.gen)return;F.tries=0;F.snap(g,sym)};
   w.onmessage=e=>{if(g!==F.gen)return;let m;try{m=JSON.parse(e.data)}catch(x){return}const d=m.data||m;
-   if(d.e==&quot;depthUpdate&quot;){const r=F.book.ev(d.U,d.u,d.b,d.a,d.pu);if(r==&quot;gap&quot;)F.resync(g,sym);else bump()}
-   else if(d.e==&quot;aggTrade&quot;){F.tr={p:+d.p,t:+d.T,s:d.m?&quot;sell&quot;:&quot;buy&quot;};bump()}};
+   if(d.e==&quot;depthUpdate&quot;){let pre=null;if(!o.fut)try{pre=spPre(F,d)}catch(x){}const r=F.book.ev(d.U,d.u,d.b,d.a,d.pu);if(r==&quot;gap&quot;)F.resync(g,sym);else{if(pre&amp;&amp;r==&quot;ok&quot;)try{spPost(F,pre)}catch(x){}bump()}}
+   else if(d.e==&quot;aggTrade&quot;){F.tr={p:+d.p,t:+d.T,s:d.m?&quot;sell&quot;:&quot;buy&quot;};if(!o.fut)try{spTrade(F,d)}catch(x){}bump()}};
   w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st=&quot;retry&quot;;F.book.reset();bump();F.retry(g)};
   w.onerror=()=>{try{w.close()}catch(e){}}};
  F.resync=function(g,sym){if(g!==F.gen||F.snapG===g)return;F.book.reset();F.st=&quot;conn&quot;;bump();F.snap(g,sym)};
@@ -2268,6 +2351,8 @@ const nearStep=k=>{let b=STEPS[0],d=Infinity;for(const v of STEPS){const x=Math.
 const spotLive=()=>EXS.filter(e=>!e.perp&amp;&amp;sel.on[e.id]).length;
 function toggleAgg(){if(spotLive()<2)return;sel.mode=sel.mode==&quot;agg&quot;?&quot;sep&quot;:&quot;agg&quot;;save();segs();bump()}
 document.addEventListener(&quot;click&quot;,e=>{
+ if(e.target.closest(&quot;#spb&quot;))return spToggle(!spOpen);
+ if(spOpen&amp;&amp;!e.target.closest(&quot;#spl&quot;))spToggle(0);
  const cx=e.target.closest(&quot;#chips .cx&quot;);if(cx)return closeTab(cx.dataset.cx);
  if(e.target.closest(&quot;#cadd&quot;)){$(&quot;sym&quot;).value=&quot;&quot;;csDirty=0;$(&quot;sym&quot;).focus();csOpen();return}
  const c=e.target.closest(&quot;#chips .chip[data-b]&quot;);if(c)return setSym(c.dataset.b);
@@ -2316,6 +2401,9 @@ $(&quot;sym&quot;).addEventListener(&quot;keydown&quot;,e=>{
  if(e.key==&quot;Escape&quot;){csDirty=0;$(&quot;sym&quot;).value=sel.base;csClose();e.target.blur();return}
  if(e.key==&quot;Enter&quot;){e.preventDefault();const r=csIsOpen&amp;&amp;csHot>=0?rs[csHot]:null;if(r)csPick(r.dataset.b);else{const v=$(&quot;sym&quot;).value;e.target.blur();if(v.trim())setSym(v)}}});
 $(&quot;cs&quot;).addEventListener(&quot;mousedown&quot;,e=>e.preventDefault());
+$(&quot;spl&quot;).addEventListener(&quot;change&quot;,e=>{if(e.target.id==&quot;sws&quot;){sel.sw=+e.target.value;save();for(const f of vfs(&quot;bn&quot;))if(f.sp)f.sp.tT=0;spRender()}else if(e.target.id==&quot;spmk&quot;){sel.spm=+e.target.value?1:0;save();bump();spRender()}});
+document.addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Escape&quot;&amp;&amp;spOpen)spToggle(0)});
+window.addEventListener(&quot;resize&quot;,()=>{if(spOpen)spPlace()});
 $(&quot;cs&quot;).addEventListener(&quot;click&quot;,e=>{const r=e.target.closest(&quot;.r&quot;);if(r)csPick(r.dataset.b)});
 window.addEventListener(&quot;resize&quot;,()=>{if(csIsOpen)csPlace()});
 document.addEventListener(&quot;keydown&quot;,e=>{if((e.ctrlKey||e.metaKey)&amp;&amp;String(e.key).toLowerCase()==&quot;k&quot;){e.preventDefault();$(&quot;sym&quot;).focus()}});
@@ -2439,6 +2527,7 @@ function paint(){
  const segBar=(c,y,c0,vals,scale)=>{let tot=0;for(const v of vals)tot+=v;if(!(tot>0))return;const f=tot>scale?scale/tot:1;let x=c.bx;
   for(let k=0;k<vals.length;k++){const w=c.bwid*vals[k]/scale*f;if(!(w>0))continue;ctx.fillStyle=col(c0,k%2==0?.85:.5);ctx.fillRect(x,y+pad,Math.max(.5,w),RH-2*pad);x+=w;ctx.fillStyle=&quot;rgba(8,12,28,.95)&quot;;ctx.fillRect(x-.5,y+pad,1,RH-2*pad)}};
  const maxRows=ask=>Math.max(...P.map(r=>ask?r.nA:r.nB));
+ const spE=sel.spm?spRecent(3e4):[];
  const drawSide=(isAsk)=>{
   const c0=isAsk?DN:UP,cnt=maxRows(isAsk);
   for(let r=0;r<cnt;r++){
@@ -2463,7 +2552,10 @@ function paint(){
      const cumM=sel.bars==&quot;cum&quot;,bv=cumM?cum:v,bm=cumM?cmx:mx;
      if(bv>0){const multi=c.xi==-1&amp;&amp;c.R.live.length>1;
       if(multi)segBar(c,y,c0,c.R.live.map(l=>cumM?row.cq[l]:(row.u[l]?0:row.q[l])),bm);
-      else{ctx.fillStyle=col(c0,.7);ctx.fillRect(c.bx,y+pad,Math.max(1,c.bwid*Math.min(1,bv/bm)),RH-2*pad)}}}}
+      else{ctx.fillStyle=col(c0,.7);ctx.fillRect(c.bx,y+pad,Math.max(1,c.bwid*Math.min(1,bv/bm)),RH-2*pad)}}}
+    if(spE.length&amp;&amp;(c.xi==-1||EXS[c.xi].id==&quot;bn&quot;)){const sk=c.R.sk;let ev=null;for(const e of spE)if(e.ask==isAsk&amp;&amp;(isAsk?Math.ceil(e.k/sk)*sk:Math.floor(e.k/sk)*sk)==row.k){ev=e;break}
+     if(ev){const al=Math.max(0,1-(Date.now()-ev.t)/3e4);if(al>0){spDrawn++;ctx.save();ctx.globalAlpha=al;ctx.strokeStyle=&quot;#ffb703&quot;;ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.strokeRect(c.bx+.5,y+1.5,c.bwid-1,RH-3);ctx.setLineDash([]);
+      ctx.fillStyle=&quot;#ffd58a&quot;;ctx.textAlign=&quot;right&quot;;ctx.font=&quot;600 &quot;+(fs-1)+&quot;px &quot;+MONO;ctx.fillText(&quot;\u2715 &quot;+csFmt(ev.gone)+&quot; pulled&quot;,c.bx+c.bwid-6,y+RH/2);ctx.restore()}}}}
    ctx.globalAlpha=1;
    if(HOV&amp;&amp;HOV.ask==isAsk&amp;&amp;HOV.r==r){const hc=cols[HOV.ci];ctx.strokeStyle=&quot;rgba(255,255,255,.55)&quot;;ctx.lineWidth=1;if(per&amp;&amp;hc)ctx.strokeRect(hc.x0+.5,y+.5,hc.x1-hc.x0-1,RH-1);else ctx.strokeRect(.5,y+.5,CW-1,RH-1)}}
   ctx.globalAlpha=1};
