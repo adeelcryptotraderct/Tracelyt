@@ -1642,12 +1642,12 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
 #main{flex:1;min-height:0;display:flex}
 #lw{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;position:relative}
 #cvw{max-width:100%;overflow-x:auto;overflow-y:hidden;margin:0 auto}#cvi{position:relative}
-#dl{position:sticky;top:0;z-index:3;display:flex;gap:10px;align-items:center;padding:8px 12px;background:#0a0f1ef2;border-bottom:1px solid var(--line);margin:0 auto;font-size:12px}
-#dl .bar{flex:1;height:8px;border-radius:4px;background:#ff5c6c66;overflow:hidden;min-width:60px}
+#dl{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:8px 12px;background:#0a0f1ef2;border-bottom:1px solid var(--line);margin:0 auto;font-size:12px}
+#dl .bar{flex:1 1 60px;height:8px;border-radius:4px;background:#ff5c6c66;overflow:hidden;min-width:60px}
 #dl .bar i{display:block;height:100%;background:#2fd18bcc;width:50%}
 #dl b{min-width:78px;text-align:center}
-#spb{background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:2px 9px;cursor:pointer;white-space:nowrap;font-size:12px}
-#spb:hover{color:var(--tx);border-color:#34447a}#spb.on{border-color:#ffb70399;color:#ffd58a}#spb.hot{background:#ffb70322}
+#spb,#pcb{background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:2px 9px;cursor:pointer;white-space:nowrap;font-size:12px}
+#spb:hover,#pcb:hover{color:var(--tx);border-color:#34447a}#pcb[aria-expanded=true],#pcn[aria-expanded=true]{border-color:#ff8a2a77;color:#ffd2a8;background:#ff8a2a1f}#spb.on{border-color:#ffb70399;color:#ffd58a}#spb.hot{background:#ffb70322}
 #spl{position:fixed;z-index:60;background:#0e1530;border:1px solid #34447a;border-radius:10px;box-shadow:0 12px 32px #000a;max-height:min(70vh,520px);overflow:auto;padding:10px 12px;font-size:12px}
 #spl[hidden]{display:none}
 #spl h4{margin:0 0 6px;font-size:13px}#spl h4 small{color:var(--mut);font-weight:400;margin-left:6px}
@@ -1705,6 +1705,18 @@ body.scb #side{display:none}
 @media(max-width:900px){body.scb #sc{width:auto;border-right:0;border-bottom:1px solid var(--line)}}
 @media(max-width:900px){#sc{flex:none;overflow:visible}}
 @media(max-width:640px){#sc{padding:12px 10px}}
+#pk{position:fixed;inset:0;z-index:70;background:rgba(5,8,18,.74);display:flex;align-items:center;justify-content:center;padding:14px}
+#pk[hidden]{display:none}
+#pk .pb{background:#0d1328;border:1px solid var(--line);border-radius:14px;max-width:min(960px,100%);max-height:100%;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:11px;box-shadow:0 18px 60px #000a}
+#pk .ph{display:flex;align-items:center;gap:10px}#pk .ph b{font-size:14px}#pk .ph .chip{margin-left:auto;padding:3px 9px}
+#pk .ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}#pk .ctl .g{display:flex;align-items:center;gap:7px}
+#pk .seg button{padding:4px 10px}#pk .seg button:disabled{opacity:.4;cursor:not-allowed}
+#pk .pv{display:flex;flex-direction:column;gap:6px;align-items:center;min-height:120px}
+#pk img{max-width:100%;max-height:min(56vh,640px);border-radius:10px;display:block;background:#0a0f1e;border:1px solid var(--line)}
+#pk .act{display:flex;flex-wrap:wrap;gap:8px}#pk .act .chip:disabled{opacity:.4;cursor:not-allowed}
+#pk .act .pri{background:var(--ac);border-color:var(--ac);color:#1c1000;font-weight:700}#pk .act .pri:hover{color:#1c1000;filter:brightness(1.08)}
+#pk .msg{font-size:12px;color:var(--mut);min-height:16px;text-align:center}
+@media(max-width:700px){#pk{padding:8px}#pk .pb{padding:12px}#pk img{max-height:46vh}}
 </style>
 </head>
 <body>
@@ -1723,7 +1735,7 @@ body.scb #side{display:none}
 </div>
 <div id=&quot;main&quot;>
  <div id=&quot;lw&quot;>
-  <div id=&quot;dl&quot;><span class=&quot;pos&quot; id=&quot;dlb&quot;>Bids</span><div class=&quot;bar&quot;><i id=&quot;dli&quot;></i></div><span class=&quot;neg&quot; id=&quot;dla&quot;>Asks</span><b id=&quot;dld&quot; title=&quot;Resting bids minus resting asks inside the rows shown. It is orders waiting in the book, not trades that already happened&quot;>Δ</b><button id=&quot;spb&quot; aria-expanded=&quot;false&quot; title=&quot;Big orders that left the Binance book without being traded (a possible sign of spoofing)&quot;>Spoof watch</button></div>
+  <div id=&quot;dl&quot;><span class=&quot;pos&quot; id=&quot;dlb&quot;>Bids</span><div class=&quot;bar&quot;><i id=&quot;dli&quot;></i></div><span class=&quot;neg&quot; id=&quot;dla&quot;>Asks</span><b id=&quot;dld&quot; title=&quot;Resting bids minus resting asks inside the rows shown. It is orders waiting in the book, not trades that already happened&quot;>Δ</b><button id=&quot;spb&quot; aria-expanded=&quot;false&quot; title=&quot;Big orders that left the Binance book without being traded (a possible sign of spoofing)&quot;>Spoof watch</button><button id=&quot;pcb&quot; class=&quot;pcbtn&quot; data-w=&quot;lad&quot; aria-expanded=&quot;false&quot; title=&quot;Make a clean picture of this Ladder to share&quot;>Picture</button></div>
   <div id=&quot;cvw&quot;><div id=&quot;cvi&quot;><canvas id=&quot;cv&quot;></canvas><div id=&quot;tip&quot;></div><div id=&quot;msg&quot;></div></div></div>
  </div>
  <section id=&quot;sc&quot;>
@@ -1733,6 +1745,7 @@ body.scb #side{display:none}
    <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Orders at least</span><select id=&quot;sm&quot; title=&quot;Leave out coins whose books hold less than this inside the distance (bids and asks together). A tiny book gives an extreme percentage that means little&quot;></select></div>
    <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Shallow books</span><span class=&quot;seg&quot; id=&quot;sh&quot; title=&quot;Some big coins (BTC, ETH) have so many small orders near the price that the 500 levels Binance gives reach only a tiny part of the distance. Leave out: they are not listed. Include: they are measured as far as they reach, and that distance is shown next to the coin&quot;></span></div>
    <div class=&quot;grp&quot;><span class=&quot;mut&quot;>Show</span><select id=&quot;sr&quot;></select></div>
+   <button class=&quot;chip pcbtn&quot; id=&quot;pcn&quot; data-w=&quot;scan&quot; aria-expanded=&quot;false&quot; title=&quot;Make a clean picture of the Scanner lists to share&quot;>Picture</button>
    <span class=&quot;mut&quot; id=&quot;sst&quot;></span>
   </div>
   <div id=&quot;sgrid&quot;>
@@ -1781,6 +1794,12 @@ body.scb #side{display:none}
 </div>
 <div id=&quot;cs&quot; role=&quot;listbox&quot; aria-label=&quot;Coins&quot; hidden></div>
 <div id=&quot;spl&quot; hidden></div>
+<div id=&quot;pk&quot; hidden><div class=&quot;pb&quot; role=&quot;dialog&quot; aria-label=&quot;Picture to share&quot;>
+ <div class=&quot;ph&quot;><b>Picture to share</b><button class=&quot;chip&quot; id=&quot;pkx&quot; aria-label=&quot;Close&quot;>✕</button></div>
+ <div class=&quot;ctl&quot;><div class=&quot;g&quot;><span class=&quot;mut&quot;>Picture of</span><span class=&quot;seg&quot; id=&quot;pkw&quot;></span></div><div class=&quot;g&quot;><span class=&quot;mut&quot; id=&quot;pkl&quot;>Rows each side</span><span class=&quot;seg&quot; id=&quot;pkr&quot;></span></div><div class=&quot;g&quot;><span class=&quot;mut&quot;>Shape</span><span class=&quot;seg&quot; id=&quot;pks&quot;></span></div></div>
+ <div class=&quot;pv&quot;><img id=&quot;pki&quot; alt=&quot;Preview of the picture&quot; style=&quot;display:none&quot;><div class=&quot;msg&quot; id=&quot;pkm&quot;></div></div>
+ <div class=&quot;act&quot;><button class=&quot;chip pri&quot; id=&quot;pkd&quot; disabled>Download PNG</button><button class=&quot;chip&quot; id=&quot;pkc&quot; disabled>Copy image</button><button class=&quot;chip&quot; id=&quot;pksh&quot; hidden>Share…</button><button class=&quot;chip&quot; id=&quot;pkre&quot; title=&quot;Take the picture again with the latest data&quot;>Take again</button></div>
+</div></div>
 <script>// Tracelyt Orderflow engine: local order books for Binance and Bybit spot, price grouping, cross-exchange aggregation and depth delta.
 // No page code in here, so it can be tested on its own (node) and is placed inside orderflow.html by build.py.
 (function(root){
@@ -1953,7 +1972,7 @@ const $=id=>document.getElementById(id);
 const ST=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},SV=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const DEFREC=[&quot;BTC&quot;,&quot;ETH&quot;,&quot;SOL&quot;,&quot;BNB&quot;,&quot;XRP&quot;,&quot;DOGE&quot;];
-let sel=Object.assign({base:&quot;BTC&quot;,q:&quot;ALL&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,view:&quot;both&quot;,sw:0,spm:1,sd:1,sv:0,sm:2e4,sr:15,ss:1,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
+let sel=Object.assign({base:&quot;BTC&quot;,q:&quot;ALL&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,view:&quot;both&quot;,sw:0,spm:1,pr:12,pk:8,ps:&quot;auto&quot;,sd:1,sv:0,sm:2e4,sr:15,ss:1,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
 sel.on=Object.assign({},ON0,sel.on);delete sel.step;sel.sk=+sel.sk>0?+sel.sk:0;sel.rp=+sel.rp>0?+sel.rp:0;
 if(![0,1,2].includes(sel.cmp))sel.cmp=0;
 if(!/^[A-Z0-9]{2,15}$/.test(sel.base))sel.base=&quot;BTC&quot;;
@@ -1963,6 +1982,7 @@ if(![&quot;lad&quot;,&quot;both&quot;,&quot;scan&quot;].includes(sel.view))sel.v
 if(![0.25,0.5,1,2,5].includes(+sel.sd))sel.sd=1;sel.sd=+sel.sd;sel.sv=+sel.sv>=0?+sel.sv:0;if(![0,5e3,2e4,1e5,5e5].includes(+sel.sm))sel.sm=2e4;sel.sm=+sel.sm;if(![10,15,25,40].includes(+sel.sr))sel.sr=15;sel.sr=+sel.sr;sel.ss=sel.ss?1:0;
 if(!Array.isArray(sel.rec))sel.rec=DEFREC.slice();
 if(![0,25e3,1e5,5e5].includes(+sel.sw))sel.sw=0;sel.sw=+sel.sw;sel.spm=sel.spm===0?0:1;
+if(![8,12,16,0].includes(+sel.pr))sel.pr=12;sel.pr=+sel.pr;if(![5,8,10,15].includes(+sel.pk))sel.pk=8;sel.pk=+sel.pk;if(![&quot;auto&quot;,&quot;sq&quot;,&quot;pt&quot;].includes(sel.ps))sel.ps=&quot;auto&quot;;
 if(!Array.isArray(sel.closed))sel.closed=[];sel.closed=sel.closed.filter(b=>/^[A-Z0-9]{2,15}$/.test(b)).slice(0,12);
 if(sel.mode!=&quot;sep&quot;)sel.mode=&quot;agg&quot;;
 if(![&quot;levels&quot;,&quot;center&quot;,&quot;last&quot;].includes(sel.align))sel.align=&quot;levels&quot;;
@@ -2402,7 +2422,7 @@ $(&quot;sym&quot;).addEventListener(&quot;keydown&quot;,e=>{
  if(e.key==&quot;Enter&quot;){e.preventDefault();const r=csIsOpen&amp;&amp;csHot>=0?rs[csHot]:null;if(r)csPick(r.dataset.b);else{const v=$(&quot;sym&quot;).value;e.target.blur();if(v.trim())setSym(v)}}});
 $(&quot;cs&quot;).addEventListener(&quot;mousedown&quot;,e=>e.preventDefault());
 $(&quot;spl&quot;).addEventListener(&quot;change&quot;,e=>{if(e.target.id==&quot;sws&quot;){sel.sw=+e.target.value;save();for(const f of vfs(&quot;bn&quot;))if(f.sp)f.sp.tT=0;spRender()}else if(e.target.id==&quot;spmk&quot;){sel.spm=+e.target.value?1:0;save();bump();spRender()}});
-document.addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Escape&quot;&amp;&amp;spOpen)spToggle(0)});
+document.addEventListener(&quot;keydown&quot;,e=>{if(e.key!=&quot;Escape&quot;)return;if(PIC.on)picClose();else if(spOpen)spToggle(0)});
 window.addEventListener(&quot;resize&quot;,()=>{if(spOpen)spPlace()});
 $(&quot;cs&quot;).addEventListener(&quot;click&quot;,e=>{const r=e.target.closest(&quot;.r&quot;);if(r)csPick(r.dataset.b)});
 window.addEventListener(&quot;resize&quot;,()=>{if(csIsOpen)csPlace()});
@@ -2417,7 +2437,7 @@ $(&quot;rg&quot;).addEventListener(&quot;change&quot;,e=>{sel.rp=+e.target.value
 // ---------- the books to draw ----------
 const cv=$(&quot;cv&quot;),ctx=cv.getContext(&quot;2d&quot;),lw=$(&quot;lw&quot;);
 const UP=[47,209,139],DN=[255,92,108];
-let P=[],R=null,cols=[],N=20,RH=22,DPR=1,CW=0,CH=0,HEAD=24,MID=38,scrolled=0,HOV=null,HX=0,HY=0,DR=null;
+let PHOTO=0,P=[],R=null,cols=[],N=20,RH=22,DPR=1,CW=0,CH=0,HEAD=24,MID=38,scrolled=0,HOV=null,HX=0,HY=0,DR=null;
 const stwOf=c=>(c.xi==-1&amp;&amp;sel.strips&amp;&amp;c.R.live.length>1)?c.R.live.length*7+5:0;   // width of the little per-exchange cells left of the size
 const MONO='ui-monospace,SFMono-Regular,Menlo,Consolas,&quot;Liberation Mono&quot;,monospace';
 function lastTradeOf(xs){let t=null;for(const i of xs){const x=sel.on[EXS[i].id]&amp;&amp;VT(EXS[i].id);if(x&amp;&amp;(!t||x.t>t.t))t=x}return t}
@@ -2535,10 +2555,10 @@ function paint(){
    ctx.globalAlpha=1;ctx.fillStyle=&quot;rgba(255,255,255,.035)&quot;;ctx.fillRect(0,y+RH-1,CW,1);
    if(!per){   // one shared price column: every part uses the same rows
     const out=P.every(p=>r>=(isAsk?p.ia:p.ib));const k=isAsk?P[0].a0+r*P[0].sk:P[0].b0-r*P[0].sk;
-    ctx.globalAlpha=out?.38:1;ctx.font=(r==0?&quot;700 &quot;:&quot;&quot;)+fs+&quot;px &quot;+MONO;ctx.textAlign=&quot;left&quot;;ctx.fillStyle=r==0?&quot;#fff&quot;:(sel.dim?&quot;#6c7aa3&quot;:&quot;#b9c4e2&quot;);ctx.fillText(OF.fmtP(k,R.dec),8,y+RH/2)}
+    ctx.globalAlpha=out&amp;&amp;!PHOTO?.38:1;ctx.font=(r==0?&quot;700 &quot;:&quot;&quot;)+fs+&quot;px &quot;+MONO;ctx.textAlign=&quot;left&quot;;ctx.fillStyle=r==0?&quot;#fff&quot;:(sel.dim?&quot;#6c7aa3&quot;:&quot;#b9c4e2&quot;);ctx.fillText(OF.fmtP(k,R.dec),8,y+RH/2)}
    for(let ci=0;ci<cols.length;ci++){
     const c=cols[ci],rows=isAsk?c.R.A:c.R.B,row=rows[r];if(!row)continue;
-    const out=r>=(isAsk?c.R.ia:c.R.ib);ctx.globalAlpha=out?.38:1;
+    const out=r>=(isAsk?c.R.ia:c.R.ib);ctx.globalAlpha=out&amp;&amp;!PHOTO?.38:1;
     if(per){ctx.font=(r==0?&quot;700 &quot;:&quot;&quot;)+fs+&quot;px &quot;+MONO;ctx.textAlign=&quot;left&quot;;ctx.fillStyle=r==0?&quot;#fff&quot;:(sel.dim?&quot;#6c7aa3&quot;:&quot;#b9c4e2&quot;);ctx.fillText(OF.fmtP(row.k,R.dec),c.px,y+RH/2)}
     if(c.stw)for(let k=0;k<c.R.live.length;k++){const l=c.R.live[k],v=row.u[l]?0:row.q[l],a2=v>0?heatA(v,c.R.mxe[l]||1):0;ctx.fillStyle=a2?col(c0,a2):&quot;rgba(255,255,255,.05)&quot;;ctx.fillRect(c.stx+k*7,y+1,6,RH-2)}
     const cl=cellOf(c,row);ctx.font=fs+&quot;px &quot;+MONO;
@@ -2568,7 +2588,7 @@ function paint(){
     if(first){ctx.moveTo(c.bx,near);first=false}ctx.lineTo(x,near);ctx.lineTo(x,far)}
    ctx.stroke()}}
  // the line in the middle: last trade, size at the best prices, spread
- const vis=$(&quot;cvw&quot;).scrollLeft+Math.min(CW,lw.clientWidth);
+ const vis=PHOTO?CW:$(&quot;cvw&quot;).scrollLeft+Math.min(CW,lw.clientWidth);
  const strip=(x0,x1raw,Rp,xs)=>{const x1=Math.min(x1raw,vis);
   ctx.fillStyle=&quot;#0f1630&quot;;ctx.fillRect(x0,midTop,x1raw-x0,MID);ctx.fillStyle=&quot;#1f2a4a&quot;;ctx.fillRect(x0,midTop,x1raw-x0,1);ctx.fillRect(x0,midTop+MID-1,x1raw-x0,1);
   const lt=lastTradeOf(xs),mid=(Rp.bb+Rp.ba)/2,px=lt?lt.p*OF.SC:mid,pd=Math.max(Rp.dec,OF.D());
@@ -2583,7 +2603,7 @@ function paint(){
  if(per){const seen=new Set();for(const c of cols){if(seen.has(c.R))continue;seen.add(c.R);const cs=cols.filter(q=>q.R==c.R);strip(cs[0].x0,cs[cs.length-1].x1,c.R,c.R.xs)}}
  else strip(0,CW,R,R.xs);
  // when even the best feed is shorter than the screen
- if(R.nA<N||R.nB<N){ctx.textAlign=&quot;center&quot;;ctx.fillStyle=&quot;#6c7aa3&quot;;ctx.font=&quot;11px system-ui,sans-serif&quot;;
+ if(!PHOTO&amp;&amp;(R.nA<N||R.nB<N)){ctx.textAlign=&quot;center&quot;;ctx.fillStyle=&quot;#6c7aa3&quot;;ctx.font=&quot;11px system-ui,sans-serif&quot;;
   let why=&quot;The exchange feed does not reach any further&quot;;
   let wid=null,wd=-1;R.live.forEach((i,j)=>{const c=R.per[j].cov,b=R.per[j],d=Math.min(c.lo!=null?b.bb-c.lo:1e18,c.hi!=null?c.hi-b.ba:1e18);if(d>wd){wd=d;wid=R.xs[i]}});
   if(wid!=null&amp;&amp;wd<1e18)why=&quot;Even the deepest feed here (&quot;+exName(wid)+&quot;) only reaches ±&quot;+(wd/R.bb*100).toFixed(2)+&quot;% for this coin. Turn on OKX or Coinbase, or use a smaller step&quot;;
@@ -2591,7 +2611,7 @@ function paint(){
   if(R.nA<N)ctx.fillText(why,mx,midTop-R.nA*RH-12);else if(R.nB<N)ctx.fillText(why,mx,midTop+MID+R.nB*RH+12)}
  // the two depth rulers, each with the total inside it, how far it is from the price and the depth delta
  const vr=vis,mid0=(R.bb+R.ba)/2,st=R.stats;
- for(const isAsk of [true,false]){
+ for(const isAsk of PHOTO?[]:[true,false]){
   const k=ruler(isAsk?rulA():rulB()),y=isAsk?midTop-k*RH:midTop+MID+k*RH,kk=isAsk?R.a0+(k-1)*R.sk:R.b0-(k-1)*R.sk,cc=(R.a0+R.b0)/2,pct=Math.abs((kk-cc)/cc*100);
   ctx.strokeStyle=DR&amp;&amp;DR.t==(isAsk?&quot;ra&quot;:&quot;rb&quot;)?&quot;rgba(255,255,255,.9)&quot;:&quot;rgba(255,255,255,.4)&quot;;ctx.lineWidth=1;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(0,y+.5);ctx.lineTo(CW,y+.5);ctx.stroke();ctx.setLineDash([]);
   const dlt=st.delta,gc=dlt>=0?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;,seg=[[OF.fmtQ(isAsk?st.askSum:st.bidSum),&quot;#e6ebf7&quot;],[pct.toFixed(pct<1?2:1)+&quot;%&quot;,&quot;#9aa7c8&quot;],[OF.fmtQ(Math.abs(dlt)),gc],[dlt>=0?&quot;▲&quot;:&quot;▼&quot;,gc]];
@@ -2782,7 +2802,7 @@ function scRender(force){
   if(!m.full&amp;&amp;sel.ss){hid++;continue}
   list.push({g,m})}
  const bu=list.filter(x=>x.m.bias>0).sort((a,b)=>b.m.bias-a.m.bias).slice(0,sel.sr),be=list.filter(x=>x.m.bias<0).sort((a,b)=>a.m.bias-b.m.bias).slice(0,sel.sr);
- SCN.ext=new Set(bu.concat(be).map(x=>x.g.base));
+ SCN.ext=new Set(bu.concat(be).map(x=>x.g.base));SCN.pic={bu,be,done,n:gs.length};
  const frozen=!force&amp;&amp;(SCN.over||now-SCN.press<700),empty=SCN.groups.length?(done?&quot;No coin on this side right now.&quot;:&quot;Waiting for the first coins…&quot;):&quot;Waiting for the first coins…&quot;;
  if(!frozen){setH(&quot;sbu&quot;,scTbl(bu,empty));setH(&quot;sbe&quot;,scTbl(be,empty))}
  for(const td of $(&quot;sgrid&quot;).querySelectorAll(&quot;td.age&quot;))td.textContent=ageT(+td.dataset.t);
@@ -2825,6 +2845,149 @@ function applyView(){
  if(sel.view!=&quot;scan&quot;){scrolled=0;bump()}}
 function setView(v){if(v==sel.view)return;const was=active();sel.view=v;save();applyView();if(active()!==was)setActive();else bump()}
 $(&quot;vw&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-v]&quot;);if(b)setView(b.dataset.v)});
+
+// ---------- Picture: a clean image of the Ladder or the Scanner, to share ----------
+const PIC={on:0,what:&quot;lad&quot;,blob:null,url:&quot;&quot;,tok:0,name:&quot;&quot;,busy:0};
+const PF=&quot;system-ui,-apple-system,Segoe UI,Roboto,sans-serif&quot;;
+const picRR=(o,x,y,w,h,r)=>{o.beginPath();if(o.roundRect)o.roundRect(x,y,w,h,r);else o.rect(x,y,w,h)};
+const picWhen=()=>{const d=new Date();return d.toLocaleDateString([],{day:&quot;numeric&quot;,month:&quot;short&quot;,year:&quot;numeric&quot;})+&quot; · &quot;+d.toLocaleTimeString([],{hour:&quot;2-digit&quot;,minute:&quot;2-digit&quot;,timeZoneName:&quot;short&quot;})};
+const picStamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,&quot;0&quot;);return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+&quot;-&quot;+p(d.getHours())+p(d.getMinutes())};
+const picAvail=()=>({lad:sel.view!=&quot;scan&quot;&amp;&amp;!!R&amp;&amp;cols.length>0,scan:sel.view!=&quot;lad&quot;&amp;&amp;!!(SCN.pic&amp;&amp;(SCN.pic.bu.length||SCN.pic.be.length))});
+// the top line (brand, what it is, when) and the bottom line (address, note) of every picture
+function picBrand(o,x,y,w,tag){
+ o.save();o.strokeStyle=&quot;#ff8a2a&quot;;o.lineWidth=2.2;o.lineCap=&quot;round&quot;;o.lineJoin=&quot;round&quot;;o.beginPath();o.moveTo(x,y+14);o.lineTo(x+6,y+7);o.lineTo(x+11,y+11);o.lineTo(x+19,y+2);o.stroke();
+ o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.font=&quot;700 17px &quot;+PF;o.fillStyle=&quot;#ff8a2a&quot;;o.fillText(&quot;Tracelyt&quot;,x+28,y+8);
+ const tw=o.measureText(&quot;Tracelyt&quot;).width;o.font=&quot;500 14px &quot;+PF;o.fillStyle=&quot;#6c7aa3&quot;;o.fillText(&quot;·  &quot;+tag,x+28+tw+8,y+8);
+ o.textAlign=&quot;right&quot;;o.font=&quot;500 12.5px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(picWhen(),x+w,y+8);o.restore()}
+function picFoot(o,x,y,w){
+ o.save();o.fillStyle=&quot;#1f2a4a&quot;;o.fillRect(x,y,w,1);o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.font=&quot;700 14px &quot;+PF;o.fillStyle=&quot;#ff8a2a&quot;;o.fillText(&quot;tracelyt.pro&quot;,x,y+23);
+ o.textAlign=&quot;right&quot;;o.font=&quot;500 11.5px &quot;+PF;o.fillStyle=&quot;#6c7aa3&quot;;o.fillText(&quot;Order book snapshot. Not financial advice.&quot;,x+w,y+23);o.restore()}
+// the Ladder drawn again at 2x without the rulers, the hover frame and the dimming outside the rulers; only the nearest rows are kept
+function picLadderRaw(S,K){
+ const sv={d:DPR,w:cv.width,h:cv.height,hov:HOV};let out=null;
+ try{
+  PHOTO=1;HOV=null;DPR=S;cv.width=Math.round(CW*S);cv.height=Math.round(CH*S);paint();
+  const midTop=HEAD+N*RH,y0=midTop-K*RH,hh=K*RH*2+MID;
+  out=document.createElement(&quot;canvas&quot;);out.width=Math.round(CW*S);out.height=Math.round((HEAD+hh)*S);
+  const o=out.getContext(&quot;2d&quot;);
+  o.drawImage(cv,0,0,cv.width,HEAD*S,0,0,out.width,HEAD*S);
+  o.drawImage(cv,0,y0*S,cv.width,hh*S,0,HEAD*S,out.width,hh*S);
+  out.cssH=HEAD+hh}
+ catch(e){out=null}
+ finally{PHOTO=0;DPR=sv.d;cv.width=sv.w;cv.height=sv.h;HOV=sv.hov;paint()}
+ return out}
+function picLad(){
+ if(!R||!cols.length)return null;
+ const K=Math.max(1,Math.min(N,sel.pr>0?sel.pr:N)),PX=32,W=Math.max(CW+2*PX,620),L=picLadderRaw(2,K);if(!L)return null;
+ const ph=L.cssH,x0=(W-CW)/2,top=132,H=top+ph+18+64+44;
+ const xs=[...new Set(P.flatMap(r=>r.live.map(l=>r.xs[l])))],lt=lastTradeOf(R.xs),mid=(R.bb+R.ba)/2,px=lt?lt.p*OF.SC:mid,pd=Math.max(R.dec,OF.D()),sp=R.ba-R.bb;
+ let bs=0,as=0;for(let r=0;r<K;r++){if(R.B[r])bs+=R.B[r].t;if(R.A[r])as+=R.A[r].t}
+ const un=sel.unit==&quot;usd&quot;?&quot;USD&quot;:sel.base,tot=bs+as,sh=tot>0?bs/tot:.5,dl=bs-as,pair=sel.q==&quot;ALL&quot;?&quot;All stables&quot;:sel.q;
+ return{w:W,h:H,draw(o){
+  picBrand(o,PX,26,W-2*PX,&quot;Orderflow&quot;);
+  o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.font=&quot;700 34px &quot;+PF;o.fillStyle=&quot;#ffffff&quot;;o.fillText(sel.base,PX,82);
+  const bw=o.measureText(sel.base).width;o.font=&quot;500 20px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;/ &quot;+pair,PX+bw+10,84);
+  // price, right
+  o.textAlign=&quot;right&quot;;o.font=&quot;700 30px &quot;+MONO;o.fillStyle=lt?(lt.s==&quot;buy&quot;?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;):&quot;#e6ebf7&quot;;o.fillText(OF.fmtP(px,pd),W-PX,80);
+  if(sp>=0){o.font=&quot;500 12.5px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;Spread &quot;+OF.fmtP(sp,pd)+&quot; (&quot;+(sp/mid*100).toFixed(3)+&quot;%)&quot;,W-PX,106)}
+  // exchanges: a coloured dot and the name
+  let ex=PX;o.textAlign=&quot;left&quot;;o.font=&quot;500 13px &quot;+PF;
+  for(const i of xs){const nm=exName(i),w=o.measureText(nm).width;if(ex+w+24>W-PX-190)break;o.fillStyle=EXS[i].col;o.beginPath();o.arc(ex+4,107,3.6,0,6.3);o.fill();o.fillStyle=&quot;#b9c4e2&quot;;o.fillText(nm,ex+13,107);ex+=w+30}
+  // the ladder
+  o.save();picRR(o,x0,top,CW,ph,12);o.fillStyle=&quot;rgba(7,11,26,.8)&quot;;o.fill();o.clip();o.drawImage(L,0,0,L.width,L.height,x0,top,CW,ph);o.restore();
+  o.strokeStyle=&quot;#1f2a4a&quot;;o.lineWidth=1;picRR(o,x0+.5,top+.5,CW-1,ph-1,12);o.stroke();
+  // bids and asks inside the rows shown
+  const sy=top+ph+18;o.textBaseline=&quot;middle&quot;;o.font=&quot;600 11.5px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.textAlign=&quot;left&quot;;o.fillText(&quot;BIDS · &quot;+un,x0,sy+5);o.textAlign=&quot;right&quot;;o.fillText(&quot;ASKS · &quot;+un,x0+CW,sy+5);
+  o.font=&quot;700 21px &quot;+MONO;o.textAlign=&quot;left&quot;;o.fillStyle=&quot;#2fd18b&quot;;o.fillText(OF.fmtQ(bs),x0,sy+29);o.textAlign=&quot;right&quot;;o.fillStyle=&quot;#ff5c6c&quot;;o.fillText(OF.fmtQ(as),x0+CW,sy+29);
+  const gx=x0+Math.min(150,CW*.24),gw=CW-2*Math.min(150,CW*.24);
+  o.fillStyle=&quot;rgba(255,92,108,.55)&quot;;picRR(o,gx,sy+26,gw,6,3);o.fill();o.fillStyle=&quot;#2fd18b&quot;;picRR(o,gx,sy+26,Math.max(6,gw*sh),6,3);o.fill();
+  o.textAlign=&quot;center&quot;;o.font=&quot;600 13px &quot;+PF;o.fillStyle=dl>=0?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;;o.fillText(&quot;Δ &quot;+(dl>=0?&quot;+&quot;:&quot;−&quot;)+OF.fmtQ(Math.abs(dl))+&quot; &quot;+un,x0+CW/2,sy+7);
+  o.font=&quot;500 11.5px &quot;+PF;o.fillStyle=&quot;#6c7aa3&quot;;o.fillText((sh*100).toFixed(1)+&quot;% bids · nearest &quot;+K+&quot; rows each side&quot;,x0+CW/2,sy+47);
+  picFoot(o,PX,sy+64,W-2*PX)}}}
+// the Scanner: the most bullish and the most bearish coins, as they were at the last read
+function picScan(){
+ const sp=SCN.pic;if(!sp||!(sp.bu.length||sp.be.length))return null;
+ const K=sel.pk,stack=sel.ps!=&quot;auto&quot;,PX=32,cw=stack?456:430,gap=28,W=stack?cw+2*PX:2*cw+gap+2*PX,RW=40,SH=34,top=132;
+ const bu=sp.bu.slice(0,K),be=sp.be.slice(0,K),hb=l=>SH+Math.max(1,l.length)*RW;
+ const body=stack?hb(bu)+22+hb(be):Math.max(hb(bu),hb(be)),H=top+body+16+34+44;
+ const sub=&quot;Binance · &quot;+(sel.sv?&quot;coins above $&quot;+(sel.sv/1e6)+&quot;M a day&quot;:&quot;all coins with a USDT pair&quot;)+&quot; · &quot;+sp.done+&quot; coins read&quot;;
+ return{w:W,h:H,draw(o){
+  picBrand(o,PX,26,W-2*PX,&quot;Scanner&quot;);
+  o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.font=&quot;700 30px &quot;+PF;o.fillStyle=&quot;#ffffff&quot;;o.fillText(&quot;Order book imbalance&quot;,PX,80);
+  o.font=&quot;500 13px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(sub,PX,108);
+  const lst=(x,y,list,bull)=>{const c=bull?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;;
+   o.fillStyle=c;o.beginPath();o.arc(x+5,y+13,4,0,6.3);o.fill();o.textAlign=&quot;left&quot;;o.font=&quot;700 15px &quot;+PF;o.fillText(bull?&quot;Most bullish&quot;:&quot;Most bearish&quot;,x+16,y+13);
+   o.textAlign=&quot;right&quot;;o.font=&quot;500 11.5px &quot;+PF;o.fillStyle=&quot;#6c7aa3&quot;;o.fillText(&quot;imbalance · orders&quot;,x+cw,y+13);
+   o.fillStyle=&quot;#1f2a4a&quot;;o.fillRect(x,y+SH-6,cw,1);
+   if(!list.length){o.textAlign=&quot;left&quot;;o.font=&quot;500 13px &quot;+PF;o.fillStyle=&quot;#6c7aa3&quot;;o.fillText(&quot;No coin on this side right now.&quot;,x,y+SH+RW/2)}
+   list.forEach((it,i)=>{const yy=y+SH+i*RW,cy=yy+RW/2,m=it.m;
+    o.fillStyle=&quot;rgba(255,255,255,.045)&quot;;o.fillRect(x,yy+RW-1,cw,1);
+    o.textAlign=&quot;left&quot;;o.font=&quot;500 12px &quot;+MONO;o.fillStyle=&quot;#6c7aa3&quot;;o.fillText(String(i+1),x,cy);
+    o.font=&quot;700 16.5px &quot;+PF;o.fillStyle=&quot;#e6ebf7&quot;;o.fillText(it.g.base,x+24,cy);
+    if(!m.full){const w=o.measureText(it.g.base).width;o.font=&quot;500 11px &quot;+PF;o.fillStyle=&quot;#ffb703&quot;;o.fillText(&quot;±&quot;+m.dd.toFixed(2)+&quot;%&quot;,x+24+w+6,cy+1)}
+    const bx=x+118,bw=cw-118-146;o.fillStyle=&quot;#18213f&quot;;picRR(o,bx,cy-3,bw,6,3);o.fill();o.fillStyle=c;picRR(o,bx,cy-3,Math.max(4,bw*Math.min(1,Math.abs(m.bias)/100)),6,3);o.fill();
+    o.textAlign=&quot;right&quot;;o.font=&quot;700 16.5px &quot;+MONO;o.fillStyle=c;o.fillText((m.bias>=0?&quot;+&quot;:&quot;−&quot;)+Math.abs(m.bias).toFixed(0)+&quot;%&quot;,x+cw-70,cy);
+    o.font=&quot;500 12.5px &quot;+MONO;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(usdF(m.b+m.a),x+cw,cy)})};
+  if(stack){lst(PX,top,bu,true);lst(PX,top+hb(bu)+22,be,false)}else{lst(PX,top,bu,true);lst(PX+cw+gap,top,be,false)}
+  const ny=top+body+16;o.textAlign=&quot;left&quot;;o.textBaseline=&quot;middle&quot;;o.font=&quot;500 11px &quot;+PF;o.fillStyle=&quot;#6c7aa3&quot;;
+  o.fillText(&quot;Imbalance = (bids − asks) ÷ (bids + asks), orders within ±&quot;+sel.sd+&quot;% of the price.&quot;,PX,ny+4);o.fillText(&quot;Orders can be pulled at any moment: a clue, not a prediction.&quot;,PX,ny+20);
+  picFoot(o,PX,ny+34-0,W-2*PX)}}}
+// the finished picture: as big as the content (Auto), or put in the middle of a square or a 4:5 frame
+function picCanvas(pc){
+ let OW,OH,sc,ox=0,oy=0;
+ if(sel.ps==&quot;auto&quot;){sc=Math.min(2,4096/pc.w);OW=Math.round(pc.w*sc);OH=Math.round(pc.h*sc)}
+ else{OW=1080;OH=sel.ps==&quot;sq&quot;?1080:1350;const f=Math.min(1.8,(OW-72)/pc.w,(OH-72)/pc.h);sc=f;ox=(OW-pc.w*f)/2;oy=(OH-pc.h*f)/2}
+ const c=document.createElement(&quot;canvas&quot;);c.width=OW;c.height=OH;const o=c.getContext(&quot;2d&quot;);
+ const g=o.createLinearGradient(0,0,OW,OH);g.addColorStop(0,&quot;#0a1020&quot;);g.addColorStop(1,&quot;#111b3a&quot;);o.fillStyle=g;o.fillRect(0,0,OW,OH);
+ const r=o.createRadialGradient(OW*.12,-20,0,OW*.12,-20,Math.max(OW,OH)*.75);r.addColorStop(0,&quot;rgba(255,138,42,.13)&quot;);r.addColorStop(1,&quot;rgba(255,138,42,0)&quot;);o.fillStyle=r;o.fillRect(0,0,OW,OH);
+ o.save();o.translate(ox,oy);o.scale(sc,sc);pc.draw(o);o.restore();return c}
+const picMsg=t=>{const e=$(&quot;pkm&quot;);if(e)e.textContent=t||&quot;&quot;};
+function picUi(){
+ const av=picAvail();
+ $(&quot;pkw&quot;).innerHTML=[[&quot;lad&quot;,&quot;Ladder&quot;],[&quot;scan&quot;,&quot;Scanner&quot;]].map(a=>'<button data-w=&quot;'+a[0]+'&quot; class=&quot;'+(PIC.what==a[0]?&quot;on&quot;:&quot;&quot;)+'&quot;'+(av[a[0]]?&quot;&quot;:' disabled title=&quot;'+(a[0]==&quot;lad&quot;?&quot;The Ladder has no data yet, or only the Scanner is open&quot;:&quot;Open Both or Scanner first, and wait for the first coins&quot;)+'&quot;')+'>'+a[1]+'</button>').join(&quot;&quot;);
+ const sc=PIC.what==&quot;scan&quot;,L=sc?[5,8,10,15]:[8,12,16,0],cur=sc?sel.pk:sel.pr;
+ $(&quot;pkl&quot;).textContent=sc?&quot;Coins each side&quot;:&quot;Rows each side&quot;;
+ $(&quot;pkr&quot;).innerHTML=L.map(v=>'<button data-r=&quot;'+v+'&quot; class=&quot;'+(cur==v?&quot;on&quot;:&quot;&quot;)+'&quot;>'+(v?v:&quot;All&quot;)+'</button>').join(&quot;&quot;);
+ $(&quot;pks&quot;).innerHTML=[[&quot;auto&quot;,&quot;Auto&quot;],[&quot;sq&quot;,&quot;Square&quot;],[&quot;pt&quot;,&quot;Portrait&quot;]].map(a=>'<button data-s=&quot;'+a[0]+'&quot; class=&quot;'+(sel.ps==a[0]?&quot;on&quot;:&quot;&quot;)+'&quot;>'+a[1]+'</button>').join(&quot;&quot;)}
+function picMake(){
+ const tok=++PIC.tok,av=picAvail();
+ if(!av[PIC.what]){if(av.lad)PIC.what=&quot;lad&quot;;else if(av.scan)PIC.what=&quot;scan&quot;}
+ picUi();
+ const img=$(&quot;pki&quot;);let pc=null;
+ if(av[PIC.what]){try{pc=PIC.what==&quot;scan&quot;?picScan():picLad()}catch(e){pc=null}}
+ for(const id of [&quot;pkd&quot;,&quot;pkc&quot;,&quot;pksh&quot;])$(id).disabled=!pc;
+ if(!pc){PIC.blob=null;img.removeAttribute(&quot;src&quot;);img.style.display=&quot;none&quot;;picMsg(av.lad||av.scan?&quot;Could not make the picture. Try again.&quot;:&quot;Nothing to show yet. Wait until the Ladder says live, or the Scanner has read a few coins.&quot;);return}
+ let cvn=null;try{cvn=picCanvas(pc)}catch(e){cvn=null}
+ if(!cvn){picMsg(&quot;Could not make the picture. Try again.&quot;);return}
+ picMsg(&quot;Making the picture…&quot;);
+ cvn.toBlob(b=>{if(tok!=PIC.tok||!PIC.on)return;
+  if(!b){picMsg(&quot;Could not make the picture. Try again.&quot;);return}
+  if(PIC.url)URL.revokeObjectURL(PIC.url);PIC.blob=b;PIC.url=URL.createObjectURL(b);
+  PIC.name=&quot;tracelyt-&quot;+(PIC.what==&quot;scan&quot;?&quot;scanner&quot;:sel.base+&quot;-orderbook&quot;)+&quot;-&quot;+picStamp()+&quot;.png&quot;;
+  img.src=PIC.url;img.style.display=&quot;block&quot;;picMsg(cvn.width+&quot; × &quot;+cvn.height+&quot; px · &quot;+Math.round(b.size/1024)+&quot; KB&quot;)},&quot;image/png&quot;)}
+const picBtns=()=>document.querySelectorAll(&quot;.pcbtn&quot;);
+function picOpen(w){
+ if(PIC.on)return;PIC.on=1;spOpen&amp;&amp;spToggle(0);
+ $(&quot;pk&quot;).hidden=false;for(const b of picBtns())b.setAttribute(&quot;aria-expanded&quot;,&quot;true&quot;);
+ const av=picAvail();PIC.what=w==&quot;scan&quot;?&quot;scan&quot;:&quot;lad&quot;;if(!av[PIC.what]&amp;&amp;(PIC.what==&quot;scan&quot;?av.lad:av.scan))PIC.what=PIC.what==&quot;scan&quot;?&quot;lad&quot;:&quot;scan&quot;;
+ try{$(&quot;pksh&quot;).hidden=!(navigator.canShare&amp;&amp;navigator.canShare({files:[new File([new Blob([&quot;x&quot;])],&quot;a.png&quot;,{type:&quot;image/png&quot;})]}))}catch(e){$(&quot;pksh&quot;).hidden=true}
+ picMake()}
+function picClose(){
+ if(!PIC.on)return;PIC.on=0;PIC.tok++;$(&quot;pk&quot;).hidden=true;for(const b of picBtns())b.setAttribute(&quot;aria-expanded&quot;,&quot;false&quot;);
+ if(PIC.url){URL.revokeObjectURL(PIC.url);PIC.url=&quot;&quot;}PIC.blob=null;$(&quot;pki&quot;).removeAttribute(&quot;src&quot;)}
+for(const b of picBtns())b.addEventListener(&quot;click&quot;,e=>{e.stopPropagation();PIC.on?picClose():picOpen(b.dataset.w)});
+$(&quot;pk&quot;).addEventListener(&quot;click&quot;,async e=>{
+ if(e.target==$(&quot;pk&quot;)){picClose();return}
+ const t=e.target.closest(&quot;button&quot;);if(!t||t.disabled)return;
+ if(t.id==&quot;pkx&quot;){picClose();return}
+ if(t.dataset.w){PIC.what=t.dataset.w;picMake();return}
+ if(t.dataset.r!==undefined){if(PIC.what==&quot;scan&quot;)sel.pk=+t.dataset.r;else sel.pr=+t.dataset.r;save();picMake();return}
+ if(t.dataset.s){sel.ps=t.dataset.s;save();picMake();return}
+ if(t.id==&quot;pkre&quot;){picMake();return}
+ if(!PIC.blob)return;
+ if(t.id==&quot;pkd&quot;){const a=document.createElement(&quot;a&quot;);a.href=PIC.url;a.download=PIC.name;document.body.appendChild(a);a.click();a.remove();picMsg(&quot;Downloaded: &quot;+PIC.name);return}
+ if(t.id==&quot;pkc&quot;){try{await navigator.clipboard.write([new ClipboardItem({&quot;image/png&quot;:PIC.blob})]);picMsg(&quot;Copied. Paste it into your chat or post.&quot;)}catch(x){picMsg(&quot;This browser does not let the page copy images. Use Download.&quot;)}return}
+ if(t.id==&quot;pksh&quot;){try{await navigator.share({files:[new File([PIC.blob],PIC.name,{type:&quot;image/png&quot;})],title:&quot;Tracelyt&quot;})}catch(x){}return}});
 
 // ---------- loop ----------
 let tkN=0;
