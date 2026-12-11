@@ -1770,6 +1770,8 @@ body.scb #side{display:none}
 #hmp .ch button.on{color:#ffd58a;border-color:#ffb70366;background:#ffb7031c}
 #hmp .sub{position:absolute;left:14px;top:30px;font-size:11px;color:#6c7aa3;display:flex;align-items:center;gap:8px;white-space:nowrap}
 #hmp .cnt{font:600 11px system-ui,sans-serif;color:#ffd58a;background:#ffb7031f;border:1px solid #ffb70344;border-radius:999px;padding:0 8px;line-height:15px;cursor:pointer}
+#hmp .un{margin-left:auto;display:flex;gap:2px}#hmp .un button{font:600 10.5px system-ui,sans-serif;color:#8b97b8;border:1px solid var(--line);border-radius:6px;padding:0 6px;line-height:15px;background:#111a38;cursor:pointer;max-width:56px;overflow:hidden;text-overflow:ellipsis}#hmp .un button.on{color:#ffd58a;border-color:#ffb70366;background:#ffb7031c}
+#hmp .sub{right:12px}
 #hmv{position:absolute;display:block;touch-action:manipulation}
 #hmp.nr .lt{font-size:13px;gap:6px}#hmp.nr .ch{gap:2px}#hmp.nr .ch button{font-size:10.5px;padding:1px 4px}
 #hmp.nr2 .lt{font-size:12.5px}#hmp.nr2 .lt i{display:none}#hmp.nr2 .ch button{font-size:10px;padding:1px 3px}
@@ -1803,7 +1805,7 @@ body.scb #side{display:none}
   </aside>
   <aside id=&quot;hmp&quot; role=&quot;region&quot; aria-label=&quot;Spoof heatmap&quot; hidden>
    <div class=&quot;hh&quot;><div class=&quot;lt&quot;><i></i>Spoof heatmap</div><div class=&quot;ch&quot; id=&quot;hmch&quot;><button data-w=&quot;120&quot;>2m</button><button data-w=&quot;300&quot;>5m</button><button data-w=&quot;900&quot;>15m</button><button data-w=&quot;1800&quot;>30m</button></div></div>
-   <div class=&quot;sub&quot;><button class=&quot;cnt&quot; id=&quot;hmc&quot; title=&quot;Open the list of pulled walls&quot;>0 pulled</button>Big walls over time</div>
+   <div class=&quot;sub&quot;><button class=&quot;cnt&quot; id=&quot;hmc&quot; title=&quot;Open the list of pulled walls&quot;>0 pulled</button><div class=&quot;un&quot; id=&quot;hmu&quot; role=&quot;group&quot; aria-label=&quot;Amounts in&quot;><button data-u=&quot;usd&quot;>$</button><button data-u=&quot;coin&quot;>BTC</button></div></div>
    <canvas id=&quot;hmv&quot; aria-label=&quot;Wall bars over time; a cross is a wall that was pulled&quot;></canvas>
   </aside>
   <div id=&quot;cvw&quot;><div id=&quot;cvi&quot;><canvas id=&quot;cv&quot;></canvas><div id=&quot;tip&quot;></div><div id=&quot;msg&quot;></div></div></div>
@@ -2042,7 +2044,7 @@ const $=id=>document.getElementById(id);
 const ST=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},SV=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const DEFREC=[&quot;BTC&quot;,&quot;ETH&quot;,&quot;SOL&quot;,&quot;BNB&quot;,&quot;XRP&quot;,&quot;DOGE&quot;];
-let sel=Object.assign({base:&quot;BTC&quot;,q:&quot;ALL&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,view:&quot;both&quot;,sw:0,spm:1,pr:12,pk:8,ps:&quot;auto&quot;,sl:1,sa:1,hw:300,sd:1,sv:0,sm:2e4,sr:15,ss:1,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
+let sel=Object.assign({base:&quot;BTC&quot;,q:&quot;ALL&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,view:&quot;both&quot;,sw:0,spm:1,pr:12,pk:8,ps:&quot;auto&quot;,sl:1,sa:1,hw:300,hu:&quot;usd&quot;,sd:1,sv:0,sm:2e4,sr:15,ss:1,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
 sel.on=Object.assign({},ON0,sel.on);delete sel.step;sel.sk=+sel.sk>0?+sel.sk:0;sel.rp=+sel.rp>0?+sel.rp:0;
 if(![0,1,2].includes(sel.cmp))sel.cmp=0;
 if(!/^[A-Z0-9]{2,15}$/.test(sel.base))sel.base=&quot;BTC&quot;;
@@ -2051,7 +2053,7 @@ if(!QS.includes(sel.q))sel.q=&quot;ALL&quot;;
 if(![&quot;lad&quot;,&quot;both&quot;,&quot;scan&quot;].includes(sel.view))sel.view=&quot;both&quot;;
 if(![0.25,0.5,1,2,5].includes(+sel.sd))sel.sd=1;sel.sd=+sel.sd;sel.sv=+sel.sv>=0?+sel.sv:0;if(![0,5e3,2e4,1e5,5e5].includes(+sel.sm))sel.sm=2e4;sel.sm=+sel.sm;if(![10,15,25,40].includes(+sel.sr))sel.sr=15;sel.sr=+sel.sr;sel.ss=sel.ss?1:0;
 if(!Array.isArray(sel.rec))sel.rec=DEFREC.slice();
-if(![0,25e3,1e5,5e5].includes(+sel.sw))sel.sw=0;sel.sw=+sel.sw;sel.spm=sel.spm===0?0:1;sel.sl=sel.sl===0?0:1;sel.sa=sel.sa===0?0:1;sel.hw=[120,300,900,1800].includes(sel.hw)?sel.hw:300;
+if(![0,25e3,1e5,5e5].includes(+sel.sw))sel.sw=0;sel.sw=+sel.sw;sel.spm=sel.spm===0?0:1;sel.sl=sel.sl===0?0:1;sel.sa=sel.sa===0?0:1;sel.hw=[120,300,900,1800].includes(sel.hw)?sel.hw:300;sel.hu=sel.hu==&quot;coin&quot;?&quot;coin&quot;:&quot;usd&quot;;
 if(![8,12,16,0].includes(+sel.pr))sel.pr=12;sel.pr=+sel.pr;if(![5,8,10,15].includes(+sel.pk))sel.pk=8;sel.pk=+sel.pk;if(![&quot;auto&quot;,&quot;sq&quot;,&quot;pt&quot;].includes(sel.ps))sel.ps=&quot;auto&quot;;
 if(!Array.isArray(sel.closed))sel.closed=[];sel.closed=sel.closed.filter(b=>/^[A-Z0-9]{2,15}$/.test(b)).slice(0,12);
 if(sel.mode!=&quot;sep&quot;)sel.mode=&quot;agg&quot;;
@@ -2114,8 +2116,8 @@ function spJudge(F,s,now){
   const e={t:now,b:sel.base,q:F.sym.slice(sel.base.length),k:x.k,ask:x.side==1,wall:x.pk*x.p,gone:gone*x.p,hit:drop>0?Math.min(1,filled/drop):0,life:Math.max(0,x.due-500-x.t0),dist};
   if(gone>=drop*.6){e.type=&quot;pull&quot;;e.id=++LN.id;
    const o=SPE.find(z=>z.type==&quot;pull&quot;&amp;&amp;z.b==e.b&amp;&amp;z.k==e.k&amp;&amp;z.ask==e.ask&amp;&amp;now-z.t<1e4);   // the same price pulled again within 10 s: one row, counted
-   if(o){o.n=(o.n||1)+1;o.t=now;o.wall=Math.max(o.wall,e.wall);o.gone=Math.max(o.gone,e.gone);o.hit=Math.min(o.hit,e.hit);n++;try{hmDecide(x,&quot;pull&quot;,o)}catch(z){}}else{SPE.unshift(e);n++;try{hmDecide(x,&quot;pull&quot;,e)}catch(z){}}}
-  else if(filled>=drop*.6){e.type=&quot;hit&quot;;SPE.unshift(e);try{hmDecide(x,&quot;hit&quot;,e)}catch(z){}}
+   if(o){o.n=(o.n||1)+1;o.t=now;o.wall=Math.max(o.wall,e.wall);o.gone=Math.max(o.gone,e.gone);o.hit=Math.min(o.hit,e.hit);n++;try{hmDecide(x,&quot;pull&quot;,o,e.gone)}catch(z){}}else{SPE.unshift(e);n++;try{hmDecide(x,&quot;pull&quot;,e,e.gone)}catch(z){}}}
+  else if(filled>=drop*.6){e.type=&quot;hit&quot;;SPE.unshift(e);try{hmDecide(x,&quot;hit&quot;,e,e.wall)}catch(z){}}
   else{try{hmDecide(x,&quot;none&quot;)}catch(z){}}}
  if(n){while(SPE.length>300)SPE.pop();spRender();bump()}}
 function spRecent(ms){const now=Date.now();return SPE.filter(e=>e.type==&quot;pull&quot;&amp;&amp;e.b==sel.base&amp;&amp;now-e.t<ms)}
@@ -2137,7 +2139,7 @@ function spRender(){
  setH(&quot;spr&quot;,h)}
 function spPlace(){const r=$(&quot;spb&quot;).getBoundingClientRect(),w=Math.min(560,innerWidth-16),el=$(&quot;spl&quot;);el.style.width=w+&quot;px&quot;;el.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+&quot;px&quot;;el.style.top=(r.bottom+6)+&quot;px&quot;}
 function spToggle(on){spOpen=on?1:0;$(&quot;spl&quot;).hidden=!spOpen;$(&quot;spb&quot;).setAttribute(&quot;aria-expanded&quot;,spOpen?&quot;true&quot;:&quot;false&quot;);
- if(spOpen){$(&quot;spl&quot;).innerHTML='<h4>Walls pulled from the Binance book<small>'+sel.base+', last 15 minutes</small></h4><div class=&quot;ctl&quot;><label>Wall size <select id=&quot;sws&quot;>'+[[0,&quot;Auto&quot;],[25e3,&quot;$25K and up&quot;],[1e5,&quot;$100K and up&quot;],[5e5,&quot;$500K and up&quot;]].map(o=>'<option value=&quot;'+o[0]+'&quot;'+(sel.sw==o[0]?&quot; selected&quot;:&quot;&quot;)+'>'+o[1]+'</option>').join(&quot;&quot;)+'</select></label><label>Spoof heatmap <select id=&quot;spln&quot;><option value=&quot;1&quot;'+(sel.sl?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.sl?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label><label>Animations <select id=&quot;span&quot;><option value=&quot;1&quot;'+(sel.sa?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.sa?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label><label>Ghost line on the ladder <select id=&quot;spmk&quot;><option value=&quot;1&quot;'+(sel.spm?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.spm?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label></div><div id=&quot;spr&quot;></div>';SC_.spr=null;spPlace()}
+ if(spOpen){$(&quot;spl&quot;).innerHTML='<h4>Walls pulled from the Binance book<small>'+sel.base+', last 15 minutes</small></h4><div class=&quot;ctl&quot;><label>Wall size <select id=&quot;sws&quot;>'+[[0,&quot;Auto&quot;],[25e3,&quot;$25K and up&quot;],[1e5,&quot;$100K and up&quot;],[5e5,&quot;$500K and up&quot;]].map(o=>'<option value=&quot;'+o[0]+'&quot;'+(sel.sw==o[0]?&quot; selected&quot;:&quot;&quot;)+'>'+o[1]+'</option>').join(&quot;&quot;)+'</select></label><label>Spoof heatmap <select id=&quot;spln&quot;><option value=&quot;1&quot;'+(sel.sl?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.sl?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label><label>Amounts in <select id=&quot;spu&quot;><option value=&quot;usd&quot;'+(sel.hu==&quot;coin&quot;?&quot;&quot;:&quot; selected&quot;)+'>Dollars</option><option value=&quot;coin&quot;'+(sel.hu==&quot;coin&quot;?&quot; selected&quot;:&quot;&quot;)+'>Coins</option></select></label><label>Animations <select id=&quot;span&quot;><option value=&quot;1&quot;'+(sel.sa?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.sa?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label><label>Ghost line on the ladder <select id=&quot;spmk&quot;><option value=&quot;1&quot;'+(sel.spm?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.spm?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label></div><div id=&quot;spr&quot;></div>';SC_.spr=null;spPlace()}
  spRender()}
 setInterval(()=>{const now=Date.now();const sc=(LN.sc=(LN.sc+1)%2)==0;for(const f of (VX.bn||[]))if(f.sp){try{spJudge(f,f.sp,now)}catch(e){}if(sc)try{epScan(f,f.sp,now)}catch(e){}}if(sc)try{epSweep(now)}catch(e){}spRender();if(sel.spm&amp;&amp;spRecent(8e3).length)bump()},500);
 function mkBn(id,o,qf=()=>sel.q){
@@ -2497,7 +2499,7 @@ $(&quot;sym&quot;).addEventListener(&quot;keydown&quot;,e=>{
  if(e.key==&quot;Escape&quot;){csDirty=0;$(&quot;sym&quot;).value=sel.base;csClose();e.target.blur();return}
  if(e.key==&quot;Enter&quot;){e.preventDefault();const r=csIsOpen&amp;&amp;csHot>=0?rs[csHot]:null;if(r)csPick(r.dataset.b);else{const v=$(&quot;sym&quot;).value;e.target.blur();if(v.trim())setSym(v)}}});
 $(&quot;cs&quot;).addEventListener(&quot;mousedown&quot;,e=>e.preventDefault());
-$(&quot;spl&quot;).addEventListener(&quot;change&quot;,e=>{if(e.target.id==&quot;sws&quot;){sel.sw=+e.target.value;save();for(const f of vfs(&quot;bn&quot;))if(f.sp)f.sp.tT=0;spRender()}else if(e.target.id==&quot;spmk&quot;){sel.spm=+e.target.value?1:0;save();bump();spRender()}else if(e.target.id==&quot;spln&quot;){sel.sl=+e.target.value?1:0;save();bump();try{lnRender()}catch(z){}}else if(e.target.id==&quot;span&quot;){sel.sa=+e.target.value?1:0;save()}});
+$(&quot;spl&quot;).addEventListener(&quot;change&quot;,e=>{if(e.target.id==&quot;sws&quot;){sel.sw=+e.target.value;save();for(const f of vfs(&quot;bn&quot;))if(f.sp)f.sp.tT=0;spRender()}else if(e.target.id==&quot;spmk&quot;){sel.spm=+e.target.value?1:0;save();bump();spRender()}else if(e.target.id==&quot;spln&quot;){sel.sl=+e.target.value?1:0;save();bump();try{lnRender()}catch(z){}}else if(e.target.id==&quot;span&quot;){sel.sa=+e.target.value?1:0;save()}else if(e.target.id==&quot;spu&quot;)hmUnit(e.target.value==&quot;coin&quot;?&quot;coin&quot;:&quot;usd&quot;)});
 document.addEventListener(&quot;keydown&quot;,e=>{if(e.key!=&quot;Escape&quot;)return;if(PIC.on)picClose();else if(spOpen)spToggle(0)});
 window.addEventListener(&quot;resize&quot;,()=>{if(spOpen)spPlace()});
 $(&quot;cs&quot;).addEventListener(&quot;click&quot;,e=>{const r=e.target.closest(&quot;.r&quot;);if(r)csPick(r.dataset.b)});
@@ -2927,10 +2929,13 @@ $(&quot;vw&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closes
 // Every wall (an order worth the wall size or more) is an episode: it starts when it is first seen and ends when it falls under 40% of its peak. The heatmap draws each episode as
 // a bar on the row of its price: &quot;now&quot; is on the left, the past runs to the right. A wall that was pulled ends in a cross, one that traders ate ends in a bright cap, one that just
 // went quietly fades. When the room beside the Ladder is too small the same walls are shown as a strip of small cards above it.
-const HM_PWMAX=312,HM_PWMIN=250,HM_CMIN=536,LN_STRIP=52,HM_KEEP=31*6e4,HM_TO=18,LN_MAXS=20,HM_TOP=6;
+const HM_PWMAX=312,HM_PWMIN=250,HM_CMIN=536,LN_STRIP=52,HM_KEEP=31*6e4,HM_TO=18,HM_HDR=47,LN_MAXS=20,HM_TOP=6;
 const EPS=[];                        // wall episodes, oldest first: {id,b,q,ask,k,p,T,pk,pq,cur,ts,te,out:null|&quot;?&quot;|&quot;pulled&quot;|&quot;traded&quot;|&quot;fade&quot;,ev,jt,dist,big,fresh}
-const LN={mode:&quot;off&quot;,pw:HM_PWMAX,id:0,eid:0,cards:new Map(),hov:null,pin:null,pinT:0,gd:null,gT:0,soon:0,raf:0,fx:[],hit:[],win:sel.hw,last:0,fc:null,fo:null,d:1,w:0,ph:0,px:0,pt:0,pcache:&quot;&quot;,cnt:&quot;&quot;,newT:0,fallT:0,fdraw:0,off:null,rm:new Map(),sc:0};
+const LN={labs:[],ub:&quot;&quot;,mode:&quot;off&quot;,pw:HM_PWMAX,id:0,eid:0,cards:new Map(),hov:null,pin:null,pinT:0,gd:null,gT:0,soon:0,raf:0,fx:[],hit:[],win:sel.hw,last:0,fc:null,fo:null,d:1,w:0,ph:0,px:0,pt:0,pcache:&quot;&quot;,cnt:&quot;&quot;,newT:0,fallT:0,fdraw:0,off:null,rm:new Map(),sc:0};
 const lnAnim=()=>!!sel.sa&amp;&amp;!(window.matchMedia&amp;&amp;matchMedia(&quot;(prefers-reduced-motion: reduce)&quot;).matches);
+// amounts: in dollars, or in coins of the pair on the screen (sel.hu); k is the price key (price*1e8), short leaves out the coin name
+const hmCoin=v=>v>=1e6?(v/1e6).toFixed(2)+&quot;M&quot;:v>=1e4?(v/1e3).toFixed(1)+&quot;K&quot;:v>=1e3?(v/1e3).toFixed(2)+&quot;K&quot;:v>=100?String(Math.round(v)):v>=1?v.toFixed(1):v>0?v.toFixed(3):&quot;0&quot;;
+const hmAmt=(usd,k,short)=>sel.hu==&quot;coin&quot;&amp;&amp;k>0?hmCoin(usd/(k/1e8))+(short?&quot;&quot;:&quot; &quot;+sel.base):csFmt(usd);
 const hmCl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),hmEo=u=>1-Math.pow(1-u,3);
 const hmBig=e=>hmCl((e.pk/e.T-1)/5);
 // side: next to the Ladder when there is room; strip: one row above it; off: switched off or the Scanner is alone
@@ -2944,7 +2949,7 @@ function lnMode(need){
 // the panel sits right of the Ladder; its plot is exactly as tall as the rows of the Ladder, so a bar is on the same line as its price
 function lnPlace(){
  if(LN.mode!=&quot;side&quot;)return;
- const p=$(&quot;hmp&quot;),b=cv.getBoundingClientRect(),d=$(&quot;dl&quot;).getBoundingClientRect(),top=Math.max(0,Math.round(d.top)),bot=Math.min(Math.round(b.bottom),innerHeight-4),left=Math.round(b.right+18),
+ const p=$(&quot;hmp&quot;),b=cv.getBoundingClientRect(),top=Math.max(0,Math.round(b.top+HEAD-HM_TO-HM_HDR)),bot=Math.min(Math.round(b.bottom),innerHeight-4),left=Math.round(b.right+18),
   h=Math.max(300,bot-top),w=LN.pw-28,pt=Math.round(b.top+HEAD),ph=2*N*RH+MID,dpr=Math.min(2,window.devicePixelRatio||1),key=[left,top,h,LN.pw,pt,ph,dpr].join();
  if(key!==LN.pcache){LN.pcache=key;p.classList.toggle(&quot;nr&quot;,LN.pw<290);p.classList.toggle(&quot;nr2&quot;,LN.pw<272);
   p.style.left=left+&quot;px&quot;;p.style.top=top+&quot;px&quot;;p.style.width=LN.pw+&quot;px&quot;;p.style.height=h+&quot;px&quot;;
@@ -2963,7 +2968,7 @@ function lnRow(ask,k){
  return{top:b.top+y,cy:b.top+y+RH/2,left:b.left,w:b.width,right:b.right,bx:b.left+c.bx,bw:c.bwid}}
 // ---- wall episodes
 function epMake(F,s,side,k,qty,now,fresh){
- const p=k/1e8,usd=qty*p,lk=side+&quot;:&quot;+k,e={id:++LN.eid,b:sel.base,q:F.sym.slice(sel.base.length),ask:side==1,k,p,T:s.T,pk:usd,pq:qty,cur:usd,ts:now,te:null,out:null,ev:null,jt:0,dist:s.mid?Math.abs(k-s.mid)/s.mid*100:0,big:0,fresh:!!fresh};
+ const p=k/1e8,usd=qty*p,lk=side+&quot;:&quot;+k,e={id:++LN.eid,b:sel.base,q:F.sym.slice(sel.base.length),ask:side==1,k,p,T:s.T,pk:usd,pq:qty,cur:usd,ts:now,te:null,out:null,ev:null,amt:usd,jt:0,dist:s.mid?Math.abs(k-s.mid)/s.mid*100:0,big:0,fresh:!!fresh};
  e.big=hmBig(e);s.ep.set(lk,e);EPS.push(e);if(!s.lv.has(lk))s.lv.set(lk,{pk:qty,tp:now,t0:now});
  if(EPS.length>900)epPrune(now);
  return e}
@@ -2994,8 +2999,9 @@ function hmNew(e){
 function hmFall(x){
  const now=Date.now();if(!lnAnim()||LN.mode!=&quot;side&quot;||now-LN.fallT<250)return;LN.fallT=now;
  const f={t:&quot;fall&quot;,ep:x.ep,t0:Date.now(),res:null,jt:0};x.fx=f;LN.fx.push(f);if(LN.fx.length>14)LN.fx.shift();hmKick()}
-function hmDecide(x,res,ev){
+function hmDecide(x,res,ev,amt){
  const e=x.ep;if(!e)return;
+ e.amt=amt>0?amt:e.pk;
  if(e.retro&amp;&amp;res==&quot;none&quot;){const i=EPS.indexOf(e);if(i>=0)EPS.splice(i,1);return}
  e.out=res==&quot;pull&quot;?&quot;pulled&quot;:res==&quot;hit&quot;?&quot;traded&quot;:&quot;fade&quot;;e.ev=ev||null;e.jt=Date.now();
  if(x.fx){x.fx.res=res;x.fx.jt=e.jt}
@@ -3029,10 +3035,10 @@ function hmDraw(now){
  // the bars go on their own layer: the old end fades out
  let off=LN.off;if(!off)off=LN.off=document.createElement(&quot;canvas&quot;);const ow=Math.round(Wp*d),oh=Math.round(PH*d);if(off.width!==ow||off.height!==oh){off.width=ow;off.height=oh}
  const o=off.getContext(&quot;2d&quot;);o.setTransform(d,0,0,d,0,0);o.clearRect(0,0,Wp,PH);
- const hit=LN.hit;hit.length=0;const ends=[];let pulled=0;
+ const hit=LN.hit;hit.length=0;const ends=[];let pulled=0,pamt=0,pcoin=0;
  for(let i=0;i<EPS.length;i++){const e=EPS[i];if(!hmMatch(e))continue;
   const te=e.te||now;if(now-te>Wms)continue;
-  if(e.out==&quot;pulled&quot;&amp;&amp;e.te)pulled++;
+  if(e.out==&quot;pulled&quot;&amp;&amp;e.te){pulled++;pamt+=e.amt;pcoin+=e.amt/e.p}
   const y=rm.get(hmKey(e));if(y==null)continue;
   const x0=(now-te)/Wms*Wp;let x1=Math.min(Wp,(now-e.ts)/Wms*Wp);if(x0>=Wp)continue;if(x1<x0+1.5)x1=x0+1.5;
   const col=e.ask?HM_ASK:HM_BID,live=!e.te,a=(.26+.5*e.big)*(e.out==&quot;fade&quot;?.6:1),w=x1-x0;
@@ -3043,8 +3049,7 @@ function hmDraw(now){
   else if(e.out==&quot;?&quot;){const p=.5+.5*Math.sin(now/90);o.save();o.shadowColor=&quot;rgba(255,183,3,.9)&quot;;o.shadowBlur=10;o.fillStyle=&quot;rgba(255,201,77,&quot;+(.6+.4*p)+&quot;)&quot;;o.fillRect(x0,y+3,2.5,RH-6);o.restore()}
   else if(e.out==&quot;pulled&quot;){o.strokeStyle=&quot;rgba(255,201,77,.75)&quot;;o.lineWidth=1;o.setLineDash([3,3]);o.beginPath();o.rect(x0+.5,y+3.5,Math.max(1,w-1),RH-7);o.stroke();o.setLineDash([])}
   else if(e.out==&quot;traded&quot;){o.fillStyle=&quot;rgba(210,255,235,.9)&quot;;o.fillRect(x0,y+3,2.5,RH-6)}
-  const txt=e.out==&quot;pulled&quot;&amp;&amp;e.ev?e.ev.gone:e.pk;
-  if(w>56&amp;&amp;(e.out==&quot;pulled&quot;||e.pk>=2.5*e.T)){o.fillStyle=&quot;rgba(255,255,255,.72)&quot;;o.font=&quot;600 10.5px &quot;+MONO;o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.fillText(csFmt(txt),x0+(e.out==&quot;pulled&quot;?24:8),y+RH/2+.5)}
+  if(w>56&amp;&amp;e.out!=&quot;pulled&quot;&amp;&amp;e.pk>=2.5*e.T){o.fillStyle=&quot;rgba(255,255,255,.72)&quot;;o.font=&quot;600 10.5px &quot;+MONO;o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.fillText(hmAmt(e.pk,e.k,1),x0+8,y+RH/2+.5)}
   hit.push({x0,x1:e.out==&quot;pulled&quot;&amp;&amp;e.te?Math.max(x1,x0+19):x1,y:TO+y,e});if(e.out==&quot;pulled&quot;&amp;&amp;e.te)ends.push({e,x0,y})}
  o.globalCompositeOperation=&quot;destination-out&quot;;const fg=o.createLinearGradient(Wp*.78,0,Wp,0);fg.addColorStop(0,&quot;rgba(0,0,0,0)&quot;);fg.addColorStop(1,&quot;rgba(0,0,0,1)&quot;);o.fillStyle=fg;o.fillRect(Wp*.78,0,Wp*.22,PH);o.globalCompositeOperation=&quot;source-over&quot;;
  q.drawImage(off,0,TO,Wp,PH);
@@ -3062,8 +3067,18 @@ function hmDraw(now){
   q.lineWidth=1.8;q.beginPath();q.moveTo(-3,-3.5);q.lineTo(3,3.5);q.moveTo(3,-3.5);q.lineTo(-3,3.5);q.stroke();
   if(e===hv){q.lineWidth=2;q.beginPath();q.arc(0,0,10+(anim?Math.sin(now/110)*1.2:0),0,6.3);q.stroke()}
   q.restore()}
+ // the amount next to each cross; where there is no room (crosses and labels of the same row) it is left out, it is in the tooltip
+ {const labs=LN.labs;labs.length=0;q.font=&quot;600 10px &quot;+MONO;q.textBaseline=&quot;middle&quot;;q.textAlign=&quot;left&quot;;const cw=q.measureText(&quot;0&quot;).width,rows=new Map();
+  for(const m of ends){const k=m.y,r=rows.get(k)||rows.set(k,[]).get(k);r.push([m.x0+2,m.x0+16])}
+  ends.sort((a,b)=>a.x0-b.x0);
+  for(const m of ends){const e=m.e,fa=hmCl((Wp-m.x0)/(Wp*.22))*(e===hv?1:1);if(fa<=.35)continue;
+   const t=hmAmt(e.amt,e.k,1),x=m.x0+18,w=t.length*cw+4,r=rows.get(m.y);
+   if(x+w>Wp-2||r.some(z=>x<z[1]+1&amp;&amp;x+w>z[0]-1))continue;
+   r.push([x,x+w]);labs.push({t,x,y:m.y,e});
+   q.globalAlpha=fa;q.lineWidth=3;q.strokeStyle=&quot;rgba(12,18,38,.92)&quot;;q.lineJoin=&quot;round&quot;;q.strokeText(t,x,TO+m.y+RH/2+.5);q.fillStyle=&quot;#ffe3a3&quot;;q.fillText(t,x,TO+m.y+RH/2+.5);q.globalAlpha=1}}
  // the count
- const cnt=pulled+&quot; pulled&quot;;if(cnt!==LN.cnt){LN.cnt=cnt;$(&quot;hmc&quot;).textContent=cnt}
+ const cnt=pulled+&quot; pulled&quot;+(pulled?&quot; \u00b7 &quot;+(sel.hu==&quot;coin&quot;?hmCoin(pcoin)+&quot; &quot;+sel.base:csFmt(pamt)):&quot;&quot;);if(cnt!==LN.cnt){LN.cnt=cnt;$(&quot;hmc&quot;).textContent=cnt;$(&quot;hmc&quot;).title=&quot;Pulled in the last &quot;+(LN.win>=120?Math.round(LN.win/60)+&quot; min&quot;:LN.win+&quot; s&quot;)+(pulled?&quot;: &quot;+cnt:&quot;&quot;)+&quot;. Click for the list.&quot;}
+ if(LN.ub!==sel.base+sel.hu){LN.ub=sel.base+sel.hu;hmUnits()}
  // pointing at a bar
  if(hv&amp;&amp;hmMatch(hv)){const y=rm.get(hmKey(hv));if(y!=null){
    const te=hv.te||now,x0=(now-te)/Wms*Wp;
@@ -3076,8 +3091,8 @@ function hmTip(q,e,now,x0,top,Wp){
  q.fillStyle=&quot;#e6ebf7&quot;;q.font=&quot;600 13px &quot;+MONO;q.fillText(OF.fmtP(e.k,dec),tx+46,ty+16);
  if(sel.q==&quot;ALL&quot;){const pw=q.measureText(OF.fmtP(e.k,dec)).width;q.fillStyle=&quot;#8b97b8&quot;;q.font=&quot;10.5px system-ui,sans-serif&quot;;q.fillText(e.q,tx+46+pw+6,ty+16)}
  q.fillStyle=&quot;#8b97b8&quot;;q.font=&quot;11px system-ui,sans-serif&quot;;q.textAlign=&quot;right&quot;;q.fillText(e.te?hmDur(now-e.te)+&quot; ago&quot;:&quot;on the book now&quot;,tx+tw-12,ty+16);q.textAlign=&quot;left&quot;;
- const big=e.out==&quot;pulled&quot;&amp;&amp;e.ev?e.ev.gone:e.pk,word=e.out==&quot;pulled&quot;?&quot;pulled&quot;:e.out==&quot;traded&quot;?&quot;traded&quot;:e.out==&quot;fade&quot;?&quot;left quietly&quot;:e.out==&quot;?&quot;?&quot;checking trades&quot;:&quot;on the book&quot;;
- q.fillStyle=e.out==&quot;traded&quot;?&quot;#b8ffdc&quot;:&quot;#ffc94d&quot;;q.font=&quot;700 21px &quot;+MONO;const aw=q.measureText(csFmt(big)).width;q.fillText(csFmt(big),tx+14,ty+42);
+ const big=e.out==&quot;pulled&quot;||e.out==&quot;traded&quot;?e.amt:e.pk,word=e.out==&quot;pulled&quot;?&quot;pulled&quot;:e.out==&quot;traded&quot;?&quot;traded&quot;:e.out==&quot;fade&quot;?&quot;left quietly&quot;:e.out==&quot;?&quot;?&quot;checking trades&quot;:&quot;on the book&quot;;
+ q.fillStyle=e.out==&quot;traded&quot;?&quot;#b8ffdc&quot;:&quot;#ffc94d&quot;;q.font=&quot;700 21px &quot;+MONO;const bt=hmAmt(big,e.k),aw=q.measureText(bt).width;q.fillText(bt,tx+14,ty+42);
  q.fillStyle=&quot;#8b97b8&quot;;q.font=&quot;500 12px system-ui,sans-serif&quot;;q.fillText(word,tx+14+aw+8,ty+43);
  q.font=&quot;11px system-ui,sans-serif&quot;;const life=(e.te||now)-e.ts;
  q.fillText(&quot;on book &quot;+hmDur(life)+(e.ev&amp;&amp;(e.out==&quot;pulled&quot;||e.out==&quot;traded&quot;)?&quot; · &quot;+Math.round(e.ev.hit*100)+&quot;% traded&quot;:&quot;&quot;),tx+14,ty+66);
@@ -3102,7 +3117,7 @@ function hmFxDraw(now){
   const flash=(rgb,a)=>{if(a<=.005)return;o.fillStyle=&quot;rgba(&quot;+rgb+&quot;,&quot;+a+&quot;)&quot;;o.fillRect(r.left,r.top,x1-r.left,RH)};
   const ring=(rgb,u)=>{for(const k of [0,.12]){const uu=hmCl(u-k);if(uu<=0||uu>=1)continue;o.strokeStyle=&quot;rgba(&quot;+rgb+&quot;,&quot;+(1-uu)*.9+&quot;)&quot;;o.lineWidth=2;o.beginPath();o.arc(LN.px,cy,5+uu*52,0,6.3);o.stroke()}};
   if(f.t==&quot;new&quot;){const u=s/1.1;flash(col,.30*(1-hmCl(s/.5)));ring(col,u);
-   o.font=&quot;700 12px &quot;+MONO;o.textAlign=&quot;left&quot;;o.textBaseline=&quot;middle&quot;;o.fillStyle=&quot;rgba(&quot;+(e.ask?&quot;255,143,154&quot;:&quot;91,224,168&quot;)+&quot;,&quot;+(1-hmCl(u))+&quot;)&quot;;o.fillText(&quot;+&quot;+csFmt(e.pk),LN.px+10,cy-4-hmEo(hmCl(u))*20)}
+   o.font=&quot;700 12px &quot;+MONO;o.textAlign=&quot;left&quot;;o.textBaseline=&quot;middle&quot;;o.fillStyle=&quot;rgba(&quot;+(e.ask?&quot;255,143,154&quot;:&quot;91,224,168&quot;)+&quot;,&quot;+(1-hmCl(u))+&quot;)&quot;;o.fillText(&quot;+&quot;+hmAmt(e.pk,e.k),LN.px+10,cy-4-hmEo(hmCl(u))*20)}
   else{ // a wall fell: its ghost lifts off the row while the trades are counted
    const dead=f.res==&quot;none&quot;;
    if(s<.55&amp;&amp;!dead){const p=.5+.5*Math.sin(s*40),yy=cy-Math.min(5,s*30),gc=f.res==&quot;hit&quot;?HM_BID:col;
@@ -3110,7 +3125,7 @@ function hmFxDraw(now){
    if(s<.7&amp;&amp;!dead&amp;&amp;f.res!=&quot;hit&quot;)flash(&quot;255,214,120&quot;,.5*Math.pow(1-s/.7,2));
    if(f.jt&amp;&amp;f.res==&quot;pull&quot;){const u=(now-f.jt)/1e3;if(u<1.1){ring(&quot;255,201,77&quot;,u/1.1);
      for(let i=0;i<16;i++){const an=-1.2+i*.22+(i%3)*.05,v=40+(i*37%50),px=LN.px+1+Math.cos(an)*v*u*1.1,py=cy+Math.sin(an)*v*u*1.1-hmEo(u)*18;o.fillStyle=&quot;rgba(255,&quot;+(190+i%4*15)+&quot;,77,&quot;+(1-u)*.9+&quot;)&quot;;o.beginPath();o.arc(px,py,2.4*(1-u*.6),0,6.3);o.fill()}
-     const amt=f.ep.ev?f.ep.ev.gone:f.ep.pk;o.font=&quot;700 13px &quot;+MONO;o.textAlign=&quot;left&quot;;o.textBaseline=&quot;middle&quot;;o.fillStyle=&quot;rgba(255,213,120,&quot;+(1-hmCl((u-.55)/.45))+&quot;)&quot;;o.fillText(csFmt(amt*hmCl(u*2.2))+&quot; pulled&quot;,LN.px+16,cy-12-hmEo(u)*14)}}
+     const amt=f.ep.amt;o.font=&quot;700 13px &quot;+MONO;o.textAlign=&quot;left&quot;;o.textBaseline=&quot;middle&quot;;o.fillStyle=&quot;rgba(255,213,120,&quot;+(1-hmCl((u-.55)/.45))+&quot;)&quot;;o.fillText(hmAmt(amt*hmCl(u*2.2),f.ep.k)+&quot; pulled&quot;,LN.px+16,cy-12-hmEo(u)*14)}}
    if(f.jt&amp;&amp;f.res==&quot;hit&quot;){const u=(now-f.jt)/1e3;if(u<1.2){flash(&quot;120,255,190&quot;,.35*(1-hmCl(u/.5)));ring(&quot;190,255,225&quot;,u/1.2);
      o.font=&quot;700 11.5px system-ui,sans-serif&quot;;o.textAlign=&quot;left&quot;;o.textBaseline=&quot;middle&quot;;o.fillStyle=&quot;rgba(210,255,235,&quot;+(1-hmCl(u/1.2))+&quot;)&quot;;o.fillText(&quot;traded, not pulled&quot;,LN.px+10,cy-10-hmEo(u/1.2)*12)}}}}
  if(g){const r=lnRow(g.ask,g.k);
@@ -3133,10 +3148,10 @@ function lnRender(){
  $(&quot;lcnt&quot;).textContent=rec.length+&quot; pulled&quot;;$(&quot;lall&quot;).hidden=!rec.length;
  const want=[];
  watch.forEach(w=>want.push({id:w.id,kind:&quot;w&quot;,ask:w.ask,k:w.k,judging:w.judging,
-  html:'<div class=&quot;l1&quot;><span class=&quot;pill&quot;>'+(w.ask?&quot;ASK&quot;:&quot;BID&quot;)+'</span><span class=&quot;px&quot;>'+OF.fmtP(w.k,dec)+'</span>'+(quote?'<span class=&quot;qt&quot;>'+w.qt+'</span>':'')+'<span class=&quot;r&quot;>'+(w.judging?&quot;<b>checking trades</b>&quot;:&quot;on book &quot;+lnDur(now-w.since))+'</span></div><div class=&quot;amt&quot;>'+csFmt(w.usd)+'</div>'}));
+  html:'<div class=&quot;l1&quot;><span class=&quot;pill&quot;>'+(w.ask?&quot;ASK&quot;:&quot;BID&quot;)+'</span><span class=&quot;px&quot;>'+OF.fmtP(w.k,dec)+'</span>'+(quote?'<span class=&quot;qt&quot;>'+w.qt+'</span>':'')+'<span class=&quot;r&quot;>'+(w.judging?&quot;<b>checking trades</b>&quot;:&quot;on book &quot;+lnDur(now-w.since))+'</span></div><div class=&quot;amt&quot;>'+hmAmt(w.usd,w.k)+'</div>'}));
  rec.slice(0,LN_MAXS).forEach(e=>{const ago=(now-e.t)/1e3;
   want.push({id:&quot;p:&quot;+e.id,kind:&quot;p&quot;,ask:e.ask,k:e.k,
-   html:'<div class=&quot;l1&quot;><span class=&quot;pill&quot;>'+(e.ask?&quot;ASK&quot;:&quot;BID&quot;)+'</span><span class=&quot;px&quot;>'+OF.fmtP(e.k,dec)+'</span>'+(e.n>1?'<span class=&quot;mut&quot;>×'+e.n+'</span>':'')+(quote?'<span class=&quot;qt&quot;>'+e.q+'</span>':'')+'<span class=&quot;r&quot;>'+(ago<1.5?&quot;just now&quot;:lnDur(ago*1e3)+&quot; ago&quot;)+'</span></div><div class=&quot;big&quot;>'+csFmt(e.gone)+'<small>pulled</small></div>'})});
+   html:'<div class=&quot;l1&quot;><span class=&quot;pill&quot;>'+(e.ask?&quot;ASK&quot;:&quot;BID&quot;)+'</span><span class=&quot;px&quot;>'+OF.fmtP(e.k,dec)+'</span>'+(e.n>1?'<span class=&quot;mut&quot;>×'+e.n+'</span>':'')+(quote?'<span class=&quot;qt&quot;>'+e.q+'</span>':'')+'<span class=&quot;r&quot;>'+(ago<1.5?&quot;just now&quot;:lnDur(ago*1e3)+&quot; ago&quot;)+'</span></div><div class=&quot;big&quot;>'+hmAmt(e.gone,e.k)+'<small>pulled</small></div>'})});
  const keep=new Set(want.map(x=>x.id));
  for(const[id,c]of LN.cards)if(!keep.has(id)){c.el.remove();LN.cards.delete(id)}
  for(const w of want){let c=LN.cards.get(w.id);
@@ -3157,8 +3172,11 @@ function lnRender(){
  v.addEventListener(&quot;pointerleave&quot;,()=>{if(LN.hov){LN.hov=null;v.style.cursor=&quot;&quot;;hmKick()}});
  v.addEventListener(&quot;click&quot;,e=>{const r=v.getBoundingClientRect(),h=hitAt(e.clientX-r.left,e.clientY-r.top);LN.pin=h;LN.pinT=h?Date.now()+4500:0;LN.gT=Date.now();hmKick()});
  $(&quot;hmch&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-w]&quot;);if(!b)return;sel.hw=+b.dataset.w;save();hmChips();hmKick()})}
+function hmUnits(){const b=$(&quot;hmu&quot;).children;b[0].classList.toggle(&quot;on&quot;,sel.hu!=&quot;coin&quot;);b[1].classList.toggle(&quot;on&quot;,sel.hu==&quot;coin&quot;);b[1].textContent=sel.base;b[1].title=&quot;Amounts in &quot;+sel.base;b[0].title=&quot;Amounts in dollars&quot;}
+function hmUnit(u){sel.hu=u;save();LN.cnt=&quot;&quot;;hmUnits();dirty=true;hmKick();try{lnRender()}catch(z){}try{spRender()}catch(z){}}
 function hmChips(){for(const b of $(&quot;hmch&quot;).children)b.classList.toggle(&quot;on&quot;,+b.dataset.w===sel.hw)}
-hmChips();
+hmChips();hmUnits();
+$(&quot;hmu&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-u]&quot;);if(b)hmUnit(b.dataset.u)});
 window.addEventListener(&quot;resize&quot;,()=>{lnFxSize();LN.pcache=&quot;&quot;});
 
 // ---------- Picture: a clean image of the Ladder or the Scanner, to share ----------
