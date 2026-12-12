@@ -1893,6 +1893,22 @@ const stepDec=sk=>decOf((sk/SC).toFixed(8));
 function fmtP(k,dec){const s=(k/SC).toFixed(dec),i=s.indexOf(&quot;.&quot;);const a=i<0?s:s.slice(0,i),b=i<0?&quot;&quot;:s.slice(i);return a.replace(/\B(?=(\d{3})+(?!\d))/g,&quot;,&quot;)+b}
 function fmtQ(v){if(!(v>0))return&quot;0&quot;;if(v>=1e9)return(v/1e9).toFixed(2)+&quot;B&quot;;if(v>=1e6)return(v/1e6).toFixed(2)+&quot;M&quot;;if(v>=1e4)return(v/1e3).toFixed(1)+&quot;K&quot;;if(v>=1e3)return v.toFixed(0);if(v>=100)return v.toFixed(1);if(v>=1)return v.toFixed(2);if(v>=0.01)return v.toFixed(4);return v.toPrecision(2)}
 
+// ---------- a contract that stands for many coins (1000PEPEUSDT is 1000 PEPE): its prices are divided and its sizes multiplied so it lines up with the spot books ----------
+// Several contract prices can land on one price key, so the sizes are kept per contract price and added up per key.
+function scaler(f){
+ const S={f,raw:[new Map(),new Map()],tot:[new Map(),new Map()]};
+ const rk=p=>Math.round(+p*1e10),sk=(p,i)=>{const v=+p/f*SC;return i?Math.ceil(v-1e-6):Math.floor(v+1e-6)};   // a bid is rounded down and an ask up, so that the best bid and the best ask never fall on one key
+ S.reset=()=>{S.raw=[new Map(),new Map()];S.tot=[new Map(),new Map()]};
+ // i: 0 bids, 1 asks. Applies a list of [price,size] and returns [price,new total] for each price key it touched
+ S.diff=(arr,i)=>{const t=new Map();for(const x of arr||[]){const r=rk(x[0]),k=sk(x[0],i),nq=+x[1]>0?+x[1]:0,old=S.raw[i].get(r)||0;
+   if(nq>0)S.raw[i].set(r,nq);else S.raw[i].delete(r);
+   let v=(S.tot[i].get(k)||0)+(nq-old)*f;if(v<f*1e-9)v=0;if(v>0)S.tot[i].set(k,v);else S.tot[i].delete(k);t.set(k,v)}
+  const o=[];for(const[k,v]of t)o.push([(k/SC).toFixed(8),v]);return o};
+ // the same, without applying it
+ S.peek=(arr,i)=>{const t=new Map(),seen=new Map();for(const x of arr||[]){const r=rk(x[0]),k=sk(x[0],i),nq=+x[1]>0?+x[1]:0,old=seen.has(r)?seen.get(r):(S.raw[i].get(r)||0);seen.set(r,nq);t.set(k,(t.has(k)?t.get(k):(S.tot[i].get(k)||0))+(nq-old)*f)}
+  const o=[];for(const[k,v]of t)o.push([(k/SC).toFixed(8),v<f*1e-9?0:v]);return o};
+ return S}
+
 // ---------- Binance: REST snapshot plus the diff stream, kept in step the way the exchange describes ----------
 // Events are buffered until the snapshot arrives; events older than the snapshot are dropped; every later event must continue
 // the last one, otherwise something was missed and the book has to be rebuilt.
@@ -1907,16 +1923,19 @@ BnBook.prototype={
    if(!this.started){if(!((e.U<=this.last&amp;&amp;e.u>=this.last)||e.pu===this.last))return&quot;gap&quot;;this.started=true}
    else if(e.pu!==this.last)return&quot;gap&quot;;
   }else{if(e.u<=this.last)return&quot;skip&quot;;if(e.U>this.last+1)return&quot;gap&quot;}
-  this._lv(this.bids,e.b,this.lo,true);this._lv(this.asks,e.a,this.hi,false);this.last=e.u;return&quot;ok&quot;},
+  let b=e.b,a=e.a;if(this.S){b=this.S.diff(b,0);a=this.S.diff(a,1)}
+  this._lv(this.bids,b,this.lo,true);this._lv(this.asks,a,this.hi,false);this.last=e.u;return&quot;ok&quot;},
  // a level outside the snapshot's range is ignored: only part of the book was downloaded, so a lone level out there would be wrong
  _lv(m,arr,lim,bid){for(let i=0;i<arr.length;i++){const k=key(arr[i][0]);if(lim!=null&amp;&amp;(bid?k<lim:k>lim))continue;const q=+arr[i][1];if(q>0)m.set(k,q);else m.delete(k)}},
  snap(id,bids,asks,limit){
   if(this.buf.length&amp;&amp;id<this.buf[0].U)return&quot;retry&quot;;          // the snapshot is older than the first event we hold: fetch a newer one
+  let lb=limit,la=limit;
+  if(this.S){this.S.reset();const nb=this.S.diff(bids,0),na=this.S.diff(asks,1);if(bids.length>=limit)lb=Math.min(limit,nb.length);if(asks.length>=limit)la=Math.min(limit,na.length);bids=nb;asks=na}
   noteDec(bids);noteDec(asks);
   this.bids=new Map();this.asks=new Map();let lo=Infinity,hi=-Infinity;
   for(const x of bids){const q=+x[1],k=key(x[0]);if(q>0){this.bids.set(k,q);if(k<lo)lo=k}}
   for(const x of asks){const q=+x[1],k=key(x[0]);if(q>0){this.asks.set(k,q);if(k>hi)hi=k}}
-  this.lo=bids.length>=limit&amp;&amp;lo<Infinity?lo:null;this.hi=asks.length>=limit&amp;&amp;hi>-Infinity?hi:null;   // a side with fewer levels than asked for is complete
+  this.lo=bids.length>=lb&amp;&amp;lo<Infinity?lo:null;this.hi=asks.length>=la&amp;&amp;hi>-Infinity?hi:null;   // a side with fewer levels than asked for is complete
   this.last=+id;this.started=false;const rest=this.buf;this.buf=[];
   for(const e of rest){if(this._ap(e)==&quot;gap&quot;){this.live=false;return&quot;retry&quot;}}
   this.live=true;return&quot;ok&quot;},
@@ -1929,15 +1948,16 @@ ByBook.prototype={
  reset(){this.bids=new Map();this.asks=new Map();this.live=false},
  msg(type,d){
   if(!d)return false;
-  if(type==&quot;snapshot&quot;||d.u===1){this.bids=new Map();this.asks=new Map();this.live=true}
+  if(type==&quot;snapshot&quot;||d.u===1){this.bids=new Map();this.asks=new Map();this.live=true;if(this.S)this.S.reset()}
   else if(!this.live)return false;
-  if(d.b)noteDec(d.b);if(d.a)noteDec(d.a);
-  this._lv(this.bids,d.b||[]);this._lv(this.asks,d.a||[]);return true},
+  let b=d.b||[],a=d.a||[];if(this.S){b=this.S.diff(b,0);a=this.S.diff(a,1)}
+  noteDec(b);noteDec(a);
+  this._lv(this.bids,b);this._lv(this.asks,a);return true},
  _lv(m,arr){for(let i=0;i<arr.length;i++){const k=key(arr[i][0]),q=+arr[i][1];if(q>0)m.set(k,q);else m.delete(k)}},
  // the stream carries only the nearest N levels per side; when a side is full its farthest level is the edge of what is known
- cover(){let lo=null,hi=null;const f=this.depth*.9;
-  if(this.bids.size>=f){lo=Infinity;for(const k of this.bids.keys())if(k<lo)lo=k}
-  if(this.asks.size>=f){hi=-Infinity;for(const k of this.asks.keys())if(k>hi)hi=k}
+cover(){let lo=null,hi=null;const f=this.depth*.9,nb=this.S?this.S.raw[0].size:this.bids.size,na=this.S?this.S.raw[1].size:this.asks.size;
+  if(nb>=f){lo=Infinity;for(const k of this.bids.keys())if(k<lo)lo=k}
+  if(na>=f){hi=-Infinity;for(const k of this.asks.keys())if(k>hi)hi=k}
   return{lo,hi}}
 };
 
@@ -2021,7 +2041,7 @@ function build(o){
   cqa:ia?A[ia-1].cq:new Array(nx).fill(0),cqb:ib?B[ib-1].cq:new Array(nx).fill(0),
   stats:{bidSum,askSum,delta:bidSum-askSum,imb:bidSum+askSum>0?bidSum/(bidSum+askSum):.5}}}
 
-const api={SC,key,MULT,decOf,niceUp,niceDown,stepDec,fmtP,fmtQ,BnBook,ByBook,FullBook,best,steps,autoStep,anchors,build,live,
+const api={SC,key,MULT,decOf,niceUp,niceDown,stepDec,fmtP,fmtQ,scaler,BnBook,ByBook,FullBook,best,steps,autoStep,anchors,build,live,
  tickKey,D:()=>D,resetD:()=>{D=0}};
 if(typeof module!==&quot;undefined&quot;&amp;&amp;module.exports)module.exports=api;else root.OF=api;
 })(typeof window!==&quot;undefined&quot;?window:globalThis);
@@ -2052,7 +2072,7 @@ let sel=Object.assign({base:&quot;BTC&quot;,q:&quot;ALL&quot;,on:Object.assign({
 sel.on=Object.assign({},ON0,sel.on);delete sel.step;sel.sk=+sel.sk>0?+sel.sk:0;sel.rp=+sel.rp>0?+sel.rp:0;
 if(![0,1,2].includes(sel.cmp))sel.cmp=0;
 if(!/^[A-Z0-9]{2,15}$/.test(sel.base))sel.base=&quot;BTC&quot;;
-if(!EXS.some(e=>e.id==sel.sx))sel.sx=&quot;bn&quot;;   // the exchange whose spoofing is shown (Heatmap, Zones, Spoof watch)
+if(sel.sx!=&quot;spot&quot;&amp;&amp;sel.sx!=&quot;perp&quot;&amp;&amp;!EXS.some(e=>e.id==sel.sx))sel.sx=&quot;spot&quot;;   // the exchange whose spoofing is shown (Heatmap, Zones, Spoof watch)
 if(sel.qv!==2){sel.q=&quot;ALL&quot;;sel.sv=0;sel.sm=2e4;sel.view=&quot;both&quot;;sel.qv=2}   // since this version the Ladder opens with All stables, next to the Scanner, and the Scanner reads all coins
 if(!QS.includes(sel.q))sel.q=&quot;ALL&quot;;
 if(![&quot;lad&quot;,&quot;both&quot;,&quot;scan&quot;].includes(sel.view))sel.view=&quot;both&quot;;
@@ -2131,16 +2151,23 @@ function spJudge(F,s,now){
  if(n){while(SPE.length>1500)SPE.pop();spRender();bump()}}
 // ---- every book that is switched on is watched on its own, spot and perpetual alike; sel.sx is the one being looked at
 const spPerp=x=>{const e=EXS.find(z=>z.id==x);return!!(e&amp;&amp;e.perp)};
-const spName=()=>{const e=EXS.find(z=>z.id==sel.sx)||EXS[0];return e.name+(e.perp?&quot; perpetual&quot;:&quot;&quot;)};
-const spFeeds=x=>{const a=[];for(const f of (VX[x||sel.sx]||[])){a.push(f);if(f.spf)a.push(f.spf)}return a};
+const spAgg=()=>sel.sx==&quot;spot&quot;||sel.sx==&quot;perp&quot;;
+const spIds=x=>x==&quot;spot&quot;?EXS.filter(e=>!e.perp).map(e=>e.id):x==&quot;perp&quot;?EXS.filter(e=>e.perp).map(e=>e.id):[x];
+const spIn=(x,v)=>x==&quot;spot&quot;?!spPerp(v):x==&quot;perp&quot;?spPerp(v):x===v;
+const spOn=()=>spIds(sel.sx).filter(i=>sel.on[i]);
+const spName=()=>{if(sel.sx==&quot;spot&quot;)return&quot;All spot exchanges&quot;;if(sel.sx==&quot;perp&quot;)return&quot;All futures&quot;;const e=EXS.find(z=>z.id==sel.sx)||EXS[0];return e.name+(e.perp?&quot; perpetual&quot;:&quot;&quot;)};
+const spBk=()=>spAgg()?spName():&quot;the &quot;+spName()+&quot; book&quot;;
+const spFeeds=x=>{const a=[];for(const i of spIds(x||sel.sx))for(const f of (VX[i]||[])){a.push(f);if(f.spf)a.push(f.spf)}return a};
 const spAll=()=>{const a=[];for(const id in VX)for(const f of VX[id]){a.push(f);if(f.spf)a.push(f.spf)}return a};
-const spMine=e=>e.b===sel.base&amp;&amp;(e.x||&quot;bn&quot;)===sel.sx;
+const spMine=e=>e.b===sel.base&amp;&amp;spIn(sel.sx,e.x||&quot;bn&quot;);
 const spQ=F=>spPerp(F.id)?&quot;USDT&quot;:(F.qq||String(F.sym||&quot;&quot;).replace(/[^A-Za-z]/g,&quot;&quot;).toUpperCase().slice(sel.base.length));
 const znKey=(b,x)=>x&amp;&amp;x!=&quot;bn&quot;?b+&quot;|&quot;+x:b,ZK=()=>znKey(sel.base,sel.sx);
 // what the feeds call: the sizes before and after a change, a whole new book, a trade. The side of a trade is not needed: a trade at a price can only have hit the order that stood there
 function spApply(F,b,a,fn){let pre=null;try{pre=spPre(F,{b,a})}catch(x){}fn();if(pre)try{spPost(F,pre)}catch(x){}}
 function spReset(F){try{spPost(F,[])}catch(x){}}
-function spTrades(F,p,q){p=+p;q=+q;if(!(p>0&amp;&amp;q>0))return;try{spTrade(F,{p,q,m:true});spTrade(F,{p,q,m:false})}catch(x){}}
+function spTrades(F,p,q){p=+p;q=+q;if(!(p>0&amp;&amp;q>0))return;try{
+ if(F.f>1){const v=p*1e8;spTrade(F,{p:Math.floor(v+1e-6)/1e8,q,m:true});spTrade(F,{p:Math.ceil(v-1e-6)/1e8,q,m:false})}   // a scaled book keeps bids rounded down and asks rounded up: a trade is put on the same key
+ else{spTrade(F,{p,q,m:true});spTrade(F,{p,q,m:false})}}catch(x){}}
 // a book that holds only its nearest N levels per side is cut back to N after every message (the exchange does not always delete the ones that drop out)
 function bkTrunc(B){const D=B.depth;for(const bid of [true,false]){const m=bid?B.bids:B.asks;let ex=m.size-D;while(ex-->0){let w=null;for(const k of m.keys())if(w==null||(bid?k<w:k>w))w=k;m.delete(w)}}}
 function spRecent(ms){const now=Date.now();return SPE.filter(e=>e.type==&quot;pull&quot;&amp;&amp;spMine(e)&amp;&amp;now-e.t<ms)}
@@ -2153,46 +2180,71 @@ function spRender(){
  try{lnRender()}catch(z){}
  if(!spOpen)return;
  const ago=t=>{const x=Math.round((now-t)/1e3);return x<60?x+&quot; s&quot;:Math.floor(x/60)+&quot; min&quot;},dec=R?R.dec:2;
- const hits=SPE.filter(e=>e.type==&quot;hit&quot;&amp;&amp;spMine(e)).length,on=!!sel.on[sel.sx]&amp;&amp;VS(sel.sx)==&quot;live&quot;;
+ const hits=SPE.filter(e=>e.type==&quot;hit&quot;&amp;&amp;spMine(e)).length,on=spOn().some(i=>VS(i)==&quot;live&quot;);
  let h=&quot;&quot;;
  if(rec.length)h+='<table><thead><tr><th>When</th><th>Side</th><th>Price</th><th>Wall</th><th>Pulled</th><th>Traded</th><th>On book</th><th>From price</th></tr></thead><tbody>'+
   rec.slice(0,14).map(e=>'<tr><td>'+ago(e.t)+' ago</td><td class=&quot;'+(e.ask?&quot;ask&quot;:&quot;bid&quot;)+'&quot;>'+(e.ask?&quot;Ask&quot;:&quot;Bid&quot;)+'</td><td>'+OF.fmtP(e.k,dec)+(e.n>1?' <span class=&quot;mut&quot;>\u00d7'+e.n+'</span>':'')+'</td><td>'+csFmt(e.wall)+'</td><td>'+csFmt(e.gone)+'</td><td>'+Math.round(e.hit*100)+'%</td><td>'+(e.life<6e4?Math.round(e.life/1e3)+&quot; s&quot;:Math.round(e.life/6e4)+&quot; min&quot;)+'</td><td>'+e.dist.toFixed(2)+'%</td></tr>').join(&quot;&quot;)+'</tbody></table>';
- else h+='<div class=&quot;none&quot;>'+(on?&quot;No wall of &quot;+csFmt(spWallOf())+&quot; or more has been pulled yet.&quot;:&quot;Nothing to watch: the &quot;+spName()+&quot; book &quot;+(sel.on[sel.sx]?&quot;is not loaded.&quot;:&quot;is switched off (turn it on in the exchange bar).&quot;))+'</div>';
+ else h+='<div class=&quot;none&quot;>'+(on?&quot;No wall of &quot;+csFmt(spWallOf())+&quot; or more has been pulled yet.&quot;:&quot;Nothing to watch: &quot;+spBk()+(spAgg()?&quot; &quot;:&quot; book &quot;)+(spOn().length?&quot;is not loaded.&quot;:(spAgg()?&quot;are&quot;:&quot;is&quot;)+&quot; switched off (turn &quot;+(spAgg()?&quot;them&quot;:&quot;it&quot;)+&quot; on in the exchange bar).&quot;))+'</div>';
  {const px=R?(R.bb+R.ba)/2/OF.SC:0;
   if(px>0){const ag=znAgg(ZK(),ZN_SZ[sel.hz]||5,px);
    if(ag.tn){const dz=znDec(ag.fs),a=[...ag.zs].sort((x,y)=>(y[1][0]+y[1][1])-(x[1][0]+x[1][1])).slice(0,6);
     h+='<h4>Zones with the most pulled<small>since '+znWhen(ag.since)+', kept up to 24 h</small></h4><table><thead><tr><th>Zone</th><th>Bids</th><th>Asks</th><th>Total</th><th>Walls</th></tr></thead><tbody>'+a.map(([zi,r])=>'<tr><td>'+znP(zi*ag.w,dz)+'–'+znP((zi+1)*ag.w,dz)+'</td><td class=&quot;bid&quot;>'+znA(r[0],r[5])+'</td><td class=&quot;ask&quot;>'+znA(r[1],r[6])+'</td><td>'+znA(r[0]+r[1],r[5]+r[6])+'</td><td>'+(r[2]+r[3])+'</td></tr>').join(&quot;&quot;)+'</tbody></table>'}}}
- h+='<p class=&quot;note&quot;>'+(hits?hits+&quot; wall&quot;+(hits>1?&quot;s were&quot;:&quot; was&quot;)+&quot; eaten by trades instead (a real order). &quot;:&quot;&quot;)+'A pulled wall is a big order that left the book without being traded. It can be spoofing, or a trader changing their mind, so it is a clue, not proof. Only the book picked above ('+spName()+') is shown here, every book that is switched on is watched, and only walls within 3% of the price. Walls under '+csFmt(spWallOf())+' are ignored'+(sel.sw>0?&quot;.&quot;:&quot; (Auto: about the biggest 3% of the orders near the price, never under $15K).&quot;)+'</p>';
+ h+='<p class=&quot;note&quot;>'+(hits?hits+&quot; wall&quot;+(hits>1?&quot;s were&quot;:&quot; was&quot;)+&quot; eaten by trades instead (a real order). &quot;:&quot;&quot;)+'A pulled wall is a big order that left the book without being traded. It can be spoofing, or a trader changing their mind, so it is a clue, not proof. Only what is picked above ('+spName()+') is shown here, every book that is switched on is watched, and only walls within 3% of the price. Walls under '+csFmt(spWallOf())+' are ignored'+(sel.sw>0?&quot;.&quot;:&quot; (Auto: about the biggest 3% of the orders near the price, never under $15K).&quot;)+'</p>';
  setH(&quot;spr&quot;,h)}
 function spPlace(){const r=$(&quot;spb&quot;).getBoundingClientRect(),w=Math.min(560,innerWidth-16),el=$(&quot;spl&quot;);el.style.width=w+&quot;px&quot;;el.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+&quot;px&quot;;el.style.top=(r.bottom+6)+&quot;px&quot;}
-function spXOpts(){const h=EXS.map(e=>'<option value=&quot;'+e.id+'&quot;'+(e.id==sel.sx?&quot; selected&quot;:&quot;&quot;)+'>'+exName(EXS.indexOf(e))+(sel.on[e.id]?&quot;&quot;:&quot; (off)&quot;)+'</option>').join(&quot;&quot;);
+function spXOpts(){const ag=(v,t)=>'<option value=&quot;'+v+'&quot;'+(v==sel.sx?&quot; selected&quot;:&quot;&quot;)+'>'+t+(spIds(v).some(i=>sel.on[i])?&quot;&quot;:&quot; (off)&quot;)+'</option>';
+ const h=ag(&quot;spot&quot;,&quot;All spot&quot;)+ag(&quot;perp&quot;,&quot;All futures&quot;)+EXS.map(e=>'<option value=&quot;'+e.id+'&quot;'+(e.id==sel.sx?&quot; selected&quot;:&quot;&quot;)+'>'+exName(EXS.indexOf(e))+(sel.on[e.id]?&quot;&quot;:&quot; (off)&quot;)+'</option>').join(&quot;&quot;);
  for(const id of [&quot;hmx&quot;,&quot;spx&quot;]){const el=$(id);if(el&amp;&amp;el.__h!==h){el.innerHTML=h;el.__h=h}}}
-function spPick(v){if(!EXS.some(e=>e.id==v)){spXOpts();return}
+function spPick(v){if(v!=&quot;spot&quot;&amp;&amp;v!=&quot;perp&quot;&amp;&amp;!EXS.some(e=>e.id==v)){spXOpts();return}
  if(v!==sel.sx){sel.sx=v;save();LN.cnt=&quot;&quot;;ZN.ver++;try{znSet(null)}catch(z){}}
  spXOpts();dirty=true;try{hmKick()}catch(z){}if(spOpen)spToggle(1);else spRender()}
 function spToggle(on){spOpen=on?1:0;$(&quot;spl&quot;).hidden=!spOpen;$(&quot;spb&quot;).setAttribute(&quot;aria-expanded&quot;,spOpen?&quot;true&quot;:&quot;false&quot;);
- if(spOpen){$(&quot;spl&quot;).innerHTML='<h4>Walls pulled from the '+spName()+' book<small>'+sel.base+', last 15 minutes</small></h4><div class=&quot;ctl&quot;><label>Exchange <select id=&quot;spx&quot;></select></label><label>Wall size <select id=&quot;sws&quot;>'+[[0,&quot;Auto&quot;],[25e3,&quot;$25K and up&quot;],[1e5,&quot;$100K and up&quot;],[5e5,&quot;$500K and up&quot;]].map(o=>'<option value=&quot;'+o[0]+'&quot;'+(sel.sw==o[0]?&quot; selected&quot;:&quot;&quot;)+'>'+o[1]+'</option>').join(&quot;&quot;)+'</select></label><label>Spoof heatmap <select id=&quot;spln&quot;><option value=&quot;1&quot;'+(sel.sl?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.sl?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label><label>Amounts in <select id=&quot;spu&quot;><option value=&quot;usd&quot;'+(sel.hu==&quot;coin&quot;?&quot;&quot;:&quot; selected&quot;)+'>Dollars</option><option value=&quot;coin&quot;'+(sel.hu==&quot;coin&quot;?&quot; selected&quot;:&quot;&quot;)+'>Coins</option></select></label><label>Animations <select id=&quot;span&quot;><option value=&quot;1&quot;'+(sel.sa?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.sa?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label><label>Ghost line on the ladder <select id=&quot;spmk&quot;><option value=&quot;1&quot;'+(sel.spm?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.spm?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label></div><div id=&quot;spr&quot;></div>';SC_.spr=null;spXOpts();spPlace()}
+ if(spOpen){$(&quot;spl&quot;).innerHTML='<h4>Walls pulled from '+spBk()+'<small>'+sel.base+', last 15 minutes</small></h4><div class=&quot;ctl&quot;><label>Exchange <select id=&quot;spx&quot;></select></label><label>Wall size <select id=&quot;sws&quot;>'+[[0,&quot;Auto&quot;],[25e3,&quot;$25K and up&quot;],[1e5,&quot;$100K and up&quot;],[5e5,&quot;$500K and up&quot;]].map(o=>'<option value=&quot;'+o[0]+'&quot;'+(sel.sw==o[0]?&quot; selected&quot;:&quot;&quot;)+'>'+o[1]+'</option>').join(&quot;&quot;)+'</select></label><label>Spoof heatmap <select id=&quot;spln&quot;><option value=&quot;1&quot;'+(sel.sl?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.sl?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label><label>Amounts in <select id=&quot;spu&quot;><option value=&quot;usd&quot;'+(sel.hu==&quot;coin&quot;?&quot;&quot;:&quot; selected&quot;)+'>Dollars</option><option value=&quot;coin&quot;'+(sel.hu==&quot;coin&quot;?&quot; selected&quot;:&quot;&quot;)+'>Coins</option></select></label><label>Animations <select id=&quot;span&quot;><option value=&quot;1&quot;'+(sel.sa?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.sa?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label><label>Ghost line on the ladder <select id=&quot;spmk&quot;><option value=&quot;1&quot;'+(sel.spm?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.spm?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label></div><div id=&quot;spr&quot;></div>';SC_.spr=null;spXOpts();spPlace()}
  spRender()}
 setInterval(()=>{const now=Date.now();const sc=(LN.sc=(LN.sc+1)%2)==0;for(const f of spAll())if(f.sp){try{spJudge(f,f.sp,now)}catch(e){}if(sc)try{epScan(f,f.sp,now)}catch(e){}}if(sc)try{epSweep(now)}catch(e){}spRender();if(sel.spm&amp;&amp;spRecent(8e3).length)bump()},500);
+// ---- perpetual contracts that stand for many coins. Binance and Bybit list a cheap coin as 1000PEPEUSDT, SHIB1000USDT, 1000000MOGUSDT ...
+// The name is looked up on the exchange, and the multiplier is read from the name. A contract that does not exist gives null, a failed request undefined.
+const PFM=new Map(),PFC=[[&quot;&quot;,1,0],[&quot;1000&quot;,1e3,0],[&quot;1000&quot;,1e3,1],[&quot;10000&quot;,1e4,0],[&quot;1000000&quot;,1e6,0],[&quot;1M&quot;,1e6,0],[&quot;10000000&quot;,1e7,0]],BYH=[&quot;https://api.bybit.com&quot;,&quot;https://api.bytick.com&quot;];
+async function pfHas(id,sym){   // 1 exists, 0 does not, -1 could not ask
+ if(id==&quot;bf&quot;){try{const r=await fetch(&quot;https://fapi.binance.com/fapi/v1/ticker/price?symbol=&quot;+sym);return r.ok?1:r.status==400?0:-1}catch(e){return -1}}
+ for(const h of BYH){try{const r=await fetch(h+&quot;/v5/market/instruments-info?category=linear&amp;symbol=&quot;+sym);if(!r.ok)continue;const j=await r.json();if(!j)continue;
+  return j.retCode===0&amp;&amp;j.result&amp;&amp;j.result.list&amp;&amp;j.result.list.length&amp;&amp;(!j.result.list[0].status||j.result.list[0].status==&quot;Trading&quot;)?1:0}catch(e){}}
+ return -1}
+async function pfFind(id,base){
+ const ck=id+&quot;:&quot;+base;if(PFM.has(ck))return PFM.get(ck);
+ const c=PFC.map(([t,f,after])=>({sym:(after?base+t:t+base)+&quot;USDT&quot;,f})).filter((x,i,a)=>a.findIndex(z=>z.sym===x.sym)===i);
+ const first=await pfHas(id,c[0].sym);let res;
+ if(first===1)res=c[0];
+ else{const r=await Promise.all(c.slice(1).map(x=>pfHas(id,x.sym)));const i=r.indexOf(1);
+  res=i>=0?c[i+1]:(first===-1&amp;&amp;r.every(v=>v===-1)?undefined:null)}
+ if(res!==undefined)PFM.set(ck,res);return res}
+
 function mkBn(id,o,qf=()=>sel.q){
- const F={id,book:new OF.BnBook(o.fut),st:&quot;off&quot;,ws:null,ws2:null,qq:&quot;&quot;,gen:0,tries:0,hi:0,tr:null,snapAt:0,cov0:Infinity,snapG:0,rt:0,nextSnap:0,uw:0,uwT:0,sym:&quot;&quot;,lim:o.lim0||o.lim};
+ const F={id,book:new OF.BnBook(o.fut),st:&quot;off&quot;,ws:null,ws2:null,qq:&quot;&quot;,f:1,gen:0,tries:0,hi:0,tr:null,snapAt:0,cov0:Infinity,snapG:0,rt:0,nextSnap:0,uw:0,uwT:0,sym:&quot;&quot;,lim:o.lim0||o.lim};
  F.stop=function(keep){F.gen++;clearTimeout(F.rt);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}const w2=F.ws2;F.ws2=null;if(w2){w2.onopen=w2.onmessage=w2.onclose=w2.onerror=null;try{w2.close()}catch(e){}}F.book.reset();F.tr=null;F.sp=null;if(!keep)F.st=&quot;off&quot;;bump()};
  F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&amp;&amp;active()&amp;&amp;sel.on[id]){F.hi++;F.start()}},Math.min(30000,1500*(++F.tries)))};
  F.start=function(){
-  F.stop();const g=F.gen,sym=o.fut?sel.base+&quot;USDT&quot;:sel.base+qf(),s=sym.toLowerCase();F.sym=sym;F.qq=o.fut?&quot;USDT&quot;:qf();F.st=&quot;conn&quot;;F.lim=o.lim0||o.lim;F.tw(g,s);
+  F.stop();const g=F.gen;
+  if(!o.fut)return F.run(g,sel.base+qf(),1);
+  const r=PFM.get(id+&quot;:&quot;+sel.base);if(r!==undefined)return F.run(g,r?r.sym:sel.base+&quot;USDT&quot;,r?r.f:1);
+  F.st=&quot;conn&quot;;bump();
+  pfFind(id,sel.base).then(x=>{if(g!==F.gen||!active()||!sel.on[id])return;F.run(g,x?x.sym:sel.base+&quot;USDT&quot;,x?x.f:1)})};
+ F.run=function(g,sym,f){
+  const s=sym.toLowerCase();F.sym=sym;F.f=f;F.book.S=f>1?OF.scaler(f):null;F.qq=o.fut?&quot;USDT&quot;:qf();F.st=&quot;conn&quot;;F.lim=o.lim0||o.lim;F.tw(g,s);
   let w;try{w=new WebSocket(o.ws(F.hi,s))}catch(e){F.st=&quot;retry&quot;;return F.retry(g)}
   F.ws=w;
   w.onopen=()=>{if(g!==F.gen)return;F.tries=0;F.snap(g,sym)};
   w.onmessage=e=>{if(g!==F.gen)return;let m;try{m=JSON.parse(e.data)}catch(x){return}const d=m.data||m;
-   if(d.e==&quot;depthUpdate&quot;){let pre=null;try{pre=spPre(F,d)}catch(x){}const r=F.book.ev(d.U,d.u,d.b,d.a,d.pu);if(r==&quot;gap&quot;)F.resync(g,sym);else{if(pre&amp;&amp;r==&quot;ok&quot;)try{spPost(F,pre)}catch(x){}bump()}}
-   else if(d.e==&quot;aggTrade&quot;){F.tr={p:+d.p,t:+d.T,s:d.m?&quot;sell&quot;:&quot;buy&quot;};try{spTrade(F,d)}catch(x){}bump()}};
+   if(d.e==&quot;depthUpdate&quot;){let pre=null;try{const S=F.book.S;pre=spPre(F,S?{b:S.peek(d.b,0),a:S.peek(d.a,1)}:d)}catch(x){}const r=F.book.ev(d.U,d.u,d.b,d.a,d.pu);if(r==&quot;gap&quot;)F.resync(g,sym);else{if(pre&amp;&amp;r==&quot;ok&quot;)try{spPost(F,pre)}catch(x){}bump()}}
+   else if(d.e==&quot;aggTrade&quot;){F.trd(d)}};
   w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st=&quot;retry&quot;;F.book.reset();bump();F.retry(g)};
   w.onerror=()=>{try{w.close()}catch(e){}}};
  // the perpetual: depth and trades live on different paths of the exchange, so the trades (needed to tell a pulled wall from an eaten one) come on a second connection
+ F.trd=function(d){const f=F.f||1,p=+d.p/f;F.tr={p,t:+d.T,s:d.m?&quot;sell&quot;:&quot;buy&quot;};try{const v=p*1e8;spTrade(F,{p:f>1?(d.m?Math.floor(v+1e-6):Math.ceil(v-1e-6))/1e8:p,q:+d.q*f,m:d.m})}catch(x){}bump()};
  F.tw=function(g,s){if(!o.wt||g!==F.gen)return;let w2;try{w2=new WebSocket(o.wt(s))}catch(e){return}
   F.ws2=w2;
   w2.onmessage=e=>{if(g!==F.gen)return;let m;try{m=JSON.parse(e.data)}catch(x){return}const d=m.data||m;
-   if(d.e==&quot;aggTrade&quot;){F.tr={p:+d.p,t:+d.T,s:d.m?&quot;sell&quot;:&quot;buy&quot;};try{spTrade(F,d)}catch(x){}bump()}};
+   if(d.e==&quot;aggTrade&quot;)F.trd(d)};
   w2.onclose=()=>{if(g!==F.gen||F.ws2!==w2)return;F.ws2=null;setTimeout(()=>{if(g===F.gen&amp;&amp;active()&amp;&amp;sel.on[id])F.tw(g,s)},3000)};
   w2.onerror=()=>{try{w2.close()}catch(e){}}};
  F.resync=function(g,sym){if(g!==F.gen||F.snapG===g)return;F.book.reset();F.st=&quot;conn&quot;;bump();F.snap(g,sym)};
@@ -2222,12 +2274,18 @@ function mkBn(id,o,qf=()=>sel.q){
 
 // ---------- Bybit: orderbook topic (snapshot, then changes), spot and perpetual ----------
 function mkBy(id,o,qf=()=>sel.q){
- const F={id,book:new OF.ByBook(o.depths[0]),st:&quot;off&quot;,ws:null,gen:0,tries:0,di:0,tr:null,pg:0,rt:0,sym:&quot;&quot;,qq:&quot;&quot;,snapAt:0};
- F.stop=function(keep){F.gen++;clearTimeout(F.rt);clearInterval(F.pg);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book=new OF.ByBook(o.depths[F.di]);F.tr=null;F.sp=null;if(!keep)F.st=&quot;off&quot;;bump()};
+ const F={id,book:new OF.ByBook(o.depths[0]),st:&quot;off&quot;,ws:null,gen:0,tries:0,di:0,tr:null,pg:0,rt:0,sym:&quot;&quot;,qq:&quot;&quot;,f:1,snapAt:0};
+ F.stop=function(keep){F.gen++;clearTimeout(F.rt);clearInterval(F.pg);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book=new OF.ByBook(o.depths[F.di]);if(F.f>1)F.book.S=OF.scaler(F.f);F.tr=null;F.sp=null;if(!keep)F.st=&quot;off&quot;;bump()};
  F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&amp;&amp;active()&amp;&amp;sel.on[id])F.start(true)},Math.min(30000,1500*(++F.tries)))};
  F.sub=function(){try{F.ws.send(JSON.stringify({op:&quot;subscribe&quot;,req_id:&quot;ob&quot;,args:[&quot;orderbook.&quot;+o.depths[F.di]+&quot;.&quot;+F.sym]}))}catch(e){}};
  F.start=function(keepDepth){
-  if(!keepDepth)F.di=0;F.stop();const g=F.gen,sym=o.perp?sel.base+&quot;USDT&quot;:sel.base+qf();F.sym=sym;F.qq=o.perp?&quot;USDT&quot;:qf();F.st=&quot;conn&quot;;
+  if(!keepDepth)F.di=0;F.stop();const g=F.gen;
+  if(!o.perp)return F.run(g,sel.base+qf(),1);
+  const r=PFM.get(id+&quot;:&quot;+sel.base);if(r!==undefined)return F.run(g,r?r.sym:sel.base+&quot;USDT&quot;,r?r.f:1);
+  F.st=&quot;conn&quot;;bump();
+  pfFind(id,sel.base).then(x=>{if(g!==F.gen||!active()||!sel.on[id])return;F.run(g,x?x.sym:sel.base+&quot;USDT&quot;,x?x.f:1)})};
+ F.run=function(g,sym,f){
+  F.sym=sym;F.f=f;F.book=new OF.ByBook(o.depths[F.di]);if(f>1)F.book.S=OF.scaler(f);F.qq=o.perp?&quot;USDT&quot;:qf();F.st=&quot;conn&quot;;
   let w;try{w=new WebSocket(o.url)}catch(e){F.st=&quot;retry&quot;;return F.retry(g)}
   F.ws=w;
   w.onopen=()=>{if(g!==F.gen)return;F.tries=0;F.sub();try{w.send(JSON.stringify({op:&quot;subscribe&quot;,req_id:&quot;tr&quot;,args:[&quot;publicTrade.&quot;+sym]}))}catch(e){}
@@ -2237,10 +2295,10 @@ function mkBy(id,o,qf=()=>sel.q){
     // a depth the exchange does not offer for this market is refused: try the next smaller one, and only call the coin unlisted after the last
     if(m.success===false&amp;&amp;m.req_id==&quot;ob&quot;){if(F.di<o.depths.length-1){F.di++;F.book=new OF.ByBook(o.depths[F.di]);F.sub()}else{F.st=&quot;nopair&quot;;F.stop(true);bump()}}return}
    const t=m.topic||&quot;&quot;;
-   if(t.indexOf(&quot;orderbook.&quot;)==0&amp;&amp;m.data){const d=m.data;
-    if(m.type==&quot;snapshot&quot;||d.u===1){F.snapAt=Date.now();if(F.book.msg(m.type,d)){bkTrunc(F.book);F.st=&quot;live&quot;;spReset(F);bump()}}
-    else{let ok=false;spApply(F,d.b,d.a,()=>{ok=F.book.msg(m.type,d)});if(ok){bkTrunc(F.book);F.st=&quot;live&quot;;bump()}}}
-   else if(t.indexOf(&quot;publicTrade.&quot;)==0&amp;&amp;m.data&amp;&amp;m.data.length){for(const y of m.data)spTrades(F,y.p,y.v);const x=m.data[m.data.length-1];F.tr={p:+x.p,t:+x.T,s:x.S==&quot;Buy&quot;?&quot;buy&quot;:&quot;sell&quot;};bump()}};
+   if(t.indexOf(&quot;orderbook.&quot;)==0&amp;&amp;m.data){const d=m.data,S=F.book.S;
+    if(m.type==&quot;snapshot&quot;||d.u===1){F.snapAt=Date.now();if(F.book.msg(m.type,d)){if(!S)bkTrunc(F.book);F.st=&quot;live&quot;;spReset(F);bump()}}
+    else{let ok=false;spApply(F,S?S.peek(d.b,0):d.b,S?S.peek(d.a,1):d.a,()=>{ok=F.book.msg(m.type,d)});if(ok){if(!S)bkTrunc(F.book);F.st=&quot;live&quot;;bump()}}}
+   else if(t.indexOf(&quot;publicTrade.&quot;)==0&amp;&amp;m.data&amp;&amp;m.data.length){const f=F.f||1;for(const y of m.data)spTrades(F,+y.p/f,+y.v*f);const x=m.data[m.data.length-1];F.tr={p:+x.p/f,t:+x.T,s:x.S==&quot;Buy&quot;?&quot;buy&quot;:&quot;sell&quot;};bump()}};
   w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st=&quot;retry&quot;;F.book.reset();bump();F.retry(g)};
   w.onerror=()=>{try{w.close()}catch(e){}}};
  return F}
@@ -2841,7 +2899,7 @@ function side(){
  for(let i=0;i<EXS.length;i++){const e=EXS[i],on=!!sel.on[e.id],bk=VB(e.id);let st=!on?&quot;off&quot;:!active()?&quot;paused&quot;:VS(e.id),bb=&quot;&quot;;
   if(st==&quot;live&quot;&amp;&amp;OF.live({on:true,book:bk})){const b=OF.best(bk),c=bk.cover(),mid=(b.bb+b.ba)/2;
    const lo=c.lo!=null?&quot;−&quot;+((b.bb-c.lo)/mid*100).toFixed(2)+&quot;%&quot;:&quot;full&quot;,hi=c.hi!=null?&quot;+&quot;+((c.hi-b.ba)/mid*100).toFixed(2)+&quot;%&quot;:&quot;full&quot;;
-   bb='<div class=&quot;s&quot;>Best bid '+OF.fmtP(b.bb,OF.D())+' · ask '+OF.fmtP(b.ba,OF.D())+'</div><div class=&quot;s&quot;>Feed reaches '+lo+' / '+hi+'</div>';
+   bb='<div class=&quot;s&quot;>Best bid '+OF.fmtP(b.bb,OF.D())+' · ask '+OF.fmtP(b.ba,OF.D())+'</div><div class=&quot;s&quot;>Feed reaches '+lo+' / '+hi+'</div>'+(FD[e.id]&amp;&amp;FD[e.id].f>1?'<div class=&quot;s&quot;>Contract = '+FD[e.id].f.toLocaleString(&quot;en-US&quot;)+' '+sel.base+': prices ÷ '+FD[e.id].f.toLocaleString(&quot;en-US&quot;)+', sizes × '+FD[e.id].f.toLocaleString(&quot;en-US&quot;)+'</div>':'');
    if(e.note&amp;&amp;!(e.id==&quot;cb&quot;&amp;&amp;sel.q==&quot;ALL&quot;))bb+='<div class=&quot;s&quot;>'+e.note+'</div>';
    if(e.perp&amp;&amp;R&amp;&amp;!P.some(r=>r.xs.includes(i)))bb+='<div class=&quot;s&quot; style=&quot;color:#ffb703&quot;>Price is far from spot (different contract size), not shown</div>'}
   if(on&amp;&amp;active()&amp;&amp;nOf(e.id)>1)bb+='<div class=&quot;s&quot;>Pairs: '+vfs(e.id).map((F,k)=>qList(e.id)[k]+' '+(F.st==&quot;live&quot;?&quot;✓&quot;:F.st==&quot;nopair&quot;?&quot;✗ not listed&quot;:F.st==&quot;blocked&quot;?&quot;✗ blocked&quot;:&quot;…&quot;)).join(&quot; · &quot;)+'</div>';
@@ -3032,7 +3090,7 @@ function lnRow(ask,k){
  const rows=ask?R.A:R.B,sk=R.sk,bk=ask?Math.ceil(k/sk)*sk:Math.floor(k/sk)*sk;let r=-1;
  for(let i=0;i<rows.length&amp;&amp;i<N;i++)if(rows[i].k===bk){r=i;break}
  if(r<0)return null;
- const b=cv.getBoundingClientRect(),midTop=HEAD+N*RH,y=ask?midTop-(r+1)*RH:midTop+MID+r*RH,c=cols.find(q=>q.xi==-1||EXS[q.xi].id==sel.sx)||cols[0];
+ const b=cv.getBoundingClientRect(),midTop=HEAD+N*RH,y=ask?midTop-(r+1)*RH:midTop+MID+r*RH,c=cols.find(q=>q.xi==-1?sel.sx!=&quot;perp&quot;&amp;&amp;!spPerp(sel.sx):(sel.sx==&quot;spot&quot;?!EXS[q.xi].perp:sel.sx==&quot;perp&quot;?EXS[q.xi].perp:EXS[q.xi].id==sel.sx))||cols[0];
  if(b.top+y+RH<0||b.top+y>innerHeight)return null;
  return{top:b.top+y,cy:b.top+y+RH/2,left:b.left,w:b.width,right:b.right,bx:b.left+c.bx,bw:c.bwid}}
 // ---- wall episodes
@@ -3080,7 +3138,7 @@ function hmKick(){if(!LN.raf&amp;&amp;(LN.mode==&quot;side&quot;||LN.fdraw)){LN.
 const hmKey=e=>(e.ask?&quot;1:&quot;:&quot;0:&quot;)+(e.ask?Math.ceil(e.k/R.sk)*R.sk:Math.floor(e.k/R.sk)*R.sk);
 const hmDur=ms=>{const x=Math.max(0,Math.round(ms/1e3));return x<90?x+&quot; s&quot;:Math.floor(x/60)+&quot; min&quot;+(x%60?&quot; &quot;+(x%60)+&quot; s&quot;:&quot;&quot;)};
 const HM_ASK=[255,92,108],HM_BID=[47,209,139];
-function hmMatch(e){return e.b===sel.base&amp;&amp;(e.x||&quot;bn&quot;)===sel.sx&amp;&amp;(spPerp(e.x)||sel.q==&quot;ALL&quot;||e.q===sel.q)}
+function hmMatch(e){return e.b===sel.base&amp;&amp;spIn(sel.sx,e.x||&quot;bn&quot;)&amp;&amp;(spPerp(e.x)||sel.q==&quot;ALL&quot;||e.q===sel.q)}
 function hmFrame(){
  LN.raf=0;
  if(LN.mode!=&quot;side&quot;||!R||!LN.w){hmFxDraw(Date.now());if(LN.fdraw)LN.raf=requestAnimationFrame(hmFrame);return}
@@ -3107,7 +3165,7 @@ function hmDraw(now,force){
  // the bars go on their own layer: the old end fades out
  let off=LN.off;if(!off)off=LN.off=document.createElement(&quot;canvas&quot;);const ow=Math.round(Wp*d),oh=Math.round(PH*d);if(off.width!==ow||off.height!==oh){off.width=ow;off.height=oh}
  const o=off.getContext(&quot;2d&quot;);o.setTransform(d,0,0,d,0,0);o.clearRect(0,0,Wp,PH);
- const hit=LN.hit;hit.length=0;const ends=[];let pulled=0,pamt=0,pcoin=0;
+ const hit=LN.hit;hit.length=0;const ends=[],lv={};let pulled=0,pamt=0,pcoin=0;
  for(let i=0;i<EPS.length;i++){const e=EPS[i];if(!hmMatch(e))continue;
   const te=e.te||now;if(now-te>Wms)continue;
   if(e.out==&quot;pulled&quot;&amp;&amp;e.te){pulled++;pamt+=e.amt;pcoin+=e.amt/e.p}
@@ -3117,12 +3175,13 @@ function hmDraw(now,force){
   const g=o.createLinearGradient(x0,0,x1,0);g.addColorStop(0,&quot;rgba(&quot;+col+&quot;,&quot;+Math.min(.95,a*(live?1.25:1))+&quot;)&quot;);g.addColorStop(1,&quot;rgba(&quot;+col+&quot;,&quot;+a*.75+&quot;)&quot;);
   o.fillStyle=g;o.beginPath();o.roundRect?o.roundRect(x0,y+3,w,RH-6,3):o.rect(x0,y+3,w,RH-6);o.fill();
   o.fillStyle=&quot;rgba(255,255,255,&quot;+(.10+.1*e.big)+&quot;)&quot;;o.fillRect(x0,y+3,w,1);
-  if(live){o.save();o.shadowColor=&quot;rgba(&quot;+col+&quot;,.9)&quot;;o.shadowBlur=8;o.fillStyle=&quot;rgba(&quot;+col+&quot;,.95)&quot;;o.fillRect(x0,y+3,2.5,RH-6);o.restore()}
+  if(live){(lv[col]||(lv[col]=[])).push(x0,y+3)}
   else if(e.out==&quot;?&quot;){const p=.5+.5*Math.sin(now/90);o.save();o.shadowColor=&quot;rgba(255,183,3,.9)&quot;;o.shadowBlur=10;o.fillStyle=&quot;rgba(255,201,77,&quot;+(.6+.4*p)+&quot;)&quot;;o.fillRect(x0,y+3,2.5,RH-6);o.restore()}
   else if(e.out==&quot;pulled&quot;){o.strokeStyle=&quot;rgba(255,201,77,.75)&quot;;o.lineWidth=1;o.setLineDash([3,3]);o.beginPath();o.rect(x0+.5,y+3.5,Math.max(1,w-1),RH-7);o.stroke();o.setLineDash([])}
   else if(e.out==&quot;traded&quot;){o.fillStyle=&quot;rgba(210,255,235,.9)&quot;;o.fillRect(x0,y+3,2.5,RH-6)}
   if(w>56&amp;&amp;e.out!=&quot;pulled&quot;&amp;&amp;e.pk>=2.5*e.T){o.fillStyle=&quot;rgba(255,255,255,.72)&quot;;o.font=&quot;600 10.5px &quot;+MONO;o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.fillText(hmAmt(e.pk,e.k,1),x0+8,y+RH/2+.5)}
   hit.push({x0,x1:e.out==&quot;pulled&quot;&amp;&amp;e.te?Math.max(x1,x0+19):x1,y:TO+y,e});if(e.out==&quot;pulled&quot;&amp;&amp;e.te)ends.push({e,x0,y})}
+ for(const col in lv){const l=lv[col];o.save();o.shadowColor=&quot;rgba(&quot;+col+&quot;,.9)&quot;;o.shadowBlur=8;o.fillStyle=&quot;rgba(&quot;+col+&quot;,.95)&quot;;o.beginPath();for(let i=0;i<l.length;i+=2)o.rect(l[i],l[i+1],2.5,RH-6);o.fill();o.restore()}
  o.globalCompositeOperation=&quot;destination-out&quot;;const fg=o.createLinearGradient(Wp*.78,0,Wp,0);fg.addColorStop(0,&quot;rgba(0,0,0,0)&quot;);fg.addColorStop(1,&quot;rgba(0,0,0,1)&quot;);o.fillStyle=fg;o.fillRect(Wp*.78,0,Wp*.22,PH);o.globalCompositeOperation=&quot;source-over&quot;;
  q.drawImage(off,0,TO,Wp,PH);
  q.strokeStyle=&quot;rgba(255,255,255,.07)&quot;;q.lineWidth=1;q.beginPath();q.moveTo(.5,TO-4);q.lineTo(.5,TO+PH);q.stroke();
@@ -3325,7 +3384,7 @@ window.addEventListener(&quot;resize&quot;,()=>{lnFxSize();LN.pcache=&quot;&quot
 // Every pulled wall is added to the price zone it was in (a zone is about 0.2% of the price, like 48,900 to 49,000 for a coin at 49,000).
 // The sums are kept for 12 to 24 hours, also when the page is closed, and they can be cleared by hand.
 const ZN={d:new Map(),ver:0,dirty:0,sv:0,aggK:&quot;&quot;,agg:null,last:null};
-const ZN_GEN=12*36e5,ZN_KEY=&quot;o.zn&quot;,ZN_SZ=[2,5,10],ZN_NB=16,ZN_MAXI=1500;
+const ZN_GEN=12*36e5,ZN_KEY=&quot;o.zn&quot;,ZN_SZ=[2,5,10],ZN_NB=40,ZN_MAXI=1500;
 const znNice=v=>{const e=Math.pow(10,Math.floor(Math.log10(v))),m=v/e;return(m<1.414?1:m<3.162?2:m<7.071?5:10)*e};
 const znDec=w=>Math.max(0,Math.min(9,Math.ceil(-Math.log10(w)-1e-9)));
 const znP=(v,dec)=>v.toLocaleString(&quot;en-US&quot;,{minimumFractionDigits:dec,maximumFractionDigits:dec});
@@ -3334,21 +3393,27 @@ function znRoll(z,now){while(now-z.g>ZN_GEN){z.p=z.c;z.pt0=z.t0;z.c=new Map();z.
 // a bucket is one fine step of the price: [bids $, asks $, bids n, asks n, last time, bids coins, asks coins]
 function znAdd(e){
  const p=e.k/1e8;if(!(p>0)||!(e.gone>0))return;
- const zk=znKey(e.b,e.x);let z=ZN.d.get(zk);if(!z){z={fs:znNice(p*4e-4),g:e.t,t0:0,pt0:0,c:new Map(),p:new Map(),lw:0};ZN.d.set(zk,z)}
+ const zk=znKey(e.b,e.x);let z=ZN.d.get(zk);if(!z){let sib=ZN.d.get(e.b);if(!sib)for(const[k,v]of ZN.d)if(k.split(&quot;|&quot;)[0]===e.b){sib=v;break}   // the exchanges of one coin share the size of a bucket, so they can be added up
+  z={fs:sib&amp;&amp;sib.fs>0?sib.fs:znNice(p*4e-4),g:e.t,t0:0,pt0:0,c:new Map(),p:new Map(),lw:0};ZN.d.set(zk,z)}
  znRoll(z,e.t);
  const i=Math.floor(p/z.fs+1e-7);let r=z.c.get(i);if(!r){r=[0,0,0,0,0,0,0];z.c.set(i,r)}
  const a=e.ask?1:0;r[a]+=e.gone;r[2+a]++;r[4]=e.t;r[5+a]+=e.gone/p;if(!z.t0)z.t0=e.t;z.lw=e.t;
  ZN.ver++;ZN.dirty=1;ZN.last={b:zk,i,t:e.t}}
 // the zones of one coin: m fine steps each; zs maps the zone number to the same seven numbers, added up
-function znAgg(base,m,px){
- const z=ZN.d.get(base);
- if(!z){const fs=znNice(px*4e-4);return{w:fs*m,fs,m,zs:new Map(),tu:0,tn:0,tc:0,since:0}}
- znRoll(z,Date.now());
- const key=base+&quot;|&quot;+m+&quot;|&quot;+ZN.ver;if(ZN.aggK===key)return ZN.agg;
- const zs=new Map();let tu=0,tn=0,tc=0;
- for(const mp of[z.p,z.c])for(const[i,r]of mp){const zi=Math.floor(i/m);let q=zs.get(zi);if(!q){q=[0,0,0,0,0,0,0];zs.set(zi,q)}
-  for(let j=0;j<4;j++)q[j]+=r[j];if(r[4]>q[4])q[4]=r[4];q[5]+=r[5];q[6]+=r[6];tu+=r[0]+r[1];tn+=r[2]+r[3];tc+=r[5]+r[6]}
- const ag={w:z.fs*m,fs:z.fs,m,zs,tu,tn,tc,since:z.pt0||z.t0};ZN.aggK=key;ZN.agg=ag;return ag}
+// zk: &quot;BTC&quot; (Binance), &quot;BTC|cb&quot; (one exchange), or &quot;BTC|spot&quot; / &quot;BTC|perp&quot; (all of those exchanges added up)
+const znMem=zk=>{const[b,v]=zk.split(&quot;|&quot;),a=[];if(v==&quot;spot&quot;||v==&quot;perp&quot;){for(const[k,z]of ZN.d){const q=k.split(&quot;|&quot;);if(q[0]===b&amp;&amp;spIn(v,q[1]||&quot;bn&quot;))a.push(z)}}else{const z=ZN.d.get(zk);if(z)a.push(z)}return a};
+const znHas=(zk,k)=>{if(zk===k)return true;const[b,v]=zk.split(&quot;|&quot;),q=k.split(&quot;|&quot;);return(v==&quot;spot&quot;||v==&quot;perp&quot;)&amp;&amp;q[0]===b&amp;&amp;spIn(v,q[1]||&quot;bn&quot;)};
+function znAgg(zk,m,px){
+ const ms=znMem(zk);
+ if(!ms.length){const fs=znNice(px*4e-4);return{w:fs*m,fs,m,zs:new Map(),tu:0,tn:0,tc:0,since:0}}
+ const now=Date.now();for(const z of ms)znRoll(z,now);
+ const key=zk+&quot;|&quot;+m+&quot;|&quot;+ZN.ver;if(ZN.aggK===key)return ZN.agg;
+ const fs=ms[0].fs,zs=new Map();let tu=0,tn=0,tc=0,since=0;
+ for(const z of ms){const f=z.fs/fs;   // a bucket of another size is placed by its middle
+  for(const mp of[z.p,z.c])for(const[i,r]of mp){const ii=f===1?i:Math.floor((i+.5)*f),zi=Math.floor(ii/m);let q=zs.get(zi);if(!q){q=[0,0,0,0,0,0,0];zs.set(zi,q)}
+   for(let j=0;j<4;j++)q[j]+=r[j];if(r[4]>q[4])q[4]=r[4];q[5]+=r[5];q[6]+=r[6];tu+=r[0]+r[1];tn+=r[2]+r[3];tc+=r[5]+r[6]}
+  const s0=z.pt0||z.t0;if(s0&amp;&amp;(!since||s0<since))since=s0}
+ const ag={w:fs*m,fs,m,zs,tu,tn,tc,since};ZN.aggK=key;ZN.agg=ag;return ag}
 function znSave(){
  if(!ZN.dirty)return;ZN.dirty=0;ZN.sv=Date.now();
  try{const bs=[...ZN.d].filter(([b,z])=>z.c.size||z.p.size).sort((a,b)=>b[1].lw-a[1].lw).slice(0,ZN_NB),o={};
@@ -3359,7 +3424,7 @@ function znLoad(){
  try{const o=JSON.parse(localStorage[ZN_KEY]||&quot;{}&quot;),now=Date.now();
   for(const b in o){const v=o[b];if(!v||!(v.fs>0)||!(v.g>0)||now-v.g>2*ZN_GEN)continue;
    ZN.d.set(b,{fs:v.fs,g:v.g,t0:v.t0||0,pt0:v.pt0||0,lw:v.lw||0,c:new Map(v.c||[]),p:new Map(v.p||[])})}}catch(e){}}
-function znReset(b){const z=ZN.d.get(b);if(!z)return;z.c=new Map();z.p=new Map();z.t0=0;z.pt0=0;z.g=Date.now();ZN.ver++;ZN.dirty=1;ZN.last=null;znSave()}
+function znReset(zk){const ms=znMem(zk);if(!ms.length)return;for(const z of ms){z.c=new Map();z.p=new Map();z.t0=0;z.pt0=0;z.g=Date.now()}ZN.ver++;ZN.dirty=1;ZN.last=null;znSave()}
 znLoad();
 addEventListener(&quot;pagehide&quot;,znSave);document.addEventListener(&quot;visibilitychange&quot;,()=>{if(document.hidden)znSave()});
 // the Zones tab: the zones around the price, higher prices on top like the Ladder
@@ -3379,7 +3444,7 @@ function znDraw(now){
  for(let i=0;i<Z;i++){const zi=top-i,y=TO+i*RH,r=ag.zs.get(zi),cur=zi==zc;
   if(i%2==0){q.fillStyle=&quot;rgba(255,255,255,.018)&quot;;q.fillRect(0,y,Wp,RH)}
   if(cur){q.fillStyle=&quot;rgba(255,183,3,.09)&quot;;q.fillRect(0,y,Wp,RH);q.fillStyle=&quot;#ffc94d&quot;;q.fillRect(0,y+2,2.5,RH-4)}
-  if(anim&amp;&amp;ZN.last&amp;&amp;ZN.last.b==ZK()&amp;&amp;Math.floor(ZN.last.i/m)==zi){const u=(now-ZN.last.t)/1300;if(u<1){q.fillStyle=&quot;rgba(255,201,77,&quot;+.34*(1-u)+&quot;)&quot;;q.fillRect(0,y,Wp,RH)}}
+  if(anim&amp;&amp;ZN.last&amp;&amp;znHas(ZK(),ZN.last.b)&amp;&amp;Math.floor(ZN.last.i/m)==zi){const u=(now-ZN.last.t)/1300;if(u<1){q.fillStyle=&quot;rgba(255,201,77,&quot;+.34*(1-u)+&quot;)&quot;;q.fillRect(0,y,Wp,RH)}}
   if(LN.zh===zi){q.fillStyle=&quot;rgba(255,183,3,.13)&quot;;q.fillRect(0,y,Wp,RH)}
   q.font=(cur?&quot;700 &quot;:&quot;500 &quot;)+&quot;10.5px &quot;+MONO;q.textAlign=&quot;left&quot;;q.fillStyle=cur?&quot;#ffd58a&quot;:r?&quot;#a9b5d4&quot;:&quot;#4a5578&quot;;
   q.fillText(znP(zi*w,dec)+&quot;–&quot;+znP((zi+1)*w,dec),7,y+RH/2+.5);
@@ -3516,7 +3581,7 @@ function picSpHm(){
   o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.font=&quot;700 34px &quot;+PF;o.fillStyle=&quot;#ffffff&quot;;o.fillText(sel.base,PX,82);
   const bw=o.measureText(sel.base).width;o.font=&quot;500 20px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;/ &quot;+pair,PX+bw+10,84);
   o.textAlign=&quot;right&quot;;o.font=&quot;700 30px &quot;+MONO;o.fillStyle=lt?(lt.s==&quot;buy&quot;?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;):&quot;#e6ebf7&quot;;o.fillText(OF.fmtP(px,pd),W-PX,80);
-  o.textAlign=&quot;left&quot;;o.font=&quot;500 13px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(spName()+&quot; book · big orders over the last &quot;+wl+&quot; · now is on the left of the heatmap&quot;,PX,108);
+  o.textAlign=&quot;left&quot;;o.font=&quot;500 13px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText((spAgg()?spName():spName()+&quot; book&quot;)+&quot; · big orders over the last &quot;+wl+&quot; · now is on the left of the heatmap&quot;,PX,108);
   o.save();picRR(o,x0,top,CW,ph,12);o.fillStyle=&quot;rgba(7,11,26,.8)&quot;;o.fill();o.clip();o.drawImage(L,0,0,L.width,L.height,x0,top,CW,ph);o.restore();
   o.strokeStyle=&quot;#1f2a4a&quot;;o.lineWidth=1;picRR(o,x0+.5,top+.5,CW-1,ph-1,12);o.stroke();
   o.save();picRR(o,x1,top,HW,ph,12);const g=o.createLinearGradient(0,top,0,top+ph);g.addColorStop(0,&quot;#0f1630&quot;);g.addColorStop(1,&quot;#0b1124&quot;);o.fillStyle=g;o.fill();o.clip();o.drawImage(Hm,0,0,Hm.width,Hm.height,x1,top,HW,ph);o.restore();
@@ -3540,7 +3605,7 @@ function picSpZn(){
   o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.font=&quot;700 34px &quot;+PF;o.fillStyle=&quot;#ffffff&quot;;o.fillText(sel.base,PX,82);
   const bw=o.measureText(sel.base).width;o.font=&quot;500 20px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;/ &quot;+pair,PX+bw+10,84);
   o.textAlign=&quot;right&quot;;o.font=&quot;700 30px &quot;+MONO;o.fillStyle=&quot;#e6ebf7&quot;;o.fillText(OF.fmtP(mid*OF.SC,pd),W-PX,80);
-  o.textAlign=&quot;left&quot;;o.font=&quot;500 13px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;Big orders pulled from the &quot;+spName()+&quot; book, added up per price zone&quot;,PX,108);
+  o.textAlign=&quot;left&quot;;o.font=&quot;500 13px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;Big orders pulled from &quot;+spBk()+&quot;, added up per price zone&quot;,PX,108);
   o.font=&quot;600 11.5px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(ag.tn?&quot;PULLED SINCE &quot;+znWhen(ag.since).toUpperCase():&quot;PULLED&quot;,PX,138);
   o.font=&quot;700 26px &quot;+MONO;o.fillStyle=&quot;#ffc94d&quot;;const big=ag.tn?fmt(tot):&quot;nothing yet&quot;;o.fillText(big,PX,164);
   const bt=o.measureText(big).width;o.font=&quot;500 14px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(ag.tn?&quot;in &quot;+ag.tn+&quot; wall&quot;+(ag.tn>1?&quot;s&quot;:&quot;&quot;):&quot;&quot;,PX+bt+12,165);
@@ -3557,7 +3622,7 @@ function picSpZn(){
     o.textAlign=&quot;right&quot;;o.font=&quot;700 15px &quot;+MONO;o.fillStyle=&quot;#ffe3a3&quot;;o.fillText(fmt(t),W-PX,cy+.5)}}
   const ny=tp+Z*RW+14;o.textAlign=&quot;left&quot;;o.font=&quot;500 11px &quot;+PF;o.fillStyle=&quot;#6c7aa3&quot;;
   o.fillText(&quot;Green is bid walls that were pulled, red is ask walls. A pulled wall is a big order that left the book without being traded:&quot;,PX,ny+6);
-  o.fillText(&quot;a clue, not proof. &quot;+spName()+&quot; only, walls within 3% of the price. One zone is about &quot;+(w/mid*100).toFixed(2)+&quot;% of the price.&quot;,PX,ny+24);
+  o.fillText(&quot;a clue, not proof. &quot;+spName()+(spAgg()?&quot; added together&quot;:&quot; only&quot;)+&quot;, walls within 3% of the price. One zone is about &quot;+(w/mid*100).toFixed(2)+&quot;% of the price.&quot;,PX,ny+24);
   picFoot(o,PX,ny+40,W-2*PX)}}}
 // the finished picture: as big as the content (Auto), or put in the middle of a square or a 4:5 frame
 function picCanvas(pc){
