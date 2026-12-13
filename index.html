@@ -1607,7 +1607,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:13px/1.
 body{display:flex;flex-direction:column;overflow:hidden}
 button,select,input{font:inherit;color:inherit}
 .mut{color:var(--mut)}.pos{color:var(--up)}.neg{color:var(--dn)}
-#bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 150px 10px 14px;border-bottom:1px solid var(--line);background:#0d1328}
+#bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:9px 150px 9px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#10183a,#0c1226)}
 .grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .ttl{font-weight:700;letter-spacing:.04em;color:var(--ac);margin-right:2px}
 .seg button,.chip{background:none;border:1px solid var(--line);color:var(--mut);padding:5px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
@@ -1620,7 +1620,17 @@ button,select,input{font:inherit;color:inherit}
 #exs button{padding:5px 7px}#exs button i{margin-right:5px}
 .pt{margin:8px 0 2px;font-weight:600;font-size:12px}.pt:first-child{margin-top:0}
 select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-width:0}
-#sym{width:96px;text-transform:uppercase;font-weight:600}
+#sym{width:92px;text-transform:uppercase;font-weight:600}
+#vw{gap:0;padding:2px;border:1px solid var(--line);border-radius:10px;background:#0a0f1e}#vw button{border:0;border-radius:8px;padding:4px 12px}#vw button.on{background:#ff8a2a24;color:#ffd2a8;box-shadow:inset 0 0 0 1px #ff8a2a66}
+#symg{gap:0;border:1px solid var(--line);border-radius:10px;background:#0a0f1e;padding:0 4px 0 2px}#symg:focus-within{border-color:#34447a}#symg input,#symg select{border:0;background:none;border-radius:8px}#symg .mut{opacity:.6}
+#stb{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:10px}#stb .gi{opacity:.85}#stb[aria-expanded=true]{border-color:#ff8a2a77;color:#ffd2a8;background:#ff8a2a1f}
+#stb .dots{display:inline-flex;gap:3px;align-items:center}#stb .dots:empty{display:none}#stb .dots i{width:7px;height:7px;border-radius:50%;display:block}
+#stg{position:fixed;z-index:70;background:#0e1530;border:1px solid #34447a;border-radius:14px;box-shadow:0 18px 48px #000c;padding:12px 16px 16px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+#stg[hidden]{display:none}body.scv #stg,body.scv #stb{display:none}
+#stg .sh{display:flex;align-items:center;justify-content:space-between}#stg .sh b{font-size:14px}#stg .sh .chip{padding:2px 9px}
+#stg .sc h4{margin:0 0 8px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:700}
+#stg .sg{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}#stg .fl{display:flex;flex-direction:column;gap:4px;min-width:0}#stg .fl>span{font-size:11px;color:var(--mut)}#stg .fl select{width:100%}#stg .fl small{font-size:11px}
+#stg #exs{gap:6px}
 #chips{gap:2px 3px}#chips .chip{padding:3px 9px;font-size:12px}
 #chips .tb{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 #chips .tb .chip{border:0;border-radius:0;background:none;padding:3px 0 3px 6px}
@@ -1636,7 +1646,7 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
 #cs .r b{min-width:62px;font-weight:700}#cs .r .v{margin-left:auto;color:var(--mut);font-size:12px}
 #cs .r .t{font-size:11px;color:var(--mut)}#cs .r.cur b{color:#ffd2a8}
 #cs .r:hover,#cs .r.hot{background:#1b2750}#cs .none{padding:10px 8px;color:var(--mut)}
-#live{font-size:11px;display:flex;gap:6px;align-items:center;color:var(--mut);margin-left:auto}
+#live{font-size:11px;display:flex;gap:6px;align-items:center;color:var(--mut);margin-left:0}
 #live i{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block}
 #live.ok i{background:var(--up);box-shadow:0 0 8px var(--up)}#live.poll i{background:#ffb703}
 #main{flex:1;min-height:0;display:flex}
@@ -1790,16 +1800,22 @@ body.nodd #bxdd,body.noex #bxex{display:none}body.nosd #side{display:none!import
 <div id=&quot;bar&quot;>
  <div class=&quot;grp&quot;><span class=&quot;ttl&quot;>Orderflow</span></div>
  <div class=&quot;grp seg&quot; id=&quot;vw&quot; title=&quot;Ladder: the live order books of one coin. Scanner: which Binance coins have the most one-sided order book. Both: Ladder and Scanner on one screen, click a coin in the Scanner to see its books&quot;></div>
- <button class=&quot;chip lo&quot; id=&quot;sdt&quot; aria-pressed=&quot;true&quot; title=&quot;Hide the whole right-hand column (Depth delta, Exchanges and Display) to give the panels more room&quot;>Hide side panel</button>
- <div class=&quot;grp lo&quot;><input id=&quot;sym&quot; type=&quot;text&quot; autocomplete=&quot;off&quot; autocapitalize=&quot;characters&quot; spellcheck=&quot;false&quot; placeholder=&quot;Search coin&quot; aria-label=&quot;Coin&quot; title=&quot;Search any Binance coin: type a few letters, for example PEPE or SOL (Ctrl+K)&quot;><span class=&quot;mut&quot;>/</span><select id=&quot;qt&quot; aria-label=&quot;Quote&quot; title=&quot;The pair every spot exchange loads: BTC/USDT, BTC/USDC, BTC/FDUSD or BTC/USD. All stables loads every stable pair an exchange has and adds them together. An exchange that does not list a pair says so. The perpetual books always use USDT&quot;></select></div>
+ <div class=&quot;grp lo&quot; id=&quot;symg&quot;><input id=&quot;sym&quot; type=&quot;text&quot; autocomplete=&quot;off&quot; autocapitalize=&quot;characters&quot; spellcheck=&quot;false&quot; placeholder=&quot;Search coin&quot; aria-label=&quot;Coin&quot; title=&quot;Search any Binance coin: type a few letters, for example PEPE or SOL (Ctrl+K)&quot;><span class=&quot;mut&quot;>/</span><select id=&quot;qt&quot; aria-label=&quot;Quote&quot; title=&quot;The pair every spot exchange loads: BTC/USDT, BTC/USDC, BTC/FDUSD or BTC/USD. All stables loads every stable pair an exchange has and adds them together. An exchange that does not list a pair says so. The perpetual books always use USDT&quot;></select></div>
  <div class=&quot;grp lo&quot; id=&quot;chips&quot;></div>
- <div class=&quot;grp seg lo&quot; id=&quot;exs&quot; title=&quot;Which exchanges to include&quot;></div>
- <div class=&quot;grp seg lo&quot; id=&quot;md&quot;></div>
- <div class=&quot;grp lo&quot;><span class=&quot;mut&quot;>Step</span><select id=&quot;st&quot; title=&quot;Group nearby prices into one row. Auto picks a step that fits the screen&quot;></select></div>
- <div class=&quot;grp lo&quot;><span class=&quot;mut&quot;>Range</span><select id=&quot;rg&quot; title=&quot;Show this share of the price on each side, for example ±1%. The step and the number of rows follow the price by themselves. Off: use Step and Rows yourself&quot;></select><span class=&quot;mut&quot; id=&quot;rgt&quot;></span></div>
- <div class=&quot;grp lo&quot;><span class=&quot;mut&quot;>Rulers</span><select id=&quot;rl&quot; title=&quot;Keep both depth rulers at this distance from the price. They move by themselves as the price moves. Dragging either ruler sets this too&quot;></select></div>
- <div class=&quot;grp lo&quot;><span class=&quot;mut&quot;>Rows</span><select id=&quot;rw&quot; title=&quot;How many price rows to show on each side of the price. With Range on, this is the most rows shown&quot;></select></div>
+ <button class=&quot;chip lo&quot; id=&quot;stb&quot; aria-expanded=&quot;false&quot; aria-haspopup=&quot;dialog&quot; aria-controls=&quot;stg&quot; title=&quot;Exchanges, how the books are shown, price steps, range, rulers, rows and layout&quot;><svg class=&quot;gi&quot; width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 14 14&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;><path d=&quot;M1.5 3.5h6M10.5 3.5h2M1.5 10.5h2M6.5 10.5h6&quot;/><circle cx=&quot;9&quot; cy=&quot;3.5&quot; r=&quot;1.6&quot;/><circle cx=&quot;5&quot; cy=&quot;10.5&quot; r=&quot;1.6&quot;/></svg><span>Settings</span><span class=&quot;dots&quot; id=&quot;stx&quot;></span></button>
  <div id=&quot;live&quot;><i></i><span id=&quot;lt&quot;>connecting</span></div>
+</div>
+<div id=&quot;stg&quot; role=&quot;dialog&quot; aria-label=&quot;Orderflow settings&quot; hidden>
+ <div class=&quot;sh&quot;><b>Settings</b><button class=&quot;chip&quot; id=&quot;stc&quot; aria-label=&quot;Close settings&quot;>✕</button></div>
+ <div class=&quot;sc&quot;><h4>Exchanges</h4><div class=&quot;grp seg&quot; id=&quot;exs&quot; title=&quot;Which exchanges to include&quot;></div></div>
+ <div class=&quot;sc&quot;><h4>Books</h4><div class=&quot;grp seg&quot; id=&quot;md&quot;></div></div>
+ <div class=&quot;sc&quot;><h4>Price rows</h4><div class=&quot;sg&quot;>
+  <label class=&quot;fl&quot;><span>Step</span><select id=&quot;st&quot; title=&quot;Group nearby prices into one row. Auto picks a step that fits the screen&quot;></select></label>
+  <label class=&quot;fl&quot;><span>Range</span><select id=&quot;rg&quot; title=&quot;Show this share of the price on each side, for example ±1%. The step and the number of rows follow the price by themselves. Off: use Step and Rows yourself&quot;></select><small class=&quot;mut&quot; id=&quot;rgt&quot;></small></label>
+  <label class=&quot;fl&quot;><span>Rulers</span><select id=&quot;rl&quot; title=&quot;Keep both depth rulers at this distance from the price. They move by themselves as the price moves. Dragging either ruler sets this too&quot;></select></label>
+  <label class=&quot;fl&quot;><span>Rows</span><select id=&quot;rw&quot; title=&quot;How many price rows to show on each side of the price. With Range on, this is the most rows shown&quot;></select></label>
+ </div></div>
+ <div class=&quot;sc&quot;><h4>Layout</h4><div class=&quot;grp&quot;><button class=&quot;chip&quot; id=&quot;sdt&quot; aria-pressed=&quot;true&quot; title=&quot;Hide the whole right-hand column (Depth delta, Exchanges and Display) to give the panels more room&quot;>Hide side panel</button></div></div>
 </div>
 <div id=&quot;main&quot;>
  <div id=&quot;lw&quot;>
@@ -2178,7 +2194,7 @@ function spTrades(F,p,q,sd){p=+p;q=+q;if(!(p>0&amp;&amp;q>0))return;tsMk(F,p,q,s
 function bkTrunc(B){const D=B.depth;for(const bid of [true,false]){const m=bid?B.bids:B.asks;let ex=m.size-D;while(ex-->0){let w=null;for(const k of m.keys())if(w==null||(bid?k<w:k>w))w=k;m.delete(w)}}}
 function spRecent(ms){const now=Date.now();return SPE.filter(e=>e.type==&quot;pull&quot;&amp;&amp;spMine(e)&amp;&amp;now-e.t<ms)}
 const spWallOf=()=>{let T=0;for(const f of spFeeds()){const s=f.sp;if(s&amp;&amp;s.T>T)T=s.T}return T||(sel.sw>0?sel.sw:SP_FLOOR)};
-let spOpen=0;
+let spOpen=0,stOpen=0;
 function spRender(){
  const now=Date.now();while(SPE.length&amp;&amp;now-SPE[SPE.length-1].t>SP_AGE)SPE.pop();
  const rec=spRecent(SP_AGE),fresh=rec.length&amp;&amp;now-rec[0].t<3e4;
@@ -2558,6 +2574,7 @@ function closeTab(b){const i=sel.rec.indexOf(b);if(i<0)return;sel.rec.splice(i,1
  if(b==sel.base&amp;&amp;sel.rec.length)setSym(sel.rec[Math.min(i,sel.rec.length-1)]);else{save();chips()}}
 function segs(){
  try{spXOpts()}catch(e){}
+ try{stgDots()}catch(e){}
  $(&quot;exs&quot;).innerHTML=EXS.map(e=>(e.id==&quot;bf&quot;?'<span class=&quot;gap&quot;></span>':'')+'<button data-x=&quot;'+e.id+'&quot; class=&quot;'+(e.perp?&quot;perp &quot;:&quot;&quot;)+(sel.on[e.id]?&quot;on&quot;:&quot;&quot;)+'&quot; style=&quot;--c:'+e.col+'&quot; title=&quot;'+exName(EXS.indexOf(e))+(e.perp?&quot; perpetual futures&quot;:&quot; spot&quot;)+'&quot;><i></i>'+exName(EXS.indexOf(e))+'</button>').join(&quot;&quot;);
  $(&quot;md&quot;).innerHTML=[[&quot;agg&quot;,&quot;Added together&quot;],[&quot;sep&quot;,&quot;Side by side&quot;]].map(a=>'<button data-m=&quot;'+a[0]+'&quot; class=&quot;'+(sel.mode==a[0]?&quot;on&quot;:&quot;&quot;)+'&quot; title=&quot;'+(a[0]==&quot;agg&quot;?&quot;One ladder: same prices from both spot books are added up&quot;:&quot;One column per spot book, on the same price rows&quot;)+'&quot;>'+a[1]+'</button>').join(&quot;&quot;);
  const sg=(id,key,list)=>{$(id).innerHTML=list.map(a=>'<button data-k=&quot;'+key+'&quot; data-v=&quot;'+a[0]+'&quot; class=&quot;'+(sel[key]==a[0]?&quot;on&quot;:&quot;&quot;)+'&quot;>'+a[1]+'</button>').join(&quot;&quot;)};
@@ -2578,6 +2595,16 @@ function stepOpts(){lastTk=OF.tickKey();
  $(&quot;st&quot;).value=String(STEPS.includes(sel.sk)?sel.sk:0)}
 const nearStep=k=>{let b=STEPS[0],d=Infinity;for(const v of STEPS){const x=Math.abs(v-k);if(x<d){d=x;b=v}}return b};
 const spotLive=()=>EXS.filter(e=>!e.perp&amp;&amp;sel.on[e.id]).length;
+// ---------- Settings: exchanges, books, step, range, rulers, rows and layout sit in one popover, so the top bar stays small ----------
+function stgPlace(){const r=$(&quot;stb&quot;).getBoundingClientRect(),w=Math.min(560,innerWidth-16),el=$(&quot;stg&quot;);el.style.width=w+&quot;px&quot;;el.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+&quot;px&quot;;el.style.top=(r.bottom+8)+&quot;px&quot;;el.style.maxHeight=Math.max(240,innerHeight-r.bottom-20)+&quot;px&quot;}
+function stgToggle(on){stOpen=on?1:0;$(&quot;stg&quot;).hidden=!stOpen;$(&quot;stb&quot;).setAttribute(&quot;aria-expanded&quot;,stOpen?&quot;true&quot;:&quot;false&quot;);if(stOpen){if(spOpen)spToggle(0);stgPlace()}}
+function stgDots(){$(&quot;stx&quot;).innerHTML=EXS.filter(e=>sel.on[e.id]).map(e=>'<i style=&quot;background:'+e.col+'&quot; title=&quot;'+exName(EXS.indexOf(e))+'&quot;></i>').join(&quot;&quot;)}
+document.addEventListener(&quot;click&quot;,e=>{const p=e.composedPath?e.composedPath():[];   // capture phase: the buttons of the popover rebuild themselves on a click, so the path is read before that
+ if(p.includes($(&quot;stb&quot;))){stgToggle(!stOpen);return}
+ if(p.includes($(&quot;stc&quot;))){stgToggle(0);return}
+ if(stOpen&amp;&amp;!p.includes($(&quot;stg&quot;)))stgToggle(0)},true);
+document.addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Escape&quot;&amp;&amp;stOpen){stgToggle(0);e.stopImmediatePropagation()}},true);
+window.addEventListener(&quot;resize&quot;,()=>{if(stOpen)stgPlace()});
 function toggleAgg(){if(spotLive()<2)return;sel.mode=sel.mode==&quot;agg&quot;?&quot;sep&quot;:&quot;agg&quot;;save();segs();bump()}
 document.addEventListener(&quot;click&quot;,e=>{
  if(e.target.closest(&quot;#spb&quot;))return spToggle(!spOpen);
@@ -3054,7 +3081,7 @@ function applyView(){
  $(&quot;vw&quot;).innerHTML=[[&quot;lad&quot;,&quot;Ladder&quot;],[&quot;both&quot;,&quot;Both&quot;],[&quot;scan&quot;,&quot;Scanner&quot;]].map(a=>'<button data-v=&quot;'+a[0]+'&quot;'+(a[0]==&quot;both&quot;?' title=&quot;Ladder and Scanner on one screen&quot;':'')+' class=&quot;'+(sel.view==a[0]?&quot;on&quot;:&quot;&quot;)+'&quot;>'+a[1]+'</button>').join(&quot;&quot;);
  if(sel.view!=&quot;lad&quot;){SCN.nextAt=0;scRender(true)}
  if(sel.view!=&quot;scan&quot;){scrolled=0;bump()}}
-function setView(v){if(v==sel.view)return;const was=active();sel.view=v;save();applyView();if(active()!==was)setActive();else bump()}
+function setView(v){if(v==sel.view)return;if(stOpen)stgToggle(0);const was=active();sel.view=v;save();applyView();if(active()!==was)setActive();else bump()}
 $(&quot;vw&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-v]&quot;);if(b)setView(b.dataset.v)});
 
 // ---------- Spoof walls: the big walls of the books, kept as episodes (the strip of cards on a small screen), and the three side panels ----------
