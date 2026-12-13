@@ -1643,10 +1643,11 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
 #lw{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;position:relative}
 #cvw{max-width:100%;overflow-x:auto;overflow-y:hidden;margin:0 auto}#cvi{position:relative}
 #dl{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:8px 12px;background:#0a0f1ef2;border-bottom:1px solid var(--line);margin:0 auto;font-size:12px}
-#dl .bar{flex:1 1 60px;height:8px;border-radius:4px;background:#ff5c6c66;overflow:hidden;min-width:60px}
+#dl .bar{flex:1 1 36px;height:8px;border-radius:4px;background:#ff5c6c66;overflow:hidden;min-width:36px}
 #dl .bar i{display:block;height:100%;background:#2fd18bcc;width:50%}
 #dl b{min-width:78px;text-align:center}
 #spb,#pcb{background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:2px 9px;cursor:pointer;white-space:nowrap;font-size:12px}
+#pbs{display:flex;gap:3px}#pbs button{background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:2px 6px;cursor:pointer;white-space:nowrap;font-size:12px}#pbs button:hover{color:var(--tx);border-color:#34447a}#pbs button.on{border-color:#ffb70399;color:#ffd58a;background:#ffb7031a}#pbs button.on.nr{opacity:.55;border-style:dashed}
 #spb:hover,#pcb:hover{color:var(--tx);border-color:#34447a}#pcb[aria-expanded=true],#pcn[aria-expanded=true]{border-color:#ff8a2a77;color:#ffd2a8;background:#ff8a2a1f}#spb.on{border-color:#ffb70399;color:#ffd58a}#spb.hot{background:#ffb70322}
 #spl{position:fixed;z-index:60;background:#0e1530;border:1px solid #34447a;border-radius:10px;box-shadow:0 12px 32px #000a;max-height:min(70vh,520px);overflow:auto;padding:10px 12px;font-size:12px}
 #spl[hidden]{display:none}
@@ -1760,26 +1761,25 @@ body.scb #side{display:none}
 #lane.strip .wc{opacity:.8!important;border-style:dashed}
 #lane.strip .lh{order:0}#lane.strip #lpc{order:1}#lane.strip #lwc{order:2}
 @media(max-width:600px){#lane.strip #lwc:not(:empty):before,#lane.strip #lpc:not(:empty):before{display:none}#lane.strip{gap:8px;padding:0 10px}#lane.strip .cd .in{gap:6px;padding:4px 8px}}
-#hmp{position:fixed;z-index:20;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#0f1630,#0b1124);box-shadow:0 10px 40px #0008;overflow:hidden;font-size:13px}
-#hmp[hidden]{display:none}
-#hmp .hh{position:absolute;left:14px;right:12px;top:10px;display:flex;align-items:center;gap:8px}
-#hmp .lt{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;color:#fff;white-space:nowrap}
-#hmp .lt i{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 8px var(--up);animation:lnp 1.4s infinite;flex:none}
-#hmp .ch{margin-left:auto;display:flex;gap:3px}
-#hmp .ch button{font:600 11px system-ui,sans-serif;color:#8b97b8;border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:#111a38;cursor:pointer}
-#hmp .ch button.on{color:#ffd58a;border-color:#ffb70366;background:#ffb7031c}
-#hmp .sub{position:absolute;left:14px;top:30px;font-size:11px;color:#6c7aa3;display:flex;align-items:center;gap:8px;white-space:nowrap}
-#hmp .tabs{display:flex;gap:1px}#hmp .tabs button{font:700 13.5px system-ui,sans-serif;color:#7a87aa;background:none;border:0;border-radius:6px;padding:2px 6px;cursor:pointer}#hmp .tabs button.on{color:#fff;background:#ffffff14}#hmp .tabs button:not(.on):hover{color:#c9d3ee}
-#hmp .cam{margin-left:4px;display:flex;align-items:center;justify-content:center;width:26px;height:19px;border:1px solid var(--line);border-radius:6px;background:#111a38;color:#8b97b8;cursor:pointer;padding:0;flex:none}#hmp .cam:hover{color:#ffd58a;border-color:#ffb70366}
-#hmp .cnt{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;font:600 11px system-ui,sans-serif;color:#ffd58a;background:#ffb7031f;border:1px solid #ffb70344;border-radius:999px;padding:0 8px;line-height:15px;cursor:pointer}
-#hmp .un{margin-left:auto;display:flex;gap:2px}#hmp .un button{font:600 10.5px system-ui,sans-serif;color:#8b97b8;border:1px solid var(--line);border-radius:6px;padding:0 6px;line-height:15px;background:#111a38;cursor:pointer;max-width:56px;overflow:hidden;text-overflow:ellipsis}#hmp .un button.on{color:#ffd58a;border-color:#ffb70366;background:#ffb7031c}
-#hmp .sub{right:12px;gap:3px}
-#hmp .sub .cnt{padding:0 5px;font-size:10px;flex:1 1 auto}
-#hmp .sub select{font:600 9.5px system-ui,sans-serif;color:#ffd58a;border:1px solid var(--line);border-radius:6px;line-height:15px;height:17px;width:78px;flex:0 0 auto;min-width:0;cursor:pointer;-webkit-appearance:none;appearance:none;padding:0 11px 0 4px;text-overflow:ellipsis;background:#111a38 url(&quot;data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='5'><path d='M0 0l4 5 4-5z' fill='%23ffd58a'/></svg>&quot;) no-repeat right 4px center}
-#hmv{position:absolute;display:block;touch-action:manipulation}
-#hmp.nr .lt{font-size:13px;gap:6px}#hmp.nr .ch{gap:2px}#hmp.nr .ch button{font-size:10.5px;padding:1px 4px}
-#hmp.nr .tabs button{font-size:12.5px;padding:2px 5px}#hmp.nr2 .tabs button{font-size:12px;padding:2px 4px}#hmp.nr2 .lt{font-size:12.5px}#hmp.nr2 .lt i{display:none}#hmp.nr2 .ch button{font-size:10px;padding:1px 3px}
-@media(prefers-reduced-motion:reduce){#hmp .lt i{animation:none}}
+.pn{position:fixed;z-index:20;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#0f1630,#0b1124);box-shadow:0 10px 40px #0008;overflow:hidden;font-size:13px}
+.pn[hidden]{display:none}
+.pn .hh{position:absolute;left:14px;right:12px;top:10px;display:flex;align-items:center;gap:8px}
+.pn .lt{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;color:#fff;white-space:nowrap}
+.pn .lt i{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 8px var(--up);animation:lnp 1.4s infinite;flex:none}
+.pn .ch{margin-left:auto;display:flex;gap:3px}
+.pn .x{flex:none;margin-left:1px;width:20px;height:20px;border:0;border-radius:6px;background:none;color:#7a87aa;cursor:pointer;font:600 13px/1 system-ui,sans-serif;padding:0}.pn .x:hover{color:#fff;background:#ffffff18}
+.pn .ch button{font:600 11px system-ui,sans-serif;color:#8b97b8;border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:#111a38;cursor:pointer}
+.pn .ch button.on{color:#ffd58a;border-color:#ffb70366;background:#ffb7031c}
+.pn .sub{position:absolute;left:14px;top:30px;font-size:11px;color:#6c7aa3;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pn .cam{margin-left:4px;display:flex;align-items:center;justify-content:center;width:26px;height:19px;border:1px solid var(--line);border-radius:6px;background:#111a38;color:#8b97b8;cursor:pointer;padding:0;flex:none}.pn .cam:hover{color:#ffd58a;border-color:#ffb70366}
+.pn .cnt{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;font:600 11px system-ui,sans-serif;color:#ffd58a;background:#ffb7031f;border:1px solid #ffb70344;border-radius:999px;padding:0 8px;line-height:15px;cursor:pointer}
+.pn .un{margin-left:auto;display:flex;gap:2px}.pn .un button{font:600 10.5px system-ui,sans-serif;color:#8b97b8;border:1px solid var(--line);border-radius:6px;padding:0 6px;line-height:15px;background:#111a38;cursor:pointer;max-width:56px;overflow:hidden;text-overflow:ellipsis}.pn .un button.on{color:#ffd58a;border-color:#ffb70366;background:#ffb7031c}
+.pn .sub{right:12px;gap:3px}
+.pn .sub .cnt{padding:0 5px;font-size:10px;flex:1 1 auto}
+.pn .sub select{font:600 9.5px system-ui,sans-serif;color:#ffd58a;border:1px solid var(--line);border-radius:6px;line-height:15px;height:17px;width:78px;flex:0 0 auto;min-width:0;cursor:pointer;-webkit-appearance:none;appearance:none;padding:0 11px 0 4px;text-overflow:ellipsis;background:#111a38 url(&quot;data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='5'><path d='M0 0l4 5 4-5z' fill='%23ffd58a'/></svg>&quot;) no-repeat right 4px center}
+.pn canvas{position:absolute;display:block;touch-action:manipulation}
+.pn.nr .lt{font-size:13px;gap:6px}.pn.nr .ch{gap:2px}.pn.nr .ch button{font-size:10.5px;padding:1px 4px}.pn.nr2 .un button:not(.on){display:none}.pn.nr2 .sub select{width:62px}.pn.nr2 .cam{margin-left:0;width:22px}.pn.nr2 .lt{font-size:12.5px}.pn.nr2 .lt i{display:none}.pn.nr2 .ch button{font-size:10px;padding:1px 3px}
+@media(prefers-reduced-motion:reduce){.pn .lt i{animation:none}}
 #fxc{position:fixed;left:0;top:0;pointer-events:none;z-index:30}
 @media(prefers-reduced-motion:reduce){#lane .lt i{animation:none}#lane .cd{transition:none}}
 </style>
@@ -1800,18 +1800,14 @@ body.scb #side{display:none}
 </div>
 <div id=&quot;main&quot;>
  <div id=&quot;lw&quot;>
-  <div id=&quot;dl&quot;><span class=&quot;pos&quot; id=&quot;dlb&quot;>Bids</span><div class=&quot;bar&quot;><i id=&quot;dli&quot;></i></div><span class=&quot;neg&quot; id=&quot;dla&quot;>Asks</span><b id=&quot;dld&quot; title=&quot;Resting bids minus resting asks inside the rows shown. It is orders waiting in the book, not trades that already happened&quot;>Δ</b><button id=&quot;spb&quot; aria-expanded=&quot;false&quot; title=&quot;Big orders that left the Binance book without being traded (a possible sign of spoofing)&quot;>Spoof watch</button><button id=&quot;pcb&quot; class=&quot;pcbtn&quot; data-w=&quot;lad&quot; aria-expanded=&quot;false&quot; title=&quot;Make a clean picture of this Ladder to share&quot;>Picture</button></div>
+  <div id=&quot;dl&quot;><span class=&quot;pos&quot; id=&quot;dlb&quot;>Bids</span><div class=&quot;bar&quot;><i id=&quot;dli&quot;></i></div><span class=&quot;neg&quot; id=&quot;dla&quot;>Asks</span><b id=&quot;dld&quot; title=&quot;Resting bids minus resting asks inside the rows shown. It is orders waiting in the book, not trades that already happened&quot;>Δ</b><button id=&quot;spb&quot; aria-expanded=&quot;false&quot; title=&quot;Big orders that left the Binance book without being traded (a possible sign of spoofing)&quot;>Spoof watch</button><span id=&quot;pbs&quot; role=&quot;group&quot; aria-label=&quot;Side panels&quot;><button data-p=&quot;zn&quot; title=&quot;Zones: big orders that were pulled, per price zone&quot;>Zones</button><button data-p=&quot;tr&quot; title=&quot;Trades: how much of the big orders was traded, and what market orders bought and sold&quot;>Trades</button><button data-p=&quot;ic&quot; title=&quot;Icebergs: big orders that show only a small part&quot;>Icebergs</button></span><button id=&quot;pcb&quot; class=&quot;pcbtn&quot; data-w=&quot;lad&quot; aria-expanded=&quot;false&quot; title=&quot;Make a clean picture of this Ladder to share&quot;>Picture</button></div>
   <aside id=&quot;lane&quot; role=&quot;region&quot; aria-label=&quot;Spoof walls&quot; hidden>
    <div class=&quot;lh&quot;><div class=&quot;lt&quot;><i></i>Spoof walls<span class=&quot;cnt&quot; id=&quot;lcnt&quot;>0 pulled</span></div><div class=&quot;ls&quot;>Big orders that vanish without trading</div></div>
    <div class=&quot;lab&quot; id=&quot;lwl&quot;>Watching now</div><div id=&quot;lwc&quot;></div><div id=&quot;lwe&quot; hidden>Nothing big on the book right now</div>
    <div class=&quot;lab&quot; id=&quot;lpl&quot;>Pulled · last 15 min</div><div id=&quot;lpc&quot;></div>
    <div class=&quot;lf&quot;><span>A pulled wall is a clue, not proof. Binance spot books only.</span><button class=&quot;lk&quot; id=&quot;lall&quot; hidden>All pulled walls</button></div>
   </aside>
-  <aside id=&quot;hmp&quot; role=&quot;region&quot; aria-label=&quot;Spoof heatmap&quot; hidden>
-   <div class=&quot;hh&quot;><div class=&quot;lt&quot;><i></i><div class=&quot;tabs&quot; id=&quot;hmt&quot; role=&quot;tablist&quot; aria-label=&quot;Spoof views&quot;><button data-v=&quot;hm&quot; role=&quot;tab&quot;>Heatmap</button><button data-v=&quot;zn&quot; role=&quot;tab&quot;>Zones</button></div></div><div class=&quot;ch&quot; id=&quot;hmch&quot;><button data-w=&quot;120&quot;>2m</button><button data-w=&quot;300&quot;>5m</button><button data-w=&quot;900&quot;>15m</button><button data-w=&quot;1800&quot;>30m</button></div></div>
-   <div class=&quot;sub&quot;><button class=&quot;cnt&quot; id=&quot;hmc&quot; title=&quot;Open the list of pulled walls&quot;>0 pulled</button><select id=&quot;hmx&quot; aria-label=&quot;Exchange whose book is watched&quot; title=&quot;Which exchange's book to show (spot or perpetual)&quot;></select><div class=&quot;un&quot; id=&quot;hmu&quot; role=&quot;group&quot; aria-label=&quot;Amounts in&quot;><button data-u=&quot;usd&quot;>$</button><button data-u=&quot;coin&quot;>BTC</button></div><button class=&quot;cam pcbtn&quot; data-w=&quot;spoof&quot; aria-expanded=&quot;false&quot; title=&quot;Make a picture of the spoofing to share&quot; aria-label=&quot;Make a picture of the spoofing&quot;><svg width=&quot;15&quot; height=&quot;13&quot; viewBox=&quot;0 0 15 13&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot; stroke-linejoin=&quot;round&quot;><path d=&quot;M1.5 3.5h2.6l1-1.7h4.8l1 1.7h2.6v8h-12z&quot;/><circle cx=&quot;7.5&quot; cy=&quot;7.3&quot; r=&quot;2.3&quot;/></svg></button></div>
-   <canvas id=&quot;hmv&quot; aria-label=&quot;Wall bars over time; a cross is a wall that was pulled&quot;></canvas>
-  </aside>
+  <div id=&quot;pns&quot;></div>
   <div id=&quot;cvw&quot;><div id=&quot;cvi&quot;><canvas id=&quot;cv&quot;></canvas><div id=&quot;tip&quot;></div><div id=&quot;msg&quot;></div></div></div>
  </div>
  <section id=&quot;sc&quot;>
@@ -2068,17 +2064,17 @@ const $=id=>document.getElementById(id);
 const ST=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},SV=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const DEFREC=[&quot;BTC&quot;,&quot;ETH&quot;,&quot;SOL&quot;,&quot;BNB&quot;,&quot;XRP&quot;,&quot;DOGE&quot;];
-let sel=Object.assign({base:&quot;BTC&quot;,q:&quot;ALL&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,view:&quot;both&quot;,sw:0,spm:1,pr:12,pk:8,ps:&quot;auto&quot;,sl:1,sa:1,hw:300,hu:&quot;usd&quot;,hv:&quot;hm&quot;,hz:1,sd:1,sv:0,sm:2e4,sr:15,ss:1,rows:0,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
+let sel=Object.assign({base:&quot;BTC&quot;,q:&quot;ALL&quot;,on:Object.assign({},ON0),mode:&quot;agg&quot;,sk:0,rp:0,rpc:0,view:&quot;both&quot;,sw:0,spm:1,pr:12,pk:8,ps:&quot;auto&quot;,sl:1,sa:1,hw:300,hu:&quot;usd&quot;,hv:&quot;hm&quot;,hz:1,sd:1,sv:0,sm:2e4,sr:15,ss:1,rows:0,po:null,unit:&quot;coin&quot;,bars:&quot;lvl&quot;,heat:&quot;x&quot;,cmp:0,hm:1,strips:1,dline:1,dim:0,align:&quot;levels&quot;,ra:0,rb:0,rec:DEFREC.slice()},ST(&quot;o.sel&quot;,{}));
 sel.on=Object.assign({},ON0,sel.on);delete sel.step;sel.sk=+sel.sk>0?+sel.sk:0;sel.rp=+sel.rp>0?+sel.rp:0;
 if(![0,1,2].includes(sel.cmp))sel.cmp=0;
 if(!/^[A-Z0-9]{2,15}$/.test(sel.base))sel.base=&quot;BTC&quot;;
-if(sel.sx!=&quot;spot&quot;&amp;&amp;sel.sx!=&quot;perp&quot;&amp;&amp;!EXS.some(e=>e.id==sel.sx))sel.sx=&quot;spot&quot;;   // the exchange whose spoofing is shown (Heatmap, Zones, Spoof watch)
+if(sel.sx!=&quot;spot&quot;&amp;&amp;sel.sx!=&quot;perp&quot;&amp;&amp;!EXS.some(e=>e.id==sel.sx))sel.sx=&quot;spot&quot;;   // the exchange whose spoofing is shown (Zones, Trades, Icebergs, Spoof watch)
 if(sel.qv!==2){sel.q=&quot;ALL&quot;;sel.sv=0;sel.sm=2e4;sel.view=&quot;both&quot;;sel.qv=2}   // since this version the Ladder opens with All stables, next to the Scanner, and the Scanner reads all coins
 if(!QS.includes(sel.q))sel.q=&quot;ALL&quot;;
 if(![&quot;lad&quot;,&quot;both&quot;,&quot;scan&quot;].includes(sel.view))sel.view=&quot;both&quot;;
 if(![0.25,0.5,1,2,5].includes(+sel.sd))sel.sd=1;sel.sd=+sel.sd;sel.sv=+sel.sv>=0?+sel.sv:0;if(![0,5e3,2e4,1e5,5e5].includes(+sel.sm))sel.sm=2e4;sel.sm=+sel.sm;if(![10,15,25,40].includes(+sel.sr))sel.sr=15;sel.sr=+sel.sr;sel.ss=sel.ss?1:0;
 if(!Array.isArray(sel.rec))sel.rec=DEFREC.slice();
-if(![0,25e3,1e5,5e5].includes(+sel.sw))sel.sw=0;sel.sw=+sel.sw;sel.spm=sel.spm===0?0:1;sel.sl=sel.sl===0?0:1;sel.sa=sel.sa===0?0:1;sel.hw=[120,300,900,1800].includes(sel.hw)?sel.hw:300;sel.hu=sel.hu==&quot;coin&quot;?&quot;coin&quot;:&quot;usd&quot;;sel.hv=sel.hv==&quot;zn&quot;?&quot;zn&quot;:&quot;hm&quot;;sel.hz=[0,1,2].includes(sel.hz)?sel.hz:1;
+if(![0,25e3,1e5,5e5].includes(+sel.sw))sel.sw=0;sel.sw=+sel.sw;sel.spm=sel.spm===0?0:1;sel.sl=sel.sl===0?0:1;sel.sa=sel.sa===0?0:1;sel.hw=[120,300,900,1800].includes(sel.hw)?sel.hw:300;sel.hu=sel.hu==&quot;coin&quot;?&quot;coin&quot;:&quot;usd&quot;;if(!sel.po||typeof sel.po!=&quot;object&quot;)sel.po=sel.sl===0?{zn:0,tr:0,ic:0}:{zn:1,tr:1,ic:1};for(const id of[&quot;zn&quot;,&quot;tr&quot;,&quot;ic&quot;])sel.po[id]=sel.po[id]===0?0:1;sel.hz=[0,1,2].includes(sel.hz)?sel.hz:1;
 if(![8,12,16,0].includes(+sel.pr))sel.pr=12;sel.pr=+sel.pr;if(![5,8,10,15].includes(+sel.pk))sel.pk=8;sel.pk=+sel.pk;if(![&quot;auto&quot;,&quot;sq&quot;,&quot;pt&quot;].includes(sel.ps))sel.ps=&quot;auto&quot;;
 if(!Array.isArray(sel.closed))sel.closed=[];sel.closed=sel.closed.filter(b=>/^[A-Z0-9]{2,15}$/.test(b)).slice(0,12);
 if(sel.mode!=&quot;sep&quot;)sel.mode=&quot;agg&quot;;
@@ -2099,7 +2095,7 @@ function covDist(bk){const b=OF.best(bk),c=bk.cover();let d=Infinity;if(c.lo!=nu
 const SPE=[];                                    // newest first: {t,b,q,k,ask,wall,gone,hit,life,dist,type:&quot;pull&quot;|&quot;hit&quot;}
 const SP_AGE=9e5,SP_FLOOR=15000;
 let spDrawn=0;
-function spState(F){return F.sp||(F.sp={lv:new Map(),tr:new Map(),T:SP_FLOOR,tT:0,trT:0,mid:0,pend:[],snapAt:-1,ep:new Map()})}
+function spState(F){return F.sp||(F.sp={lv:new Map(),tr:new Map(),T:SP_FLOOR,tT:0,trT:0,mid:0,pend:[],snapAt:-1,ep:new Map(),pm:new Map(),pg:new Map(),ib:new Map()})}
 function spCalc(F,s,now){
  s.tT=now;const B=F.book;let bb=0,ba=Infinity;for(const k of B.bids.keys())if(k>bb)bb=k;for(const k of B.asks.keys())if(k<ba)ba=k;
  if(!bb||ba===Infinity)return;
@@ -2109,8 +2105,10 @@ function spCalc(F,s,now){
  s.T=T;
  if(now-s.trT>1e4){s.trT=now;for(const[k,v]of s.tr){let i=0;while(i<v.length&amp;&amp;v[i]<now-6e4)i+=2;if(i>=v.length)s.tr.delete(k);else if(i)v.splice(0,i)}}}
 function spTrade(F,d){
- const p=+d.p,q=+d.q;if(!(p>0&amp;&amp;q>0))return;const s=spState(F),k=(d.m?0:1)+&quot;:&quot;+Math.round(p*1e8);   // m: the buyer was the maker, so a sell hit a bid
- let v=s.tr.get(k);if(!v){v=[];s.tr.set(k,v)}v.push(Date.now(),q)}
+ const p=+d.p,q=+d.q;if(!(p>0&amp;&amp;q>0))return;const s=spState(F),k=(d.m?0:1)+&quot;:&quot;+Math.round(p*1e8),now=Date.now();   // m: the buyer was the maker, so a sell hit a bid
+ let v=s.tr.get(k);if(!v){v=[];s.tr.set(k,v)}v.push(now,q);
+ if(s.pm.has(k)||(s.pg.size&amp;&amp;(s.pg.get(k)||0)>now)){try{tsPut(F,p,d.m?2:3,q*p,q)}catch(z){}}   // a trade at the price of a wall (or just after it left): traded
+ if(s.mid&amp;&amp;Math.abs(p*1e8-s.mid)<=s.mid*.01){try{icTrade(F,s,k,d.m?0:1,p,q,now)}catch(z){}}}
 // the sizes before an update is applied: [side(0 bid, 1 ask), key, price, old size, new size]
 function spPre(F,d){
  const B=F.book;if(!B.live)return null;const out=[];
@@ -2128,12 +2126,16 @@ function spPost(F,pre){
  if(s.snapAt!==ga){s.snapAt=ga;s.lv.clear();for(const x of s.pend)if(x.ep&amp;&amp;x.ep.out==&quot;?&quot;)x.ep.out=&quot;fade&quot;;s.pend.length=0}
  if(now-s.tT>2e3)spCalc(F,s,now);
  for(let i=0;i<pre.length;i++){const[side,k,p,oq,nq]=pre[i],lk=side+&quot;:&quot;+k;let L=s.lv.get(lk);
+  {const pv=s.pm.get(lk),u=nq*p;   // placed: a wall near the price is counted once, and again only when it grows beyond its biggest size
+   if(u>=s.T&amp;&amp;s.mid&amp;&amp;Math.abs(k-s.mid)/s.mid<=.03){if(u>(pv||0)){try{tsPut(F,p,side?1:0,u-(pv||0),(u-(pv||0))/p)}catch(z){}s.pm.set(lk,u)}}
+   else if(pv!=null&amp;&amp;u<s.T*.5){s.pm.delete(lk);s.pg.set(lk,now+1500)}
+   if(s.ib.size){const I=s.ib.get(lk);if(I){I.es=0;if(nq>I.vmax)I.vmax=nq}}}
   if(nq>=oq){if(nq*p>=s.T*.5){if(!L)s.lv.set(lk,{pk:nq,tp:now,t0:now});else if(nq>=L.pk){L.pk=nq;L.tp=now}}
-   if(nq*p>=Math.max(s.T,s.rk?s.rk[side]:0)){const e=s.ep.get(lk);if(!e){const n=epMake(F,s,side,k,nq,now,1);try{hmNew(n)}catch(z){}}else if(nq*p>e.pk){e.pk=nq*p;e.pq=Math.max(e.pq,nq);e.big=hmBig(e)}}
+   if(nq*p>=Math.max(s.T,s.rk?s.rk[side]:0)){const e=s.ep.get(lk);if(!e){epMake(F,s,side,k,nq,now,1)}else if(nq*p>e.pk){e.pk=nq*p;e.pq=Math.max(e.pq,nq);e.big=hmBig(e)}}
    continue}
   if(!L)continue;
   if(L.pk*p<s.T){if(nq<=0)s.lv.delete(lk);continue}
-  if(nq<=L.pk*.4){const x={side,k,p,pk:L.pk,tp:L.tp,t0:L.t0,nq,due:now+500,mid:s.mid,ep:s.ep.get(lk)};if(!x.ep&amp;&amp;L.pk*p>=s.T){x.ep=epMake(F,s,side,k,L.pk,L.t0,0);x.ep.retro=1}if(x.ep){x.ep.te=now;x.ep.out=&quot;?&quot;;s.ep.delete(lk);try{hmFall(x)}catch(z){}}s.pend.push(x);s.lv.delete(lk)}}
+  if(nq<=L.pk*.4){const x={side,k,p,pk:L.pk,tp:L.tp,t0:L.t0,nq,due:now+500,mid:s.mid,ep:s.ep.get(lk)};if(!x.ep&amp;&amp;L.pk*p>=s.T){x.ep=epMake(F,s,side,k,L.pk,L.t0,0);x.ep.retro=1}if(x.ep){x.ep.te=now;x.ep.out=&quot;?&quot;;s.ep.delete(lk)}s.pend.push(x);s.lv.delete(lk)}}
  if(s.lv.size!==s.n0){s.n0=s.lv.size;lnSoon()}
  spJudge(F,s,now)}
 function spJudge(F,s,now){
@@ -2143,7 +2145,7 @@ function spJudge(F,s,now){
   const drop=x.pk-x.nq,gone=Math.max(0,drop-filled),dist=x.mid?Math.abs(x.k-x.mid)/x.mid*100:0;
   if(dist>3){try{hmDecide(x,&quot;none&quot;)}catch(z){}continue}                                       // far from the price: not a wall that is trying to move anything
   const e={t:now,b:sel.base,x:F.id,q:spQ(F),k:x.k,ask:x.side==1,wall:x.pk*x.p,gone:gone*x.p,hit:drop>0?Math.min(1,filled/drop):0,life:Math.max(0,x.due-500-x.t0),dist};
-  if(gone>=drop*.6){e.type=&quot;pull&quot;;e.id=++LN.id;try{znAdd(e)}catch(z){}
+  if(gone>=drop*.6){e.type=&quot;pull&quot;;e.id=++LN.id;try{znAdd(e)}catch(z){}try{tsPut(F,x.p,x.side?5:4,e.gone,gone)}catch(z){}
    const o=SPE.find(z=>z.type==&quot;pull&quot;&amp;&amp;z.b==e.b&amp;&amp;z.x===e.x&amp;&amp;z.k==e.k&amp;&amp;z.ask==e.ask&amp;&amp;now-z.t<1e4);   // the same price pulled again within 10 s: one row, counted
    if(o){o.n=(o.n||1)+1;o.t=now;o.wall=Math.max(o.wall,e.wall);o.gone=Math.max(o.gone,e.gone);o.hit=Math.min(o.hit,e.hit);n++;try{hmDecide(x,&quot;pull&quot;,o,e.gone)}catch(z){}}else{SPE.unshift(e);n++;try{hmDecide(x,&quot;pull&quot;,e,e.gone)}catch(z){}}}
   else if(filled>=drop*.6){e.type=&quot;hit&quot;;SPE.unshift(e);try{hmDecide(x,&quot;hit&quot;,e,e.wall)}catch(z){}}
@@ -2165,7 +2167,7 @@ const znKey=(b,x)=>x&amp;&amp;x!=&quot;bn&quot;?b+&quot;|&quot;+x:b,ZK=()=>znKey
 // what the feeds call: the sizes before and after a change, a whole new book, a trade. The side of a trade is not needed: a trade at a price can only have hit the order that stood there
 function spApply(F,b,a,fn){let pre=null;try{pre=spPre(F,{b,a})}catch(x){}fn();if(pre)try{spPost(F,pre)}catch(x){}}
 function spReset(F){try{spPost(F,[])}catch(x){}}
-function spTrades(F,p,q){p=+p;q=+q;if(!(p>0&amp;&amp;q>0))return;try{
+function spTrades(F,p,q,sd){p=+p;q=+q;if(!(p>0&amp;&amp;q>0))return;tsMk(F,p,q,sd);try{
  if(F.f>1){const v=p*1e8;spTrade(F,{p:Math.floor(v+1e-6)/1e8,q,m:true});spTrade(F,{p:Math.ceil(v-1e-6)/1e8,q,m:false})}   // a scaled book keeps bids rounded down and asks rounded up: a trade is put on the same key
  else{spTrade(F,{p,q,m:true});spTrade(F,{p,q,m:false})}}catch(x){}}
 // a book that holds only its nearest N levels per side is cut back to N after every message (the exchange does not always delete the ones that drop out)
@@ -2194,12 +2196,12 @@ function spRender(){
 function spPlace(){const r=$(&quot;spb&quot;).getBoundingClientRect(),w=Math.min(560,innerWidth-16),el=$(&quot;spl&quot;);el.style.width=w+&quot;px&quot;;el.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+&quot;px&quot;;el.style.top=(r.bottom+6)+&quot;px&quot;}
 function spXOpts(){const ag=(v,t)=>'<option value=&quot;'+v+'&quot;'+(v==sel.sx?&quot; selected&quot;:&quot;&quot;)+'>'+t+(spIds(v).some(i=>sel.on[i])?&quot;&quot;:&quot; (off)&quot;)+'</option>';
  const h=ag(&quot;spot&quot;,&quot;All spot&quot;)+ag(&quot;perp&quot;,&quot;All futures&quot;)+EXS.map(e=>'<option value=&quot;'+e.id+'&quot;'+(e.id==sel.sx?&quot; selected&quot;:&quot;&quot;)+'>'+exName(EXS.indexOf(e))+(sel.on[e.id]?&quot;&quot;:&quot; (off)&quot;)+'</option>').join(&quot;&quot;);
- for(const id of [&quot;hmx&quot;,&quot;spx&quot;]){const el=$(id);if(el&amp;&amp;el.__h!==h){el.innerHTML=h;el.__h=h}}}
+ for(const el of[...document.querySelectorAll(&quot;.xs&quot;),$(&quot;spx&quot;)]){if(el&amp;&amp;el.__h!==h){el.innerHTML=h;el.__h=h}}}
 function spPick(v){if(v!=&quot;spot&quot;&amp;&amp;v!=&quot;perp&quot;&amp;&amp;!EXS.some(e=>e.id==v)){spXOpts();return}
- if(v!==sel.sx){sel.sx=v;save();LN.cnt=&quot;&quot;;ZN.ver++;try{znSet(null)}catch(z){}}
+ if(v!==sel.sx){sel.sx=v;save();ZN.ver++;TS.ver++;IC.ver++;try{pnClear()}catch(z){}}
  spXOpts();dirty=true;try{hmKick()}catch(z){}if(spOpen)spToggle(1);else spRender()}
 function spToggle(on){spOpen=on?1:0;$(&quot;spl&quot;).hidden=!spOpen;$(&quot;spb&quot;).setAttribute(&quot;aria-expanded&quot;,spOpen?&quot;true&quot;:&quot;false&quot;);
- if(spOpen){$(&quot;spl&quot;).innerHTML='<h4>Walls pulled from '+spBk()+'<small>'+sel.base+', last 15 minutes</small></h4><div class=&quot;ctl&quot;><label>Exchange <select id=&quot;spx&quot;></select></label><label>Wall size <select id=&quot;sws&quot;>'+[[0,&quot;Auto&quot;],[25e3,&quot;$25K and up&quot;],[1e5,&quot;$100K and up&quot;],[5e5,&quot;$500K and up&quot;]].map(o=>'<option value=&quot;'+o[0]+'&quot;'+(sel.sw==o[0]?&quot; selected&quot;:&quot;&quot;)+'>'+o[1]+'</option>').join(&quot;&quot;)+'</select></label><label>Spoof heatmap <select id=&quot;spln&quot;><option value=&quot;1&quot;'+(sel.sl?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.sl?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label><label>Amounts in <select id=&quot;spu&quot;><option value=&quot;usd&quot;'+(sel.hu==&quot;coin&quot;?&quot;&quot;:&quot; selected&quot;)+'>Dollars</option><option value=&quot;coin&quot;'+(sel.hu==&quot;coin&quot;?&quot; selected&quot;:&quot;&quot;)+'>Coins</option></select></label><label>Animations <select id=&quot;span&quot;><option value=&quot;1&quot;'+(sel.sa?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.sa?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label><label>Ghost line on the ladder <select id=&quot;spmk&quot;><option value=&quot;1&quot;'+(sel.spm?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.spm?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label></div><div id=&quot;spr&quot;></div>';SC_.spr=null;spXOpts();spPlace()}
+ if(spOpen){$(&quot;spl&quot;).innerHTML='<h4>Walls pulled from '+spBk()+'<small>'+sel.base+', last 15 minutes</small></h4><div class=&quot;ctl&quot;><label>Exchange <select id=&quot;spx&quot;></select></label><label>Wall size <select id=&quot;sws&quot;>'+[[0,&quot;Auto&quot;],[25e3,&quot;$25K and up&quot;],[1e5,&quot;$100K and up&quot;],[5e5,&quot;$500K and up&quot;]].map(o=>'<option value=&quot;'+o[0]+'&quot;'+(sel.sw==o[0]?&quot; selected&quot;:&quot;&quot;)+'>'+o[1]+'</option>').join(&quot;&quot;)+'</select></label><label>Amounts in <select id=&quot;spu&quot;><option value=&quot;usd&quot;'+(sel.hu==&quot;coin&quot;?&quot;&quot;:&quot; selected&quot;)+'>Dollars</option><option value=&quot;coin&quot;'+(sel.hu==&quot;coin&quot;?&quot; selected&quot;:&quot;&quot;)+'>Coins</option></select></label><label>Animations <select id=&quot;span&quot;><option value=&quot;1&quot;'+(sel.sa?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.sa?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label><label>Ghost line on the ladder <select id=&quot;spmk&quot;><option value=&quot;1&quot;'+(sel.spm?&quot; selected&quot;:&quot;&quot;)+'>On</option><option value=&quot;0&quot;'+(sel.spm?&quot;&quot;:&quot; selected&quot;)+'>Off</option></select></label></div><div id=&quot;spr&quot;></div>';SC_.spr=null;spXOpts();spPlace()}
  spRender()}
 setInterval(()=>{const now=Date.now();const sc=(LN.sc=(LN.sc+1)%2)==0;for(const f of spAll())if(f.sp){try{spJudge(f,f.sp,now)}catch(e){}if(sc)try{epScan(f,f.sp,now)}catch(e){}}if(sc)try{epSweep(now)}catch(e){}spRender();if(sel.spm&amp;&amp;spRecent(8e3).length)bump()},500);
 // ---- perpetual contracts that stand for many coins. Binance and Bybit list a cheap coin as 1000PEPEUSDT, SHIB1000USDT, 1000000MOGUSDT ...
@@ -2240,7 +2242,7 @@ function mkBn(id,o,qf=()=>sel.q){
   w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st=&quot;retry&quot;;F.book.reset();bump();F.retry(g)};
   w.onerror=()=>{try{w.close()}catch(e){}}};
  // the perpetual: depth and trades live on different paths of the exchange, so the trades (needed to tell a pulled wall from an eaten one) come on a second connection
- F.trd=function(d){const f=F.f||1,p=+d.p/f;F.tr={p,t:+d.T,s:d.m?&quot;sell&quot;:&quot;buy&quot;};try{const v=p*1e8;spTrade(F,{p:f>1?(d.m?Math.floor(v+1e-6):Math.ceil(v-1e-6))/1e8:p,q:+d.q*f,m:d.m})}catch(x){}bump()};
+ F.trd=function(d){const f=F.f||1,p=+d.p/f;F.tr={p,t:+d.T,s:d.m?&quot;sell&quot;:&quot;buy&quot;};tsMk(F,p,+d.q*f,d.m?-1:1);try{const v=p*1e8;spTrade(F,{p:f>1?(d.m?Math.floor(v+1e-6):Math.ceil(v-1e-6))/1e8:p,q:+d.q*f,m:d.m})}catch(x){}bump()};
  F.tw=function(g,s){if(!o.wt||g!==F.gen)return;let w2;try{w2=new WebSocket(o.wt(s))}catch(e){return}
   F.ws2=w2;
   w2.onmessage=e=>{if(g!==F.gen)return;let m;try{m=JSON.parse(e.data)}catch(x){return}const d=m.data||m;
@@ -2298,7 +2300,7 @@ function mkBy(id,o,qf=()=>sel.q){
    if(t.indexOf(&quot;orderbook.&quot;)==0&amp;&amp;m.data){const d=m.data,S=F.book.S;
     if(m.type==&quot;snapshot&quot;||d.u===1){F.snapAt=Date.now();if(F.book.msg(m.type,d)){if(!S)bkTrunc(F.book);F.st=&quot;live&quot;;spReset(F);bump()}}
     else{let ok=false;spApply(F,S?S.peek(d.b,0):d.b,S?S.peek(d.a,1):d.a,()=>{ok=F.book.msg(m.type,d)});if(ok){if(!S)bkTrunc(F.book);F.st=&quot;live&quot;;bump()}}}
-   else if(t.indexOf(&quot;publicTrade.&quot;)==0&amp;&amp;m.data&amp;&amp;m.data.length){const f=F.f||1;for(const y of m.data)spTrades(F,+y.p/f,+y.v*f);const x=m.data[m.data.length-1];F.tr={p:+x.p/f,t:+x.T,s:x.S==&quot;Buy&quot;?&quot;buy&quot;:&quot;sell&quot;};bump()}};
+   else if(t.indexOf(&quot;publicTrade.&quot;)==0&amp;&amp;m.data&amp;&amp;m.data.length){const f=F.f||1;for(const y of m.data)spTrades(F,+y.p/f,+y.v*f,y.S==&quot;Buy&quot;?1:-1);const x=m.data[m.data.length-1];F.tr={p:+x.p/f,t:+x.T,s:x.S==&quot;Buy&quot;?&quot;buy&quot;:&quot;sell&quot;};bump()}};
   w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st=&quot;retry&quot;;F.book.reset();bump();F.retry(g)};
   w.onerror=()=>{try{w.close()}catch(e){}}};
  return F}
@@ -2348,7 +2350,7 @@ function mkOkSp(qf){
     if(m.action==&quot;snapshot&quot;){S.snapAt=Date.now();if(S.book.msg(&quot;snapshot&quot;,{b:d.bids||[],a:d.asks||[]})){S.last=+d.seqId||0;bkTrunc(S.book);S.st=&quot;live&quot;;spReset(S)}}
     else{if(S.last&amp;&amp;d.prevSeqId!=null&amp;&amp;+d.prevSeqId!==S.last){S.start();return}   // a change was missed: start again
      let ok=false;spApply(S,d.bids,d.asks,()=>{ok=S.book.msg(&quot;delta&quot;,{b:d.bids||[],a:d.asks||[]})});if(ok){S.last=+d.seqId||S.last;bkTrunc(S.book)}}}
-   else if(ch==&quot;trades&quot;&amp;&amp;m.data){for(const y of m.data)spTrades(S,y.px,y.sz)}};
+   else if(ch==&quot;trades&quot;&amp;&amp;m.data){for(const y of m.data)spTrades(S,y.px,y.sz,y.side==&quot;buy&quot;?1:y.side==&quot;sell&quot;?-1:0)}};
   w.onclose=()=>{if(g!==S.gen)return;S.ws=null;S.st=&quot;retry&quot;;S.book.reset();S.sp=null;S.retry(g)};
   w.onerror=()=>{try{w.close()}catch(e){}}};
  return S}
@@ -2373,7 +2375,7 @@ function mkCb(id,qf=()=>sel.q){
      if(ev.type==&quot;snapshot&quot;){const b=[],a=[];for(const u of ev.updates||[])(u.side==&quot;bid&quot;?b:a).push([u.price_level,u.new_quantity]);F.book.set(b,a,0);F.snapAt=Date.now();F.st=&quot;live&quot;;clearTimeout(F.wd);spReset(F)}
      else if(ev.type==&quot;update&quot;&amp;&amp;F.book.live){const b=[],a=[];for(const u of ev.updates||[])(u.side==&quot;bid&quot;?b:a).push([u.price_level,u.new_quantity]);spApply(F,b,a,()=>{for(const u of ev.updates||[])F.book.upd(u.side==&quot;bid&quot;,u.price_level,u.new_quantity)})}}
     bump()}
-   else if(m.channel==&quot;market_trades&quot;){for(const e2 of m.events||[])for(const t2 of e2.trades||[])spTrades(F,t2.price,t2.size);const ev=(m.events||[])[0],t=ev&amp;&amp;ev.trades&amp;&amp;ev.trades[0];if(t){F.tr={p:+t.price,t:Date.parse(t.time)||Date.now(),s:String(t.side).toUpperCase()==&quot;BUY&quot;?&quot;buy&quot;:&quot;sell&quot;};bump()}}};
+   else if(m.channel==&quot;market_trades&quot;){for(const e2 of m.events||[])for(const t2 of e2.trades||[])spTrades(F,t2.price,t2.size,String(t2.side).toUpperCase()==&quot;BUY&quot;?-1:1);const ev=(m.events||[])[0],t=ev&amp;&amp;ev.trades&amp;&amp;ev.trades[0];if(t){F.tr={p:+t.price,t:Date.parse(t.time)||Date.now(),s:String(t.side).toUpperCase()==&quot;BUY&quot;?&quot;buy&quot;:&quot;sell&quot;};bump()}}};
   w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st=&quot;retry&quot;;F.book.reset();bump();F.retry(g)};
   w.onerror=()=>{try{w.close()}catch(e){}}};
  return F}
@@ -2402,7 +2404,7 @@ function mkBg(id,qf=()=>sel.q){
     if(m.action==&quot;snapshot&quot;){const n=Math.min(d.bids.length,d.asks.length);F.book.set(d.bids,d.asks,n);F.st=&quot;live&quot;;F.snapAt=Date.now();F.cov0=covDist(F.book);clearTimeout(F.wd);spReset(F)}   // the farthest level it sent is the edge of what is known
     else if(F.book.live){spApply(F,d.bids,d.asks,()=>{for(const x of d.bids)F.book.upd(true,x[0],x[1]);for(const x of d.asks)F.book.upd(false,x[0],x[1])})}
     bump()}
-   else if(ch==&quot;trade&quot;&amp;&amp;m.data&amp;&amp;m.data.length){for(const y of m.data)spTrades(F,y.price,y.size);const x=m.data[m.data.length-1];F.tr={p:+x.price,t:+x.ts||Date.now(),s:String(x.side).toLowerCase()==&quot;buy&quot;?&quot;buy&quot;:&quot;sell&quot;};bump()}};
+   else if(ch==&quot;trade&quot;&amp;&amp;m.data&amp;&amp;m.data.length){for(const y of m.data)spTrades(F,y.price,y.size,String(y.side).toLowerCase()==&quot;buy&quot;?1:-1);const x=m.data[m.data.length-1];F.tr={p:+x.price,t:+x.ts||Date.now(),s:String(x.side).toLowerCase()==&quot;buy&quot;?&quot;buy&quot;:&quot;sell&quot;};bump()}};
   w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st=&quot;retry&quot;;F.book.reset();bump();F.retry(g)};
   w.onerror=()=>{try{w.close()}catch(e){}}};
  return F}
@@ -2443,7 +2445,7 @@ function mkKr(id,qf=()=>sel.q){
     {const snap=m.type==&quot;snapshot&quot;,bl=lv(d.bids),al=lv(d.asks);let ok=false;
      if(snap)ok=F.book.msg(&quot;snapshot&quot;,{b:bl,a:al});else spApply(F,bl,al,()=>{ok=F.book.msg(&quot;delta&quot;,{b:bl,a:al})});
      if(ok){F.trunc();if(snap){F.st=&quot;live&quot;;F.snapAt=Date.now();F.cov0=covDist(F.book);clearTimeout(F.wd);spReset(F)}bump()}}}
-   else if(m.channel==&quot;trade&quot;&amp;&amp;m.data&amp;&amp;m.data.length){for(const y of m.data)spTrades(F,y.price,y.qty);const x=m.data[m.data.length-1];F.tr={p:+x.price,t:Date.parse(x.timestamp)||Date.now(),s:x.side==&quot;buy&quot;?&quot;buy&quot;:&quot;sell&quot;};bump()}};
+   else if(m.channel==&quot;trade&quot;&amp;&amp;m.data&amp;&amp;m.data.length){for(const y of m.data)spTrades(F,y.price,y.qty,y.side==&quot;buy&quot;?1:-1);const x=m.data[m.data.length-1];F.tr={p:+x.price,t:Date.parse(x.timestamp)||Date.now(),s:x.side==&quot;buy&quot;?&quot;buy&quot;:&quot;sell&quot;};bump()}};
   w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st=&quot;retry&quot;;F.book=mkBook(DEP[F.di]);F.fb=F.fa=false;bump();F.retry(g)};
   w.onerror=()=>{try{w.close()}catch(e){}}};
  return F}
@@ -2625,8 +2627,7 @@ $(&quot;sym&quot;).addEventListener(&quot;keydown&quot;,e=>{
  if(e.key==&quot;Escape&quot;){csDirty=0;$(&quot;sym&quot;).value=sel.base;csClose();e.target.blur();return}
  if(e.key==&quot;Enter&quot;){e.preventDefault();const r=csIsOpen&amp;&amp;csHot>=0?rs[csHot]:null;if(r)csPick(r.dataset.b);else{const v=$(&quot;sym&quot;).value;e.target.blur();if(v.trim())setSym(v)}}});
 $(&quot;cs&quot;).addEventListener(&quot;mousedown&quot;,e=>e.preventDefault());
-$(&quot;hmx&quot;).addEventListener(&quot;change&quot;,e=>spPick(e.target.value));
-$(&quot;spl&quot;).addEventListener(&quot;change&quot;,e=>{if(e.target.id==&quot;sws&quot;){sel.sw=+e.target.value;save();for(const f of spAll())if(f.sp)f.sp.tT=0;spRender()}else if(e.target.id==&quot;spx&quot;){spPick(e.target.value)}else if(e.target.id==&quot;spmk&quot;){sel.spm=+e.target.value?1:0;save();bump();spRender()}else if(e.target.id==&quot;spln&quot;){sel.sl=+e.target.value?1:0;save();bump();try{lnRender()}catch(z){}}else if(e.target.id==&quot;span&quot;){sel.sa=+e.target.value?1:0;save()}else if(e.target.id==&quot;spu&quot;)hmUnit(e.target.value==&quot;coin&quot;?&quot;coin&quot;:&quot;usd&quot;)});
+$(&quot;spl&quot;).addEventListener(&quot;change&quot;,e=>{if(e.target.id==&quot;sws&quot;){sel.sw=+e.target.value;save();for(const f of spAll())if(f.sp)f.sp.tT=0;spRender()}else if(e.target.id==&quot;spx&quot;){spPick(e.target.value)}else if(e.target.id==&quot;spmk&quot;){sel.spm=+e.target.value?1:0;save();bump();spRender()}else if(e.target.id==&quot;span&quot;){sel.sa=+e.target.value?1:0;save()}else if(e.target.id==&quot;spu&quot;)hmUnit(e.target.value==&quot;coin&quot;?&quot;coin&quot;:&quot;usd&quot;)});
 document.addEventListener(&quot;keydown&quot;,e=>{if(e.key!=&quot;Escape&quot;)return;if(PIC.on)picClose();else if(spOpen)spToggle(0)});
 window.addEventListener(&quot;resize&quot;,()=>{if(spOpen)spPlace()});
 $(&quot;cs&quot;).addEventListener(&quot;click&quot;,e=>{const r=e.target.closest(&quot;.r&quot;);if(r)csPick(r.dataset.b)});
@@ -2709,11 +2710,11 @@ function compute(){
 function size(){
  const n=Math.max(1,cols.length),pc=sel.cmp?76:92;
  const maxW=n==1?640:perCol()?1500:1300,need=(perCol()?0:pc)+cols.reduce((t,c)=>t+(perCol()?230:170)+stwOf(c),0);
- const lm=lnMode(R?need:0),aw=lw.clientWidth-(lm==&quot;side&quot;?LN.pw+32:0),W=Math.max(300,Math.min(aw,maxW),R?need:0);
+ const lm=lnMode(R?need:0),aw=lw.clientWidth-(lm==&quot;side&quot;?LN.tw+32:0),W=Math.max(300,Math.min(aw,maxW),R?need:0);
  const H=HEAD+N*RH+MID+N*RH;
  DPR=Math.min(2,window.devicePixelRatio||1);
  if(W!=CW||H!=CH||cv.width!=Math.round(W*DPR)){CW=W;CH=H;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+&quot;px&quot;;cv.style.height=H+&quot;px&quot;;$(&quot;cvi&quot;).style.width=W+&quot;px&quot;}
- const ml=lm==&quot;side&quot;?Math.max(14,Math.floor((lw.clientWidth-W-LN.pw-32)/2))+&quot;px&quot;:&quot;&quot;;$(&quot;cvw&quot;).style.marginLeft=ml;$(&quot;dl&quot;).style.marginLeft=ml;
+ const ml=lm==&quot;side&quot;?Math.max(14,Math.floor((lw.clientWidth-W-LN.tw-32)/2))+&quot;px&quot;:&quot;&quot;;$(&quot;cvw&quot;).style.marginLeft=ml;$(&quot;dl&quot;).style.marginLeft=ml;
  $(&quot;cvw&quot;).style.width=Math.min(CW,aw)+&quot;px&quot;;$(&quot;dl&quot;).style.width=Math.min(aw,CW)+&quot;px&quot;}
 function geom(){
  const pc=sel.cmp?76:92,per=perCol(),n=Math.max(1,cols.length),bw=per?CW/n:(CW-pc)/n;
@@ -3052,11 +3053,11 @@ function applyView(){
 function setView(v){if(v==sel.view)return;const was=active();sel.view=v;save();applyView();if(active()!==was)setActive();else bump()}
 $(&quot;vw&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-v]&quot;);if(b)setView(b.dataset.v)});
 
-// ---------- Spoof heatmap: the big walls of the Binance book, over time, beside the Ladder ----------
+// ---------- Spoof walls: the big walls of the books, kept as episodes (the strip of cards on a small screen), and the three side panels ----------
 // Every wall (an order worth the wall size or more) is an episode: it starts when it is first seen and ends when it falls under 40% of its peak. The heatmap draws each episode as
 // a bar on the row of its price: &quot;now&quot; is on the left, the past runs to the right. A wall that was pulled ends in a cross, one that traders ate ends in a bright cap, one that just
 // went quietly fades. When the room beside the Ladder is too small the same walls are shown as a strip of small cards above it.
-const HM_PWMAX=312,HM_PWMIN=250,HM_CMIN=536,LN_STRIP=52,HM_KEEP=31*6e4,HM_TO=18,HM_HDR=47,LN_MAXS=20,HM_TOP=6;
+const HM_PWMAX=312,HM_PWMIN=240,HM_CMIN=536,LN_STRIP=52,HM_KEEP=31*6e4,HM_TO=18,HM_HDR=47,LN_MAXS=20,HM_TOP=6;
 const EPS=[];                        // wall episodes, oldest first: {id,b,q,ask,k,p,T,pk,pq,cur,ts,te,out:null|&quot;?&quot;|&quot;pulled&quot;|&quot;traded&quot;|&quot;fade&quot;,ev,jt,dist,big,fresh}
 const LN={labs:[],ub:&quot;&quot;,mode:&quot;off&quot;,pw:HM_PWMAX,id:0,eid:0,cards:new Map(),hov:null,pin:null,pinT:0,gd:null,gT:0,soon:0,raf:0,fx:[],hit:[],win:sel.hw,last:0,fc:null,fo:null,d:1,w:0,ph:0,px:0,pt:0,pcache:&quot;&quot;,cnt:&quot;&quot;,newT:0,fallT:0,fdraw:0,off:null,rm:new Map(),sc:0};
 const lnAnim=()=>!!sel.sa&amp;&amp;!(window.matchMedia&amp;&amp;matchMedia(&quot;(prefers-reduced-motion: reduce)&quot;).matches);
@@ -3065,24 +3066,36 @@ const hmCoin=v=>v>=1e6?(v/1e6).toFixed(2)+&quot;M&quot;:v>=1e4?(v/1e3).toFixed(1
 const hmAmt=(usd,k,short)=>sel.hu==&quot;coin&quot;&amp;&amp;k>0?hmCoin(usd/(k/1e8))+(short?&quot;&quot;:&quot; &quot;+sel.base):csFmt(usd);
 const hmCl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),hmEo=u=>1-Math.pow(1-u,3);
 const hmBig=e=>hmCl((e.pk/e.T-1)/5);
-// side: next to the Ladder when there is room; strip: one row above it; off: switched off or the Scanner is alone
+const HM_GAP=10,HM_CMIN2=420,PN_IDS=[&quot;zn&quot;,&quot;tr&quot;,&quot;ic&quot;];
+// side: the panels next to the Ladder when there is room for at least one; strip: one row of cards above it (a small screen); off: all panels closed, or the Scanner is alone
+// The panels that are switched on (Zones, Trades, Icebergs) share the room beside the Ladder. The Ladder can get a little narrower for two or three of them; what does not fit is left out.
 function lnMode(need){
- let m=&quot;off&quot;;
- if(sel.sl&amp;&amp;sel.view!=&quot;scan&quot;){const stacked=window.matchMedia&amp;&amp;matchMedia(&quot;(max-width:900px)&quot;).matches,w=lw.clientWidth,pw=Math.min(HM_PWMAX,w-32-Math.max(HM_CMIN,need));
-  m=(!stacked&amp;&amp;pw>=(LN.mode==&quot;side&quot;?HM_PWMIN-20:HM_PWMIN))?&quot;side&quot;:&quot;strip&quot;;if(m==&quot;side&quot;)LN.pw=pw}
- if(m!==LN.mode){LN.mode=m;document.body.classList.toggle(&quot;lns&quot;,m==&quot;side&quot;);$(&quot;lane&quot;).hidden=m!=&quot;strip&quot;;$(&quot;lane&quot;).classList.toggle(&quot;strip&quot;,m==&quot;strip&quot;);$(&quot;hmp&quot;).hidden=m!=&quot;side&quot;;LN.hov=null;LN.gd=null;dirty=true;
+ let m=&quot;off&quot;,pl=[];
+ const open=PN_IDS.filter(id=>sel.po[id]);
+ if(open.length&amp;&amp;sel.view!=&quot;scan&quot;){const stacked=window.matchMedia&amp;&amp;matchMedia(&quot;(max-width:900px)&quot;).matches,w=lw.clientWidth;
+  if(!stacked)for(let k=open.length;k>=1;k--){const lmin=k==1?Math.max(HM_CMIN,need):Math.max(HM_CMIN2,need),pw=Math.min(HM_PWMAX,Math.floor((w-32-lmin-(k-1)*HM_GAP)/k));
+   if(pw>=(LN.mode==&quot;side&quot;&amp;&amp;LN.pl.length==k?HM_PWMIN-20:HM_PWMIN)){pl=open.slice(0,k);LN.pw=pw;break}}
+  m=pl.length?&quot;side&quot;:&quot;strip&quot;}
+ const pls=pl.join();
+ if(m!==LN.mode||pls!==LN.pls){LN.mode=m;LN.pls=pls;LN.pl=pl;LN.tw=m==&quot;side&quot;?pl.length*LN.pw+(pl.length-1)*HM_GAP:0;
+  document.body.classList.toggle(&quot;lns&quot;,m==&quot;side&quot;);$(&quot;lane&quot;).hidden=m!=&quot;strip&quot;;$(&quot;lane&quot;).classList.toggle(&quot;strip&quot;,m==&quot;strip&quot;);
+  for(const id of PN_IDS)PN[id].el.hidden=!pl.includes(id);
+  LN.hov=null;LN.gd=null;LN.zg=null;LN.zh=null;for(const id of PN_IDS){PN[id].zh=null;PN[id].in=0}dirty=true;pnBtns();
   if(m==&quot;strip&quot;)lnRender();else if(m==&quot;side&quot;)hmKick();else if(LN.fc)hmKick()}
+ else if(m==&quot;side&quot;)LN.tw=pl.length*LN.pw+(pl.length-1)*HM_GAP;
  return m}
-// the panel sits right of the Ladder; its plot is exactly as tall as the rows of the Ladder, so a bar is on the same line as its price
+// the panels sit right of the Ladder, side by side; the plot of each is exactly as tall as the rows of the Ladder, so a zone is on the same lines as its prices
 function lnPlace(){
  if(LN.mode!=&quot;side&quot;)return;
- const p=$(&quot;hmp&quot;),b=cv.getBoundingClientRect(),top=Math.max(0,Math.round(b.top+HEAD-HM_TO-HM_HDR)),bot=Math.min(Math.round(b.bottom),innerHeight-4),left=Math.round(b.right+18),
-  h=Math.max(300,bot-top),w=LN.pw-28,pt=Math.round(b.top+HEAD),ph=2*N*RH+MID,dpr=Math.min(2,window.devicePixelRatio||1),key=[left,top,h,LN.pw,pt,ph,dpr].join();
- if(key!==LN.pcache){LN.pcache=key;p.classList.toggle(&quot;nr&quot;,LN.pw<290);p.classList.toggle(&quot;nr2&quot;,LN.pw<272);
-  p.style.left=left+&quot;px&quot;;p.style.top=top+&quot;px&quot;;p.style.width=LN.pw+&quot;px&quot;;p.style.height=h+&quot;px&quot;;
-  const c=$(&quot;hmv&quot;),ch=ph+HM_TO;c.style.left=&quot;14px&quot;;c.style.top=(pt-HM_TO-top)+&quot;px&quot;;c.style.width=w+&quot;px&quot;;c.style.height=ch+&quot;px&quot;;
-  const bw=Math.round(w*dpr),bh=Math.round(ch*dpr);if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh}
-  LN.w=w;LN.ph=ph;LN.pt=pt;LN.px=left+14;LN.d=dpr}
+ const b=cv.getBoundingClientRect(),top=Math.max(0,Math.round(b.top+HEAD-HM_TO-HM_HDR)),bot=Math.min(Math.round(b.bottom),innerHeight-4),left0=Math.round(b.right+18),
+  h=Math.max(300,bot-top),w=LN.pw-28,pt=Math.round(b.top+HEAD),ph=2*N*RH+MID,dpr=Math.min(2,window.devicePixelRatio||1),key=[left0,top,h,LN.pw,pt,ph,dpr,LN.pls].join();
+ if(key!==LN.pcache){LN.pcache=key;
+  LN.pl.forEach((id,i)=>{const pn=PN[id],p=pn.el,left=left0+i*(LN.pw+HM_GAP);
+   p.classList.toggle(&quot;nr&quot;,LN.pw<290);p.classList.toggle(&quot;nr2&quot;,LN.pw<272);
+   p.style.left=left+&quot;px&quot;;p.style.top=top+&quot;px&quot;;p.style.width=LN.pw+&quot;px&quot;;p.style.height=h+&quot;px&quot;;
+   const c=pn.cv,ch=ph+HM_TO;c.style.left=&quot;14px&quot;;c.style.top=(pt-HM_TO-top)+&quot;px&quot;;c.style.width=w+&quot;px&quot;;c.style.height=ch+&quot;px&quot;;
+   const bw=Math.round(w*dpr),bh=Math.round(ch*dpr);if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh}pn.sig=&quot;&quot;});
+  LN.w=w;LN.ph=ph;LN.pt=pt;LN.px=left0+14;LN.xr=left0+(LN.pl.length-1)*(LN.pw+HM_GAP)+14+w;LN.d=dpr}
  hmKick()}
 // the position of a price on the Ladder, in page coordinates; null when that price is not on a row that is on screen
 function lnRow(ask,k){
@@ -3107,208 +3120,183 @@ function epSweep(now){
 function epPrune(now){let j=0;for(let i=0;i<EPS.length;i++){const e=EPS[i];if(!(e.te&amp;&amp;now-e.te>HM_KEEP))EPS[j++]=e}EPS.length=j;
  if(EPS.length>900){let d=EPS.length-800;for(let i=0;i<EPS.length&amp;&amp;d>0;i++)if(EPS[i].te){EPS.splice(i,1);i--;d--}}}
 // once a second: the biggest walls on each side become episodes (also the ones that were there before the page was opened); a wall that is no longer there ends.
-// Only the HM_TOP biggest per side, so the heatmap shows the walls that matter and not every level above the wall size.
+// Only the HM_TOP biggest per side, so only the walls that matter are followed and not every level above the wall size.
 function epScan(F,s,now){
  if(!s.mid||!F.book.live)return;
  const B=F.book,mid=s.mid,lo=mid*.97,hi=mid*1.03;if(!s.rk)s.rk=[s.T,s.T];
  for(let side=0;side<2;side++){const m=side?B.asks:B.bids,a=[];
   for(const[k,qty]of m){if(k<lo||k>hi)continue;const usd=qty*k/1e8;if(usd>=s.T)a.push([usd,k,qty])}
   a.sort((x,y)=>y[0]-x[0]);s.rk[side]=a.length>=HM_TOP?a[HM_TOP-1][0]:s.T;
+  for(const[usd,k]of a){const lk=side+&quot;:&quot;+k,pv=s.pm.get(lk)||0;if(usd>pv){try{tsPut(F,k/1e8,side?1:0,usd-pv,(usd-pv)/(k/1e8))}catch(z){}s.pm.set(lk,usd)}}   // walls that were already there when the page opened
   for(let i=0;i<a.length;i++){const[usd,k,qty]=a[i],e=s.ep.get(side+&quot;:&quot;+k);
    if(!e){if(i<HM_TOP)epMake(F,s,side,k,qty,now,0)}else if(usd>e.pk){e.pk=usd;e.pq=Math.max(e.pq,qty);e.big=hmBig(e)}}}
+ for(const lk of[...s.pm.keys()]){const i=lk.indexOf(&quot;:&quot;),sd=+lk.slice(0,i),kk=+lk.slice(i+1),qty=(sd?B.asks:B.bids).get(kk)||0;if(qty*kk/1e8<s.T*.5){s.pm.delete(lk);s.pg.set(lk,now+1500)}}
+ if(s.pg.size)for(const[lk,t]of s.pg)if(t<now)s.pg.delete(lk);
  for(const[lk,e]of s.ep){const i=lk.indexOf(&quot;:&quot;),side=+lk.slice(0,i),k=+lk.slice(i+1),qty=(side?B.asks:B.bids).get(k)||0,usd=qty*e.p;
   if(usd<e.pk*.4){e.te=now;e.out=&quot;fade&quot;;s.ep.delete(lk)}
   else{e.cur=usd;if(!s.lv.has(lk))s.lv.set(lk,{pk:e.pq,tp:now,t0:e.ts})}}}
-// ---- moments: a wall appears, a wall falls (the trades are counted 0.5 s later), the verdict
-function hmNew(e){
- const now=Date.now();if(!lnAnim()||LN.mode!=&quot;side&quot;||sel.hv==&quot;zn&quot;||e.pk<1.5*e.T||now-LN.newT<1500)return;
- LN.newT=now;LN.fx.push({t:&quot;new&quot;,ep:e,t0:now});hmKick()}
-function hmFall(x){
- const now=Date.now();if(!lnAnim()||LN.mode!=&quot;side&quot;||sel.hv==&quot;zn&quot;||now-LN.fallT<250)return;LN.fallT=now;
- const f={t:&quot;fall&quot;,ep:x.ep,t0:Date.now(),res:null,jt:0};x.fx=f;LN.fx.push(f);if(LN.fx.length>14)LN.fx.shift();hmKick()}
+// ---- the verdict of a wall is kept for the strip of cards (small screens)
 function hmDecide(x,res,ev,amt){
  const e=x.ep;if(!e)return;
  e.amt=amt>0?amt:e.pk;
  if(e.retro&amp;&amp;res==&quot;none&quot;){const i=EPS.indexOf(e);if(i>=0)EPS.splice(i,1);return}
  e.out=res==&quot;pull&quot;?&quot;pulled&quot;:res==&quot;hit&quot;?&quot;traded&quot;:&quot;fade&quot;;e.ev=ev||null;e.jt=Date.now();
- if(x.fx){x.fx.res=res;x.fx.jt=e.jt}
- hmKick();lnSoon()}
+ lnSoon()}
 function lnSoon(){if(!LN.soon)LN.soon=setTimeout(()=>{LN.soon=0;try{lnRender()}catch(z){}},150)}
 function hmKick(){if(!LN.raf&amp;&amp;(LN.mode==&quot;side&quot;||LN.fdraw)){LN.raf=requestAnimationFrame(hmFrame)}}
-const hmKey=e=>(e.ask?&quot;1:&quot;:&quot;0:&quot;)+(e.ask?Math.ceil(e.k/R.sk)*R.sk:Math.floor(e.k/R.sk)*R.sk);
-const hmDur=ms=>{const x=Math.max(0,Math.round(ms/1e3));return x<90?x+&quot; s&quot;:Math.floor(x/60)+&quot; min&quot;+(x%60?&quot; &quot;+(x%60)+&quot; s&quot;:&quot;&quot;)};
-const HM_ASK=[255,92,108],HM_BID=[47,209,139];
-function hmMatch(e){return e.b===sel.base&amp;&amp;spIn(sel.sx,e.x||&quot;bn&quot;)&amp;&amp;(spPerp(e.x)||sel.q==&quot;ALL&quot;||e.q===sel.q)}
+// ---------- The side panels: Zones, Trades, Icebergs ----------
+// Three panels beside the Ladder. Each can be closed (the cross) and opened again (the buttons next to Spoof watch). They have the same rows (a zone is a few Ladder rows tall, higher
+// prices on top), and they share the exchange, the $ / coin switch and the zone size, so the numbers of the panels can be read side by side.
+const PN={};
+const pnNew=(id,name,o)=>{PN[id]=Object.assign({id,name,el:null,cv:null,cn:null,un:null,zh:null,zi:null,zpT:0,zRt:0,in:0,sig:&quot;&quot;,last:0,cnt:&quot;&quot;,ub:&quot;&quot;},o)};
+const exNm=e=>{const i=EXS.findIndex(z=>z.id==e.x);return i>=0?exName(i):String(e.x)};
+const pnAgo=t=>{const a=Math.max(0,Math.round((Date.now()-t)/1e3));return a<90?a+&quot; s&quot;:a<5400?Math.round(a/60)+&quot; min&quot;:Math.round(a/3600)+&quot; h&quot;};
+// the card that opens beside a zone
+function pnCard(q,Wp,i,th,name){
+ const y=HM_TO+i*RH,tw=Math.min(236,Wp-4),tx=Wp-tw-2,ty=y-th-6<HM_TO+2?y+RH+6:y-th-6;
+ q.save();q.fillStyle=&quot;#111a38&quot;;q.strokeStyle=&quot;#ffb70388&quot;;q.lineWidth=1;q.beginPath();q.roundRect?q.roundRect(tx,ty,tw,th,10):q.rect(tx,ty,tw,th);q.fill();q.stroke();
+ q.fillStyle=&quot;#ffc94d&quot;;q.fillRect(tx,ty+10,3,th-20);q.textAlign=&quot;left&quot;;q.textBaseline=&quot;middle&quot;;
+ q.fillStyle=&quot;#e6ebf7&quot;;q.font=&quot;600 13px &quot;+MONO;q.fillText(name,tx+14,ty+17);return{tx,ty,tw}}
+pnNew(&quot;zn&quot;,&quot;Zones&quot;,{
+ cam:&quot;zn&quot;,tip:&quot;Big orders that were pulled from the book without being traded, added up per price zone&quot;,
+ agg:(zk,m,px)=>znAgg(zk,m,px),has:ag=>ag.tn>0,since:ag=>ag.since,none:&quot;nothing pulled yet&quot;,ver:()=>ZN.ver,reset:()=>znReset(ZK()),
+ mag:(r,coin)=>coin?r[5]+r[6]:r[0]+r[1],
+ flash:(m)=>ZN.last&amp;&amp;znHas(ZK(),ZN.last.b)?{zi:Math.floor(ZN.last.i/m),t:ZN.last.t}:null,
+ hot:now=>!!(ZN.last&amp;&amp;now-ZN.last.t<1400),
+ row:(q,y,r,L)=>{const coin=L.coin,t=coin?r[5]+r[6]:r[0]+r[1],Lw=Math.max(3,L.bw*t/L.mx),ub=coin?r[5]:r[0],ua=coin?r[6]:r[1],wb=Lw*ub/((ub+ua)||1);
+  q.fillStyle=&quot;rgba(47,209,139,.62)&quot;;q.fillRect(L.bx,y+5,wb,RH-10);q.fillStyle=&quot;rgba(255,92,108,.62)&quot;;q.fillRect(L.bx+wb,y+5,Lw-wb,RH-10);
+  q.fillStyle=&quot;rgba(255,255,255,.2)&quot;;q.fillRect(L.bx,y+5,Lw,1);
+  q.textAlign=&quot;right&quot;;q.font=&quot;700 11px &quot;+MONO;q.fillStyle=&quot;#ffe3a3&quot;;q.fillText(L.fmt(t),L.Wp-6,y+RH/2+.5)},
+ pill:(ag,coin)=>ag.tn?ag.tn+&quot; pulled · &quot;+(coin?hmCoin(ag.tc)+&quot; &quot;+sel.base:csFmt(ag.tu)):&quot;0 pulled&quot;,
+ pillT:ag=>(ag.tn?&quot;Added up since &quot;+znWhen(ag.since)+&quot; (kept up to 24 h). &quot;:&quot;&quot;)+&quot;Click for the list.&quot;,
+ tipf:(q,ag,zi,i,L)=>znTip(q,ag,zi,i,L.Wp,L.dec,L.coin,L.now)});
+pnNew(&quot;tr&quot;,&quot;Trades&quot;,{
+ cam:&quot;tr&quot;,tip:&quot;How much of the big orders was traded, and what market orders bought and sold&quot;,
+ agg:(zk,m,px)=>tsAgg(zk,m,px),has:ag=>ag.has&amp;&amp;ag.tot[0]+ag.tot[1]+ag.tot[6]+ag.tot[7]>0,since:ag=>ag.since,none:&quot;waiting for trades&quot;,ver:()=>TS.ver,reset:()=>tsReset(ZK()),
+ mag:(r,coin)=>{const o=coin?8:0;return Math.max(r[o]+r[o+1],r[o+2]+r[o+3])},mag2:(r,coin)=>{const o=coin?8:0;return r[o+6]+r[o+7]},
+ flash:(m)=>TS.last&amp;&amp;znHas(ZK(),TS.last.b)?{zi:Math.floor(TS.last.i/m),t:TS.last.t}:null,
+ hot:now=>!!(TS.last&amp;&amp;now-TS.last.t<1400),
+ // the top bar: the big orders placed here (dim) and the part of them that traded (bright); the bottom bar: market orders, green bought and red sold; the number: bought minus sold
+ row:(q,y,r,L)=>{const o=L.coin?8:0,pb=r[o],pa=r[o+1],tb=r[o+2],ta=r[o+3],mb=r[o+6],ms=r[o+7],pl=pb+pa,tr=tb+ta,mk=mb+ms,hb=Math.max(2,Math.floor((RH-6)/2)),y1=y+2,y2=y+RH-2-hb;
+  if(pl>0||tr>0){const big=Math.max(pl,tr),Lp=Math.max(3,L.bw*big/L.mx),wb=Lp*(pl>0?pb/pl:.5);
+   q.fillStyle=&quot;rgba(47,209,139,.28)&quot;;q.fillRect(L.bx,y1,wb,hb);q.fillStyle=&quot;rgba(255,92,108,.28)&quot;;q.fillRect(L.bx+wb,y1,Lp-wb,hb);
+   if(tr>0){const Lt=Lp*Math.min(1,tr/big),wt=Lt*tb/tr;q.fillStyle=&quot;rgba(47,209,139,.95)&quot;;q.fillRect(L.bx,y1,wt,hb);q.fillStyle=&quot;rgba(255,92,108,.95)&quot;;q.fillRect(L.bx+wt,y1,Lt-wt,hb)}}
+  if(mk>0){const Lm=Math.max(3,L.bw*mk/L.mx2),wb=Lm*mb/mk;q.fillStyle=&quot;rgba(47,209,139,.62)&quot;;q.fillRect(L.bx,y2,wb,hb);q.fillStyle=&quot;rgba(255,92,108,.62)&quot;;q.fillRect(L.bx+wb,y2,Lm-wb,hb)}
+  q.textAlign=&quot;right&quot;;q.font=&quot;700 11px &quot;+MONO;
+  if(mk>0){const net=mb-ms;q.fillStyle=net>=0?&quot;#7fe9b8&quot;:&quot;#ff9aa4&quot;;q.fillText((net>=0?&quot;+&quot;:&quot;−&quot;)+L.fmt(Math.abs(net)),L.Wp-6,y+RH/2+.5)}
+  else if(tr>0){q.fillStyle=&quot;#ffe3a3&quot;;q.fillText(L.fmt(tr),L.Wp-6,y+RH/2+.5)}},
+ pill:(ag,coin)=>{const o=coin?8:0;return&quot;bought &quot;+(coin?hmCoin(ag.tot[o+6]):csFmt(ag.tot[o+6]))+&quot; · sold &quot;+(coin?hmCoin(ag.tot[o+7]):csFmt(ag.tot[o+7]))},
+ pillT:ag=>&quot;Market orders added up since &quot;+(ag.since?znWhen(ag.since):&quot;the page opened&quot;)+&quot; (kept up to 24 h): what was bought and what was sold by orders that took the price.&quot;,
+ tipf:(q,ag,zi,i,L)=>{
+  const r=ag.zs.get(zi),nm=znP(zi*ag.w,L.dec)+&quot;–&quot;+znP((zi+1)*ag.w,L.dec);
+  if(!r){const c=pnCard(q,L.Wp,i,58,nm);q.fillStyle=&quot;#8b97b8&quot;;q.font=&quot;12px system-ui,sans-serif&quot;;q.fillText(&quot;No big order or trade seen here yet.&quot;,c.tx+14,c.ty+40);q.restore();return}
+  const A=(a,b)=>znA(r[a]+(b>=0?r[b]:0),r[8+a]+(b>=0?r[8+b]:0)),pl=r[0]+r[1],tr=r[2]+r[3],pc=pl>0?Math.min(100,Math.round(tr/pl*100)):0,mb=r[6],ms=r[7],mbc=r[14],msc=r[15];
+  const c=pnCard(q,L.Wp,i,198,nm),x=c.tx+14;let y=c.ty+38;
+  const T=(txt,col,font)=>{q.fillStyle=col;q.font=font||&quot;11.5px system-ui,sans-serif&quot;;q.fillText(txt,x,y);y+=16};
+  T(&quot;BIG ORDERS (WALLS)&quot;,&quot;#8b97b8&quot;,&quot;600 10.5px system-ui,sans-serif&quot;);
+  T(&quot;Placed &quot;+A(0,1)+&quot; · traded &quot;+A(2,3)+(pl>0?&quot; (&quot;+pc+&quot;%)&quot;:&quot;&quot;),&quot;#e6ebf7&quot;);
+  T(&quot;Bids placed &quot;+A(0,-1)+&quot; · traded &quot;+A(2,-1),&quot;#5be0a8&quot;);
+  T(&quot;Asks placed &quot;+A(1,-1)+&quot; · traded &quot;+A(3,-1),&quot;#ff8f9a&quot;);
+  T(&quot;Pulled, not traded &quot;+A(4,5),&quot;#ffc94d&quot;);
+  y+=2;T(&quot;MARKET ORDERS&quot;,&quot;#8b97b8&quot;,&quot;600 10.5px system-ui,sans-serif&quot;);
+  q.fillStyle=&quot;#5be0a8&quot;;q.font=&quot;700 12px &quot;+MONO;const bt=&quot;Bought &quot;+znA(mb,mbc);q.fillText(bt,x,y);const bw=q.measureText(bt+&quot;  &quot;).width;q.fillStyle=&quot;#ff8f9a&quot;;q.fillText(&quot;Sold &quot;+znA(ms,msc),x+bw,y);y+=17;
+  const net=mb-ms,netc=mbc-msc;q.fillStyle=net>=0?&quot;#7fe9b8&quot;:&quot;#ff9aa4&quot;;q.font=&quot;700 12px &quot;+MONO;q.fillText(&quot;Net &quot;+(net>=0?&quot;+&quot;:&quot;−&quot;)+znA(Math.abs(net),Math.abs(netc)),x,y);y+=17;
+  q.fillStyle=&quot;#8b97b8&quot;;q.font=&quot;11px system-ui,sans-serif&quot;;q.fillText(&quot;last &quot;+pnAgo(r[16])+&quot; ago&quot;,x,y);q.restore()}});
+pnNew(&quot;ic&quot;,&quot;Icebergs&quot;,{
+ cam:&quot;ic&quot;,tip:&quot;Big orders that show only a small part: probable icebergs&quot;,
+ agg:(zk,m,px)=>icAgg(zk,m,px),has:ag=>ag.n>0,since:ag=>ag.since,none:&quot;no iceberg seen yet&quot;,ver:()=>IC.ver,reset:()=>icReset(ZK()),
+ mag:(r,coin)=>coin?r.c[0]+r.c[1]:r.u[0]+r.u[1],
+ flash:(m,ag)=>{if(!IC.last)return null;const e=ICE.find(z=>z.id==IC.last.id);return e?{zi:Math.floor(e.p/ag.w+1e-9),t:IC.last.t}:null},
+ hot:now=>!!(IC.last&amp;&amp;now-IC.last.t<1400)||ICE.some(e=>e.act),
+ row:(q,y,r,L)=>{const coin=L.coin,ub=coin?r.c[0]:r.u[0],ua=coin?r.c[1]:r.u[1],t=ub+ua,Lw=Math.max(3,L.bw*t/L.mx),wb=Lw*ub/((ub+ua)||1),n=r.n[0]+r.n[1];
+  q.fillStyle=&quot;rgba(47,209,139,.62)&quot;;q.fillRect(L.bx,y+5,wb,RH-10);q.fillStyle=&quot;rgba(255,92,108,.62)&quot;;q.fillRect(L.bx+wb,y+5,Lw-wb,RH-10);
+  q.fillStyle=&quot;rgba(255,255,255,.2)&quot;;q.fillRect(L.bx,y+5,Lw,1);
+  if(Lw>24){q.textAlign=&quot;left&quot;;q.font=&quot;700 9.5px system-ui,sans-serif&quot;;q.fillStyle=&quot;rgba(4,9,24,.9)&quot;;q.fillText(n+&quot;×&quot;,L.bx+4,y+RH/2+.5)}
+  if(r.act){const u=(L.now%1400)/1400;q.strokeStyle=&quot;rgba(255,201,77,&quot;+(1-u)*.8+&quot;)&quot;;q.lineWidth=1.2;q.beginPath();q.arc(L.bx-6,y+RH/2,2.5+u*4,0,6.3);q.stroke();q.fillStyle=&quot;#ffc94d&quot;;q.beginPath();q.arc(L.bx-6,y+RH/2,2.4,0,6.3);q.fill()}
+  q.textAlign=&quot;right&quot;;q.font=&quot;700 11px &quot;+MONO;q.fillStyle=&quot;#ffe3a3&quot;;q.fillText(L.fmt(t),L.Wp-6,y+RH/2+.5)},
+ pill:(ag,coin)=>ag.n?ag.n+&quot; probable · &quot;+(coin?hmCoin(ag.tot[1]):csFmt(ag.tot[0])):&quot;0 probable&quot;,
+ pillT:ag=>(ag.n?&quot;Probable icebergs since &quot;+znWhen(ag.since)+(ag.act?&quot;, &quot;+ag.act+&quot; active now&quot;:&quot;&quot;)+&quot; (kept up to 24 h). The amount is what traded at least, the hidden part itself cannot be seen. &quot;:&quot;&quot;)+&quot;The smallest one is the Wall size of Spoof watch (&quot;+csFmt(spWallOf())+&quot;).&quot;,
+ tipf:(q,ag,zi,i,L)=>{
+  const r=ag.zs.get(zi),nm=znP(zi*ag.w,L.dec)+&quot;–&quot;+znP((zi+1)*ag.w,L.dec);
+  if(!r){const c=pnCard(q,L.Wp,i,58,nm);q.fillStyle=&quot;#8b97b8&quot;;q.font=&quot;12px system-ui,sans-serif&quot;;q.fillText(&quot;No iceberg seen in this zone yet.&quot;,c.tx+14,c.ty+40);q.restore();return}
+  const l=r.l.slice(0,3),th=44+l.length*58+(r.l.length>3?16:0),c=pnCard(q,L.Wp,i,th,nm),x=c.tx+14;let y=c.ty+36;
+  for(const e of l){const bid=!e.ask;
+   q.font=&quot;700 12px &quot;+MONO;q.fillStyle=bid?&quot;#5be0a8&quot;:&quot;#ff8f9a&quot;;q.fillText((bid?&quot;Hidden buyer &quot;:&quot;Hidden seller &quot;)+OF.fmtP(e.k,R.dec),x,y+6);
+   q.font=&quot;11.5px system-ui,sans-serif&quot;;q.fillStyle=&quot;#e6ebf7&quot;;q.fillText(&quot;traded ≥ &quot;+znA(e.ex,e.exc)+&quot; · &quot;+e.rf+&quot; refills&quot;,x,y+23);
+   q.fillStyle=&quot;#8b97b8&quot;;q.font=&quot;11px system-ui,sans-serif&quot;;q.fillText(&quot;slice ~&quot;+znA(e.vs,e.vc)+&quot; · &quot;+exNm(e)+&quot; · &quot;+(e.act?&quot;active now&quot;:&quot;ended &quot;+pnAgo(e.t)+&quot; ago&quot;),x,y+39);y+=58}
+  if(r.l.length>3){q.fillStyle=&quot;#8b97b8&quot;;q.font=&quot;11px system-ui,sans-serif&quot;;q.fillText(&quot;+ &quot;+(r.l.length-3)+&quot; more in this zone&quot;,x,y+4)}
+  q.restore()}});
+// one panel drawn: the zones around the price, higher prices on top like the Ladder
+function pnDraw(pn,now){
+ const c=pn.cv,q=c.getContext(&quot;2d&quot;),d=LN.d,Wp=LN.w,PH=LN.ph,TO=HM_TO,anim=lnAnim();
+ q.setTransform(d,0,0,d,0,0);q.clearRect(0,0,Wp,PH+TO);
+ const mid=(R.bb+R.ba)/2/OF.SC;if(!(mid>0))return;
+ const m=ZN_SZ[sel.hz]||5,ag=pn.agg(ZK(),m,mid),w=ag.w,dec=znDec(ag.fs),Z=2*N+1,zc=Math.floor(mid/w+1e-9),top=zc+N,coin=sel.hu==&quot;coin&quot;,has=pn.has(ag);
+ let mx=0,mx2=0;for(let i=0;i<Z;i++){const r=ag.zs.get(top-i);if(r){mx=Math.max(mx,pn.mag(r,coin));if(pn.mag2)mx2=Math.max(mx2,pn.mag2(r,coin))}}
+ q.font=&quot;700 10.5px &quot;+MONO;const lw0=Math.ceil(q.measureText(znP(top*w,dec)+&quot;–&quot;+znP((top+1)*w,dec)).width)+16,bx=Math.max(Math.min(108,Math.round(Wp*.38)),Math.min(lw0,Math.round(Wp*.58))),bw=Math.max(24,Wp-bx-56);
+ const L={Wp,bx,bw,mx:mx||1,mx2:mx2||1,coin,dec,now,fmt:v=>coin?hmCoin(v):csFmt(v)};
+ pn.zi={top,Z,w,ag,dec,bx,bw};
+ // above the rows: since when, and the reset
+ q.font=&quot;600 10.5px system-ui,sans-serif&quot;;q.textBaseline=&quot;alphabetic&quot;;q.textAlign=&quot;left&quot;;q.fillStyle=&quot;#8b97b8&quot;;
+ q.fillText(has?&quot;since &quot;+znWhen(pn.since(ag)||Date.now()):pn.none,4,TO-6);
+ if(has){const ask=pn.zRt>now;q.textAlign=&quot;right&quot;;q.fillStyle=ask?&quot;#ffc94d&quot;:&quot;#6c7aa3&quot;;const t=ask?&quot;Tap again to clear&quot;:&quot;Clear&quot;;q.fillText(t,Wp-2,TO-6);if(!ask){const tw=q.measureText(t).width;q.fillStyle=&quot;#6c7aa3&quot;;q.fillRect(Wp-2-tw,TO-4,tw,1)}}
+ q.textBaseline=&quot;middle&quot;;
+ const fl=pn.flash(m,ag),hz=LN.zh;
+ for(let i=0;i<Z;i++){const zi=top-i,y=TO+i*RH,r=ag.zs.get(zi),cur=zi==zc;
+  if(i%2==0){q.fillStyle=&quot;rgba(255,255,255,.018)&quot;;q.fillRect(0,y,Wp,RH)}
+  if(cur){q.fillStyle=&quot;rgba(255,183,3,.09)&quot;;q.fillRect(0,y,Wp,RH);q.fillStyle=&quot;#ffc94d&quot;;q.fillRect(0,y+2,2.5,RH-4)}
+  if(anim&amp;&amp;fl&amp;&amp;fl.zi==zi){const u=(now-fl.t)/1300;if(u<1){q.fillStyle=&quot;rgba(255,201,77,&quot;+.34*(1-u)+&quot;)&quot;;q.fillRect(0,y,Wp,RH)}}
+  if(hz===zi||pn.zh===zi){q.fillStyle=&quot;rgba(255,183,3,.13)&quot;;q.fillRect(0,y,Wp,RH)}
+  q.font=(cur?&quot;700 &quot;:&quot;500 &quot;)+&quot;10.5px &quot;+MONO;q.textAlign=&quot;left&quot;;q.fillStyle=cur?&quot;#ffd58a&quot;:r?&quot;#a9b5d4&quot;:&quot;#4a5578&quot;;
+  q.fillText(znP(zi*w,dec)+&quot;–&quot;+znP((zi+1)*w,dec),7,y+RH/2+.5);
+  if(r)pn.row(q,y,r,L)}
+ const cnt=pn.pill(ag,coin);
+ if(cnt!==pn.cnt){pn.cnt=cnt;pn.cn.textContent=cnt;pn.cn.title=pn.pillT(ag)}
+ if(pn.ub!==sel.base+sel.hu){pn.ub=sel.base+sel.hu;hmUnits()}
+ const zh=pn.zh;
+ if(zh!=null&amp;&amp;zh<=top&amp;&amp;zh>top-Z)pn.tipf(q,ag,zh,top-zh,L)}
+// what makes a panel draw again: the price crossing into another zone, new numbers, a hover, a change of a setting
+function pnSig(pn,now){
+ const mid=(R.bb+R.ba)/2/OF.SC,m=ZN_SZ[sel.hz]||5,fs=fsOf(sel.base,mid||1);
+ return[mid>0?Math.floor(mid/(fs*m)+1e-9):0,pn.ver(),sel.hu,sel.hz,sel.sx,sel.base,LN.zh,pn.zh,pn.zRt>now?1:0,LN.d,LN.w,LN.ph,R.dec,sel.q,ZK()].join(&quot;|&quot;)}
 function hmFrame(){
  LN.raf=0;
- if(LN.mode!=&quot;side&quot;||!R||!LN.w){hmFxDraw(Date.now());if(LN.fdraw)LN.raf=requestAnimationFrame(hmFrame);return}
- const now=Date.now(),tw=sel.hw;let zoom=false;
- if(Math.abs(LN.win-tw)>.5){zoom=true;LN.win=lnAnim()?LN.win+(tw-LN.win)*.16:tw}else LN.win=tw;
- LN.fx=LN.fx.filter(f=>now-f.t0<(f.t==&quot;new&quot;?1200:f.jt?2200:3000));
- if(sel.hv==&quot;zn&quot;&amp;&amp;LN.zpT&amp;&amp;now>LN.zpT){LN.zpT=0;if(!LN.zin)znSet(null)}
- if(LN.srP&amp;&amp;now>LN.srP){LN.srP=0;if(!LN.sin)LN.sr=null}
- const busy=zoom||LN.fx.length>0||LN.hov||(LN.sr&amp;&amp;sel.hv!=&quot;zn&quot;)||LN.pinT>now||LN.fdraw||(sel.hv==&quot;zn&quot;&amp;&amp;(LN.zh!=null||LN.zRt>now||(ZN.last&amp;&amp;now-ZN.last.t<1400)));
- if(busy||now-LN.last>=100){LN.last=now;hmDraw(now);hmFxDraw(now)}
+ const now=Date.now();
+ if(LN.mode!=&quot;side&quot;||!R||!LN.w){hmFxDraw(now);if(LN.fdraw)LN.raf=requestAnimationFrame(hmFrame);return}
+ if(now-LN.ft>=40||LN.fdraw){LN.ft=now;
+  for(const id of LN.pl){const pn=PN[id];
+   if(pn.zpT&amp;&amp;now>pn.zpT){pn.zpT=0;if(!pn.in)pnHover(pn,null)}
+   const hot=pn.in||pn.zh!=null||pn.zRt>now||pn.hot(now),sig=pnSig(pn,now);
+   if((hot&amp;&amp;now-pn.last>=33)||(sig!==pn.sig&amp;&amp;now-pn.last>=(id==&quot;tr&quot;?250:100))||now-pn.last>=1000){pn.sig=sig;pn.last=now;try{pnDraw(pn,now)}catch(e){}}}
+  hmFxDraw(now)}
  LN.raf=requestAnimationFrame(hmFrame)}
-function hmDraw(now,force){
- if(sel.hv==&quot;zn&quot;&amp;&amp;!force){znDraw(now);return}
- const c=$(&quot;hmv&quot;),q=c.getContext(&quot;2d&quot;),d=LN.d,Wp=LN.w,PH=LN.ph,TO=HM_TO,Wms=LN.win*1e3,anim=lnAnim();
- q.setTransform(d,0,0,d,0,0);q.clearRect(0,0,Wp,PH+TO);
- const rm=LN.rm;rm.clear();for(let r=0;r<N;r++){if(R.A[r])rm.set(&quot;1:&quot;+R.A[r].k,(N-1-r)*RH);if(R.B[r])rm.set(&quot;0:&quot;+R.B[r].k,N*RH+MID+r*RH)}
- // rows and the time grid
- for(let i=0;i<2*N;i+=2){q.fillStyle=&quot;rgba(255,255,255,.018)&quot;;q.fillRect(0,TO+(i<N?i*RH:N*RH+MID+(i-N)*RH),Wp,RH)}
- q.fillStyle=&quot;rgba(255,255,255,.035)&quot;;q.fillRect(0,TO+N*RH,Wp,MID);
- const steps=[30,60,120,180,300,600,900,1800],step=steps.find(s=>LN.win/s<=6)||1800;
- q.strokeStyle=&quot;rgba(255,255,255,.05)&quot;;q.lineWidth=1;q.beginPath();for(let t=step;t<LN.win;t+=step){const x=Math.round(t/LN.win*Wp)+.5;q.moveTo(x,TO);q.lineTo(x,TO+PH)}q.stroke();
- q.font=&quot;600 10.5px system-ui,sans-serif&quot;;q.textBaseline=&quot;alphabetic&quot;;q.textAlign=&quot;left&quot;;q.fillStyle=&quot;#ffd58a&quot;;q.fillText(&quot;now&quot;,4,TO-6);q.textAlign=&quot;center&quot;;q.fillStyle=&quot;#6c7aa3&quot;;
- for(let t=step;t<LN.win-step*.25;t+=step){q.fillText(t<90?t+&quot;s&quot;:(t/60)%1==0?(t/60)+&quot;m&quot;:(t/60).toFixed(1)+&quot;m&quot;,t/LN.win*Wp,TO-6)}
- // the bars go on their own layer: the old end fades out
- let off=LN.off;if(!off)off=LN.off=document.createElement(&quot;canvas&quot;);const ow=Math.round(Wp*d),oh=Math.round(PH*d);if(off.width!==ow||off.height!==oh){off.width=ow;off.height=oh}
- const o=off.getContext(&quot;2d&quot;);o.setTransform(d,0,0,d,0,0);o.clearRect(0,0,Wp,PH);
- const hit=LN.hit;hit.length=0;const ends=[],lv={};let pulled=0,pamt=0,pcoin=0;
- for(let i=0;i<EPS.length;i++){const e=EPS[i];if(!hmMatch(e))continue;
-  const te=e.te||now;if(now-te>Wms)continue;
-  if(e.out==&quot;pulled&quot;&amp;&amp;e.te){pulled++;pamt+=e.amt;pcoin+=e.amt/e.p}
-  const y=rm.get(hmKey(e));if(y==null)continue;
-  const x0=(now-te)/Wms*Wp;let x1=Math.min(Wp,(now-e.ts)/Wms*Wp);if(x0>=Wp)continue;if(x1<x0+1.5)x1=x0+1.5;
-  const col=e.ask?HM_ASK:HM_BID,live=!e.te,a=(.26+.5*e.big)*(e.out==&quot;fade&quot;?.6:1),w=x1-x0;
-  const g=o.createLinearGradient(x0,0,x1,0);g.addColorStop(0,&quot;rgba(&quot;+col+&quot;,&quot;+Math.min(.95,a*(live?1.25:1))+&quot;)&quot;);g.addColorStop(1,&quot;rgba(&quot;+col+&quot;,&quot;+a*.75+&quot;)&quot;);
-  o.fillStyle=g;o.beginPath();o.roundRect?o.roundRect(x0,y+3,w,RH-6,3):o.rect(x0,y+3,w,RH-6);o.fill();
-  o.fillStyle=&quot;rgba(255,255,255,&quot;+(.10+.1*e.big)+&quot;)&quot;;o.fillRect(x0,y+3,w,1);
-  if(live){(lv[col]||(lv[col]=[])).push(x0,y+3)}
-  else if(e.out==&quot;?&quot;){const p=.5+.5*Math.sin(now/90);o.save();o.shadowColor=&quot;rgba(255,183,3,.9)&quot;;o.shadowBlur=10;o.fillStyle=&quot;rgba(255,201,77,&quot;+(.6+.4*p)+&quot;)&quot;;o.fillRect(x0,y+3,2.5,RH-6);o.restore()}
-  else if(e.out==&quot;pulled&quot;){o.strokeStyle=&quot;rgba(255,201,77,.75)&quot;;o.lineWidth=1;o.setLineDash([3,3]);o.beginPath();o.rect(x0+.5,y+3.5,Math.max(1,w-1),RH-7);o.stroke();o.setLineDash([])}
-  else if(e.out==&quot;traded&quot;){o.fillStyle=&quot;rgba(210,255,235,.9)&quot;;o.fillRect(x0,y+3,2.5,RH-6)}
-  if(w>56&amp;&amp;e.out!=&quot;pulled&quot;&amp;&amp;e.pk>=2.5*e.T){o.fillStyle=&quot;rgba(255,255,255,.72)&quot;;o.font=&quot;600 10.5px &quot;+MONO;o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.fillText(hmAmt(e.pk,e.k,1),x0+8,y+RH/2+.5)}
-  hit.push({x0,x1:e.out==&quot;pulled&quot;&amp;&amp;e.te?Math.max(x1,x0+19):x1,y:TO+y,e});if(e.out==&quot;pulled&quot;&amp;&amp;e.te)ends.push({e,x0,y})}
- for(const col in lv){const l=lv[col];o.save();o.shadowColor=&quot;rgba(&quot;+col+&quot;,.9)&quot;;o.shadowBlur=8;o.fillStyle=&quot;rgba(&quot;+col+&quot;,.95)&quot;;o.beginPath();for(let i=0;i<l.length;i+=2)o.rect(l[i],l[i+1],2.5,RH-6);o.fill();o.restore()}
- o.globalCompositeOperation=&quot;destination-out&quot;;const fg=o.createLinearGradient(Wp*.78,0,Wp,0);fg.addColorStop(0,&quot;rgba(0,0,0,0)&quot;);fg.addColorStop(1,&quot;rgba(0,0,0,1)&quot;);o.fillStyle=fg;o.fillRect(Wp*.78,0,Wp*.22,PH);o.globalCompositeOperation=&quot;source-over&quot;;
- q.drawImage(off,0,TO,Wp,PH);
- q.strokeStyle=&quot;rgba(255,255,255,.07)&quot;;q.lineWidth=1;q.beginPath();q.moveTo(.5,TO-4);q.lineTo(.5,TO+PH);q.stroke();
- // the legend, in the middle
- const my=TO+N*RH+MID/2;q.font=&quot;600 10.5px system-ui,sans-serif&quot;;q.textBaseline=&quot;middle&quot;;q.textAlign=&quot;left&quot;;
- q.fillStyle=&quot;rgba(47,209,139,.9)&quot;;q.fillRect(8,my-3,14,6);q.fillStyle=&quot;rgba(255,92,108,.9)&quot;;q.fillRect(24,my-3,14,6);q.fillStyle=&quot;#8b97b8&quot;;q.fillText(&quot;on book&quot;,44,my);
- q.strokeStyle=&quot;#ffc94d&quot;;q.lineWidth=1.6;q.beginPath();q.moveTo(104,my-4);q.lineTo(112,my+4);q.moveTo(112,my-4);q.lineTo(104,my+4);q.stroke();q.fillStyle=&quot;#8b97b8&quot;;q.fillText(&quot;pulled&quot;,118,my);
- q.fillStyle=&quot;rgba(210,255,235,.95)&quot;;q.fillRect(160,my-4,3,8);q.fillStyle=&quot;#8b97b8&quot;;q.fillText(&quot;traded&quot;,168,my);
- // the crosses
- const hv=LN.hov||(LN.pinT>now?LN.pin:null);
- for(const m of ends){const e=m.e,fa=hmCl((Wp-m.x0)/(Wp*.22));if(fa<=0)continue;
-  const sc=anim&amp;&amp;e.jt?hmEo(hmCl((now-e.jt)/260)):1,cx=m.x0+9,cy=TO+m.y+RH/2;
-  q.save();q.globalAlpha=fa;q.translate(cx,cy);q.scale(sc,sc);q.fillStyle=&quot;#1a1200&quot;;q.strokeStyle=&quot;#ffc94d&quot;;q.lineWidth=1.3;q.beginPath();q.arc(0,0,7,0,6.3);q.fill();q.stroke();
-  q.lineWidth=1.8;q.beginPath();q.moveTo(-3,-3.5);q.lineTo(3,3.5);q.moveTo(3,-3.5);q.lineTo(-3,3.5);q.stroke();
-  if(e===hv){q.lineWidth=2;q.beginPath();q.arc(0,0,10+(anim?Math.sin(now/110)*1.2:0),0,6.3);q.stroke()}
-  q.restore()}
- // the amount next to each cross; where there is no room (crosses and labels of the same row) it is left out, it is in the tooltip
- {const labs=LN.labs;labs.length=0;q.font=&quot;600 10px &quot;+MONO;q.textBaseline=&quot;middle&quot;;q.textAlign=&quot;left&quot;;const cw=q.measureText(&quot;0&quot;).width,rows=new Map();
-  for(const m of ends){const k=m.y,r=rows.get(k)||rows.set(k,[]).get(k);r.push([m.x0+2,m.x0+16])}
-  ends.sort((a,b)=>a.x0-b.x0);
-  for(const m of ends){const e=m.e,fa=hmCl((Wp-m.x0)/(Wp*.22))*(e===hv?1:1);if(fa<=.35)continue;
-   const t=hmAmt(e.amt,e.k,1),x=m.x0+18,w=t.length*cw+4,r=rows.get(m.y);
-   if(x+w>Wp-2||r.some(z=>x<z[1]+1&amp;&amp;x+w>z[0]-1))continue;
-   r.push([x,x+w]);labs.push({t,x,y:m.y,e});
-   q.globalAlpha=fa;q.lineWidth=3;q.strokeStyle=&quot;rgba(12,18,38,.92)&quot;;q.lineJoin=&quot;round&quot;;q.strokeText(t,x,TO+m.y+RH/2+.5);q.fillStyle=&quot;#ffe3a3&quot;;q.fillText(t,x,TO+m.y+RH/2+.5);q.globalAlpha=1}}
- // the count
- const cnt=pulled+&quot; pulled&quot;+(pulled?&quot; \u00b7 &quot;+(sel.hu==&quot;coin&quot;?hmCoin(pcoin)+&quot; &quot;+sel.base:csFmt(pamt)):&quot;&quot;);if(cnt!==LN.cnt){LN.cnt=cnt;$(&quot;hmc&quot;).textContent=cnt;$(&quot;hmc&quot;).title=&quot;Pulled in the last &quot;+(LN.win>=120?Math.round(LN.win/60)+&quot; min&quot;:LN.win+&quot; s&quot;)+(pulled?&quot;: &quot;+cnt:&quot;&quot;)+&quot;. Click for the list.&quot;}
- if(LN.ub!==sel.base+sel.hu){LN.ub=sel.base+sel.hu;hmUnits()}
- if(!force)hmSides(q,now,Wp,PH,TO);
- // pointing at a bar
- if(hv&amp;&amp;hmMatch(hv)){const y=rm.get(hmKey(hv));if(y!=null){
-   const te=hv.te||now,x0=(now-te)/Wms*Wp;
-   if(x0<Wp){hmTip(q,hv,now,x0+(hv.out==&quot;pulled&quot;?9:0),TO+y,Wp,Wms)}}}}
-// ---- the two sides: what was pulled above the price (sell side, red) and under it (buy side, green).
-// Point at a row and the numbers become &quot;from the price to that row&quot;. Counted like the header: walls that were pulled inside the time window.
-// &quot;Now&quot; is the last 10 seconds, and the big walls that are standing on the book right now (they could still be pulled).
-const HM_BH=34;
-function hmSideSum(now,ask,kb){
- const Wms=LN.win*1e3,sk=R.sk,r={u:0,c:0,n:0,u10:0,c10:0,n10:0,su:0,sc:0,sn:0};
- for(let i=0;i<EPS.length;i++){const e=EPS[i];if(e.ask!==ask||!hmMatch(e))continue;
-  if(kb!=null){const b=ask?Math.ceil(e.k/sk)*sk:Math.floor(e.k/sk)*sk;if(ask?b>kb:b<kb)continue}
-  if(!e.te){r.su+=e.cur;r.sc+=e.cur/e.p;r.sn++;continue}
-  if(e.out!==&quot;pulled&quot;||now-e.te>Wms)continue;
-  const c=e.amt/e.p;r.u+=e.amt;r.c+=c;r.n++;if(now-e.te<=1e4){r.u10+=e.amt;r.c10+=c;r.n10++}}
- return r}
-const hmFit=(q,list,w)=>{for(const t of list)if(q.measureText(t).width<=w)return t;return list[list.length-1]};
-function hmBar(q,Wp,y,ask,s,label,wtxt,coin){
- const col=ask?&quot;255,92,108&quot;:&quot;47,209,139&quot;,x=4,w=Wp-8,h=HM_BH,A=(u,c)=>coin?(c>0?hmCoin(c):&quot;0&quot;):(u>0?csFmt(u):&quot;$0&quot;);
- q.save();q.fillStyle=&quot;rgba(11,17,36,.88)&quot;;q.beginPath();q.roundRect?q.roundRect(x,y,w,h,8):q.rect(x,y,w,h);q.fill();
- q.strokeStyle=&quot;rgba(&quot;+col+&quot;,.55)&quot;;q.lineWidth=1;q.stroke();q.fillStyle=&quot;rgb(&quot;+col+&quot;)&quot;;q.fillRect(x,y+7,3,h-14);
- q.textBaseline=&quot;middle&quot;;q.textAlign=&quot;right&quot;;q.font=&quot;700 14px &quot;+MONO;q.fillStyle=s.n?&quot;#ffc94d&quot;:&quot;#6c7aa3&quot;;
- const big=A(s.u,s.c)+(coin?&quot; &quot;+sel.base:&quot;&quot;);q.fillText(big,x+w-8,y+11);const bw=q.measureText(big).width;
- q.textAlign=&quot;left&quot;;q.font=&quot;700 10.5px system-ui,sans-serif&quot;;q.fillStyle=ask?&quot;#ff8f9a&quot;:&quot;#5be0a8&quot;;q.fillText(hmFit(q,[label[0],label[1]],w-bw-30),x+11,y+11);
- q.font=&quot;10px system-ui,sans-serif&quot;;q.fillStyle=&quot;#8b97b8&quot;;
- const n=s.n+(s.n==1?&quot; wall&quot;:&quot; walls&quot;);
- q.fillText(hmFit(q,[wtxt+&quot; · &quot;+n+&quot; · 10 s &quot;+A(s.u10,s.c10)+&quot; · on book &quot;+A(s.su,s.sc),n+&quot; · 10 s &quot;+A(s.u10,s.c10)+&quot; · on book &quot;+A(s.su,s.sc),s.n+&quot; · 10 s &quot;+A(s.u10,s.c10)+&quot; · book &quot;+A(s.su,s.sc),n+&quot; · 10 s &quot;+A(s.u10,s.c10)],w-18),x+11,y+25);
- q.restore()}
-function hmSides(q,now,Wp,PH,TO){
- const sr=LN.sr,rw=sr?(sr.ask?R.A:R.B)[sr.r]:null,coin=sel.hu==&quot;coin&quot;,mid=(R.bb+R.ba)/2/OF.SC,Wm=LN.win>=120?Math.round(LN.win/60)+&quot; min&quot;:LN.win+&quot; s&quot;,sd=LN.sd||(LN.sd={});
- const sa=hmSideSum(now,true,sr&amp;&amp;sr.ask&amp;&amp;rw?rw.k:null),sb=hmSideSum(now,false,sr&amp;&amp;!sr.ask&amp;&amp;rw?rw.k:null);sd.a=sa;sd.b=sb;sd.on=rw?(sr.ask?&quot;a&quot;:&quot;b&quot;):null;
- // the part of the plot between the price and the row you point at
- if(rw){const ask=sr.ask,col=ask?&quot;255,92,108&quot;:&quot;47,209,139&quot;,ry=ask?TO+(N-1-sr.r)*RH:TO+N*RH+MID+sr.r*RH,my=TO+N*RH+MID/2,ey=ask?ry:ry+RH,y0=Math.min(ey,my),y1=Math.max(ey,my);
-  q.save();q.fillStyle=&quot;rgba(&quot;+col+&quot;,.10)&quot;;q.fillRect(0,y0,Wp,y1-y0);q.fillStyle=&quot;rgba(&quot;+col+&quot;,.16)&quot;;q.fillRect(0,ry,Wp,RH);
-  q.setLineDash([5,4]);q.lineDashOffset=lnAnim()?-now/40:0;q.strokeStyle=&quot;rgba(255,201,77,.95)&quot;;q.lineWidth=1.2;q.beginPath();q.moveTo(0,ey+.5);q.lineTo(Wp,ey+.5);q.stroke();q.setLineDash([]);
-  q.strokeStyle=&quot;rgba(255,255,255,.35)&quot;;q.lineWidth=1;q.beginPath();q.moveTo(0,my+.5);q.lineTo(Wp,my+.5);q.stroke();q.restore()}
- hmBar(q,Wp,TO+4,true,sa,sr&amp;&amp;sr.ask&amp;&amp;rw?[&quot;SELL → &quot;+OF.fmtP(rw.k,R.dec),&quot;SELL →&quot;]:[&quot;SELL pulled&quot;,&quot;SELL&quot;],Wm,coin);
- hmBar(q,Wp,TO+PH-4-HM_BH,false,sb,sr&amp;&amp;!sr.ask&amp;&amp;rw?[&quot;BUY → &quot;+OF.fmtP(rw.k,R.dec),&quot;BUY →&quot;]:[&quot;BUY pulled&quot;,&quot;BUY&quot;],Wm,coin);
- if(rw){const ask=sr.ask,p=rw.k/OF.SC,pc=(p-mid)/mid*100,t=OF.fmtP(rw.k,R.dec)+&quot;  &quot;+(pc>=0?&quot;+&quot;:&quot;−&quot;)+Math.abs(pc).toFixed(2)+&quot;%&quot;,cy=ask?TO+(N-1-sr.r)*RH+RH/2:TO+N*RH+MID+sr.r*RH+RH/2;
-  q.save();q.font=&quot;600 11px &quot;+MONO;const tw=q.measureText(t).width+16,left=(LN.srx||0)>Wp*.5,px=left?6:Wp-tw-6;
-  q.fillStyle=&quot;#2a1d00&quot;;q.strokeStyle=&quot;#ffc94d&quot;;q.lineWidth=1;q.beginPath();q.roundRect?q.roundRect(px,cy-9,tw,18,9):q.rect(px,cy-9,tw,18);q.fill();q.stroke();
-  q.fillStyle=&quot;#ffd58a&quot;;q.textAlign=&quot;center&quot;;q.textBaseline=&quot;middle&quot;;q.fillText(t,px+tw/2,cy+.5);q.restore()}}
-function hmTip(q,e,now,x0,top,Wp){
- const dec=R.dec,tw=Math.min(236,Wp-4),th=e.out==&quot;pulled&quot;?106:92,tx=hmCl(x0+6,2,Wp-tw-2),ty=top-th-10<HM_TO+4?top+RH+10:top-th-10,col=e.ask?&quot;#ff5c6c&quot;:&quot;#2fd18b&quot;;
- q.save();q.fillStyle=&quot;#111a38&quot;;q.strokeStyle=&quot;#ffb70388&quot;;q.lineWidth=1;q.beginPath();q.roundRect?q.roundRect(tx,ty,tw,th,10):q.rect(tx,ty,tw,th);q.fill();q.stroke();
- q.fillStyle=col;q.fillRect(tx,ty+10,3,th-20);q.textAlign=&quot;left&quot;;q.textBaseline=&quot;middle&quot;;
- q.fillStyle=e.ask?&quot;#ff8f9a&quot;:&quot;#5be0a8&quot;;q.font=&quot;700 10.5px system-ui,sans-serif&quot;;q.fillText(e.ask?&quot;ASK&quot;:&quot;BID&quot;,tx+14,ty+16);
- q.fillStyle=&quot;#e6ebf7&quot;;q.font=&quot;600 13px &quot;+MONO;q.fillText(OF.fmtP(e.k,dec),tx+46,ty+16);
- if(sel.q==&quot;ALL&quot;){const pw=q.measureText(OF.fmtP(e.k,dec)).width;q.fillStyle=&quot;#8b97b8&quot;;q.font=&quot;10.5px system-ui,sans-serif&quot;;q.fillText(e.q,tx+46+pw+6,ty+16)}
- q.fillStyle=&quot;#8b97b8&quot;;q.font=&quot;11px system-ui,sans-serif&quot;;q.textAlign=&quot;right&quot;;q.fillText(e.te?hmDur(now-e.te)+&quot; ago&quot;:&quot;on the book now&quot;,tx+tw-12,ty+16);q.textAlign=&quot;left&quot;;
- const big=e.out==&quot;pulled&quot;||e.out==&quot;traded&quot;?e.amt:e.pk,word=e.out==&quot;pulled&quot;?&quot;pulled&quot;:e.out==&quot;traded&quot;?&quot;traded&quot;:e.out==&quot;fade&quot;?&quot;left quietly&quot;:e.out==&quot;?&quot;?&quot;checking trades&quot;:&quot;on the book&quot;;
- q.fillStyle=e.out==&quot;traded&quot;?&quot;#b8ffdc&quot;:&quot;#ffc94d&quot;;q.font=&quot;700 21px &quot;+MONO;const bt=hmAmt(big,e.k),aw=q.measureText(bt).width;q.fillText(bt,tx+14,ty+42);
- q.fillStyle=&quot;#8b97b8&quot;;q.font=&quot;500 12px system-ui,sans-serif&quot;;q.fillText(word,tx+14+aw+8,ty+43);
- q.font=&quot;11px system-ui,sans-serif&quot;;const life=(e.te||now)-e.ts;
- q.fillText(&quot;on book &quot;+hmDur(life)+(e.ev&amp;&amp;(e.out==&quot;pulled&quot;||e.out==&quot;traded&quot;)?&quot; · &quot;+Math.round(e.ev.hit*100)+&quot;% traded&quot;:&quot;&quot;),tx+14,ty+66);
- q.fillText(e.dist.toFixed(2)+&quot;% from the price&quot;,tx+14,ty+81);
- if(e.out==&quot;pulled&quot;){q.fillStyle=&quot;#6c7aa3&quot;;q.font=&quot;10.5px system-ui,sans-serif&quot;;q.fillText(&quot;A clue, not proof.&quot;,tx+14,ty+96)}
- q.restore()}
-// ---- the picture on top of the Ladder: flashes, the ghost of a falling wall, rings, and the line to the row you point at
+// the zone the pointer is on (or null): its price range is also lit on the Ladder, and on the other panels
+function pnHover(pn,zh){pn.zh=zh;LN.zh=zh;const zi=pn.zi;LN.zg=zh!=null&amp;&amp;zi?{lo:zh*zi.w,hi:(zh+1)*zi.w,txt:znP(zh*zi.w,zi.dec)+&quot;–&quot;+znP((zh+1)*zi.w,zi.dec)}:null;LN.gT=Date.now()}
+function pnClear(){for(const id of PN_IDS){const pn=PN[id];pn.zh=null;pn.zpT=0;pn.zRt=0;pn.cnt=&quot;&quot;;pn.sig=&quot;&quot;}LN.zh=null;LN.zg=null}
+function pnBtns(){for(const b of $(&quot;pbs&quot;).children){const id=b.dataset.p,on=!!sel.po[id],nr=on&amp;&amp;!LN.pl.includes(id);
+  b.classList.toggle(&quot;on&quot;,on);b.classList.toggle(&quot;nr&quot;,nr);b.setAttribute(&quot;aria-pressed&quot;,on?&quot;true&quot;:&quot;false&quot;);
+  b.title=nr?PN[id].name+&quot; is on, but there is no room for it here. Close another panel or make the window wider.&quot;:(on?&quot;Close &quot;:&quot;Open &quot;)+PN[id].name+&quot;: &quot;+PN[id].tip}}
 function lnFxInit(){if(LN.fc)return;const c=document.createElement(&quot;canvas&quot;);c.id=&quot;fxc&quot;;document.body.appendChild(c);LN.fc=c;LN.fo=c.getContext(&quot;2d&quot;);lnFxSize()}
 function lnFxSize(){const c=LN.fc;if(!c)return;LN.fd=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(innerWidth*LN.fd);c.height=Math.round(innerHeight*LN.fd);c.style.width=innerWidth+&quot;px&quot;;c.style.height=innerHeight+&quot;px&quot;}
+// what is lit on the Ladder: the zone the pointer is on (in any panel), or the price of a card of the strip
 function hmGuide(now){
- if(sel.hv==&quot;zn&quot;)return LN.zg?{zone:LN.zg,al:1}:null;
- if(LN.hov)return{ask:LN.hov.ask,k:LN.hov.k,txt:LN.hov.te?&quot;was here&quot;:&quot;is here&quot;,al:1};
- if(LN.sr&amp;&amp;R){const rw=(LN.sr.ask?R.A:R.B)[LN.sr.r];if(rw){const mid=(R.bb+R.ba)/2/OF.SC,p=rw.k/OF.SC,hf=R.sk/OF.SC/2,pc=(p-mid)/mid*100,txt=OF.fmtP(rw.k,R.dec)+&quot;  &quot;+(pc>=0?&quot;+&quot;:&quot;\u2212&quot;)+Math.abs(pc).toFixed(2)+&quot;%&quot;;
-  return{zone:LN.sr.ask?{lo:mid,hi:p+hf,txt,col:&quot;255,92,108&quot;}:{lo:p-hf,hi:mid,txt,col:&quot;47,209,139&quot;},al:1}}}
+ if(LN.zg)return{zone:LN.zg,al:1};
  if(LN.pinT>now&amp;&amp;LN.pin)return{ask:LN.pin.ask,k:LN.pin.k,txt:LN.pin.te?&quot;was here&quot;:&quot;is here&quot;,al:hmCl((LN.pinT-now)/400)};
  if(LN.gd)return{ask:LN.gd.ask,k:LN.gd.k,txt:LN.gd.txt,al:1};
  return null}
 function hmFxDraw(now){
- const g=hmGuide(now),side=LN.mode==&quot;side&quot;,items=side&amp;&amp;sel.hv!=&quot;zn&quot;?LN.fx:[];
- if(!g&amp;&amp;!items.length){if(LN.fdraw&amp;&amp;LN.fo){LN.fo.setTransform(LN.fd,0,0,LN.fd,0,0);LN.fo.clearRect(0,0,innerWidth,innerHeight)}LN.fdraw=0;return}
+ const g=hmGuide(now),side=LN.mode==&quot;side&quot;;
+ if(!g){if(LN.fdraw&amp;&amp;LN.fo){LN.fo.setTransform(LN.fd,0,0,LN.fd,0,0);LN.fo.clearRect(0,0,innerWidth,innerHeight)}LN.fdraw=0;return}
  lnFxInit();const o=LN.fo,D=LN.fd;o.setTransform(D,0,0,D,0,0);o.clearRect(0,0,innerWidth,innerHeight);LN.fdraw=1;
- const xr=side?LN.px+LN.w:null,anim=lnAnim();
- const rowOf=e=>{const r=lnRow(e.ask,e.k);return r};
- for(const f of items){const e=f.ep,r=rowOf(e);if(!r)continue;const s=(now-f.t0)/1e3,col=e.ask?HM_ASK:HM_BID,cy=r.cy,x1=xr;
-  const flash=(rgb,a)=>{if(a<=.005)return;o.fillStyle=&quot;rgba(&quot;+rgb+&quot;,&quot;+a+&quot;)&quot;;o.fillRect(r.left,r.top,x1-r.left,RH)};
-  const ring=(rgb,u)=>{for(const k of [0,.12]){const uu=hmCl(u-k);if(uu<=0||uu>=1)continue;o.strokeStyle=&quot;rgba(&quot;+rgb+&quot;,&quot;+(1-uu)*.9+&quot;)&quot;;o.lineWidth=2;o.beginPath();o.arc(LN.px,cy,5+uu*52,0,6.3);o.stroke()}};
-  if(f.t==&quot;new&quot;){const u=s/1.1;flash(col,.30*(1-hmCl(s/.5)));ring(col,u);
-   o.font=&quot;700 12px &quot;+MONO;o.textAlign=&quot;left&quot;;o.textBaseline=&quot;middle&quot;;o.fillStyle=&quot;rgba(&quot;+(e.ask?&quot;255,143,154&quot;:&quot;91,224,168&quot;)+&quot;,&quot;+(1-hmCl(u))+&quot;)&quot;;o.fillText(&quot;+&quot;+hmAmt(e.pk,e.k),LN.px+10,cy-4-hmEo(hmCl(u))*20)}
-  else{ // a wall fell: its ghost lifts off the row while the trades are counted
-   const dead=f.res==&quot;none&quot;;
-   if(s<.55&amp;&amp;!dead){const p=.5+.5*Math.sin(s*40),yy=cy-Math.min(5,s*30),gc=f.res==&quot;hit&quot;?HM_BID:col;
-    o.save();o.shadowColor=&quot;rgba(255,183,3,.8)&quot;;o.shadowBlur=14;o.fillStyle=&quot;rgba(&quot;+gc+&quot;,&quot;+(.5+.2*p)*(1-s/.55)+&quot;)&quot;;o.beginPath();o.roundRect?o.roundRect(r.bx,yy-(RH-6)/2,r.bw*.9,RH-6,4):o.rect(r.bx,yy-(RH-6)/2,r.bw*.9,RH-6);o.fill();o.restore()}
-   if(s<.7&amp;&amp;!dead&amp;&amp;f.res!=&quot;hit&quot;)flash(&quot;255,214,120&quot;,.5*Math.pow(1-s/.7,2));
-   if(f.jt&amp;&amp;f.res==&quot;pull&quot;){const u=(now-f.jt)/1e3;if(u<1.1){ring(&quot;255,201,77&quot;,u/1.1);
-     for(let i=0;i<16;i++){const an=-1.2+i*.22+(i%3)*.05,v=40+(i*37%50),px=LN.px+1+Math.cos(an)*v*u*1.1,py=cy+Math.sin(an)*v*u*1.1-hmEo(u)*18;o.fillStyle=&quot;rgba(255,&quot;+(190+i%4*15)+&quot;,77,&quot;+(1-u)*.9+&quot;)&quot;;o.beginPath();o.arc(px,py,2.4*(1-u*.6),0,6.3);o.fill()}
-     const amt=f.ep.amt;o.font=&quot;700 13px &quot;+MONO;o.textAlign=&quot;left&quot;;o.textBaseline=&quot;middle&quot;;o.fillStyle=&quot;rgba(255,213,120,&quot;+(1-hmCl((u-.55)/.45))+&quot;)&quot;;o.fillText(hmAmt(amt*hmCl(u*2.2),f.ep.k)+&quot; pulled&quot;,LN.px+16,cy-12-hmEo(u)*14)}}
-   if(f.jt&amp;&amp;f.res==&quot;hit&quot;){const u=(now-f.jt)/1e3;if(u<1.2){flash(&quot;120,255,190&quot;,.35*(1-hmCl(u/.5)));ring(&quot;190,255,225&quot;,u/1.2);
-     o.font=&quot;700 11.5px system-ui,sans-serif&quot;;o.textAlign=&quot;left&quot;;o.textBaseline=&quot;middle&quot;;o.fillStyle=&quot;rgba(210,255,235,&quot;+(1-hmCl(u/1.2))+&quot;)&quot;;o.fillText(&quot;traded, not pulled&quot;,LN.px+10,cy-10-hmEo(u/1.2)*12)}}}}
- if(g&amp;&amp;g.zone){const z=g.zone,b=cv.getBoundingClientRect(),midTop=HEAD+N*RH,x1=side?xr:b.right,gp=hmCl((now-LN.gT)/220);let y0=1e9,y1=-1e9;
+ const xr=side?LN.xr:null,anim=lnAnim();
+ if(g.zone){const z=g.zone,b=cv.getBoundingClientRect(),midTop=HEAD+N*RH,x1=side?xr:b.right,gp=hmCl((now-LN.gT)/220);let y0=1e9,y1=-1e9;
   o.save();o.globalAlpha=Math.max(.35,gp);o.fillStyle=z.col?&quot;rgba(&quot;+z.col+&quot;,.16)&quot;:&quot;rgba(255,183,3,.14)&quot;;
   for(let r=0;r<N;r++)for(let a=1;a>=0;a--){const rw=(a?R.A:R.B)[r];if(!rw)continue;const p=rw.k/OF.SC;if(p<z.lo-1e-9||p>=z.hi-1e-9)continue;const y=b.top+(a?midTop-(r+1)*RH:midTop+MID+r*RH);if(y+RH<0||y>innerHeight)continue;o.fillRect(b.left,y,x1-b.left,RH);y0=Math.min(y0,y);y1=Math.max(y1,y+RH)}
   if(y1>y0){o.setLineDash([5,4]);o.lineDashOffset=anim?-now/40:0;o.strokeStyle=&quot;rgba(255,201,77,.95)&quot;;o.lineWidth=1.2;o.strokeRect(b.left+.5,y0+.5,x1-b.left-1,y1-y0-1);o.setLineDash([]);
    const tw=Math.min(b.width-24,150),px=b.right-tw-12,cy=(y0+y1)/2;o.fillStyle=&quot;#2a1d00&quot;;o.strokeStyle=&quot;#ffc94d&quot;;o.lineWidth=1;o.beginPath();o.roundRect?o.roundRect(px,cy-10,tw,20,10):o.rect(px,cy-10,tw,20);o.fill();o.stroke();
    o.fillStyle=&quot;#ffd58a&quot;;o.font=&quot;600 11.5px system-ui,sans-serif&quot;;o.textAlign=&quot;center&quot;;o.textBaseline=&quot;middle&quot;;o.fillText(z.txt,px+tw/2,cy+.5)}
   o.restore()}
- else if(g){const r=lnRow(g.ask,g.k);
+ else{const r=lnRow(g.ask,g.k);
   if(r){const x1=side?xr:r.right,gp=hmCl((now-LN.gT)/220);
    o.save();o.globalAlpha=g.al*Math.max(.35,gp);o.fillStyle=&quot;rgba(255,183,3,.12)&quot;;o.fillRect(r.left,r.top,x1-r.left,RH);o.setLineDash([5,4]);o.lineDashOffset=anim?-now/40:0;o.strokeStyle=&quot;rgba(255,201,77,.95)&quot;;o.lineWidth=1.2;o.strokeRect(r.left+.5,r.top+.5,x1-r.left-1,RH-1);o.setLineDash([]);
    const lab=OF.fmtP(g.k,R.dec)+&quot;  &quot;+g.txt,tw=Math.min(r.w-24,150),px=r.right-tw-12;o.fillStyle=&quot;#2a1d00&quot;;o.strokeStyle=&quot;#ffc94d&quot;;o.lineWidth=1;o.beginPath();o.roundRect?o.roundRect(px,r.cy-10,tw,20,10):o.rect(px,r.cy-10,tw,20);o.fill();o.stroke();
@@ -3340,44 +3328,45 @@ function lnRender(){
   c.ask=w.ask;c.k=w.k;
   if(c.html!==w.html){c.html=w.html;c.el.innerHTML='<div class=&quot;in&quot;>'+w.html+'</div>'}
   c.el.classList.toggle(&quot;judging&quot;,!!w.judging)}}
-{const l=$(&quot;lane&quot;),v=$(&quot;hmv&quot;);
+{const l=$(&quot;lane&quot;);
  const cardOf=e=>{const c=e.target.closest&amp;&amp;e.target.closest(&quot;.cd&quot;);return c?LN.cards.get(c.dataset.id):null};
  const setG=c=>{LN.gd=c?{ask:c.ask,k:c.k,txt:c.kind==&quot;p&quot;?&quot;was here&quot;:&quot;is here&quot;}:null;LN.gT=Date.now();hmKick();if(!LN.raf)LN.raf=requestAnimationFrame(hmFrame)};
  l.addEventListener(&quot;pointerover&quot;,e=>{const c=cardOf(e);if(c)setG(c)});
  l.addEventListener(&quot;pointerout&quot;,e=>{if(cardOf(e)&amp;&amp;!(e.relatedTarget&amp;&amp;e.relatedTarget.closest&amp;&amp;e.relatedTarget.closest(&quot;.cd&quot;)))setG(null)});
  l.addEventListener(&quot;focusin&quot;,e=>{const c=cardOf(e);if(c)setG(c)});l.addEventListener(&quot;focusout&quot;,()=>setG(null));
- l.addEventListener(&quot;click&quot;,e=>{const c=cardOf(e);if(c){LN.pin={ask:c.ask,k:c.k,te:c.kind==&quot;p&quot;?1:0};LN.pinT=Date.now()+4500;setG(c);setTimeout(()=>{if(Date.now()>=LN.pinT-50)setG(null)},4600)}});
- const inBar=y=>y>=HM_TO&amp;&amp;y<HM_TO+4+HM_BH||y>HM_TO+LN.ph-4-HM_BH&amp;&amp;y<=HM_TO+LN.ph;
- const srAt=(x,y)=>{if(x<0||x>LN.w||y<HM_TO||y>=HM_TO+LN.ph||!R)return null;const yy=y-HM_TO;
-  if(yy<N*RH){const r=N-1-Math.floor(yy/RH);return R.A[r]?{ask:true,r}:null}
-  if(yy<N*RH+MID)return null;const r=Math.floor((yy-N*RH-MID)/RH);return r<N&amp;&amp;R.B[r]?{ask:false,r}:null};
- const srSet=(s2,x)=>{LN.srx=x;if(!s2!=!LN.sr||(s2&amp;&amp;(s2.ask!==LN.sr.ask||s2.r!==LN.sr.r))){LN.sr=s2;LN.gT=Date.now();return 1}return 0};
- const hitAt=(x,y)=>{if(inBar(y))return null;for(let i=LN.hit.length-1;i>=0;i--){const h=LN.hit[i];if(y>=h.y&amp;&amp;y<=h.y+RH&amp;&amp;x>=h.x0-9&amp;&amp;x<=h.x1+3)return h.e}return null};
- const zoneAt=y=>{const zi=LN.zi;return zi&amp;&amp;y>=HM_TO&amp;&amp;y<HM_TO+zi.Z*RH?zi.top-Math.floor((y-HM_TO)/RH):null};
- const rstAt=(x,y)=>sel.hv==&quot;zn&quot;&amp;&amp;y<HM_TO&amp;&amp;x>=LN.w-84&amp;&amp;LN.zi&amp;&amp;LN.zi.ag.tn>0;
- v.addEventListener(&quot;pointermove&quot;,e=>{const r=v.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  if(sel.hv==&quot;zn&quot;){LN.zin=1;const zh=zoneAt(y);if(zh!==LN.zh){LN.zpT=0;znSet(zh)}v.style.cursor=zh!=null||rstAt(x,y)?&quot;pointer&quot;:&quot;&quot;;hmKick();return}
-  LN.sin=1;LN.srP=0;const h=hitAt(x,y),ch=srSet(srAt(x,y),x);if(h!==LN.hov){LN.hov=h;LN.gT=Date.now();v.style.cursor=h?&quot;pointer&quot;:&quot;&quot;;hmKick()}else if(ch)hmKick()});
- v.addEventListener(&quot;pointerleave&quot;,()=>{LN.zin=0;if(sel.hv==&quot;zn&quot;){if(!(LN.zpT>Date.now()))znSet(null);v.style.cursor=&quot;&quot;;hmKick();return}LN.sin=0;if(!(LN.srP>Date.now()))LN.sr=null;LN.hov=null;v.style.cursor=&quot;&quot;;hmKick()});
- v.addEventListener(&quot;click&quot;,e=>{const r=v.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  if(sel.hv==&quot;zn&quot;){
-   if(rstAt(x,y)){if(LN.zRt>Date.now()){znReset(ZK());LN.zRt=0;LN.cnt=&quot;&quot;;znSet(null)}else{LN.zRt=Date.now()+3e3;setTimeout(hmKick,3100)}hmKick();return}
-   const zh=zoneAt(y);znSet(zh);LN.zpT=zh!=null?Date.now()+4500:0;hmKick();return}
-  const h=hitAt(x,y);LN.pin=h;LN.pinT=h?Date.now()+4500:0;LN.gT=Date.now();if(!h){const s2=srAt(x,y);if(s2){srSet(s2,x);LN.srP=Date.now()+4500;setTimeout(hmKick,4600)}}hmKick()});
- $(&quot;hmch&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;
-  if(b.dataset.w){sel.hw=+b.dataset.w}else if(b.dataset.z){sel.hz=+b.dataset.z;LN.cnt=&quot;&quot;;LN.zi=null;znSet(null)}else return;save();hmChips();hmKick()});
- $(&quot;hmt&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-v]&quot;);if(!b||b.dataset.v==sel.hv)return;
-  sel.hv=b.dataset.v;save();LN.cnt=&quot;&quot;;LN.hov=null;LN.sr=null;LN.srP=0;LN.pin=null;LN.pinT=0;LN.zpT=0;LN.zRt=0;znSet(null);hmChipsBuild();hmKick()})}
-function hmUnits(){const b=$(&quot;hmu&quot;).children;b[0].classList.toggle(&quot;on&quot;,sel.hu!=&quot;coin&quot;);b[1].classList.toggle(&quot;on&quot;,sel.hu==&quot;coin&quot;);b[1].textContent=sel.base;b[1].title=&quot;Amounts in &quot;+sel.base;b[0].title=&quot;Amounts in dollars&quot;}
-function hmUnit(u){sel.hu=u;save();LN.cnt=&quot;&quot;;hmUnits();dirty=true;hmKick();try{lnRender()}catch(z){}try{spRender()}catch(z){}}
-function hmChips(){for(const b of $(&quot;hmch&quot;).children)b.classList.toggle(&quot;on&quot;,b.dataset.z!==undefined?+b.dataset.z===sel.hz:+b.dataset.w===sel.hw)}
-// the chips on the right depend on the tab: how far back (Heatmap) or how big a zone is (Zones)
-function hmChipsBuild(){const z=sel.hv==&quot;zn&quot;;
- $(&quot;hmch&quot;).innerHTML=z?[[0,&quot;Fine&quot;,&quot;A zone is about 0.08% of the price&quot;],[1,&quot;Auto&quot;,&quot;A zone is about 0.2% of the price&quot;],[2,&quot;Wide&quot;,&quot;A zone is about 0.4% of the price&quot;]].map(a=>'<button data-z=&quot;'+a[0]+'&quot; title=&quot;'+a[2]+'&quot;>'+a[1]+'</button>').join(&quot;&quot;):[[120,&quot;2m&quot;],[300,&quot;5m&quot;],[900,&quot;15m&quot;],[1800,&quot;30m&quot;]].map(a=>'<button data-w=&quot;'+a[0]+'&quot;>'+a[1]+'</button>').join(&quot;&quot;);
- for(const b of $(&quot;hmt&quot;).children){const on=b.dataset.v==sel.hv;b.classList.toggle(&quot;on&quot;,on);b.setAttribute(&quot;aria-selected&quot;,on?&quot;true&quot;:&quot;false&quot;)}
- hmChips()}
-hmChipsBuild();hmUnits();
-$(&quot;hmu&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-u]&quot;);if(b)hmUnit(b.dataset.u)});
+ l.addEventListener(&quot;click&quot;,e=>{const c=cardOf(e);if(c){LN.pin={ask:c.ask,k:c.k,te:c.kind==&quot;p&quot;?1:0};LN.pinT=Date.now()+4500;setG(c);setTimeout(()=>{if(Date.now()>=LN.pinT-50)setG(null)},4600)}})}
+// the panels: the pointer on a zone lights it (and its price range on the Ladder), a click keeps the card open for a few seconds, &quot;Clear&quot; twice clears the numbers of that panel
+function pnBind(){
+ const box=$(&quot;pns&quot;);
+ for(const id of PN_IDS){const pn=PN[id],v=pn.cv;
+  const zoneAt=y=>{const zi=pn.zi;return zi&amp;&amp;y>=HM_TO&amp;&amp;y<HM_TO+zi.Z*RH?zi.top-Math.floor((y-HM_TO)/RH):null};
+  const rstAt=(x,y)=>y<HM_TO&amp;&amp;x>=LN.w-84&amp;&amp;pn.zi&amp;&amp;pn.has(pn.zi.ag);
+  v.addEventListener(&quot;pointermove&quot;,e=>{const r=v.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;pn.in=1;const zh=zoneAt(y);if(zh!==pn.zh){pn.zpT=0;pnHover(pn,zh)}v.style.cursor=zh!=null||rstAt(x,y)?&quot;pointer&quot;:&quot;&quot;;hmKick()});
+  v.addEventListener(&quot;pointerleave&quot;,()=>{pn.in=0;if(!(pn.zpT>Date.now()))pnHover(pn,null);v.style.cursor=&quot;&quot;;hmKick()});
+  v.addEventListener(&quot;click&quot;,e=>{const r=v.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+   if(rstAt(x,y)){if(pn.zRt>Date.now()){pn.reset();pn.zRt=0;pn.cnt=&quot;&quot;;pnHover(pn,null)}else{pn.zRt=Date.now()+3e3;setTimeout(hmKick,3100)}hmKick();return}
+   const zh=zoneAt(y);pnHover(pn,zh);pn.zpT=zh!=null?Date.now()+4500:0;hmKick()})}
+ box.addEventListener(&quot;click&quot;,e=>{
+  const a=e.target.closest(&quot;.pn&quot;);if(!a)return;const pn=PN[a.id.slice(3)];
+  if(e.target.closest(&quot;.x&quot;)){sel.po[pn.id]=0;save();pnClear();LN.pcache=&quot;&quot;;dirty=true;bump();pnBtns();return}
+  const ch=e.target.closest(&quot;.ch button&quot;);if(ch){sel.hz=+ch.dataset.z;save();pnClear();hmChips();for(const id of PN_IDS)PN[id].zi=null;hmKick();return}
+  const un=e.target.closest(&quot;.un button&quot;);if(un){const one=un.closest(&quot;.pn&quot;).classList.contains(&quot;nr2&quot;)&amp;&amp;un.classList.contains(&quot;on&quot;);hmUnit(one?(un.dataset.u==&quot;usd&quot;?&quot;coin&quot;:&quot;usd&quot;):un.dataset.u);return}
+  if(e.target.closest(&quot;.cnt&quot;)&amp;&amp;pn.id==&quot;zn&quot;&amp;&amp;!spOpen)spToggle(1)});
+ box.addEventListener(&quot;change&quot;,e=>{if(e.target.classList.contains(&quot;xs&quot;))spPick(e.target.value)});
+ $(&quot;pbs&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-p]&quot;);if(!b)return;const id=b.dataset.p;sel.po[id]=sel.po[id]?0:1;save();pnClear();LN.pcache=&quot;&quot;;dirty=true;bump();pnBtns()})}
+function hmUnits(){for(const id of PN_IDS){const b=PN[id].un.children;b[0].classList.toggle(&quot;on&quot;,sel.hu!=&quot;coin&quot;);b[1].classList.toggle(&quot;on&quot;,sel.hu==&quot;coin&quot;);b[1].textContent=sel.base;b[1].title=&quot;Amounts in &quot;+sel.base;b[0].title=&quot;Amounts in dollars&quot;}}
+function hmUnit(u){sel.hu=u;save();for(const id of PN_IDS)PN[id].cnt=&quot;&quot;;hmUnits();dirty=true;hmKick();try{lnRender()}catch(z){}try{spRender()}catch(z){}}
+function hmChips(){for(const id of PN_IDS)for(const b of PN[id].el.querySelectorAll(&quot;.ch button&quot;))b.classList.toggle(&quot;on&quot;,+b.dataset.z===sel.hz)}
+// the three panels are made here: a title, the zone size, a cross; then the count, the exchange, the unit and the camera; then the plot
+function pnBuild(){
+ const box=$(&quot;pns&quot;),cam='<svg width=&quot;15&quot; height=&quot;13&quot; viewBox=&quot;0 0 15 13&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.4&quot; stroke-linejoin=&quot;round&quot;><path d=&quot;M1.5 3.5h2.6l1-1.7h4.8l1 1.7h2.6v8h-12z&quot;/><circle cx=&quot;7.5&quot; cy=&quot;7.3&quot; r=&quot;2.3&quot;/></svg>';
+ for(const id of PN_IDS){const pn=PN[id],a=document.createElement(&quot;aside&quot;);a.className=&quot;pn&quot;;a.id=&quot;pn-&quot;+id;a.hidden=true;a.setAttribute(&quot;role&quot;,&quot;region&quot;);a.setAttribute(&quot;aria-label&quot;,pn.name);
+  a.innerHTML='<div class=&quot;hh&quot;><div class=&quot;lt&quot;><i></i><span>'+pn.name+'</span></div><div class=&quot;ch&quot;>'+[[0,&quot;Fine&quot;,&quot;A zone is about 0.08% of the price&quot;],[1,&quot;Auto&quot;,&quot;A zone is about 0.2% of the price&quot;],[2,&quot;Wide&quot;,&quot;A zone is about 0.4% of the price&quot;]].map(z=>'<button data-z=&quot;'+z[0]+'&quot; title=&quot;'+z[2]+'&quot;>'+z[1]+'</button>').join(&quot;&quot;)+'</div><button class=&quot;x&quot; title=&quot;Close '+pn.name+'&quot; aria-label=&quot;Close '+pn.name+'&quot;>✕</button></div>'+
+   '<div class=&quot;sub&quot;><button class=&quot;cnt&quot; title=&quot;'+pn.tip+'&quot;>…</button><select class=&quot;xs&quot; aria-label=&quot;Exchange whose book is watched&quot; title=&quot;Which exchange to show: all spot, all futures, or one&quot;></select><div class=&quot;un&quot; role=&quot;group&quot; aria-label=&quot;Amounts in&quot;><button data-u=&quot;usd&quot;>$</button><button data-u=&quot;coin&quot;>BTC</button></div><button class=&quot;cam pcbtn&quot; data-w=&quot;spoof&quot; data-v=&quot;'+id+'&quot; aria-expanded=&quot;false&quot; title=&quot;Make a picture of '+pn.name+' to share&quot; aria-label=&quot;Make a picture of '+pn.name+'&quot;>'+cam+'</button></div><canvas aria-label=&quot;'+pn.name+'&quot;></canvas>';
+  box.appendChild(a);pn.el=a;pn.cv=a.querySelector(&quot;canvas&quot;);pn.cn=a.querySelector(&quot;.cnt&quot;);pn.un=a.querySelector(&quot;.un&quot;)}
+ pnBind();hmChips();hmUnits();pnBtns();try{spXOpts()}catch(z){}}
+Object.assign(LN,{pl:[],pls:&quot;&quot;,tw:0,xr:0,zh:null,zg:null,ft:0});
+pnBuild();
 window.addEventListener(&quot;resize&quot;,()=>{lnFxSize();LN.pcache=&quot;&quot;});
 
 // ---------- Spoof zones: how much was pulled in each price zone, added up as it happens ----------
@@ -3393,22 +3382,24 @@ function znRoll(z,now){while(now-z.g>ZN_GEN){z.p=z.c;z.pt0=z.t0;z.c=new Map();z.
 // a bucket is one fine step of the price: [bids $, asks $, bids n, asks n, last time, bids coins, asks coins]
 function znAdd(e){
  const p=e.k/1e8;if(!(p>0)||!(e.gone>0))return;
- const zk=znKey(e.b,e.x);let z=ZN.d.get(zk);if(!z){let sib=ZN.d.get(e.b);if(!sib)for(const[k,v]of ZN.d)if(k.split(&quot;|&quot;)[0]===e.b){sib=v;break}   // the exchanges of one coin share the size of a bucket, so they can be added up
-  z={fs:sib&amp;&amp;sib.fs>0?sib.fs:znNice(p*4e-4),g:e.t,t0:0,pt0:0,c:new Map(),p:new Map(),lw:0};ZN.d.set(zk,z)}
+ const zk=znKey(e.b,e.x);let z=ZN.d.get(zk);if(!z){z={fs:fsOf(e.b,p),g:e.t,t0:0,pt0:0,c:new Map(),p:new Map(),lw:0};ZN.d.set(zk,z)}   // the exchanges of one coin share the size of a bucket, so they can be added up
  znRoll(z,e.t);
  const i=Math.floor(p/z.fs+1e-7);let r=z.c.get(i);if(!r){r=[0,0,0,0,0,0,0];z.c.set(i,r)}
  const a=e.ask?1:0;r[a]+=e.gone;r[2+a]++;r[4]=e.t;r[5+a]+=e.gone/p;if(!z.t0)z.t0=e.t;z.lw=e.t;
  ZN.ver++;ZN.dirty=1;ZN.last={b:zk,i,t:e.t}}
 // the zones of one coin: m fine steps each; zs maps the zone number to the same seven numbers, added up
 // zk: &quot;BTC&quot; (Binance), &quot;BTC|cb&quot; (one exchange), or &quot;BTC|spot&quot; / &quot;BTC|perp&quot; (all of those exchanges added up)
-const znMem=zk=>{const[b,v]=zk.split(&quot;|&quot;),a=[];if(v==&quot;spot&quot;||v==&quot;perp&quot;){for(const[k,z]of ZN.d){const q=k.split(&quot;|&quot;);if(q[0]===b&amp;&amp;spIn(v,q[1]||&quot;bn&quot;))a.push(z)}}else{const z=ZN.d.get(zk);if(z)a.push(z)}return a};
+const stMem=(S,zk)=>{const[b,v]=zk.split(&quot;|&quot;),a=[];if(v==&quot;spot&quot;||v==&quot;perp&quot;){for(const[k,z]of S.d){const q=k.split(&quot;|&quot;);if(q[0]===b&amp;&amp;spIn(v,q[1]||&quot;bn&quot;))a.push(z)}}else{const z=S.d.get(zk);if(z)a.push(z)}return a};
+const znMem=zk=>stMem(ZN,zk);
+// one coin has one zone size for Zones, Trades and Icebergs, so the rows of the three panels are the same prices
+const fsOf=(b,p)=>{for(const S of[ZN.d,TS.d])for(const[k,z]of S)if(k.split(&quot;|&quot;)[0]===b&amp;&amp;z.fs>0)return z.fs;return znNice(p*4e-4)};
 const znHas=(zk,k)=>{if(zk===k)return true;const[b,v]=zk.split(&quot;|&quot;),q=k.split(&quot;|&quot;);return(v==&quot;spot&quot;||v==&quot;perp&quot;)&amp;&amp;q[0]===b&amp;&amp;spIn(v,q[1]||&quot;bn&quot;)};
 function znAgg(zk,m,px){
  const ms=znMem(zk);
- if(!ms.length){const fs=znNice(px*4e-4);return{w:fs*m,fs,m,zs:new Map(),tu:0,tn:0,tc:0,since:0}}
+ if(!ms.length){const fs=fsOf(zk.split(&quot;|&quot;)[0],px);return{w:fs*m,fs,m,zs:new Map(),tu:0,tn:0,tc:0,since:0}}
  const now=Date.now();for(const z of ms)znRoll(z,now);
  const key=zk+&quot;|&quot;+m+&quot;|&quot;+ZN.ver;if(ZN.aggK===key)return ZN.agg;
- const fs=ms[0].fs,zs=new Map();let tu=0,tn=0,tc=0,since=0;
+ const fs=fsOf(zk.split(&quot;|&quot;)[0],px),zs=new Map();let tu=0,tn=0,tc=0,since=0;
  for(const z of ms){const f=z.fs/fs;   // a bucket of another size is placed by its middle
   for(const mp of[z.p,z.c])for(const[i,r]of mp){const ii=f===1?i:Math.floor((i+.5)*f),zi=Math.floor(ii/m);let q=zs.get(zi);if(!q){q=[0,0,0,0,0,0,0];zs.set(zi,q)}
    for(let j=0;j<4;j++)q[j]+=r[j];if(r[4]>q[4])q[4]=r[4];q[5]+=r[5];q[6]+=r[6];tu+=r[0]+r[1];tn+=r[2]+r[3];tc+=r[5]+r[6]}
@@ -3427,36 +3418,86 @@ function znLoad(){
 function znReset(zk){const ms=znMem(zk);if(!ms.length)return;for(const z of ms){z.c=new Map();z.p=new Map();z.t0=0;z.pt0=0;z.g=Date.now()}ZN.ver++;ZN.dirty=1;ZN.last=null;znSave()}
 znLoad();
 addEventListener(&quot;pagehide&quot;,znSave);document.addEventListener(&quot;visibilitychange&quot;,()=>{if(document.hidden)znSave()});
-// the Zones tab: the zones around the price, higher prices on top like the Ladder
-function znDraw(now){
- const c=$(&quot;hmv&quot;),q=c.getContext(&quot;2d&quot;),d=LN.d,Wp=LN.w,PH=LN.ph,TO=HM_TO,anim=lnAnim();
- q.setTransform(d,0,0,d,0,0);q.clearRect(0,0,Wp,PH+TO);
- const mid=(R.bb+R.ba)/2/OF.SC,m=ZN_SZ[sel.hz]||5,ag=znAgg(ZK(),m,mid),w=ag.w,dec=znDec(ag.fs),Z=2*N+1,zc=Math.floor(mid/w+1e-9),top=zc+N,coin=sel.hu==&quot;coin&quot;;
- const val=r=>coin?r[5]+r[6]:r[0]+r[1],fmt=v=>coin?hmCoin(v):csFmt(v);
- let mx=0;for(let i=0;i<Z;i++){const r=ag.zs.get(top-i);if(r)mx=Math.max(mx,val(r))}
- q.font=&quot;700 10.5px &quot;+MONO;const lw0=Math.ceil(q.measureText(znP(top*w,dec)+&quot;–&quot;+znP((top+1)*w,dec)).width)+16,bx=Math.max(Math.min(108,Math.round(Wp*.38)),Math.min(lw0,Math.round(Wp*.58))),bw=Math.max(24,Wp-bx-56);
- LN.zi={top,Z,w,ag,dec,bx,bw};
- // above the rows: since when, and the reset
- q.font=&quot;600 10.5px system-ui,sans-serif&quot;;q.textBaseline=&quot;alphabetic&quot;;q.textAlign=&quot;left&quot;;q.fillStyle=&quot;#8b97b8&quot;;
- q.fillText(ag.tn?&quot;since &quot;+znWhen(ag.since):&quot;nothing pulled yet&quot;,4,TO-6);
- if(ag.tn){const ask=LN.zRt>now;q.textAlign=&quot;right&quot;;q.fillStyle=ask?&quot;#ffc94d&quot;:&quot;#6c7aa3&quot;;const t=ask?&quot;Tap again to clear&quot;:&quot;Clear&quot;;q.fillText(t,Wp-2,TO-6);if(!ask){const tw=q.measureText(t).width;q.fillStyle=&quot;#6c7aa3&quot;;q.fillRect(Wp-2-tw,TO-4,tw,1)}}
- q.textBaseline=&quot;middle&quot;;
- for(let i=0;i<Z;i++){const zi=top-i,y=TO+i*RH,r=ag.zs.get(zi),cur=zi==zc;
-  if(i%2==0){q.fillStyle=&quot;rgba(255,255,255,.018)&quot;;q.fillRect(0,y,Wp,RH)}
-  if(cur){q.fillStyle=&quot;rgba(255,183,3,.09)&quot;;q.fillRect(0,y,Wp,RH);q.fillStyle=&quot;#ffc94d&quot;;q.fillRect(0,y+2,2.5,RH-4)}
-  if(anim&amp;&amp;ZN.last&amp;&amp;znHas(ZK(),ZN.last.b)&amp;&amp;Math.floor(ZN.last.i/m)==zi){const u=(now-ZN.last.t)/1300;if(u<1){q.fillStyle=&quot;rgba(255,201,77,&quot;+.34*(1-u)+&quot;)&quot;;q.fillRect(0,y,Wp,RH)}}
-  if(LN.zh===zi){q.fillStyle=&quot;rgba(255,183,3,.13)&quot;;q.fillRect(0,y,Wp,RH)}
-  q.font=(cur?&quot;700 &quot;:&quot;500 &quot;)+&quot;10.5px &quot;+MONO;q.textAlign=&quot;left&quot;;q.fillStyle=cur?&quot;#ffd58a&quot;:r?&quot;#a9b5d4&quot;:&quot;#4a5578&quot;;
-  q.fillText(znP(zi*w,dec)+&quot;–&quot;+znP((zi+1)*w,dec),7,y+RH/2+.5);
-  if(r){const t=val(r),L=Math.max(3,bw*t/mx),ub=coin?r[5]:r[0],ua=coin?r[6]:r[1],wb=L*ub/((ub+ua)||1);
-   q.fillStyle=&quot;rgba(47,209,139,.62)&quot;;q.fillRect(bx,y+5,wb,RH-10);q.fillStyle=&quot;rgba(255,92,108,.62)&quot;;q.fillRect(bx+wb,y+5,L-wb,RH-10);
-   q.fillStyle=&quot;rgba(255,255,255,.2)&quot;;q.fillRect(bx,y+5,L,1);
-   q.textAlign=&quot;right&quot;;q.font=&quot;700 11px &quot;+MONO;q.fillStyle=&quot;#ffe3a3&quot;;q.fillText(fmt(t),Wp-6,y+RH/2+.5)}}
- const cnt=ag.tn?ag.tn+&quot; pulled · &quot;+(coin?hmCoin(ag.tc)+&quot; &quot;+sel.base:csFmt(ag.tu)):&quot;0 pulled&quot;;
- if(cnt!==LN.cnt){LN.cnt=cnt;$(&quot;hmc&quot;).textContent=cnt;$(&quot;hmc&quot;).title=(ag.tn?&quot;Added up since &quot;+znWhen(ag.since)+&quot; (kept up to 24 h). &quot;:&quot;&quot;)+&quot;Click for the list.&quot;}
- if(LN.ub!==sel.base+sel.hu){LN.ub=sel.base+sel.hu;hmUnits()}
- const zh=LN.zh;
- if(zh!=null&amp;&amp;zh<=top&amp;&amp;zh>top-Z)znTip(q,ag,zh,top-zh,Wp,dec,coin,now)}
+// ---------- Trades: of the big orders that stood on the book, how much was traded; and what the market orders bought and sold ----------
+// A bucket is one fine step of the price, the same steps as Zones: [placed bids $, placed asks $, traded bids $, traded asks $, pulled bids $, pulled asks $, market buys $, market sells $,
+// the same eight in coins, last time]. &quot;Placed&quot; is a wall (a big order) seen near the price, counted once and again only when it grows. &quot;Traded&quot; is what traded at the price of a wall while it stood
+// there. &quot;Market&quot; is every trade, by the side of the one who took the order. Everything is kept up to 24 hours, also when the page is closed, like Zones.
+const TS={d:new Map(),ver:0,dirty:0,sv:0,aggK:&quot;&quot;,agg:null,last:null},TS_KEY=&quot;o.ts&quot;,TB=17;
+function tsZone(F,p,t){const zk=znKey(sel.base,F.id);let z=TS.d.get(zk);if(!z){z={fs:fsOf(sel.base,p),g:t,t0:0,pt0:0,c:new Map(),p:new Map(),lw:0};TS.d.set(zk,z)}return z}
+function tsRoll(z,now){while(now-z.g>ZN_GEN){z.p=z.c;z.pt0=z.t0;z.c=new Map();z.t0=0;z.g+=ZN_GEN;TS.ver++;TS.dirty=1}}
+function tsPut(F,p,a,v,c){
+ const t=Date.now(),z=tsZone(F,p,t);tsRoll(z,t);const i=Math.floor(p/z.fs+1e-7);let r=z.c.get(i);if(!r){r=new Array(TB).fill(0);z.c.set(i,r)}
+ r[a]+=v;r[8+a]+=c;r[16]=t;if(!z.t0)z.t0=t;z.lw=t;TS.ver++;TS.dirty=1;if(a<6)TS.last={b:znKey(sel.base,F.id),i,t}}
+function tsMk(F,p,q,sd){if(!sd||!(p>0)||!(q>0))return;try{tsPut(F,p,sd>0?6:7,p*q,q)}catch(z){}}
+function tsAgg(zk,m,px){
+ const ms=stMem(TS,zk),fs=fsOf(zk.split(&quot;|&quot;)[0],px),now=Date.now();
+ for(const z of ms)tsRoll(z,now);
+ const key=zk+&quot;|&quot;+m+&quot;|&quot;+TS.ver+&quot;|&quot;+fs;if(TS.aggK===key)return TS.agg;
+ const zs=new Map(),tot=new Array(TB).fill(0);let since=0;
+ for(const z of ms){const f=z.fs/fs;
+  for(const mp of[z.p,z.c])for(const[i,r]of mp){const ii=f===1?i:Math.floor((i+.5)*f),zi=Math.floor(ii/m);let q=zs.get(zi);if(!q){q=new Array(TB).fill(0);zs.set(zi,q)}
+   for(let j=0;j<16;j++){q[j]+=r[j];tot[j]+=r[j]}if(r[16]>q[16])q[16]=r[16]}
+  const s0=z.pt0||z.t0;if(s0&amp;&amp;(!since||s0<since))since=s0}
+ const ag={w:fs*m,fs,m,zs,tot,since,has:zs.size>0};TS.aggK=key;TS.agg=ag;return ag}
+function tsSave(){
+ if(!TS.dirty)return;TS.dirty=0;TS.sv=Date.now();
+ try{const bs=[...TS.d].filter(([b,z])=>z.c.size||z.p.size).sort((a,b)=>b[1].lw-a[1].lw).slice(0,ZN_NB),o={};
+  const cut=m=>{let a=[...m];if(a.length>ZN_MAXI){a.sort((x,y)=>(y[1][6]+y[1][7]+y[1][0]+y[1][1])-(x[1][6]+x[1][7]+x[1][0]+x[1][1]));a=a.slice(0,ZN_MAXI)}return a.map(([i,r])=>[i,r.map(v=>Math.round(v*100)/100)])};
+  for(const[b,z]of bs)o[b]={fs:z.fs,g:z.g,t0:z.t0,pt0:z.pt0,lw:z.lw,c:cut(z.c),p:cut(z.p)};
+  localStorage[TS_KEY]=JSON.stringify(o)}catch(e){}}
+function tsLoad(){
+ try{const o=JSON.parse(localStorage[TS_KEY]||&quot;{}&quot;),now=Date.now();
+  for(const b in o){const v=o[b];if(!v||!(v.fs>0)||!(v.g>0)||now-v.g>2*ZN_GEN)continue;
+   TS.d.set(b,{fs:v.fs,g:v.g,t0:v.t0||0,pt0:v.pt0||0,lw:v.lw||0,c:new Map(v.c||[]),p:new Map(v.p||[])})}}catch(e){}}
+function tsReset(zk){const ms=stMem(TS,zk);if(!ms.length)return;for(const z of ms){z.c=new Map();z.p=new Map();z.t0=0;z.pt0=0;z.g=Date.now()}TS.ver++;TS.dirty=1;TS.last=null;tsSave()}
+tsLoad();
+
+// ---------- Icebergs: a big order that shows only a small part ----------
+// What can be seen: at one price, more traded than the book showed there, again and again, while the price still shows about the same size. That is the sign of an order that fills its shown
+// part up from a hidden part (an iceberg). It is a probable iceberg, never a certain one: a market maker who puts the same size back after every fill looks the same. The size of the hidden
+// part cannot be seen; the traded amount is what is known (at least). A bid iceberg is a hidden buyer (support), an ask iceberg a hidden seller (resistance).
+const ICE=[],IC={id:0,ver:0,dirty:0,sv:0,last:null},IC_KEY=&quot;o.ic&quot;;
+// every trade near the price: it is added to what traded at that price since the book last changed there; more than the book showed, with the price still there, is one refill
+function icTrade(F,s,lk,side,p,q,now){
+ const B=F.book,kk=Math.round(p*1e8),vis=(side?B.asks:B.bids).get(kk)||0;let I=s.ib.get(lk);
+ if(!I){if(!(vis>0)||s.ib.size>1500)return;I={t0:now,t1:now,es:0,ex:0,vmax:vis,n:0,sz:[],e0:0,f0:0,lE:0,ev:null,p,side,k:kk};s.ib.set(lk,I)}
+ I.es+=q;I.ex+=q;I.t1=now;if(vis>I.vmax)I.vmax=vis;
+ if(vis>0&amp;&amp;I.es>vis*1.25){
+  if(!I.n){I.f0=now;I.e0=I.ex-I.es}   // what traded before the first sign does not count
+  I.n++;I.lE=now;I.sz.push(vis);if(I.sz.length>10)I.sz.shift();I.es=0;icCheck(F,s,I,now)}}
+// enough signs: at least 4 refills, the traded part is 3 times the biggest shown size and as big as a wall, and the shown size came back about the same each time
+function icCheck(F,s,I,now){
+ const p=I.p,exc=I.ex-I.e0,usd=exc*p;
+ if(I.n<4||usd<Math.max(SP_FLOOR,s.T)||exc<3*I.vmax||I.sz.length<4)return;
+ const z=I.sz.slice().sort((a,b)=>a-b),med=z[z.length>>1],ok=z.filter(v=>v>=med*.65&amp;&amp;v<=med*1.5).length;if(ok<z.length*.7)return;
+ let r=I.ev;
+ if(!r){r={id:++IC.id,b:sel.base,x:F.id,q:spQ(F),k:I.k,ask:I.side==1,p,t0:I.f0,t:now,ex:usd,exc,rf:I.n,vs:med*p,vc:med,act:1};I.ev=r;ICE.unshift(r);if(ICE.length>600)ICE.pop()}
+ else{r.t=now;r.ex=usd;r.exc=exc;r.rf=I.n;r.vs=med*p;r.vc=med;r.act=1}
+ IC.ver++;IC.dirty=1;IC.last={id:r.id,t:now}}
+// every 5 s: an iceberg with no sign for 45 s has ended; a price with no trade for 90 s is forgotten
+function icTick(){
+ const now=Date.now();
+ for(const f of spAll()){const s=f.sp;if(!s||!s.ib)continue;
+  for(const[lk,I]of s.ib){if(I.ev&amp;&amp;I.ev.act&amp;&amp;now-I.lE>45e3){I.ev.act=0;IC.ver++;IC.dirty=1}if(now-I.t1>9e4){if(I.ev&amp;&amp;I.ev.act){I.ev.act=0;IC.ver++;IC.dirty=1}s.ib.delete(lk)}}}
+ while(ICE.length&amp;&amp;now-ICE[ICE.length-1].t>ZN_GEN*2){ICE.pop();IC.ver++;IC.dirty=1}
+ if(TS.dirty&amp;&amp;now-TS.sv>3e4)tsSave();if(IC.dirty&amp;&amp;now-IC.sv>3e4)icSave()}
+// the icebergs of one coin and exchange pick, added up per price zone
+function icAgg(zk,m,px){
+ const b0=zk.split(&quot;|&quot;)[0],fs=fsOf(b0,px),w=fs*m,zs=new Map(),tot=[0,0,0,0,0,0];let since=0;
+ for(const r of ICE){if(r.b!==b0||!znHas(zk,znKey(r.b,r.x)))continue;
+  const zi=Math.floor(r.p/w+1e-9);let q=zs.get(zi);if(!q){q={u:[0,0],c:[0,0],n:[0,0],act:0,last:0,l:[]};zs.set(zi,q)}
+  const a=r.ask?1:0;q.u[a]+=r.ex;q.c[a]+=r.exc;q.n[a]++;if(r.act)q.act++;if(r.t>q.last)q.last=r.t;q.l.push(r);
+  tot[0]+=r.ex;tot[1]+=r.exc;tot[2]++;if(r.act)tot[3]++;tot[4]+=a?0:r.ex;tot[5]+=a?r.ex:0;if(!since||r.t0<since)since=r.t0}
+ for(const q of zs.values())q.l.sort((x,y)=>y.ex-x.ex);
+ return{w,fs,m,zs,tot,since,n:tot[2],act:tot[3]}}
+function icReset(zk){let n=0;for(let i=ICE.length-1;i>=0;i--){const r=ICE[i];if(r.b===zk.split(&quot;|&quot;)[0]&amp;&amp;znHas(zk,znKey(r.b,r.x))){ICE.splice(i,1);n++}}
+ for(const f of spAll())if(f.sp&amp;&amp;f.sp.ib&amp;&amp;znHas(zk,znKey(sel.base,f.id)))f.sp.ib.clear();if(n){IC.ver++;IC.dirty=1;icSave()}}
+function icSave(){if(!IC.dirty)return;IC.dirty=0;IC.sv=Date.now();try{localStorage[IC_KEY]=JSON.stringify(ICE.slice(0,300).map(r=>[r.id,r.b,r.x,r.q,r.k,r.ask?1:0,r.p,r.t0,r.t,Math.round(r.ex),r.exc,r.rf,Math.round(r.vs),r.vc]))}catch(e){}}
+function icLoad(){try{const a=JSON.parse(localStorage[IC_KEY]||&quot;[]&quot;),now=Date.now();
+ for(const v of a){if(!Array.isArray(v)||v.length<14||now-v[8]>ZN_GEN*2)continue;ICE.push({id:++IC.id,b:v[1],x:v[2],q:v[3],k:v[4],ask:!!v[5],p:v[6],t0:v[7],t:v[8],ex:v[9],exc:v[10],rf:v[11],vs:v[12],vc:v[13],act:0})}}catch(e){}}
+icLoad();setInterval(icTick,5000);
+addEventListener(&quot;pagehide&quot;,()=>{tsSave();icSave()});document.addEventListener(&quot;visibilitychange&quot;,()=>{if(document.hidden){tsSave();icSave()}});
+
 function znTip(q,ag,zi,i,Wp,dec,coin,now){
  const r=ag.zs.get(zi),y=HM_TO+i*RH,tw=Math.min(236,Wp-4),th=r?112:58,tx=Wp-tw-2,ty=y-th-6<HM_TO+2?y+RH+6:y-th-6,w=ag.w;
  q.save();q.fillStyle=&quot;#111a38&quot;;q.strokeStyle=&quot;#ffb70388&quot;;q.lineWidth=1;q.beginPath();q.roundRect?q.roundRect(tx,ty,tw,th,10):q.rect(tx,ty,tw,th);q.fill();q.stroke();
@@ -3471,8 +3512,6 @@ function znTip(q,ag,zi,i,Wp,dec,coin,now){
  q.fillText(Math.round(tot/(all||1)*100)+&quot;% of all pulled · last &quot;+(ago<90?ago+&quot; s&quot;:Math.round(ago/60)+&quot; min&quot;)+&quot; ago&quot;,tx+14,ty+100);
  q.restore()}
 const znA=(u,c,short)=>sel.hu==&quot;coin&quot;?hmCoin(c)+(short?&quot;&quot;:&quot; &quot;+sel.base):u>0?csFmt(u):&quot;$0&quot;;
-// the zone the pointer is on (or null): its price range is also lit on the Ladder
-function znSet(zh){LN.zh=zh;const zi=LN.zi;LN.zg=zh!=null&amp;&amp;zi?{lo:zh*zi.w,hi:(zh+1)*zi.w,txt:znP(zh*zi.w,zi.dec)+&quot;–&quot;+znP((zh+1)*zi.w,zi.dec)}:null;LN.gT=Date.now()}
 // ---------- Picture: a clean image of the Ladder, the Scanner or the spoofing, to share ----------
 const PIC={on:0,what:&quot;lad&quot;,sv:&quot;zn&quot;,blob:null,url:&quot;&quot;,tok:0,name:&quot;&quot;,busy:0};
 const PF=&quot;system-ui,-apple-system,Segoe UI,Roboto,sans-serif&quot;;
@@ -3486,6 +3525,8 @@ function picBrand(o,x,y,w,tag){
  o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.font=&quot;700 17px &quot;+PF;o.fillStyle=&quot;#ff8a2a&quot;;o.fillText(&quot;Tracelyt&quot;,x+28,y+8);
  const tw=o.measureText(&quot;Tracelyt&quot;).width;o.font=&quot;500 14px &quot;+PF;o.fillStyle=&quot;#6c7aa3&quot;;o.fillText(&quot;·  &quot;+tag,x+28+tw+8,y+8);
  o.textAlign=&quot;right&quot;;o.font=&quot;500 12.5px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(picWhen(),x+w,y+8);o.restore()}
+function picWrap(txt,w,font){const c=picWrap.c||(picWrap.c=document.createElement(&quot;canvas&quot;).getContext(&quot;2d&quot;));c.font=font;const out=[];let l=&quot;&quot;;for(const t of txt.split(&quot; &quot;)){const n=l?l+&quot; &quot;+t:t;if(l&amp;&amp;c.measureText(n).width>w){out.push(l);l=t}else l=n}if(l)out.push(l);return out}
+function picNote(o,x,y,lines){o.textAlign=&quot;left&quot;;o.textBaseline=&quot;middle&quot;;o.font=&quot;500 11px &quot;+PF;o.fillStyle=&quot;#6c7aa3&quot;;lines.forEach((t,i)=>o.fillText(t,x,y+6+i*18))}
 function picFoot(o,x,y,w){
  o.save();o.fillStyle=&quot;#1f2a4a&quot;;o.fillRect(x,y,w,1);o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.font=&quot;700 14px &quot;+PF;o.fillStyle=&quot;#ff8a2a&quot;;o.fillText(&quot;tracelyt.pro&quot;,x,y+23);
  o.textAlign=&quot;right&quot;;o.font=&quot;500 11.5px &quot;+PF;o.fillStyle=&quot;#6c7aa3&quot;;o.fillText(&quot;Order book snapshot. Not financial advice.&quot;,x+w,y+23);o.restore()}
@@ -3559,43 +3600,79 @@ function picScan(){
   const ny=top+body+16;o.textAlign=&quot;left&quot;;o.textBaseline=&quot;middle&quot;;o.font=&quot;500 11px &quot;+PF;o.fillStyle=&quot;#6c7aa3&quot;;
   o.fillText(&quot;Imbalance = (bids − asks) ÷ (bids + asks), orders within ±&quot;+sel.sd+&quot;% of the price.&quot;,PX,ny+4);o.fillText(&quot;Orders can be pulled at any moment: a clue, not a prediction.&quot;,PX,ny+20);
   picFoot(o,PX,ny+34-0,W-2*PX)}}}
-// the Spoof pictures: the zones, or the Ladder next to the heatmap
-function hmRaw(S,K){
- const c=$(&quot;hmv&quot;),sv={d:LN.d,w:c.width,h:c.height,hov:LN.hov,pin:LN.pinT,zh:LN.zh};let out=null;
- try{LN.hov=null;LN.pinT=0;LN.zh=null;LN.d=S;c.width=Math.round(LN.w*S);c.height=Math.round((LN.ph+HM_TO)*S);hmDraw(Date.now(),1);
-  const y0=HM_TO+(N-K)*RH,hh=K*RH*2+MID;
-  out=document.createElement(&quot;canvas&quot;);out.width=c.width;out.height=Math.round((HEAD+hh)*S);const o=out.getContext(&quot;2d&quot;);
-  o.drawImage(c,0,0,c.width,HM_TO*S,0,(HEAD-HM_TO)*S,c.width,HM_TO*S);
-  o.drawImage(c,0,y0*S,c.width,hh*S,0,HEAD*S,c.width,hh*S);out.cssH=HEAD+hh}
- catch(e){out=null}
- finally{LN.d=sv.d;c.width=sv.w;c.height=sv.h;LN.hov=sv.hov;LN.pinT=sv.pin;LN.zh=sv.zh;LN.cnt=&quot;&quot;;try{hmDraw(Date.now())}catch(e){}}
- return out}
-function picSpHm(){
- if(LN.mode!=&quot;side&quot;||!LN.w||!R||!cols.length)return null;
- const K=Math.max(1,Math.min(N,sel.pr>0?sel.pr:N)),PX=32,gap=18,HW=LN.w,W=CW+gap+HW+2*PX,L=picLadderRaw(2,K),Hm=hmRaw(2,K);if(!L||!Hm)return null;
- const ph=L.cssH,top=132,H=top+ph+18+74+44,lt=lastTradeOf(R.xs),mid=(R.bb+R.ba)/2,px=lt?lt.p*OF.SC:mid,pd=Math.max(R.dec,OF.D()),pair=sel.q==&quot;ALL&quot;?&quot;All stables&quot;:sel.q,x0=PX,x1=PX+CW+gap;
- let pn=0,pu=0,pc=0;const now=Date.now(),Wms=LN.win*1e3,wl=LN.win>=120?Math.round(LN.win/60)+&quot; min&quot;:LN.win+&quot; s&quot;;
- for(const e of EPS)if(hmMatch(e)&amp;&amp;e.out==&quot;pulled&quot;&amp;&amp;e.te&amp;&amp;now-e.te<=Wms){pn++;pu+=e.amt;pc+=e.amt/e.p}
+// the Spoof pictures: Zones, Trades or Icebergs
+// the top of a spoof picture: name, price, what it shows
+function picSpTop(o,W,PX,title,sub,mid,pair,pd){
+ picBrand(o,PX,26,W-2*PX,title);
+ o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.font=&quot;700 34px &quot;+PF;o.fillStyle=&quot;#ffffff&quot;;o.fillText(sel.base,PX,82);
+ const bw=o.measureText(sel.base).width;o.font=&quot;500 20px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;/ &quot;+pair,PX+bw+10,84);
+ o.textAlign=&quot;right&quot;;o.font=&quot;700 30px &quot;+MONO;o.fillStyle=&quot;#e6ebf7&quot;;o.fillText(OF.fmtP(mid*OF.SC,pd),W-PX,80);
+ o.textAlign=&quot;left&quot;;o.font=&quot;500 13px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(sub,PX,108)}
+function picSpTr(){
+ if(!R)return null;
+ const mid=(R.bb+R.ba)/2/OF.SC;if(!(mid>0))return null;
+ const m=ZN_SZ[sel.hz]||5,ag=tsAgg(ZK(),m,mid),coin=sel.hu==&quot;coin&quot;,w=ag.w,dec=znDec(ag.fs),K=Math.max(4,Math.min(15,sel.pr>0?sel.pr:15)),Z=2*K+1,zc=Math.floor(mid/w+1e-9),top=zc+K,o0=coin?8:0;
+ const PX=32,W=640,RW=34,tp=214,NT=picWrap(&quot;Top bar: big orders placed in the zone (dim) and the part of them that traded (bright). Bottom bar: market orders, green bought, red sold. The number is bought minus sold. &quot;+spName()+(spAgg()?&quot; added together&quot;:&quot; only&quot;)+&quot;. One zone is about &quot;+(w/mid*100).toFixed(2)+&quot;% of the price.&quot;,576,&quot;500 11px &quot;+PF),H=tp+Z*RW+14+NT.length*18+22+44,pair=sel.q==&quot;ALL&quot;?&quot;All stables&quot;:sel.q,pd=Math.max(R.dec,OF.D());
+ const fmt=v=>coin?hmCoin(v)+&quot; &quot;+sel.base:csFmt(v),T=ag.tot;
+ let mx=0,mx2=0;for(let i=0;i<Z;i++){const r=ag.zs.get(top-i);if(r){mx=Math.max(mx,r[o0]+r[o0+1],r[o0+2]+r[o0+3]);mx2=Math.max(mx2,r[o0+6]+r[o0+7])}}
+ mx=mx||1;mx2=mx2||1;
+ const pl=T[o0]+T[o0+1],tr=T[o0+2]+T[o0+3],pu=T[o0+4]+T[o0+5],mb=T[o0+6],ms=T[o0+7],net=mb-ms;
  return{w:W,h:H,draw(o){
-  picBrand(o,PX,26,W-2*PX,&quot;Spoof heatmap&quot;);
-  o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.font=&quot;700 34px &quot;+PF;o.fillStyle=&quot;#ffffff&quot;;o.fillText(sel.base,PX,82);
-  const bw=o.measureText(sel.base).width;o.font=&quot;500 20px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;/ &quot;+pair,PX+bw+10,84);
-  o.textAlign=&quot;right&quot;;o.font=&quot;700 30px &quot;+MONO;o.fillStyle=lt?(lt.s==&quot;buy&quot;?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;):&quot;#e6ebf7&quot;;o.fillText(OF.fmtP(px,pd),W-PX,80);
-  o.textAlign=&quot;left&quot;;o.font=&quot;500 13px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText((spAgg()?spName():spName()+&quot; book&quot;)+&quot; · big orders over the last &quot;+wl+&quot; · now is on the left of the heatmap&quot;,PX,108);
-  o.save();picRR(o,x0,top,CW,ph,12);o.fillStyle=&quot;rgba(7,11,26,.8)&quot;;o.fill();o.clip();o.drawImage(L,0,0,L.width,L.height,x0,top,CW,ph);o.restore();
-  o.strokeStyle=&quot;#1f2a4a&quot;;o.lineWidth=1;picRR(o,x0+.5,top+.5,CW-1,ph-1,12);o.stroke();
-  o.save();picRR(o,x1,top,HW,ph,12);const g=o.createLinearGradient(0,top,0,top+ph);g.addColorStop(0,&quot;#0f1630&quot;);g.addColorStop(1,&quot;#0b1124&quot;);o.fillStyle=g;o.fill();o.clip();o.drawImage(Hm,0,0,Hm.width,Hm.height,x1,top,HW,ph);o.restore();
-  o.strokeStyle=&quot;#1f2a4a&quot;;picRR(o,x1+.5,top+.5,HW-1,ph-1,12);o.stroke();
-  const sy=top+ph+18;o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.font=&quot;600 11.5px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;PULLED IN THE LAST &quot;+wl.toUpperCase(),x0,sy+5);
-  o.font=&quot;700 24px &quot;+MONO;o.fillStyle=&quot;#ffc94d&quot;;o.fillText(pn?(sel.hu==&quot;coin&quot;?hmCoin(pc)+&quot; &quot;+sel.base:csFmt(pu)):&quot;nothing&quot;,x0,sy+32);
-  const tw=o.measureText(pn?(sel.hu==&quot;coin&quot;?hmCoin(pc)+&quot; &quot;+sel.base:csFmt(pu)):&quot;nothing&quot;).width;o.font=&quot;500 14px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(pn?&quot;in &quot;+pn+&quot; wall&quot;+(pn>1?&quot;s&quot;:&quot;&quot;):&quot;&quot;,x0+tw+12,sy+33);
-  o.font=&quot;500 11.5px &quot;+PF;o.fillStyle=&quot;#6c7aa3&quot;;o.fillText(&quot;A cross is a big order that left the book without being traded: a clue, not proof.&quot;,x0,sy+58);
-  picFoot(o,PX,sy+74,W-2*PX)}}}
+  picSpTop(o,W,PX,&quot;Trades&quot;,&quot;Market orders and big orders, added up per price zone · &quot;+spName()+(spAgg()?&quot; added together&quot;:&quot; only&quot;),mid,pair,pd);
+  o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.font=&quot;600 11.5px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;MARKET ORDERS&quot;+(ag.since?&quot; SINCE &quot;+znWhen(ag.since).toUpperCase():&quot;&quot;),PX,138);
+  o.font=&quot;700 24px &quot;+MONO;o.fillStyle=&quot;#5be0a8&quot;;const a=fmt(mb);o.fillText(a,PX,166);let x=PX+o.measureText(a).width+8;o.font=&quot;500 14px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;bought&quot;,x,167);x+=o.measureText(&quot;bought&quot;).width+22;
+  o.font=&quot;700 24px &quot;+MONO;o.fillStyle=&quot;#ff8f9a&quot;;const b=fmt(ms);o.fillText(b,x,166);x+=o.measureText(b).width+8;o.font=&quot;500 14px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(&quot;sold&quot;,x,167);
+  o.textAlign=&quot;right&quot;;o.font=&quot;700 20px &quot;+MONO;o.fillStyle=net>=0?&quot;#7fe9b8&quot;:&quot;#ff9aa4&quot;;o.fillText(&quot;net &quot;+(net>=0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(net)),W-PX,165);
+  o.textAlign=&quot;left&quot;;o.font=&quot;500 13px &quot;+PF;o.fillStyle=&quot;#c9d3ee&quot;;o.fillText(&quot;Big orders: placed &quot;+fmt(pl)+&quot; · traded &quot;+fmt(tr)+(pl>0?&quot; (&quot;+Math.min(100,Math.round(tr/pl*100))+&quot;%)&quot;:&quot;&quot;)+&quot; · pulled &quot;+fmt(pu),PX,194);
+  const lx=PX,bx=PX+200,bwid=W-PX-bx-118;
+  o.fillStyle=&quot;#1f2a4a&quot;;o.fillRect(PX,tp-6,W-2*PX,1);
+  for(let i=0;i<Z;i++){const zi=top-i,y=tp+i*RW,cy=y+RW/2,r=ag.zs.get(zi),cur=zi==zc;
+   if(i%2==0){o.fillStyle=&quot;rgba(255,255,255,.025)&quot;;o.fillRect(PX-8,y,W-2*PX+16,RW)}
+   if(cur){o.fillStyle=&quot;rgba(255,183,3,.11)&quot;;o.fillRect(PX-8,y,W-2*PX+16,RW);o.fillStyle=&quot;#ffc94d&quot;;o.fillRect(PX-8,y+3,3,RW-6)}
+   const lab=znP(zi*w,dec)+&quot;–&quot;+znP((zi+1)*w,dec);o.textAlign=&quot;left&quot;;o.font=(cur?&quot;700 &quot;:&quot;500 &quot;)+&quot;15px &quot;+MONO;o.fillStyle=cur?&quot;#ffd58a&quot;:r?&quot;#c9d3ee&quot;:&quot;#4a5578&quot;;o.fillText(lab,lx,cy+.5);
+   if(cur){const lw2=o.measureText(lab).width;o.font=&quot;600 11px &quot;+PF;o.fillStyle=&quot;#ffc94d&quot;;o.fillText(&quot;◂ price&quot;,lx+lw2+8,cy+.5)}
+   if(r){const bpl=r[o0]+r[o0+1],btr=r[o0+2]+r[o0+3],bmb=r[o0+6],bms=r[o0+7],bmk=bmb+bms;
+    if(bpl>0||btr>0){const big=Math.max(bpl,btr),Lp=Math.max(4,bwid*big/mx),wb=Lp*(bpl>0?r[o0]/bpl:.5);
+     o.fillStyle=&quot;rgba(47,209,139,.3)&quot;;o.fillRect(bx,cy-12,wb,9);o.fillStyle=&quot;rgba(255,92,108,.3)&quot;;o.fillRect(bx+wb,cy-12,Lp-wb,9);
+     if(btr>0){const Lt=Lp*Math.min(1,btr/big),wt=Lt*r[o0+2]/btr;o.fillStyle=&quot;rgba(47,209,139,.95)&quot;;o.fillRect(bx,cy-12,wt,9);o.fillStyle=&quot;rgba(255,92,108,.95)&quot;;o.fillRect(bx+wt,cy-12,Lt-wt,9)}}
+    if(bmk>0){const Lm=Math.max(4,bwid*bmk/mx2),wb=Lm*bmb/bmk;o.fillStyle=&quot;rgba(47,209,139,.72)&quot;;o.fillRect(bx,cy+3,wb,9);o.fillStyle=&quot;rgba(255,92,108,.72)&quot;;o.fillRect(bx+wb,cy+3,Lm-wb,9)}
+    o.textAlign=&quot;right&quot;;o.font=&quot;700 15px &quot;+MONO;
+    if(bmk>0){const nt=bmb-bms;o.fillStyle=nt>=0?&quot;#7fe9b8&quot;:&quot;#ff9aa4&quot;;o.fillText((nt>=0?&quot;+&quot;:&quot;−&quot;)+fmt(Math.abs(nt)),W-PX,cy+.5)}else if(btr>0){o.fillStyle=&quot;#ffe3a3&quot;;o.fillText(fmt(btr),W-PX,cy+.5)}}}
+  const ny=tp+Z*RW+14;picNote(o,PX,ny,NT);
+  picFoot(o,PX,ny+4+NT.length*18,W-2*PX)}}}
+function picSpIc(){
+ if(!R)return null;
+ const mid=(R.bb+R.ba)/2/OF.SC;if(!(mid>0))return null;
+ const m=ZN_SZ[sel.hz]||5,ag=icAgg(ZK(),m,mid),coin=sel.hu==&quot;coin&quot;,w=ag.w,dec=znDec(ag.fs),K=Math.max(4,Math.min(15,sel.pr>0?sel.pr:15)),Z=2*K+1,zc=Math.floor(mid/w+1e-9),top=zc+K;
+ const PX=32,W=640,RW=34,tp=180,NT=picWrap(&quot;Green: a hidden buyer (a bid that fills itself up again and again). Red: a hidden seller. The amount is what traded at least; the hidden part cannot be seen. A probable iceberg is a clue, not proof: a market maker who puts the same size back looks the same. &quot;+spName()+(spAgg()?&quot; added together&quot;:&quot; only&quot;)+&quot;.&quot;,576,&quot;500 11px &quot;+PF),H=tp+Z*RW+14+NT.length*18+22+44,pair=sel.q==&quot;ALL&quot;?&quot;All stables&quot;:sel.q,pd=Math.max(R.dec,OF.D());
+ const fmt=v=>coin?hmCoin(v)+&quot; &quot;+sel.base:csFmt(v),val=r=>coin?r.c[0]+r.c[1]:r.u[0]+r.u[1];
+ let mx=0;for(let i=0;i<Z;i++){const r=ag.zs.get(top-i);if(r)mx=Math.max(mx,val(r))}mx=mx||1;
+ const tot=coin?ag.tot[1]:ag.tot[0],sb=ag.tot[0]>0?Math.round(ag.tot[4]/ag.tot[0]*100):0;
+ return{w:W,h:H,draw(o){
+  picSpTop(o,W,PX,&quot;Icebergs&quot;,&quot;Probable icebergs on &quot;+spBk()+&quot;, added up per price zone&quot;,mid,pair,pd);
+  o.textBaseline=&quot;middle&quot;;o.textAlign=&quot;left&quot;;o.font=&quot;600 11.5px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(ag.n?&quot;TRADED SINCE &quot;+znWhen(ag.since).toUpperCase():&quot;ICEBERGS&quot;,PX,138);
+  o.font=&quot;700 26px &quot;+MONO;o.fillStyle=&quot;#ffc94d&quot;;const big=ag.n?&quot;≥ &quot;+fmt(tot):&quot;none seen yet&quot;;o.fillText(big,PX,164);
+  const bt=o.measureText(big).width;o.font=&quot;500 14px &quot;+PF;o.fillStyle=&quot;#8b97b8&quot;;o.fillText(ag.n?&quot;in &quot;+ag.n+&quot; probable iceberg&quot;+(ag.n>1?&quot;s&quot;:&quot;&quot;)+(ag.act?&quot;, &quot;+ag.act+&quot; active now&quot;:&quot;&quot;):&quot;&quot;,PX+bt+12,165);
+  if(ag.n){o.textAlign=&quot;right&quot;;o.font=&quot;600 13px &quot;+PF;o.fillStyle=&quot;#2fd18b&quot;;o.fillText(&quot;hidden buyers &quot;+sb+&quot;%&quot;,W-PX-120,160);o.fillStyle=&quot;#ff5c6c&quot;;o.fillText(&quot;sellers &quot;+(100-sb)+&quot;%&quot;,W-PX,160)}
+  const lx=PX,bx=PX+200,bwid=W-PX-bx-118;
+  o.fillStyle=&quot;#1f2a4a&quot;;o.fillRect(PX,tp-6,W-2*PX,1);
+  for(let i=0;i<Z;i++){const zi=top-i,y=tp+i*RW,cy=y+RW/2,r=ag.zs.get(zi),cur=zi==zc;
+   if(i%2==0){o.fillStyle=&quot;rgba(255,255,255,.025)&quot;;o.fillRect(PX-8,y,W-2*PX+16,RW)}
+   if(cur){o.fillStyle=&quot;rgba(255,183,3,.11)&quot;;o.fillRect(PX-8,y,W-2*PX+16,RW);o.fillStyle=&quot;#ffc94d&quot;;o.fillRect(PX-8,y+3,3,RW-6)}
+   const lab=znP(zi*w,dec)+&quot;–&quot;+znP((zi+1)*w,dec);o.textAlign=&quot;left&quot;;o.font=(cur?&quot;700 &quot;:&quot;500 &quot;)+&quot;15px &quot;+MONO;o.fillStyle=cur?&quot;#ffd58a&quot;:r?&quot;#c9d3ee&quot;:&quot;#4a5578&quot;;o.fillText(lab,lx,cy+.5);
+   if(cur){const lw2=o.measureText(lab).width;o.font=&quot;600 11px &quot;+PF;o.fillStyle=&quot;#ffc94d&quot;;o.fillText(&quot;◂ price&quot;,lx+lw2+8,cy+.5)}
+   if(r){const ub=coin?r.c[0]:r.u[0],ua=coin?r.c[1]:r.u[1],t=ub+ua,Lw=Math.max(4,bwid*t/mx),wb=Lw*ub/((ub+ua)||1),n=r.n[0]+r.n[1];
+    o.fillStyle=&quot;rgba(47,209,139,.72)&quot;;o.fillRect(bx,cy-7,wb,14);o.fillStyle=&quot;rgba(255,92,108,.72)&quot;;o.fillRect(bx+wb,cy-7,Lw-wb,14);
+    if(Lw>34){o.textAlign=&quot;left&quot;;o.font=&quot;700 11px &quot;+PF;o.fillStyle=&quot;rgba(4,9,24,.9)&quot;;o.fillText(n+&quot;×&quot;,bx+6,cy+.5)}
+    if(r.act){o.fillStyle=&quot;#ffc94d&quot;;o.beginPath();o.arc(bx-9,cy,3.2,0,6.3);o.fill()}
+    o.textAlign=&quot;right&quot;;o.font=&quot;700 15px &quot;+MONO;o.fillStyle=&quot;#ffe3a3&quot;;o.fillText(fmt(t),W-PX,cy+.5)}}
+  const ny=tp+Z*RW+14;picNote(o,PX,ny,NT);
+  picFoot(o,PX,ny+4+NT.length*18,W-2*PX)}}}
 function picSpZn(){
  if(!R)return null;
  const mid=(R.bb+R.ba)/2/OF.SC;if(!(mid>0))return null;
  const m=ZN_SZ[sel.hz]||5,ag=znAgg(ZK(),m,mid),coin=sel.hu==&quot;coin&quot;,w=ag.w,dec=znDec(ag.fs),K=Math.max(4,Math.min(15,sel.pr>0?sel.pr:15)),Z=2*K+1,zc=Math.floor(mid/w+1e-9),top=zc+K;
- const PX=32,W=640,RW=34,tp=180,H=tp+Z*RW+14+58+44,pair=sel.q==&quot;ALL&quot;?&quot;All stables&quot;:sel.q,pd=Math.max(R.dec,OF.D());
+ const PX=32,W=640,RW=34,tp=180,NT=picWrap(&quot;Green is bid walls that were pulled, red is ask walls. A pulled wall is a big order that left the book without being traded: a clue, not proof. &quot;+spName()+(spAgg()?&quot; added together&quot;:&quot; only&quot;)+&quot;, walls within 3% of the price. One zone is about &quot;+(w/mid*100).toFixed(2)+&quot;% of the price.&quot;,576,&quot;500 11px &quot;+PF),H=tp+Z*RW+14+NT.length*18+22+44,pair=sel.q==&quot;ALL&quot;?&quot;All stables&quot;:sel.q,pd=Math.max(R.dec,OF.D());
  const val=r=>coin?r[5]+r[6]:r[0]+r[1],fmt=v=>coin?hmCoin(v)+&quot; &quot;+sel.base:csFmt(v);
  let mx=0;for(let i=0;i<Z;i++){const r=ag.zs.get(top-i);if(r)mx=Math.max(mx,val(r))}
  let tb=0,ta=0;for(const r of ag.zs.values()){tb+=coin?r[5]:r[0];ta+=coin?r[6]:r[1]}
@@ -3620,10 +3697,8 @@ function picSpZn(){
    if(r){const t=val(r),Lw=Math.max(4,bwid*t/mx),ub=coin?r[5]:r[0],ua=coin?r[6]:r[1],wb=Lw*ub/((ub+ua)||1);
     o.fillStyle=&quot;rgba(47,209,139,.72)&quot;;o.fillRect(bx,cy-7,wb,14);o.fillStyle=&quot;rgba(255,92,108,.72)&quot;;o.fillRect(bx+wb,cy-7,Lw-wb,14);
     o.textAlign=&quot;right&quot;;o.font=&quot;700 15px &quot;+MONO;o.fillStyle=&quot;#ffe3a3&quot;;o.fillText(fmt(t),W-PX,cy+.5)}}
-  const ny=tp+Z*RW+14;o.textAlign=&quot;left&quot;;o.font=&quot;500 11px &quot;+PF;o.fillStyle=&quot;#6c7aa3&quot;;
-  o.fillText(&quot;Green is bid walls that were pulled, red is ask walls. A pulled wall is a big order that left the book without being traded:&quot;,PX,ny+6);
-  o.fillText(&quot;a clue, not proof. &quot;+spName()+(spAgg()?&quot; added together&quot;:&quot; only&quot;)+&quot;, walls within 3% of the price. One zone is about &quot;+(w/mid*100).toFixed(2)+&quot;% of the price.&quot;,PX,ny+24);
-  picFoot(o,PX,ny+40,W-2*PX)}}}
+  const ny=tp+Z*RW+14;picNote(o,PX,ny,NT);
+  picFoot(o,PX,ny+4+NT.length*18,W-2*PX)}}}
 // the finished picture: as big as the content (Auto), or put in the middle of a square or a 4:5 frame
 function picCanvas(pc){
  let OW,OH,sc,ox=0,oy=0;
@@ -3637,9 +3712,9 @@ const picMsg=t=>{const e=$(&quot;pkm&quot;);if(e)e.textContent=t||&quot;&quot;};
 function picUi(){
  const av=picAvail();
  $(&quot;pkw&quot;).innerHTML=[[&quot;lad&quot;,&quot;Ladder&quot;],[&quot;scan&quot;,&quot;Scanner&quot;],[&quot;spoof&quot;,&quot;Spoof&quot;]].map(a=>'<button data-w=&quot;'+a[0]+'&quot; class=&quot;'+(PIC.what==a[0]?&quot;on&quot;:&quot;&quot;)+'&quot;'+(av[a[0]]?&quot;&quot;:' disabled title=&quot;'+(a[0]==&quot;scan&quot;?&quot;Open Both or Scanner first, and wait for the first coins&quot;:&quot;The Ladder has no data yet, or only the Scanner is open&quot;)+'&quot;')+'>'+a[1]+'</button>').join(&quot;&quot;);
- const sc=PIC.what==&quot;scan&quot;,sp=PIC.what==&quot;spoof&quot;,hmOk=LN.mode==&quot;side&quot;&amp;&amp;LN.w>0,L=sc?[5,8,10,15]:[8,12,16,0],cur=sc?sel.pk:sel.pr;
- $(&quot;pkvg&quot;).hidden=!sp;$(&quot;pkv&quot;).innerHTML=[[&quot;zn&quot;,&quot;Zones&quot;],[&quot;hm&quot;,&quot;Ladder + heatmap&quot;]].map(a=>'<button data-v=&quot;'+a[0]+'&quot; class=&quot;'+(PIC.sv==a[0]?&quot;on&quot;:&quot;&quot;)+'&quot;'+(a[0]==&quot;hm&quot;&amp;&amp;!hmOk?' disabled title=&quot;The heatmap is not on the screen: make the window wider&quot;':&quot;&quot;)+'>'+a[1]+'</button>').join(&quot;&quot;);
- $(&quot;pkl&quot;).textContent=sc?&quot;Coins each side&quot;:sp&amp;&amp;PIC.sv==&quot;zn&quot;?&quot;Zones each side&quot;:&quot;Rows each side&quot;;
+ const sc=PIC.what==&quot;scan&quot;,sp=PIC.what==&quot;spoof&quot;,L=sc?[5,8,10,15]:[8,12,16,0],cur=sc?sel.pk:sel.pr;
+ $(&quot;pkvg&quot;).hidden=!sp;$(&quot;pkv&quot;).innerHTML=[[&quot;zn&quot;,&quot;Zones&quot;],[&quot;tr&quot;,&quot;Trades&quot;],[&quot;ic&quot;,&quot;Icebergs&quot;]].map(a=>'<button data-v=&quot;'+a[0]+'&quot; class=&quot;'+(PIC.sv==a[0]?&quot;on&quot;:&quot;&quot;)+'&quot;>'+a[1]+'</button>').join(&quot;&quot;);
+ $(&quot;pkl&quot;).textContent=sc?&quot;Coins each side&quot;:sp?&quot;Zones each side&quot;:&quot;Rows each side&quot;;
  $(&quot;pkr&quot;).innerHTML=L.map(v=>'<button data-r=&quot;'+v+'&quot; class=&quot;'+(cur==v?&quot;on&quot;:&quot;&quot;)+'&quot;>'+(v?v:&quot;All&quot;)+'</button>').join(&quot;&quot;);
  $(&quot;pks&quot;).innerHTML=[[&quot;auto&quot;,&quot;Auto&quot;],[&quot;sq&quot;,&quot;Square&quot;],[&quot;pt&quot;,&quot;Portrait&quot;]].map(a=>'<button data-s=&quot;'+a[0]+'&quot; class=&quot;'+(sel.ps==a[0]?&quot;on&quot;:&quot;&quot;)+'&quot;>'+a[1]+'</button>').join(&quot;&quot;)}
 function picMake(){
@@ -3647,8 +3722,7 @@ function picMake(){
  if(!av[PIC.what]){if(av.lad)PIC.what=&quot;lad&quot;;else if(av.scan)PIC.what=&quot;scan&quot;}
  picUi();
  const img=$(&quot;pki&quot;);let pc=null;
- if(PIC.what==&quot;spoof&quot;&amp;&amp;PIC.sv==&quot;hm&quot;&amp;&amp;!(LN.mode==&quot;side&quot;&amp;&amp;LN.w>0)){PIC.sv=&quot;zn&quot;;picUi()}
- if(av[PIC.what]){try{pc=PIC.what==&quot;scan&quot;?picScan():PIC.what==&quot;spoof&quot;?(PIC.sv==&quot;hm&quot;?picSpHm():picSpZn()):picLad()}catch(e){pc=null}}
+ if(av[PIC.what]){try{pc=PIC.what==&quot;scan&quot;?picScan():PIC.what==&quot;spoof&quot;?(PIC.sv==&quot;tr&quot;?picSpTr():PIC.sv==&quot;ic&quot;?picSpIc():picSpZn()):picLad()}catch(e){pc=null}}
  for(const id of [&quot;pkd&quot;,&quot;pkc&quot;,&quot;pksh&quot;])$(id).disabled=!pc;
  if(!pc){PIC.blob=null;img.removeAttribute(&quot;src&quot;);img.style.display=&quot;none&quot;;picMsg(av.lad||av.scan?&quot;Could not make the picture. Try again.&quot;:&quot;Nothing to show yet. Wait until the Ladder says live, or the Scanner has read a few coins.&quot;);return}
  let cvn=null;try{cvn=picCanvas(pc)}catch(e){cvn=null}
@@ -3657,19 +3731,19 @@ function picMake(){
  cvn.toBlob(b=>{if(tok!=PIC.tok||!PIC.on)return;
   if(!b){picMsg(&quot;Could not make the picture. Try again.&quot;);return}
   if(PIC.url)URL.revokeObjectURL(PIC.url);PIC.blob=b;PIC.url=URL.createObjectURL(b);
-  PIC.name=&quot;tracelyt-&quot;+(PIC.what==&quot;scan&quot;?&quot;scanner&quot;:PIC.what==&quot;spoof&quot;?sel.base+&quot;-spoof-&quot;+(PIC.sv==&quot;hm&quot;?&quot;heatmap&quot;:&quot;zones&quot;):sel.base+&quot;-orderbook&quot;)+&quot;-&quot;+picStamp()+&quot;.png&quot;;
+  PIC.name=&quot;tracelyt-&quot;+(PIC.what==&quot;scan&quot;?&quot;scanner&quot;:PIC.what==&quot;spoof&quot;?sel.base+&quot;-&quot;+(PIC.sv==&quot;tr&quot;?&quot;trades&quot;:PIC.sv==&quot;ic&quot;?&quot;icebergs&quot;:&quot;zones&quot;):sel.base+&quot;-orderbook&quot;)+&quot;-&quot;+picStamp()+&quot;.png&quot;;
   img.src=PIC.url;img.style.display=&quot;block&quot;;picMsg(cvn.width+&quot; × &quot;+cvn.height+&quot; px · &quot;+Math.round(b.size/1024)+&quot; KB&quot;)},&quot;image/png&quot;)}
 const picBtns=()=>document.querySelectorAll(&quot;.pcbtn&quot;);
-function picOpen(w){
+function picOpen(w,v){
  if(PIC.on)return;PIC.on=1;spOpen&amp;&amp;spToggle(0);
  $(&quot;pk&quot;).hidden=false;for(const b of picBtns())b.setAttribute(&quot;aria-expanded&quot;,&quot;true&quot;);
- const av=picAvail();PIC.what=w==&quot;scan&quot;?&quot;scan&quot;:w==&quot;spoof&quot;?&quot;spoof&quot;:&quot;lad&quot;;if(w==&quot;spoof&quot;)PIC.sv=sel.hv==&quot;hm&quot;&amp;&amp;LN.mode==&quot;side&quot;?&quot;hm&quot;:&quot;zn&quot;;if(!av[PIC.what]&amp;&amp;(PIC.what==&quot;scan&quot;?av.lad:av.scan))PIC.what=PIC.what==&quot;scan&quot;?&quot;lad&quot;:&quot;scan&quot;;
+ const av=picAvail();PIC.what=w==&quot;scan&quot;?&quot;scan&quot;:w==&quot;spoof&quot;?&quot;spoof&quot;:&quot;lad&quot;;if(w==&quot;spoof&quot;)PIC.sv=v==&quot;tr&quot;||v==&quot;ic&quot;?v:&quot;zn&quot;;if(!av[PIC.what]&amp;&amp;(PIC.what==&quot;scan&quot;?av.lad:av.scan))PIC.what=PIC.what==&quot;scan&quot;?&quot;lad&quot;:&quot;scan&quot;;
  try{$(&quot;pksh&quot;).hidden=!(navigator.canShare&amp;&amp;navigator.canShare({files:[new File([new Blob([&quot;x&quot;])],&quot;a.png&quot;,{type:&quot;image/png&quot;})]}))}catch(e){$(&quot;pksh&quot;).hidden=true}
  picMake()}
 function picClose(){
  if(!PIC.on)return;PIC.on=0;PIC.tok++;$(&quot;pk&quot;).hidden=true;for(const b of picBtns())b.setAttribute(&quot;aria-expanded&quot;,&quot;false&quot;);
  if(PIC.url){URL.revokeObjectURL(PIC.url);PIC.url=&quot;&quot;}PIC.blob=null;$(&quot;pki&quot;).removeAttribute(&quot;src&quot;)}
-for(const b of picBtns())b.addEventListener(&quot;click&quot;,e=>{e.stopPropagation();PIC.on?picClose():picOpen(b.dataset.w)});
+for(const b of picBtns())b.addEventListener(&quot;click&quot;,e=>{e.stopPropagation();PIC.on?picClose():picOpen(b.dataset.w,b.dataset.v)});
 $(&quot;pk&quot;).addEventListener(&quot;click&quot;,async e=>{
  if(e.target==$(&quot;pk&quot;)){picClose();return}
  const t=e.target.closest(&quot;button&quot;);if(!t||t.disabled)return;
