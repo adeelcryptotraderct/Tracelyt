@@ -1702,6 +1702,8 @@ body.scv #sc{display:flex}body.scv #lw,body.scv #side,body.scv .lo{display:none}
 body.scb #sc{display:flex;flex:none;width:470px;border-right:1px solid var(--line)}
 body.scb #sgrid{grid-template-columns:1fr}
 body.scb #side{display:none}
+#side .box h3{display:flex;align-items:center;justify-content:space-between;gap:8px}#side .bx{background:none;border:0;color:#6c7aa3;cursor:pointer;font-size:13px;line-height:1;padding:2px 5px;border-radius:6px}#side .bx:hover{color:var(--tx);background:#ffffff14}
+body.nodd #bxdd,body.noex #bxex{display:none}body.nosd #side{display:none!important}#sdt{padding:3px 10px;font-size:12px}
 @media(min-width:1560px){body.scb #side{display:flex}}
 @media(max-width:900px){body.scb #sc{width:auto;border-right:0;border-bottom:1px solid var(--line)}}
 @media(max-width:900px){#sc{flex:none;overflow:visible}}
@@ -1788,6 +1790,7 @@ body.scb #side{display:none}
 <div id=&quot;bar&quot;>
  <div class=&quot;grp&quot;><span class=&quot;ttl&quot;>Orderflow</span></div>
  <div class=&quot;grp seg&quot; id=&quot;vw&quot; title=&quot;Ladder: the live order books of one coin. Scanner: which Binance coins have the most one-sided order book. Both: Ladder and Scanner on one screen, click a coin in the Scanner to see its books&quot;></div>
+ <button class=&quot;chip lo&quot; id=&quot;sdt&quot; aria-pressed=&quot;true&quot; title=&quot;Hide the side panel to give the panels more room&quot;>Side panel</button>
  <div class=&quot;grp lo&quot;><input id=&quot;sym&quot; type=&quot;text&quot; autocomplete=&quot;off&quot; autocapitalize=&quot;characters&quot; spellcheck=&quot;false&quot; placeholder=&quot;Search coin&quot; aria-label=&quot;Coin&quot; title=&quot;Search any Binance coin: type a few letters, for example PEPE or SOL (Ctrl+K)&quot;><span class=&quot;mut&quot;>/</span><select id=&quot;qt&quot; aria-label=&quot;Quote&quot; title=&quot;The pair every spot exchange loads: BTC/USDT, BTC/USDC, BTC/FDUSD or BTC/USD. All stables loads every stable pair an exchange has and adds them together. An exchange that does not list a pair says so. The perpetual books always use USDT&quot;></select></div>
  <div class=&quot;grp lo&quot; id=&quot;chips&quot;></div>
  <div class=&quot;grp seg lo&quot; id=&quot;exs&quot; title=&quot;Which exchanges to include&quot;></div>
@@ -1835,9 +1838,10 @@ body.scb #side{display:none}
   </div></details>
  </section>
  <aside id=&quot;side&quot;>
-  <div class=&quot;box&quot;><h3>Depth delta</h3><div id=&quot;dsum&quot;></div></div>
-  <div class=&quot;box&quot;><h3>Exchanges</h3><div id=&quot;exl&quot;></div></div>
+  <div class=&quot;box&quot; id=&quot;bxdd&quot;><h3>Depth delta<button class=&quot;bx&quot; data-c=&quot;dd&quot; title=&quot;Hide this card. Bring it back with Cards in the Display box&quot; aria-label=&quot;Hide Depth delta&quot;>✕</button></h3><div id=&quot;dsum&quot;></div></div>
+  <div class=&quot;box&quot; id=&quot;bxex&quot;><h3>Exchanges<button class=&quot;bx&quot; data-c=&quot;ex&quot; title=&quot;Hide this card. Bring it back with Cards in the Display box&quot; aria-label=&quot;Hide Exchanges&quot;>✕</button></h3><div id=&quot;exl&quot;></div></div>
   <div class=&quot;box&quot;><h3>Display</h3>
+   <div class=&quot;row&quot;><span>Cards</span><div class=&quot;grp seg&quot; id=&quot;sdc&quot; role=&quot;group&quot; aria-label=&quot;Cards in this column&quot;><button data-c=&quot;dd&quot; title=&quot;Show or hide the Depth delta card&quot;>Depth delta</button><button data-c=&quot;ex&quot; title=&quot;Show or hide the Exchanges card&quot;>Exchanges</button></div></div>
    <div class=&quot;row&quot;><span>Size in</span><div class=&quot;grp seg&quot; id=&quot;un&quot;></div></div>
    <div class=&quot;row&quot;><span>Bars</span><div class=&quot;grp seg&quot; id=&quot;bs&quot;></div></div>
    <div class=&quot;row&quot;><span>Heatmap</span><div class=&quot;grp seg&quot; id=&quot;hm&quot;></div></div>
@@ -2074,7 +2078,7 @@ if(!QS.includes(sel.q))sel.q=&quot;ALL&quot;;
 if(![&quot;lad&quot;,&quot;both&quot;,&quot;scan&quot;].includes(sel.view))sel.view=&quot;both&quot;;
 if(![0.25,0.5,1,2,5].includes(+sel.sd))sel.sd=1;sel.sd=+sel.sd;sel.sv=+sel.sv>=0?+sel.sv:0;if(![0,5e3,2e4,1e5,5e5].includes(+sel.sm))sel.sm=2e4;sel.sm=+sel.sm;if(![10,15,25,40].includes(+sel.sr))sel.sr=15;sel.sr=+sel.sr;sel.ss=sel.ss?1:0;
 if(!Array.isArray(sel.rec))sel.rec=DEFREC.slice();
-if(![0,25e3,1e5,5e5].includes(+sel.sw))sel.sw=0;sel.sw=+sel.sw;sel.spm=sel.spm===0?0:1;sel.sl=sel.sl===0?0:1;sel.sa=sel.sa===0?0:1;sel.hw=[120,300,900,1800].includes(sel.hw)?sel.hw:300;sel.hu=sel.hu==&quot;coin&quot;?&quot;coin&quot;:&quot;usd&quot;;if(!sel.po||typeof sel.po!=&quot;object&quot;)sel.po=sel.sl===0?{zn:0,tr:0,ic:0}:{zn:1,tr:1,ic:1};for(const id of[&quot;zn&quot;,&quot;tr&quot;,&quot;ic&quot;])sel.po[id]=sel.po[id]===0?0:1;sel.hz=[0,1,2].includes(sel.hz)?sel.hz:1;
+if(![0,25e3,1e5,5e5].includes(+sel.sw))sel.sw=0;sel.sw=+sel.sw;sel.spm=sel.spm===0?0:1;sel.sl=sel.sl===0?0:1;sel.sa=sel.sa===0?0:1;sel.hw=[120,300,900,1800].includes(sel.hw)?sel.hw:300;sel.hu=sel.hu==&quot;coin&quot;?&quot;coin&quot;:&quot;usd&quot;;if(!sel.po||typeof sel.po!=&quot;object&quot;)sel.po=sel.sl===0?{zn:0,tr:0,ic:0}:{zn:1,tr:1,ic:1};for(const id of[&quot;zn&quot;,&quot;tr&quot;,&quot;ic&quot;])sel.po[id]=sel.po[id]===0?0:1;sel.xd=sel.xd===0?0:1;sel.xe=sel.xe===0?0:1;sel.xs=sel.xs===0?0:1;sel.hz=[0,1,2].includes(sel.hz)?sel.hz:1;
 if(![8,12,16,0].includes(+sel.pr))sel.pr=12;sel.pr=+sel.pr;if(![5,8,10,15].includes(+sel.pk))sel.pk=8;sel.pk=+sel.pk;if(![&quot;auto&quot;,&quot;sq&quot;,&quot;pt&quot;].includes(sel.ps))sel.ps=&quot;auto&quot;;
 if(!Array.isArray(sel.closed))sel.closed=[];sel.closed=sel.closed.filter(b=>/^[A-Z0-9]{2,15}$/.test(b)).slice(0,12);
 if(sel.mode!=&quot;sep&quot;)sel.mode=&quot;agg&quot;;
@@ -2710,7 +2714,7 @@ function compute(){
 function size(){
  const n=Math.max(1,cols.length),pc=sel.cmp?76:92;
  const maxW=n==1?640:perCol()?1500:1300,need=(perCol()?0:pc)+cols.reduce((t,c)=>t+(perCol()?230:170)+stwOf(c),0);
- const lm=lnMode(R?need:0),aw=lw.clientWidth-(lm==&quot;side&quot;?LN.tw+32:0),W=Math.max(300,Math.min(aw,maxW),R?need:0);
+ const lm=lnMode(R?need:0),aw=lw.clientWidth-(lm==&quot;side&quot;?LN.tw+lnRes():0),W=Math.max(300,Math.min(aw,maxW),R?need:0);
  const H=HEAD+N*RH+MID+N*RH;
  DPR=Math.min(2,window.devicePixelRatio||1);
  if(W!=CW||H!=CH||cv.width!=Math.round(W*DPR)){CW=W;CH=H;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+&quot;px&quot;;cv.style.height=H+&quot;px&quot;;$(&quot;cvi&quot;).style.width=W+&quot;px&quot;}
@@ -3069,11 +3073,13 @@ const hmBig=e=>hmCl((e.pk/e.T-1)/5);
 const HM_GAP=10,HM_CMIN2=420,PN_IDS=[&quot;zn&quot;,&quot;tr&quot;,&quot;ic&quot;];
 // side: the panels next to the Ladder when there is room for at least one; strip: one row of cards above it (a small screen); off: all panels closed, or the Scanner is alone
 // The panels that are switched on (Zones, Trades, Icebergs) share the room beside the Ladder. The Ladder can get a little narrower for two or three of them; what does not fit is left out.
+// room kept beside the panels: 14 px at the left of the Ladder and 18 px between it and the first panel; 14 px more at the right when the side column is hidden, so the last panel does not touch the window
+function lnRes(){return document.body.classList.contains(&quot;nosd&quot;)?46:32}
 function lnMode(need){
  let m=&quot;off&quot;,pl=[];
  const open=PN_IDS.filter(id=>sel.po[id]);
  if(open.length&amp;&amp;sel.view!=&quot;scan&quot;){const stacked=window.matchMedia&amp;&amp;matchMedia(&quot;(max-width:900px)&quot;).matches,w=lw.clientWidth;
-  if(!stacked)for(let k=open.length;k>=1;k--){const lmin=k==1?Math.max(HM_CMIN,need):Math.max(HM_CMIN2,need),pw=Math.min(HM_PWMAX,Math.floor((w-32-lmin-(k-1)*HM_GAP)/k));
+  if(!stacked)for(let k=open.length;k>=1;k--){const lmin=k==1?Math.max(HM_CMIN,need):Math.max(HM_CMIN2,need),pw=Math.min(HM_PWMAX,Math.floor((w-lnRes()-lmin-(k-1)*HM_GAP)/k));
    if(pw>=(LN.mode==&quot;side&quot;&amp;&amp;LN.pl.length==k?HM_PWMIN-20:HM_PWMIN)){pl=open.slice(0,k);LN.pw=pw;break}}
   m=pl.length?&quot;side&quot;:&quot;strip&quot;}
  const pls=pl.join();
@@ -3367,6 +3373,17 @@ function pnBuild(){
  pnBind();hmChips();hmUnits();pnBtns();try{spXOpts()}catch(z){}}
 Object.assign(LN,{pl:[],pls:&quot;&quot;,tw:0,xr:0,zh:null,zg:null,ft:0});
 pnBuild();
+// ---------- the right-hand column: Depth delta and Exchanges can be hidden, or the whole column, to leave room for the panels ----------
+function sdApply(){
+ const b=document.body;b.classList.toggle(&quot;nodd&quot;,!sel.xd);b.classList.toggle(&quot;noex&quot;,!sel.xe);b.classList.toggle(&quot;nosd&quot;,!sel.xs);
+ const t=$(&quot;sdt&quot;);if(t){t.classList.toggle(&quot;on&quot;,!!sel.xs);t.setAttribute(&quot;aria-pressed&quot;,sel.xs?&quot;true&quot;:&quot;false&quot;);t.title=sel.xs?&quot;Hide the side panel (Depth delta, Exchanges and Display) to give the panels more room&quot;:&quot;Show the side panel again&quot;}
+ const c=$(&quot;sdc&quot;);if(c)for(const x of c.children){const on=x.dataset.c==&quot;dd&quot;?sel.xd:sel.xe;x.classList.toggle(&quot;on&quot;,!!on);x.setAttribute(&quot;aria-pressed&quot;,on?&quot;true&quot;:&quot;false&quot;)}
+ try{bump()}catch(e){}}
+document.addEventListener(&quot;click&quot;,e=>{
+ const c=e.target.closest(&quot;#side [data-c]&quot;);
+ if(c){const k=c.dataset.c==&quot;dd&quot;?&quot;xd&quot;:&quot;xe&quot;;sel[k]=c.classList.contains(&quot;bx&quot;)?0:(sel[k]?0:1);save();sdApply();return}
+ if(e.target.closest(&quot;#sdt&quot;)){sel.xs=sel.xs?0:1;save();sdApply()}});
+sdApply();
 window.addEventListener(&quot;resize&quot;,()=>{lnFxSize();LN.pcache=&quot;&quot;});
 
 // ---------- Spoof zones: how much was pulled in each price zone, added up as it happens ----------
