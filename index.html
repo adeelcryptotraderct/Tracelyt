@@ -71,8 +71,19 @@ nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
 .pill{position:absolute;left:12px;right:12px;top:0;height:0;border-radius:10px;background:#ff8a2a1f;border:1px solid #ff8a2a66;box-shadow:0 0 18px #ff8a2a1a;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.12),height .45s cubic-bezier(.2,.8,.2,1)}
 .pill,.ind{animation:fi .5s .4s ease backwards}html.fv .pill,html.fv .ind{animation-delay:1.2s}
 @keyframes fi{from{opacity:0}}
-nav#side button.i{animation:bin .5s calc(.15s + var(--k,0)*.07s) cubic-bezier(.2,.8,.2,1) backwards}
-html.fv nav#side button.i{animation-delay:calc(1.05s + var(--k,0)*.08s)}
+nav#side button.i{animation:bin .55s calc(.3s + var(--k,0)*.09s) cubic-bezier(.2,.8,.2,1) backwards}
+html.fv nav#side button.i{animation-delay:calc(1.2s + var(--k,0)*.09s)}
+/* the rest of the menu comes in with the buttons (plays once on load; after the logo splash on a first visit) */
+@keyframes eRail{from{opacity:0;transform:translateX(-30px)}}
+@keyframes eUp{from{opacity:0;transform:translateY(14px)}}
+@keyframes ePop{from{opacity:0;transform:scale(.82) translateY(8px)}}
+@media(min-width:761px){nav#side{animation:eRail .6s cubic-bezier(.2,.8,.2,1) backwards}html.fv nav#side{animation-delay:1s}}
+nav#side .brand,nav#side .tag{animation:eUp .5s .2s cubic-bezier(.2,.8,.2,1) backwards}
+html.fv nav#side .brand,html.fv nav#side .tag{animation-delay:1.2s}
+nav#side #thm,nav#side #sc{animation:eUp .5s 1s cubic-bezier(.2,.8,.2,1) backwards}
+html.fv nav#side #thm,html.fv nav#side #sc{animation-delay:2s}
+#lrn{animation:ePop .55s .9s cubic-bezier(.2,1.3,.3,1) backwards}
+html.fv #lrn{animation-delay:1.9s}
 @keyframes bin{from{opacity:0;transform:translate(var(--bx,-14px),var(--by,0))}}
 nav#side .ic svg{overflow:visible}
 nav#side .ic svg *{transform-box:fill-box}
@@ -240,7 +251,63 @@ html.lgt #lrn:hover{background:#fff3e8}
 <div id="stage">
 <iframe id="f-monitor" class="fr on" title="Binance Spot" allow="screen-wake-lock" srcdoc="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
-<head>
+<head><script>/* Entrance animation, shared by every page (each page runs it inside its own frame).
+   It plays once, the first time the page is shown: title, toolbar, ticker, pills, first table rows, tabs and cards fade and rise in one by one.
+   Uses the Web Animations API (opacity and transform only), so it never touches a page's own CSS animations and leaves nothing behind when it ends.
+   Skipped when &quot;reduce motion&quot; is on, when Effects are off (class &quot;lite&quot;), or when the browser has no element.animate. */
+(()=>{
+if(window.__entLoaded)return;window.__entLoaded=1;
+try{if(matchMedia(&quot;(prefers-reduced-motion:reduce)&quot;).matches)return}catch(e){}
+if(!Element.prototype.animate)return;
+const R=document.documentElement,WIN=4.5;   // how long (s) new elements are still picked up after the page is shown
+// one keyframe with offset 0: the animation runs from it to the element's normal look (a lone keyframe without an offset would mean the opposite)
+const K={up:[{opacity:0,transform:&quot;translateY(14px)&quot;,offset:0}],down:[{opacity:0,transform:&quot;translateY(-12px)&quot;,offset:0}],pop:[{opacity:0,transform:&quot;scale(.82) translateY(8px)&quot;,offset:0}]};
+const EZ=&quot;cubic-bezier(.2,.8,.2,1)&quot;,EP=&quot;cubic-bezier(.2,1.1,.3,1)&quot;;
+let P=null,t0=0,mo=null,on=false;
+// first visit: the logo splash covers the page until 1.3 s after the app opened, so nothing should play before that
+const B=()=>{try{return P?Math.max(0,1.3-P.performance.now()/1000):0}catch(e){return 0}};
+const $=s=>document.querySelector(s),q=s=>Array.from(document.querySelectorAll(s));
+function go(e,kind,delay,dur){
+  if(!e||e.__ent||R.classList.contains(&quot;lite&quot;))return;
+  e.__ent=1;
+  try{e.animate(K[kind],{duration:dur*1000,delay:Math.max(0,delay)*1000,easing:kind===&quot;pop&quot;?EP:EZ,fill:&quot;backwards&quot;})}catch(x){}
+}
+function pops(list,off){const b=B();Array.from(list).forEach((e,k)=>go(e,&quot;pop&quot;,b+.35+(k+off)*.07,.5))}
+function rows(){
+  const r=q(&quot;#t tbody tr&quot;).filter(e=>!e.classList.contains(&quot;sp&quot;));if(!r.length)return;
+  const now=performance.now();if(!t0)t0=now;
+  const el=(now-t0)/1000;if(el>1.2)return;
+  const b=B();r.slice(0,14).forEach((e,k)=>go(e,&quot;up&quot;,b+k*.05-el,.45));
+}
+function scan(){
+  const mb=$(&quot;#mb-cats&quot;);
+  if(mb){                                   // Spot / Futures / Bybit
+    const b=B();
+    pops(mb.parentElement.children,0);rows();
+    go($(&quot;h1&quot;),&quot;up&quot;,b+.05,.55);go($(&quot;.hook&quot;),&quot;up&quot;,b+.15,.55);go($(&quot;#tick&quot;),&quot;down&quot;,b+.55,.6);
+    q(&quot;#pulse,#al,#hist&quot;).forEach(e=>go(e,&quot;pop&quot;,b+1.3,.5));go($(&quot;#st&quot;),&quot;up&quot;,b+1.6,.5);
+  }else if($(&quot;#tabs&quot;)){                     // Trade Journal
+    pops(q(&quot;#top>*&quot;),0);pops(q(&quot;#tabs>*&quot;),2);pops(q(&quot;#view .st,#view .card,#view .mrow&quot;),8);
+  }else if($(&quot;#sy&quot;)){                       // Technical
+    pops(q(&quot;#bar .grp&quot;),0);pops(q(&quot;#lays>*&quot;),4);pops(q(&quot;#side>.box,#side>details&quot;),6);
+  }else if($(&quot;#vw&quot;)){                       // Orderflow
+    pops(q(&quot;#bar>*&quot;),0);pops(q(&quot;#side>.box,#side>details&quot;),6);
+  }
+}
+function start(){
+  if(on)return;on=true;
+  try{const W=window.parent;if(W!==window&amp;&amp;W.document.documentElement.classList.contains(&quot;fv&quot;))P=W}catch(e){}
+  window.__entUntil=performance.now()+(B()+2.8)*1000;   // the quick guide waits for this before it opens by itself
+  scan();
+  mo=new MutationObserver(scan);mo.observe(R,{childList:true,subtree:true});
+  setTimeout(()=>{if(mo)mo.disconnect()},(WIN+B())*1000);
+}
+// a page opened for the first time starts when its frame is shown; one that is already showing starts now
+const fe=window.frameElement;
+if(!fe||fe.classList.contains(&quot;on&quot;))start();
+else{const w=new MutationObserver(()=>{if(fe.classList.contains(&quot;on&quot;)){w.disconnect();start()}});w.observe(fe,{attributes:true,attributeFilter:[&quot;class&quot;]})}
+})();
+</script>
 <script>try{if(localStorage[&quot;tl.theme&quot;]==&quot;light&quot;)document.documentElement.classList.add(&quot;lgt&quot;)}catch(e){}</script>
 <meta charset=&quot;utf-8&quot;>
 <meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;>
@@ -1944,7 +2011,7 @@ if(MIN)(()=>{
  $(&quot;gd&quot;).onclick=()=>coach(0);
  globalThis.openQuickGuide=coach;
  // a new visitor sees the guide once, as soon as this page is the one on screen
- try{if(!localStorage[KEY]){const w=setInterval(()=>{let on=true;try{on=!window.frameElement||window.frameElement.classList.contains(&quot;on&quot;)}catch(e){}if(on&amp;&amp;!document.hidden&amp;&amp;$(&quot;mb-cats&quot;)){clearInterval(w);setTimeout(()=>{if(!localStorage[KEY]&amp;&amp;!cOn)coach(0)},1800)}},1000)}}catch(e){}
+ try{if(!localStorage[KEY]){const w=setInterval(()=>{let on=true;try{on=!window.frameElement||window.frameElement.classList.contains(&quot;on&quot;)}catch(e){}if(on&amp;&amp;!document.hidden&amp;&amp;$(&quot;mb-cats&quot;)){clearInterval(w);setTimeout(()=>{if(!localStorage[KEY]&amp;&amp;!cOn)coach(0)},Math.max(1800,(window.__entUntil||0)-performance.now()))}},1000)}}catch(e){}
  chips();cats();sync();
 })();
 chips();render();cycle();
@@ -1956,7 +2023,63 @@ chips();render();cycle();
 <iframe id="f-bybit" class="fr" title="Bybit Spot" allow="screen-wake-lock"></iframe>
 <iframe id="f-orderflow" class="fr" title="Orderflow" allow="screen-wake-lock" data-src="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
-<head>
+<head><script>/* Entrance animation, shared by every page (each page runs it inside its own frame).
+   It plays once, the first time the page is shown: title, toolbar, ticker, pills, first table rows, tabs and cards fade and rise in one by one.
+   Uses the Web Animations API (opacity and transform only), so it never touches a page's own CSS animations and leaves nothing behind when it ends.
+   Skipped when &quot;reduce motion&quot; is on, when Effects are off (class &quot;lite&quot;), or when the browser has no element.animate. */
+(()=>{
+if(window.__entLoaded)return;window.__entLoaded=1;
+try{if(matchMedia(&quot;(prefers-reduced-motion:reduce)&quot;).matches)return}catch(e){}
+if(!Element.prototype.animate)return;
+const R=document.documentElement,WIN=4.5;   // how long (s) new elements are still picked up after the page is shown
+// one keyframe with offset 0: the animation runs from it to the element's normal look (a lone keyframe without an offset would mean the opposite)
+const K={up:[{opacity:0,transform:&quot;translateY(14px)&quot;,offset:0}],down:[{opacity:0,transform:&quot;translateY(-12px)&quot;,offset:0}],pop:[{opacity:0,transform:&quot;scale(.82) translateY(8px)&quot;,offset:0}]};
+const EZ=&quot;cubic-bezier(.2,.8,.2,1)&quot;,EP=&quot;cubic-bezier(.2,1.1,.3,1)&quot;;
+let P=null,t0=0,mo=null,on=false;
+// first visit: the logo splash covers the page until 1.3 s after the app opened, so nothing should play before that
+const B=()=>{try{return P?Math.max(0,1.3-P.performance.now()/1000):0}catch(e){return 0}};
+const $=s=>document.querySelector(s),q=s=>Array.from(document.querySelectorAll(s));
+function go(e,kind,delay,dur){
+  if(!e||e.__ent||R.classList.contains(&quot;lite&quot;))return;
+  e.__ent=1;
+  try{e.animate(K[kind],{duration:dur*1000,delay:Math.max(0,delay)*1000,easing:kind===&quot;pop&quot;?EP:EZ,fill:&quot;backwards&quot;})}catch(x){}
+}
+function pops(list,off){const b=B();Array.from(list).forEach((e,k)=>go(e,&quot;pop&quot;,b+.35+(k+off)*.07,.5))}
+function rows(){
+  const r=q(&quot;#t tbody tr&quot;).filter(e=>!e.classList.contains(&quot;sp&quot;));if(!r.length)return;
+  const now=performance.now();if(!t0)t0=now;
+  const el=(now-t0)/1000;if(el>1.2)return;
+  const b=B();r.slice(0,14).forEach((e,k)=>go(e,&quot;up&quot;,b+k*.05-el,.45));
+}
+function scan(){
+  const mb=$(&quot;#mb-cats&quot;);
+  if(mb){                                   // Spot / Futures / Bybit
+    const b=B();
+    pops(mb.parentElement.children,0);rows();
+    go($(&quot;h1&quot;),&quot;up&quot;,b+.05,.55);go($(&quot;.hook&quot;),&quot;up&quot;,b+.15,.55);go($(&quot;#tick&quot;),&quot;down&quot;,b+.55,.6);
+    q(&quot;#pulse,#al,#hist&quot;).forEach(e=>go(e,&quot;pop&quot;,b+1.3,.5));go($(&quot;#st&quot;),&quot;up&quot;,b+1.6,.5);
+  }else if($(&quot;#tabs&quot;)){                     // Trade Journal
+    pops(q(&quot;#top>*&quot;),0);pops(q(&quot;#tabs>*&quot;),2);pops(q(&quot;#view .st,#view .card,#view .mrow&quot;),8);
+  }else if($(&quot;#sy&quot;)){                       // Technical
+    pops(q(&quot;#bar .grp&quot;),0);pops(q(&quot;#lays>*&quot;),4);pops(q(&quot;#side>.box,#side>details&quot;),6);
+  }else if($(&quot;#vw&quot;)){                       // Orderflow
+    pops(q(&quot;#bar>*&quot;),0);pops(q(&quot;#side>.box,#side>details&quot;),6);
+  }
+}
+function start(){
+  if(on)return;on=true;
+  try{const W=window.parent;if(W!==window&amp;&amp;W.document.documentElement.classList.contains(&quot;fv&quot;))P=W}catch(e){}
+  window.__entUntil=performance.now()+(B()+2.8)*1000;   // the quick guide waits for this before it opens by itself
+  scan();
+  mo=new MutationObserver(scan);mo.observe(R,{childList:true,subtree:true});
+  setTimeout(()=>{if(mo)mo.disconnect()},(WIN+B())*1000);
+}
+// a page opened for the first time starts when its frame is shown; one that is already showing starts now
+const fe=window.frameElement;
+if(!fe||fe.classList.contains(&quot;on&quot;))start();
+else{const w=new MutationObserver(()=>{if(fe.classList.contains(&quot;on&quot;)){w.disconnect();start()}});w.observe(fe,{attributes:true,attributeFilter:[&quot;class&quot;]})}
+})();
+</script>
 <script>try{if(localStorage[&quot;tl.theme&quot;]==&quot;light&quot;)document.documentElement.classList.add(&quot;lgt&quot;)}catch(e){}</script>
 <meta charset=&quot;utf-8&quot;>
 <meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;>
@@ -4390,7 +4513,7 @@ document.addEventListener(&quot;keydown&quot;,e=>{if(!on)return;if(e.key==&quot;
 const b=$(G.btn||&quot;gd&quot;);if(b)b.addEventListener(&quot;click&quot;,()=>start(0));
 globalThis.openQuickGuide=start;
 // a new visitor sees the guide once, as soon as this page is the one on screen
-try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window.frameElement||window.frameElement.classList.contains(&quot;on&quot;)}catch(e){}if(vis&amp;&amp;!document.hidden&amp;&amp;(!G.ready||G.ready())){clearInterval(w);setTimeout(()=>{if(!localStorage[KEY]&amp;&amp;!on)start(0)},1800)}},1000)}}catch(e){}
+try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window.frameElement||window.frameElement.classList.contains(&quot;on&quot;)}catch(e){}if(vis&amp;&amp;!document.hidden&amp;&amp;(!G.ready||G.ready())){clearInterval(w);setTimeout(()=>{if(!localStorage[KEY]&amp;&amp;!on)start(0)},Math.max(1800,(window.__entUntil||0)-performance.now()))}},1000)}}catch(e){}
 })();
 </script>
 </body>
@@ -4398,7 +4521,63 @@ try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window
 "></iframe>
 <iframe id="f-technical" class="fr" title="Technical Analysis" allow="screen-wake-lock" data-src="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
-<head>
+<head><script>/* Entrance animation, shared by every page (each page runs it inside its own frame).
+   It plays once, the first time the page is shown: title, toolbar, ticker, pills, first table rows, tabs and cards fade and rise in one by one.
+   Uses the Web Animations API (opacity and transform only), so it never touches a page's own CSS animations and leaves nothing behind when it ends.
+   Skipped when &quot;reduce motion&quot; is on, when Effects are off (class &quot;lite&quot;), or when the browser has no element.animate. */
+(()=>{
+if(window.__entLoaded)return;window.__entLoaded=1;
+try{if(matchMedia(&quot;(prefers-reduced-motion:reduce)&quot;).matches)return}catch(e){}
+if(!Element.prototype.animate)return;
+const R=document.documentElement,WIN=4.5;   // how long (s) new elements are still picked up after the page is shown
+// one keyframe with offset 0: the animation runs from it to the element's normal look (a lone keyframe without an offset would mean the opposite)
+const K={up:[{opacity:0,transform:&quot;translateY(14px)&quot;,offset:0}],down:[{opacity:0,transform:&quot;translateY(-12px)&quot;,offset:0}],pop:[{opacity:0,transform:&quot;scale(.82) translateY(8px)&quot;,offset:0}]};
+const EZ=&quot;cubic-bezier(.2,.8,.2,1)&quot;,EP=&quot;cubic-bezier(.2,1.1,.3,1)&quot;;
+let P=null,t0=0,mo=null,on=false;
+// first visit: the logo splash covers the page until 1.3 s after the app opened, so nothing should play before that
+const B=()=>{try{return P?Math.max(0,1.3-P.performance.now()/1000):0}catch(e){return 0}};
+const $=s=>document.querySelector(s),q=s=>Array.from(document.querySelectorAll(s));
+function go(e,kind,delay,dur){
+  if(!e||e.__ent||R.classList.contains(&quot;lite&quot;))return;
+  e.__ent=1;
+  try{e.animate(K[kind],{duration:dur*1000,delay:Math.max(0,delay)*1000,easing:kind===&quot;pop&quot;?EP:EZ,fill:&quot;backwards&quot;})}catch(x){}
+}
+function pops(list,off){const b=B();Array.from(list).forEach((e,k)=>go(e,&quot;pop&quot;,b+.35+(k+off)*.07,.5))}
+function rows(){
+  const r=q(&quot;#t tbody tr&quot;).filter(e=>!e.classList.contains(&quot;sp&quot;));if(!r.length)return;
+  const now=performance.now();if(!t0)t0=now;
+  const el=(now-t0)/1000;if(el>1.2)return;
+  const b=B();r.slice(0,14).forEach((e,k)=>go(e,&quot;up&quot;,b+k*.05-el,.45));
+}
+function scan(){
+  const mb=$(&quot;#mb-cats&quot;);
+  if(mb){                                   // Spot / Futures / Bybit
+    const b=B();
+    pops(mb.parentElement.children,0);rows();
+    go($(&quot;h1&quot;),&quot;up&quot;,b+.05,.55);go($(&quot;.hook&quot;),&quot;up&quot;,b+.15,.55);go($(&quot;#tick&quot;),&quot;down&quot;,b+.55,.6);
+    q(&quot;#pulse,#al,#hist&quot;).forEach(e=>go(e,&quot;pop&quot;,b+1.3,.5));go($(&quot;#st&quot;),&quot;up&quot;,b+1.6,.5);
+  }else if($(&quot;#tabs&quot;)){                     // Trade Journal
+    pops(q(&quot;#top>*&quot;),0);pops(q(&quot;#tabs>*&quot;),2);pops(q(&quot;#view .st,#view .card,#view .mrow&quot;),8);
+  }else if($(&quot;#sy&quot;)){                       // Technical
+    pops(q(&quot;#bar .grp&quot;),0);pops(q(&quot;#lays>*&quot;),4);pops(q(&quot;#side>.box,#side>details&quot;),6);
+  }else if($(&quot;#vw&quot;)){                       // Orderflow
+    pops(q(&quot;#bar>*&quot;),0);pops(q(&quot;#side>.box,#side>details&quot;),6);
+  }
+}
+function start(){
+  if(on)return;on=true;
+  try{const W=window.parent;if(W!==window&amp;&amp;W.document.documentElement.classList.contains(&quot;fv&quot;))P=W}catch(e){}
+  window.__entUntil=performance.now()+(B()+2.8)*1000;   // the quick guide waits for this before it opens by itself
+  scan();
+  mo=new MutationObserver(scan);mo.observe(R,{childList:true,subtree:true});
+  setTimeout(()=>{if(mo)mo.disconnect()},(WIN+B())*1000);
+}
+// a page opened for the first time starts when its frame is shown; one that is already showing starts now
+const fe=window.frameElement;
+if(!fe||fe.classList.contains(&quot;on&quot;))start();
+else{const w=new MutationObserver(()=>{if(fe.classList.contains(&quot;on&quot;)){w.disconnect();start()}});w.observe(fe,{attributes:true,attributeFilter:[&quot;class&quot;]})}
+})();
+</script>
 <script>try{if(localStorage[&quot;tl.theme&quot;]==&quot;light&quot;)document.documentElement.classList.add(&quot;lgt&quot;)}catch(e){}</script>
 <meta charset=&quot;utf-8&quot;>
 <meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;>
@@ -5299,7 +5478,7 @@ document.addEventListener(&quot;keydown&quot;,e=>{if(!on)return;if(e.key==&quot;
 const b=$(G.btn||&quot;gd&quot;);if(b)b.addEventListener(&quot;click&quot;,()=>start(0));
 globalThis.openQuickGuide=start;
 // a new visitor sees the guide once, as soon as this page is the one on screen
-try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window.frameElement||window.frameElement.classList.contains(&quot;on&quot;)}catch(e){}if(vis&amp;&amp;!document.hidden&amp;&amp;(!G.ready||G.ready())){clearInterval(w);setTimeout(()=>{if(!localStorage[KEY]&amp;&amp;!on)start(0)},1800)}},1000)}}catch(e){}
+try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window.frameElement||window.frameElement.classList.contains(&quot;on&quot;)}catch(e){}if(vis&amp;&amp;!document.hidden&amp;&amp;(!G.ready||G.ready())){clearInterval(w);setTimeout(()=>{if(!localStorage[KEY]&amp;&amp;!on)start(0)},Math.max(1800,(window.__entUntil||0)-performance.now()))}},1000)}}catch(e){}
 })();
 </script>
 </body>
@@ -5307,7 +5486,63 @@ try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window
 "></iframe>
 <iframe id="f-journal" class="fr" title="Trade Journal" allow="screen-wake-lock" srcdoc="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
-<head>
+<head><script>/* Entrance animation, shared by every page (each page runs it inside its own frame).
+   It plays once, the first time the page is shown: title, toolbar, ticker, pills, first table rows, tabs and cards fade and rise in one by one.
+   Uses the Web Animations API (opacity and transform only), so it never touches a page's own CSS animations and leaves nothing behind when it ends.
+   Skipped when &quot;reduce motion&quot; is on, when Effects are off (class &quot;lite&quot;), or when the browser has no element.animate. */
+(()=>{
+if(window.__entLoaded)return;window.__entLoaded=1;
+try{if(matchMedia(&quot;(prefers-reduced-motion:reduce)&quot;).matches)return}catch(e){}
+if(!Element.prototype.animate)return;
+const R=document.documentElement,WIN=4.5;   // how long (s) new elements are still picked up after the page is shown
+// one keyframe with offset 0: the animation runs from it to the element's normal look (a lone keyframe without an offset would mean the opposite)
+const K={up:[{opacity:0,transform:&quot;translateY(14px)&quot;,offset:0}],down:[{opacity:0,transform:&quot;translateY(-12px)&quot;,offset:0}],pop:[{opacity:0,transform:&quot;scale(.82) translateY(8px)&quot;,offset:0}]};
+const EZ=&quot;cubic-bezier(.2,.8,.2,1)&quot;,EP=&quot;cubic-bezier(.2,1.1,.3,1)&quot;;
+let P=null,t0=0,mo=null,on=false;
+// first visit: the logo splash covers the page until 1.3 s after the app opened, so nothing should play before that
+const B=()=>{try{return P?Math.max(0,1.3-P.performance.now()/1000):0}catch(e){return 0}};
+const $=s=>document.querySelector(s),q=s=>Array.from(document.querySelectorAll(s));
+function go(e,kind,delay,dur){
+  if(!e||e.__ent||R.classList.contains(&quot;lite&quot;))return;
+  e.__ent=1;
+  try{e.animate(K[kind],{duration:dur*1000,delay:Math.max(0,delay)*1000,easing:kind===&quot;pop&quot;?EP:EZ,fill:&quot;backwards&quot;})}catch(x){}
+}
+function pops(list,off){const b=B();Array.from(list).forEach((e,k)=>go(e,&quot;pop&quot;,b+.35+(k+off)*.07,.5))}
+function rows(){
+  const r=q(&quot;#t tbody tr&quot;).filter(e=>!e.classList.contains(&quot;sp&quot;));if(!r.length)return;
+  const now=performance.now();if(!t0)t0=now;
+  const el=(now-t0)/1000;if(el>1.2)return;
+  const b=B();r.slice(0,14).forEach((e,k)=>go(e,&quot;up&quot;,b+k*.05-el,.45));
+}
+function scan(){
+  const mb=$(&quot;#mb-cats&quot;);
+  if(mb){                                   // Spot / Futures / Bybit
+    const b=B();
+    pops(mb.parentElement.children,0);rows();
+    go($(&quot;h1&quot;),&quot;up&quot;,b+.05,.55);go($(&quot;.hook&quot;),&quot;up&quot;,b+.15,.55);go($(&quot;#tick&quot;),&quot;down&quot;,b+.55,.6);
+    q(&quot;#pulse,#al,#hist&quot;).forEach(e=>go(e,&quot;pop&quot;,b+1.3,.5));go($(&quot;#st&quot;),&quot;up&quot;,b+1.6,.5);
+  }else if($(&quot;#tabs&quot;)){                     // Trade Journal
+    pops(q(&quot;#top>*&quot;),0);pops(q(&quot;#tabs>*&quot;),2);pops(q(&quot;#view .st,#view .card,#view .mrow&quot;),8);
+  }else if($(&quot;#sy&quot;)){                       // Technical
+    pops(q(&quot;#bar .grp&quot;),0);pops(q(&quot;#lays>*&quot;),4);pops(q(&quot;#side>.box,#side>details&quot;),6);
+  }else if($(&quot;#vw&quot;)){                       // Orderflow
+    pops(q(&quot;#bar>*&quot;),0);pops(q(&quot;#side>.box,#side>details&quot;),6);
+  }
+}
+function start(){
+  if(on)return;on=true;
+  try{const W=window.parent;if(W!==window&amp;&amp;W.document.documentElement.classList.contains(&quot;fv&quot;))P=W}catch(e){}
+  window.__entUntil=performance.now()+(B()+2.8)*1000;   // the quick guide waits for this before it opens by itself
+  scan();
+  mo=new MutationObserver(scan);mo.observe(R,{childList:true,subtree:true});
+  setTimeout(()=>{if(mo)mo.disconnect()},(WIN+B())*1000);
+}
+// a page opened for the first time starts when its frame is shown; one that is already showing starts now
+const fe=window.frameElement;
+if(!fe||fe.classList.contains(&quot;on&quot;))start();
+else{const w=new MutationObserver(()=>{if(fe.classList.contains(&quot;on&quot;)){w.disconnect();start()}});w.observe(fe,{attributes:true,attributeFilter:[&quot;class&quot;]})}
+})();
+</script>
 <script>try{if(localStorage[&quot;tl.theme&quot;]==&quot;light&quot;)document.documentElement.classList.add(&quot;lgt&quot;)}catch(e){}</script>
 <meta charset=&quot;utf-8&quot;>
 <meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;>
@@ -6708,7 +6943,7 @@ document.addEventListener(&quot;keydown&quot;,e=>{if(!on)return;if(e.key==&quot;
 const b=$(G.btn||&quot;gd&quot;);if(b)b.addEventListener(&quot;click&quot;,()=>start(0));
 globalThis.openQuickGuide=start;
 // a new visitor sees the guide once, as soon as this page is the one on screen
-try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window.frameElement||window.frameElement.classList.contains(&quot;on&quot;)}catch(e){}if(vis&amp;&amp;!document.hidden&amp;&amp;(!G.ready||G.ready())){clearInterval(w);setTimeout(()=>{if(!localStorage[KEY]&amp;&amp;!on)start(0)},1800)}},1000)}}catch(e){}
+try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window.frameElement||window.frameElement.classList.contains(&quot;on&quot;)}catch(e){}if(vis&amp;&amp;!document.hidden&amp;&amp;(!G.ready||G.ready())){clearInterval(w);setTimeout(()=>{if(!localStorage[KEY]&amp;&amp;!on)start(0)},Math.max(1800,(window.__entUntil||0)-performance.now()))}},1000)}}catch(e){}
 })();
 </script>
 </body>
