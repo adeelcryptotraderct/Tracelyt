@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>try{if(localStorage["tl.theme"]=="light")document.documentElement.classList.add("lgt")}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tracelyt: Binance coin scanner and trade journal</title>
@@ -71,19 +70,8 @@ nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
 .pill{position:absolute;left:12px;right:12px;top:0;height:0;border-radius:10px;background:#ff8a2a1f;border:1px solid #ff8a2a66;box-shadow:0 0 18px #ff8a2a1a;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.12),height .45s cubic-bezier(.2,.8,.2,1)}
 .pill,.ind{animation:fi .5s .4s ease backwards}html.fv .pill,html.fv .ind{animation-delay:1.2s}
 @keyframes fi{from{opacity:0}}
-nav#side button.i{animation:bin .55s calc(.3s + var(--k,0)*.09s) cubic-bezier(.2,.8,.2,1) backwards}
-html.fv nav#side button.i{animation-delay:calc(1.2s + var(--k,0)*.09s)}
-/* the rest of the menu comes in with the buttons (plays once on load; after the logo splash on a first visit) */
-@keyframes eRail{from{opacity:0;transform:translateX(-30px)}}
-@keyframes eUp{from{opacity:0;transform:translateY(14px)}}
-@keyframes ePop{from{opacity:0;transform:scale(.82) translateY(8px)}}
-@media(min-width:761px){nav#side{animation:eRail .6s cubic-bezier(.2,.8,.2,1) backwards}html.fv nav#side{animation-delay:1s}}
-nav#side .brand,nav#side .tag{animation:eUp .5s .2s cubic-bezier(.2,.8,.2,1) backwards}
-html.fv nav#side .brand,html.fv nav#side .tag{animation-delay:1.2s}
-nav#side #thm,nav#side #sc{animation:eUp .5s 1s cubic-bezier(.2,.8,.2,1) backwards}
-html.fv nav#side #thm,html.fv nav#side #sc{animation-delay:2s}
-#lrn{animation:ePop .55s .9s cubic-bezier(.2,1.3,.3,1) backwards}
-html.fv #lrn{animation-delay:1.9s}
+nav#side button.i{animation:bin .5s calc(.15s + var(--k,0)*.07s) cubic-bezier(.2,.8,.2,1) backwards}
+html.fv nav#side button.i{animation-delay:calc(1.05s + var(--k,0)*.08s)}
 @keyframes bin{from{opacity:0;transform:translate(var(--bx,-14px),var(--by,0))}}
 nav#side .ic svg{overflow:visible}
 nav#side .ic svg *{transform-box:fill-box}
@@ -205,30 +193,6 @@ nav#side button.i:hover .ob,nav#side button.i.on .ob{animation:obg .5s var(--d,0
 #tut .l{white-space:nowrap}
 #tut .tl{direction:ltr}
 
-/* ==== Soft Bento look for the shell. Dark is the default, light is html.lgt (switch button in the left menu). ==== */
-html.lgt{--bg:#e8eee9;--line:#e0e7e1;--tx:#15231d;--mut:#66776f;color-scheme:light}
-html.lgt,html.lgt body{background:radial-gradient(800px 460px at 92% -8%,#cfe6d7,transparent 70%),radial-gradient(700px 460px at -4% 108%,#f7dcc4aa,transparent 70%),#e8eee9}
-#thm{margin-top:auto;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:none;border:1px solid transparent;color:var(--tx);font:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;transition:background .2s,transform .2s}
-#thm:hover{background:#ffffff0f;transform:translateX(3px)}
-#thm .ic{width:22px;display:grid;place-items:center;flex:none}
-#thm svg{width:18px;height:18px}
-html:not(.lgt) #thm .moon{display:none}html.lgt #thm .sun{display:none}
-#thm+#sc{margin-top:6px}
-@media(min-width:761px){
-nav#side{left:10px;top:10px;bottom:10px;width:calc(var(--sw) - 14px);border-radius:26px;border:0;background:linear-gradient(180deg,#112b24,#0c1f1a);color:#e7f3ec;box-shadow:0 24px 50px -22px #000d}
-html.lgt nav#side{box-shadow:0 24px 50px -22px #14392fcc}
-nav#side .ind{display:none}
-nav#side .pill{left:10px;right:10px;border-radius:16px;border:0;background:linear-gradient(135deg,#ff9b45,#f2751a);box-shadow:0 10px 22px -10px #f2751acc}
-nav#side button.i{border-radius:16px;color:#d6e9df}
-nav#side button.i:hover{background:#ffffff14}
-nav#side button.i.on{color:#fff}
-#sc,#thm{color:#d6e9df}
-#sc{border-radius:14px;border-color:#ffffff1f}
-}
-html.lgt #lrn{background:#fff;color:#a24b08;border-color:#f2751a66;box-shadow:0 10px 22px -14px #1d3b2e99}
-html.lgt #lrn:hover{background:#fff3e8}
-@media(max-width:760px){#thm{flex:0 0 44px;justify-content:center;padding:8px;margin:0}#thm .t{display:none}}
-@media(max-width:760px){html.lgt nav#side{background:linear-gradient(180deg,#112b24,#0c1f1a);color:#e7f3ec;border-bottom-color:#0c1f1a}html.lgt nav#side button.i{color:#d6e9df}html.lgt nav#side button.i.on{color:#fff;background:#f2751a33;border-color:#f2751a99}html.lgt #thm{color:#d6e9df}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}#intro{display:none}}
 </style>
 <script data-goatcounter="https://tracelyt.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -244,71 +208,13 @@ html.lgt #lrn:hover{background:#fff3e8}
 <button class="i" data-s="orderflow" style="--k:3" title="Orderflow"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="ob" style="--d:.1s" d="M4 3.5h5"/><path class="ob" style="--d:.05s" d="M4 6.5h9"/><path d="M2.5 10h15" stroke-width="1" stroke-dasharray="1.5 2.5"/><path class="ob" style="--d:.05s" d="M4 13.5h9"/><path class="ob" style="--d:.1s" d="M4 16.5h5"/></svg></span><span class="t">Orderflow</span><span class="s">Orderflow</span></button>
 <button class="i" data-s="technical" style="--k:4" title="Technical Analysis"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v14h14"/><path class="tl" d="M5.5 13.5l3.5-4 2.5 2.5 4-6"/><circle class="tp" cx="15.5" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg></span><span class="t">Technical Analysis</span><span class="s">Technical</span></button>
 <button class="i" data-s="journal" style="--k:5" title="Trade Journal"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="jc"><rect x="4.5" y="2.5" width="12" height="15" rx="2"/><path d="M2.5 6.5h3M2.5 10h3M2.5 13.5h3"/><path class="jl" style="--d:.05s" d="M8.5 7h5"/><path class="jl" style="--d:.2s" d="M8.5 10.5h5"/><path class="jl" style="--d:.35s" d="M8.5 14h3"/></g></svg></span><span class="t">Trade Journal</span><span class="s">Journal</span></button>
-<button id="thm" type="button" aria-label="Switch to light look" title="Switch to light look" aria-pressed="false"><span class="ic"><svg class="sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="3.6"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 11.8A7 7 0 0 1 8.2 3.5a7 7 0 1 0 8.3 8.3z"/></svg></span><span class="t">Light</span></button>
 <button id="sc" title="Collapse menu" aria-label="Collapse menu">‹</button></nav>
 <noscript>Tracelyt needs JavaScript. It is a Binance coin scanner (volume momentum, CVD, orderbook depth, category pulse, alerts) with a built-in trade journal.</noscript>
 <button id="lrn" type="button" aria-haspopup="dialog"><i>?</i><span>Learn</span></button>
 <div id="stage">
 <iframe id="f-monitor" class="fr on" title="Binance Spot" allow="screen-wake-lock" srcdoc="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
-<head><script>/* Entrance animation, shared by every page (each page runs it inside its own frame).
-   It plays once, the first time the page is shown: title, toolbar, ticker, pills, first table rows, tabs and cards fade and rise in one by one.
-   Uses the Web Animations API (opacity and transform only), so it never touches a page's own CSS animations and leaves nothing behind when it ends.
-   Skipped when &quot;reduce motion&quot; is on, when Effects are off (class &quot;lite&quot;), or when the browser has no element.animate. */
-(()=>{
-if(window.__entLoaded)return;window.__entLoaded=1;
-try{if(matchMedia(&quot;(prefers-reduced-motion:reduce)&quot;).matches)return}catch(e){}
-if(!Element.prototype.animate)return;
-const R=document.documentElement,WIN=4.5;   // how long (s) new elements are still picked up after the page is shown
-// one keyframe with offset 0: the animation runs from it to the element's normal look (a lone keyframe without an offset would mean the opposite)
-const K={up:[{opacity:0,transform:&quot;translateY(14px)&quot;,offset:0}],down:[{opacity:0,transform:&quot;translateY(-12px)&quot;,offset:0}],pop:[{opacity:0,transform:&quot;scale(.82) translateY(8px)&quot;,offset:0}]};
-const EZ=&quot;cubic-bezier(.2,.8,.2,1)&quot;,EP=&quot;cubic-bezier(.2,1.1,.3,1)&quot;;
-let P=null,t0=0,mo=null,on=false;
-// first visit: the logo splash covers the page until 1.3 s after the app opened, so nothing should play before that
-const B=()=>{try{return P?Math.max(0,1.3-P.performance.now()/1000):0}catch(e){return 0}};
-const $=s=>document.querySelector(s),q=s=>Array.from(document.querySelectorAll(s));
-function go(e,kind,delay,dur){
-  if(!e||e.__ent||R.classList.contains(&quot;lite&quot;))return;
-  e.__ent=1;
-  try{e.animate(K[kind],{duration:dur*1000,delay:Math.max(0,delay)*1000,easing:kind===&quot;pop&quot;?EP:EZ,fill:&quot;backwards&quot;})}catch(x){}
-}
-function pops(list,off){const b=B();Array.from(list).forEach((e,k)=>go(e,&quot;pop&quot;,b+.35+(k+off)*.07,.5))}
-function rows(){
-  const r=q(&quot;#t tbody tr&quot;).filter(e=>!e.classList.contains(&quot;sp&quot;));if(!r.length)return;
-  const now=performance.now();if(!t0)t0=now;
-  const el=(now-t0)/1000;if(el>1.2)return;
-  const b=B();r.slice(0,14).forEach((e,k)=>go(e,&quot;up&quot;,b+k*.05-el,.45));
-}
-function scan(){
-  const mb=$(&quot;#mb-cats&quot;);
-  if(mb){                                   // Spot / Futures / Bybit
-    const b=B();
-    pops(mb.parentElement.children,0);rows();
-    go($(&quot;h1&quot;),&quot;up&quot;,b+.05,.55);go($(&quot;.hook&quot;),&quot;up&quot;,b+.15,.55);go($(&quot;#tick&quot;),&quot;down&quot;,b+.55,.6);
-    q(&quot;#pulse,#al,#hist&quot;).forEach(e=>go(e,&quot;pop&quot;,b+1.3,.5));go($(&quot;#st&quot;),&quot;up&quot;,b+1.6,.5);
-  }else if($(&quot;#tabs&quot;)){                     // Trade Journal
-    pops(q(&quot;#top>*&quot;),0);pops(q(&quot;#tabs>*&quot;),2);pops(q(&quot;#view .st,#view .card,#view .mrow&quot;),8);
-  }else if($(&quot;#sy&quot;)){                       // Technical
-    pops(q(&quot;#bar .grp&quot;),0);pops(q(&quot;#lays>*&quot;),4);pops(q(&quot;#side>.box,#side>details&quot;),6);
-  }else if($(&quot;#vw&quot;)){                       // Orderflow
-    pops(q(&quot;#bar>*&quot;),0);pops(q(&quot;#side>.box,#side>details&quot;),6);
-  }
-}
-function start(){
-  if(on)return;on=true;
-  try{const W=window.parent;if(W!==window&amp;&amp;W.document.documentElement.classList.contains(&quot;fv&quot;))P=W}catch(e){}
-  window.__entUntil=performance.now()+(B()+2.8)*1000;   // the quick guide waits for this before it opens by itself
-  scan();
-  mo=new MutationObserver(scan);mo.observe(R,{childList:true,subtree:true});
-  setTimeout(()=>{if(mo)mo.disconnect()},(WIN+B())*1000);
-}
-// a page opened for the first time starts when its frame is shown; one that is already showing starts now
-const fe=window.frameElement;
-if(!fe||fe.classList.contains(&quot;on&quot;))start();
-else{const w=new MutationObserver(()=>{if(fe.classList.contains(&quot;on&quot;)){w.disconnect();start()}});w.observe(fe,{attributes:true,attributeFilter:[&quot;class&quot;]})}
-})();
-</script>
-<script>try{if(localStorage[&quot;tl.theme&quot;]==&quot;light&quot;)document.documentElement.classList.add(&quot;lgt&quot;)}catch(e){}</script>
+<head>
 <meta charset=&quot;utf-8&quot;>
 <meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;>
 <title>Tracelyt</title>
@@ -706,77 +612,6 @@ html.mn #st{margin-bottom:8px}
 .ccglow{animation:ccgl 1.2s ease-in-out infinite}
 @keyframes ccgl{0%,100%{box-shadow:0 0 0 0 #ff8a2a00}50%{box-shadow:0 0 0 4px #ff8a2a66}}
 @media(prefers-reduced-motion:reduce){#cc .cca{animation:none;stroke-dashoffset:0}#cc .ccg{animation:none;opacity:1}#cc .ccg g,#cc .cch,.ccglow{animation:none}html.mn .pop,#cc-card{animation:none}}
-/* ==== Soft Bento look. Dark is the default, light is html.lgt (switch in the left menu). ==== */
-
-html.mn .box,html.mn #tick,html.mn .wrap,html.mn .mb,html.mn #mtb .srch,html.mn #dtabs>details.box,html.mn .pop,html.mn .tile,html.mn #st,html.mn .chip,html.mn #sellist .tg{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,background .2s,border-color .2s}
-html.mn .mb:hover,html.mn #mtb .srch:hover,html.mn #dtabs>details.box:hover{transform:translateY(-3px)}
-html.mn .mb,html.mn #mtb .srch{border-radius:16px!important}
-html.mn .mb.gd{border-radius:50%!important}
-html.mn .wrap{border-radius:24px!important;border:0!important}
-html.mn .box{border-radius:22px!important}
-html.mn #dtabs>details.box{border-radius:99px!important}
-html.mn #dtabs>details.box[open]{border-radius:22px!important}
-html.mn .tile{border-radius:22px!important}
-html.mn .pop{border-radius:22px!important}
-html.mn tbody tr{transition:background .18s}
-html.mn h1{letter-spacing:-.02em}
-html.mn #mtb .srch input{background:transparent!important;border:0!important;box-shadow:none!important}
-
-:root{--bg:#0a1016;--card:#101a22;--line:#1c2a35;--tx:#e8eef2;--mut:#8196a3}
-html.mn:not(.lgt) body{background:radial-gradient(900px 500px at 85% -10%,#12332b55,transparent 70%),radial-gradient(800px 500px at -5% 105%,#3a1d0a40,transparent 70%),#0a1016!important}
-html.mn:not(.lgt) .mb,html.mn:not(.lgt) #mtb .srch,html.mn:not(.lgt) #dtabs>details.box,html.mn:not(.lgt) #tick{background:#111c25!important;border:1px solid #1e2e3a!important;box-shadow:0 10px 26px -14px #000c,inset 0 1px 0 #ffffff0a}
-html.mn:not(.lgt) .mb:hover,html.mn:not(.lgt) #dtabs>details.box:hover{box-shadow:0 18px 34px -16px #000f,0 0 0 1px #ff8a2a44}
-html.mn:not(.lgt) .pop{background:#0f1922fa!important;border:1px solid #27394a!important;box-shadow:0 30px 70px -20px #000f}
-html.mn:not(.lgt) .box,html.mn:not(.lgt) .wrap{background:#101a22!important;box-shadow:0 14px 34px -18px #000e,inset 0 1px 0 #ffffff0a}
-html.mn:not(.lgt) thead th,html.mn:not(.lgt) .pair{background:#101a22!important}
-html.mn:not(.lgt) td,html.mn:not(.lgt) th{border-bottom-color:#18242e!important}
-html.mn:not(.lgt) tbody tr:hover td,html.mn:not(.lgt) tbody tr:hover .pair{background:#162430!important}
-html.mn:not(.lgt) .tile{background-color:#101a22!important;border-color:#1e2e3a!important}
-html.mn:not(.lgt) .chip.on,html.mn:not(.lgt) #sellist .tg{background:#ff8a2a1f!important}
-html.mn:not(.lgt) thead tr:first-child th[colspan]{background:#14222c!important;color:#ffd9b8!important}
-html.mn:not(.lgt) #tick::before{background:linear-gradient(90deg,#111c25,transparent)!important}
-html.mn:not(.lgt) #tick::after{background:linear-gradient(270deg,#111c25,transparent)!important}
-
-html.lgt{--bg:#e8eee9;--card:#ffffff;--line:#e0e7e1;--tx:#15231d;--mut:#66776f;--ac:#f2751a;--up:#0e9a63;--dn:#dc3f4a;color-scheme:light}
-html.mn.lgt body{background:radial-gradient(800px 460px at 90% -8%,#cfe6d7,transparent 70%),radial-gradient(700px 460px at -4% 108%,#f7dcc4aa,transparent 70%),#e8eee9!important;color:#15231d}
-html.mn.lgt h1{color:#12352d!important}
-html.mn.lgt .hook{color:#b4580c!important}
-html.mn.lgt .mb,html.mn.lgt #mtb .srch,html.mn.lgt #dtabs>details.box,html.mn.lgt #tick{background:#fff!important;border:1px solid #e0e7e1!important;color:#15231d!important;box-shadow:0 10px 24px -16px #1d3b2e66,0 1px 0 #fff}
-html.mn.lgt #mtb .srch input{color:#15231d!important}
-html.mn.lgt .mb:hover,html.mn.lgt #dtabs>details.box:hover,html.mn.lgt #mtb .srch:hover{box-shadow:0 18px 32px -16px #1d3b2e77,0 0 0 1px #f2751a55}
-html.mn.lgt .mb[aria-expanded=true]{background:#fff3e8!important;color:#a24b08!important;border-color:#f2751a99!important}
-html.mn.lgt .mb b{background:#f2751a22!important;color:#a24b08!important}
-html.mn.lgt .mb.gd{color:#a24b08!important;border-color:#f2751a66!important}
-html.mn.lgt .pop{background:#fff!important;border:1px solid #e0e7e1!important;box-shadow:0 30px 70px -24px #1d3b2e88;color:#15231d}
-html.mn.lgt .box,html.mn.lgt .wrap{background:#fff!important;box-shadow:0 14px 34px -22px #1d3b2e88}
-html.mn.lgt input,html.mn.lgt select,html.mn.lgt textarea{background:#f4f7f4!important;color:#15231d!important;border-color:#e0e7e1!important}
-html.mn.lgt .chip{color:#15231d!important;border-color:#d8e1d9!important;background:#fff!important}
-html.mn.lgt .chip.on,html.mn.lgt #sellist .tg{background:#fff1e4!important;border-color:#f2751a!important;color:#a24b08!important}
-html.mn.lgt #sellist .hint{color:#66776f!important}html.mn.lgt #sellist .hint b{color:#a24b08!important}
-html.mn.lgt summary,html.mn.lgt #dtabs>details>summary{color:#15231d!important}
-html.mn.lgt thead th,html.mn.lgt .pair{background:#fff!important;color:#15231d}
-html.mn.lgt th button{color:#66776f!important}
-html.mn.lgt td,html.mn.lgt th{border-bottom-color:#edf1ed!important}
-html.mn.lgt th.g{border-left-color:#edf1ed!important}
-html.mn.lgt tbody tr:hover td,html.mn.lgt tbody tr:hover .pair{background:#f3f8f4!important}
-html.mn.lgt .hot{background:#0e9a6322!important}
-html.mn.lgt #st{background:#fff!important;border:1px solid #e0e7e1!important;color:#66776f!important}
-html.mn.lgt #tick span,html.mn.lgt #tick a{color:#15231d}
-html.mn.lgt .tile{background-color:#fff!important;border-color:#e0e7e1!important;box-shadow:0 14px 28px -20px #1d3b2e88!important}
-html.mn.lgt .tile.up{background:linear-gradient(160deg,rgba(14,154,99,calc(.04 + var(--k)*.2)),#fff 72%)!important}
-html.mn.lgt .tile.dn{background:linear-gradient(160deg,rgba(220,63,74,calc(.04 + var(--k)*.2)),#fff 72%)!important}
-html.mn.lgt .tile .nm,html.mn.lgt .tile .big{color:#15231d}
-html.mn.lgt .tile:hover{box-shadow:0 20px 36px -18px #1d3b2e99,0 0 0 1px #f2751a66!important}
-html.mn.lgt thead tr:first-child th[colspan]{background:#fff6ee!important;color:#a24b08!important;box-shadow:inset 0 -2px 0 #f2751acc!important}
-html.mn.lgt #tick::before{background:linear-gradient(90deg,#fff,transparent)!important}
-html.mn.lgt #tick::after{background:linear-gradient(270deg,#fff,transparent)!important}
-html.mn.lgt h1 span{background:linear-gradient(90deg,#a24b08,#f2751a,#a24b08)!important;background-size:200% 100%!important;-webkit-background-clip:text!important;background-clip:text!important}
-html.mn.lgt .rb.r1{background:#fff1c2!important;color:#8a6200!important}html.mn.lgt .rb.r2{background:#e7ecf3!important;color:#4a5a70!important}html.mn.lgt .rb.r3{background:#fbe3d0!important;color:#8a3f0a!important}
-html.mn.lgt td.n{color:#66776f!important}
-
-html.lite.mn .mb,html.lite.mn #mtb .srch,html.lite.mn #dtabs>details.box,html.lite.mn #tick,html.lite.mn .box,html.lite.mn .wrap,html.lite.mn .pop,html.lite.mn .tile{box-shadow:none!important;transition:none!important}
-html.lite.mn .mb:hover,html.lite.mn #mtb .srch:hover,html.lite.mn #dtabs>details.box:hover{transform:none!important}
-@media(prefers-reduced-motion:reduce){html.mn .mb:hover,html.mn #mtb .srch:hover,html.mn #dtabs>details.box:hover{transform:none!important}html.mn .mb,html.mn .tile,html.mn .box,html.mn .wrap,html.mn .pop{transition:none!important}}
 </style>
 </head>
 <body>
@@ -2011,7 +1846,7 @@ if(MIN)(()=>{
  $(&quot;gd&quot;).onclick=()=>coach(0);
  globalThis.openQuickGuide=coach;
  // a new visitor sees the guide once, as soon as this page is the one on screen
- try{if(!localStorage[KEY]){const w=setInterval(()=>{let on=true;try{on=!window.frameElement||window.frameElement.classList.contains(&quot;on&quot;)}catch(e){}if(on&amp;&amp;!document.hidden&amp;&amp;$(&quot;mb-cats&quot;)){clearInterval(w);setTimeout(()=>{if(!localStorage[KEY]&amp;&amp;!cOn)coach(0)},Math.max(1800,(window.__entUntil||0)-performance.now()))}},1000)}}catch(e){}
+ try{if(!localStorage[KEY]){const w=setInterval(()=>{let on=true;try{on=!window.frameElement||window.frameElement.classList.contains(&quot;on&quot;)}catch(e){}if(on&amp;&amp;!document.hidden&amp;&amp;$(&quot;mb-cats&quot;)){clearInterval(w);setTimeout(()=>{if(!localStorage[KEY]&amp;&amp;!cOn)coach(0)},1800)}},1000)}}catch(e){}
  chips();cats();sync();
 })();
 chips();render();cycle();
@@ -2023,64 +1858,7 @@ chips();render();cycle();
 <iframe id="f-bybit" class="fr" title="Bybit Spot" allow="screen-wake-lock"></iframe>
 <iframe id="f-orderflow" class="fr" title="Orderflow" allow="screen-wake-lock" data-src="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
-<head><script>/* Entrance animation, shared by every page (each page runs it inside its own frame).
-   It plays once, the first time the page is shown: title, toolbar, ticker, pills, first table rows, tabs and cards fade and rise in one by one.
-   Uses the Web Animations API (opacity and transform only), so it never touches a page's own CSS animations and leaves nothing behind when it ends.
-   Skipped when &quot;reduce motion&quot; is on, when Effects are off (class &quot;lite&quot;), or when the browser has no element.animate. */
-(()=>{
-if(window.__entLoaded)return;window.__entLoaded=1;
-try{if(matchMedia(&quot;(prefers-reduced-motion:reduce)&quot;).matches)return}catch(e){}
-if(!Element.prototype.animate)return;
-const R=document.documentElement,WIN=4.5;   // how long (s) new elements are still picked up after the page is shown
-// one keyframe with offset 0: the animation runs from it to the element's normal look (a lone keyframe without an offset would mean the opposite)
-const K={up:[{opacity:0,transform:&quot;translateY(14px)&quot;,offset:0}],down:[{opacity:0,transform:&quot;translateY(-12px)&quot;,offset:0}],pop:[{opacity:0,transform:&quot;scale(.82) translateY(8px)&quot;,offset:0}]};
-const EZ=&quot;cubic-bezier(.2,.8,.2,1)&quot;,EP=&quot;cubic-bezier(.2,1.1,.3,1)&quot;;
-let P=null,t0=0,mo=null,on=false;
-// first visit: the logo splash covers the page until 1.3 s after the app opened, so nothing should play before that
-const B=()=>{try{return P?Math.max(0,1.3-P.performance.now()/1000):0}catch(e){return 0}};
-const $=s=>document.querySelector(s),q=s=>Array.from(document.querySelectorAll(s));
-function go(e,kind,delay,dur){
-  if(!e||e.__ent||R.classList.contains(&quot;lite&quot;))return;
-  e.__ent=1;
-  try{e.animate(K[kind],{duration:dur*1000,delay:Math.max(0,delay)*1000,easing:kind===&quot;pop&quot;?EP:EZ,fill:&quot;backwards&quot;})}catch(x){}
-}
-function pops(list,off){const b=B();Array.from(list).forEach((e,k)=>go(e,&quot;pop&quot;,b+.35+(k+off)*.07,.5))}
-function rows(){
-  const r=q(&quot;#t tbody tr&quot;).filter(e=>!e.classList.contains(&quot;sp&quot;));if(!r.length)return;
-  const now=performance.now();if(!t0)t0=now;
-  const el=(now-t0)/1000;if(el>1.2)return;
-  const b=B();r.slice(0,14).forEach((e,k)=>go(e,&quot;up&quot;,b+k*.05-el,.45));
-}
-function scan(){
-  const mb=$(&quot;#mb-cats&quot;);
-  if(mb){                                   // Spot / Futures / Bybit
-    const b=B();
-    pops(mb.parentElement.children,0);rows();
-    go($(&quot;h1&quot;),&quot;up&quot;,b+.05,.55);go($(&quot;.hook&quot;),&quot;up&quot;,b+.15,.55);go($(&quot;#tick&quot;),&quot;down&quot;,b+.55,.6);
-    q(&quot;#pulse,#al,#hist&quot;).forEach(e=>go(e,&quot;pop&quot;,b+1.3,.5));go($(&quot;#st&quot;),&quot;up&quot;,b+1.6,.5);
-  }else if($(&quot;#tabs&quot;)){                     // Trade Journal
-    pops(q(&quot;#top>*&quot;),0);pops(q(&quot;#tabs>*&quot;),2);pops(q(&quot;#view .st,#view .card,#view .mrow&quot;),8);
-  }else if($(&quot;#sy&quot;)){                       // Technical
-    pops(q(&quot;#bar .grp&quot;),0);pops(q(&quot;#lays>*&quot;),4);pops(q(&quot;#side>.box,#side>details&quot;),6);
-  }else if($(&quot;#vw&quot;)){                       // Orderflow
-    pops(q(&quot;#bar>*&quot;),0);pops(q(&quot;#side>.box,#side>details&quot;),6);
-  }
-}
-function start(){
-  if(on)return;on=true;
-  try{const W=window.parent;if(W!==window&amp;&amp;W.document.documentElement.classList.contains(&quot;fv&quot;))P=W}catch(e){}
-  window.__entUntil=performance.now()+(B()+2.8)*1000;   // the quick guide waits for this before it opens by itself
-  scan();
-  mo=new MutationObserver(scan);mo.observe(R,{childList:true,subtree:true});
-  setTimeout(()=>{if(mo)mo.disconnect()},(WIN+B())*1000);
-}
-// a page opened for the first time starts when its frame is shown; one that is already showing starts now
-const fe=window.frameElement;
-if(!fe||fe.classList.contains(&quot;on&quot;))start();
-else{const w=new MutationObserver(()=>{if(fe.classList.contains(&quot;on&quot;)){w.disconnect();start()}});w.observe(fe,{attributes:true,attributeFilter:[&quot;class&quot;]})}
-})();
-</script>
-<script>try{if(localStorage[&quot;tl.theme&quot;]==&quot;light&quot;)document.documentElement.classList.add(&quot;lgt&quot;)}catch(e){}</script>
+<head>
 <meta charset=&quot;utf-8&quot;>
 <meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;>
 <title>Tracelyt Orderflow</title>
@@ -2278,27 +2056,6 @@ body.nodd #bxdd,body.noex #bxex{display:none}body.nosd #side{display:none!import
 @media(prefers-reduced-motion:reduce){.pn .lt i{animation:none}}
 #fxc{position:fixed;left:0;top:0;pointer-events:none;z-index:30}
 @media(prefers-reduced-motion:reduce){#lane .lt i{animation:none}#lane .cd{transition:none}}
-/* ==== Light look (html.lgt). The dark look is the default and is unchanged. The ladder, scanner and side cards stay dark. ==== */
-html.lgt{--bg:#e8eee9;--card:#ffffff;--line:#e0e7e1;--tx:#15231d;--mut:#66776f;--ac:#f2751a;--up:#0e9a63;--dn:#dc3f4a;color-scheme:light}
-html.lgt,html.lgt body{background:radial-gradient(800px 460px at 92% -8%,#cfe6d7,transparent 70%),radial-gradient(700px 460px at -4% 108%,#f7dcc4aa,transparent 70%),#e8eee9}
-html.lgt #bar{background:#fff;border-bottom-color:#e0e7e1;box-shadow:0 10px 24px -18px #1d3b2e66}
-html.lgt #bar .ttl{color:#a24b08}
-html.lgt #bar .seg button,html.lgt #bar .chip{background:#fff;color:#44574d;border-color:#d8e1d9}
-html.lgt #bar .seg button:hover,html.lgt #bar .chip:hover{color:#15231d;border-color:#b9c7bd}
-html.lgt #bar .seg button.on,html.lgt #bar .chip.on,html.lgt #bar #chips .tb.on{background:#fff1e4;color:#a24b08;border-color:#f2751a99}
-html.lgt #bar #vw,html.lgt #bar #symg{background:#f4f7f4;border-color:#e0e7e1}
-html.lgt #bar #vw button{background:none;border:0}
-html.lgt #bar #vw button.on{background:#fff1e4;color:#a24b08;box-shadow:inset 0 0 0 1px #f2751a66}
-html.lgt #bar select,html.lgt #bar input{background:transparent;color:#15231d}
-html.lgt #bar #symg input,html.lgt #bar #symg select{background:none}
-html.lgt #bar #chips .tb{border-color:#d8e1d9}
-html.lgt #bar #chips .tb .chip{background:none;border:0}
-html.lgt #bar #chips .tb .cx{color:#66776f}
-html.lgt #bar #stb[aria-expanded=true]{background:#fff1e4;color:#a24b08;border-color:#f2751a99}
-html.lgt #bar #live{color:#66776f}
-html.lgt #main,html.lgt #stg,html.lgt #cs{--bg:#0a0f1e;--card:#111830;--line:#1f2a4a;--tx:#e6ebf7;--mut:#8b97b8;--ac:#ff8a2a;--up:#2fd18b;--dn:#ff5c6c;color-scheme:dark;color:#e6ebf7}
-html.lgt #main{background:#0a0f1e;border-top-left-radius:22px}
-html.lgt #stg,html.lgt #cs{box-shadow:0 24px 60px -18px #1d3b2ecc}
 </style>
 </head>
 <body>
@@ -4402,8 +4159,7 @@ const css=document.createElement(&quot;style&quot;);
 css.textContent=`
 .pgq{width:30px;height:30px;padding:0!important;border-radius:50%!important;display:inline-grid;place-items:center;font-weight:800;font-size:14px;line-height:1;cursor:pointer;flex:none;color:#ff8a2a;background:transparent;border:1.5px solid #ff8a2a99}
 .pgq:hover{background:#ff8a2a22;border-color:#ff8a2a}
-html.lgt .pgq,html.lgt #gd.pgq{color:#f2751a;background:#fff;border-color:#f2751a99}
-#gd.pgq{color:#ff8a2a;background:transparent;border-color:#ff8a2a99}html.lgt #gd.pgq{color:#f2751a;background:#fff;border-color:#f2751a99}
+#gd.pgq{color:#ff8a2a;background:transparent;border-color:#ff8a2a99}
 #cc{position:fixed;inset:0;z-index:9000;--mut:#8b97b8;--line:#1f2a4a;--tx:#e6ebf7}
 #cc svg{position:absolute;inset:0;width:100%;height:100%}
 #cc .ccb{fill:rgba(4,7,16,.74)}
@@ -4513,7 +4269,7 @@ document.addEventListener(&quot;keydown&quot;,e=>{if(!on)return;if(e.key==&quot;
 const b=$(G.btn||&quot;gd&quot;);if(b)b.addEventListener(&quot;click&quot;,()=>start(0));
 globalThis.openQuickGuide=start;
 // a new visitor sees the guide once, as soon as this page is the one on screen
-try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window.frameElement||window.frameElement.classList.contains(&quot;on&quot;)}catch(e){}if(vis&amp;&amp;!document.hidden&amp;&amp;(!G.ready||G.ready())){clearInterval(w);setTimeout(()=>{if(!localStorage[KEY]&amp;&amp;!on)start(0)},Math.max(1800,(window.__entUntil||0)-performance.now()))}},1000)}}catch(e){}
+try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window.frameElement||window.frameElement.classList.contains(&quot;on&quot;)}catch(e){}if(vis&amp;&amp;!document.hidden&amp;&amp;(!G.ready||G.ready())){clearInterval(w);setTimeout(()=>{if(!localStorage[KEY]&amp;&amp;!on)start(0)},1800)}},1000)}}catch(e){}
 })();
 </script>
 </body>
@@ -4521,64 +4277,7 @@ try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window
 "></iframe>
 <iframe id="f-technical" class="fr" title="Technical Analysis" allow="screen-wake-lock" data-src="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
-<head><script>/* Entrance animation, shared by every page (each page runs it inside its own frame).
-   It plays once, the first time the page is shown: title, toolbar, ticker, pills, first table rows, tabs and cards fade and rise in one by one.
-   Uses the Web Animations API (opacity and transform only), so it never touches a page's own CSS animations and leaves nothing behind when it ends.
-   Skipped when &quot;reduce motion&quot; is on, when Effects are off (class &quot;lite&quot;), or when the browser has no element.animate. */
-(()=>{
-if(window.__entLoaded)return;window.__entLoaded=1;
-try{if(matchMedia(&quot;(prefers-reduced-motion:reduce)&quot;).matches)return}catch(e){}
-if(!Element.prototype.animate)return;
-const R=document.documentElement,WIN=4.5;   // how long (s) new elements are still picked up after the page is shown
-// one keyframe with offset 0: the animation runs from it to the element's normal look (a lone keyframe without an offset would mean the opposite)
-const K={up:[{opacity:0,transform:&quot;translateY(14px)&quot;,offset:0}],down:[{opacity:0,transform:&quot;translateY(-12px)&quot;,offset:0}],pop:[{opacity:0,transform:&quot;scale(.82) translateY(8px)&quot;,offset:0}]};
-const EZ=&quot;cubic-bezier(.2,.8,.2,1)&quot;,EP=&quot;cubic-bezier(.2,1.1,.3,1)&quot;;
-let P=null,t0=0,mo=null,on=false;
-// first visit: the logo splash covers the page until 1.3 s after the app opened, so nothing should play before that
-const B=()=>{try{return P?Math.max(0,1.3-P.performance.now()/1000):0}catch(e){return 0}};
-const $=s=>document.querySelector(s),q=s=>Array.from(document.querySelectorAll(s));
-function go(e,kind,delay,dur){
-  if(!e||e.__ent||R.classList.contains(&quot;lite&quot;))return;
-  e.__ent=1;
-  try{e.animate(K[kind],{duration:dur*1000,delay:Math.max(0,delay)*1000,easing:kind===&quot;pop&quot;?EP:EZ,fill:&quot;backwards&quot;})}catch(x){}
-}
-function pops(list,off){const b=B();Array.from(list).forEach((e,k)=>go(e,&quot;pop&quot;,b+.35+(k+off)*.07,.5))}
-function rows(){
-  const r=q(&quot;#t tbody tr&quot;).filter(e=>!e.classList.contains(&quot;sp&quot;));if(!r.length)return;
-  const now=performance.now();if(!t0)t0=now;
-  const el=(now-t0)/1000;if(el>1.2)return;
-  const b=B();r.slice(0,14).forEach((e,k)=>go(e,&quot;up&quot;,b+k*.05-el,.45));
-}
-function scan(){
-  const mb=$(&quot;#mb-cats&quot;);
-  if(mb){                                   // Spot / Futures / Bybit
-    const b=B();
-    pops(mb.parentElement.children,0);rows();
-    go($(&quot;h1&quot;),&quot;up&quot;,b+.05,.55);go($(&quot;.hook&quot;),&quot;up&quot;,b+.15,.55);go($(&quot;#tick&quot;),&quot;down&quot;,b+.55,.6);
-    q(&quot;#pulse,#al,#hist&quot;).forEach(e=>go(e,&quot;pop&quot;,b+1.3,.5));go($(&quot;#st&quot;),&quot;up&quot;,b+1.6,.5);
-  }else if($(&quot;#tabs&quot;)){                     // Trade Journal
-    pops(q(&quot;#top>*&quot;),0);pops(q(&quot;#tabs>*&quot;),2);pops(q(&quot;#view .st,#view .card,#view .mrow&quot;),8);
-  }else if($(&quot;#sy&quot;)){                       // Technical
-    pops(q(&quot;#bar .grp&quot;),0);pops(q(&quot;#lays>*&quot;),4);pops(q(&quot;#side>.box,#side>details&quot;),6);
-  }else if($(&quot;#vw&quot;)){                       // Orderflow
-    pops(q(&quot;#bar>*&quot;),0);pops(q(&quot;#side>.box,#side>details&quot;),6);
-  }
-}
-function start(){
-  if(on)return;on=true;
-  try{const W=window.parent;if(W!==window&amp;&amp;W.document.documentElement.classList.contains(&quot;fv&quot;))P=W}catch(e){}
-  window.__entUntil=performance.now()+(B()+2.8)*1000;   // the quick guide waits for this before it opens by itself
-  scan();
-  mo=new MutationObserver(scan);mo.observe(R,{childList:true,subtree:true});
-  setTimeout(()=>{if(mo)mo.disconnect()},(WIN+B())*1000);
-}
-// a page opened for the first time starts when its frame is shown; one that is already showing starts now
-const fe=window.frameElement;
-if(!fe||fe.classList.contains(&quot;on&quot;))start();
-else{const w=new MutationObserver(()=>{if(fe.classList.contains(&quot;on&quot;)){w.disconnect();start()}});w.observe(fe,{attributes:true,attributeFilter:[&quot;class&quot;]})}
-})();
-</script>
-<script>try{if(localStorage[&quot;tl.theme&quot;]==&quot;light&quot;)document.documentElement.classList.add(&quot;lgt&quot;)}catch(e){}</script>
+<head>
 <meta charset=&quot;utf-8&quot;>
 <meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;>
 <title>Tracelyt Technical</title>
@@ -4633,21 +4332,6 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
 .toast{background:#111830;border:1px solid #2fd18b66;border-radius:10px;padding:8px 12px;max-width:300px;box-shadow:0 8px 30px #0008}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:900px){body{overflow-y:auto}#main{flex-direction:column;flex:none}#cw{height:68vh;min-height:340px;flex:none}#side{width:auto;border-left:0;border-top:1px solid var(--line);overflow:visible}#live{margin-left:0}}
-/* ==== Light look (html.lgt). The dark look is the default and is unchanged. The chart itself stays dark. ==== */
-html.lgt{--bg:#e8eee9;--card:#ffffff;--line:#e0e7e1;--tx:#15231d;--mut:#66776f;--ac:#f2751a;--up:#0e9a63;--dn:#dc3f4a;color-scheme:light}
-html.lgt,html.lgt body{background:radial-gradient(800px 460px at 92% -8%,#cfe6d7,transparent 70%),radial-gradient(700px 460px at -4% 108%,#f7dcc4aa,transparent 70%),#e8eee9}
-html.lgt #bar{background:#fff;border-bottom-color:#e0e7e1;box-shadow:0 10px 24px -18px #1d3b2e66}
-html.lgt #lays{border-bottom-color:#e0e7e1}
-html.lgt .seg button,html.lgt .chip{background:#fff;color:#44574d;border-color:#d8e1d9}
-html.lgt .seg button:hover,html.lgt .chip:hover{color:#15231d;border-color:#b9c7bd}
-html.lgt .seg button.on,html.lgt .chip.on{background:#fff1e4;color:#a24b08;border-color:#f2751a99}
-html.lgt select,html.lgt input[type=text],html.lgt input:not([type]){background:#f4f7f4;color:#15231d;border-color:#e0e7e1}
-html.lgt #side{background:transparent;border-left-color:#e0e7e1}
-html.lgt .box{background:#fff;box-shadow:0 14px 34px -22px #1d3b2e88}
-html.lgt .sig,html.lgt .wl,html.lgt .hrow{border-top-color:#edf1ed}
-html.lgt .sig:hover{background:#f3f8f4}
-html.lgt .toast{background:#fff;color:#15231d}
-html.lgt #cw{--bg:#0a0f1e;--card:#111830;--line:#1f2a4a;--tx:#e6ebf7;--mut:#8b97b8;--ac:#ff8a2a;--up:#2fd18b;--dn:#ff5c6c;color:#e6ebf7;background:#0a0f1e;border-top-left-radius:22px}
 </style>
 </head>
 <body>
@@ -5367,8 +5051,7 @@ const css=document.createElement(&quot;style&quot;);
 css.textContent=`
 .pgq{width:30px;height:30px;padding:0!important;border-radius:50%!important;display:inline-grid;place-items:center;font-weight:800;font-size:14px;line-height:1;cursor:pointer;flex:none;color:#ff8a2a;background:transparent;border:1.5px solid #ff8a2a99}
 .pgq:hover{background:#ff8a2a22;border-color:#ff8a2a}
-html.lgt .pgq,html.lgt #gd.pgq{color:#f2751a;background:#fff;border-color:#f2751a99}
-#gd.pgq{color:#ff8a2a;background:transparent;border-color:#ff8a2a99}html.lgt #gd.pgq{color:#f2751a;background:#fff;border-color:#f2751a99}
+#gd.pgq{color:#ff8a2a;background:transparent;border-color:#ff8a2a99}
 #cc{position:fixed;inset:0;z-index:9000;--mut:#8b97b8;--line:#1f2a4a;--tx:#e6ebf7}
 #cc svg{position:absolute;inset:0;width:100%;height:100%}
 #cc .ccb{fill:rgba(4,7,16,.74)}
@@ -5478,7 +5161,7 @@ document.addEventListener(&quot;keydown&quot;,e=>{if(!on)return;if(e.key==&quot;
 const b=$(G.btn||&quot;gd&quot;);if(b)b.addEventListener(&quot;click&quot;,()=>start(0));
 globalThis.openQuickGuide=start;
 // a new visitor sees the guide once, as soon as this page is the one on screen
-try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window.frameElement||window.frameElement.classList.contains(&quot;on&quot;)}catch(e){}if(vis&amp;&amp;!document.hidden&amp;&amp;(!G.ready||G.ready())){clearInterval(w);setTimeout(()=>{if(!localStorage[KEY]&amp;&amp;!on)start(0)},Math.max(1800,(window.__entUntil||0)-performance.now()))}},1000)}}catch(e){}
+try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window.frameElement||window.frameElement.classList.contains(&quot;on&quot;)}catch(e){}if(vis&amp;&amp;!document.hidden&amp;&amp;(!G.ready||G.ready())){clearInterval(w);setTimeout(()=>{if(!localStorage[KEY]&amp;&amp;!on)start(0)},1800)}},1000)}}catch(e){}
 })();
 </script>
 </body>
@@ -5486,64 +5169,7 @@ try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window
 "></iframe>
 <iframe id="f-journal" class="fr" title="Trade Journal" allow="screen-wake-lock" srcdoc="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
-<head><script>/* Entrance animation, shared by every page (each page runs it inside its own frame).
-   It plays once, the first time the page is shown: title, toolbar, ticker, pills, first table rows, tabs and cards fade and rise in one by one.
-   Uses the Web Animations API (opacity and transform only), so it never touches a page's own CSS animations and leaves nothing behind when it ends.
-   Skipped when &quot;reduce motion&quot; is on, when Effects are off (class &quot;lite&quot;), or when the browser has no element.animate. */
-(()=>{
-if(window.__entLoaded)return;window.__entLoaded=1;
-try{if(matchMedia(&quot;(prefers-reduced-motion:reduce)&quot;).matches)return}catch(e){}
-if(!Element.prototype.animate)return;
-const R=document.documentElement,WIN=4.5;   // how long (s) new elements are still picked up after the page is shown
-// one keyframe with offset 0: the animation runs from it to the element's normal look (a lone keyframe without an offset would mean the opposite)
-const K={up:[{opacity:0,transform:&quot;translateY(14px)&quot;,offset:0}],down:[{opacity:0,transform:&quot;translateY(-12px)&quot;,offset:0}],pop:[{opacity:0,transform:&quot;scale(.82) translateY(8px)&quot;,offset:0}]};
-const EZ=&quot;cubic-bezier(.2,.8,.2,1)&quot;,EP=&quot;cubic-bezier(.2,1.1,.3,1)&quot;;
-let P=null,t0=0,mo=null,on=false;
-// first visit: the logo splash covers the page until 1.3 s after the app opened, so nothing should play before that
-const B=()=>{try{return P?Math.max(0,1.3-P.performance.now()/1000):0}catch(e){return 0}};
-const $=s=>document.querySelector(s),q=s=>Array.from(document.querySelectorAll(s));
-function go(e,kind,delay,dur){
-  if(!e||e.__ent||R.classList.contains(&quot;lite&quot;))return;
-  e.__ent=1;
-  try{e.animate(K[kind],{duration:dur*1000,delay:Math.max(0,delay)*1000,easing:kind===&quot;pop&quot;?EP:EZ,fill:&quot;backwards&quot;})}catch(x){}
-}
-function pops(list,off){const b=B();Array.from(list).forEach((e,k)=>go(e,&quot;pop&quot;,b+.35+(k+off)*.07,.5))}
-function rows(){
-  const r=q(&quot;#t tbody tr&quot;).filter(e=>!e.classList.contains(&quot;sp&quot;));if(!r.length)return;
-  const now=performance.now();if(!t0)t0=now;
-  const el=(now-t0)/1000;if(el>1.2)return;
-  const b=B();r.slice(0,14).forEach((e,k)=>go(e,&quot;up&quot;,b+k*.05-el,.45));
-}
-function scan(){
-  const mb=$(&quot;#mb-cats&quot;);
-  if(mb){                                   // Spot / Futures / Bybit
-    const b=B();
-    pops(mb.parentElement.children,0);rows();
-    go($(&quot;h1&quot;),&quot;up&quot;,b+.05,.55);go($(&quot;.hook&quot;),&quot;up&quot;,b+.15,.55);go($(&quot;#tick&quot;),&quot;down&quot;,b+.55,.6);
-    q(&quot;#pulse,#al,#hist&quot;).forEach(e=>go(e,&quot;pop&quot;,b+1.3,.5));go($(&quot;#st&quot;),&quot;up&quot;,b+1.6,.5);
-  }else if($(&quot;#tabs&quot;)){                     // Trade Journal
-    pops(q(&quot;#top>*&quot;),0);pops(q(&quot;#tabs>*&quot;),2);pops(q(&quot;#view .st,#view .card,#view .mrow&quot;),8);
-  }else if($(&quot;#sy&quot;)){                       // Technical
-    pops(q(&quot;#bar .grp&quot;),0);pops(q(&quot;#lays>*&quot;),4);pops(q(&quot;#side>.box,#side>details&quot;),6);
-  }else if($(&quot;#vw&quot;)){                       // Orderflow
-    pops(q(&quot;#bar>*&quot;),0);pops(q(&quot;#side>.box,#side>details&quot;),6);
-  }
-}
-function start(){
-  if(on)return;on=true;
-  try{const W=window.parent;if(W!==window&amp;&amp;W.document.documentElement.classList.contains(&quot;fv&quot;))P=W}catch(e){}
-  window.__entUntil=performance.now()+(B()+2.8)*1000;   // the quick guide waits for this before it opens by itself
-  scan();
-  mo=new MutationObserver(scan);mo.observe(R,{childList:true,subtree:true});
-  setTimeout(()=>{if(mo)mo.disconnect()},(WIN+B())*1000);
-}
-// a page opened for the first time starts when its frame is shown; one that is already showing starts now
-const fe=window.frameElement;
-if(!fe||fe.classList.contains(&quot;on&quot;))start();
-else{const w=new MutationObserver(()=>{if(fe.classList.contains(&quot;on&quot;)){w.disconnect();start()}});w.observe(fe,{attributes:true,attributeFilter:[&quot;class&quot;]})}
-})();
-</script>
-<script>try{if(localStorage[&quot;tl.theme&quot;]==&quot;light&quot;)document.documentElement.classList.add(&quot;lgt&quot;)}catch(e){}</script>
+<head>
 <meta charset=&quot;utf-8&quot;>
 <meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;>
 <title>Tracelyt Journal</title>
@@ -6062,26 +5688,6 @@ td.pos,td.neg{font-weight:700;font-variant-numeric:tabular-nums}
  .mcr input[data-mc$=&quot;|c&quot;],.mcr select{flex:1 1 40%;width:auto}
 }
 /* ===== market notes: end ===== */
-/* ==== Light look (html.lgt). The dark look is the default and is unchanged. ==== */
-html.lgt{--bg:#e8eee9;--card:#ffffff;--line:#e0e7e1;--tx:#15231d;--mut:#66776f;--ac:#f2751a;--up:#0e9a63;--dn:#dc3f4a;--hi:#ffffff;--g1:#ffffff;--g2:#f4f8f5;color-scheme:light}
-html.lgt body{background:radial-gradient(800px 460px at 92% -8%,#cfe6d7,transparent 70%),radial-gradient(700px 460px at -4% 108%,#f7dcc4aa,transparent 70%),#e8eee9;color:#15231d}
-html.lgt body::before{opacity:.1}html.lgt body::after{background:#2fa36b;opacity:.1}
-html.lgt h1 span{background:linear-gradient(90deg,#a24b08,#f2751a,#a24b08);background-size:200% 100%;-webkit-background-clip:text;background-clip:text}
-html.lgt .card,html.lgt .st,html.lgt #tabs,html.lgt .pvb,html.lgt .row{background:#fff!important;border-color:#e0e7e1!important;box-shadow:0 14px 34px -22px #1d3b2e88!important;backdrop-filter:none}
-html.lgt input,html.lgt select,html.lgt textarea,html.lgt .seg{background:#f4f7f4!important;color:#15231d!important;border-color:#e0e7e1!important}
-html.lgt .chip{color:#15231d;border-color:#d8e1d9}
-html.lgt .chip.on{background:#fff1e4;color:#a24b08;border-color:#f2751a}
-html.lgt .btn{color:#fff}
-html.lgt .btn.ghost{color:#15231d;border-color:#d8e1d9}
-html.lgt .d.rest{background:repeating-linear-gradient(135deg,#eef3ef 0 7px,#e8eee9 7px 14px)}
-html.lgt .d.rest .p{color:#8a9a92}
-html.lgt .d.wk{background:#f0f5f1!important}
-html.lgt .d.fut{background:#f4f7f4}
-html.lgt .d.win{border-color:#0e9a6399}html.lgt .d.loss{border-color:#dc3f4a99}
-html.lgt .d .n,html.lgt .d .s{color:#66776f}
-html.lgt th{color:#66776f}
-html.lgt td,html.lgt th{border-color:#edf1ed}
-html.lgt .bx{background:#f4f8f5}
 #top>#gd{order:1}
 </style>
 </head>
@@ -6832,8 +6438,7 @@ const css=document.createElement(&quot;style&quot;);
 css.textContent=`
 .pgq{width:30px;height:30px;padding:0!important;border-radius:50%!important;display:inline-grid;place-items:center;font-weight:800;font-size:14px;line-height:1;cursor:pointer;flex:none;color:#ff8a2a;background:transparent;border:1.5px solid #ff8a2a99}
 .pgq:hover{background:#ff8a2a22;border-color:#ff8a2a}
-html.lgt .pgq,html.lgt #gd.pgq{color:#f2751a;background:#fff;border-color:#f2751a99}
-#gd.pgq{color:#ff8a2a;background:transparent;border-color:#ff8a2a99}html.lgt #gd.pgq{color:#f2751a;background:#fff;border-color:#f2751a99}
+#gd.pgq{color:#ff8a2a;background:transparent;border-color:#ff8a2a99}
 #cc{position:fixed;inset:0;z-index:9000;--mut:#8b97b8;--line:#1f2a4a;--tx:#e6ebf7}
 #cc svg{position:absolute;inset:0;width:100%;height:100%}
 #cc .ccb{fill:rgba(4,7,16,.74)}
@@ -6943,7 +6548,7 @@ document.addEventListener(&quot;keydown&quot;,e=>{if(!on)return;if(e.key==&quot;
 const b=$(G.btn||&quot;gd&quot;);if(b)b.addEventListener(&quot;click&quot;,()=>start(0));
 globalThis.openQuickGuide=start;
 // a new visitor sees the guide once, as soon as this page is the one on screen
-try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window.frameElement||window.frameElement.classList.contains(&quot;on&quot;)}catch(e){}if(vis&amp;&amp;!document.hidden&amp;&amp;(!G.ready||G.ready())){clearInterval(w);setTimeout(()=>{if(!localStorage[KEY]&amp;&amp;!on)start(0)},Math.max(1800,(window.__entUntil||0)-performance.now()))}},1000)}}catch(e){}
+try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window.frameElement||window.frameElement.classList.contains(&quot;on&quot;)}catch(e){}if(vis&amp;&amp;!document.hidden&amp;&amp;(!G.ready||G.ready())){clearInterval(w);setTimeout(()=>{if(!localStorage[KEY]&amp;&amp;!on)start(0)},1800)}},1000)}}catch(e){}
 })();
 </script>
 </body>
@@ -6991,10 +6596,6 @@ window.addEventListener("message",e=>{
  if(d.t=="goto")go(d.to);
 });
 try{if(localStorage["ftm.sc"])document.documentElement.classList.add("sc")}catch(e){}
-// Dark / light look: saved in this browser and passed to every page (a page that opens later reads it itself)
-function setTheme(l){document.documentElement.classList.toggle("lgt",l);try{localStorage["tl.theme"]=l?"light":"dark"}catch(e){}S.forEach(k=>{try{fr[k].contentDocument.documentElement.classList.toggle("lgt",l)}catch(e){}});const b=$("#thm");if(b){b.setAttribute("aria-pressed",l);b.title=l?"Switch to dark look":"Switch to light look";b.setAttribute("aria-label",b.title);b.querySelector(".t").textContent=l?"Dark":"Light"}}
-$("#thm").addEventListener("click",()=>setTheme(!document.documentElement.classList.contains("lgt")));
-setTheme(document.documentElement.classList.contains("lgt"));
 const TUT={};
 // Learn Tracelyt, English. Lesson = [chapter number, emoji, title, [blocks]]. A block is a text string, or ["ul"|"ol", [items]], or ["ex"|"tip"|"warn", text], or ["act", button text, action]
 TUT.en={title:"Learn Tracelyt",
