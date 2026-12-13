@@ -1646,9 +1646,9 @@ select,input[type=text],input:not([type]){background:#0a0f1e;border:1px solid va
 #dl .bar{flex:1 1 36px;height:8px;border-radius:4px;background:#ff5c6c66;overflow:hidden;min-width:36px}
 #dl .bar i{display:block;height:100%;background:#2fd18bcc;width:50%}
 #dl b{min-width:78px;text-align:center}
-#spb,#pcb{background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:2px 9px;cursor:pointer;white-space:nowrap;font-size:12px}
+#spb,#pcb,#pab{background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:2px 9px;cursor:pointer;white-space:nowrap;font-size:12px}
 #pbs{display:flex;gap:3px}#pbs button{background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:2px 6px;cursor:pointer;white-space:nowrap;font-size:12px}#pbs button:hover{color:var(--tx);border-color:#34447a}#pbs button.on{border-color:#ffb70399;color:#ffd58a;background:#ffb7031a}#pbs button.on.nr{opacity:.55;border-style:dashed}
-#spb:hover,#pcb:hover{color:var(--tx);border-color:#34447a}#pcb[aria-expanded=true],#pcn[aria-expanded=true]{border-color:#ff8a2a77;color:#ffd2a8;background:#ff8a2a1f}#spb.on{border-color:#ffb70399;color:#ffd58a}#spb.hot{background:#ffb70322}
+#pab.on{border-color:#ffb70399;color:#ffd58a;background:#ffb7031a}#pab[hidden]{display:none}#spb:hover,#pcb:hover,#pab:hover{color:var(--tx);border-color:#34447a}#pcb[aria-expanded=true],#pcn[aria-expanded=true]{border-color:#ff8a2a77;color:#ffd2a8;background:#ff8a2a1f}#spb.on{border-color:#ffb70399;color:#ffd58a}#spb.hot{background:#ffb70322}
 #spl{position:fixed;z-index:60;background:#0e1530;border:1px solid #34447a;border-radius:10px;box-shadow:0 12px 32px #000a;max-height:min(70vh,520px);overflow:auto;padding:10px 12px;font-size:12px}
 #spl[hidden]{display:none}
 #spl h4{margin:0 0 6px;font-size:13px}#spl h4 small{color:var(--mut);font-weight:400;margin-left:6px}
@@ -1803,7 +1803,7 @@ body.nodd #bxdd,body.noex #bxex{display:none}body.nosd #side{display:none!import
 </div>
 <div id=&quot;main&quot;>
  <div id=&quot;lw&quot;>
-  <div id=&quot;dl&quot;><span class=&quot;pos&quot; id=&quot;dlb&quot;>Bids</span><div class=&quot;bar&quot;><i id=&quot;dli&quot;></i></div><span class=&quot;neg&quot; id=&quot;dla&quot;>Asks</span><b id=&quot;dld&quot; title=&quot;Resting bids minus resting asks inside the rows shown. It is orders waiting in the book, not trades that already happened&quot;>Δ</b><button id=&quot;spb&quot; aria-expanded=&quot;false&quot; title=&quot;Big orders that left the Binance book without being traded (a possible sign of spoofing)&quot;>Spoof watch</button><span id=&quot;pbs&quot; role=&quot;group&quot; aria-label=&quot;Side panels&quot;><button data-p=&quot;zn&quot; title=&quot;Zones: big orders that were pulled, per price zone&quot;>Zones</button><button data-p=&quot;tr&quot; title=&quot;Trades: how much of the big orders was traded, and what market orders bought and sold&quot;>Trades</button><button data-p=&quot;ic&quot; title=&quot;Icebergs: big orders that show only a small part&quot;>Icebergs</button></span><button id=&quot;pcb&quot; class=&quot;pcbtn&quot; data-w=&quot;lad&quot; aria-expanded=&quot;false&quot; title=&quot;Make a clean picture of this Ladder to share&quot;>Picture</button></div>
+  <div id=&quot;dl&quot;><span class=&quot;pos&quot; id=&quot;dlb&quot;>Bids</span><div class=&quot;bar&quot;><i id=&quot;dli&quot;></i></div><span class=&quot;neg&quot; id=&quot;dla&quot;>Asks</span><b id=&quot;dld&quot; title=&quot;Resting bids minus resting asks inside the rows shown. It is orders waiting in the book, not trades that already happened&quot;>Δ</b><button id=&quot;spb&quot; aria-expanded=&quot;false&quot; title=&quot;Big orders that left the Binance book without being traded (a possible sign of spoofing)&quot;>Spoof watch</button><span id=&quot;pbs&quot; role=&quot;group&quot; aria-label=&quot;Side panels&quot;><button data-p=&quot;zn&quot; title=&quot;Zones: big orders that were pulled, per price zone&quot;>Zones</button><button data-p=&quot;tr&quot; title=&quot;Trades: how much of the big orders was traded, and what market orders bought and sold&quot;>Trades</button><button data-p=&quot;ic&quot; title=&quot;Icebergs: big orders that show only a small part&quot;>Icebergs</button></span><button id=&quot;pab&quot; class=&quot;on&quot; aria-pressed=&quot;true&quot; hidden title=&quot;Show how much was bought and sold in every row, without hovering&quot;>Buy/sell numbers</button><button id=&quot;pcb&quot; class=&quot;pcbtn&quot; data-w=&quot;lad&quot; aria-expanded=&quot;false&quot; title=&quot;Make a clean picture of this Ladder to share&quot;>Picture</button></div>
   <aside id=&quot;lane&quot; role=&quot;region&quot; aria-label=&quot;Spoof walls&quot; hidden>
    <div class=&quot;lh&quot;><div class=&quot;lt&quot;><i></i>Spoof walls<span class=&quot;cnt&quot; id=&quot;lcnt&quot;>0 pulled</span></div><div class=&quot;ls&quot;>Big orders that vanish without trading</div></div>
    <div class=&quot;lab&quot; id=&quot;lwl&quot;>Watching now</div><div id=&quot;lwc&quot;></div><div id=&quot;lwe&quot; hidden>Nothing big on the book right now</div>
@@ -2078,7 +2078,7 @@ if(!QS.includes(sel.q))sel.q=&quot;ALL&quot;;
 if(![&quot;lad&quot;,&quot;both&quot;,&quot;scan&quot;].includes(sel.view))sel.view=&quot;both&quot;;
 if(![0.25,0.5,1,2,5].includes(+sel.sd))sel.sd=1;sel.sd=+sel.sd;sel.sv=+sel.sv>=0?+sel.sv:0;if(![0,5e3,2e4,1e5,5e5].includes(+sel.sm))sel.sm=2e4;sel.sm=+sel.sm;if(![10,15,25,40].includes(+sel.sr))sel.sr=15;sel.sr=+sel.sr;sel.ss=sel.ss?1:0;
 if(!Array.isArray(sel.rec))sel.rec=DEFREC.slice();
-if(![0,25e3,1e5,5e5].includes(+sel.sw))sel.sw=0;sel.sw=+sel.sw;sel.spm=sel.spm===0?0:1;sel.sl=sel.sl===0?0:1;sel.sa=sel.sa===0?0:1;sel.hw=[120,300,900,1800].includes(sel.hw)?sel.hw:300;sel.hu=sel.hu==&quot;coin&quot;?&quot;coin&quot;:&quot;usd&quot;;if(!sel.po||typeof sel.po!=&quot;object&quot;)sel.po=sel.sl===0?{zn:0,tr:0,ic:0}:{zn:1,tr:1,ic:1};for(const id of[&quot;zn&quot;,&quot;tr&quot;,&quot;ic&quot;])sel.po[id]=sel.po[id]===0?0:1;sel.xd=sel.xd===0?0:1;sel.xe=sel.xe===0?0:1;sel.xs=sel.xs===0?0:1;sel.hz=[0,1,2].includes(sel.hz)?sel.hz:1;
+if(![0,25e3,1e5,5e5].includes(+sel.sw))sel.sw=0;sel.sw=+sel.sw;sel.spm=sel.spm===0?0:1;sel.sl=sel.sl===0?0:1;sel.sa=sel.sa===0?0:1;sel.hw=[120,300,900,1800].includes(sel.hw)?sel.hw:300;sel.hu=sel.hu==&quot;coin&quot;?&quot;coin&quot;:&quot;usd&quot;;if(!sel.po||typeof sel.po!=&quot;object&quot;)sel.po=sel.sl===0?{zn:0,tr:0,ic:0}:{zn:1,tr:1,ic:1};for(const id of[&quot;zn&quot;,&quot;tr&quot;,&quot;ic&quot;])sel.po[id]=sel.po[id]===0?0:1;sel.nm=sel.nm===0?0:1;sel.xd=sel.xd===0?0:1;sel.xe=sel.xe===0?0:1;sel.xs=sel.xs===0?0:1;sel.hz=[0,1,2].includes(sel.hz)?sel.hz:1;
 if(![8,12,16,0].includes(+sel.pr))sel.pr=12;sel.pr=+sel.pr;if(![5,8,10,15].includes(+sel.pk))sel.pk=8;sel.pk=+sel.pk;if(![&quot;auto&quot;,&quot;sq&quot;,&quot;pt&quot;].includes(sel.ps))sel.ps=&quot;auto&quot;;
 if(!Array.isArray(sel.closed))sel.closed=[];sel.closed=sel.closed.filter(b=>/^[A-Z0-9]{2,15}$/.test(b)).slice(0,12);
 if(sel.mode!=&quot;sep&quot;)sel.mode=&quot;agg&quot;;
@@ -3163,6 +3163,10 @@ function pnCard(q,Wp,i,th,name){
  q.save();q.fillStyle=&quot;#111a38&quot;;q.strokeStyle=&quot;#ffb70388&quot;;q.lineWidth=1;q.beginPath();q.roundRect?q.roundRect(tx,ty,tw,th,10):q.rect(tx,ty,tw,th);q.fill();q.stroke();
  q.fillStyle=&quot;#ffc94d&quot;;q.fillRect(tx,ty+10,3,th-20);q.textAlign=&quot;left&quot;;q.textBaseline=&quot;middle&quot;;
  q.fillStyle=&quot;#e6ebf7&quot;;q.font=&quot;600 13px &quot;+MONO;q.fillText(name,tx+14,ty+17);return{tx,ty,tw}}
+// the two sides of a zone as numbers, so nothing has to be hovered: green = the buying side, red = the selling side (right-aligned, where the total used to be)
+function pnNums(q,y,L,g,r){if(!(g>0||r>0))return;const cy=y+RH/2+.5,x2=L.Wp-6;q.textAlign=&quot;right&quot;;q.font=&quot;700 &quot;+L.nf+&quot;px &quot;+MONO;
+ q.fillStyle=r>0?&quot;#ff8f9a&quot;:&quot;rgba(255,143,154,.3)&quot;;q.fillText(r>0?L.fmt(r):&quot;–&quot;,x2,cy);
+ q.fillStyle=g>0?&quot;#5be0a8&quot;:&quot;rgba(91,224,168,.3)&quot;;q.fillText(g>0?L.fmt(g):&quot;–&quot;,x2-L.nw-6,cy)}
 pnNew(&quot;zn&quot;,&quot;Zones&quot;,{
  cam:&quot;zn&quot;,tip:&quot;Big orders that were pulled from the book without being traded, added up per price zone&quot;,
  agg:(zk,m,px)=>znAgg(zk,m,px),has:ag=>ag.tn>0,since:ag=>ag.since,none:&quot;nothing pulled yet&quot;,ver:()=>ZN.ver,reset:()=>znReset(ZK()),
@@ -3170,8 +3174,9 @@ pnNew(&quot;zn&quot;,&quot;Zones&quot;,{
  flash:(m)=>ZN.last&amp;&amp;znHas(ZK(),ZN.last.b)?{zi:Math.floor(ZN.last.i/m),t:ZN.last.t}:null,
  hot:now=>!!(ZN.last&amp;&amp;now-ZN.last.t<1400),
  row:(q,y,r,L)=>{const coin=L.coin,t=coin?r[5]+r[6]:r[0]+r[1],Lw=Math.max(3,L.bw*t/L.mx),ub=coin?r[5]:r[0],ua=coin?r[6]:r[1],wb=Lw*ub/((ub+ua)||1);
-  q.fillStyle=&quot;rgba(47,209,139,.62)&quot;;q.fillRect(L.bx,y+5,wb,RH-10);q.fillStyle=&quot;rgba(255,92,108,.62)&quot;;q.fillRect(L.bx+wb,y+5,Lw-wb,RH-10);
-  q.fillStyle=&quot;rgba(255,255,255,.2)&quot;;q.fillRect(L.bx,y+5,Lw,1);
+  if(L.bw>0){q.fillStyle=&quot;rgba(47,209,139,.62)&quot;;q.fillRect(L.bx,y+5,wb,RH-10);q.fillStyle=&quot;rgba(255,92,108,.62)&quot;;q.fillRect(L.bx+wb,y+5,Lw-wb,RH-10);
+   q.fillStyle=&quot;rgba(255,255,255,.2)&quot;;q.fillRect(L.bx,y+5,Lw,1)}
+  if(L.nm){pnNums(q,y,L,ub,ua);return}
   q.textAlign=&quot;right&quot;;q.font=&quot;700 11px &quot;+MONO;q.fillStyle=&quot;#ffe3a3&quot;;q.fillText(L.fmt(t),L.Wp-6,y+RH/2+.5)},
  pill:(ag,coin)=>ag.tn?ag.tn+&quot; pulled · &quot;+(coin?hmCoin(ag.tc)+&quot; &quot;+sel.base:csFmt(ag.tu)):&quot;0 pulled&quot;,
  pillT:ag=>(ag.tn?&quot;Added up since &quot;+znWhen(ag.since)+&quot; (kept up to 24 h). &quot;:&quot;&quot;)+&quot;Click for the list.&quot;,
@@ -3184,10 +3189,11 @@ pnNew(&quot;tr&quot;,&quot;Trades&quot;,{
  hot:now=>!!(TS.last&amp;&amp;now-TS.last.t<1400),
  // the top bar: the big orders placed here (dim) and the part of them that traded (bright); the bottom bar: market orders, green bought and red sold; the number: bought minus sold
  row:(q,y,r,L)=>{const o=L.coin?8:0,pb=r[o],pa=r[o+1],tb=r[o+2],ta=r[o+3],mb=r[o+6],ms=r[o+7],pl=pb+pa,tr=tb+ta,mk=mb+ms,hb=Math.max(2,Math.floor((RH-6)/2)),y1=y+2,y2=y+RH-2-hb;
-  if(pl>0||tr>0){const big=Math.max(pl,tr),Lp=Math.max(3,L.bw*big/L.mx),wb=Lp*(pl>0?pb/pl:.5);
+  if(L.bw>0&amp;&amp;(pl>0||tr>0)){const big=Math.max(pl,tr),Lp=Math.max(3,L.bw*big/L.mx),wb=Lp*(pl>0?pb/pl:.5);
    q.fillStyle=&quot;rgba(47,209,139,.28)&quot;;q.fillRect(L.bx,y1,wb,hb);q.fillStyle=&quot;rgba(255,92,108,.28)&quot;;q.fillRect(L.bx+wb,y1,Lp-wb,hb);
    if(tr>0){const Lt=Lp*Math.min(1,tr/big),wt=Lt*tb/tr;q.fillStyle=&quot;rgba(47,209,139,.95)&quot;;q.fillRect(L.bx,y1,wt,hb);q.fillStyle=&quot;rgba(255,92,108,.95)&quot;;q.fillRect(L.bx+wt,y1,Lt-wt,hb)}}
-  if(mk>0){const Lm=Math.max(3,L.bw*mk/L.mx2),wb=Lm*mb/mk;q.fillStyle=&quot;rgba(47,209,139,.62)&quot;;q.fillRect(L.bx,y2,wb,hb);q.fillStyle=&quot;rgba(255,92,108,.62)&quot;;q.fillRect(L.bx+wb,y2,Lm-wb,hb)}
+  if(L.bw>0&amp;&amp;mk>0){const Lm=Math.max(3,L.bw*mk/L.mx2),wb=Lm*mb/mk;q.fillStyle=&quot;rgba(47,209,139,.62)&quot;;q.fillRect(L.bx,y2,wb,hb);q.fillStyle=&quot;rgba(255,92,108,.62)&quot;;q.fillRect(L.bx+wb,y2,Lm-wb,hb)}
+  if(L.nm){pnNums(q,y,L,mb,ms);return}
   q.textAlign=&quot;right&quot;;q.font=&quot;700 11px &quot;+MONO;
   if(mk>0){const net=mb-ms;q.fillStyle=net>=0?&quot;#7fe9b8&quot;:&quot;#ff9aa4&quot;;q.fillText((net>=0?&quot;+&quot;:&quot;−&quot;)+L.fmt(Math.abs(net)),L.Wp-6,y+RH/2+.5)}
   else if(tr>0){q.fillStyle=&quot;#ffe3a3&quot;;q.fillText(L.fmt(tr),L.Wp-6,y+RH/2+.5)}},
@@ -3215,10 +3221,11 @@ pnNew(&quot;ic&quot;,&quot;Icebergs&quot;,{
  flash:(m,ag)=>{if(!IC.last)return null;const e=ICE.find(z=>z.id==IC.last.id);return e?{zi:Math.floor(e.p/ag.w+1e-9),t:IC.last.t}:null},
  hot:now=>!!(IC.last&amp;&amp;now-IC.last.t<1400)||ICE.some(e=>e.act),
  row:(q,y,r,L)=>{const coin=L.coin,ub=coin?r.c[0]:r.u[0],ua=coin?r.c[1]:r.u[1],t=ub+ua,Lw=Math.max(3,L.bw*t/L.mx),wb=Lw*ub/((ub+ua)||1),n=r.n[0]+r.n[1];
-  q.fillStyle=&quot;rgba(47,209,139,.62)&quot;;q.fillRect(L.bx,y+5,wb,RH-10);q.fillStyle=&quot;rgba(255,92,108,.62)&quot;;q.fillRect(L.bx+wb,y+5,Lw-wb,RH-10);
-  q.fillStyle=&quot;rgba(255,255,255,.2)&quot;;q.fillRect(L.bx,y+5,Lw,1);
-  if(Lw>24){q.textAlign=&quot;left&quot;;q.font=&quot;700 9.5px system-ui,sans-serif&quot;;q.fillStyle=&quot;rgba(4,9,24,.9)&quot;;q.fillText(n+&quot;×&quot;,L.bx+4,y+RH/2+.5)}
+  if(L.bw>0){q.fillStyle=&quot;rgba(47,209,139,.62)&quot;;q.fillRect(L.bx,y+5,wb,RH-10);q.fillStyle=&quot;rgba(255,92,108,.62)&quot;;q.fillRect(L.bx+wb,y+5,Lw-wb,RH-10);
+   q.fillStyle=&quot;rgba(255,255,255,.2)&quot;;q.fillRect(L.bx,y+5,Lw,1)}
+  if(L.bw>0&amp;&amp;Lw>24){q.textAlign=&quot;left&quot;;q.font=&quot;700 9.5px system-ui,sans-serif&quot;;q.fillStyle=&quot;rgba(4,9,24,.9)&quot;;q.fillText(n+&quot;×&quot;,L.bx+4,y+RH/2+.5)}
   if(r.act){const u=(L.now%1400)/1400;q.strokeStyle=&quot;rgba(255,201,77,&quot;+(1-u)*.8+&quot;)&quot;;q.lineWidth=1.2;q.beginPath();q.arc(L.bx-6,y+RH/2,2.5+u*4,0,6.3);q.stroke();q.fillStyle=&quot;#ffc94d&quot;;q.beginPath();q.arc(L.bx-6,y+RH/2,2.4,0,6.3);q.fill()}
+  if(L.nm){pnNums(q,y,L,ub,ua);return}
   q.textAlign=&quot;right&quot;;q.font=&quot;700 11px &quot;+MONO;q.fillStyle=&quot;#ffe3a3&quot;;q.fillText(L.fmt(t),L.Wp-6,y+RH/2+.5)},
  pill:(ag,coin)=>ag.n?ag.n+&quot; probable · &quot;+(coin?hmCoin(ag.tot[1]):csFmt(ag.tot[0])):&quot;0 probable&quot;,
  pillT:ag=>(ag.n?&quot;Probable icebergs since &quot;+znWhen(ag.since)+(ag.act?&quot;, &quot;+ag.act+&quot; active now&quot;:&quot;&quot;)+&quot; (kept up to 24 h). The amount is what traded at least, the hidden part itself cannot be seen. &quot;:&quot;&quot;)+&quot;The smallest one is the Wall size of Spoof watch (&quot;+csFmt(spWallOf())+&quot;).&quot;,
@@ -3239,8 +3246,11 @@ function pnDraw(pn,now){
  const mid=(R.bb+R.ba)/2/OF.SC;if(!(mid>0))return;
  const m=ZN_SZ[sel.hz]||5,ag=pn.agg(ZK(),m,mid),w=ag.w,dec=znDec(ag.fs),Z=2*N+1,zc=Math.floor(mid/w+1e-9),top=zc+N,coin=sel.hu==&quot;coin&quot;,has=pn.has(ag);
  let mx=0,mx2=0;for(let i=0;i<Z;i++){const r=ag.zs.get(top-i);if(r){mx=Math.max(mx,pn.mag(r,coin));if(pn.mag2)mx2=Math.max(mx2,pn.mag2(r,coin))}}
- q.font=&quot;700 10.5px &quot;+MONO;const lw0=Math.ceil(q.measureText(znP(top*w,dec)+&quot;–&quot;+znP((top+1)*w,dec)).width)+16,bx=Math.max(Math.min(108,Math.round(Wp*.38)),Math.min(lw0,Math.round(Wp*.58))),bw=Math.max(24,Wp-bx-56);
- const L={Wp,bx,bw,mx:mx||1,mx2:mx2||1,coin,dec,now,fmt:v=>coin?hmCoin(v):csFmt(v)};
+ q.font=&quot;700 10.5px &quot;+MONO;const lw0=Math.ceil(q.measureText(znP(top*w,dec)+&quot;–&quot;+znP((top+1)*w,dec)).width)+16,bx=Math.max(Math.min(108,Math.round(Wp*.38)),Math.min(lw0,Math.round(Wp*.58)));
+ // buy and sell numbers on (the default) take the place of the total at the right; the bars use what is left of the row, and are left out when there is no room for them
+ const nm=sel.nm?1:0,nf=Wp<235?9.5:10;let nw=0;if(nm){q.font=&quot;700 &quot;+nf+&quot;px &quot;+MONO;nw=Math.ceil(q.measureText(&quot;$888.8M&quot;).width)}
+ const bw=nm?(Wp-bx-(2*nw+18)>=30?Wp-bx-(2*nw+18):0):Math.max(24,Wp-bx-56);
+ const L={Wp,bx,bw,nm,nw,nf,mx:mx||1,mx2:mx2||1,coin,dec,now,fmt:v=>coin?hmCoin(v):csFmt(v)};
  pn.zi={top,Z,w,ag,dec,bx,bw};
  // above the rows: since when, and the reset
  q.font=&quot;600 10.5px system-ui,sans-serif&quot;;q.textBaseline=&quot;alphabetic&quot;;q.textAlign=&quot;left&quot;;q.fillStyle=&quot;#8b97b8&quot;;
@@ -3264,7 +3274,7 @@ function pnDraw(pn,now){
 // what makes a panel draw again: the price crossing into another zone, new numbers, a hover, a change of a setting
 function pnSig(pn,now){
  const mid=(R.bb+R.ba)/2/OF.SC,m=ZN_SZ[sel.hz]||5,fs=fsOf(sel.base,mid||1);
- return[mid>0?Math.floor(mid/(fs*m)+1e-9):0,pn.ver(),sel.hu,sel.hz,sel.sx,sel.base,LN.zh,pn.zh,pn.zRt>now?1:0,LN.d,LN.w,LN.ph,R.dec,sel.q,ZK()].join(&quot;|&quot;)}
+ return[mid>0?Math.floor(mid/(fs*m)+1e-9):0,pn.ver(),sel.hu,sel.nm,sel.hz,sel.sx,sel.base,LN.zh,pn.zh,pn.zRt>now?1:0,LN.d,LN.w,LN.ph,R.dec,sel.q,ZK()].join(&quot;|&quot;)}
 function hmFrame(){
  LN.raf=0;
  const now=Date.now();
@@ -3279,7 +3289,8 @@ function hmFrame(){
 // the zone the pointer is on (or null): its price range is also lit on the Ladder, and on the other panels
 function pnHover(pn,zh){pn.zh=zh;LN.zh=zh;const zi=pn.zi;LN.zg=zh!=null&amp;&amp;zi?{lo:zh*zi.w,hi:(zh+1)*zi.w,txt:znP(zh*zi.w,zi.dec)+&quot;–&quot;+znP((zh+1)*zi.w,zi.dec)}:null;LN.gT=Date.now()}
 function pnClear(){for(const id of PN_IDS){const pn=PN[id];pn.zh=null;pn.zpT=0;pn.zRt=0;pn.cnt=&quot;&quot;;pn.sig=&quot;&quot;}LN.zh=null;LN.zg=null}
-function pnBtns(){for(const b of $(&quot;pbs&quot;).children){const id=b.dataset.p,on=!!sel.po[id],nr=on&amp;&amp;!LN.pl.includes(id);
+function pnBtns(){const ab=$(&quot;pab&quot;);if(ab){ab.hidden=LN.mode!=&quot;side&quot;;ab.classList.toggle(&quot;on&quot;,!!sel.nm);ab.setAttribute(&quot;aria-pressed&quot;,sel.nm?&quot;true&quot;:&quot;false&quot;);ab.title=sel.nm?&quot;Buy and sell numbers are shown in every row. Click to show the total again and the longer bars&quot;:&quot;Show how much was bought and sold (or pulled, or hidden) in every row, without hovering&quot;}
+ for(const b of $(&quot;pbs&quot;).children){const id=b.dataset.p,on=!!sel.po[id],nr=on&amp;&amp;!LN.pl.includes(id);
   b.classList.toggle(&quot;on&quot;,on);b.classList.toggle(&quot;nr&quot;,nr);b.setAttribute(&quot;aria-pressed&quot;,on?&quot;true&quot;:&quot;false&quot;);
   b.title=nr?PN[id].name+&quot; is on, but there is no room for it here. Close another panel or make the window wider.&quot;:(on?&quot;Close &quot;:&quot;Open &quot;)+PN[id].name+&quot;: &quot;+PN[id].tip}}
 function lnFxInit(){if(LN.fc)return;const c=document.createElement(&quot;canvas&quot;);c.id=&quot;fxc&quot;;document.body.appendChild(c);LN.fc=c;LN.fo=c.getContext(&quot;2d&quot;);lnFxSize()}
@@ -3383,7 +3394,8 @@ document.addEventListener(&quot;click&quot;,e=>{
  const c=e.target.closest(&quot;#side [data-c]&quot;);
  if(c){const k=c.dataset.c==&quot;dd&quot;?&quot;xd&quot;:&quot;xe&quot;,cross=c.classList.contains(&quot;bx&quot;);sel[k]=cross?0:(sel[k]?0:1);if(cross&amp;&amp;!sel.xd&amp;&amp;!sel.xe)sel.xs=0;   // both cards crossed out: the column goes too, so its room is given to the panels
   save();sdApply();return}
- if(e.target.closest(&quot;#sdt&quot;)){sel.xs=sel.xs?0:1;save();sdApply()}});
+ if(e.target.closest(&quot;#sdt&quot;)){sel.xs=sel.xs?0:1;save();sdApply();return}
+ if(e.target.closest(&quot;#pab&quot;)){sel.nm=sel.nm?0:1;save();pnBtns();for(const id of PN_IDS)PN[id].sig=&quot;&quot;}});
 sdApply();
 window.addEventListener(&quot;resize&quot;,()=>{lnFxSize();LN.pcache=&quot;&quot;});
 
