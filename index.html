@@ -1790,7 +1790,7 @@ body.nodd #bxdd,body.noex #bxex{display:none}body.nosd #side{display:none!import
 <div id=&quot;bar&quot;>
  <div class=&quot;grp&quot;><span class=&quot;ttl&quot;>Orderflow</span></div>
  <div class=&quot;grp seg&quot; id=&quot;vw&quot; title=&quot;Ladder: the live order books of one coin. Scanner: which Binance coins have the most one-sided order book. Both: Ladder and Scanner on one screen, click a coin in the Scanner to see its books&quot;></div>
- <button class=&quot;chip lo&quot; id=&quot;sdt&quot; aria-pressed=&quot;true&quot; title=&quot;Hide the side panel to give the panels more room&quot;>Side panel</button>
+ <button class=&quot;chip lo&quot; id=&quot;sdt&quot; aria-pressed=&quot;true&quot; title=&quot;Hide the whole right-hand column (Depth delta, Exchanges and Display) to give the panels more room&quot;>Hide side panel</button>
  <div class=&quot;grp lo&quot;><input id=&quot;sym&quot; type=&quot;text&quot; autocomplete=&quot;off&quot; autocapitalize=&quot;characters&quot; spellcheck=&quot;false&quot; placeholder=&quot;Search coin&quot; aria-label=&quot;Coin&quot; title=&quot;Search any Binance coin: type a few letters, for example PEPE or SOL (Ctrl+K)&quot;><span class=&quot;mut&quot;>/</span><select id=&quot;qt&quot; aria-label=&quot;Quote&quot; title=&quot;The pair every spot exchange loads: BTC/USDT, BTC/USDC, BTC/FDUSD or BTC/USD. All stables loads every stable pair an exchange has and adds them together. An exchange that does not list a pair says so. The perpetual books always use USDT&quot;></select></div>
  <div class=&quot;grp lo&quot; id=&quot;chips&quot;></div>
  <div class=&quot;grp seg lo&quot; id=&quot;exs&quot; title=&quot;Which exchanges to include&quot;></div>
@@ -1838,8 +1838,8 @@ body.nodd #bxdd,body.noex #bxex{display:none}body.nosd #side{display:none!import
   </div></details>
  </section>
  <aside id=&quot;side&quot;>
-  <div class=&quot;box&quot; id=&quot;bxdd&quot;><h3>Depth delta<button class=&quot;bx&quot; data-c=&quot;dd&quot; title=&quot;Hide this card. Bring it back with Cards in the Display box&quot; aria-label=&quot;Hide Depth delta&quot;>✕</button></h3><div id=&quot;dsum&quot;></div></div>
-  <div class=&quot;box&quot; id=&quot;bxex&quot;><h3>Exchanges<button class=&quot;bx&quot; data-c=&quot;ex&quot; title=&quot;Hide this card. Bring it back with Cards in the Display box&quot; aria-label=&quot;Hide Exchanges&quot;>✕</button></h3><div id=&quot;exl&quot;></div></div>
+  <div class=&quot;box&quot; id=&quot;bxdd&quot;><h3>Depth delta<button class=&quot;bx&quot; data-c=&quot;dd&quot; title=&quot;Hide this card. When both cards are hidden the whole column goes, and the panels get its room&quot; aria-label=&quot;Hide Depth delta&quot;>✕</button></h3><div id=&quot;dsum&quot;></div></div>
+  <div class=&quot;box&quot; id=&quot;bxex&quot;><h3>Exchanges<button class=&quot;bx&quot; data-c=&quot;ex&quot; title=&quot;Hide this card. When both cards are hidden the whole column goes, and the panels get its room&quot; aria-label=&quot;Hide Exchanges&quot;>✕</button></h3><div id=&quot;exl&quot;></div></div>
   <div class=&quot;box&quot;><h3>Display</h3>
    <div class=&quot;row&quot;><span>Cards</span><div class=&quot;grp seg&quot; id=&quot;sdc&quot; role=&quot;group&quot; aria-label=&quot;Cards in this column&quot;><button data-c=&quot;dd&quot; title=&quot;Show or hide the Depth delta card&quot;>Depth delta</button><button data-c=&quot;ex&quot; title=&quot;Show or hide the Exchanges card&quot;>Exchanges</button></div></div>
    <div class=&quot;row&quot;><span>Size in</span><div class=&quot;grp seg&quot; id=&quot;un&quot;></div></div>
@@ -3376,12 +3376,13 @@ pnBuild();
 // ---------- the right-hand column: Depth delta and Exchanges can be hidden, or the whole column, to leave room for the panels ----------
 function sdApply(){
  const b=document.body;b.classList.toggle(&quot;nodd&quot;,!sel.xd);b.classList.toggle(&quot;noex&quot;,!sel.xe);b.classList.toggle(&quot;nosd&quot;,!sel.xs);
- const t=$(&quot;sdt&quot;);if(t){t.classList.toggle(&quot;on&quot;,!!sel.xs);t.setAttribute(&quot;aria-pressed&quot;,sel.xs?&quot;true&quot;:&quot;false&quot;);t.title=sel.xs?&quot;Hide the side panel (Depth delta, Exchanges and Display) to give the panels more room&quot;:&quot;Show the side panel again&quot;}
+ const t=$(&quot;sdt&quot;);if(t){t.classList.toggle(&quot;on&quot;,!!sel.xs);t.setAttribute(&quot;aria-pressed&quot;,sel.xs?&quot;true&quot;:&quot;false&quot;);t.textContent=sel.xs?&quot;Hide side panel&quot;:&quot;Show side panel&quot;;t.title=sel.xs?&quot;Hide the whole right-hand column (Depth delta, Exchanges and Display) to give the panels more room&quot;:&quot;Show the right-hand column again&quot;}
  const c=$(&quot;sdc&quot;);if(c)for(const x of c.children){const on=x.dataset.c==&quot;dd&quot;?sel.xd:sel.xe;x.classList.toggle(&quot;on&quot;,!!on);x.setAttribute(&quot;aria-pressed&quot;,on?&quot;true&quot;:&quot;false&quot;)}
  try{bump()}catch(e){}}
 document.addEventListener(&quot;click&quot;,e=>{
  const c=e.target.closest(&quot;#side [data-c]&quot;);
- if(c){const k=c.dataset.c==&quot;dd&quot;?&quot;xd&quot;:&quot;xe&quot;;sel[k]=c.classList.contains(&quot;bx&quot;)?0:(sel[k]?0:1);save();sdApply();return}
+ if(c){const k=c.dataset.c==&quot;dd&quot;?&quot;xd&quot;:&quot;xe&quot;,cross=c.classList.contains(&quot;bx&quot;);sel[k]=cross?0:(sel[k]?0:1);if(cross&amp;&amp;!sel.xd&amp;&amp;!sel.xe)sel.xs=0;   // both cards crossed out: the column goes too, so its room is given to the panels
+  save();sdApply();return}
  if(e.target.closest(&quot;#sdt&quot;)){sel.xs=sel.xs?0:1;save();sdApply()}});
 sdApply();
 window.addEventListener(&quot;resize&quot;,()=>{lnFxSize();LN.pcache=&quot;&quot;});
