@@ -2375,7 +2375,7 @@ function mkCb(id,qf=()=>sel.q){
      if(ev.type==&quot;snapshot&quot;){const b=[],a=[];for(const u of ev.updates||[])(u.side==&quot;bid&quot;?b:a).push([u.price_level,u.new_quantity]);F.book.set(b,a,0);F.snapAt=Date.now();F.st=&quot;live&quot;;clearTimeout(F.wd);spReset(F)}
      else if(ev.type==&quot;update&quot;&amp;&amp;F.book.live){const b=[],a=[];for(const u of ev.updates||[])(u.side==&quot;bid&quot;?b:a).push([u.price_level,u.new_quantity]);spApply(F,b,a,()=>{for(const u of ev.updates||[])F.book.upd(u.side==&quot;bid&quot;,u.price_level,u.new_quantity)})}}
     bump()}
-   else if(m.channel==&quot;market_trades&quot;){for(const e2 of m.events||[])for(const t2 of e2.trades||[])spTrades(F,t2.price,t2.size,String(t2.side).toUpperCase()==&quot;BUY&quot;?-1:1);const ev=(m.events||[])[0],t=ev&amp;&amp;ev.trades&amp;&amp;ev.trades[0];if(t){F.tr={p:+t.price,t:Date.parse(t.time)||Date.now(),s:String(t.side).toUpperCase()==&quot;BUY&quot;?&quot;buy&quot;:&quot;sell&quot;};bump()}}};
+   else if(m.channel==&quot;market_trades&quot;){/* Coinbase gives the MAKER side: BUY means a seller took the bid (taker sold) */for(const e2 of m.events||[])for(const t2 of e2.trades||[])spTrades(F,t2.price,t2.size,String(t2.side).toUpperCase()==&quot;BUY&quot;?-1:1);const ev=(m.events||[])[0],t=ev&amp;&amp;ev.trades&amp;&amp;ev.trades[0];if(t){F.tr={p:+t.price,t:Date.parse(t.time)||Date.now(),s:String(t.side).toUpperCase()==&quot;BUY&quot;?&quot;sell&quot;:&quot;buy&quot;};bump()}}};
   w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st=&quot;retry&quot;;F.book.reset();bump();F.retry(g)};
   w.onerror=()=>{try{w.close()}catch(e){}}};
  return F}
