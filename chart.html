@@ -118,6 +118,74 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 #tvp th,#tvp td{padding:3px 8px;text-align:right;border-bottom:1px solid var(--line)}
 #tvp th{position:sticky;top:0;background:#111830;color:var(--mut);font-weight:600}
 #tvp td:first-child,#tvp th:first-child{text-align:left}
+
+/* ---- tool groups with flyouts, side panel, settings windows, replay ---- */
+.tgw{position:relative;flex:none}
+.tga{position:absolute;right:0;bottom:0;width:13px;height:15px;cursor:pointer;border-radius:4px}
+.tga:after{content:"";position:absolute;right:2px;bottom:3px;border:3px solid transparent;border-top:4px solid var(--mut);border-bottom-width:0}
+.tga:hover:after{border-top-color:var(--tx)}
+#fly{display:none;position:fixed;z-index:40;background:#111830;border:1px solid #34447a;border-radius:10px;padding:5px;box-shadow:0 12px 40px #000a;flex-direction:column;gap:1px;min-width:250px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow-y:auto}
+#fly.on{display:flex}
+#fly .gh{padding:4px 8px 3px;color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em}
+#fly button.fli{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:7px;padding:5px 8px;color:var(--tx);cursor:pointer;text-align:left}
+#fly button.fli:hover{background:#ff8a2a1f}#fly button.fli.on{color:#ffd2a8;background:#ff8a2a14}
+#fly svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#fly .emo{display:flex;flex-wrap:wrap;gap:2px;padding:6px 6px 2px;border-top:1px solid var(--line);margin-top:4px}
+#fly .emo button{width:30px;height:30px;font-size:19px;background:none;border:1px solid transparent;border-radius:7px;cursor:pointer;padding:0;line-height:1}
+#fly .emo button.on,#fly .emo button:hover{border-color:#ff8a2a77;background:#ff8a2a1f}
+#rp{width:290px;flex:none;border-left:1px solid var(--line);background:#0d1328;display:none;flex-direction:column;min-height:0}
+#rp.on{display:flex}
+#rp .tabs{display:flex;border-bottom:1px solid var(--line)}
+#rp .tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:9px 4px;cursor:pointer}
+#rp .tabs button.on{color:var(--tx);border-bottom-color:var(--ac)}
+#rpc{flex:1;min-height:0;overflow-y:auto;padding:4px 0 10px}
+.wl{display:flex;align-items:center;gap:6px;padding:5px 8px 5px 10px;cursor:pointer;border-left:2px solid transparent}
+.wl:hover{background:#ffffff08}.wl.on{background:#ff8a2a14;border-left-color:var(--ac)}
+.wl .n{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl .n sup{color:var(--ac);font-size:9px;margin-left:2px}
+.wl .p{text-align:right;min-width:66px}.wl .c{text-align:right;min-width:56px;font-size:12px}
+.wl .x,.wh .x{opacity:0;background:none;border:0;color:var(--mut);cursor:pointer;padding:0 3px;line-height:1}.wl:hover .x,.wh:hover .x{opacity:1}
+.wh{display:flex;align-items:center;gap:6px;padding:9px 10px 3px;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+.wh span{flex:1}
+.wa{display:flex;gap:6px;padding:6px 10px}.wa input{flex:1;text-transform:uppercase}
+.wn{padding:8px 12px;color:var(--mut);font-size:12px}
+.ob{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 10px;cursor:pointer;border-left:2px solid transparent}.ob:hover{background:#ffffff08}.ob.on{background:#ff8a2a14;border-left-color:var(--ac)}.ob.off .n{opacity:.45}
+.ob .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ob i{width:10px;height:10px;border-radius:50%;flex:none}
+.ob button{background:none;border:0;color:var(--mut);cursor:pointer;padding:2px 3px;line-height:0}.ob button:hover{color:var(--tx)}.ob button.on{color:#ffd2a8}
+.ob svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dt{padding:6px 12px}.dt .row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.dt .big{font-size:20px;font-weight:700;margin:4px 0 2px}
+@media(max-width:760px){#main{position:relative}#rp{position:absolute;right:0;top:0;bottom:0;width:min(300px,92%);z-index:15;box-shadow:-12px 0 40px #000a}}
+.mdl{position:fixed;inset:0;z-index:60;background:#000b;display:none;align-items:center;justify-content:center;padding:12px}
+.mdl.on{display:flex}
+.mbx{background:#111830;border:1px solid #34447a;border-radius:14px;width:min(700px,100%);height:min(580px,100%);display:flex;flex-direction:column;box-shadow:0 20px 80px #000c;overflow:hidden}
+.mbx .mh{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line)}
+.mbx .mb{flex:1;min-height:0;display:flex}
+.mbx .mt{width:158px;flex:none;border-right:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.mbx .mt button{background:none;border:0;border-radius:8px;padding:8px 10px;text-align:left;color:var(--mut);cursor:pointer;white-space:nowrap}
+.mbx .mt button.on{background:#ff8a2a1f;color:#ffd2a8}
+.mbx .mc{flex:1;min-width:0;overflow-y:auto;padding:8px 18px 14px}
+.mbx .mf{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.mc .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+.mc .row>label,.mc .row>span.l{flex:1}
+.mc h4{margin:14px 0 2px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:600}
+.mc input[type=number]{width:78px}
+.mc input[type=color]{width:38px;height:26px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
+.mc input[type=checkbox]{width:16px;height:16px;accent-color:#ff8a2a}
+.mc select{max-width:230px}
+.mc input[type=range]{accent-color:#ff8a2a;width:130px}
+.mc .lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:5px 10px;padding:4px 0}
+.mc .lv label{display:flex;gap:6px;align-items:center}
+.mc .tfs{display:flex;flex-wrap:wrap;gap:4px;padding:4px 0}
+.mc .note{color:var(--mut);font-size:12px;margin:8px 0 0}
+@media(max-width:560px){.mbx .mb{flex-direction:column}.mbx .mt{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;flex:none}}
+#rpb{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:#111830f2;border:1px solid #34447a;border-radius:12px;padding:6px 10px;z-index:7;box-shadow:0 8px 30px #0008;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px)}
+#rpb.on{display:flex}
+@media(max-width:760px){#rpb{left:8px;right:8px;transform:none;max-width:none;bottom:8px}}
+#rpb b{color:#ffd2a8;margin-right:4px}
+#cmp{width:340px}
+.tpr{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--line)}.tpr .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -134,28 +202,20 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
   <button class="chip" id="fit" title="Bring the latest candles back">Reset view</button>
   <button class="chip" id="auto" title="Let the price scale fit the candles again" style="display:none">Auto scale</button>
   <button class="chip" id="alb" title="Alerts: a message on your phone when price reaches a line or zone you drew">Alerts</button>
-  <button class="chip" id="ib" title="Indicators: MA, EMA, Bollinger Bands, RSI, MACD. Nothing is added unless you add it">Indicators</button>
+  <button class="chip" id="ib" title="Indicators: moving averages, bands, Ichimoku, RSI, MACD and more. Nothing is added unless you add it">Indicators</button>
+  <button class="chip" id="cmpb" title="Compare: draw other coins on the same chart, in percent">Compare</button>
+  <button class="chip" id="rpy" title="Replay: go back in time and watch the candles come one by one">Replay</button>
   <button class="chip ic" id="shotb" title="Save or copy a picture of the chart" aria-label="Picture of the chart"><svg viewBox="0 0 20 20"><path d="M3 6.5h3l1.3-2h5.4l1.3 2h3v9H3z"/><circle cx="10" cy="11" r="2.8"/></svg></button>
   <button class="chip ic" id="apb" title="Chart look: chart type and colours" aria-label="Chart look"><svg viewBox="0 0 20 20"><path d="M3 5.5h8M15 5.5h2M3 10h2M9 10h8M3 14.5h9M16 14.5h1"/><circle cx="13" cy="5.5" r="1.8"/><circle cx="7" cy="10" r="1.8"/><circle cx="14" cy="14.5" r="1.8"/></svg></button>
+  <button class="chip ic" id="stb" title="Settings: chart, scales, status line, grid, time zone, templates" aria-label="Settings"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6"/></svg></button>
+  <button class="chip ic" id="rpt" title="Side panel: your watchlist, the objects on the chart and coin details" aria-label="Side panel"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M12.5 4v12"/></svg></button>
   <button class="chip pgq" id="gd" title="Quick guide: a short tour of this page" aria-label="Quick guide">?</button>
  </div>
  <div id="live"><i></i><span id="lt">connecting</span></div>
 </div>
 <div id="main">
  <div id="tools">
-  <button class="tb on" data-tool="cur" title="Cursor: select, move and change your drawings (Esc)"><svg viewBox="0 0 20 20"><path d="M5 3l10 6.5-4.6 1.3L8.6 16z"/></svg></button>
-  <button class="tb" data-tool="hl" title="Horizontal line: one click"><svg viewBox="0 0 20 20"><path d="M2.5 10h15"/><circle cx="10" cy="10" r="1.8"/></svg></button>
-  <button class="tb" data-tool="vl" title="Vertical line: one click"><svg viewBox="0 0 20 20"><path d="M10 2.5v15"/><circle cx="10" cy="10" r="1.8"/></svg></button>
-  <button class="tb" data-tool="tl" title="Trendline: two points"><svg viewBox="0 0 20 20"><path d="M5.7 14.3L14.3 5.7"/><circle cx="4.5" cy="15.5" r="1.8"/><circle cx="15.5" cy="4.5" r="1.8"/></svg></button>
-  <button class="tb" data-tool="ray" title="Ray: a line that goes on to the right"><svg viewBox="0 0 20 20"><circle cx="4.5" cy="15" r="1.8"/><path d="M6 13.7L17.5 4.5M13 4.5h4.5V9"/></svg></button>
-  <button class="tb" data-tool="arrow" title="Arrow: two points, with an arrow head at the end"><svg viewBox="0 0 20 20"><path d="M4 16L15.5 4.5M8.5 4.5h7v7"/></svg></button>
-  <button class="tb" data-tool="chan" title="Parallel channel: drag the first line, then click for the second line"><svg viewBox="0 0 20 20"><path d="M3 12.5L13 4.5M7 17.5l10-8"/></svg></button>
-  <button class="tb" data-tool="rect" title="Rectangle: a zone, two corners"><svg viewBox="0 0 20 20"><rect x="3.5" y="5" width="13" height="10" rx="1.2"/></svg></button>
-  <button class="tb" data-tool="fib" title="Fib retracement: from the start to the end of a move"><svg viewBox="0 0 20 20"><path d="M3 4h14M3 8h14M3 12h14M3 16h14"/><path d="M4.5 15.5L15.5 4.5" stroke-dasharray="2 2"/></svg></button>
-  <button class="tb" data-tool="pos" title="Long / Short position: entry, target and stop with the risk to reward. Drag up for a long, down for a short"><svg viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="6"/><rect x="3.5" y="9.5" width="13" height="7"/></svg></button>
-  <button class="tb" data-tool="meas" title="Measure: price change, percent, bars and time between two points"><svg viewBox="0 0 20 20"><path d="M10 3v14M6.5 6.5L10 3l3.5 3.5M6.5 13.5L10 17l3.5-3.5"/></svg></button>
-  <button class="tb" data-tool="brush" title="Brush: draw freehand while you hold the mouse button or your finger down"><svg viewBox="0 0 20 20"><path d="M3 14c2-6 4-6 5-2s3 4 5-1 3-4 4-2"/></svg></button>
-  <button class="tb" data-tool="text" title="Text: a note on the chart"><svg viewBox="0 0 20 20"><path d="M5 5.5h10M10 5.5v10"/></svg></button>
+  <div id="tg" style="display:contents"></div>
   <i class="sepv"></i>
   <div id="tl2">
   <button class="tb" id="mg" title="Magnet: points snap to the open, high, low or close of a candle"><svg viewBox="0 0 20 20"><path d="M5 3v7a5 5 0 0010 0V3M5 6.5h3M12 6.5h3"/></svg></button>
@@ -168,8 +228,10 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
  <div id="cw"><canvas id="cv"></canvas><div id="ohlc"></div>
   <div id="cm" role="menu"></div>
   <div class="pop" id="tvp"><div class="ph"><b>Table view</b><button class="chip" id="tvx">Close</button></div><p class="mut" id="tvn" style="margin:6px 0 0"></p><div class="tw" id="tvb"></div></div>
-  <div id="pb"><span class="pg" id="pbs"></span><span class="pg" id="pbw"><button class="b" data-w="1" title="Thin">1</button><button class="b" data-w="2" title="Normal">2</button><button class="b" data-w="3" title="Thick">3</button></span><span class="pg" id="pbd"><button class="b" data-ds="0" title="Solid">━</button><button class="b" data-ds="1" title="Dashed">╍</button><button class="b" data-ds="2" title="Dotted">┅</button></span><button class="chip" id="pbx" style="display:none" title="Draw the Fib lines on to the right edge">Extend →</button><button class="chip" id="pbe" style="display:none">Edit text</button><button class="chip ic" id="pba" style="display:none" title="Alert on this drawing"><svg viewBox="0 0 20 20"><path d="M5 14.5V9a5 5 0 0110 0v5.5l1.2 1.5H3.8zM8.3 17.5a1.8 1.8 0 003.4 0"/></svg></button><button class="chip del" id="pbr" title="Delete (Del key)">Delete</button></div>
+  <div id="pb"><span class="pg" id="pbs"></span><span class="pg" id="pbw"><button class="b" data-w="1" title="Thin">1</button><button class="b" data-w="2" title="Normal">2</button><button class="b" data-w="3" title="Thick">3</button></span><span class="pg" id="pbd"><button class="b" data-ds="0" title="Solid">━</button><button class="b" data-ds="1" title="Dashed">╍</button><button class="b" data-ds="2" title="Dotted">┅</button></span><button class="chip" id="pbx" style="display:none" title="Draw the Fib lines on to the right edge">Extend →</button><button class="chip" id="pbe" style="display:none">Edit text</button><button class="chip ic" id="pba" style="display:none" title="Alert on this drawing"><svg viewBox="0 0 20 20"><path d="M5 14.5V9a5 5 0 0110 0v5.5l1.2 1.5H3.8zM8.3 17.5a1.8 1.8 0 003.4 0"/></svg></button><button class="chip ic" id="pbg" title="Settings of this drawing: colours, lines, text, coordinates, which timeframes" aria-label="Drawing settings"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6"/></svg></button><button class="chip ic" id="pbk" title="Make a copy of this drawing" aria-label="Clone"><svg viewBox="0 0 20 20"><rect x="7" y="7" width="9" height="9" rx="1.5"/><path d="M4 12V5a1 1 0 011-1h7"/></svg></button><button class="chip ic" id="pbl" title="Lock this drawing so it cannot be moved by accident" aria-label="Lock"><svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg></button><button class="chip del" id="pbr" title="Delete (Del key)">Delete</button></div>
   <button class="chip" id="jump">Latest ▶</button>
+  <div id="rpb"></div>
+  <div class="pop" id="cmp"></div>
   <div class="pop" id="alp">
    <div class="ph"><b>Alerts</b><button class="chip" id="alx">Close</button></div>
    <div class="sec">This drawing</div><div id="al_sel"></div>
@@ -197,12 +259,17 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
  <div id="rg"><button class="chip" data-rg="1D" title="Last day (5 minute candles)">1D</button><button class="chip" data-rg="5D" title="Last 5 days (30 minute candles)">5D</button><button class="chip" data-rg="1M" title="Last month (2 hour candles)">1M</button><button class="chip" data-rg="3M" title="Last 3 months (6 hour candles)">3M</button><button class="chip" data-rg="6M" title="Last 6 months (12 hour candles)">6M</button><button class="chip" data-rg="YTD" title="This year so far (daily candles)">YTD</button><button class="chip" data-rg="1Y" title="Last year (daily candles)">1Y</button><button class="chip" data-rg="5Y" title="Last 5 years (weekly candles)">5Y</button><button class="chip" data-rg="All" title="All the history (monthly candles)">All</button>
   <span class="gt"><label for="gdt">Go to</label><input type="date" id="gdt" title="Pick a date and the chart jumps there"></span></div>
  </div>
+ <div id="rp"><div class="tabs"><button data-rt="wl">Watchlist</button><button data-rt="ob">Objects</button><button data-rt="dt">Details</button></div><div id="rpc"></div></div>
 </div>
+<div id="fly"></div>
+<div class="mdl" id="mdl"><div class="mbx" id="mbx"></div></div>
 <div id="toasts"></div>
 <script>@@CORE@@</script>
 <script>@@IND@@</script>
+<script>@@TOOLS@@</script>
 <script>@@DRAW@@</script>
 <script>@@ALERT@@</script>
+<script>@@MORE@@</script>
 <script>
 "use strict";
 // ---------- settings ----------
@@ -221,7 +288,6 @@ if(!HOSTS[sel.src])sel.src="spot";if(!okSym(sel.sym))sel.sym="BTCUSDT";if(!TFS.i
 let REC=ST("c.rec",[{src:"spot",sym:"BTCUSDT"},{src:"spot",sym:"ETHUSDT"},{src:"fut",sym:"XAUUSDT"}]);
 REC=(Array.isArray(REC)?REC:[]).filter(r=>r&&HOSTS[r.src]&&okSym(r.sym)).slice(0,6);
 const saveSel=()=>SV("c.sel",sel);
-{const u=ST("c.ui",{});if(u&&u.snapX===true)UI.snapX=true}const saveUI=()=>SV("c.ui",UI);
 let pend=null;   // a range button waits here for the candles to load
 const dkey=()=>"c.dr."+sel.src+":"+sel.sym;
 const nm=s=>NAMES[s]||s.replace(/USDT$/,"");
@@ -231,20 +297,20 @@ async function getK(src,sym,tf,limit,end){
  for(const h of HOSTS[src]){try{const r=await fetch(h+"/klines?symbol="+sym+"&interval="+tf+"&limit="+limit+(end?"&endTime="+end:""));
   if(!r.ok){err=new Error("HTTP "+r.status);err.st=r.status;if(r.status==400)break;continue}
   const a=await r.json(),now=Date.now();if(!Array.isArray(a))throw new Error("bad data");
-  return a.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[7]||0,ct:+x[6],x:+x[6]<=now}))}catch(e){err=e}}
+  return a.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[7]||0,bv:+x[5]||0,ct:+x[6],x:+x[6]<=now}))}catch(e){err=e}}
  throw err||new Error("no host")}
 let loadId=0,ws=null,wsT=0,pollT=0,liveKey="",oldBusy=0,oldDone=false,oldNext=0;
 function setLive(c,t){const e=$("live");e.className=c;$("lt").textContent=t}
 async function load(){
- const id=++loadId;stopLive();K=[];V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;DR.setSym(dkey());ui();paint();
- try{const a=await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;K=a;MS.msg="";fitView();applyPend();startLive();paint()}
+ const id=++loadId;rpStop(1);stopLive();K=[];V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;DR.setSym(dkey());ui();paint();
+ try{const a=await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;K=a;MS.msg="";fitView();applyPend();startLive();cmpReload();paint()}
  catch(e){if(id!==loadId)return;
   if(e&&e.st==400){MS.msg="Binance "+SRCN[sel.src]+" has no coin called "+sel.sym+". Search for another coin.";setLive("","not found");paint();return}
   MS.msg="Could not reach Binance ("+(e&&e.message||e)+"). Retrying in 15 seconds…";setLive("","offline");paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},15000)}}
 // when you move to the left edge, older candles are loaded (1000 at a time)
-function needOld(){return K.length&&!oldBusy&&!oldDone&&K.length<30000&&V.vr-V.n<8&&!MS.msg&&Date.now()>oldNext}
+function needOld(){return K.length&&!MS.rpOn&&!oldBusy&&!oldDone&&K.length<30000&&V.vr-V.n<8&&!MS.msg&&Date.now()>oldNext}
 async function loadOlder(){oldBusy=1;const id=loadId;
- try{const a=await getK(sel.src,sel.sym,sel.tf,1000,K[0].t-1);if(id!==loadId)return;const f=a.filter(k=>k.t<K[0].t);if(!f.length)oldDone=true;else{K=f.concat(K);V.vr+=f.length}}
+ try{const a=await getK(sel.src,sel.sym,sel.tf,1000,K[0].t-1);if(id!==loadId)return;const f=a.filter(k=>k.t<K[0].t);if(!f.length)oldDone=true;else{K=f.concat(K);V.vr+=f.length;cmpMore()}}
  catch(e){oldNext=Date.now()+10000}
  finally{oldBusy=0;if(id===loadId)paint()}}
 function stopLive(){clearTimeout(wsT);clearInterval(pollT);pollT=0;if(ws){ws.onclose=ws.onmessage=ws.onerror=null;try{ws.close()}catch(e){}ws=null}}
@@ -253,11 +319,11 @@ function startLive(){
  const poll=()=>{if(pollT)return;setLive("poll","polling (5s)");pollT=setInterval(async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}},5000)};
  const open=()=>{if(liveKey!==key)return;let w;try{w=new WebSocket(WSU[src])}catch(e){return poll()}ws=w;
   w.onopen=()=>{clearInterval(pollT);pollT=0;tries=0;setLive("ok","live");w.send(JSON.stringify({method:"SUBSCRIBE",params:[sym.toLowerCase()+"@kline_"+tf],id:1}))};
-  w.onmessage=m=>{try{const d=JSON.parse(m.data),k=d.data&&d.data.k;if(!k)return;feed({t:+k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.q,ct:+k.T,x:!!k.x})}catch(e){}};
+  w.onmessage=m=>{try{const d=JSON.parse(m.data),k=d.data&&d.data.k;if(!k)return;feed({t:+k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.q,bv:+k.v,ct:+k.T,x:!!k.x})}catch(e){}};
   w.onclose=()=>{if(liveKey!==key)return;ws=null;poll();wsT=setTimeout(open,Math.min(30000,3000*(++tries)))};w.onerror=()=>{try{w.close()}catch(e){}}};
  open()}
 let need=0;
-function feed(k){const L=K.length;if(!L)return;const last=K[L-1];
+function feed(k){const L=K.length;if(!L||MS.rpOn)return;const last=K[L-1];
  if(k.t==last.t)K[L-1]=k;
  else if(k.t>last.t){last.x=true;K.push(k);if(V.vr>=L-1&&V.vr<=L+Math.round(V.n*.3)+1)V.vr+=1}
  else return;
@@ -302,10 +368,17 @@ function ui(){
   $("tf").innerHTML=TFMAIN.map(tb).join("")+(TFMAIN.includes(sel.tf)?"":tb(sel.tf))+`<span id="tfw"><button id="tfmb" class="chip" title="More timeframes: 3m, 2h, 6h, 8h, 12h, 3D, 1M" aria-label="More timeframes">▾</button></span>`;
   $("tfd").innerHTML=ex.map(tb).join("")}
  $("rc").innerHTML=REC.map(r=>`<button class="chip ${r.src==sel.src&&r.sym==sel.sym?"on":""}" data-rs="${r.src}" data-rm="${r.sym}" title="${esc(r.sym)} on Binance ${SRCN[r.src]}">${esc(nm(r.sym))}${r.src=="fut"?"<sup>F</sup>":""}</button>`).join("");
- if(document.activeElement!==sq)sq.value=sel.sym}
+ if(document.activeElement!==sq)sq.value=sel.sym;MS.wmt=nm(sel.sym)+" · "+TFN[sel.tf]}
 const pc=(a,b)=>((a-b)/b*100).toFixed(2)+"%";
-function ohlc(i){const k=K[i];if(!k){$("ohlc").innerHTML=MS.msg?"":`<b>${esc(nm(sel.sym))}</b> <span class="mut">${esc(sel.sym)} · ${TFN[sel.tf]} · ${SRCN[sel.src]}</span>`;return}const up=k.c>=k.o,col=up?"pos":"neg";
- $("ohlc").innerHTML=`<b>${esc(nm(sel.sym))}</b> <span class="mut">${esc(sel.sym)} · ${TFN[sel.tf]} · ${SRCN[sel.src]}</span>  <span class="mut">O</span> <span class="${col}">${nf(k.o)}</span> <span class="mut">H</span> <span class="${col}">${nf(k.h)}</span> <span class="mut">L</span> <span class="${col}">${nf(k.l)}</span> <span class="mut">C</span> <span class="${col}">${nf(k.c)}</span> <span class="${col} pcx">${pc(k.c,k.o)}</span> <span class="mut vl">Vol $${Math.round(k.v).toLocaleString()}</span>${k.x?"":' <span class="ac">forming</span>'}${(()=>{const t=IND.any()?IND.text(i):"";return t?"<br>"+t:""})()}`}
+function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <span class="mut">${esc(sel.sym)} · ${TFN[sel.tf]} · ${SRCN[sel.src]}</span>`:"";
+ if(!k){$("ohlc").innerHTML=MS.msg?"":hd;return}const up=k.c>=k.o,col=up?"pos":"neg";let h=hd;
+ if(S.ohlc)h+=`  <span class="mut">O</span> <span class="${col}">${nf(k.o)}</span> <span class="mut">H</span> <span class="${col}">${nf(k.h)}</span> <span class="mut">L</span> <span class="${col}">${nf(k.l)}</span> <span class="mut">C</span> <span class="${col}">${nf(k.c)}</span>`;
+ if(S.chg)h+=` <span class="${col} pcx">${pc(k.c,k.o)}</span>`;
+ if(S.vol)h+=` <span class="mut vl">Vol $${Math.round(k.v).toLocaleString()}</span>`;
+ if(MS.rpOn)h+=' <span class="ac">replay</span>';else if(!k.x)h+=' <span class="ac">forming</span>';
+ const t=S.ind&&IND.any()?IND.text(i):"";if(t)h+="<br>"+t;
+ h+=cmpText(i);
+ $("ohlc").innerHTML=h}
 // ---------- drawing + input ----------
 const cv=$("cv"),box=$("cw");let hov=-1;
 function render(){ohlc(hov>=0&&hov<K.length?hov:K.length-1);try{draw(cv)}catch(e){console.error(e)}jumpBtn();$("auto").style.display=V.man?"":"none";if(needOld())loadOlder()}
@@ -325,6 +398,7 @@ cv.addEventListener("pointerdown",e=>{if(e.button>0)return;const r=cv.getBoundin
  if(P.size==2){DR.cancel();for(const o of P.values())o.mode="pinch";const [a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y);return}
  if(!K.length||!G.pw)return;
  if(G.plus&&e.pointerType=="mouse"&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10){P.get(e.pointerId).mode="none";alertAt(py(G.plus.y));return}   // the + on the price scale
+ if(MS.rp=="pick"&&x<G.pw){P.get(e.pointerId).mode="none";rpPick(x);return}
  if(x>=G.pw&&y<G.pe){P.get(e.pointerId).mode="axis";ax={y:e.clientY,lo:G.lo,hi:G.hi};return}   // the price numbers: drag to stretch the price scale
  if(DR.down(e,x,y))P.get(e.pointerId).mode="dr";
  paint()});
@@ -346,7 +420,7 @@ cv.addEventListener("dblclick",e=>{const r=cv.getBoundingClientRect(),x=e.client
 function drUI(light){
  if(!light){
   const s=DR.st();
-  document.querySelectorAll("#tools [data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool==s.tool));
+  tgSync(s.tool);
   $("mg").classList.toggle("on",s.magnet);$("kp").classList.toggle("on",s.keep);$("hd").classList.toggle("on",s.hidden);
   $("hd").title=s.hidden?"Show all drawings":"Hide all drawings";
   $("un").disabled=!s.canUndo;$("re").disabled=!s.canRedo;
@@ -355,23 +429,25 @@ function drUI(light){
    $("pbs").innerHTML=DR.PAL.map(p=>`<button class="sw ${p==c?"on":""}" data-c="${p}" style="background:${p}" aria-label="Colour ${p}"></button>`).join("");
    document.querySelectorAll("#pbw .b").forEach(b=>b.classList.toggle("on",+b.dataset.w==w));
    document.querySelectorAll("#pbd .b").forEach(b=>b.classList.toggle("on",+b.dataset.ds==ds));
-   $("pbw").style.display=$("pbd").style.display=d.k=="fib"||d.k=="text"||d.k=="pos"?"none":"";
-   $("pbs").style.display=d.k=="fib"||d.k=="pos"?"none":"";
-   $("pbx").style.display=d.k=="fib"?"":"none";$("pbx").classList.toggle("on",!!d.ext);
-   $("pbe").style.display=d.k=="text"?"":"none";
+   const TG=TOOLS[d.k];$("pbw").style.display=$("pbd").style.display=d.k=="fib"||d.k=="text"||d.k=="pos"||d.k=="emoji"||d.k=="plabel"||d.k=="callout"?"none":"";
+   $("pbs").style.display=d.k=="fib"||d.k=="pos"||d.k=="emoji"?"none":"";
+   $("pbx").style.display=d.k=="fib"||(TG&&TG.ext)?"":"none";$("pbx").classList.toggle("on",!!d.ext);
+   $("pbe").style.display=d.k=="text"||(TG&&TG.text)?"":"none";$("pbl").classList.toggle("on",!!d.lk);
    $("pba").style.display=AL.MODES[d.k]?"":"none";$("pba").classList.toggle("on",!!AL.find(d.id,sel.src,sel.sym))}}
  if($("alp").classList.contains("on"))alRender();
+ if(!light)moreSync();
  paint()}
 DR.on(drUI);DR.note(m=>toast(m));
 $("tools").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.tool)DR.tool(b.dataset.tool);
+ if(b.dataset.tool)tgClick(b);
  else if(b.id=="mg")DR.magnet();else if(b.id=="kp")DR.keep();else if(b.id=="hd")DR.hide();
  else if(b.id=="cl"){const n=DR.st().count;if(!n)return;if(clT){clearTimeout(clT);clT=0;b.classList.remove("warn");DR.clearAll()}else{b.classList.add("warn");clT=setTimeout(()=>{clT=0;b.classList.remove("warn")},3000)}}});
 let clT=0;
 $("un").onclick=()=>DR.undo();$("re").onclick=()=>DR.redo();
 $("pb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.c)DR.prop("c",b.dataset.c);else if(b.dataset.w)DR.prop("w",+b.dataset.w);else if(b.dataset.ds!=null)DR.prop("s",+b.dataset.ds);
- else if(b.id=="pbx")DR.prop("ext");else if(b.id=="pbe")DR.editSel();else if(b.id=="pbr")DR.delSel()});
+ else if(b.id=="pbx")DR.prop("ext");else if(b.id=="pbe")DR.editSel();else if(b.id=="pbr")DR.delSel();
+ else if(b.id=="pbg"){const d=DR.st().sel;if(d)dsOpen(d.id,"st")}else if(b.id=="pbk"){const d=DR.st().sel;if(d&&!DR.clone(d.id))toast("You can keep up to 300 drawings for one coin.")}else if(b.id=="pbl"){const d=DR.st().sel;if(d)DR.field(d.id,"lk",!d.lk)}});
 // the top bar
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.src&&b.dataset.src!=sel.src){sel.src=b.dataset.src;if(LIST[sel.src].length&&!LIST[sel.src].includes(sel.sym))sel.sym="BTCUSDT";saveSel();ui();load();loadList(sel.src)}
@@ -379,9 +455,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  else if(b.dataset.rm){pickSym(b.dataset.rs,b.dataset.rm)}});
 document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;const t=e.target;if(t&&(t.tagName=="INPUT"||t.tagName=="TEXTAREA"||t.tagName=="SELECT"))return;
  const k=e.key,m=e.ctrlKey||e.metaKey;
- if(k=="Escape"){if(document.querySelector(".pop.on,#cm.on,#tfd.on")){closePops();e.preventDefault()}else if(DR.esc())e.preventDefault()}
+ if(k=="Escape"){if(document.querySelector(".mdl.on")){mdlClose();e.preventDefault()}else if(document.querySelector(".pop.on,#cm.on,#tfd.on,#fly.on")){closePops();e.preventDefault()}else if(MS.rp=="pick"){rpStop(1);paint();e.preventDefault()}else if(DR.esc())e.preventDefault()}
  else if(e.altKey&&e.code=="KeyR"){e.preventDefault();fitView();paint()}
  else if(e.altKey&&e.code=="KeyA"){e.preventDefault();if(MS.x!=null&&MS.x<G.pw&&MS.y<G.pp)alertAt(py(MS.y));else toast("Move the mouse over the chart where you want the alert, then press Alt+A.")}
+ else if(e.altKey&&SHORT[e.code]){e.preventDefault();DR.tool(SHORT[e.code])}
  else if(k=="Delete"||k=="Backspace"){if(DR.delSel())e.preventDefault()}
  else if(m&&(k=="z"||k=="Z")){e.preventDefault();e.shiftKey?DR.redo():DR.undo()}
  else if(m&&(k=="y"||k=="Y")){e.preventDefault();DR.redo()}});
@@ -396,7 +473,7 @@ const PRESETS=[
  {n:"Blue and orange",c:{bg:"#0b1220",grid:"#17233b",tx:"#8b97b8",up:"#3b9bff",dn:"#ff9a3c",line:"#3b9bff"}},
  {n:"Grey",c:{bg:"#121212",grid:"#1f1f1f",tx:"#8d8d8d",up:"#d9d9d9",dn:"#6e6e6e",line:"#d9d9d9"}}];
 const CROWS=[["bg","Background",0],["grid","Grid lines",0],["tx","Axis text",0],["up","Up candle: body",0],["upB","border",1],["upW","wick",1],["dn","Down candle: body",0],["dnB","border",1],["dnW","wick",1],["line","Line and Area chart",0]];
-const CTN={candles:"Candles",hollow:"Hollow",ha:"Heikin Ashi",bars:"Bars",line:"Line",area:"Area"};
+const CTN={candles:"Candles",hollow:"Hollow candles",ha:"Heikin Ashi",bars:"Bars",hilo:"High-low",cols:"Columns",line:"Line",linemk:"Line with markers",step:"Step line",area:"Area",base:"Baseline"};
 function toast(m,ms){const e=document.createElement("div");e.className="toast";e.textContent=m;$("toasts").appendChild(e);setTimeout(()=>e.remove(),ms||4200)}
 function apBuild(){
  $("apt").innerHTML=CTS.map(t=>`<button class="chip" data-ct="${t}">${CTN[t]}</button>`).join("");
@@ -410,9 +487,9 @@ function apSync(){
  const lineOnly=AP.ct=="line"||AP.ct=="area";document.querySelectorAll("#apc .crow").forEach(r=>{const k=r.querySelector("input").dataset.ak;r.style.opacity=(lineOnly?/^(up|dn)/.test(k):k=="line")?.45:1})}
 function apApply(save){apTheme();box.style.background=AP.bg;const o=$("ohlc").style;o.setProperty("--bgc",AP.bg);o.setProperty("--up",AP.up);o.setProperty("--dn",AP.dn);o.setProperty("--mut",TH.light?"#5b6785":"#8b97b8");o.color=TH.tx;
  apSync();if(save)apSave();paint()}
-function closePops(){document.querySelectorAll(".pop.on,#cm.on,#tfd.on").forEach(p=>p.classList.remove("on"))}
+function closePops(){document.querySelectorAll(".pop.on,#cm.on,#tfd.on,#fly.on").forEach(p=>p.classList.remove("on"))}
 function popTo(id){const p=$(id),was=p.classList.contains("on");closePops();if(!was)p.classList.add("on")}
-$("apb").onclick=e=>{e.stopPropagation();popTo("ap")};$("shotb").onclick=e=>{e.stopPropagation();popTo("sm")};$("apx").onclick=closePops;
+$("apb").onclick=e=>{e.stopPropagation();popTo("ap")};$("stb").onclick=e=>{e.stopPropagation();closePops();stOpen()};$("cmpb").onclick=e=>{e.stopPropagation();popTo("cmp");cmpRender()};$("rpy").onclick=e=>{e.stopPropagation();rpStart()};$("rpt").onclick=e=>{e.stopPropagation();rpToggle()};$("shotb").onclick=e=>{e.stopPropagation();popTo("sm")};$("apx").onclick=closePops;
 $("ap").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.ct){AP.ct=b.dataset.ct;apApply(1)}
  else if(b.dataset.pr!=null){const c=PRESETS[+b.dataset.pr].c;Object.assign(AP,c,{upB:c.up,upW:c.up,dnB:c.dn,dnW:c.dn});apApply(1)}
@@ -422,10 +499,10 @@ $("ap").addEventListener("input",e=>{const i=e.target;if(!i.dataset||!i.dataset.
  if(k=="up"){if(AP.upB==old)AP.upB=i.value;if(AP.upW==old)AP.upW=i.value}else if(k=="dn"){if(AP.dnB==old)AP.dnB=i.value;if(AP.dnW==old)AP.dnW=i.value}apApply(1)});
 // ---------- indicators ----------
 const EYE='<svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/></svg>',XI='<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>';
-function ipBuild(){const T=IND.T;$("ipa").innerHTML=Object.keys(T).map(t=>`<button class="chip" data-add="${t}">+ ${esc(T[t].n)}</button>`).join("");ipList()}
+function ipBuild(){const T=IND.T;$("ipa").innerHTML=["ov","vol","sub"].map(g=>`<div class="mut" style="width:100%;font-size:11px;margin-top:4px">${esc(IND.GN[g])}</div>`+Object.keys(T).filter(t=>T[t].g==g).map(t=>`<button class="chip" data-add="${t}">+ ${esc(T[t].n)}</button>`).join("")).join("");ipList()}
 function ipList(){const T=IND.T,a=IND.list();
  $("ipl").innerHTML=a.length?a.map(d=>`<div class="irow ${d.on?"":"off"}" data-id="${d.id}"><button class="chip ic eye ${d.on?"on":""}" data-tog="1" title="Show or hide">${EYE}</button><span class="nm">${esc(T[d.t].n)}</span>
-  <span class="pl">${d.p.map((v,i)=>`<small>${esc(T[d.t].pn[i])}</small><input type="number" data-pi="${i}" value="${v}" min="1" ${d.t=="bb"&&i==1?'max="5" step="0.5"':'max="500" step="1"'}>`).join("")}</span>
+  <span class="pl">${d.p.map((v,i)=>{const q=(T[d.t].q||[])[i]||[1,500,0];return`<small>${esc(T[d.t].pn[i])}</small><input type="number" data-pi="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`}).join("")}</span>
   <span class="pl">${d.c.map((c,i)=>`<input type="color" data-ci="${i}" value="${c}" title="Colour">`).join("")}</span>
   <button class="chip ic" data-del="1" title="Remove">${XI}</button></div>`).join(""):`<div class="mut" style="padding:6px 0">No indicators yet. The chart is clean.</div>`}
 IND.on(()=>{ipList();paint()});
@@ -474,13 +551,13 @@ function cmOpen(x,y){
  if(p!=null)a.push(["copy","Copy price "+ps],["alert","Add alert at "+ps,"Alt+A"],["hl","Add horizontal line at "+ps]);
  a.push("-",["lock",(UI.snapX?"✓ ":"")+"Lock vertical cursor line by time"],["table","Table view"],"-");
  if(ni)a.push(["rmi","Remove "+ni+" indicator"+(ni>1?"s":"")]);
- a.push(["ind","Indicators…"],["set","Chart look and colours…"]);
+ a.push(["ind","Indicators…"],["cmp","Compare coins…"],["rpl","Replay…"],["set","Chart look and colours…"],["stg","Settings…"]);
  cm.innerHTML=a.map(r=>r=="-"?"<hr>":`<button data-cm="${r[0]}"><span>${esc(r[1])}</span>${r[2]?`<kbd>${r[2]}</kbd>`:""}</button>`).join("");
  closePops();cm.classList.add("on");
  cm.style.left=Math.max(4,Math.min(x,box.clientWidth-cm.offsetWidth-4))+"px";cm.style.top=Math.max(4,Math.min(y,box.clientHeight-cm.offsetHeight-4))+"px"}
-cv.addEventListener("contextmenu",e=>{e.preventDefault();if(DR.st().busy)return;const r=cv.getBoundingClientRect();cmOpen(e.clientX-r.left,e.clientY-r.top)});
+cv.addEventListener("contextmenu",e=>{e.preventDefault();if(DR.st().busy)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,d=x<G.pw&&y<G.pe?DR.selectAt(x,y):null;if(d)dcmOpen(x,y,d);else cmOpen(x,y)});
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#cm"))cmClose();if(!e.target.closest("#tfw,#tfd"))$("tfd").classList.remove("on")},true);
-cm.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.cm,p=cmP;cmClose();
+cm.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.cm,p=cmP;cmClose();if(a&&a.slice(0,2)=="d_"){dcmDo(a);return}
  if(a=="reset"){fitView();paint()}
  else if(a=="copy"&&p!=null){const s=nf(p).replace(/,/g,""),ok=await copyText(s);toast(ok?"Price "+s+" copied":"The browser did not allow copying. The price is "+s)}
  else if(a=="alert"&&p!=null)alertAt(p)
@@ -489,7 +566,8 @@ cm.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)r
  else if(a=="table")tvOpen()
  else if(a=="rmi"){IND.list().slice().forEach(x=>IND.remove(x.id))}
  else if(a=="ind"){closePops();popTo("ip")}
- else if(a=="set"){closePops();popTo("ap")}});
+ else if(a=="set"){closePops();popTo("ap")}
+ else if(a=="cmp"){popTo("cmp");cmpRender()}else if(a=="rpl")rpStart();else if(a=="stg")stOpen()});
 
 document.addEventListener("click",e=>{const b=e.target.closest("#tfmb");if(!b)return;const d=$("tfd"),was=d.classList.contains("on");closePops();if(!was){const r=b.getBoundingClientRect();d.style.left=Math.min(r.left,innerWidth-90)+"px";d.style.top=(r.bottom+4)+"px";d.classList.add("on")}});
 // table view: the candles as numbers
@@ -543,7 +621,7 @@ async function shotDo(how){closePops();if(!K.length){toast("There is no chart to
 $("sm").addEventListener("click",e=>{const b=e.target.closest("[data-sh]");if(b)shotDo(b.dataset.sh)});
 cv.addEventListener("pointerdown",closePops,true);
 // ---------- start ----------
-apBuild();ipBuild();alBadge();if(AL.armed())AL.start();ui();drUI();apApply();size();load();loadList(sel.src);
+tgBuild();apBuild();ipBuild();alBadge();if(AL.armed())AL.start();moreInit();ui();drUI();apApply();size();load();loadList(sel.src);
 </script>
 <script>window.PGG={key:"coach_ch",btn:"gd",
 ready:()=>!!document.getElementById("gd")&&!!document.getElementById("tf")&&document.getElementById("tf").children.length>0&&!!document.getElementById("tools"),
@@ -557,17 +635,17 @@ steps:[
  rm:["Timeframe chunein","Har candle itna waqt dikhati hai, 1m se 1W tak, aur ▾ button mein 3m, 2h, 6h, 8h, 12h, 3D aur 1M hain. Timeframe badalne par aap ki drawings wahin rehti hain, is liye 4h ke levels laga kar 15m ka chart dekh sakte hain."],
  ur:["ٹائم فریم چنیں","ہر کینڈل اتنا وقت دکھاتی ہے، 1m سے 1W تک، اور ▾ بٹن میں 3m, 2h, 6h, 8h, 12h, 3D اور 1M ہیں۔ ٹائم فریم بدلنے پر آپ کی ڈرائنگز اسی جگہ رہتی ہیں، اس لیے 4h کے لیولز لگا کر 15m کا چارٹ دیکھ سکتے ہیں۔"]}},
 {hole:()=>[document.getElementById("tools")],t:{
- en:["Your drawing tools","Pick a tool on the left, then click on the chart. From the top: Cursor, Horizontal line, Vertical line, Trendline, Ray, Arrow, Parallel channel, Rectangle, Fib retracement, Long/Short position, Measure, Brush and Text. Tracelyt draws nothing for you. The chart is yours."],
- rm:["Drawing tools","Left se tool chunein, phir chart par click karein. Upar se: Cursor, Horizontal line, Vertical line, Trendline, Ray, Arrow, Parallel channel, Rectangle, Fib retracement, Long/Short position, Measure, Brush aur Text. Tracelyt aap ke liye kuch draw nahi karta. Chart aap ka apna hai."],
- ur:["ڈرائنگ ٹولز","بائیں طرف سے ٹول چنیں، پھر چارٹ پر کلک کریں۔ اوپر سے: Cursor، Horizontal line، Vertical line، Trendline، Ray، Arrow، Parallel channel، Rectangle، Fib retracement، Long/Short position، Measure، Brush اور Text۔ Tracelyt آپ کے لیے کچھ ڈرا نہیں کرتا۔ چارٹ آپ کا اپنا ہے۔"]}},
+ en:["Your drawing tools","Pick a tool on the left, then click on the chart. The tools are in groups: Cursor, Lines, Channels and pitchfork, Fib and Gann, Patterns, Forecasting and measure, Brushes and shapes, Text and marks, and Zoom. A small arrow on a button opens the whole group, and the button then remembers the tool you used last. Alt+T, H, V, C, F and J pick the trendline, horizontal line, vertical line, cross line, Fib retracement and info line. Tracelyt draws nothing for you. The chart is yours."],
+ rm:["Drawing tools","Left se tool chunein, phir chart par click karein. Tools groups mein hain: Cursor, Lines, Channels aur pitchfork, Fib aur Gann, Patterns, Forecasting aur measure, Brushes aur shapes, Text aur marks, aur Zoom. Button ke chhote arrow se poora group khulta hai, aur button phir aakhri use kiya hua tool yaad rakhta hai. Alt+T, H, V, C, F aur J se trendline, horizontal line, vertical line, cross line, Fib retracement aur info line chun sakte hain. Tracelyt aap ke liye kuch draw nahi karta. Chart aap ka apna hai."],
+ ur:["ڈرائنگ ٹولز","بائیں طرف سے ٹول چنیں، پھر چارٹ پر کلک کریں۔ ٹولز گروپس میں ہیں: Cursor، Lines، Channels اور pitchfork، Fib اور Gann، Patterns، Forecasting اور measure، Brushes اور shapes، Text اور marks، اور Zoom۔ بٹن کے چھوٹے تیر سے پورا گروپ کھلتا ہے، اور بٹن پھر آخری استعمال کیا ہوا ٹول یاد رکھتا ہے۔ Alt+T، H، V، C، F اور J سے ٹرینڈ لائن، horizontal line، vertical line، cross line، Fib retracement اور info line چن سکتے ہیں۔ Tracelyt آپ کے لیے کچھ ڈرا نہیں کرتا۔ چارٹ آپ کا اپنا ہے۔"]}},
 {hole:()=>[document.getElementById("cw")],t:{
  en:["Draw on the chart","A trendline, ray, rectangle, Fib or measure has two points: drag from the first point to the second, or click the first, move, and click the second. Horizontal line, vertical line and text need one click. A parallel channel needs a third click for the second line. A position: drag from the entry to the target, and the stop is added for you. The brush draws freehand while you hold the button. Drag the chart to move it, use the mouse wheel to zoom, and drag the price numbers on the right to stretch the price scale. Double click the chart to bring the latest candles back."],
  rm:["Chart par draw karein","Trendline, ray, rectangle, Fib ya measure ke do points hote hain: pehle point se doosre tak drag karein, ya pehle par click karein, mouse hilayein aur doosre par click karein. Horizontal line, vertical line aur text ke liye aik click kafi hai. Parallel channel ki doosri line ke liye teesra click chahiye. Position mein entry se target tak drag karein, stop khud lag jata hai. Brush button dabaye rakhne par hath se draw karta hai. Chart ko drag karke hilayein, mouse wheel se zoom karein, aur daayein taraf price ke numbers ko drag karke price scale kheenchein. Double click se taaza candles wapas aa jati hain."],
  ur:["چارٹ پر ڈرا کریں","ٹرینڈ لائن، ray، rectangle، Fib یا measure کے دو پوائنٹ ہوتے ہیں: پہلے پوائنٹ سے دوسرے تک ڈریگ کریں، یا پہلے پر کلک کریں، ماؤس ہلائیں اور دوسرے پر کلک کریں۔ Horizontal line، vertical line اور text کے لیے ایک کلک کافی ہے۔ Parallel channel کی دوسری لائن کے لیے تیسرا کلک چاہیے۔ Position میں انٹری سے ٹارگٹ تک ڈریگ کریں، اسٹاپ خود لگ جاتا ہے۔ Brush بٹن دبائے رکھنے پر ہاتھ سے ڈرا کرتا ہے۔ چارٹ کو ڈریگ کر کے ہلائیں، ماؤس وہیل سے زوم کریں، اور دائیں طرف قیمت کے نمبروں کو ڈریگ کر کے پرائس اسکیل کھینچیں۔ ڈبل کلک سے تازہ کینڈلز واپس آ جاتی ہیں۔"]}},
 {hole:()=>[document.getElementById("cw")],t:{
- en:["Change a drawing","Use the Cursor, then click a drawing to select it. Drag the dots to resize it, or drag the line to move it. A small bar shows colour, thickness, line style, a bell for alerts and Delete. The Delete key works too. Double click a text to edit it."],
- rm:["Drawing badlein","Cursor se kisi drawing par click karke usay chunein. Dots ko drag karke size badlein, ya line ko drag karke hilayein. Aik chhota bar rang, motai, line style, alert ki ghanti aur Delete dikhata hai. Delete key bhi kaam karti hai. Text par double click karke usay edit karein."],
- ur:["ڈرائنگ بدلیں","Cursor سے کسی ڈرائنگ پر کلک کر کے اسے چنیں۔ ڈاٹس کو ڈریگ کر کے سائز بدلیں، یا لائن کو ڈریگ کر کے ہلائیں۔ ایک چھوٹا بار رنگ، موٹائی، لائن اسٹائل، الرٹ کی گھنٹی اور Delete دکھاتا ہے۔ Delete کی بھی کام کرتی ہے۔ ٹیکسٹ پر ڈبل کلک کر کے اسے ایڈٹ کریں۔"]}},
+ en:["Change a drawing","Use the Cursor, then click a drawing to select it. Drag the dots to resize it, or drag the line to move it. A small bar shows colour, thickness, line style, a bell for alerts, a gear, Clone, Lock and Delete. The gear opens the full settings of that drawing: colours, text, exact prices and dates, and the timeframes where it shows. Right-click a drawing for the same actions. The Delete key works too. Double click a text to edit it."],
+ rm:["Drawing badlein","Cursor se kisi drawing par click karke usay chunein. Dots ko drag karke size badlein, ya line ko drag karke hilayein. Aik chhota bar rang, motai, line style, alert ki ghanti, gear, Clone, Lock aur Delete dikhata hai. Gear us drawing ki poori settings kholta hai: rang, text, theek price aur tareekh, aur woh timeframes jin par woh nazar aaye. Drawing par right-click se bhi yehi kaam hote hain. Delete key bhi kaam karti hai. Text par double click karke usay edit karein."],
+ ur:["ڈرائنگ بدلیں","Cursor سے کسی ڈرائنگ پر کلک کر کے اسے چنیں۔ ڈاٹس کو ڈریگ کر کے سائز بدلیں، یا لائن کو ڈریگ کر کے ہلائیں۔ ایک چھوٹا بار رنگ، موٹائی، لائن اسٹائل، الرٹ کی گھنٹی، گیئر، Clone، Lock اور Delete دکھاتا ہے۔ گیئر اس ڈرائنگ کی پوری سیٹنگز کھولتا ہے: رنگ، ٹیکسٹ، درست قیمت اور تاریخ، اور وہ ٹائم فریمز جن پر وہ نظر آئے۔ ڈرائنگ پر رائٹ کلک سے بھی یہی کام ہوتے ہیں۔ Delete کی بھی کام کرتی ہے۔ ٹیکسٹ پر ڈبل کلک کر کے اسے ایڈٹ کریں۔"]}},
 {hole:()=>[document.getElementById("rg")],t:{
  en:["Right-click and ranges","Right-click the chart (press and hold on a phone) for a menu: reset the view, copy the price, add an alert or a line at that price, see the candles as a table and more. With a mouse, the small + on the price scale puts an alert at that price. The buttons here show the last day, week, month, year or all the history, and Go to jumps to a date."],
  rm:["Right-click aur ranges","Chart par right-click karein (phone par press karke rakhein) to menu khulta hai: view reset, price copy, us price par alert ya line, candles ka table aur bahut kuch. Mouse se price scale par chhota + usi price par alert laga deta hai. Yahan ke buttons aakhri din, hafta, mahina, saal ya poori history dikhate hain, aur Go to kisi tareekh par le jata hai."],
@@ -581,17 +659,29 @@ steps:[
  rm:["Undo aur reset","Undo aur Redo (Ctrl+Z aur Ctrl+Y) aap ke drawing ke qadmon mein peeche ya aagay jate hain. Reset view taaza candles wapas le aata hai. Aap ki drawings is browser mein har coin ke hisaab se save hoti hain, is liye kal bhi wahin milengi."],
  ur:["Undo اور reset","Undo اور Redo (Ctrl+Z اور Ctrl+Y) آپ کی ڈرائنگ کے قدموں میں پیچھے یا آگے جاتے ہیں۔ Reset view تازہ کینڈلز واپس لے آتا ہے۔ آپ کی ڈرائنگز اس براؤزر میں ہر کوائن کے حساب سے محفوظ ہوتی ہیں، اس لیے کل بھی وہیں ملیں گی۔"]}},
 {hole:()=>[document.getElementById("apb")],t:{
- en:["Chart look","Change the chart type (candles, hollow, Heikin Ashi, bars, line, area) and choose your own colours for the background, grid and candles. You can also hide the grid or the volume. Your look is saved in this browser."],
- rm:["Chart look","Chart type badlein (candles, hollow, Heikin Ashi, bars, line, area) aur background, grid aur candles ke apne rang chunein. Grid ya volume chhupa bhi sakte hain. Aap ka look isi browser mein save rehta hai."],
- ur:["چارٹ لُک","چارٹ ٹائپ بدلیں (candles، hollow، Heikin Ashi، bars، line، area) اور بیک گراؤنڈ، گرڈ اور کینڈلز کے اپنے رنگ چنیں۔ گرڈ یا والیوم چھپا بھی سکتے ہیں۔ آپ کا لُک اسی براؤزر میں محفوظ رہتا ہے۔"]}},
+ en:["Chart look","Change the chart type (11 to pick from: candles, hollow candles, Heikin Ashi, bars, high-low, columns, line, line with markers, step line, area and baseline) and choose your own colours for the background, grid and candles. You can also hide the grid or the volume. Back to default undoes it all."],
+ rm:["Chart look","Chart type badlein (11 mein se: candles, hollow candles, Heikin Ashi, bars, high-low, columns, line, line with markers, step line, area aur baseline) aur background, grid aur candles ke liye apne rang chunein. Grid ya volume chhupa bhi sakte hain. Back to default sab wapas kar deta hai."],
+ ur:["چارٹ لُک","چارٹ ٹائپ بدلیں (11 میں سے: candles، hollow candles، Heikin Ashi، bars، high-low، columns، line، line with markers، step line، area اور baseline) اور بیک گراؤنڈ، گرڈ اور کینڈلز کے لیے اپنے رنگ چنیں۔ گرڈ یا والیوم چھپا بھی سکتے ہیں۔ Back to default سب واپس کر دیتا ہے۔"]}},
 {hole:()=>[document.getElementById("shotb")],t:{
  en:["Picture of the chart","Save the chart as a PNG picture, or copy it, with your drawings on it. A small title line with the coin, timeframe and date is added on top."],
  rm:["Chart ki tasveer","Chart ko drawings ke saath PNG tasveer ki shakal mein save karein, ya copy karein. Upar coin, timeframe aur tareekh ki chhoti title line lag jati hai."],
  ur:["چارٹ کی تصویر","چارٹ کو ڈرائنگز کے ساتھ PNG تصویر کی شکل میں محفوظ کریں، یا کاپی کریں۔ اوپر کوائن، ٹائم فریم اور تاریخ کی چھوٹی ٹائٹل لائن لگ جاتی ہے۔"]}},
 {hole:()=>[document.getElementById("ib")],t:{
- en:["Indicators, only if you want them","Nothing is added for you. Press Indicators to add MA, EMA or Bollinger Bands on the price chart, or RSI and MACD in a small chart below it. You can change the numbers and remove them any time. They are calculated from past candles. They are not signals."],
- rm:["Indicators, sirf agar chahiye","Aap ke liye kuch add nahi hota. Indicators dabayein aur price chart par MA, EMA ya Bollinger Bands, ya neeche chhote chart mein RSI aur MACD add karein. Numbers badal sakte hain aur kabhi bhi hata sakte hain. Yeh guzri hui candles se nikalte hain. Yeh signals nahi hain."],
- ur:["انڈیکیٹرز، صرف اگر چاہیں","آپ کے لیے کچھ شامل نہیں ہوتا۔ Indicators دبائیں اور پرائس چارٹ پر MA، EMA یا Bollinger Bands، یا نیچے چھوٹے چارٹ میں RSI اور MACD شامل کریں۔ نمبر بدل سکتے ہیں اور کبھی بھی ہٹا سکتے ہیں۔ یہ گزری ہوئی کینڈلز سے نکلتے ہیں۔ یہ سگنل نہیں ہیں۔"]}},
+ en:["Indicators, only if you want them","Nothing is added for you. Press Indicators to add up to 12: moving averages (MA, EMA, WMA, Hull), bands (Bollinger, Keltner, Donchian), VWAP, Supertrend, Parabolic SAR, Ichimoku and Volume MA on the chart, and RSI, MACD, Stochastic, ATR, OBV, ADX, CCI, Williams %R, MFI and ROC in small charts under it (up to 4 at once). You can change the numbers, hide or remove each one. They are lines worked out from past candles. They are not signals."],
+ rm:["Indicators, sirf agar chahiye","Aap ke liye kuch add nahi hota. Indicators dabayein aur 12 tak add karein: moving averages (MA, EMA, WMA, Hull), bands (Bollinger, Keltner, Donchian), VWAP, Supertrend, Parabolic SAR, Ichimoku aur Volume MA chart par, aur RSI, MACD, Stochastic, ATR, OBV, ADX, CCI, Williams %R, MFI aur ROC neeche chhote charts mein (aik waqt mein 4 tak). Har aik ke numbers badal sakte hain, chhupa ya hata sakte hain. Yeh guzri hui candles se nikali gayi lines hain. Yeh signals nahi hain."],
+ ur:["انڈیکیٹرز، صرف اگر چاہیں","آپ کے لیے کچھ شامل نہیں ہوتا۔ Indicators دبائیں اور 12 تک شامل کریں: موونگ ایوریجز (MA، EMA، WMA، Hull)، بینڈز (Bollinger، Keltner، Donchian)، VWAP، Supertrend، Parabolic SAR، Ichimoku اور Volume MA چارٹ پر، اور RSI، MACD، Stochastic، ATR، OBV، ADX، CCI، Williams %R، MFI اور ROC نیچے چھوٹے چارٹس میں (ایک وقت میں 4 تک)۔ ہر ایک کے نمبر بدل سکتے ہیں، چھپا یا ہٹا سکتے ہیں۔ یہ گزری ہوئی کینڈلز سے نکالی گئی لائنیں ہیں۔ یہ سگنل نہیں ہیں۔"]}},
+{hole:()=>[document.getElementById("stb")],t:{
+ en:["Settings","The gear opens the settings window. Symbol: decimals, time zone and colouring candles by the previous close. Status line: choose what the line at the top left shows. Scales and lines: normal, logarithmic or percent scale, and the last price line and labels. Canvas: background (also a gradient), grid, crosshair, margins and a watermark. Templates: save your whole look under a name and bring it back with one click."],
+ rm:["Settings","Gear se settings window khulti hai. Symbol: decimals, time zone aur pichli close ke hisaab se candles ka rang. Status line: upar baayein wali line mein kya dikhe. Scales and lines: normal, logarithmic ya percent scale, aur aakhri price ki line aur labels. Canvas: background (gradient bhi), grid, crosshair, margins aur watermark. Templates: apna poora look naam se save karein aur aik click se wapas laayein."],
+ ur:["سیٹنگز","گیئر سے سیٹنگز ونڈو کھلتی ہے۔ Symbol: ڈیسیمل، ٹائم زون اور پچھلی کلوز کے حساب سے کینڈلز کا رنگ۔ Status line: اوپر بائیں والی لائن میں کیا دکھے۔ Scales and lines: نارمل، logarithmic یا percent اسکیل، اور آخری قیمت کی لائن اور لیبلز۔ Canvas: بیک گراؤنڈ (گریڈیئنٹ بھی)، گرڈ، کراس ہیئر، مارجنز اور واٹر مارک۔ Templates: اپنا پورا لُک نام سے محفوظ کریں اور ایک کلک سے واپس لائیں۔"]}},
+{hole:()=>[document.getElementById("rpt")],t:{
+ en:["Side panel","This button opens a panel on the right with three tabs. Watchlist: your own list of coins with the 24 hour change, in sections you name. Click a coin to open it. Objects: every drawing, indicator and compared coin on the chart, where you can hide, lock or delete each one. Details: the numbers of the coin you are looking at, such as the change, high, low and volume of the last 24 hours."],
+ rm:["Side panel","Yeh button daayein taraf aik panel kholta hai jis mein teen tabs hain. Watchlist: aap ke apne coins ki list 24 ghante ki tabdeeli ke saath, un sections mein jin ka naam aap rakhein. Coin par click karein to woh khul jata hai. Objects: chart par maujood har drawing, indicator aur compare kiya hua coin, jin mein se har aik ko aap chhupa, lock ya delete kar sakte hain. Details: jis coin ko aap dekh rahe hain us ke numbers, jaise pichle 24 ghante ki tabdeeli, high, low aur volume."],
+ ur:["سائیڈ پینل","یہ بٹن دائیں طرف ایک پینل کھولتا ہے جس میں تین ٹیب ہیں۔ Watchlist: آپ کے اپنے کوائنز کی فہرست 24 گھنٹے کی تبدیلی کے ساتھ، ان سیکشنز میں جن کا نام آپ رکھیں۔ کوائن پر کلک کریں تو وہ کھل جاتا ہے۔ Objects: چارٹ پر موجود ہر ڈرائنگ، انڈیکیٹر اور compare کیا ہوا کوائن، جن میں سے ہر ایک کو آپ چھپا، لاک یا ڈیلیٹ کر سکتے ہیں۔ Details: جس کوائن کو آپ دیکھ رہے ہیں اس کے نمبر، جیسے پچھلے 24 گھنٹے کی تبدیلی، ہائی، لو اور والیوم۔"]}},
+{hole:()=>[document.getElementById("cmpb"),document.getElementById("rpy")],t:{
+ en:["Compare and Replay","Compare draws up to 3 other coins on the same chart, as lines in percent, so you can see which one moved more. Replay takes you back in time: press it, click a candle, and the candles come one by one with Play, Pause and Step. Choose the speed, and press Exit replay to come back to the live chart. Replay moves one candle at a time, and your drawings and indicators stay on the chart."],
+ rm:["Compare aur Replay","Compare doosre 3 coins tak isi chart par percent ki lines mein draw karta hai, taake nazar aaye ke kis ne zyada harkat ki. Replay aap ko guzre waqt mein le jata hai: dabayein, kisi candle par click karein, aur candles Play, Pause aur Step ke saath aik aik kar ke aati hain. Speed chunein, aur Exit replay se live chart par wapas aayein. Replay aik waqt mein aik candle chalta hai, aur aap ki drawings aur indicators chart par rehte hain."],
+ ur:["Compare اور Replay","Compare دوسرے 3 کوائنز تک اسی چارٹ پر فیصد کی لائنوں میں ڈرا کرتا ہے، تاکہ نظر آئے کہ کس نے زیادہ حرکت کی۔ Replay آپ کو گزرے وقت میں لے جاتا ہے: دبائیں، کسی کینڈل پر کلک کریں، اور کینڈلز Play، Pause اور Step کے ساتھ ایک ایک کر کے آتی ہیں۔ رفتار چنیں، اور Exit replay سے لائیو چارٹ پر واپس آئیں۔ Replay ایک وقت میں ایک کینڈل چلتا ہے، اور آپ کی ڈرائنگز اور انڈیکیٹرز چارٹ پر رہتے ہیں۔"]}},
 {hole:()=>[document.getElementById("alb")],t:{
  en:["Alerts on your own lines","Select a line, ray, trendline, rectangle or position, press the bell in the small bar, and choose when it should fire. A message goes to your phone with ntfy. Price is checked about every 5 seconds, only while Tracelyt is open in a browser tab."],
  rm:["Apni lines par alerts","Line, ray, trendline, rectangle ya position chunein, chhote bar mein ghanti dabayein aur chunein ke kab chalna chahiye. Message aap ke phone par ntfy se aata hai. Price taqreeban har 5 second baad check hota hai, sirf jab Tracelyt browser ke tab mein khula ho."],
