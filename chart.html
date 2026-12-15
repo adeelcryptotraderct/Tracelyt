@@ -216,6 +216,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 </head>
 <body>
 <div id="bar">
+ <button class="chip ic" id="mnb" type="button" style="display:none" title="Menu: Binance Spot, Futures, Bybit, Orderflow, Journal and Help" aria-label="Open the menu"><svg viewBox="0 0 20 20"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13"/></svg></button>
  <div class="grp" id="sy">
   <div class="grp seg" id="src"><button data-src="spot">Spot</button><button data-src="fut">Futures</button></div>
   <div id="sw"><input id="sq" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Search coin" aria-label="Search coin or market chart"><div id="sl"></div></div>
@@ -524,6 +525,7 @@ document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;
 // the Learn button floats over the top right corner (except in the phone layout, where it sits in the menu bar)
 function padBar(){let w=true;try{w=parent.innerWidth>760}catch(e){}$("bar").style.paddingRight=w?"150px":"14px"}
 window.addEventListener("resize",padBar);padBar();
+if(parent!==window){$("mnb").style.display="";$("mnb").addEventListener("click",()=>{try{parent.postMessage({t:"side"},"*")}catch(e){}})}   // inside the Tracelyt page: the button opens its menu (which is hidden here)
 window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="zenoff"&&zenIs())zenSet(false)});   // the page around the chart asked for the normal view back
 // ---------- chart look: chart type and colours ----------
 const PRESETS=[
