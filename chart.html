@@ -95,6 +95,29 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
  #tf{width:100%;flex-wrap:nowrap;overflow-x:auto}
  #rc{flex-wrap:nowrap;overflow-x:auto;max-width:100%}
 }
+
+/* ---- right-click menu, more timeframes, range bar, table view ---- */
+#cc2{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+#cw{min-height:0}
+#rg{flex:none;display:flex;gap:4px;align-items:center;padding:4px 8px;border-top:1px solid var(--line);background:#0d1328;overflow-x:auto;white-space:nowrap}
+#rg .chip{padding:2px 9px;font-size:12px}
+#rg .gt{margin-left:auto;display:flex;gap:6px;align-items:center;color:var(--mut);font-size:12px}
+#rg input[type=date]{color-scheme:dark;padding:2px 6px;font-size:12px}
+#tfw{display:inline-flex}#tfmb{padding:5px 8px}
+#tfd{display:none;position:fixed;z-index:40;background:#111830;border:1px solid #34447a;border-radius:10px;padding:4px;box-shadow:0 12px 40px #000a;flex-direction:column;gap:2px;min-width:70px}
+#tfd.on{display:flex}#tfd button{text-align:left;border:0}
+#cm{position:absolute;z-index:12;min-width:270px;background:#111830;border:1px solid #34447a;border-radius:10px;padding:5px;box-shadow:0 12px 40px #000a;display:none}
+#cm.on{display:block}
+#cm button{display:flex;width:100%;justify-content:space-between;gap:18px;background:none;border:0;border-radius:7px;padding:6px 9px;color:var(--tx);cursor:pointer;text-align:left}
+#cm button:hover{background:#ff8a2a1f}
+#cm hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+#cm kbd{color:var(--mut);font:11px system-ui}
+#tvp{width:min(620px,calc(100% - 100px))}
+#tvp .tw{max-height:min(60vh,420px);overflow:auto;margin-top:8px}
+#tvp table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
+#tvp th,#tvp td{padding:3px 8px;text-align:right;border-bottom:1px solid var(--line)}
+#tvp th{position:sticky;top:0;background:#111830;color:var(--mut);font-weight:600}
+#tvp td:first-child,#tvp th:first-child{text-align:left}
 </style>
 </head>
 <body>
@@ -104,7 +127,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
   <div id="sw"><input id="sq" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Search coin" aria-label="Search coin"><div id="sl"></div></div>
   <div id="rc"></div>
  </div>
- <div class="grp seg" id="tf"></div>
+ <div class="grp seg" id="tf"></div><div id="tfd"></div>
  <div class="grp" id="acts">
   <button class="chip ic" id="un" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 20 20"><path d="M7 4L3.5 7.5 7 11M3.5 7.5H12a4 4 0 010 8H8"/></svg></button>
   <button class="chip ic" id="re" title="Redo (Ctrl+Y)" aria-label="Redo"><svg viewBox="0 0 20 20"><path d="M13 4l3.5 3.5L13 11M16.5 7.5H8a4 4 0 000 8h4"/></svg></button>
@@ -141,7 +164,10 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
   <button class="tb" id="cl" title="Delete all drawings of this coin (click twice)"><svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6M8.5 9v5M11.5 9v5"/></svg></button>
   </div>
  </div>
+ <div id="cc2">
  <div id="cw"><canvas id="cv"></canvas><div id="ohlc"></div>
+  <div id="cm" role="menu"></div>
+  <div class="pop" id="tvp"><div class="ph"><b>Table view</b><button class="chip" id="tvx">Close</button></div><p class="mut" id="tvn" style="margin:6px 0 0"></p><div class="tw" id="tvb"></div></div>
   <div id="pb"><span class="pg" id="pbs"></span><span class="pg" id="pbw"><button class="b" data-w="1" title="Thin">1</button><button class="b" data-w="2" title="Normal">2</button><button class="b" data-w="3" title="Thick">3</button></span><span class="pg" id="pbd"><button class="b" data-ds="0" title="Solid">━</button><button class="b" data-ds="1" title="Dashed">╍</button><button class="b" data-ds="2" title="Dotted">┅</button></span><button class="chip" id="pbx" style="display:none" title="Draw the Fib lines on to the right edge">Extend →</button><button class="chip" id="pbe" style="display:none">Edit text</button><button class="chip ic" id="pba" style="display:none" title="Alert on this drawing"><svg viewBox="0 0 20 20"><path d="M5 14.5V9a5 5 0 0110 0v5.5l1.2 1.5H3.8zM8.3 17.5a1.8 1.8 0 003.4 0"/></svg></button><button class="chip del" id="pbr" title="Delete (Del key)">Delete</button></div>
   <button class="chip" id="jump">Latest ▶</button>
   <div class="pop" id="alp">
@@ -168,6 +194,9 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
    <div class="sec">Show</div><div class="opts" id="aps"></div>
    <div style="margin-top:12px"><button class="chip" id="apr">Back to default</button></div>
   </div></div>
+ <div id="rg"><button class="chip" data-rg="1D" title="Last day (5 minute candles)">1D</button><button class="chip" data-rg="5D" title="Last 5 days (30 minute candles)">5D</button><button class="chip" data-rg="1M" title="Last month (2 hour candles)">1M</button><button class="chip" data-rg="3M" title="Last 3 months (6 hour candles)">3M</button><button class="chip" data-rg="6M" title="Last 6 months (12 hour candles)">6M</button><button class="chip" data-rg="YTD" title="This year so far (daily candles)">YTD</button><button class="chip" data-rg="1Y" title="Last year (daily candles)">1Y</button><button class="chip" data-rg="5Y" title="Last 5 years (weekly candles)">5Y</button><button class="chip" data-rg="All" title="All the history (monthly candles)">All</button>
+  <span class="gt"><label for="gdt">Go to</label><input type="date" id="gdt" title="Pick a date and the chart jumps there"></span></div>
+ </div>
 </div>
 <div id="toasts"></div>
 <script>@@CORE@@</script>
@@ -186,10 +215,14 @@ const okSym=s=>/^[A-Z0-9]{3,20}$/.test(s);
 let sel=Object.assign({src:"spot",sym:"BTCUSDT",tf:"15m"},ST("c.sel",{}));
 // coming from the old Technical page: Gold (XAUUSDT) lived on Futures
 if(!localStorage["c.sel"]){const o=ST("t.sel",null);if(o&&okSym(o.sym)){sel.sym=o.sym;sel.src=o.sym=="XAUUSDT"?"fut":"spot";if(TFS.includes(o.tf))sel.tf=o.tf}}
+try{localStorage.removeItem("c.oanda")}catch(e){}
+if(sel.src=="oanda"){sel.src="spot";sel.sym="BTCUSDT"}
 if(!HOSTS[sel.src])sel.src="spot";if(!okSym(sel.sym))sel.sym="BTCUSDT";if(!TFS.includes(sel.tf))sel.tf="15m";
 let REC=ST("c.rec",[{src:"spot",sym:"BTCUSDT"},{src:"spot",sym:"ETHUSDT"},{src:"fut",sym:"XAUUSDT"}]);
 REC=(Array.isArray(REC)?REC:[]).filter(r=>r&&HOSTS[r.src]&&okSym(r.sym)).slice(0,6);
 const saveSel=()=>SV("c.sel",sel);
+{const u=ST("c.ui",{});if(u&&u.snapX===true)UI.snapX=true}const saveUI=()=>SV("c.ui",UI);
+let pend=null;   // a range button waits here for the candles to load
 const dkey=()=>"c.dr."+sel.src+":"+sel.sym;
 const nm=s=>NAMES[s]||s.replace(/USDT$/,"");
 // ---------- data ----------
@@ -204,7 +237,7 @@ let loadId=0,ws=null,wsT=0,pollT=0,liveKey="",oldBusy=0,oldDone=false,oldNext=0;
 function setLive(c,t){const e=$("live");e.className=c;$("lt").textContent=t}
 async function load(){
  const id=++loadId;stopLive();K=[];V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;DR.setSym(dkey());ui();paint();
- try{const a=await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;K=a;MS.msg="";fitView();startLive();paint()}
+ try{const a=await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;K=a;MS.msg="";fitView();applyPend();startLive();paint()}
  catch(e){if(id!==loadId)return;
   if(e&&e.st==400){MS.msg="Binance "+SRCN[sel.src]+" has no coin called "+sel.sym+". Search for another coin.";setLive("","not found");paint();return}
   MS.msg="Could not reach Binance ("+(e&&e.message||e)+"). Retrying in 15 seconds…";setLive("","offline");paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},15000)}}
@@ -252,7 +285,7 @@ function slDraw(mode,total){
  sl.innerHTML=h;sl.classList.add("on");const hi=sl.querySelector("button.hi");if(hi&&slKey)hi.scrollIntoView({block:"nearest"})}
 let slKey=0;
 function slClose(){sl.classList.remove("on")}
-function pickSym(src,sym){if(!okSym(sym))return;const was=sel.src+sel.sym;sel.src=src;sel.sym=sym;REC=REC.filter(r=>!(r.src==src&&r.sym==sym));REC.unshift({src,sym});REC=REC.slice(0,6);SV("c.rec",REC);saveSel();slClose();sq.blur();if(was==src+sym){ui();return}ui();load();loadList(src)}
+function pickSym(src,sym){if(!okSym(sym))return;pend=null;const was=sel.src+sel.sym;sel.src=src;sel.sym=sym;REC=REC.filter(r=>!(r.src==src&&r.sym==sym));REC.unshift({src,sym});REC=REC.slice(0,6);SV("c.rec",REC);saveSel();slClose();sq.blur();if(was==src+sym){ui();return}ui();load();loadList(src)}
 sq.addEventListener("focus",()=>{sq.select();slFill(true)});
 sq.addEventListener("input",slFill);
 sq.addEventListener("blur",()=>{slClose();ui()});
@@ -265,7 +298,9 @@ sl.addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(b)pickS
 // ---------- the top bar ----------
 function ui(){
  $("src").innerHTML=Object.keys(SRCN).map(s=>`<button data-src="${s}" class="${s==sel.src?"on":""}" title="Binance ${SRCN[s]}">${SRCN[s]}</button>`).join("");
- $("tf").innerHTML=TFS.map(t=>`<button data-tf="${t}" class="${t==sel.tf?"on":""}">${TFN[t]}</button>`).join("");
+ {const tb=t=>`<button data-tf="${t}" class="${t==sel.tf?"on":""}">${TFN[t]}</button>`,ex=TFS.filter(t=>!TFMAIN.includes(t));
+  $("tf").innerHTML=TFMAIN.map(tb).join("")+(TFMAIN.includes(sel.tf)?"":tb(sel.tf))+`<span id="tfw"><button id="tfmb" class="chip" title="More timeframes: 3m, 2h, 6h, 8h, 12h, 3D, 1M" aria-label="More timeframes">▾</button></span>`;
+  $("tfd").innerHTML=ex.map(tb).join("")}
  $("rc").innerHTML=REC.map(r=>`<button class="chip ${r.src==sel.src&&r.sym==sel.sym?"on":""}" data-rs="${r.src}" data-rm="${r.sym}" title="${esc(r.sym)} on Binance ${SRCN[r.src]}">${esc(nm(r.sym))}${r.src=="fut"?"<sup>F</sup>":""}</button>`).join("");
  if(document.activeElement!==sq)sq.value=sel.sym}
 const pc=(a,b)=>((a-b)/b*100).toFixed(2)+"%";
@@ -289,6 +324,7 @@ cv.addEventListener("pointerdown",e=>{if(e.button>0)return;const r=cv.getBoundin
  cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:"pan"});
  if(P.size==2){DR.cancel();for(const o of P.values())o.mode="pinch";const [a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y);return}
  if(!K.length||!G.pw)return;
+ if(G.plus&&e.pointerType=="mouse"&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10){P.get(e.pointerId).mode="none";alertAt(py(G.plus.y));return}   // the + on the price scale
  if(x>=G.pw&&y<G.pe){P.get(e.pointerId).mode="axis";ax={y:e.clientY,lo:G.lo,hi:G.hi};return}   // the price numbers: drag to stretch the price scale
  if(DR.down(e,x,y))P.get(e.pointerId).mode="dr";
  paint()});
@@ -298,7 +334,8 @@ cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect(),x=e.cli
   if(o.mode=="axis"){const f=Math.exp((e.clientY-ax.y)/250),c=(ax.lo+ax.hi)/2,h=(ax.hi-ax.lo)/2*f;V.man={lo:c-h,hi:c+h};paint();return}
   if(o.mode=="pan"&&P.size==1){V.vr-=(e.clientX-o.x)/G.pw*V.n;if(V.man){const dp=(e.clientY-o.y)/(G.pp-6)*(G.hi-G.lo);V.man={lo:V.man.lo+dp,hi:V.man.hi+dp}}o.x=e.clientX;o.y=e.clientY;clampView();MS.x=null;paint();return}
   P.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:"pinch"});if(P.size==2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0&&d>0){V.n*=pd/d;pd=d;clampView();paint()}}return}
- MS.x=x;MS.y=y;hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;DR.move(e,x,y);cv.style.cursor=x>=G.pw?"ns-resize":DR.cursor();paint()});
+ MS.x=x;MS.y=y;MS.mouse=e.pointerType=="mouse";hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;DR.move(e,x,y);
+ cv.style.cursor=x>=G.pw?"ns-resize":(G.plus&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10?"pointer":DR.cursor());paint()});
 const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;if(o&&o.mode=="dr")DR.up(e);if(P.size==1)for(const q of P.values())q.mode="pinch"};
 cv.addEventListener("pointerup",upf);cv.addEventListener("pointercancel",upf);
 cv.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse"&&!P.size){MS.x=null;hov=-1;paint()}});
@@ -338,11 +375,13 @@ $("pb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)re
 // the top bar
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.src&&b.dataset.src!=sel.src){sel.src=b.dataset.src;if(LIST[sel.src].length&&!LIST[sel.src].includes(sel.sym))sel.sym="BTCUSDT";saveSel();ui();load();loadList(sel.src)}
- else if(b.dataset.tf&&b.dataset.tf!=sel.tf){sel.tf=b.dataset.tf;saveSel();load()}
+ else if(b.dataset.tf){$("tfd").classList.remove("on");if(b.dataset.tf!=sel.tf){pend=null;sel.tf=b.dataset.tf;saveSel();load()}}
  else if(b.dataset.rm){pickSym(b.dataset.rs,b.dataset.rm)}});
 document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;const t=e.target;if(t&&(t.tagName=="INPUT"||t.tagName=="TEXTAREA"||t.tagName=="SELECT"))return;
  const k=e.key,m=e.ctrlKey||e.metaKey;
- if(k=="Escape"){if(document.querySelector(".pop.on")){closePops();e.preventDefault()}else if(DR.esc())e.preventDefault()}
+ if(k=="Escape"){if(document.querySelector(".pop.on,#cm.on,#tfd.on")){closePops();e.preventDefault()}else if(DR.esc())e.preventDefault()}
+ else if(e.altKey&&e.code=="KeyR"){e.preventDefault();fitView();paint()}
+ else if(e.altKey&&e.code=="KeyA"){e.preventDefault();if(MS.x!=null&&MS.x<G.pw&&MS.y<G.pp)alertAt(py(MS.y));else toast("Move the mouse over the chart where you want the alert, then press Alt+A.")}
  else if(k=="Delete"||k=="Backspace"){if(DR.delSel())e.preventDefault()}
  else if(m&&(k=="z"||k=="Z")){e.preventDefault();e.shiftKey?DR.redo():DR.undo()}
  else if(m&&(k=="y"||k=="Y")){e.preventDefault();DR.redo()}});
@@ -371,7 +410,7 @@ function apSync(){
  const lineOnly=AP.ct=="line"||AP.ct=="area";document.querySelectorAll("#apc .crow").forEach(r=>{const k=r.querySelector("input").dataset.ak;r.style.opacity=(lineOnly?/^(up|dn)/.test(k):k=="line")?.45:1})}
 function apApply(save){apTheme();box.style.background=AP.bg;const o=$("ohlc").style;o.setProperty("--bgc",AP.bg);o.setProperty("--up",AP.up);o.setProperty("--dn",AP.dn);o.setProperty("--mut",TH.light?"#5b6785":"#8b97b8");o.color=TH.tx;
  apSync();if(save)apSave();paint()}
-function closePops(){document.querySelectorAll(".pop.on").forEach(p=>p.classList.remove("on"))}
+function closePops(){document.querySelectorAll(".pop.on,#cm.on,#tfd.on").forEach(p=>p.classList.remove("on"))}
 function popTo(id){const p=$(id),was=p.classList.contains("on");closePops();if(!was)p.classList.add("on")}
 $("apb").onclick=e=>{e.stopPropagation();popTo("ap")};$("shotb").onclick=e=>{e.stopPropagation();popTo("sm")};$("apx").onclick=closePops;
 $("ap").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
@@ -417,6 +456,75 @@ $("alp").addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(m)toast(m,7000)});
 $("al_topic").addEventListener("change",e=>{const m=AL.setTopic(e.target.value);if(m)toast(m,7000)});
 $("al_topic").addEventListener("keydown",e=>e.stopPropagation());
+// ---------- right-click menu, the + on the price scale, ranges, go to date, table view ----------
+// an alert at a price: a horizontal line is drawn there and the alert is armed (it fires when the price gets there from where it is now)
+function alertAt(p){
+ if(!K.length||!(p>0))return;const last=K[K.length-1].c,d=DR.addHL(p);if(!d)return;
+ const m=AL.set(d,sel.src,sel.sym,p>=last?"up":"down");if(m){toast(m);return}
+ const S=AL.S();toast("Alert armed at "+nf(p)+" (when the price "+(p>=last?"goes up to":"comes down to")+" it). Checked about every 5 seconds."+(!S.topic&&!S.browser?" Set where to send it in the Alerts window first.":""),7000);
+ alBadge();drUI()}
+function copyText(s){return new Promise(ok=>{
+ const fb=()=>{try{const t=document.createElement("textarea");t.value=s;t.style.cssText="position:fixed;left:-999px;top:0";document.body.appendChild(t);t.select();const r=document.execCommand("copy");t.remove();ok(!!r)}catch(e){ok(false)}};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(()=>ok(true),fb);else fb()})}
+const cm=$("cm");let cmP=null;
+function cmClose(){cm.classList.remove("on")}
+function cmOpen(x,y){
+ const inP=!!K.length&&x<G.pw&&y<G.pp,p=inP?py(y):null,ps=p!=null?nf(p):"",ni=IND.list().length;cmP=p;
+ let a=[["reset","Reset chart view","Alt+R"]];
+ if(p!=null)a.push(["copy","Copy price "+ps],["alert","Add alert at "+ps,"Alt+A"],["hl","Add horizontal line at "+ps]);
+ a.push("-",["lock",(UI.snapX?"✓ ":"")+"Lock vertical cursor line by time"],["table","Table view"],"-");
+ if(ni)a.push(["rmi","Remove "+ni+" indicator"+(ni>1?"s":"")]);
+ a.push(["ind","Indicators…"],["set","Chart look and colours…"]);
+ cm.innerHTML=a.map(r=>r=="-"?"<hr>":`<button data-cm="${r[0]}"><span>${esc(r[1])}</span>${r[2]?`<kbd>${r[2]}</kbd>`:""}</button>`).join("");
+ closePops();cm.classList.add("on");
+ cm.style.left=Math.max(4,Math.min(x,box.clientWidth-cm.offsetWidth-4))+"px";cm.style.top=Math.max(4,Math.min(y,box.clientHeight-cm.offsetHeight-4))+"px"}
+cv.addEventListener("contextmenu",e=>{e.preventDefault();if(DR.st().busy)return;const r=cv.getBoundingClientRect();cmOpen(e.clientX-r.left,e.clientY-r.top)});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest("#cm"))cmClose();if(!e.target.closest("#tfw,#tfd"))$("tfd").classList.remove("on")},true);
+cm.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.cm,p=cmP;cmClose();
+ if(a=="reset"){fitView();paint()}
+ else if(a=="copy"&&p!=null){const s=nf(p).replace(/,/g,""),ok=await copyText(s);toast(ok?"Price "+s+" copied":"The browser did not allow copying. The price is "+s)}
+ else if(a=="alert"&&p!=null)alertAt(p)
+ else if(a=="hl"&&p!=null)DR.addHL(p)
+ else if(a=="lock"){UI.snapX=!UI.snapX;saveUI();paint()}
+ else if(a=="table")tvOpen()
+ else if(a=="rmi"){IND.list().slice().forEach(x=>IND.remove(x.id))}
+ else if(a=="ind"){closePops();popTo("ip")}
+ else if(a=="set"){closePops();popTo("ap")}});
+
+document.addEventListener("click",e=>{const b=e.target.closest("#tfmb");if(!b)return;const d=$("tfd"),was=d.classList.contains("on");closePops();if(!was){const r=b.getBoundingClientRect();d.style.left=Math.min(r.left,innerWidth-90)+"px";d.style.top=(r.bottom+4)+"px";d.classList.add("on")}});
+// table view: the candles as numbers
+function tvOpen(){
+ const f=t=>{const d=new Date(t);return d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate())+(DAILY(sel.tf)?"":" "+two(d.getHours())+":"+two(d.getMinutes()))},vf=v=>v>=1e9?(v/1e9).toFixed(2)+"B":v>=1e6?(v/1e6).toFixed(2)+"M":v>=1e3?(v/1e3).toFixed(1)+"K":v.toFixed(0);
+ const n=Math.min(K.length,500);let h="<table><thead><tr><th>Time</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Change</th><th>Volume (USDT)</th></tr></thead><tbody>";
+ for(let i=K.length-1;i>=K.length-n;i--){const k=K[i],ch=(k.c-k.o)/k.o*100;h+=`<tr><td>${f(k.t)}</td><td>${nf(k.o)}</td><td>${nf(k.h)}</td><td>${nf(k.l)}</td><td class="${ch>=0?"pos":"neg"}">${nf(k.c)}</td><td class="${ch>=0?"pos":"neg"}">${ch>=0?"+":""}${ch.toFixed(2)}%</td><td>${vf(k.v)}</td></tr>`}
+ $("tvb").innerHTML=h+"</tbody></table>";$("tvn").textContent=nm(sel.sym)+" · "+TFN[sel.tf]+" · the latest "+n+" candles, newest first. Times are in your computer's time zone.";showPop("tvp")}
+$("tvx").onclick=closePops;
+// range buttons: show the last day, week, month ... and pick candles that fit it
+const RANGES={"1D":{tf:"5m",ms:864e5},"5D":{tf:"30m",ms:5*864e5},"1M":{tf:"2h",ms:30*864e5},"3M":{tf:"6h",ms:91*864e5},"6M":{tf:"12h",ms:182*864e5},"YTD":{tf:"1d",ytd:1},"1Y":{tf:"1d",ms:365*864e5},"5Y":{tf:"1w",ms:5*365*864e5},"All":{tf:"1M",all:1}};
+function applyPend(){if(!pend||!K.length)return;const p=pend;pend=null;let n;
+ if(p.all)n=K.length;else n=Math.ceil(p.ms/TFMS[sel.tf]);n=Math.max(20,Math.min(n,K.length));V.n=n;V.vr=K.length-1+Math.round(n*.04);V.man=null;clampView();paint()}
+$("rg").addEventListener("click",e=>{const b=e.target.closest("[data-rg]");if(!b)return;const r=RANGES[b.dataset.rg];if(!r)return;
+ const ms=r.ytd?Date.now()-new Date(new Date().getFullYear(),0,1).getTime():r.ms;pend={ms,all:r.all};
+ if(sel.tf!=r.tf){sel.tf=r.tf;saveSel();load()}else applyPend()});
+// go to a date: older candles are loaded when the date is earlier than what is on the chart
+let gdBusy=0;
+async function goDate(ts){
+ if(!K.length||gdBusy)return;gdBusy=1;const was=loadId;let pages=0;
+ try{
+  if(K[0].t>ts&&!oldDone){toast("Loading older candles…",2500);
+   while(K[0].t>ts&&!oldDone&&K.length<30000&&pages<40&&was==loadId){while(oldBusy)await new Promise(r=>setTimeout(r,60));if(K[0].t<=ts)break;await loadOlder();pages++;if(oldNext>Date.now())break}}
+  if(was!=loadId)return;
+  const dt=TFMS[sel.tf],i=K.findIndex(k=>k.t+dt>ts);
+  if(i<0){toast("That date is after the last candle.");return}
+  if(i==0&&K[0].t>ts)toast("There are no older candles on this timeframe. Showing the first one.",5000);
+  V.vr=i+V.n/2;V.man=null;clampView();paint()}
+ finally{gdBusy=0}}
+$("gdt").max=(d=>d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate()))(new Date());
+$("gdt").addEventListener("change",e=>{const v=e.target.value;if(!/^\d{4}-\d\d-\d\d$/.test(v))return;const t=new Date(v+"T00:00:00").getTime();if(t>0)goDate(t)});
+$("gdt").addEventListener("keydown",e=>e.stopPropagation());
+// the time left on the candle: repaint once a second
+setInterval(()=>{if(K.length&&!document.hidden&&!K[K.length-1].x)paint()},1000);
+
 $("al_br").addEventListener("change",async e=>{const m=await AL.setBrowser(e.target.checked);if(m)toast(m,8000);alRender()});
 // ---------- a picture of the chart ----------
 function shotCanvas(){const dpr=G.dpr,W=G.W,H=G.H,HEAD=36,tmp=document.createElement("canvas");tmp.width=W*dpr;tmp.height=H*dpr;
@@ -445,9 +553,9 @@ steps:[
  rm:["Market aur coin chunein","Spot ya Futures se Binance ki market chunein. Search box mein coin ka naam likhein, jaise SOL, aur list mein se chunein. List mein us market ke tamam USDT coins hote hain. Jo coins aap ne aakhir mein use kiye woh saath mein buttons ban kar rehte hain."],
  ur:["مارکیٹ اور کوائن چنیں","Spot یا Futures سے بائنانس کی مارکیٹ چنیں۔ سرچ باکس میں کوائن کا نام لکھیں، جیسے SOL، اور فہرست میں سے چنیں۔ فہرست میں اس مارکیٹ کے تمام USDT کوائنز ہوتے ہیں۔ جو کوائنز آپ نے آخر میں استعمال کیے وہ ساتھ بٹن بن کر رہتے ہیں۔"]}},
 {hole:()=>[document.getElementById("tf")],t:{
- en:["Pick the timeframe","Each candle covers this much time, from 1m to 1W. Your drawings stay in place when you change the timeframe, so you can mark the 4h levels and then look at the 15m chart."],
- rm:["Timeframe chunein","Har candle itna waqt dikhati hai, 1m se 1W tak. Timeframe badalne par aap ki drawings wahin rehti hain, is liye 4h ke levels laga kar 15m ka chart dekh sakte hain."],
- ur:["ٹائم فریم چنیں","ہر کینڈل اتنا وقت دکھاتی ہے، 1m سے 1W تک۔ ٹائم فریم بدلنے پر آپ کی ڈرائنگز اسی جگہ رہتی ہیں، اس لیے 4h کے لیولز لگا کر 15m کا چارٹ دیکھ سکتے ہیں۔"]}},
+ en:["Pick the timeframe","Each candle covers this much time, from 1m to 1W, and the ▾ button has 3m, 2h, 6h, 8h, 12h, 3D and 1M. Your drawings stay in place when you change the timeframe, so you can mark the 4h levels and then look at the 15m chart."],
+ rm:["Timeframe chunein","Har candle itna waqt dikhati hai, 1m se 1W tak, aur ▾ button mein 3m, 2h, 6h, 8h, 12h, 3D aur 1M hain. Timeframe badalne par aap ki drawings wahin rehti hain, is liye 4h ke levels laga kar 15m ka chart dekh sakte hain."],
+ ur:["ٹائم فریم چنیں","ہر کینڈل اتنا وقت دکھاتی ہے، 1m سے 1W تک، اور ▾ بٹن میں 3m, 2h, 6h, 8h, 12h, 3D اور 1M ہیں۔ ٹائم فریم بدلنے پر آپ کی ڈرائنگز اسی جگہ رہتی ہیں، اس لیے 4h کے لیولز لگا کر 15m کا چارٹ دیکھ سکتے ہیں۔"]}},
 {hole:()=>[document.getElementById("tools")],t:{
  en:["Your drawing tools","Pick a tool on the left, then click on the chart. From the top: Cursor, Horizontal line, Vertical line, Trendline, Ray, Arrow, Parallel channel, Rectangle, Fib retracement, Long/Short position, Measure, Brush and Text. Tracelyt draws nothing for you. The chart is yours."],
  rm:["Drawing tools","Left se tool chunein, phir chart par click karein. Upar se: Cursor, Horizontal line, Vertical line, Trendline, Ray, Arrow, Parallel channel, Rectangle, Fib retracement, Long/Short position, Measure, Brush aur Text. Tracelyt aap ke liye kuch draw nahi karta. Chart aap ka apna hai."],
@@ -460,6 +568,10 @@ steps:[
  en:["Change a drawing","Use the Cursor, then click a drawing to select it. Drag the dots to resize it, or drag the line to move it. A small bar shows colour, thickness, line style, a bell for alerts and Delete. The Delete key works too. Double click a text to edit it."],
  rm:["Drawing badlein","Cursor se kisi drawing par click karke usay chunein. Dots ko drag karke size badlein, ya line ko drag karke hilayein. Aik chhota bar rang, motai, line style, alert ki ghanti aur Delete dikhata hai. Delete key bhi kaam karti hai. Text par double click karke usay edit karein."],
  ur:["ڈرائنگ بدلیں","Cursor سے کسی ڈرائنگ پر کلک کر کے اسے چنیں۔ ڈاٹس کو ڈریگ کر کے سائز بدلیں، یا لائن کو ڈریگ کر کے ہلائیں۔ ایک چھوٹا بار رنگ، موٹائی، لائن اسٹائل، الرٹ کی گھنٹی اور Delete دکھاتا ہے۔ Delete کی بھی کام کرتی ہے۔ ٹیکسٹ پر ڈبل کلک کر کے اسے ایڈٹ کریں۔"]}},
+{hole:()=>[document.getElementById("rg")],t:{
+ en:["Right-click and ranges","Right-click the chart (press and hold on a phone) for a menu: reset the view, copy the price, add an alert or a line at that price, see the candles as a table and more. With a mouse, the small + on the price scale puts an alert at that price. The buttons here show the last day, week, month, year or all the history, and Go to jumps to a date."],
+ rm:["Right-click aur ranges","Chart par right-click karein (phone par press karke rakhein) to menu khulta hai: view reset, price copy, us price par alert ya line, candles ka table aur bahut kuch. Mouse se price scale par chhota + usi price par alert laga deta hai. Yahan ke buttons aakhri din, hafta, mahina, saal ya poori history dikhate hain, aur Go to kisi tareekh par le jata hai."],
+ ur:["رائٹ کلک اور رینجز","چارٹ پر رائٹ کلک کریں (فون پر دبا کر رکھیں) تو مینو کھلتا ہے: ویو ری سیٹ، قیمت کاپی، اسی قیمت پر الرٹ یا لائن، کینڈلز کا ٹیبل اور بہت کچھ۔ ماؤس سے قیمت کے پیمانے پر چھوٹا + اسی قیمت پر الرٹ لگا دیتا ہے۔ یہاں کے بٹن آخری دن، ہفتہ، مہینہ، سال یا پوری ہسٹری دکھاتے ہیں، اور Go to کسی تاریخ پر لے جاتا ہے۔"]}},
 {hole:()=>[document.getElementById("mg"),document.getElementById("cl")],t:{
  en:["Magnet, keep tool, hide, delete all","Magnet snaps your points to the open, high, low or close of the nearest candle. Keep tool stays on the same tool after each drawing. The eye hides or shows all drawings. The bin deletes all drawings of this coin (click it twice)."],
  rm:["Magnet, keep tool, hide, delete all","Magnet aap ke points ko qareeb ki candle ke open, high, low ya close par chipka deta hai. Keep tool har drawing ke baad usi tool par rakhta hai. Aankh sab drawings chhupati ya dikhati hai. Dustbin is coin ki saari drawings delete karta hai (do baar click karein)."],
