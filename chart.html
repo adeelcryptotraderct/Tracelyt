@@ -48,7 +48,7 @@ input:focus{outline:none;border-color:#ff8a2a88}
 #ohlc b{font-weight:700}
 #jump{position:absolute;right:80px;bottom:34px;display:none;z-index:4}
 #te{position:absolute;z-index:8;width:200px;background:#0d1328;border:1px solid #ff8a2a;border-radius:8px;padding:5px 8px}
-#pb{position:absolute;top:36px;left:50%;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:#111830f2;border:1px solid #34447a;border-radius:12px;padding:5px 9px;z-index:6;box-shadow:0 8px 30px #0008;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
+#pb{position:absolute;top:36px;left:50%;transform:translateX(-50%);width:max-content;display:none;gap:8px;align-items:center;background:#111830f2;border:1px solid #34447a;border-radius:12px;padding:5px 9px;z-index:6;box-shadow:0 8px 30px #0008;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
 #pb.on{display:flex}
 #pb .pg{display:flex;gap:3px;align-items:center}
 .sw{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;flex:none}.sw.on{border-color:#fff}
@@ -179,7 +179,16 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 .mc .lv label{display:flex;gap:6px;align-items:center}
 .mc .tfs{display:flex;flex-wrap:wrap;gap:4px;padding:4px 0}
 .mc .note{color:var(--mut);font-size:12px;margin:8px 0 0}
-@media(max-width:560px){.mbx .mb{flex-direction:column}.mbx .mt{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;flex:none}}
+.mc .cc{display:flex;align-items:center;gap:8px}
+.mc .pc{min-width:38px;text-align:right;font-weight:500;color:var(--mut);font-size:12px}
+.mc .fvs{display:flex;flex-direction:column;gap:6px;padding:6px 0}
+.mc .fv{display:flex;align-items:center;gap:10px}
+.mc .fv input[type=number]{width:96px}
+.mc .fvb{display:flex;gap:6px;flex-wrap:wrap;padding:4px 0 8px}
+.mbx .mf select{max-width:170px}
+#pb input[type=color]{width:26px;height:24px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
+#pb input[type=range]{width:68px;accent-color:#ff8a2a}
+@media(max-width:560px){.mc input[type=range]{width:90px}.mc .fv{gap:6px}.mc .fv input[type=number]{width:80px}.mbx .mb{flex-direction:column}.mbx .mt{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;flex:none}}
 #rpb{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:#111830f2;border:1px solid #34447a;border-radius:12px;padding:6px 10px;z-index:7;box-shadow:0 8px 30px #0008;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px)}
 #rpb.on{display:flex}
 @media(max-width:760px){#rpb{left:8px;right:8px;transform:none;max-width:none;bottom:8px}}
@@ -228,7 +237,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
  <div id="cw"><canvas id="cv"></canvas><div id="ohlc"></div>
   <div id="cm" role="menu"></div>
   <div class="pop" id="tvp"><div class="ph"><b>Table view</b><button class="chip" id="tvx">Close</button></div><p class="mut" id="tvn" style="margin:6px 0 0"></p><div class="tw" id="tvb"></div></div>
-  <div id="pb"><span class="pg" id="pbs"></span><span class="pg" id="pbw"><button class="b" data-w="1" title="Thin">1</button><button class="b" data-w="2" title="Normal">2</button><button class="b" data-w="3" title="Thick">3</button></span><span class="pg" id="pbd"><button class="b" data-ds="0" title="Solid">━</button><button class="b" data-ds="1" title="Dashed">╍</button><button class="b" data-ds="2" title="Dotted">┅</button></span><button class="chip" id="pbx" style="display:none" title="Draw the Fib lines on to the right edge">Extend →</button><button class="chip" id="pbe" style="display:none">Edit text</button><button class="chip ic" id="pba" style="display:none" title="Alert on this drawing"><svg viewBox="0 0 20 20"><path d="M5 14.5V9a5 5 0 0110 0v5.5l1.2 1.5H3.8zM8.3 17.5a1.8 1.8 0 003.4 0"/></svg></button><button class="chip ic" id="pbg" title="Settings of this drawing: colours, lines, text, coordinates, which timeframes" aria-label="Drawing settings"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6"/></svg></button><button class="chip ic" id="pbk" title="Make a copy of this drawing" aria-label="Clone"><svg viewBox="0 0 20 20"><rect x="7" y="7" width="9" height="9" rx="1.5"/><path d="M4 12V5a1 1 0 011-1h7"/></svg></button><button class="chip ic" id="pbl" title="Lock this drawing so it cannot be moved by accident" aria-label="Lock"><svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg></button><button class="chip del" id="pbr" title="Delete (Del key)">Delete</button></div>
+  <div id="pb"><span class="pg" id="pbs"></span><span class="pg" id="pbq"><input type="color" id="pbc" title="Pick any colour" aria-label="Pick any colour"><input type="range" id="pbo" min="10" max="100" title="How strong the colour is" aria-label="Opacity"><input type="color" id="pbf" title="Fill colour" aria-label="Fill colour"></span><span class="pg" id="pbw"><button class="b" data-w="1" title="Thin">1</button><button class="b" data-w="2" title="Normal">2</button><button class="b" data-w="3" title="Thick">3</button><button class="b" data-w="4" title="Thickest">4</button></span><span class="pg" id="pbd"><button class="b" data-ds="0" title="Solid">━</button><button class="b" data-ds="1" title="Dashed">╍</button><button class="b" data-ds="2" title="Dotted">┅</button></span><button class="chip" id="pbx" style="display:none" title="Draw the Fib lines on to the right edge">Extend →</button><button class="chip" id="pbe" style="display:none">Edit text</button><button class="chip ic" id="pba" style="display:none" title="Alert on this drawing"><svg viewBox="0 0 20 20"><path d="M5 14.5V9a5 5 0 0110 0v5.5l1.2 1.5H3.8zM8.3 17.5a1.8 1.8 0 003.4 0"/></svg></button><button class="chip ic" id="pbg" title="Settings of this drawing: colours, lines, text, coordinates, which timeframes" aria-label="Drawing settings"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6"/></svg></button><button class="chip ic" id="pbk" title="Make a copy of this drawing" aria-label="Clone"><svg viewBox="0 0 20 20"><rect x="7" y="7" width="9" height="9" rx="1.5"/><path d="M4 12V5a1 1 0 011-1h7"/></svg></button><button class="chip ic" id="pbl" title="Lock this drawing so it cannot be moved by accident" aria-label="Lock"><svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg></button><button class="chip del" id="pbr" title="Delete (Del key)">Delete</button></div>
   <button class="chip" id="jump">Latest ▶</button>
   <div id="rpb"></div>
   <div class="pop" id="cmp"></div>
@@ -397,6 +406,7 @@ cv.addEventListener("pointerdown",e=>{if(e.button>0)return;const r=cv.getBoundin
  cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:"pan"});
  if(P.size==2){DR.cancel();for(const o of P.values())o.mode="pinch";const [a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y);return}
  if(!K.length||!G.pw)return;
+ const ah=alHit(x,y,e.pointerType!="mouse");if(ah){P.get(e.pointerId).mode="none";if(ah.rm){AL.remove(ah.id);toast("Price alert removed.")}else{alRender();showPop("alp")}paint();return}   // the bell tag of a price alert
  if(G.plus&&e.pointerType=="mouse"&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10){P.get(e.pointerId).mode="none";alertAt(py(G.plus.y));return}   // the + on the price scale
  if(MS.rp=="pick"&&x<G.pw){P.get(e.pointerId).mode="none";rpPick(x);return}
  if(x>=G.pw&&y<G.pe){P.get(e.pointerId).mode="axis";ax={y:e.clientY,lo:G.lo,hi:G.hi};return}   // the price numbers: drag to stretch the price scale
@@ -409,7 +419,7 @@ cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect(),x=e.cli
   if(o.mode=="pan"&&P.size==1){V.vr-=(e.clientX-o.x)/G.pw*V.n;if(V.man){const dp=(e.clientY-o.y)/(G.pp-6)*(G.hi-G.lo);V.man={lo:V.man.lo+dp,hi:V.man.hi+dp}}o.x=e.clientX;o.y=e.clientY;clampView();MS.x=null;paint();return}
   P.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:"pinch"});if(P.size==2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0&&d>0){V.n*=pd/d;pd=d;clampView();paint()}}return}
  MS.x=x;MS.y=y;MS.mouse=e.pointerType=="mouse";hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;DR.move(e,x,y);
- cv.style.cursor=x>=G.pw?"ns-resize":(G.plus&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10?"pointer":DR.cursor());paint()});
+ cv.style.cursor=alHit(x,y,e.pointerType!="mouse")?"pointer":x>=G.pw?"ns-resize":(G.plus&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10?"pointer":DR.cursor());paint()});
 const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;if(o&&o.mode=="dr")DR.up(e);if(P.size==1)for(const q of P.values())q.mode="pinch"};
 cv.addEventListener("pointerup",upf);cv.addEventListener("pointercancel",upf);
 cv.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse"&&!P.size){MS.x=null;hov=-1;paint()}});
@@ -431,6 +441,9 @@ function drUI(light){
    document.querySelectorAll("#pbd .b").forEach(b=>b.classList.toggle("on",+b.dataset.ds==ds));
    const TG=TOOLS[d.k];$("pbw").style.display=$("pbd").style.display=d.k=="fib"||d.k=="text"||d.k=="pos"||d.k=="emoji"||d.k=="plabel"||d.k=="callout"?"none":"";
    $("pbs").style.display=d.k=="fib"||d.k=="pos"||d.k=="emoji"?"none":"";
+   const lo=typeof d.lo=="number"?d.lo:d.k=="brush"&&d.hi?.32:1,fl=!!TG&&!!TG.fill&&!TG.text&&!TG.emo&&d.k!="plabel"||d.k=="rect"||d.k=="chan",col=d.k=="pos"||d.k=="emoji";
+   const ae=document.activeElement;$("pbc").style.display=col?"none":"";$("pbo").style.display=col||d.k=="text"||d.k=="plabel"||(TG&&TG.text)?"none":"";$("pbf").style.display=fl?"":"none";
+   if(ae!==$("pbc"))$("pbc").value=d.c;if(ae!==$("pbo"))$("pbo").value=Math.round(lo*100);if(ae!==$("pbf"))$("pbf").value=HEXC.test(d.fc||"")?d.fc:d.c;
    $("pbx").style.display=d.k=="fib"||(TG&&TG.ext)?"":"none";$("pbx").classList.toggle("on",!!d.ext);
    $("pbe").style.display=d.k=="text"||(TG&&TG.text)?"":"none";$("pbl").classList.toggle("on",!!d.lk);
    $("pba").style.display=AL.MODES[d.k]?"":"none";$("pba").classList.toggle("on",!!AL.find(d.id,sel.src,sel.sym))}}
@@ -448,6 +461,9 @@ $("pb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)re
  if(b.dataset.c)DR.prop("c",b.dataset.c);else if(b.dataset.w)DR.prop("w",+b.dataset.w);else if(b.dataset.ds!=null)DR.prop("s",+b.dataset.ds);
  else if(b.id=="pbx")DR.prop("ext");else if(b.id=="pbe")DR.editSel();else if(b.id=="pbr")DR.delSel();
  else if(b.id=="pbg"){const d=DR.st().sel;if(d)dsOpen(d.id,"st")}else if(b.id=="pbk"){const d=DR.st().sel;if(d&&!DR.clone(d.id))toast("You can keep up to 300 drawings for one coin.")}else if(b.id=="pbl"){const d=DR.st().sel;if(d)DR.field(d.id,"lk",!d.lk)}});
+const pbSet=(e,quiet)=>{const t=e.target,s=DR.st().sel;if(!s||!t.id)return;
+ if(t.id=="pbc")DR.field(s.id,"c",t.value,quiet);else if(t.id=="pbf")DR.props(s.id,{fc:t.value,fb:true},quiet);else if(t.id=="pbo")DR.field(s.id,"lo",+t.value/100,quiet)};
+$("pb").addEventListener("input",e=>pbSet(e,true));$("pb").addEventListener("change",e=>pbSet(e,false));
 // the top bar
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.src&&b.dataset.src!=sel.src){sel.src=b.dataset.src;if(LIST[sel.src].length&&!LIST[sel.src].includes(sel.sym))sel.sym="BTCUSDT";saveSel();ui();load();loadList(sel.src)}
@@ -522,7 +538,7 @@ function alRender(){const d=DR.st().sel,S=AL.S();let h="";
  if(document.activeElement!==$("al_topic"))$("al_topic").value=S.topic;$("al_br").checked=!!S.browser}
 function alBadge(){const n=AL.armed();$("alb").innerHTML="Alerts"+(n?`<span class="badge">${n}</span>`:"")}
 function showPop(id){closePops();$(id).classList.add("on")}
-AL.on(()=>{alBadge();if($("alp").classList.contains("on"))alRender();drUI(true)});AL.say(m=>toast(m,15000));
+AL.on(()=>{alBadge();if($("alp").classList.contains("on"))alRender();drUI(true);paint()});AL.say(m=>toast(m,15000));
 $("alb").onclick=e=>{e.stopPropagation();const was=$("alp").classList.contains("on");closePops();if(!was){alRender();$("alp").classList.add("on")}};
 $("pba").onclick=e=>{e.stopPropagation();alRender();showPop("alp")};$("alx").onclick=closePops;
 $("alp").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;let m="";
@@ -534,12 +550,12 @@ $("alp").addEventListener("click",async e=>{const b=e.target.closest("button");i
 $("al_topic").addEventListener("change",e=>{const m=AL.setTopic(e.target.value);if(m)toast(m,7000)});
 $("al_topic").addEventListener("keydown",e=>e.stopPropagation());
 // ---------- right-click menu, the + on the price scale, ranges, go to date, table view ----------
-// an alert at a price: a horizontal line is drawn there and the alert is armed (it fires when the price gets there from where it is now)
+// an alert at a price: nothing is drawn on the chart. A small bell tag shows on the price scale, and the alert fires when the price gets there from where it is now
 function alertAt(p){
- if(!K.length||!(p>0))return;const last=K[K.length-1].c,d=DR.addHL(p);if(!d)return;
- const m=AL.set(d,sel.src,sel.sym,p>=last?"up":"down");if(m){toast(m);return}
+ if(!K.length||!(p>0))return;if(MS.rpOn){toast("Alerts are not set while the replay is on. Exit the replay first.");return}
+ const last=K[K.length-1].c,m=AL.setPrice(sel.src,sel.sym,p,last);if(m){toast(m);return}
  const S=AL.S();toast("Alert armed at "+nf(p)+" (when the price "+(p>=last?"goes up to":"comes down to")+" it). Checked about every 5 seconds."+(!S.topic&&!S.browser?" Set where to send it in the Alerts window first.":""),7000);
- alBadge();drUI()}
+ alBadge();paint()}
 function copyText(s){return new Promise(ok=>{
  const fb=()=>{try{const t=document.createElement("textarea");t.value=s;t.style.cssText="position:fixed;left:-999px;top:0";document.body.appendChild(t);t.select();const r=document.execCommand("copy");t.remove();ok(!!r)}catch(e){ok(false)}};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(()=>ok(true),fb);else fb()})}
@@ -643,9 +659,9 @@ steps:[
  rm:["Chart par draw karein","Trendline, ray, rectangle, Fib ya measure ke do points hote hain: pehle point se doosre tak drag karein, ya pehle par click karein, mouse hilayein aur doosre par click karein. Horizontal line, vertical line aur text ke liye aik click kafi hai. Parallel channel ki doosri line ke liye teesra click chahiye. Position mein entry se target tak drag karein, stop khud lag jata hai. Brush button dabaye rakhne par hath se draw karta hai. Chart ko drag karke hilayein, mouse wheel se zoom karein, aur daayein taraf price ke numbers ko drag karke price scale kheenchein. Double click se taaza candles wapas aa jati hain."],
  ur:["چارٹ پر ڈرا کریں","ٹرینڈ لائن، ray، rectangle، Fib یا measure کے دو پوائنٹ ہوتے ہیں: پہلے پوائنٹ سے دوسرے تک ڈریگ کریں، یا پہلے پر کلک کریں، ماؤس ہلائیں اور دوسرے پر کلک کریں۔ Horizontal line، vertical line اور text کے لیے ایک کلک کافی ہے۔ Parallel channel کی دوسری لائن کے لیے تیسرا کلک چاہیے۔ Position میں انٹری سے ٹارگٹ تک ڈریگ کریں، اسٹاپ خود لگ جاتا ہے۔ Brush بٹن دبائے رکھنے پر ہاتھ سے ڈرا کرتا ہے۔ چارٹ کو ڈریگ کر کے ہلائیں، ماؤس وہیل سے زوم کریں، اور دائیں طرف قیمت کے نمبروں کو ڈریگ کر کے پرائس اسکیل کھینچیں۔ ڈبل کلک سے تازہ کینڈلز واپس آ جاتی ہیں۔"]}},
 {hole:()=>[document.getElementById("cw")],t:{
- en:["Change a drawing","Use the Cursor, then click a drawing to select it. Drag the dots to resize it, or drag the line to move it. A small bar shows colour, thickness, line style, a bell for alerts, a gear, Clone, Lock and Delete. The gear opens the full settings of that drawing: colours, text, exact prices and dates, and the timeframes where it shows. Right-click a drawing for the same actions. The Delete key works too. Double click a text to edit it."],
- rm:["Drawing badlein","Cursor se kisi drawing par click karke usay chunein. Dots ko drag karke size badlein, ya line ko drag karke hilayein. Aik chhota bar rang, motai, line style, alert ki ghanti, gear, Clone, Lock aur Delete dikhata hai. Gear us drawing ki poori settings kholta hai: rang, text, theek price aur tareekh, aur woh timeframes jin par woh nazar aaye. Drawing par right-click se bhi yehi kaam hote hain. Delete key bhi kaam karti hai. Text par double click karke usay edit karein."],
- ur:["ڈرائنگ بدلیں","Cursor سے کسی ڈرائنگ پر کلک کر کے اسے چنیں۔ ڈاٹس کو ڈریگ کر کے سائز بدلیں، یا لائن کو ڈریگ کر کے ہلائیں۔ ایک چھوٹا بار رنگ، موٹائی، لائن اسٹائل، الرٹ کی گھنٹی، گیئر، Clone، Lock اور Delete دکھاتا ہے۔ گیئر اس ڈرائنگ کی پوری سیٹنگز کھولتا ہے: رنگ، ٹیکسٹ، درست قیمت اور تاریخ، اور وہ ٹائم فریمز جن پر وہ نظر آئے۔ ڈرائنگ پر رائٹ کلک سے بھی یہی کام ہوتے ہیں۔ Delete کی بھی کام کرتی ہے۔ ٹیکسٹ پر ڈبل کلک کر کے اسے ایڈٹ کریں۔"]}},
+ en:["Change a drawing","Use the Cursor, then click a drawing to select it. Drag the dots to resize it, or drag the line to move it. A small bar shows colours (and any colour you pick, with a see-through slider), thickness, line style, a bell for alerts, a gear, Clone, Lock and Delete. The gear opens the full settings of that drawing, like on the big charting sites: extend a line left or right, arrow heads, price labels, numbers, a text on the line, border and background colours, the Fib levels list, the position size calculator, exact prices and dates, and the timeframes where it shows. The Template list at the bottom keeps the look as the usual look of that tool. Right-click a drawing for the same actions. The Delete key works too. Double click a text to edit it."],
+ rm:["Drawing badlein","Cursor se kisi drawing par click karke usay chunein. Dots ko drag karke size badlein, ya line ko drag karke hilayein. Aik chhota bar rang (aur koi bhi rang chunne ka picker, see-through slider), motai, line style, alert ki ghanti, gear, Clone, Lock aur Delete dikhata hai. Gear us drawing ki poori settings kholta hai, bade charting sites jaisi: line ko left ya right extend karna, arrow heads, price labels, numbers, line par text, border aur background ke rang, Fib levels ki list, position size calculator, theek price aur tareekh, aur woh timeframes jin par woh nazar aaye. Neeche ki Template list us shakal ko us tool ki aam shakal bana deti hai. Drawing par right-click se bhi yehi kaam hote hain. Delete key bhi kaam karti hai. Text par double click karke usay edit karein."],
+ ur:["ڈرائنگ بدلیں","Cursor سے کسی ڈرائنگ پر کلک کر کے اسے چنیں۔ ڈاٹس کو ڈریگ کر کے سائز بدلیں، یا لائن کو ڈریگ کر کے ہلائیں۔ ایک چھوٹا بار رنگ (اور کوئی بھی رنگ چننے کا picker، شفافیت کا سلائیڈر)، موٹائی، لائن اسٹائل، الرٹ کی گھنٹی، گیئر، Clone، Lock اور Delete دکھاتا ہے۔ گیئر اس ڈرائنگ کی پوری سیٹنگز کھولتا ہے، بڑی چارٹنگ سائٹس جیسی: لائن کو بائیں یا دائیں extend کرنا، تیر، price labels، نمبرز، لائن پر ٹیکسٹ، بارڈر اور بیک گراؤنڈ کے رنگ، Fib لیولز کی فہرست، position size calculator، درست قیمت اور تاریخ، اور وہ ٹائم فریمز جن پر وہ نظر آئے۔ نیچے کی Template فہرست اس شکل کو اس ٹول کی عام شکل بنا دیتی ہے۔ ڈرائنگ پر رائٹ کلک سے بھی یہی کام ہوتے ہیں۔ Delete کی بھی کام کرتی ہے۔ ٹیکسٹ پر ڈبل کلک کر کے اسے ایڈٹ کریں۔"]}},
 {hole:()=>[document.getElementById("rg")],t:{
  en:["Right-click and ranges","Right-click the chart (press and hold on a phone) for a menu: reset the view, copy the price, add an alert or a line at that price, see the candles as a table and more. With a mouse, the small + on the price scale puts an alert at that price. The buttons here show the last day, week, month, year or all the history, and Go to jumps to a date."],
  rm:["Right-click aur ranges","Chart par right-click karein (phone par press karke rakhein) to menu khulta hai: view reset, price copy, us price par alert ya line, candles ka table aur bahut kuch. Mouse se price scale par chhota + usi price par alert laga deta hai. Yahan ke buttons aakhri din, hafta, mahina, saal ya poori history dikhate hain, aur Go to kisi tareekh par le jata hai."],
