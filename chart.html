@@ -22,13 +22,26 @@ button,select,input{font:inherit;color:inherit}
 input[type=text],input:not([type]){background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-width:0}
 input:focus{outline:none;border-color:#ff8a2a88}
 #sy{gap:8px}
-#sw{position:relative}#sq{width:128px;text-transform:uppercase;font-weight:600}
-#sl{position:absolute;top:100%;left:0;margin-top:4px;min-width:230px;max-height:min(440px,70vh);overflow-y:auto;background:#111830;border:1px solid #34447a;border-radius:10px;padding:4px;display:none;z-index:30;box-shadow:0 12px 40px #000a}
-#sl.on{display:block}
-#sl button{display:flex;width:100%;justify-content:space-between;gap:14px;text-align:left;background:none;border:0;border-radius:7px;padding:5px 8px;cursor:pointer;color:var(--tx)}
-#sl button:hover,#sl button.hi{background:#ff8a2a1f}
-#sl .none{padding:6px 8px;color:var(--mut)}
-#sl .hd{padding:6px 8px 4px;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em;position:sticky;top:-4px;background:#111830;z-index:1}
+#sw{position:relative;display:flex;align-items:center}#sq{width:172px;font-weight:600;cursor:pointer;padding-right:62px;text-overflow:ellipsis}
+#sq:hover{border-color:#34447a}#sxl{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--mut);pointer-events:none;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg button.na,#tfd button.na{opacity:.32}
+.mbx.sd{width:min(640px,100%);height:min(600px,100%)}.mbx.sm{width:min(380px,100%);height:auto}
+.sdw{display:flex;flex-direction:column;min-height:0;flex:1}
+.sdh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.sdh svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round}
+.sdh input{flex:1;border:0;background:none;font-size:16px;font-weight:600;text-transform:uppercase;padding:4px 2px}.sdh input:focus{border:0}
+.sdf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+.sdf select{background:#0a0f1e;border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:5px 8px;margin-left:auto}
+.sdl{flex:1;min-height:0;overflow-y:auto;padding:6px}
+.sdr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-radius:9px;padding:7px 10px;cursor:pointer;color:var(--tx)}
+.sdr:hover,.sdr.hi{background:#ff8a2a1f}
+.sdr .ci{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-style:normal;font-size:11px;font-weight:700;color:#fff;letter-spacing:.02em}
+.sdr .sm{display:flex;flex-direction:column;min-width:0;flex:1}.sdr .sm b{font-size:14px;color:#ffd2a8}.sdr .sm small{color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdr .ex{flex:none;color:var(--mut);font-size:12px}
+.sdz{padding:26px 12px;text-align:center;color:var(--mut)}.sdn{padding:7px 14px;border-top:1px solid var(--line);color:var(--mut);font-size:11.5px}
+.tdw{padding:16px 18px}.tdh{font-weight:700;margin-bottom:10px}.tdw input{width:100%;font-size:18px;font-weight:700;padding:8px 10px;box-sizing:border-box}
+.tdp{margin:10px 0 4px;min-height:18px;color:var(--mut)}.tdp.good{color:#7fd6a3}.tdp.bad{color:#ff8f8f}.tdn{color:var(--mut);font-size:11.5px;line-height:1.5}
+#rc .xn{font-size:9px;color:var(--mut);margin-left:3px}
 #rc{display:flex;gap:4px;flex-wrap:wrap}
 #rc .chip{padding:3px 8px;font-size:12px}#rc sup{font-size:9px;color:var(--ac);margin-left:1px}
 #live{font-size:11px;display:flex;gap:6px;align-items:center;color:var(--mut);margin-left:auto}
@@ -218,8 +231,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 <div id="bar">
  <button class="chip ic" id="mnb" type="button" style="display:none" title="Menu: Binance Spot, Futures, Bybit, Orderflow, Journal and Help" aria-label="Open the menu"><svg viewBox="0 0 20 20"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13"/></svg></button>
  <div class="grp" id="sy">
-  <div class="grp seg" id="src"><button data-src="spot">Spot</button><button data-src="fut">Futures</button></div>
-  <div id="sw"><input id="sq" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Search coin" aria-label="Search coin or market chart"><div id="sl"></div></div>
+  <div id="sw"><input id="sq" type="text" readonly autocomplete="off" spellcheck="false" placeholder="Search" title="Search any coin on any exchange (or just start typing on the chart)" aria-label="Symbol search"><span id="sxl"></span></div>
   <div id="rc"></div>
  </div>
  <div class="grp seg" id="tf"></div><div id="tfd"></div>
@@ -302,11 +314,12 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 <script>@@ALERT@@</script>
 <script>@@MORE@@</script>
 <script>@@IDX@@</script>
+<script>@@EX@@</script>
 <script>
 "use strict";
 // ---------- settings ----------
-const SRCN={spot:"Spot",fut:"Futures",idx:"Indices"},NAMES={XAUUSDT:"Gold"};
-const srcTitle=s=>s=="idx"?"Crypto market charts: TOTAL, TOTAL2, BTC.D ... calculated by Tracelyt":"Binance "+SRCN[s];
+const NAMES={XAUUSDT:"Gold"};
+const srcTitle=s=>s=="idx"?"Crypto market charts: TOTAL, TOTAL2, BTC.D ... calculated by Tracelyt":EX.srcName(s);
 const HOSTS={spot:["https://api.binance.com/api/v3","https://data-api.binance.vision/api/v3"],fut:["https://fapi.binance.com/fapi/v1"]};
 const WSU={spot:"wss://stream.binance.com:9443/stream",fut:"wss://fstream.binance.com/market/stream"};
 const LISTU={spot:["https://api.binance.com/api/v3/ticker/price?symbolStatus=TRADING","https://api.binance.com/api/v3/ticker/price","https://data-api.binance.vision/api/v3/ticker/price"],fut:["https://fapi.binance.com/fapi/v1/ticker/price"]};
@@ -317,23 +330,25 @@ let sel=Object.assign({src:"spot",sym:"BTCUSDT",tf:"15m"},ST("c.sel",{}));
 if(!localStorage["c.sel"]){const o=ST("t.sel",null);if(o&&okSym(o.sym)){sel.sym=o.sym;sel.src=o.sym=="XAUUSDT"?"fut":"spot";if(TFS.includes(o.tf))sel.tf=o.tf}}
 try{localStorage.removeItem("c.oanda")}catch(e){}
 if(sel.src=="oanda"){sel.src="spot";sel.sym="BTCUSDT"}
-if(sel.src=="idx"){if(!IDX.has(sel.sym))sel.sym="TOTAL"}else{if(!HOSTS[sel.src])sel.src="spot";if(!okSym(sel.sym))sel.sym="BTCUSDT"}if(!TFS.includes(sel.tf))sel.tf="15m";
+if(sel.src=="idx"){if(!IDX.has(sel.sym))sel.sym="TOTAL"}else{if(!EX.ok(sel.src))sel.src="spot";if(!okSym(sel.sym))sel.sym="BTCUSDT"}if(!TFS.includes(sel.tf))sel.tf="15m";
+if(sel.src!="idx"&&!EX.tfOk(sel.src,sel.tf))sel.tf=EX.nearTf(sel.src,sel.tf);
 const LASTC=Object.assign({coin:{src:"spot",sym:"BTCUSDT"},idx:"TOTAL"},ST("c.lastc",{}));
 if(sel.src!="idx")LASTC.coin={src:sel.src,sym:sel.sym};else LASTC.idx=sel.sym;
 let REC=ST("c.rec",[{src:"spot",sym:"BTCUSDT"},{src:"spot",sym:"ETHUSDT"},{src:"fut",sym:"XAUUSDT"}]);
-REC=(Array.isArray(REC)?REC:[]).filter(r=>r&&(r.src=="idx"?IDX.has(r.sym):HOSTS[r.src]&&okSym(r.sym))).slice(0,6);
+REC=(Array.isArray(REC)?REC:[]).filter(r=>r&&(r.src=="idx"?IDX.has(r.sym):EX.ok(r.src)&&okSym(r.sym))).slice(0,6);
 const saveSel=()=>SV("c.sel",sel);
 let pend=null;   // a range button waits here for the candles to load
 const dkey=()=>"c.dr."+sel.src+":"+sel.sym;
 const nm=s=>NAMES[s]||(IDX.has(s)?IDX.name(s):s.replace(/USDT$/,""));
 // ---------- data ----------
-async function getK(src,sym,tf,limit,end){
+async function getKB(src,sym,tf,limit,end){
  let err=null;
  for(const h of HOSTS[src]){try{const r=await fetch(h+"/klines?symbol="+sym+"&interval="+tf+"&limit="+limit+(end?"&endTime="+end:""));
   if(!r.ok){err=new Error("HTTP "+r.status);err.st=r.status;if(r.status==400)break;continue}
   const a=await r.json(),now=Date.now();if(!Array.isArray(a))throw new Error("bad data");
   return a.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[7]||0,bv:+x[5]||0,ct:+x[6],x:+x[6]<=now}))}catch(e){err=e}}
  throw err||new Error("no host")}
+const getK=(src,sym,tf,limit,end)=>EX.k(src,sym,tf,limit,end);   // Binance goes through getKB, the other exchanges through their own adapter (chart-ex.js)
 let loadId=0,ws=null,wsT=0,pollT=0,liveKey="",oldBusy=0,oldDone=false,oldNext=0;
 function setLive(c,t){const e=$("live");e.className=c;$("lt").textContent=t}
 async function load(){
@@ -341,8 +356,9 @@ async function load(){
  try{const a=sel.src=="idx"?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;K=a;MS.msg="";if(sel.src=="idx")G.pd=0;else calcPD();fitView();applyPend();startLive();cmpReload();paint()}
  catch(e){if(id!==loadId)return;
   if(sel.src=="idx"){MS.msg="Could not work out "+IDX.name(sel.sym)+": "+(e&&e.message||e)+". Trying again in 20 seconds…";setLive("","offline");paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},20000);return}
-  if(e&&e.st==400){MS.msg="Binance "+SRCN[sel.src]+" has no coin called "+sel.sym+". Search for another coin.";setLive("","not found");paint();return}
-  MS.msg="Could not reach Binance ("+(e&&e.message||e)+"). Retrying in 15 seconds…";setLive("","offline");paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},15000)}}
+  if(e&&e.tf){MS.msg=e.message+". Pick another time frame.";setLive("","no candles");paint();return}
+  if(e&&e.st==400){MS.msg=EX.srcName(sel.src)+" has no coin called "+sel.sym+(e.api&&e.message?" ("+e.message+")":"")+". Search for another coin.";setLive("","not found");paint();return}
+  MS.msg="Could not reach "+EX.srcName(sel.src)+" ("+(e&&e.message||e)+"). Retrying in 15 seconds…";setLive("","offline");paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},15000)}}
 // when you move to the left edge, older candles are loaded (1000 at a time)
 function needOld(){return K.length&&!MS.rpOn&&!oldBusy&&!oldDone&&K.length<30000&&V.vr-V.n<8&&!MS.msg&&Date.now()>oldNext}
 async function loadOlder(){oldBusy=1;const id=loadId;
@@ -354,6 +370,7 @@ function stopLive(){if(idxStop){idxStop();idxStop=null}clearTimeout(wsT);clearIn
 function startLive(){
  const key=sel.src+sel.sym+"|"+sel.tf,sym=sel.sym,tf=sel.tf,src=sel.src;liveKey=key;let tries=0;
  if(src=="idx"){setLive("poll","calculating (5s)");idxStop=IDX.live(sym,tf,a=>{if(liveKey!==key)return;for(const k of a)feed(k)},ok=>{if(liveKey===key)setLive(ok?"ok":"poll",ok?"live (5s)":"offline, trying again")});return}
+ if(EX.exOf(src)!="binance"){const ms=EX.poll(src);setLive("poll","polling ("+ms/1000+"s)");pollT=setInterval(async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}},ms);return}   // the other exchanges: ask for the newest candles every few seconds
  const poll=()=>{if(pollT)return;setLive("poll","polling (5s)");pollT=setInterval(async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}},5000)};
  const open=()=>{if(liveKey!==key)return;let w;try{w=new WebSocket(WSU[src])}catch(e){return poll()}ws=w;
   w.onopen=()=>{clearInterval(pollT);pollT=0;tries=0;setLive("ok","live");w.send(JSON.stringify({method:"SUBSCRIBE",params:[sym.toLowerCase()+"@kline_"+tf],id:1}))};
@@ -368,51 +385,28 @@ function feed(k){const L=K.length;if(!L||MS.rpOn)return;const last=K[L-1];
  if(AL.armed()&&sel.src!="idx")AL.tick(sel.src,sel.sym,k.c);
  paint()}
 // ---------- the coin list ----------
-const LC=ST("c.ls",{});let LIST={spot:(LC.spot&&LC.spot.v)||[],fut:(LC.fut&&LC.fut.v)||[],idx:IDX.syms};
-async function loadList(src){if(src=="idx")return;const c=LC[src];if(c&&c.v&&c.v.length&&Date.now()-c.at<216e5)return;
+const LC=ST("c.ls2",{});let LIST={spot:(LC.spot&&LC.spot.v)||[],fut:(LC.fut&&LC.fut.v)||[],idx:IDX.syms};for(const s of EX.SRCS)if(!LIST[s])LIST[s]=[];
+async function loadList(src){if(src=="idx"||EX.exOf(src)!="binance")return;const c=LC[src];if(c&&c.v&&c.v.length&&Date.now()-c.at<216e5)return;
  for(const u of LISTU[src]){try{const r=await fetch(u);if(!r.ok)continue;const a=await r.json();if(!Array.isArray(a))continue;
-  const v=Array.from(new Set(a.map(x=>x&&x.symbol).filter(s=>typeof s=="string"&&/^[A-Z0-9]{2,}USDT$/.test(s)))).sort();
-  if(v.length){LIST[src]=v;LC[src]={at:Date.now(),v};SV("c.ls",LC);if(sl.classList.contains("on"))slFill(!sq.value);return}}catch(e){}}}
-const sq=$("sq"),sl=$("sl");let slHi=-1,slItems=[];
-// the search list: with nothing typed, the popular coins come first and then every coin of this market (scroll for the rest)
-let slPop=0,slMode="all";
-function slFill(all){
- if(sel.src=="idx"){const raw=all===true?"":sq.value.toUpperCase().trim(),q=raw.replace(/[^A-Z0-9]/g,"");
-  slItems=IDX.syms.filter(s=>!q||s.includes(q)||IDX.name(s).replace(/[^A-Z0-9]/g,"").includes(q)||IDX.desc(s).toUpperCase().includes(raw));slHi=slItems.length?0:-1;slMode=q?"":"all";slDraw(slMode,IDX.syms.length);return}
- const q=all===true?"":sq.value.toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/USDT$/,""),L=LIST[sel.src].length?LIST[sel.src]:BASIC;let a;slPop=0;
- if(!q){const b=BASIC.filter(s=>L.includes(s)),rest=L.filter(s=>!b.includes(s));slPop=b.length;a=b.concat(rest)}
- else{const st=[],ct=[];for(const s of L){const b=s.slice(0,-4);if(b.startsWith(q))st.push(s);else if(b.includes(q))ct.push(s)}st.sort((x,y)=>x.length-y.length||(x<y?-1:1));a=st.concat(ct)}
- slItems=a.slice(0,900);slHi=slItems.length?0:-1;slMode=q?"":"all";slDraw(slMode,L.length)}
-function slItem(s,i){return`<button data-pk="${s}" class="${i==slHi?"hi":""}"><span>${esc(nm(s))}</span><span class="mut">${NAMES[s]?esc(s):"USDT"}</span></button>`}
-function slDraw(mode,total){
- if(sel.src=="idx"){sl.innerHTML=slItems.length?`<div class="hd">Crypto market charts (worked out by Tracelyt)</div>`+slItems.map((s,i)=>`<button data-pk="${s}" class="${i==slHi?"hi":""}"><span>${esc(IDX.name(s))}</span><span class="mut" style="text-align:right;max-width:260px">${esc(IDX.desc(s))}</span></button>`).join(""):`<div class="none">No market chart with that name.</div>`;sl.classList.add("on");const hi=sl.querySelector("button.hi");if(hi&&slKey)hi.scrollIntoView({block:"nearest"});return}
- if(!slItems.length){sl.innerHTML=`<div class="none">No coin found. Press Enter to try ${esc(sq.value.toUpperCase())||"it"} anyway.</div>`;sl.classList.add("on");return}
- const m=LIST[sel.src].length?"":" (basic list, the full list is loading)";let h="";
- if(mode=="all"){h+=slPop?`<div class="hd">Popular</div>`:"";slItems.forEach((s,i)=>{if(i==slPop&&slPop)h+=`<div class="hd">All ${total} coins on Binance ${SRCN[sel.src]}${m}</div>`;h+=slItem(s,i)})}
- else{h+=`<div class="hd">${slItems.length>=900?"900+":slItems.length} found</div>`+slItems.map(slItem).join("")}
- sl.innerHTML=h;sl.classList.add("on");const hi=sl.querySelector("button.hi");if(hi&&slKey)hi.scrollIntoView({block:"nearest"})}
-let slKey=0;
-function slClose(){sl.classList.remove("on")}
-function pickSym(src,sym){if(src=="idx"?!IDX.has(sym):!okSym(sym))return;pend=null;const was=sel.src+sel.sym;sel.src=src;sel.sym=sym;if(src=="idx")LASTC.idx=sym;else LASTC.coin={src,sym};SV("c.lastc",LASTC);REC=REC.filter(r=>!(r.src==src&&r.sym==sym));REC.unshift({src,sym});REC=REC.slice(0,6);SV("c.rec",REC);saveSel();slClose();sq.blur();if(was==src+sym){ui();return}ui();load();loadList(src)}
-sq.addEventListener("focus",()=>{sq.select();slFill(true)});
-sq.addEventListener("input",slFill);
-sq.addEventListener("blur",()=>{slClose();ui()});
-sq.addEventListener("keydown",e=>{e.stopPropagation();
- if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();if(!sl.classList.contains("on"))slFill(true);else if(slItems.length){slHi=(slHi+(e.key=="ArrowDown"?1:-1)+slItems.length)%slItems.length;slKey=1;const t=sl.scrollTop;slDraw(slMode,LIST[sel.src].length);sl.scrollTop=t;slKey=0;const h=sl.querySelector("button.hi");if(h)h.scrollIntoView({block:"nearest"})}}
- else if(e.key=="Enter"){e.preventDefault();const q=sq.value.toUpperCase().replace(/[^A-Z0-9]/g,"");const s=slHi>=0&&slItems[slHi]||(q&&sel.src!="idx"?(/USDT$/.test(q)?q:q+"USDT"):"");if(s)pickSym(sel.src,s)}
- else if(e.key=="Escape"){sq.blur()}});
-sl.addEventListener("mousedown",e=>e.preventDefault());
-sl.addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(b)pickSym(sel.src,b.dataset.pk)});
+  const v=Array.from(new Set(a.map(x=>x&&x.symbol).filter(s=>typeof s=="string"&&/^[A-Z0-9]{2,}(USDT|USDC|FDUSD|USD|EUR|BTC|ETH|BNB|TRY|BRL)$/.test(s)))).sort();
+  if(v.length){LIST[src]=v;LC[src]={at:Date.now(),v};SV("c.ls2",LC);return}}catch(e){}}
+ if(!LIST[src].length)throw new Error("coin list not reachable")}
+// the symbol box opens the search window (chart-ex.js); you can also just start typing anywhere on the chart
+const sq=$("sq");
+function pickSym(src,sym){if(!EX.ok(src)||(src=="idx"?!IDX.has(sym):!okSym(sym)))return;pend=null;const was=sel.src+sel.sym;sel.src=src;sel.sym=sym;
+ if(src!="idx"&&!EX.tfOk(src,sel.tf)){const t=EX.nearTf(src,sel.tf);toast(EX.srcName(src)+" has no "+TFN[sel.tf]+" candles. Showing "+TFN[t]+" instead.");sel.tf=t}
+ if(src=="idx")LASTC.idx=sym;else LASTC.coin={src,sym};SV("c.lastc",LASTC);REC=REC.filter(r=>!(r.src==src&&r.sym==sym));REC.unshift({src,sym});REC=REC.slice(0,6);SV("c.rec",REC);saveSel();if(was==src+sym){ui();return}ui();load();if(src!="idx")EX.list(src).catch(()=>{})}
+sq.addEventListener("mousedown",e=>{e.preventDefault();EX.openSearch("")});
+sq.addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Enter"||e.key==" "||e.key=="ArrowDown"){e.preventDefault();EX.openSearch("")}else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[A-Za-z0-9]$/.test(e.key)){e.preventDefault();EX.typed(e.key)}});
 // ---------- the top bar ----------
 function ui(){
- $("src").innerHTML=Object.keys(SRCN).map(s=>`<button data-src="${s}" class="${s==sel.src?"on":""}" title="${esc(srcTitle(s))}">${SRCN[s]}</button>`).join("");
- {const tb=t=>`<button data-tf="${t}" class="${t==sel.tf?"on":""}">${TFN[t]}</button>`,ex=TFS.filter(t=>!TFMAIN.includes(t));
+ {const na=t=>sel.src!="idx"&&!EX.tfOk(sel.src,t),tb=t=>`<button data-tf="${t}" class="${t==sel.tf?"on":""}${na(t)?" na":""}"${na(t)?` title="${esc(EX.srcName(sel.src))} does not have ${TFN[t]} candles"`:""}>${TFN[t]}</button>`,ex=TFS.filter(t=>!TFMAIN.includes(t));
   $("tf").innerHTML=TFMAIN.map(tb).join("")+(TFMAIN.includes(sel.tf)?"":tb(sel.tf))+`<span id="tfw"><button id="tfmb" class="chip" title="More timeframes: 3m, 2h, 6h, 8h, 12h, 3D, 1M" aria-label="More timeframes">▾</button></span>`;
   $("tfd").innerHTML=ex.map(tb).join("")}
- $("rc").innerHTML=REC.map(r=>`<button class="chip ${r.src==sel.src&&r.sym==sel.sym?"on":""}" data-rs="${r.src}" data-rm="${r.sym}" title="${esc(r.src=="idx"?IDX.desc(r.sym):r.sym+" on "+srcTitle(r.src))}">${esc(nm(r.sym))}${r.src=="fut"?"<sup>F</sup>":""}</button>`).join("");
- if(document.activeElement!==sq)sq.value=sel.src=="idx"?IDX.name(sel.sym):sel.sym;MS.wmt=nm(sel.sym)+" · "+TFN[sel.tf]}
+ $("rc").innerHTML=REC.map(r=>`<button class="chip ${r.src==sel.src&&r.sym==sel.sym?"on":""}" data-rs="${r.src}" data-rm="${r.sym}" title="${esc(r.src=="idx"?IDX.desc(r.sym):r.sym+" on "+srcTitle(r.src))}">${esc(nm(r.sym))}${EX.isFut(r.src)?"<sup>P</sup>":""}${r.src!="idx"&&EX.exOf(r.src)!="binance"?`<span class="xn">${esc(EX.EXN[EX.exOf(r.src)])}</span>`:""}</button>`).join("");
+ sq.value=EX.lbl(sel.src,sel.sym);$("sxl").textContent=sel.src=="idx"?"Tracelyt":EX.EXN[EX.exOf(sel.src)];sq.title=srcTitle(sel.src)+": click to search any coin on any exchange (or just start typing on the chart)";MS.wmt=nm(sel.sym)+" · "+TFN[sel.tf]}
 const pc=(a,b)=>((a-b)/b*100).toFixed(2)+"%";
-function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <span class="mut">${esc(sel.src=="idx"?IDX.desc(sel.sym):sel.sym)} · ${TFN[sel.tf]} · ${sel.src=="idx"?"calculated by Tracelyt":SRCN[sel.src]}</span>`:"";
+function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <span class="mut">${esc(sel.src=="idx"?IDX.desc(sel.sym):EX.lbl(sel.src,sel.sym))} · ${TFN[sel.tf]} · ${sel.src=="idx"?"calculated by Tracelyt":esc(EX.srcName(sel.src))}</span>`:"";
  if(!k){$("ohlc").innerHTML=MS.msg?"":hd;return}const up=k.c>=k.o,col=up?"pos":"neg";let h=hd;
  if(S.ohlc)h+=`  <span class="mut">O</span> <span class="${col}">${nf(k.o)}</span> <span class="mut">H</span> <span class="${col}">${nf(k.h)}</span> <span class="mut">L</span> <span class="${col}">${nf(k.l)}</span> <span class="mut">C</span> <span class="${col}">${nf(k.c)}</span>`;
  if(S.chg)h+=` <span class="${col} pcx">${pc(k.c,k.o)}</span>`;
@@ -435,7 +429,8 @@ function scSync(){const a=document.querySelectorAll("#sc [data-sc]");for(const b
 $("sc").addEventListener("click",e=>{const b=e.target.closest("[data-sc]");if(!b)return;const k=b.dataset.sc;
  if(k=="auto"){V.man=null;paint();return}
  const o=JSON.parse(JSON.stringify(UI));o.scale=UI.scale==k?"auto":k;uiSet(o);saveUI();uiApply()});
-if(window.ResizeObserver)new ResizeObserver(size).observe(box);else window.addEventListener("resize",size);
+if(window.ResizeObserver){const ro=new ResizeObserver(es=>{const e=es[es.length-1],q=e.devicePixelContentBoxSize&&e.devicePixelContentBoxSize[0];if(q)box.__dp={d:window.devicePixelRatio||1,w:q.inlineSize,h:q.blockSize};size()});
+ try{ro.observe(box,{box:"device-pixel-content-box"})}catch(e){ro.observe(box)}}else window.addEventListener("resize",size);
 cv.addEventListener("wheel",e=>{e.preventDefault();if(!K.length||!G.pw)return;const r=cv.getBoundingClientRect(),xf=Math.max(0,Math.min(1,(e.clientX-r.left)/G.pw));
  if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){V.vr+=(e.deltaX||e.deltaY)/G.pw*V.n}
  else{const idx=V.vr-V.n+xf*V.n,f=Math.pow(1.0016,e.deltaY);V.n*=f;V.vr=idx-xf*V.n+V.n}clampView();paint()},{passive:false});
@@ -506,11 +501,7 @@ const pbSet=(e,quiet)=>{const t=e.target,s=DR.st().sel;if(!s||!t.id)return;
 $("pb").addEventListener("input",e=>pbSet(e,true));$("pb").addEventListener("change",e=>pbSet(e,false));
 // the top bar
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.src&&b.dataset.src!=sel.src){const to=b.dataset.src;
-   if(to=="idx"){sel.src="idx";sel.sym=IDX.has(LASTC.idx)?LASTC.idx:"TOTAL"}
-   else{const lc=LASTC.coin&&LASTC.coin.sym&&okSym(LASTC.coin.sym)?LASTC.coin.sym:"BTCUSDT";sel.src=to;sel.sym=sel.src!="idx"&&sel.sym&&okSym(sel.sym)&&!IDX.has(sel.sym)?sel.sym:lc;if(LIST[to].length&&!LIST[to].includes(sel.sym))sel.sym="BTCUSDT"}
-   if(sel.src=="idx")LASTC.idx=sel.sym;else LASTC.coin={src:sel.src,sym:sel.sym};SV("c.lastc",LASTC);saveSel();ui();load();loadList(sel.src)}
- else if(b.dataset.tf){$("tfd").classList.remove("on");if(b.dataset.tf!=sel.tf){pend=null;sel.tf=b.dataset.tf;saveSel();load()}}
+ if(false){} else if(b.dataset.tf){$("tfd").classList.remove("on");const t=b.dataset.tf;if(sel.src!="idx"&&!EX.tfOk(sel.src,t)){toast(EX.srcName(sel.src)+" does not have "+TFN[t]+" candles.");return}if(t!=sel.tf){pend=null;sel.tf=t;saveSel();load()}}
  else if(b.dataset.rm){pickSym(b.dataset.rs,b.dataset.rm)}});
 document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;const t=e.target;if(t&&(t.tagName=="INPUT"||t.tagName=="TEXTAREA"||t.tagName=="SELECT"))return;
  const k=e.key,m=e.ctrlKey||e.metaKey;
@@ -526,7 +517,7 @@ document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;
 function padBar(){let w=true;try{w=parent.innerWidth>760}catch(e){}$("bar").style.paddingRight=w?"150px":"14px"}
 window.addEventListener("resize",padBar);padBar();
 if(parent!==window){$("mnb").style.display="";$("mnb").addEventListener("click",()=>{try{parent.postMessage({t:"side"},"*")}catch(e){}})}   // inside the Tracelyt page: the button opens its menu (which is hidden here)
-window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="zenoff"&&zenIs())zenSet(false)});   // the page around the chart asked for the normal view back
+window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="zenoff"&&zenIs())zenSet(false);else if(d&&d.t=="key"&&typeof d.k=="string"&&d.k.length==1)EX.typed(d.k)});   // the page around the chart asked for the normal view back
 // ---------- chart look: chart type and colours ----------
 const PRESETS=[
  {n:"Tracelyt dark",c:{bg:"#0a0f1e",grid:"#141c36",tx:"#8b97b8",up:"#2fd18b",dn:"#ff5c6c",line:"#4cc9f0"}},
@@ -580,7 +571,7 @@ function alRender(){const d=DR.st().sel,S=AL.S();let h="";
   h=`<div class="mut" style="margin-bottom:6px">${esc(AL.KN[d.k])} on ${esc(nm(sel.sym))}${it&&it.on?" (alert is armed)":""}</div><div class="irow" style="border:0;padding:0"><select id="al_m">${AL.MODES[d.k].map(m=>`<option value="${m[0]}" ${m[0]==cur?"selected":""}>${m[1]}</option>`).join("")}</select><button class="chip" id="al_set">${it?"Update alert":"Set alert"}</button></div>`}
  else h=`<div class="mut">Choose the Cursor, then click a horizontal line, trendline, ray, rectangle or position on the chart. Then set the alert here, or press the bell in the small bar.</div>`;
  $("al_sel").innerHTML=h;
- $("al_list").innerHTML=S.items.length?S.items.map(it=>`<div class="irow ${it.on?"":"off"}"><span class="nm"><button class="chip" data-alg="${it.id}" title="Open this coin">${esc(nm(it.sym))}${it.src=="fut"?"<sup>F</sup>":""}</button>${esc(it.desc)}<small class="mut">${esc(modeName(it))} · ${it.on?"armed":it.at?"fired at "+new Date(it.at).toLocaleTimeString()+", price "+nf(it.px)+(it.st?" · "+esc(it.st):""):esc(it.st||"off")}</small></span>${it.on?"":`<button class="chip" data-alr="${it.id}">Arm again</button>`}<button class="chip ic" data-alx="${it.id}" title="Remove this alert">${XI}</button></div>`).join(""):`<div class="mut">No alerts yet.</div>`;
+ $("al_list").innerHTML=S.items.length?S.items.map(it=>`<div class="irow ${it.on?"":"off"}"><span class="nm"><button class="chip" data-alg="${it.id}" title="Open this coin">${esc(nm(it.sym))}${EX.isFut(it.src)?"<sup>P</sup>":""}${EX.exOf(it.src)!="binance"?`<small class="mut" style="margin-left:4px">${esc(EX.EXN[EX.exOf(it.src)])}</small>`:""}</button>${esc(it.desc)}<small class="mut">${esc(modeName(it))} · ${it.on?"armed":it.at?"fired at "+new Date(it.at).toLocaleTimeString()+", price "+nf(it.px)+(it.st?" · "+esc(it.st):""):esc(it.st||"off")}</small></span>${it.on?"":`<button class="chip" data-alr="${it.id}">Arm again</button>`}<button class="chip ic" data-alx="${it.id}" title="Remove this alert">${XI}</button></div>`).join(""):`<div class="mut">No alerts yet.</div>`;
  if(document.activeElement!==$("al_topic"))$("al_topic").value=S.topic;$("al_br").checked=!!S.browser}
 function alBadge(){const n=AL.armed();$("alb").innerHTML="Alerts"+(n?`<span class="badge">${n}</span>`:"")}
 function showPop(id){closePops();$(id).classList.add("on")}
@@ -645,7 +636,7 @@ function applyPend(){if(!pend||!K.length)return;const p=pend;pend=null;let n;
  if(p.all)n=K.length;else n=Math.ceil(p.ms/TFMS[sel.tf]);n=Math.max(20,Math.min(n,K.length));V.n=n;V.vr=K.length-1+Math.round(n*.04);V.man=null;clampView();paint()}
 $("rg").addEventListener("click",e=>{const b=e.target.closest("[data-rg]");if(!b)return;const r=RANGES[b.dataset.rg];if(!r)return;
  const ms=r.ytd?Date.now()-new Date(new Date().getFullYear(),0,1).getTime():r.ms;pend={ms,all:r.all};
- if(sel.tf!=r.tf){sel.tf=r.tf;saveSel();load()}else applyPend()});
+ const rt=sel.src=="idx"?r.tf:EX.nearTf(sel.src,r.tf);if(sel.tf!=rt){sel.tf=rt;saveSel();load()}else applyPend()});
 // go to a date: older candles are loaded when the date is earlier than what is on the chart
 let gdBusy=0;
 async function goDate(ts){
@@ -667,13 +658,13 @@ setInterval(()=>{if(K.length&&!document.hidden&&!K[K.length-1].x)paint()},1000);
 
 $("al_br").addEventListener("change",async e=>{const m=await AL.setBrowser(e.target.checked);if(m)toast(m,8000);alRender()});
 // ---------- a picture of the chart ----------
-function shotCanvas(){const dpr=G.dpr,W=G.W,H=G.H,HEAD=36,tmp=document.createElement("canvas");tmp.width=W*dpr;tmp.height=H*dpr;
+function shotCanvas(){const dpr=G.dpr,W=G.W,H=G.H,HEAD=36,HD=Math.round(HEAD*dpr),tmp=document.createElement("canvas");tmp.width=G.dw;tmp.height=G.dh;
  const mx=MS.x,my=MS.y,sn=MS.sn;MS.x=MS.y=null;MS.sn=null;
  try{DR.shot(()=>draw(tmp))}finally{MS.x=mx;MS.y=my;MS.sn=sn}
- const o=document.createElement("canvas");o.width=W*dpr;o.height=(H+HEAD)*dpr;const c=o.getContext("2d");
- c.fillStyle=AP.bg;c.fillRect(0,0,o.width,o.height);c.drawImage(tmp,0,HEAD*dpr);c.setTransform(dpr,0,0,dpr,0,0);
+ const o=document.createElement("canvas");o.width=G.dw;o.height=G.dh+HD;const c=o.getContext("2d");
+ c.fillStyle=AP.bg;c.fillRect(0,0,o.width,o.height);c.drawImage(tmp,0,HD);c.setTransform(G.dw/W,0,0,G.dw/W,0,0);
  c.textBaseline="alphabetic";c.font="700 15px system-ui,-apple-system,Segoe UI,sans-serif";c.fillStyle=TH.tx;c.fillText(nm(sel.sym),12,23);const w=c.measureText(nm(sel.sym)).width;
- c.font="13px system-ui,-apple-system,Segoe UI,sans-serif";c.fillStyle=TH.mut;c.fillText("  "+(sel.src=="idx"?IDX.desc(sel.sym):sel.sym)+" · "+TFN[sel.tf]+" · "+(sel.src=="idx"?"calculated by Tracelyt":"Binance "+SRCN[sel.src])+" · "+ttag(Date.now(),"1m"),12+w,23);
+ c.font="13px system-ui,-apple-system,Segoe UI,sans-serif";c.fillStyle=TH.mut;c.fillText("  "+(sel.src=="idx"?IDX.desc(sel.sym):EX.lbl(sel.src,sel.sym))+" · "+TFN[sel.tf]+" · "+(sel.src=="idx"?"calculated by Tracelyt":EX.srcName(sel.src))+" · "+ttag(Date.now(),"1m"),12+w,23);
  c.textAlign="right";c.fillStyle=TH.mut;c.fillText("tracelyt.pro",W-12,23);
  if(UI.shotLogo)shotLogo(c,12,HEAD+G.pe-10);
  paint();return o}
@@ -693,15 +684,15 @@ async function shotDo(how){closePops();if(!K.length){toast("There is no chart to
 $("sm").addEventListener("click",e=>{const b=e.target.closest("[data-sh]");if(b)shotDo(b.dataset.sh)});
 cv.addEventListener("pointerdown",closePops,true);
 // ---------- start ----------
-tgBuild();apBuild();ipBuild();alBadge();if(AL.armed())AL.start();moreInit();ui();drUI();apApply();size();load();loadList(sel.src);
+tgBuild();apBuild();ipBuild();alBadge();if(AL.armed())AL.start();moreInit();ui();drUI();apApply();size();load();if(sel.src!="idx")EX.list(sel.src).catch(()=>{});
 </script>
 <script>window.PGG={key:"coach_ch",btn:"gd",
 ready:()=>!!document.getElementById("gd")&&!!document.getElementById("tf")&&document.getElementById("tf").children.length>0&&!!document.getElementById("tools"),
 steps:[
 {hole:()=>[document.getElementById("sy")],t:{
- en:["Pick the market and the coin","Spot or Futures chooses the Binance market. Type a coin name in the search box, for example SOL, and pick it from the list. The list holds every USDT coin of that market. The coins you used last stay next to it as buttons. The Indices button shows the crypto market charts: TOTAL, TOTAL2, TOTAL3, OTHERS and the dominance charts BTC.D, ETH.D, USDT.D, USDC.D, STABLE.D and OTHERS.D. Tracelyt works these out itself from the 125 biggest coins, so they can differ a little from other sites. Alerts and the watchlist work on coins only."],
- rm:["Market aur coin chunein","Spot ya Futures se Binance ki market chunein. Search box mein coin ka naam likhein, jaise SOL, aur list mein se chunein. List mein us market ke tamam USDT coins hote hain. Jo coins aap ne aakhir mein use kiye woh saath mein buttons ban kar rehte hain. Indices button crypto market ke charts dikhata hai: TOTAL, TOTAL2, TOTAL3, OTHERS aur dominance charts BTC.D, ETH.D, USDT.D, USDC.D, STABLE.D, OTHERS.D. Tracelyt inhein 125 sab se bade coins se khud calculate karta hai, is liye doosri sites se thora farq ho sakta hai. Alerts aur watchlist sirf coins par chalte hain."],
- ur:["مارکیٹ اور کوائن چنیں","Spot یا Futures سے بائنانس کی مارکیٹ چنیں۔ سرچ باکس میں کوائن کا نام لکھیں، جیسے SOL، اور فہرست میں سے چنیں۔ فہرست میں اس مارکیٹ کے تمام USDT کوائنز ہوتے ہیں۔ جو کوائنز آپ نے آخر میں استعمال کیے وہ ساتھ بٹن بن کر رہتے ہیں۔ Indices بٹن کرپٹو مارکیٹ کے چارٹس دکھاتا ہے: TOTAL، TOTAL2، TOTAL3، OTHERS اور ڈومیننس چارٹس BTC.D، ETH.D، USDT.D، USDC.D، STABLE.D، OTHERS.D۔ Tracelyt انہیں 125 سب سے بڑے کوائنز سے خود نکالتا ہے، اس لیے دوسری سائٹس سے تھوڑا فرق ہو سکتا ہے۔ الرٹس اور watchlist صرف کوائنز پر چلتے ہیں۔"]}},
+ en:["Pick the coin","Click this box, or just start typing a coin name anywhere on the chart, for example SOL. A search window opens and lists the coin for every exchange: Binance, OKX, Bybit, KuCoin, MEXC, Bitget, Gate and Coinbase. BTCUSDT is the spot coin. Write BTCUSDT.P to find only the perpetual contracts. The crypto market charts are in the same search: TOTAL, TOTAL2, TOTAL3, OTHERS and the dominance charts BTC.D, ETH.D, USDT.D, USDC.D, STABLE.D and OTHERS.D. Tracelyt works these out itself from the 125 biggest coins, so they can differ a little from other sites. The coins you used last stay next to the box as buttons. Alerts and the watchlist work on coins only."],
+ rm:["Coin chunein","Is box par click karein, ya chart par kahin bhi seedha coin ka naam likhna shuru kar dein, jaise SOL. Search window khul jati hai aur har exchange ka coin dikhati hai: Binance, OKX, Bybit, KuCoin, MEXC, Bitget, Gate aur Coinbase. BTCUSDT spot coin hai. Sirf perpetual contracts ke liye BTCUSDT.P likhein. Crypto market ke charts isi search mein hain: TOTAL, TOTAL2, TOTAL3, OTHERS aur dominance charts BTC.D, ETH.D, USDT.D, USDC.D, STABLE.D, OTHERS.D. Tracelyt inhein 125 sab se bade coins se khud calculate karta hai, is liye doosri sites se thora farq ho sakta hai. Jo coins aap ne aakhir mein use kiye woh box ke saath buttons ban kar rehte hain. Alerts aur watchlist sirf coins par chalte hain."],
+ ur:["کوائن چنیں","اس باکس پر کلک کریں، یا چارٹ پر کہیں بھی سیدھا کوائن کا نام لکھنا شروع کر دیں، جیسے SOL۔ سرچ ونڈو کھل جاتی ہے اور ہر ایکسچینج کا کوائن دکھاتی ہے: Binance، OKX، Bybit، KuCoin، MEXC، Bitget، Gate اور Coinbase۔ BTCUSDT اسپاٹ کوائن ہے۔ صرف پرپیچوئل کنٹریکٹس کے لیے BTCUSDT.P لکھیں۔ کرپٹو مارکیٹ کے چارٹس اسی سرچ میں ہیں: TOTAL، TOTAL2، TOTAL3، OTHERS اور ڈومیننس چارٹس BTC.D، ETH.D، USDT.D، USDC.D، STABLE.D، OTHERS.D۔ Tracelyt انہیں 125 سب سے بڑے کوائنز سے خود نکالتا ہے، اس لیے دوسری سائٹس سے تھوڑا فرق ہو سکتا ہے۔ جو کوائنز آپ نے آخر میں استعمال کیے وہ باکس کے ساتھ بٹن بن کر رہتے ہیں۔ الرٹس اور watchlist صرف کوائنز پر چلتے ہیں۔"]}},
 {hole:()=>[document.getElementById("tf")],t:{
  en:["Pick the timeframe","Each candle covers this much time, from 1m to 1W, and the ▾ button has 3m, 2h, 6h, 8h, 12h, 3D and 1M. Your drawings stay in place when you change the timeframe, so you can mark the 4h levels and then look at the 15m chart."],
  rm:["Timeframe chunein","Har candle itna waqt dikhati hai, 1m se 1W tak, aur ▾ button mein 3m, 2h, 6h, 8h, 12h, 3D aur 1M hain. Timeframe badalne par aap ki drawings wahin rehti hain, is liye 4h ke levels laga kar 15m ka chart dekh sakte hain."],
