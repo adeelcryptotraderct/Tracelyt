@@ -42,6 +42,18 @@ input:focus{outline:none;border-color:#ff8a2a88}
 .tb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .sepv{width:24px;height:1px;background:var(--line);margin:5px 0;flex:none}
 #tl2{display:contents}
+#fvb{position:absolute;right:84px;top:40px;z-index:5;display:none;align-items:center;gap:2px;background:#111830f2;border:1px solid #34447a;border-radius:10px;padding:3px 4px 3px 0;box-shadow:0 6px 24px #0008;max-width:calc(100% - 12px)}
+#fvb.on{display:flex}
+#fvg{width:16px;align-self:stretch;display:grid;place-items:center;cursor:grab;color:var(--mut);touch-action:none;user-select:none;-webkit-user-select:none;font-size:12px;letter-spacing:-2px;line-height:1}
+#fvg:active{cursor:grabbing}
+#fvl{display:flex;gap:1px;overflow-x:auto;scrollbar-width:none;min-width:0}#fvl::-webkit-scrollbar{display:none}
+#fvl .fvt{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:7px;border:1px solid transparent;background:none;color:var(--mut);cursor:pointer;padding:0}
+#fvl .fvt:hover{color:var(--tx);background:#ffffff0a}#fvl .fvt.on{color:#ffd2a8;background:#ff8a2a1f;border-color:#ff8a2a55}
+#fvl .fvt svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#fvl .fvh{padding:0 8px;color:var(--mut);font-size:11.5px;white-space:nowrap;align-self:center}
+#fly button.fli>span{flex:1}
+#fly .fst{margin-left:auto;font-style:normal;color:var(--mut);font-size:15px;line-height:1;padding:3px 6px;border-radius:6px;cursor:pointer}
+#fly .fst:hover{color:#ffd2a8;background:#ff8a2a1f}#fly .fst.on{color:#ffb703}
 #cw{flex:1;min-width:0;position:relative;background:var(--bg)}
 #cv{position:absolute;left:0;top:0;touch-action:none;cursor:crosshair}
 #ohlc{position:absolute;left:10px;top:8px;right:84px;pointer-events:none;font-size:12px;line-height:1.5;text-shadow:0 0 4px #0a0f1e,0 0 4px #0a0f1e}
@@ -227,14 +239,17 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
   <div id="tg" style="display:contents"></div>
   <i class="sepv"></i>
   <div id="tl2">
+  <button class="tb" id="fv" title="Show or hide the favourites bar (the tools you starred)"><svg viewBox="0 0 20 20"><path d="M10 2.8l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 8.1l5-.7z"/></svg></button>
   <button class="tb" id="mg" title="Magnet: points snap to the open, high, low or close of a candle"><svg viewBox="0 0 20 20"><path d="M5 3v7a5 5 0 0010 0V3M5 6.5h3M12 6.5h3"/></svg></button>
-  <button class="tb" id="kp" title="Keep the tool: stay on the same tool after each drawing"><svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg></button>
+  <button class="tb" id="kp" title="Stay in drawing mode: keep the same tool after each drawing"><svg viewBox="0 0 20 20"><path d="M4 16l1-3.8L13.2 4l2.8 2.8L7.8 15z"/><path d="M11.6 5.6l2.8 2.8M3 18h5"/></svg></button>
+  <button class="tb" id="lk" title="Lock all drawings: they cannot be moved by mistake"><svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg></button>
   <button class="tb" id="hd" title="Hide or show all drawings"><svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/></svg></button>
   <button class="tb" id="cl" title="Delete all drawings of this coin (click twice)"><svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6M8.5 9v5M11.5 9v5"/></svg></button>
   </div>
  </div>
  <div id="cc2">
  <div id="cw"><canvas id="cv"></canvas><div id="ohlc"></div>
+  <div id="fvb"><span id="fvg" title="Drag to move this bar (double-click: back to the corner)" aria-label="Move the favourites bar">⋮⋮</span><div id="fvl"></div></div>
   <div id="cm" role="menu"></div>
   <div class="pop" id="tvp"><div class="ph"><b>Table view</b><button class="chip" id="tvx">Close</button></div><p class="mut" id="tvn" style="margin:6px 0 0"></p><div class="tw" id="tvb"></div></div>
   <div id="pb"><span class="pg" id="pbs"></span><span class="pg" id="pbq"><input type="color" id="pbc" title="Pick any colour" aria-label="Pick any colour"><input type="range" id="pbo" min="10" max="100" title="How strong the colour is" aria-label="Opacity"><input type="color" id="pbf" title="Fill colour" aria-label="Fill colour"></span><span class="pg" id="pbw"><button class="b" data-w="1" title="Thin">1</button><button class="b" data-w="2" title="Normal">2</button><button class="b" data-w="3" title="Thick">3</button><button class="b" data-w="4" title="Thickest">4</button></span><span class="pg" id="pbd"><button class="b" data-ds="0" title="Solid">━</button><button class="b" data-ds="1" title="Dashed">╍</button><button class="b" data-ds="2" title="Dotted">┅</button></span><button class="chip" id="pbx" style="display:none" title="Draw the Fib lines on to the right edge">Extend →</button><button class="chip" id="pbe" style="display:none">Edit text</button><button class="chip ic" id="pba" style="display:none" title="Alert on this drawing"><svg viewBox="0 0 20 20"><path d="M5 14.5V9a5 5 0 0110 0v5.5l1.2 1.5H3.8zM8.3 17.5a1.8 1.8 0 003.4 0"/></svg></button><button class="chip ic" id="pbg" title="Settings of this drawing: colours, lines, text, coordinates, which timeframes" aria-label="Drawing settings"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6"/></svg></button><button class="chip ic" id="pbk" title="Make a copy of this drawing" aria-label="Clone"><svg viewBox="0 0 20 20"><rect x="7" y="7" width="9" height="9" rx="1.5"/><path d="M4 12V5a1 1 0 011-1h7"/></svg></button><button class="chip ic" id="pbl" title="Lock this drawing so it cannot be moved by accident" aria-label="Lock"><svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg></button><button class="chip del" id="pbr" title="Delete (Del key)">Delete</button></div>
@@ -431,7 +446,7 @@ function drUI(light){
  if(!light){
   const s=DR.st();
   tgSync(s.tool);
-  $("mg").classList.toggle("on",s.magnet);$("kp").classList.toggle("on",s.keep);$("hd").classList.toggle("on",s.hidden);
+  $("mg").classList.toggle("on",s.magnet);$("kp").classList.toggle("on",s.keep);$("lk").classList.toggle("on",s.lock);$("lk").title=s.lock?"Unlock all drawings":"Lock all drawings: they cannot be moved by mistake";$("hd").classList.toggle("on",s.hidden);
   $("hd").title=s.hidden?"Show all drawings":"Hide all drawings";
   $("un").disabled=!s.canUndo;$("re").disabled=!s.canRedo;
   const d=s.sel,show=!!d&&!d.tmp&&!s.busy;$("pb").classList.toggle("on",show);
@@ -453,7 +468,7 @@ function drUI(light){
 DR.on(drUI);DR.note(m=>toast(m));
 $("tools").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.tool)tgClick(b);
- else if(b.id=="mg")DR.magnet();else if(b.id=="kp")DR.keep();else if(b.id=="hd")DR.hide();
+ else if(b.id=="fv")fvBar();else if(b.id=="mg")DR.magnet();else if(b.id=="kp")DR.keep();else if(b.id=="lk")DR.lockAll();else if(b.id=="hd")DR.hide();
  else if(b.id=="cl"){const n=DR.st().count;if(!n)return;if(clT){clearTimeout(clT);clT=0;b.classList.remove("warn");DR.clearAll()}else{b.classList.add("warn");clT=setTimeout(()=>{clT=0;b.classList.remove("warn")},3000)}}});
 let clT=0;
 $("un").onclick=()=>DR.undo();$("re").onclick=()=>DR.redo();
@@ -667,9 +682,9 @@ steps:[
  rm:["Right-click aur ranges","Chart par right-click karein (phone par press karke rakhein) to menu khulta hai: view reset, price copy, us price par alert ya line, candles ka table aur bahut kuch. Mouse se price scale par chhota + usi price par alert laga deta hai. Yahan ke buttons aakhri din, hafta, mahina, saal ya poori history dikhate hain, aur Go to kisi tareekh par le jata hai."],
  ur:["رائٹ کلک اور رینجز","چارٹ پر رائٹ کلک کریں (فون پر دبا کر رکھیں) تو مینو کھلتا ہے: ویو ری سیٹ، قیمت کاپی، اسی قیمت پر الرٹ یا لائن، کینڈلز کا ٹیبل اور بہت کچھ۔ ماؤس سے قیمت کے پیمانے پر چھوٹا + اسی قیمت پر الرٹ لگا دیتا ہے۔ یہاں کے بٹن آخری دن، ہفتہ، مہینہ، سال یا پوری ہسٹری دکھاتے ہیں، اور Go to کسی تاریخ پر لے جاتا ہے۔"]}},
 {hole:()=>[document.getElementById("mg"),document.getElementById("cl")],t:{
- en:["Magnet, keep tool, hide, delete all","Magnet snaps your points to the open, high, low or close of the nearest candle. Keep tool stays on the same tool after each drawing. The eye hides or shows all drawings. The bin deletes all drawings of this coin (click it twice)."],
- rm:["Magnet, keep tool, hide, delete all","Magnet aap ke points ko qareeb ki candle ke open, high, low ya close par chipka deta hai. Keep tool har drawing ke baad usi tool par rakhta hai. Aankh sab drawings chhupati ya dikhati hai. Dustbin is coin ki saari drawings delete karta hai (do baar click karein)."],
- ur:["Magnet، keep tool، hide، delete all","Magnet آپ کے پوائنٹس کو قریب کی کینڈل کے open، high، low یا close پر چپکا دیتا ہے۔ Keep tool ہر ڈرائنگ کے بعد اسی ٹول پر رکھتا ہے۔ آنکھ سب ڈرائنگز چھپاتی یا دکھاتی ہے۔ ڈسٹ بن اس کوائن کی ساری ڈرائنگز ڈیلیٹ کرتا ہے (دو بار کلک کریں)۔"]}},
+ en:["Favourites, magnet, drawing mode, lock, hide, delete all","The star shows or hides the favourites bar (click the ☆ next to a tool in a tool list to add it there). Magnet snaps your points to the open, high, low or close of the nearest candle. The pencil stays on the same tool after each drawing. The padlock locks all drawings so they cannot be moved by mistake. The eye hides or shows all drawings. The bin deletes all drawings of this coin (click it twice)."],
+ rm:["Favourites, magnet, drawing mode, lock, hide, delete all","Sitara favourites bar dikhata ya chhupata hai (tool ke saath ☆ dabayein to woh wahan aa jata hai). Magnet aap ke points ko qareeb ki candle ke open, high, low ya close par chipka deta hai. Pencil har drawing ke baad usi tool par rakhta hai. Taala saari drawings lock kar deta hai taake ghalti se na hilein. Aankh sab drawings chhupati ya dikhati hai. Dustbin is coin ki saari drawings delete karta hai (do baar click karein)."],
+ ur:["Favourites، magnet، drawing mode، lock، hide، delete all","ستارہ favourites bar دکھاتا یا چھپاتا ہے (ٹول کے ساتھ ☆ دبائیں تو وہ وہاں آ جاتا ہے)۔ Magnet آپ کے پوائنٹس کو قریب کی کینڈل کے open، high، low یا close پر چپکا دیتا ہے۔ پنسل ہر ڈرائنگ کے بعد اسی ٹول پر رکھتی ہے۔ تالا ساری ڈرائنگز لاک کر دیتا ہے تاکہ غلطی سے نہ ہلیں۔ آنکھ سب ڈرائنگز چھپاتی یا دکھاتی ہے۔ ڈسٹ بن اس کوائن کی ساری ڈرائنگز ڈیلیٹ کرتا ہے (دو بار کلک کریں)۔"]}},
 {hole:()=>[document.getElementById("acts")],t:{
  en:["Undo and reset","Undo and Redo (Ctrl+Z and Ctrl+Y) go back or forward through your drawing steps. Reset view brings the latest candles back. Your drawings are saved in this browser for each coin, so they are still there tomorrow."],
  rm:["Undo aur reset","Undo aur Redo (Ctrl+Z aur Ctrl+Y) aap ke drawing ke qadmon mein peeche ya aagay jate hain. Reset view taaza candles wapas le aata hai. Aap ki drawings is browser mein har coin ke hisaab se save hoti hain, is liye kal bhi wahin milengi."],
