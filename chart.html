@@ -23,11 +23,12 @@ input[type=text],input:not([type]){background:#0a0f1e;border:1px solid var(--lin
 input:focus{outline:none;border-color:#ff8a2a88}
 #sy{gap:8px}
 #sw{position:relative}#sq{width:128px;text-transform:uppercase;font-weight:600}
-#sl{position:absolute;top:100%;left:0;margin-top:4px;min-width:190px;max-height:320px;overflow-y:auto;background:#111830;border:1px solid #34447a;border-radius:10px;padding:4px;display:none;z-index:30;box-shadow:0 12px 40px #000a}
+#sl{position:absolute;top:100%;left:0;margin-top:4px;min-width:230px;max-height:min(440px,70vh);overflow-y:auto;background:#111830;border:1px solid #34447a;border-radius:10px;padding:4px;display:none;z-index:30;box-shadow:0 12px 40px #000a}
 #sl.on{display:block}
 #sl button{display:flex;width:100%;justify-content:space-between;gap:14px;text-align:left;background:none;border:0;border-radius:7px;padding:5px 8px;cursor:pointer;color:var(--tx)}
 #sl button:hover,#sl button.hi{background:#ff8a2a1f}
 #sl .none{padding:6px 8px;color:var(--mut)}
+#sl .hd{padding:6px 8px 4px;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em;position:sticky;top:-4px;background:#111830;z-index:1}
 #rc{display:flex;gap:4px;flex-wrap:wrap}
 #rc .chip{padding:3px 8px;font-size:12px}#rc sup{font-size:9px;color:var(--ac);margin-left:1px}
 #live{font-size:11px;display:flex;gap:6px;align-items:center;color:var(--mut);margin-left:auto}
@@ -54,7 +55,36 @@ input:focus{outline:none;border-color:#ff8a2a88}
 #pb .pg button.b{background:none;border:1px solid var(--line);color:var(--mut);border-radius:6px;min-width:26px;height:24px;padding:0 5px;cursor:pointer;font-size:12px}
 #pb .pg button.b.on{color:#ffd2a8;border-color:#ff8a2a77;background:#ff8a2a1f}
 #pb .chip{padding:3px 9px}#pb .del{color:#ff8e99;border-color:#ff5c6c66}
-#toasts{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px;z-index:20}
+#toasts{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px;z-index:20;pointer-events:none}
+.toast{background:#111830;border:1px solid #34447a;color:var(--tx);padding:9px 13px;border-radius:10px;box-shadow:0 8px 30px #000a;max-width:320px}
+#ohlc{text-shadow:0 0 4px var(--bgc,#0a0f1e),0 0 4px var(--bgc,#0a0f1e)}
+.pop{position:absolute;top:8px;right:84px;z-index:9;width:310px;max-height:calc(100% - 16px);overflow-y:auto;background:#111830;border:1px solid #34447a;border-radius:12px;padding:12px;box-shadow:0 12px 40px #000a;display:none;color:var(--tx)}
+.pop.on{display:block}
+.pop .ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pop .sec{margin:12px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
+.pop .opts{display:flex;flex-wrap:wrap;gap:5px}
+.pop .opts .chip{padding:4px 9px}
+.pre{display:flex;align-items:center;gap:7px}
+.pre i{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid #ffffff33}
+.pre b{display:inline-block;width:6px;height:12px;border-radius:2px}
+.crow{display:flex;align-items:center;justify-content:space-between;padding:3px 0;gap:10px}
+.crow input[type=color],.pop input[type=color]{width:38px;height:24px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
+.crow.sub{padding-left:10px}
+.crow label{color:var(--tx)}
+#sm{width:auto;min-width:210px}
+#ip,#alp{width:360px}
+select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding:5px 8px;max-width:100%}
+.badge{font-size:10px;color:#0a0f1e;background:var(--ac);border-radius:9px;padding:0 6px;margin-left:5px;font-weight:700}
+.irow small{display:block}.irow .nm button.chip{padding:1px 7px;margin-right:4px}
+.irow{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.irow .nm{flex:1;min-width:84px;font-weight:600}
+.irow.off .nm{opacity:.45}
+.irow input[type=number]{width:54px;padding:3px 5px}
+.irow .pl{display:flex;gap:3px;align-items:center}.irow .pl small{color:var(--mut);font-size:10px}
+.irow .chip.ic{padding:3px 6px}.irow input[type=color]{width:30px;height:22px}
+.irow .eye.on{color:#ffd2a8;border-color:#ff8a2a77}
+#sm button{display:block;width:100%;text-align:left;margin:3px 0}
+@media(max-width:760px){.pop{right:8px;left:8px;width:auto}}
 @media(max-width:760px){
  #main{flex-direction:column}
  #tools{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--line);padding:6px 8px;overflow-x:auto;overflow-y:hidden}
@@ -80,6 +110,10 @@ input:focus{outline:none;border-color:#ff8a2a88}
   <button class="chip ic" id="re" title="Redo (Ctrl+Y)" aria-label="Redo"><svg viewBox="0 0 20 20"><path d="M13 4l3.5 3.5L13 11M16.5 7.5H8a4 4 0 000 8h4"/></svg></button>
   <button class="chip" id="fit" title="Bring the latest candles back">Reset view</button>
   <button class="chip" id="auto" title="Let the price scale fit the candles again" style="display:none">Auto scale</button>
+  <button class="chip" id="alb" title="Alerts: a message on your phone when price reaches a line or zone you drew">Alerts</button>
+  <button class="chip" id="ib" title="Indicators: MA, EMA, Bollinger Bands, RSI, MACD. Nothing is added unless you add it">Indicators</button>
+  <button class="chip ic" id="shotb" title="Save or copy a picture of the chart" aria-label="Picture of the chart"><svg viewBox="0 0 20 20"><path d="M3 6.5h3l1.3-2h5.4l1.3 2h3v9H3z"/><circle cx="10" cy="11" r="2.8"/></svg></button>
+  <button class="chip ic" id="apb" title="Chart look: chart type and colours" aria-label="Chart look"><svg viewBox="0 0 20 20"><path d="M3 5.5h8M15 5.5h2M3 10h2M9 10h8M3 14.5h9M16 14.5h1"/><circle cx="13" cy="5.5" r="1.8"/><circle cx="7" cy="10" r="1.8"/><circle cx="14" cy="14.5" r="1.8"/></svg></button>
   <button class="chip pgq" id="gd" title="Quick guide: a short tour of this page" aria-label="Quick guide">?</button>
  </div>
  <div id="live"><i></i><span id="lt">connecting</span></div>
@@ -91,9 +125,13 @@ input:focus{outline:none;border-color:#ff8a2a88}
   <button class="tb" data-tool="vl" title="Vertical line: one click"><svg viewBox="0 0 20 20"><path d="M10 2.5v15"/><circle cx="10" cy="10" r="1.8"/></svg></button>
   <button class="tb" data-tool="tl" title="Trendline: two points"><svg viewBox="0 0 20 20"><path d="M5.7 14.3L14.3 5.7"/><circle cx="4.5" cy="15.5" r="1.8"/><circle cx="15.5" cy="4.5" r="1.8"/></svg></button>
   <button class="tb" data-tool="ray" title="Ray: a line that goes on to the right"><svg viewBox="0 0 20 20"><circle cx="4.5" cy="15" r="1.8"/><path d="M6 13.7L17.5 4.5M13 4.5h4.5V9"/></svg></button>
+  <button class="tb" data-tool="arrow" title="Arrow: two points, with an arrow head at the end"><svg viewBox="0 0 20 20"><path d="M4 16L15.5 4.5M8.5 4.5h7v7"/></svg></button>
+  <button class="tb" data-tool="chan" title="Parallel channel: drag the first line, then click for the second line"><svg viewBox="0 0 20 20"><path d="M3 12.5L13 4.5M7 17.5l10-8"/></svg></button>
   <button class="tb" data-tool="rect" title="Rectangle: a zone, two corners"><svg viewBox="0 0 20 20"><rect x="3.5" y="5" width="13" height="10" rx="1.2"/></svg></button>
   <button class="tb" data-tool="fib" title="Fib retracement: from the start to the end of a move"><svg viewBox="0 0 20 20"><path d="M3 4h14M3 8h14M3 12h14M3 16h14"/><path d="M4.5 15.5L15.5 4.5" stroke-dasharray="2 2"/></svg></button>
+  <button class="tb" data-tool="pos" title="Long / Short position: entry, target and stop with the risk to reward. Drag up for a long, down for a short"><svg viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="6"/><rect x="3.5" y="9.5" width="13" height="7"/></svg></button>
   <button class="tb" data-tool="meas" title="Measure: price change, percent, bars and time between two points"><svg viewBox="0 0 20 20"><path d="M10 3v14M6.5 6.5L10 3l3.5 3.5M6.5 13.5L10 17l3.5-3.5"/></svg></button>
+  <button class="tb" data-tool="brush" title="Brush: draw freehand while you hold the mouse button or your finger down"><svg viewBox="0 0 20 20"><path d="M3 14c2-6 4-6 5-2s3 4 5-1 3-4 4-2"/></svg></button>
   <button class="tb" data-tool="text" title="Text: a note on the chart"><svg viewBox="0 0 20 20"><path d="M5 5.5h10M10 5.5v10"/></svg></button>
   <i class="sepv"></i>
   <div id="tl2">
@@ -104,11 +142,38 @@ input:focus{outline:none;border-color:#ff8a2a88}
   </div>
  </div>
  <div id="cw"><canvas id="cv"></canvas><div id="ohlc"></div>
-  <div id="pb"><span class="pg" id="pbs"></span><span class="pg" id="pbw"><button class="b" data-w="1" title="Thin">1</button><button class="b" data-w="2" title="Normal">2</button><button class="b" data-w="3" title="Thick">3</button></span><span class="pg" id="pbd"><button class="b" data-ds="0" title="Solid">━</button><button class="b" data-ds="1" title="Dashed">╍</button><button class="b" data-ds="2" title="Dotted">┅</button></span><button class="chip" id="pbx" style="display:none" title="Draw the Fib lines on to the right edge">Extend →</button><button class="chip" id="pbe" style="display:none">Edit text</button><button class="chip del" id="pbr" title="Delete (Del key)">Delete</button></div>
-  <button class="chip" id="jump">Latest ▶</button></div>
+  <div id="pb"><span class="pg" id="pbs"></span><span class="pg" id="pbw"><button class="b" data-w="1" title="Thin">1</button><button class="b" data-w="2" title="Normal">2</button><button class="b" data-w="3" title="Thick">3</button></span><span class="pg" id="pbd"><button class="b" data-ds="0" title="Solid">━</button><button class="b" data-ds="1" title="Dashed">╍</button><button class="b" data-ds="2" title="Dotted">┅</button></span><button class="chip" id="pbx" style="display:none" title="Draw the Fib lines on to the right edge">Extend →</button><button class="chip" id="pbe" style="display:none">Edit text</button><button class="chip ic" id="pba" style="display:none" title="Alert on this drawing"><svg viewBox="0 0 20 20"><path d="M5 14.5V9a5 5 0 0110 0v5.5l1.2 1.5H3.8zM8.3 17.5a1.8 1.8 0 003.4 0"/></svg></button><button class="chip del" id="pbr" title="Delete (Del key)">Delete</button></div>
+  <button class="chip" id="jump">Latest ▶</button>
+  <div class="pop" id="alp">
+   <div class="ph"><b>Alerts</b><button class="chip" id="alx">Close</button></div>
+   <div class="sec">This drawing</div><div id="al_sel"></div>
+   <div class="sec">Your alerts</div><div id="al_list"></div>
+   <div class="sec">Where to send</div>
+   <input id="al_topic" type="text" maxlength="64" placeholder="ntfy topic, a long random name" autocomplete="off" spellcheck="false" style="width:100%">
+   <div class="opts" style="margin-top:6px"><button class="chip" id="al_test">Send test</button><label class="chip" style="cursor:pointer"><input type="checkbox" id="al_br"> Also in this browser</label></div>
+   <p class="mut" style="margin:10px 0 0;font-size:12px">The topic is the same one you use for the alerts on the Binance Spot page, and it is filled in if you already set it up there. The price is checked about every 5 seconds, and only while Tracelyt is open in a browser tab. A very short spike between two checks can be missed. An alert fires once, then you can arm it again.</p>
+  </div>
+  <div class="pop" id="ip">
+   <div class="ph"><b>Indicators</b><button class="chip" id="ipx">Close</button></div>
+   <p class="mut" style="margin:8px 0 2px">Nothing is added for you. Add only what you want. These are lines and numbers worked out from the candles, not signals.</p>
+   <div class="sec">Add</div><div class="opts" id="ipa"></div>
+   <div class="sec">On this chart</div><div id="ipl"></div>
+  </div>
+  <div class="pop" id="sm"><button class="chip" data-sh="save">Save picture (PNG)</button><button class="chip" data-sh="copy">Copy picture</button></div>
+  <div class="pop" id="ap">
+   <div class="ph"><b>Chart look</b><button class="chip" id="apx">Close</button></div>
+   <div class="sec">Chart type</div><div class="opts" id="apt"></div>
+   <div class="sec">Colour themes</div><div class="opts" id="app"></div>
+   <div class="sec">Colours</div><div id="apc"></div>
+   <div class="sec">Show</div><div class="opts" id="aps"></div>
+   <div style="margin-top:12px"><button class="chip" id="apr">Back to default</button></div>
+  </div></div>
 </div>
+<div id="toasts"></div>
 <script>@@CORE@@</script>
+<script>@@IND@@</script>
 <script>@@DRAW@@</script>
+<script>@@ALERT@@</script>
 <script>
 "use strict";
 // ---------- settings ----------
@@ -163,26 +228,36 @@ function feed(k){const L=K.length;if(!L)return;const last=K[L-1];
  if(k.t==last.t)K[L-1]=k;
  else if(k.t>last.t){last.x=true;K.push(k);if(V.vr>=L-1&&V.vr<=L+Math.round(V.n*.3)+1)V.vr+=1}
  else return;
+ if(AL.armed())AL.tick(sel.src,sel.sym,k.c);
  paint()}
 // ---------- the coin list ----------
 const LC=ST("c.ls",{});let LIST={spot:(LC.spot&&LC.spot.v)||[],fut:(LC.fut&&LC.fut.v)||[]};
 async function loadList(src){const c=LC[src];if(c&&c.v&&c.v.length&&Date.now()-c.at<216e5)return;
  for(const u of LISTU[src]){try{const r=await fetch(u);if(!r.ok)continue;const a=await r.json();if(!Array.isArray(a))continue;
   const v=Array.from(new Set(a.map(x=>x&&x.symbol).filter(s=>typeof s=="string"&&/^[A-Z0-9]{2,}USDT$/.test(s)))).sort();
-  if(v.length){LIST[src]=v;LC[src]={at:Date.now(),v};SV("c.ls",LC);if(sl.classList.contains("on"))slFill();return}}catch(e){}}}
+  if(v.length){LIST[src]=v;LC[src]={at:Date.now(),v};SV("c.ls",LC);if(sl.classList.contains("on"))slFill(!sq.value);return}}catch(e){}}}
 const sq=$("sq"),sl=$("sl");let slHi=-1,slItems=[];
-function slFill(all){const q=all===true?"":sq.value.toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/USDT$/,""),L=LIST[sel.src].length?LIST[sel.src]:BASIC;let a;
- if(!q){const b=BASIC.filter(s=>L.includes(s));a=b.length?b:L.slice(0,16)}
+// the search list: with nothing typed, the popular coins come first and then every coin of this market (scroll for the rest)
+let slPop=0,slMode="all";
+function slFill(all){const q=all===true?"":sq.value.toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/USDT$/,""),L=LIST[sel.src].length?LIST[sel.src]:BASIC;let a;slPop=0;
+ if(!q){const b=BASIC.filter(s=>L.includes(s)),rest=L.filter(s=>!b.includes(s));slPop=b.length;a=b.concat(rest)}
  else{const st=[],ct=[];for(const s of L){const b=s.slice(0,-4);if(b.startsWith(q))st.push(s);else if(b.includes(q))ct.push(s)}st.sort((x,y)=>x.length-y.length||(x<y?-1:1));a=st.concat(ct)}
- slItems=a.slice(0,14);slHi=slItems.length?0:-1;slDraw()}
-function slDraw(){sl.innerHTML=slItems.length?slItems.map((s,i)=>`<button data-pk="${s}" class="${i==slHi?"hi":""}"><span>${esc(nm(s))}</span><span class="mut">${NAMES[s]?esc(s):"USDT"}</span></button>`).join(""):`<div class="none">No coin found. Press Enter to try ${esc(sq.value.toUpperCase())||"it"} anyway.</div>`;sl.classList.add("on")}
+ slItems=a.slice(0,900);slHi=slItems.length?0:-1;slMode=q?"":"all";slDraw(slMode,L.length)}
+function slItem(s,i){return`<button data-pk="${s}" class="${i==slHi?"hi":""}"><span>${esc(nm(s))}</span><span class="mut">${NAMES[s]?esc(s):"USDT"}</span></button>`}
+function slDraw(mode,total){
+ if(!slItems.length){sl.innerHTML=`<div class="none">No coin found. Press Enter to try ${esc(sq.value.toUpperCase())||"it"} anyway.</div>`;sl.classList.add("on");return}
+ const m=LIST[sel.src].length?"":" (basic list, the full list is loading)";let h="";
+ if(mode=="all"){h+=slPop?`<div class="hd">Popular</div>`:"";slItems.forEach((s,i)=>{if(i==slPop&&slPop)h+=`<div class="hd">All ${total} coins on Binance ${SRCN[sel.src]}${m}</div>`;h+=slItem(s,i)})}
+ else{h+=`<div class="hd">${slItems.length>=900?"900+":slItems.length} found</div>`+slItems.map(slItem).join("")}
+ sl.innerHTML=h;sl.classList.add("on");const hi=sl.querySelector("button.hi");if(hi&&slKey)hi.scrollIntoView({block:"nearest"})}
+let slKey=0;
 function slClose(){sl.classList.remove("on")}
 function pickSym(src,sym){if(!okSym(sym))return;const was=sel.src+sel.sym;sel.src=src;sel.sym=sym;REC=REC.filter(r=>!(r.src==src&&r.sym==sym));REC.unshift({src,sym});REC=REC.slice(0,6);SV("c.rec",REC);saveSel();slClose();sq.blur();if(was==src+sym){ui();return}ui();load();loadList(src)}
 sq.addEventListener("focus",()=>{sq.select();slFill(true)});
 sq.addEventListener("input",slFill);
 sq.addEventListener("blur",()=>{slClose();ui()});
 sq.addEventListener("keydown",e=>{e.stopPropagation();
- if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();if(!sl.classList.contains("on"))slFill(true);else if(slItems.length){slHi=(slHi+(e.key=="ArrowDown"?1:-1)+slItems.length)%slItems.length;slDraw()}}
+ if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();if(!sl.classList.contains("on"))slFill(true);else if(slItems.length){slHi=(slHi+(e.key=="ArrowDown"?1:-1)+slItems.length)%slItems.length;slKey=1;const t=sl.scrollTop;slDraw(slMode,LIST[sel.src].length);sl.scrollTop=t;slKey=0;const h=sl.querySelector("button.hi");if(h)h.scrollIntoView({block:"nearest"})}}
  else if(e.key=="Enter"){e.preventDefault();const q=sq.value.toUpperCase().replace(/[^A-Z0-9]/g,"");const s=slHi>=0&&slItems[slHi]||(q?(/USDT$/.test(q)?q:q+"USDT"):"");if(s)pickSym(sel.src,s)}
  else if(e.key=="Escape"){sq.blur()}});
 sl.addEventListener("mousedown",e=>e.preventDefault());
@@ -195,7 +270,7 @@ function ui(){
  if(document.activeElement!==sq)sq.value=sel.sym}
 const pc=(a,b)=>((a-b)/b*100).toFixed(2)+"%";
 function ohlc(i){const k=K[i];if(!k){$("ohlc").innerHTML=MS.msg?"":`<b>${esc(nm(sel.sym))}</b> <span class="mut">${esc(sel.sym)} · ${TFN[sel.tf]} · ${SRCN[sel.src]}</span>`;return}const up=k.c>=k.o,col=up?"pos":"neg";
- $("ohlc").innerHTML=`<b>${esc(nm(sel.sym))}</b> <span class="mut">${esc(sel.sym)} · ${TFN[sel.tf]} · ${SRCN[sel.src]}</span>  <span class="mut">O</span> <span class="${col}">${nf(k.o)}</span> <span class="mut">H</span> <span class="${col}">${nf(k.h)}</span> <span class="mut">L</span> <span class="${col}">${nf(k.l)}</span> <span class="mut">C</span> <span class="${col}">${nf(k.c)}</span> <span class="${col} pcx">${pc(k.c,k.o)}</span> <span class="mut vl">Vol $${Math.round(k.v).toLocaleString()}</span>${k.x?"":' <span class="ac">forming</span>'}`}
+ $("ohlc").innerHTML=`<b>${esc(nm(sel.sym))}</b> <span class="mut">${esc(sel.sym)} · ${TFN[sel.tf]} · ${SRCN[sel.src]}</span>  <span class="mut">O</span> <span class="${col}">${nf(k.o)}</span> <span class="mut">H</span> <span class="${col}">${nf(k.h)}</span> <span class="mut">L</span> <span class="${col}">${nf(k.l)}</span> <span class="mut">C</span> <span class="${col}">${nf(k.c)}</span> <span class="${col} pcx">${pc(k.c,k.o)}</span> <span class="mut vl">Vol $${Math.round(k.v).toLocaleString()}</span>${k.x?"":' <span class="ac">forming</span>'}${(()=>{const t=IND.any()?IND.text(i):"";return t?"<br>"+t:""})()}`}
 // ---------- drawing + input ----------
 const cv=$("cv"),box=$("cw");let hov=-1;
 function render(){ohlc(hov>=0&&hov<K.length?hov:K.length-1);try{draw(cv)}catch(e){console.error(e)}jumpBtn();$("auto").style.display=V.man?"":"none";if(needOld())loadOlder()}
@@ -214,7 +289,7 @@ cv.addEventListener("pointerdown",e=>{if(e.button>0)return;const r=cv.getBoundin
  cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:"pan"});
  if(P.size==2){DR.cancel();for(const o of P.values())o.mode="pinch";const [a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y);return}
  if(!K.length||!G.pw)return;
- if(x>=G.pw&&y<G.ph){P.get(e.pointerId).mode="axis";ax={y:e.clientY,lo:G.lo,hi:G.hi};return}   // the price numbers: drag to stretch the price scale
+ if(x>=G.pw&&y<G.pe){P.get(e.pointerId).mode="axis";ax={y:e.clientY,lo:G.lo,hi:G.hi};return}   // the price numbers: drag to stretch the price scale
  if(DR.down(e,x,y))P.get(e.pointerId).mode="dr";
  paint()});
 cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,o=P.get(e.pointerId);
@@ -243,12 +318,14 @@ function drUI(light){
    $("pbs").innerHTML=DR.PAL.map(p=>`<button class="sw ${p==c?"on":""}" data-c="${p}" style="background:${p}" aria-label="Colour ${p}"></button>`).join("");
    document.querySelectorAll("#pbw .b").forEach(b=>b.classList.toggle("on",+b.dataset.w==w));
    document.querySelectorAll("#pbd .b").forEach(b=>b.classList.toggle("on",+b.dataset.ds==ds));
-   $("pbw").style.display=$("pbd").style.display=d.k=="fib"||d.k=="text"?"none":"";
-   $("pbs").style.display=d.k=="fib"?"none":"";
+   $("pbw").style.display=$("pbd").style.display=d.k=="fib"||d.k=="text"||d.k=="pos"?"none":"";
+   $("pbs").style.display=d.k=="fib"||d.k=="pos"?"none":"";
    $("pbx").style.display=d.k=="fib"?"":"none";$("pbx").classList.toggle("on",!!d.ext);
-   $("pbe").style.display=d.k=="text"?"":"none"}}
+   $("pbe").style.display=d.k=="text"?"":"none";
+   $("pba").style.display=AL.MODES[d.k]?"":"none";$("pba").classList.toggle("on",!!AL.find(d.id,sel.src,sel.sym))}}
+ if($("alp").classList.contains("on"))alRender();
  paint()}
-DR.on(drUI);
+DR.on(drUI);DR.note(m=>toast(m));
 $("tools").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.tool)DR.tool(b.dataset.tool);
  else if(b.id=="mg")DR.magnet();else if(b.id=="kp")DR.keep();else if(b.id=="hd")DR.hide();
@@ -265,39 +342,124 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  else if(b.dataset.rm){pickSym(b.dataset.rs,b.dataset.rm)}});
 document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;const t=e.target;if(t&&(t.tagName=="INPUT"||t.tagName=="TEXTAREA"||t.tagName=="SELECT"))return;
  const k=e.key,m=e.ctrlKey||e.metaKey;
- if(k=="Escape"){if(DR.esc())e.preventDefault()}
+ if(k=="Escape"){if(document.querySelector(".pop.on")){closePops();e.preventDefault()}else if(DR.esc())e.preventDefault()}
  else if(k=="Delete"||k=="Backspace"){if(DR.delSel())e.preventDefault()}
  else if(m&&(k=="z"||k=="Z")){e.preventDefault();e.shiftKey?DR.redo():DR.undo()}
  else if(m&&(k=="y"||k=="Y")){e.preventDefault();DR.redo()}});
 // the Learn button floats over the top right corner (except in the phone layout, where it sits in the menu bar)
 function padBar(){let w=true;try{w=parent.innerWidth>760}catch(e){}$("bar").style.paddingRight=w?"150px":"14px"}
 window.addEventListener("resize",padBar);padBar();
+// ---------- chart look: chart type and colours ----------
+const PRESETS=[
+ {n:"Tracelyt dark",c:{bg:"#0a0f1e",grid:"#141c36",tx:"#8b97b8",up:"#2fd18b",dn:"#ff5c6c",line:"#4cc9f0"}},
+ {n:"Black",c:{bg:"#000000",grid:"#161616",tx:"#9a9fa8",up:"#22c55e",dn:"#ef4444",line:"#f59e0b"}},
+ {n:"Light",c:{bg:"#ffffff",grid:"#e6eaf3",tx:"#5b6785",up:"#16a34a",dn:"#dc2626",line:"#2563eb"}},
+ {n:"Blue and orange",c:{bg:"#0b1220",grid:"#17233b",tx:"#8b97b8",up:"#3b9bff",dn:"#ff9a3c",line:"#3b9bff"}},
+ {n:"Grey",c:{bg:"#121212",grid:"#1f1f1f",tx:"#8d8d8d",up:"#d9d9d9",dn:"#6e6e6e",line:"#d9d9d9"}}];
+const CROWS=[["bg","Background",0],["grid","Grid lines",0],["tx","Axis text",0],["up","Up candle: body",0],["upB","border",1],["upW","wick",1],["dn","Down candle: body",0],["dnB","border",1],["dnW","wick",1],["line","Line and Area chart",0]];
+const CTN={candles:"Candles",hollow:"Hollow",ha:"Heikin Ashi",bars:"Bars",line:"Line",area:"Area"};
+function toast(m,ms){const e=document.createElement("div");e.className="toast";e.textContent=m;$("toasts").appendChild(e);setTimeout(()=>e.remove(),ms||4200)}
+function apBuild(){
+ $("apt").innerHTML=CTS.map(t=>`<button class="chip" data-ct="${t}">${CTN[t]}</button>`).join("");
+ $("app").innerHTML=PRESETS.map((p,i)=>`<button class="chip pre" data-pr="${i}"><i style="background:${p.c.bg}"></i><b style="background:${p.c.up}"></b><b style="background:${p.c.dn}"></b>${p.n}</button>`).join("");
+ $("apc").innerHTML=CROWS.map(r=>`<div class="crow ${r[2]?"sub":""}"><label for="ak_${r[0]}">${r[1]}</label><input type="color" id="ak_${r[0]}" data-ak="${r[0]}"></div>`).join("");
+ $("aps").innerHTML=`<button class="chip" data-tg="gridOn">Grid lines</button><button class="chip" data-tg="vol">Volume bars</button>`}
+function apSync(){
+ document.querySelectorAll("#apt [data-ct]").forEach(b=>b.classList.toggle("on",b.dataset.ct==AP.ct));
+ document.querySelectorAll("#apc [data-ak]").forEach(i=>{if(i.value!==AP[i.dataset.ak])i.value=AP[i.dataset.ak]});
+ document.querySelectorAll("#aps [data-tg]").forEach(b=>b.classList.toggle("on",!!AP[b.dataset.tg]));
+ const lineOnly=AP.ct=="line"||AP.ct=="area";document.querySelectorAll("#apc .crow").forEach(r=>{const k=r.querySelector("input").dataset.ak;r.style.opacity=(lineOnly?/^(up|dn)/.test(k):k=="line")?.45:1})}
+function apApply(save){apTheme();box.style.background=AP.bg;const o=$("ohlc").style;o.setProperty("--bgc",AP.bg);o.setProperty("--up",AP.up);o.setProperty("--dn",AP.dn);o.setProperty("--mut",TH.light?"#5b6785":"#8b97b8");o.color=TH.tx;
+ apSync();if(save)apSave();paint()}
+function closePops(){document.querySelectorAll(".pop.on").forEach(p=>p.classList.remove("on"))}
+function popTo(id){const p=$(id),was=p.classList.contains("on");closePops();if(!was)p.classList.add("on")}
+$("apb").onclick=e=>{e.stopPropagation();popTo("ap")};$("shotb").onclick=e=>{e.stopPropagation();popTo("sm")};$("apx").onclick=closePops;
+$("ap").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.ct){AP.ct=b.dataset.ct;apApply(1)}
+ else if(b.dataset.pr!=null){const c=PRESETS[+b.dataset.pr].c;Object.assign(AP,c,{upB:c.up,upW:c.up,dnB:c.dn,dnW:c.dn});apApply(1)}
+ else if(b.dataset.tg){AP[b.dataset.tg]=!AP[b.dataset.tg];apApply(1)}
+ else if(b.id=="apr"){AP=Object.assign({},AP0);apApply(1)}});
+$("ap").addEventListener("input",e=>{const i=e.target;if(!i.dataset||!i.dataset.ak||!HEXC.test(i.value))return;const k=i.dataset.ak,old=AP[k];AP[k]=i.value;
+ if(k=="up"){if(AP.upB==old)AP.upB=i.value;if(AP.upW==old)AP.upW=i.value}else if(k=="dn"){if(AP.dnB==old)AP.dnB=i.value;if(AP.dnW==old)AP.dnW=i.value}apApply(1)});
+// ---------- indicators ----------
+const EYE='<svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/></svg>',XI='<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>';
+function ipBuild(){const T=IND.T;$("ipa").innerHTML=Object.keys(T).map(t=>`<button class="chip" data-add="${t}">+ ${esc(T[t].n)}</button>`).join("");ipList()}
+function ipList(){const T=IND.T,a=IND.list();
+ $("ipl").innerHTML=a.length?a.map(d=>`<div class="irow ${d.on?"":"off"}" data-id="${d.id}"><button class="chip ic eye ${d.on?"on":""}" data-tog="1" title="Show or hide">${EYE}</button><span class="nm">${esc(T[d.t].n)}</span>
+  <span class="pl">${d.p.map((v,i)=>`<small>${esc(T[d.t].pn[i])}</small><input type="number" data-pi="${i}" value="${v}" min="1" ${d.t=="bb"&&i==1?'max="5" step="0.5"':'max="500" step="1"'}>`).join("")}</span>
+  <span class="pl">${d.c.map((c,i)=>`<input type="color" data-ci="${i}" value="${c}" title="Colour">`).join("")}</span>
+  <button class="chip ic" data-del="1" title="Remove">${XI}</button></div>`).join(""):`<div class="mut" style="padding:6px 0">No indicators yet. The chart is clean.</div>`}
+IND.on(()=>{ipList();paint()});
+$("ib").onclick=e=>{e.stopPropagation();popTo("ip")};$("ipx").onclick=closePops;
+$("ip").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=b.closest(".irow"),id=r&&r.dataset.id;let m="";
+ if(b.dataset.add)m=IND.add(b.dataset.add);else if(b.dataset.tog)m=IND.toggle(id);else if(b.dataset.del)IND.remove(id);if(m)toast(m)});
+$("ip").addEventListener("change",e=>{const i=e.target,r=i.closest(".irow");if(!r||i.type!="number")return;IND.setP(r.dataset.id,+i.dataset.pi,i.value)});
+$("ip").addEventListener("input",e=>{const i=e.target,r=i.closest(".irow");if(!r||i.type!="color")return;IND.setC(r.dataset.id,+i.dataset.ci,i.value)});
+// ---------- alerts ----------
+const modeName=it=>{const m=AL.MODES[it.k].find(x=>x[0]==it.m);return m?m[1]:""};
+function alRender(){const d=DR.st().sel,S=AL.S();let h="";
+ if(d&&AL.MODES[d.k]&&!d.tmp){const it=AL.find(d.id,sel.src,sel.sym),cur=it?it.m:AL.MODES[d.k][0][0];
+  h=`<div class="mut" style="margin-bottom:6px">${esc(AL.KN[d.k])} on ${esc(nm(sel.sym))}${it&&it.on?" (alert is armed)":""}</div><div class="irow" style="border:0;padding:0"><select id="al_m">${AL.MODES[d.k].map(m=>`<option value="${m[0]}" ${m[0]==cur?"selected":""}>${m[1]}</option>`).join("")}</select><button class="chip" id="al_set">${it?"Update alert":"Set alert"}</button></div>`}
+ else h=`<div class="mut">Choose the Cursor, then click a horizontal line, trendline, ray, rectangle or position on the chart. Then set the alert here, or press the bell in the small bar.</div>`;
+ $("al_sel").innerHTML=h;
+ $("al_list").innerHTML=S.items.length?S.items.map(it=>`<div class="irow ${it.on?"":"off"}"><span class="nm"><button class="chip" data-alg="${it.id}" title="Open this coin">${esc(nm(it.sym))}${it.src=="fut"?"<sup>F</sup>":""}</button>${esc(it.desc)}<small class="mut">${esc(modeName(it))} · ${it.on?"armed":it.at?"fired at "+new Date(it.at).toLocaleTimeString()+", price "+nf(it.px)+(it.st?" · "+esc(it.st):""):esc(it.st||"off")}</small></span>${it.on?"":`<button class="chip" data-alr="${it.id}">Arm again</button>`}<button class="chip ic" data-alx="${it.id}" title="Remove this alert">${XI}</button></div>`).join(""):`<div class="mut">No alerts yet.</div>`;
+ if(document.activeElement!==$("al_topic"))$("al_topic").value=S.topic;$("al_br").checked=!!S.browser}
+function alBadge(){const n=AL.armed();$("alb").innerHTML="Alerts"+(n?`<span class="badge">${n}</span>`:"")}
+function showPop(id){closePops();$(id).classList.add("on")}
+AL.on(()=>{alBadge();if($("alp").classList.contains("on"))alRender();drUI(true)});AL.say(m=>toast(m,15000));
+$("alb").onclick=e=>{e.stopPropagation();const was=$("alp").classList.contains("on");closePops();if(!was){alRender();$("alp").classList.add("on")}};
+$("pba").onclick=e=>{e.stopPropagation();alRender();showPop("alp")};$("alx").onclick=closePops;
+$("alp").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;let m="";
+ if(b.id=="al_set"){const d=DR.st().sel;if(d)m=AL.set(d,sel.src,sel.sym,$("al_m").value);if(!m)toast("Alert is armed. Price is checked about every 5 seconds.");drUI()}
+ else if(b.dataset.alx)AL.remove(b.dataset.alx);else if(b.dataset.alr)AL.rearm(b.dataset.alr);
+ else if(b.dataset.alg){const it=AL.S().items.find(x=>x.id==b.dataset.alg);if(it&&(it.src!=sel.src||it.sym!=sel.sym))pickSym(it.src,it.sym)}
+ else if(b.id=="al_test"){b.disabled=true;m=await AL.test();b.disabled=false}
+ if(m)toast(m,7000)});
+$("al_topic").addEventListener("change",e=>{const m=AL.setTopic(e.target.value);if(m)toast(m,7000)});
+$("al_topic").addEventListener("keydown",e=>e.stopPropagation());
+$("al_br").addEventListener("change",async e=>{const m=await AL.setBrowser(e.target.checked);if(m)toast(m,8000);alRender()});
+// ---------- a picture of the chart ----------
+function shotCanvas(){const dpr=G.dpr,W=G.W,H=G.H,HEAD=36,tmp=document.createElement("canvas");tmp.width=W*dpr;tmp.height=H*dpr;
+ const mx=MS.x,my=MS.y,sn=MS.sn;MS.x=MS.y=null;MS.sn=null;
+ try{DR.shot(()=>draw(tmp))}finally{MS.x=mx;MS.y=my;MS.sn=sn}
+ const o=document.createElement("canvas");o.width=W*dpr;o.height=(H+HEAD)*dpr;const c=o.getContext("2d");
+ c.fillStyle=AP.bg;c.fillRect(0,0,o.width,o.height);c.drawImage(tmp,0,HEAD*dpr);c.setTransform(dpr,0,0,dpr,0,0);
+ c.textBaseline="alphabetic";c.font="700 15px system-ui,-apple-system,Segoe UI,sans-serif";c.fillStyle=TH.tx;c.fillText(nm(sel.sym),12,23);const w=c.measureText(nm(sel.sym)).width;
+ c.font="13px system-ui,-apple-system,Segoe UI,sans-serif";c.fillStyle=TH.mut;c.fillText("  "+sel.sym+" · "+TFN[sel.tf]+" · Binance "+SRCN[sel.src]+" · "+ttag(Date.now(),"1m"),12+w,23);
+ c.textAlign="right";c.fillStyle=TH.mut;c.fillText("tracelyt.pro",W-12,23);paint();return o}
+async function shotDo(how){closePops();if(!K.length){toast("There is no chart to save yet.");return}
+ const cvs=shotCanvas(),blob=await new Promise(r=>cvs.toBlob(r,"image/png"));if(!blob){toast("Could not make the picture.");return}
+ if(how=="copy"){try{await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);toast("Picture copied. You can paste it in a chat or a post.")}catch(e){toast("Copying is not allowed here. Use Save picture instead.")}return}
+ const d=new Date(),fn="Tracelyt_"+sel.sym+"_"+sel.tf+"_"+d.getFullYear()+two(d.getMonth()+1)+two(d.getDate())+"_"+two(d.getHours())+two(d.getMinutes())+".png",a=document.createElement("a"),u=URL.createObjectURL(blob);
+ a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Picture ready: "+fn+". Look in your Downloads.")}
+$("sm").addEventListener("click",e=>{const b=e.target.closest("[data-sh]");if(b)shotDo(b.dataset.sh)});
+cv.addEventListener("pointerdown",closePops,true);
 // ---------- start ----------
-ui();drUI();size();load();loadList(sel.src);
+apBuild();ipBuild();alBadge();if(AL.armed())AL.start();ui();drUI();apApply();size();load();loadList(sel.src);
 </script>
 <script>window.PGG={key:"coach_ch",btn:"gd",
 ready:()=>!!document.getElementById("gd")&&!!document.getElementById("tf")&&document.getElementById("tf").children.length>0&&!!document.getElementById("tools"),
 steps:[
 {hole:()=>[document.getElementById("sy")],t:{
- en:["Pick the market and the coin","Spot or Futures chooses the Binance market. Type a coin name in the search box, for example SOL, and pick it from the list. The coins you used last stay next to it as buttons."],
- rm:["Market aur coin chunein","Spot ya Futures se Binance ki market chunein. Search box mein coin ka naam likhein, jaise SOL, aur list mein se chunein. Jo coins aap ne aakhir mein use kiye woh saath mein buttons ban kar rehte hain."],
- ur:["مارکیٹ اور کوائن چنیں","Spot یا Futures سے بائنانس کی مارکیٹ چنیں۔ سرچ باکس میں کوائن کا نام لکھیں، جیسے SOL، اور فہرست میں سے چنیں۔ جو کوائنز آپ نے آخر میں استعمال کیے وہ ساتھ بٹن بن کر رہتے ہیں۔"]}},
+ en:["Pick the market and the coin","Spot or Futures chooses the Binance market. Type a coin name in the search box, for example SOL, and pick it from the list. The list holds every USDT coin of that market. The coins you used last stay next to it as buttons."],
+ rm:["Market aur coin chunein","Spot ya Futures se Binance ki market chunein. Search box mein coin ka naam likhein, jaise SOL, aur list mein se chunein. List mein us market ke tamam USDT coins hote hain. Jo coins aap ne aakhir mein use kiye woh saath mein buttons ban kar rehte hain."],
+ ur:["مارکیٹ اور کوائن چنیں","Spot یا Futures سے بائنانس کی مارکیٹ چنیں۔ سرچ باکس میں کوائن کا نام لکھیں، جیسے SOL، اور فہرست میں سے چنیں۔ فہرست میں اس مارکیٹ کے تمام USDT کوائنز ہوتے ہیں۔ جو کوائنز آپ نے آخر میں استعمال کیے وہ ساتھ بٹن بن کر رہتے ہیں۔"]}},
 {hole:()=>[document.getElementById("tf")],t:{
  en:["Pick the timeframe","Each candle covers this much time, from 1m to 1W. Your drawings stay in place when you change the timeframe, so you can mark the 4h levels and then look at the 15m chart."],
  rm:["Timeframe chunein","Har candle itna waqt dikhati hai, 1m se 1W tak. Timeframe badalne par aap ki drawings wahin rehti hain, is liye 4h ke levels laga kar 15m ka chart dekh sakte hain."],
  ur:["ٹائم فریم چنیں","ہر کینڈل اتنا وقت دکھاتی ہے، 1m سے 1W تک۔ ٹائم فریم بدلنے پر آپ کی ڈرائنگز اسی جگہ رہتی ہیں، اس لیے 4h کے لیولز لگا کر 15m کا چارٹ دیکھ سکتے ہیں۔"]}},
 {hole:()=>[document.getElementById("tools")],t:{
- en:["Your drawing tools","Pick a tool on the left, then click on the chart. From the top: Cursor, Horizontal line, Vertical line, Trendline, Ray, Rectangle, Fib retracement, Measure and Text. Tracelyt draws nothing for you. The chart is yours."],
- rm:["Drawing tools","Left se tool chunein, phir chart par click karein. Upar se: Cursor, Horizontal line, Vertical line, Trendline, Ray, Rectangle, Fib retracement, Measure aur Text. Tracelyt aap ke liye kuch draw nahi karta. Chart aap ka apna hai."],
- ur:["ڈرائنگ ٹولز","بائیں طرف سے ٹول چنیں، پھر چارٹ پر کلک کریں۔ اوپر سے: Cursor، Horizontal line، Vertical line، Trendline، Ray، Rectangle، Fib retracement، Measure اور Text۔ Tracelyt آپ کے لیے کچھ ڈرا نہیں کرتا۔ چارٹ آپ کا اپنا ہے۔"]}},
+ en:["Your drawing tools","Pick a tool on the left, then click on the chart. From the top: Cursor, Horizontal line, Vertical line, Trendline, Ray, Arrow, Parallel channel, Rectangle, Fib retracement, Long/Short position, Measure, Brush and Text. Tracelyt draws nothing for you. The chart is yours."],
+ rm:["Drawing tools","Left se tool chunein, phir chart par click karein. Upar se: Cursor, Horizontal line, Vertical line, Trendline, Ray, Arrow, Parallel channel, Rectangle, Fib retracement, Long/Short position, Measure, Brush aur Text. Tracelyt aap ke liye kuch draw nahi karta. Chart aap ka apna hai."],
+ ur:["ڈرائنگ ٹولز","بائیں طرف سے ٹول چنیں، پھر چارٹ پر کلک کریں۔ اوپر سے: Cursor، Horizontal line، Vertical line، Trendline، Ray، Arrow، Parallel channel، Rectangle، Fib retracement، Long/Short position، Measure، Brush اور Text۔ Tracelyt آپ کے لیے کچھ ڈرا نہیں کرتا۔ چارٹ آپ کا اپنا ہے۔"]}},
 {hole:()=>[document.getElementById("cw")],t:{
- en:["Draw on the chart","A trendline, ray, rectangle, Fib or measure has two points: drag from the first point to the second, or click the first, move, and click the second. Horizontal line, vertical line and text need one click. Drag the chart to move it, use the mouse wheel to zoom, and drag the price numbers on the right to stretch the price scale. Double click the chart to bring the latest candles back."],
- rm:["Chart par draw karein","Trendline, ray, rectangle, Fib ya measure ke do points hote hain: pehle point se doosre tak drag karein, ya pehle par click karein, mouse hilayein aur doosre par click karein. Horizontal line, vertical line aur text ke liye aik click kafi hai. Chart ko drag karke hilayein, mouse wheel se zoom karein, aur daayein taraf price ke numbers ko drag karke price scale kheenchein. Double click se taaza candles wapas aa jati hain."],
- ur:["چارٹ پر ڈرا کریں","ٹرینڈ لائن، ray، rectangle، Fib یا measure کے دو پوائنٹ ہوتے ہیں: پہلے پوائنٹ سے دوسرے تک ڈریگ کریں، یا پہلے پر کلک کریں، ماؤس ہلائیں اور دوسرے پر کلک کریں۔ Horizontal line، vertical line اور text کے لیے ایک کلک کافی ہے۔ چارٹ کو ڈریگ کر کے ہلائیں، ماؤس وہیل سے زوم کریں، اور دائیں طرف قیمت کے نمبروں کو ڈریگ کر کے پرائس اسکیل کھینچیں۔ ڈبل کلک سے تازہ کینڈلز واپس آ جاتی ہیں۔"]}},
+ en:["Draw on the chart","A trendline, ray, rectangle, Fib or measure has two points: drag from the first point to the second, or click the first, move, and click the second. Horizontal line, vertical line and text need one click. A parallel channel needs a third click for the second line. A position: drag from the entry to the target, and the stop is added for you. The brush draws freehand while you hold the button. Drag the chart to move it, use the mouse wheel to zoom, and drag the price numbers on the right to stretch the price scale. Double click the chart to bring the latest candles back."],
+ rm:["Chart par draw karein","Trendline, ray, rectangle, Fib ya measure ke do points hote hain: pehle point se doosre tak drag karein, ya pehle par click karein, mouse hilayein aur doosre par click karein. Horizontal line, vertical line aur text ke liye aik click kafi hai. Parallel channel ki doosri line ke liye teesra click chahiye. Position mein entry se target tak drag karein, stop khud lag jata hai. Brush button dabaye rakhne par hath se draw karta hai. Chart ko drag karke hilayein, mouse wheel se zoom karein, aur daayein taraf price ke numbers ko drag karke price scale kheenchein. Double click se taaza candles wapas aa jati hain."],
+ ur:["چارٹ پر ڈرا کریں","ٹرینڈ لائن، ray، rectangle، Fib یا measure کے دو پوائنٹ ہوتے ہیں: پہلے پوائنٹ سے دوسرے تک ڈریگ کریں، یا پہلے پر کلک کریں، ماؤس ہلائیں اور دوسرے پر کلک کریں۔ Horizontal line، vertical line اور text کے لیے ایک کلک کافی ہے۔ Parallel channel کی دوسری لائن کے لیے تیسرا کلک چاہیے۔ Position میں انٹری سے ٹارگٹ تک ڈریگ کریں، اسٹاپ خود لگ جاتا ہے۔ Brush بٹن دبائے رکھنے پر ہاتھ سے ڈرا کرتا ہے۔ چارٹ کو ڈریگ کر کے ہلائیں، ماؤس وہیل سے زوم کریں، اور دائیں طرف قیمت کے نمبروں کو ڈریگ کر کے پرائس اسکیل کھینچیں۔ ڈبل کلک سے تازہ کینڈلز واپس آ جاتی ہیں۔"]}},
 {hole:()=>[document.getElementById("cw")],t:{
- en:["Change a drawing","Use the Cursor, then click a drawing to select it. Drag the dots to resize it, or drag the line to move it. A small bar shows colour, thickness, line style and Delete. The Delete key works too. Double click a text to edit it."],
- rm:["Drawing badlein","Cursor se kisi drawing par click karke usay chunein. Dots ko drag karke size badlein, ya line ko drag karke hilayein. Aik chhota bar rang, motai, line style aur Delete dikhata hai. Delete key bhi kaam karti hai. Text par double click karke usay edit karein."],
- ur:["ڈرائنگ بدلیں","Cursor سے کسی ڈرائنگ پر کلک کر کے اسے چنیں۔ ڈاٹس کو ڈریگ کر کے سائز بدلیں، یا لائن کو ڈریگ کر کے ہلائیں۔ ایک چھوٹا بار رنگ، موٹائی، لائن اسٹائل اور Delete دکھاتا ہے۔ Delete کی بھی کام کرتی ہے۔ ٹیکسٹ پر ڈبل کلک کر کے اسے ایڈٹ کریں۔"]}},
+ en:["Change a drawing","Use the Cursor, then click a drawing to select it. Drag the dots to resize it, or drag the line to move it. A small bar shows colour, thickness, line style, a bell for alerts and Delete. The Delete key works too. Double click a text to edit it."],
+ rm:["Drawing badlein","Cursor se kisi drawing par click karke usay chunein. Dots ko drag karke size badlein, ya line ko drag karke hilayein. Aik chhota bar rang, motai, line style, alert ki ghanti aur Delete dikhata hai. Delete key bhi kaam karti hai. Text par double click karke usay edit karein."],
+ ur:["ڈرائنگ بدلیں","Cursor سے کسی ڈرائنگ پر کلک کر کے اسے چنیں۔ ڈاٹس کو ڈریگ کر کے سائز بدلیں، یا لائن کو ڈریگ کر کے ہلائیں۔ ایک چھوٹا بار رنگ، موٹائی، لائن اسٹائل، الرٹ کی گھنٹی اور Delete دکھاتا ہے۔ Delete کی بھی کام کرتی ہے۔ ٹیکسٹ پر ڈبل کلک کر کے اسے ایڈٹ کریں۔"]}},
 {hole:()=>[document.getElementById("mg"),document.getElementById("cl")],t:{
  en:["Magnet, keep tool, hide, delete all","Magnet snaps your points to the open, high, low or close of the nearest candle. Keep tool stays on the same tool after each drawing. The eye hides or shows all drawings. The bin deletes all drawings of this coin (click it twice)."],
  rm:["Magnet, keep tool, hide, delete all","Magnet aap ke points ko qareeb ki candle ke open, high, low ya close par chipka deta hai. Keep tool har drawing ke baad usi tool par rakhta hai. Aankh sab drawings chhupati ya dikhati hai. Dustbin is coin ki saari drawings delete karta hai (do baar click karein)."],
@@ -306,6 +468,22 @@ steps:[
  en:["Undo and reset","Undo and Redo (Ctrl+Z and Ctrl+Y) go back or forward through your drawing steps. Reset view brings the latest candles back. Your drawings are saved in this browser for each coin, so they are still there tomorrow."],
  rm:["Undo aur reset","Undo aur Redo (Ctrl+Z aur Ctrl+Y) aap ke drawing ke qadmon mein peeche ya aagay jate hain. Reset view taaza candles wapas le aata hai. Aap ki drawings is browser mein har coin ke hisaab se save hoti hain, is liye kal bhi wahin milengi."],
  ur:["Undo اور reset","Undo اور Redo (Ctrl+Z اور Ctrl+Y) آپ کی ڈرائنگ کے قدموں میں پیچھے یا آگے جاتے ہیں۔ Reset view تازہ کینڈلز واپس لے آتا ہے۔ آپ کی ڈرائنگز اس براؤزر میں ہر کوائن کے حساب سے محفوظ ہوتی ہیں، اس لیے کل بھی وہیں ملیں گی۔"]}},
+{hole:()=>[document.getElementById("apb")],t:{
+ en:["Chart look","Change the chart type (candles, hollow, Heikin Ashi, bars, line, area) and choose your own colours for the background, grid and candles. You can also hide the grid or the volume. Your look is saved in this browser."],
+ rm:["Chart look","Chart type badlein (candles, hollow, Heikin Ashi, bars, line, area) aur background, grid aur candles ke apne rang chunein. Grid ya volume chhupa bhi sakte hain. Aap ka look isi browser mein save rehta hai."],
+ ur:["چارٹ لُک","چارٹ ٹائپ بدلیں (candles، hollow، Heikin Ashi، bars، line، area) اور بیک گراؤنڈ، گرڈ اور کینڈلز کے اپنے رنگ چنیں۔ گرڈ یا والیوم چھپا بھی سکتے ہیں۔ آپ کا لُک اسی براؤزر میں محفوظ رہتا ہے۔"]}},
+{hole:()=>[document.getElementById("shotb")],t:{
+ en:["Picture of the chart","Save the chart as a PNG picture, or copy it, with your drawings on it. A small title line with the coin, timeframe and date is added on top."],
+ rm:["Chart ki tasveer","Chart ko drawings ke saath PNG tasveer ki shakal mein save karein, ya copy karein. Upar coin, timeframe aur tareekh ki chhoti title line lag jati hai."],
+ ur:["چارٹ کی تصویر","چارٹ کو ڈرائنگز کے ساتھ PNG تصویر کی شکل میں محفوظ کریں، یا کاپی کریں۔ اوپر کوائن، ٹائم فریم اور تاریخ کی چھوٹی ٹائٹل لائن لگ جاتی ہے۔"]}},
+{hole:()=>[document.getElementById("ib")],t:{
+ en:["Indicators, only if you want them","Nothing is added for you. Press Indicators to add MA, EMA or Bollinger Bands on the price chart, or RSI and MACD in a small chart below it. You can change the numbers and remove them any time. They are calculated from past candles. They are not signals."],
+ rm:["Indicators, sirf agar chahiye","Aap ke liye kuch add nahi hota. Indicators dabayein aur price chart par MA, EMA ya Bollinger Bands, ya neeche chhote chart mein RSI aur MACD add karein. Numbers badal sakte hain aur kabhi bhi hata sakte hain. Yeh guzri hui candles se nikalte hain. Yeh signals nahi hain."],
+ ur:["انڈیکیٹرز، صرف اگر چاہیں","آپ کے لیے کچھ شامل نہیں ہوتا۔ Indicators دبائیں اور پرائس چارٹ پر MA، EMA یا Bollinger Bands، یا نیچے چھوٹے چارٹ میں RSI اور MACD شامل کریں۔ نمبر بدل سکتے ہیں اور کبھی بھی ہٹا سکتے ہیں۔ یہ گزری ہوئی کینڈلز سے نکلتے ہیں۔ یہ سگنل نہیں ہیں۔"]}},
+{hole:()=>[document.getElementById("alb")],t:{
+ en:["Alerts on your own lines","Select a line, ray, trendline, rectangle or position, press the bell in the small bar, and choose when it should fire. A message goes to your phone with ntfy. Price is checked about every 5 seconds, only while Tracelyt is open in a browser tab."],
+ rm:["Apni lines par alerts","Line, ray, trendline, rectangle ya position chunein, chhote bar mein ghanti dabayein aur chunein ke kab chalna chahiye. Message aap ke phone par ntfy se aata hai. Price taqreeban har 5 second baad check hota hai, sirf jab Tracelyt browser ke tab mein khula ho."],
+ ur:["اپنی لائنوں پر الرٹس","لائن، ray، ٹرینڈ لائن، rectangle یا position چنیں، چھوٹے بار میں گھنٹی دبائیں اور چنیں کہ کب چلنا چاہیے۔ پیغام آپ کے فون پر ntfy سے آتا ہے۔ قیمت تقریباً ہر 5 سیکنڈ بعد چیک ہوتی ہے، صرف جب Tracelyt براؤزر کے ٹیب میں کھلا ہو۔"]}},
 {hole:()=>[document.getElementById("gd")],t:{
  en:["That is it","Press the ? button any time to see this guide again. The Learn button at the top right has the full course."],
  rm:["Bas, ho gaya","Yeh guide dobara dekhni ho to ? button dabayein. Poora course upar daayein taraf Seekhein button mein hai."],
