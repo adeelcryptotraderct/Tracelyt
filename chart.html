@@ -72,7 +72,8 @@ body.zen #zx{display:block}
 #fly .fst{margin-left:auto;font-style:normal;color:var(--mut);font-size:15px;line-height:1;padding:3px 6px;border-radius:6px;cursor:pointer}
 #fly .fst:hover{color:#ffd2a8;background:#ff8a2a1f}#fly .fst.on{color:#ffb703}
 #cw{flex:1;min-width:0;position:relative;background:var(--bg)}
-#cv{position:absolute;left:0;top:0;touch-action:none;cursor:crosshair}
+#cv{position:absolute;left:0;top:0;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#cw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #ohlc{position:absolute;left:10px;top:8px;right:84px;pointer-events:none;font-size:12px;line-height:1.5;text-shadow:0 0 4px #0a0f1e,0 0 4px #0a0f1e}
 #ohlc b{font-weight:700}
 #jump{position:absolute;right:80px;bottom:34px;display:none;z-index:4}
@@ -132,7 +133,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 #rg .chip{padding:2px 9px;font-size:12px}
 #rg .gt{margin-left:auto;display:flex;gap:6px;align-items:center;color:var(--mut);font-size:12px}
 #rg .sc{display:flex;gap:3px;margin-right:8px;padding-right:10px;border-right:1px solid var(--line)}
-#rpt{margin-left:auto}
+#rpt{position:absolute;top:9px;right:var(--rr,14px)}   /* top right, right next to the Learn button (the bar leaves room for it) */
 #rg input[type=date]{color-scheme:dark;padding:2px 6px;font-size:12px;flex:none;width:132px;min-width:132px;box-sizing:border-box}
 #rg .gt{flex:none}#rg .gt label{white-space:nowrap}
 #tfw{display:inline-flex}#tfmb{padding:5px 8px}
@@ -238,7 +239,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
  #rc{display:none}#tf{display:none}
  #mnb{order:0}#tfq{display:inline-block;order:2;padding:5px 9px}#mib{display:inline-block;order:3}#mmb{display:inline-block;order:4}
  #live{display:none}html.mm #live{display:flex;order:10;margin-left:auto;flex:0 0 auto}
- #rpt{order:6}
+ #rpt{order:6;position:static}
  #acts{order:9;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;display:none;gap:5px;padding:2px 0 1px;-webkit-overflow-scrolling:touch}
  html.mm #acts{display:flex}
  #acts .chip{flex:none;padding:5px 9px;font-size:12px}
@@ -435,26 +436,29 @@ function ui(){
  $("rc").innerHTML=REC.map(r=>`<button class="chip ${r.src==sel.src&&r.sym==sel.sym?"on":""}" data-rs="${r.src}" data-rm="${r.sym}" title="${esc(r.src=="idx"?IDX.desc(r.sym):r.sym+" on "+srcTitle(r.src))}">${esc(nm(r.sym))}${EX.isFut(r.src)?"<sup>P</sup>":""}${r.src!="idx"&&EX.exOf(r.src)!="binance"?`<span class="xn">${esc(EX.EXN[EX.exOf(r.src)])}</span>`:""}</button>`).join("");
  sq.value=EX.lbl(sel.src,sel.sym);$("sxl").textContent=sel.src=="idx"?"Tracelyt":EX.EXN[EX.exOf(sel.src)];sq.title=srcTitle(sel.src)+": click to search any coin on any exchange (or just start typing on the chart)";MS.wmt=nm(sel.sym)+" · "+TFN[sel.tf]}
 const pc=(a,b)=>((a-b)/b*100).toFixed(2)+"%";
+const VNF=new Intl.NumberFormat();let ohH=null;   // the legend is only written to the page when its text has changed
 function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <span class="mut">${esc(sel.src=="idx"?IDX.desc(sel.sym):EX.lbl(sel.src,sel.sym))} · ${TFN[sel.tf]} · ${sel.src=="idx"?"calculated by Tracelyt":esc(EX.srcName(sel.src))}</span>`:"";
- if(!k){$("ohlc").innerHTML=MS.msg?"":hd;return}const up=k.c>=k.o,col=up?"pos":"neg";let h=hd;
+ if(!k){const t=MS.msg?"":hd;if(ohH!==t){ohH=t;$("ohlc").innerHTML=t}return}const up=k.c>=k.o,col=up?"pos":"neg";let h=hd;
  if(S.ohlc)h+=`  <span class="mut">O</span> <span class="${col}">${nf(k.o)}</span> <span class="mut">H</span> <span class="${col}">${nf(k.h)}</span> <span class="mut">L</span> <span class="${col}">${nf(k.l)}</span> <span class="mut">C</span> <span class="${col}">${nf(k.c)}</span>`;
  if(S.chg)h+=` <span class="${col} pcx">${pc(k.c,k.o)}</span>`;
- if(S.vol&&IND.hasVol()&&!(G.fmt&&G.fmt.novol))h+=` <span class="mut vl">Vol $${Math.round(k.v).toLocaleString()}</span>`;
+ if(S.vol&&IND.hasVol()&&!(G.fmt&&G.fmt.novol))h+=` <span class="mut vl">Vol $${VNF.format(Math.round(k.v))}</span>`;
  if(MS.rpOn)h+=' <span class="ac">replay</span>';else if(!k.x)h+=' <span class="ac">forming</span>';
  const t=S.ind&&IND.any()?IND.text(i):"";if(t)h+="<br>"+t;
  h+=cmpText(i);
- $("ohlc").innerHTML=h}
+ if(h!==ohH){ohH=h;$("ohlc").innerHTML=h}}
 // ---------- drawing + input ----------
 const cv=$("cv"),box=$("cw");let hov=-1;
-function render(){ohlc(hov>=0&&hov<K.length?hov:K.length-1);try{draw(cv)}catch(e){console.error(e)}jumpBtn();$("auto").style.display=V.man?"":"none";scSync();if(needOld())loadOlder()}
+function render(){ohlc(hov>=0&&hov<K.length?hov:K.length-1);try{draw(cv)}catch(e){console.error(e)}jumpBtn();{const a=V.man?"":"none";if(a!==autoV){autoV=a;(auE||(auE=$("auto"))).style.display=a}}scSync();if(needOld())loadOlder()}
 function paint(){if(need)return;need=requestAnimationFrame(()=>{need=0;render()})}
 function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: resizing a canvas clears it
-function jumpBtn(){$("jump").style.display=K.length&&V.vr<K.length-1-V.n*.15?"block":"none"}
+let jmV=null,autoV=null,jmE=null,auE=null;
+function jumpBtn(){const v=K.length&&V.vr<K.length-1-V.n*.15?"block":"none";if(v!==jmV){jmV=v;(jmE||(jmE=$("jump"))).style.display=v}}
 $("jump").onclick=()=>{V.vr=K.length-1+Math.round(V.n*.08);paint()};
 $("fit").onclick=()=>{fitView();paint()};
 $("auto").onclick=()=>{V.man=null;paint()};
 // the % / log / auto buttons under the price scale
-function scSync(){const a=document.querySelectorAll("#sc [data-sc]");for(const b of a){const k=b.dataset.sc;b.classList.toggle("on",k=="auto"?!V.man:UI.scale==k||(k=="pct"&&CMP.length>0))}}
+let scK="",scE=null;   // the scale buttons are only touched when something about them has changed
+function scSync(){const kk=(V.man?1:0)+"|"+UI.scale+"|"+(CMP.length>0?1:0);if(kk===scK)return;scK=kk;const a=scE||(scE=document.querySelectorAll("#sc [data-sc]"));for(const b of a){const k=b.dataset.sc;b.classList.toggle("on",k=="auto"?!V.man:UI.scale==k||(k=="pct"&&CMP.length>0))}}
 $("sc").addEventListener("click",e=>{const b=e.target.closest("[data-sc]");if(!b)return;const k=b.dataset.sc;
  if(k=="auto"){V.man=null;paint();return}
  const o=JSON.parse(JSON.stringify(UI));o.scale=UI.scale==k?"auto":k;uiSet(o);saveUI();uiApply()});
@@ -464,6 +468,10 @@ cv.addEventListener("wheel",e=>{e.preventDefault();if(!K.length||!G.pw)return;co
  if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){V.vr+=(e.deltaX||e.deltaY)/G.pw*V.n}
  else{const idx=V.vr-V.n+xf*V.n,f=Math.pow(1.0016,e.deltaY);V.n*=f;V.vr=idx-xf*V.n+V.n}clampView();paint()},{passive:false});
 const P=new Map();let pd=0,ax=null;
+// press and hold on a phone (like TradingView): the crosshair appears with the numbers of that candle, the finger moves it, and it stays until the next touch. The + next to the price opens the menu for that price.
+let LP=0,LPon=false,lastTouch=0;
+function xhOff(){if(MS.tch){MS.tch=false;MS.x=null;hov=-1;G.plus=null}}
+function xhAt(x,y){MS.x=Math.max(0,Math.min(G.pw-1,x));MS.y=Math.max(0,Math.min(G.ph-1,y));MS.mouse=false;MS.tch=true;hov=Math.max(0,Math.min(K.length-1,idxAt(MS.x)))}
 // the lines between the price chart and the small charts (RSI, MACD ...) and above the volume bars: drag one up or down to make a chart bigger or smaller, double-click to set them all back
 let DVD=null;
 function dvAt(x,y,pt){if(!G.dv||!G.dv.length||MS.rp=="pick")return -1;const tol=pt=="mouse"?5:12,s=DR.st();let b=-1,bd=1e9;
@@ -475,26 +483,32 @@ function dvMove(cy){const D=DVD;if(!D)return;const dy=cy-D.y0,sb=IND.subs();if(M
  const q=Math.max(lo,Math.min(hi,dy));if(i==0)IND.setH(sb[0].id,(h[0]-q)/G.ph);else{IND.setH(sb[i-1].id,(h[i-1]+q)/G.ph);IND.setH(sb[i].id,(h[i]-q)/G.ph)}}
 function dvEnd(){if(DVD&&DVD.moved)IND.persist();DVD=null;G.dvd=null;paint()}
 cv.addEventListener("pointerdown",e=>{if(e.button>0)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
- cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:"pan"});
- if(P.size==2){DR.cancel();for(const o of P.values())o.mode="pinch";const [a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y);return}
+ cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,cx:x,cy:y,mode:"pan"});
+ if(e.pointerType!="mouse")lastTouch=Date.now();
+ if(P.size==2){clearTimeout(LP);LPon=false;xhOff();DR.cancel();for(const o of P.values())o.mode="pinch";const [a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y);return}
  if(!K.length||!G.pw)return;
  const ah=alHit(x,y,e.pointerType!="mouse");if(ah){P.get(e.pointerId).mode="none";if(ah.rm){AL.remove(ah.id);toast("Price alert removed.")}else{alRender();showPop("alp")}paint();return}   // the bell tag of a price alert
  if(G.plus&&e.pointerType=="mouse"&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10){P.get(e.pointerId).mode="none";alertAt(py(G.plus.y));return}   // the + on the price scale
+ if(G.plus&&MS.tch&&e.pointerType!="mouse"&&Math.hypot(x-G.plus.x,y-G.plus.y)<=20){P.get(e.pointerId).mode="none";cmOpen(G.plus.x-20,G.plus.y);return}   // the + next to the held crosshair: the menu for that price
+ if(MS.tch)xhOff();   // any other touch puts the held crosshair away
  if(MS.rp=="pick"&&x<G.pw){P.get(e.pointerId).mode="none";rpPick(x);return}
  {const dvi=dvAt(x,y,e.pointerType);if(dvi>=0){P.get(e.pointerId).mode="dv";dvStart(dvi,e.clientY);cv.style.cursor="ns-resize";MS.x=null;paint();return}}
  if(x>=G.pw&&y<G.pe){P.get(e.pointerId).mode="axis";ax={y:e.clientY,lo:G.lo,hi:G.hi};return}   // the price numbers: drag to stretch the price scale
  if(DR.down(e,x,y))P.get(e.pointerId).mode="dr";
+ else if(e.pointerType!="mouse"&&DR.st().tool=="cur"&&x<G.pw&&y<G.ph){const id=e.pointerId;LPon=true;clearTimeout(LP);LP=setTimeout(()=>{const o=P.get(id);LPon=false;if(!o||o.mode!="pan"||P.size!=1)return;o.mode="xh";xhAt(o.cx+(o.x-o.sx),o.cy+(o.y-o.sy));try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}paint()},380)}
  paint()});
 cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,o=P.get(e.pointerId);
  if(o){
   if(o.mode=="dr"){DR.move(e,x,y);MS.x=x;MS.y=y;paint();return}
   if(o.mode=="dv"){dvMove(e.clientY);MS.x=null;paint();return}
+  if(o.mode=="xh"){lastTouch=Date.now();xhAt(x,y);paint();return}
   if(o.mode=="axis"){const f=Math.exp((e.clientY-ax.y)/250),c=(ax.lo+ax.hi)/2,h=(ax.hi-ax.lo)/2*f;V.man={lo:c-h,hi:c+h};paint();return}
+  if(o.mode=="pan"&&P.size==1&&LPon){if(Math.hypot(e.clientX-o.sx,e.clientY-o.sy)<=9){lastTouch=Date.now();return}LPon=false;clearTimeout(LP)}   // a small shake of the finger is not a drag while the press is still being timed
   if(o.mode=="pan"&&P.size==1){V.vr-=(e.clientX-o.x)/G.pw*V.n;if(V.man){const dp=(e.clientY-o.y)/(G.pp-6)*(G.hi-G.lo);V.man={lo:V.man.lo+dp,hi:V.man.hi+dp}}o.x=e.clientX;o.y=e.clientY;clampView();MS.x=null;paint();return}
   P.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:"pinch"});if(P.size==2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0&&d>0){V.n*=pd/d;pd=d;clampView();paint()}}return}
  MS.x=x;MS.y=y;MS.mouse=e.pointerType=="mouse";hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;DR.move(e,x,y);G.dvh=dvAt(x,y,e.pointerType);
  cv.style.cursor=G.dvh>=0?"ns-resize":alHit(x,y,e.pointerType!="mouse")?"pointer":x>=G.pw?"ns-resize":(G.plus&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10?"pointer":DR.cursor());paint()});
-const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;if(o&&o.mode=="dv")dvEnd();if(o&&o.mode=="dr")DR.up(e);if(P.size==1)for(const q of P.values())q.mode="pinch"};
+const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;clearTimeout(LP);LPon=false;if(e.pointerType!="mouse")lastTouch=Date.now();if(o&&o.mode=="dv")dvEnd();if(o&&o.mode=="dr")DR.up(e);if(P.size==1)for(const q of P.values())q.mode="pinch"};
 cv.addEventListener("pointerup",upf);cv.addEventListener("pointercancel",upf);
 cv.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse"&&!P.size){MS.x=null;hov=-1;G.dvh=-1;paint()}});
 cv.addEventListener("dblclick",e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
@@ -557,8 +571,12 @@ document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;
  else if(m&&(k=="z"||k=="Z")){e.preventDefault();e.shiftKey?DR.redo():DR.undo()}
  else if(m&&(k=="y"||k=="Y")){e.preventDefault();DR.redo()}});
 // the Learn button floats over the top right corner (except in the phone layout, where it sits in the menu bar)
-function padBar(){let w=true;try{w=parent.innerWidth>760}catch(e){}$("bar").style.paddingRight=w?"150px":(parent!==window?"54px":"8px")}   // phone inside Tracelyt: room for the round Learn button at the top right
-window.addEventListener("resize",padBar);padBar();
+function padBar(){let w=true,rr=14,pad;try{w=parent.innerWidth>760}catch(e){}
+ if(w){if(parent!==window){try{const l=parent.document.getElementById("lrn"),f=window.frameElement;if(l&&l.offsetWidth){rr=Math.max(14,Math.round((f?f.getBoundingClientRect().right:parent.innerWidth)-l.getBoundingClientRect().left+8))}else rr=110}catch(e){rr=110}}pad=rr+34+8}   // the favourites button sits just left of the Learn button
+ else pad=parent!==window?54:8;   // phone inside Tracelyt: room for the round Learn button at the top right
+ $("bar").style.setProperty("--rr",rr+"px");$("bar").style.paddingRight=pad+"px"}
+let pbT=0;const padSoon=()=>{if(pbT)return;pbT=requestAnimationFrame(()=>{pbT=0;padBar()})};   // measured at most once per frame, so dragging the window edge stays smooth
+window.addEventListener("resize",padSoon);window.addEventListener("focus",padSoon);padBar();setTimeout(padBar,1500);
 if(parent!==window){$("mnb").style.display="";$("mnb").addEventListener("click",()=>{try{parent.postMessage({t:"side"},"*")}catch(e){}})}   // inside the Tracelyt page: the button opens its menu (which is hidden here)
 window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="zenoff"&&zenIs())zenSet(false);else if(d&&d.t=="fav"){rpFav()}else if(d&&d.t=="key"&&typeof d.k=="string"&&d.k.length==1)EX.typed(d.k)});
    // the page around the chart asked for the normal view back
@@ -654,7 +672,7 @@ function cmOpen(x,y){
  cm.innerHTML=a.map(r=>r=="-"?"<hr>":`<button data-cm="${r[0]}"><span>${esc(r[1])}</span>${r[2]?`<kbd>${r[2]}</kbd>`:""}</button>`).join("");
  closePops();cm.classList.add("on");
  cm.style.left=Math.max(4,Math.min(x,box.clientWidth-cm.offsetWidth-4))+"px";cm.style.top=Math.max(4,Math.min(y,box.clientHeight-cm.offsetHeight-4))+"px"}
-cv.addEventListener("contextmenu",e=>{e.preventDefault();if(DR.st().busy)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,d=x<G.pw&&y<G.pe?DR.selectAt(x,y):null;if(d)dcmOpen(x,y,d);else cmOpen(x,y)});
+cv.addEventListener("contextmenu",e=>{e.preventDefault();if(e.pointerType=="touch"||e.pointerType=="pen"||Date.now()-lastTouch<1500)return;if(DR.st().busy)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,d=x<G.pw&&y<G.dpb?DR.selectAt(x,y):null;if(d)dcmOpen(x,y,d);else cmOpen(x,y)});
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#cm"))cmClose();if(!e.target.closest("#tfw,#tfd,#tfq"))$("tfd").classList.remove("on")},true);
 cm.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.cm,p=cmP;cmClose();if(a&&a.slice(0,2)=="d_"){dcmDo(a);return}
  if(a=="reset"){fitView();paint()}
@@ -756,9 +774,9 @@ steps:[
  rm:["Drawing badlein","Cursor se kisi drawing par click karke usay chunein. Dots ko drag karke size badlein, ya line ko drag karke hilayein. Aik chhota bar rang (aur koi bhi rang chunne ka picker, see-through slider), motai, line style, alert ki ghanti, gear, Clone, Lock aur Delete dikhata hai. Gear us drawing ki poori settings kholta hai, bade charting sites jaisi: line ko left ya right extend karna, arrow heads, price labels, numbers, line par text, border aur background ke rang, Fib levels ki list, position size calculator, theek price aur tareekh, aur woh timeframes jin par woh nazar aaye. Neeche ki Template list us shakal ko us tool ki aam shakal bana deti hai. Drawing par right-click se bhi yehi kaam hote hain. Delete key bhi kaam karti hai. Text par double click karke usay edit karein. Rectangle mein yahan do switches bhi hote hain, Border aur Background, jin se kinara ya andar ka rang hata sakte hain, aur har side ke beech mein handle hota hai jo sirf usi side ko stretch karta hai."],
  ur:["ڈرائنگ بدلیں","Cursor سے کسی ڈرائنگ پر کلک کر کے اسے چنیں۔ ڈاٹس کو ڈریگ کر کے سائز بدلیں، یا لائن کو ڈریگ کر کے ہلائیں۔ ایک چھوٹا بار رنگ (اور کوئی بھی رنگ چننے کا picker، شفافیت کا سلائیڈر)، موٹائی، لائن اسٹائل، الرٹ کی گھنٹی، گیئر، Clone، Lock اور Delete دکھاتا ہے۔ گیئر اس ڈرائنگ کی پوری سیٹنگز کھولتا ہے، بڑی چارٹنگ سائٹس جیسی: لائن کو بائیں یا دائیں extend کرنا، تیر، price labels، نمبرز، لائن پر ٹیکسٹ، بارڈر اور بیک گراؤنڈ کے رنگ، Fib لیولز کی فہرست، position size calculator، درست قیمت اور تاریخ، اور وہ ٹائم فریمز جن پر وہ نظر آئے۔ نیچے کی Template فہرست اس شکل کو اس ٹول کی عام شکل بنا دیتی ہے۔ ڈرائنگ پر رائٹ کلک سے بھی یہی کام ہوتے ہیں۔ Delete کی بھی کام کرتی ہے۔ ٹیکسٹ پر ڈبل کلک کر کے اسے ایڈٹ کریں۔ Rectangle میں یہاں دو سوئچ بھی ہوتے ہیں، Border اور Background، جن سے کنارہ یا اندر کا رنگ ہٹا سکتے ہیں، اور ہر سائیڈ کے بیچ میں ہینڈل ہوتا ہے جو صرف اسی سائیڈ کو کھینچتا ہے۔"]}},
 {hole:()=>[document.getElementById("rg")],t:{
- en:["Right-click and ranges","Right-click the chart (press and hold on a phone) for a menu: reset the view, copy the price, add an alert or a line at that price, see the candles as a table and more. With a mouse, the small + on the price scale puts an alert at that price. The buttons here show the last day, week, month, year or all the history, and Go to jumps to a date. The % and log buttons switch the price scale to percent or logarithmic, and auto fits the candles again. The numbers on the price scale are bold at round values, and the scale gets only as wide as its numbers need."],
- rm:["Right-click aur ranges","Chart par right-click karein (phone par press karke rakhein) to menu khulta hai: view reset, price copy, us price par alert ya line, candles ka table aur bahut kuch. Mouse se price scale par chhota + usi price par alert laga deta hai. Yahan ke buttons aakhri din, hafta, mahina, saal ya poori history dikhate hain, aur Go to kisi tareekh par le jata hai. % aur log buttons price scale ko percent ya logarithmic karte hain, aur auto candles ko dobara fit kar deta hai. Price scale ke numbers gol values par bold hote hain, aur scale utni hi chaudi hoti hai jitni numbers ko chahiye."],
- ur:["رائٹ کلک اور رینجز","چارٹ پر رائٹ کلک کریں (فون پر دبا کر رکھیں) تو مینو کھلتا ہے: ویو ری سیٹ، قیمت کاپی، اسی قیمت پر الرٹ یا لائن، کینڈلز کا ٹیبل اور بہت کچھ۔ ماؤس سے قیمت کے پیمانے پر چھوٹا + اسی قیمت پر الرٹ لگا دیتا ہے۔ یہاں کے بٹن آخری دن، ہفتہ، مہینہ، سال یا پوری ہسٹری دکھاتے ہیں، اور Go to کسی تاریخ پر لے جاتا ہے۔ % اور log بٹن قیمت کے پیمانے کو فیصد یا لوگارتھمک کرتے ہیں، اور auto کینڈلز کو دوبارہ فٹ کر دیتا ہے۔ پیمانے کے نمبر گول ویلیوز پر بولڈ ہوتے ہیں، اور پیمانہ اتنا ہی چوڑا ہوتا ہے جتنا نمبروں کو چاہیے۔"]}},
+ en:["Right-click and ranges","Right-click the chart for a menu: reset the view, copy the price, add an alert or a line at that price, see the candles as a table and more. On a phone, press and hold the chart: a crosshair shows the numbers of that candle, move your finger to look at other candles, and the + next to the price opens the same menu. With a mouse, the small + on the price scale puts an alert at that price. The buttons here show the last day, week, month, year or all the history, and Go to jumps to a date. The % and log buttons switch the price scale to percent or logarithmic, and auto fits the candles again. The numbers on the price scale are bold at round values, and the scale gets only as wide as its numbers need."],
+ rm:["Right-click aur ranges","Chart par right-click karein to menu khulta hai: view reset, price copy, us price par alert ya line, candles ka table aur bahut kuch. Phone par chart ko dabaye rakhein: crosshair us candle ke numbers dikhata hai, ungli hila kar doosri candles dekhein, aur price ke saath wala + wahi menu kholta hai. Mouse se price scale par chhota + usi price par alert laga deta hai. Yahan ke buttons aakhri din, hafta, mahina, saal ya poori history dikhate hain, aur Go to kisi tareekh par le jata hai. % aur log buttons price scale ko percent ya logarithmic karte hain, aur auto candles ko dobara fit kar deta hai. Price scale ke numbers gol values par bold hote hain, aur scale utni hi chaudi hoti hai jitni numbers ko chahiye."],
+ ur:["رائٹ کلک اور رینجز","چارٹ پر رائٹ کلک کریں تو مینو کھلتا ہے: ویو ری سیٹ، قیمت کاپی، اسی قیمت پر الرٹ یا لائن، کینڈلز کا ٹیبل اور بہت کچھ۔ فون پر چارٹ کو دبائے رکھیں: کراس ہیئر اس کینڈل کے نمبر دکھاتا ہے، انگلی ہلا کر دوسری کینڈلز دیکھیں، اور قیمت کے ساتھ والا + وہی مینو کھولتا ہے۔ ماؤس سے قیمت کے پیمانے پر چھوٹا + اسی قیمت پر الرٹ لگا دیتا ہے۔ یہاں کے بٹن آخری دن، ہفتہ، مہینہ، سال یا پوری ہسٹری دکھاتے ہیں، اور Go to کسی تاریخ پر لے جاتا ہے۔ % اور log بٹن قیمت کے پیمانے کو فیصد یا لوگارتھمک کرتے ہیں، اور auto کینڈلز کو دوبارہ فٹ کر دیتا ہے۔ پیمانے کے نمبر گول ویلیوز پر بولڈ ہوتے ہیں، اور پیمانہ اتنا ہی چوڑا ہوتا ہے جتنا نمبروں کو چاہیے۔"]}},
 {hole:()=>[document.getElementById("mg"),document.getElementById("cl")],t:{
  en:["Favourites, magnet, drawing mode, lock, hide, delete all","The star shows or hides the favourites bar (click the ☆ next to a tool in a tool list to add it there). Magnet snaps your points to the open, high, low or close of the nearest candle. The pencil stays on the same tool after each drawing. The padlock locks all drawings so they cannot be moved by mistake. The eye hides or shows all drawings. The bin deletes all drawings of this coin (click it twice)."],
  rm:["Favourites, magnet, drawing mode, lock, hide, delete all","Sitara favourites bar dikhata ya chhupata hai (tool ke saath ☆ dabayein to woh wahan aa jata hai). Magnet aap ke points ko qareeb ki candle ke open, high, low ya close par chipka deta hai. Pencil har drawing ke baad usi tool par rakhta hai. Taala saari drawings lock kar deta hai taake ghalti se na hilein. Aankh sab drawings chhupati ya dikhati hai. Dustbin is coin ki saari drawings delete karta hai (do baar click karein)."],
