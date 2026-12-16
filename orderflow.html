@@ -287,7 +287,7 @@ body.nodd #bxdd,body.noex #bxex{display:none}body.nosd #side{display:none!import
    <p>Depth curve: the line is the running total away from the price, and the shading under it is the same thing as an area.</p>
    <p>An amber corner on a size cell means some exchange does not reach that price (its feed is too short), so the row only holds what the others know. Switch an exchange off if you do not want that. Binance and Bybit only send the nearest orders; Kraken sends the nearest 1000 levels per side; OKX sends up to a few thousand levels; Coinbase, Bitget and Bitstamp send their whole book, which is what lets a wide step show far prices.</p>
    <p>Quote chooses the pair that every spot exchange loads, for example BTC/USDC. <b>All stables</b> loads every stable pair each exchange has (USDT, USDC, FDUSD and USD where they exist) and adds the books of one exchange together, so you see the whole liquidity of the coin. Binance adds USDT, USDC and FDUSD; Kraken and Bitstamp add USD, USDT and USDC; Coinbase adds USD and USDC; Bybit, OKX and Bitget add USDT and USDC. A pair an exchange does not have for that coin is skipped, and the Exchanges box shows which pairs are loaded. Coinbase has few USDT pairs, so while Quote is USDT it shows its USD pair. USDT, USDC and USD books can trade a little apart, so small steps next to the price can show "Venues differ"; wide steps hide it. An exchange that does not list the pair is marked "not listed for this pair" in the Exchanges box. The perpetual books always use USDT.</p>
-   <p>Fixed range (Depth delta card, and the small box next to the Δ) counts bids and asks within ±1% of each book's own price (you can pick ±0.25% to ±5%), in dollars. It does not depend on how many rows fit your screen, so it is the number to put next to other sites' depth tables. Spot and futures are shown apart, and every exchange has its own line. A feed that stops short of the range is counted only as far as it reaches, the same distance on both sides, so a feed that reaches further on one side cannot tilt the result.</p>
+   <p>All the totals (top bar, ruler labels, Depth delta card) are counted around each book's own price, one stable pair at a time, so a book that trades a little apart (USD against USDT) is not cut off on one side. Fixed range (Depth delta card, and the small box next to the Δ) counts bids and asks within ±1% of each book's own price (you can pick ±0.25% to ±5%), in dollars. It does not depend on how many rows fit your screen, so it is the number to put next to other sites' depth tables. Spot and futures are shown apart, and every exchange has its own line. A feed that stops short of the range is counted only as far as it reaches, the same distance on both sides, so a feed that reaches further on one side cannot tilt the result.</p>
    <p>Click the title row to switch between added together and side by side. Perp books are never added to spot books.</p>
    <p>This is the live book only. The page keeps no history, so close it and it starts again.</p>
     </div></details>
@@ -973,7 +973,7 @@ function compute(){
   const kf=(T-g/2)/r0.sk+1;let k=Math.round(kf);if(effA>0&&Math.abs(kf-effA)<=.75)k=effA;   // a little slack so it does not flicker between two rows
   k=Math.max(1,Math.min(N,k));if(k>=N)k=0;
   if(k!==effA||k!==effB){effA=k;effB=k;buildAll()}}
- if(!P.length)return;R=P[0];remember();
+ if(!P.length)return;P.forEach(ownStats);R=P[0];remember();
  {let tx="";if(rng>0){let wd=-1;R.live.forEach((i,j)=>{const c=R.per[j].cov,b=R.per[j],d=Math.min(c.lo!=null?b.bb-c.lo:1e18,c.hi!=null?c.hi-b.ba:1e18);if(d>wd)wd=d});
    tx="±"+rpv+"%"+(rpv!=sel.rp?" (rulers)":"")+" = "+OF.fmtP(Math.round(rng),OF.stepDec(sk))+" · step "+stepText(sk)+" · "+N+" rows"+(wd<rng?" · deepest feed reaches ±"+(wd/midK*100).toFixed(2)+"%":"")}
   if(tx!==rgTx){rgTx=tx;$("rgt").textContent=tx}}
@@ -1161,11 +1161,27 @@ const partName=r=>r.live.map(l=>exName(r.xs[l])).join(" + ");
 // Spot books and perpetual books are kept apart (they trade a little apart); a feed that stops short of the range is counted only as far as it reaches on both sides.
 const money=v=>"$"+OF.fmtQ(v);
 let FXC=null;   // the books are long, so the count is redone about twice a second, not on every frame
+// every stable pair of an exchange is its own book (USDT, USDC, USD ... trade a little apart), so each is measured around its own price
+function feedItems(idxs){const it=[];for(const i of idxs){const e=EXS[i];for(const F of vfs(e.id))if(F.st=="live"&&OF.live({on:true,book:F.book}))it.push({id:e.id,name:exName(i),perp:!!e.perp,book:F.book})}return it}
+// one line per exchange: its pairs added together; it is "full" only if every pair reaches the whole range
+function byExchange(set){const m=new Map();for(const r of set.rows){let x=m.get(r.id);if(!x){x={id:r.id,name:r.name,perp:r.perp,bu:0,au:0,bq:0,aq:0,used:Infinity,full:true};m.set(r.id,x)}
+  x.bu+=r.bu;x.au+=r.au;x.bq+=r.bq;x.aq+=r.aq;x.used=Math.min(x.used,r.used);if(!r.full)x.full=false}
+ set.rows=[...m.values()];set.n=set.rows.length;return set}
 function fixedDepth(){
  const now=Date.now();if(FXC&&now-FXC.t<400&&FXC.fr===sel.fr)return FXC.F;
- const it=[];EXS.forEach((e,i)=>{if(liveI(i))it.push({id:e.id,name:exName(i),perp:!!e.perp,book:VB(e.id)})});
- const sp=OF.depthSet(it.filter(x=>!x.perp),sel.fr),pp=OF.depthSet(it.filter(x=>x.perp),sel.fr);
- const F={sp:sp.n?sp:null,pp:pp.n?pp:null};FXC={t:now,fr:sel.fr,F};return F}
+ const mk=perp=>{const idx=[];EXS.forEach((e,i)=>{if(!!e.perp===perp&&liveI(i))idx.push(i)});const set=byExchange(OF.depthSet(feedItems(idx),sel.fr));return set.n?set:null};
+ const F={sp:mk(false),pp:mk(true)};FXC={t:now,fr:sel.fr,F};return F}
+// The totals of the Ladder (top bar, ruler labels, Depth delta card) are counted the same way: around each book's own price, as far as the rulers reach.
+// Books that trade a little apart sit on different rows of the shared price axis, so one shared window would cut one side of a book short and tilt the result.
+const STC=[];
+function ownStats(r,pi){
+ if(!r.ia||!r.ib)return;
+ const cc=(r.a0+r.b0)/2,Rp=Math.min((r.A[r.ia-1].k-cc)/cc*100,(cc-r.B[r.ib-1].k)/cc*100);if(!(Rp>0))return;
+ const now=Date.now(),key=Rp.toFixed(4)+"|"+sel.unit+"|"+r.live.join(","),c=STC[pi];
+ if(c&&c.key===key&&now-c.t<300){r.stats=c.st;return}
+ const d=OF.depthSet(feedItems(r.live.map(l=>r.xs[l])),Rp);if(!d.n)return;
+ const usd=sel.unit=="usd",b=usd?d.bu:d.bq,a=usd?d.au:d.aq,st={bidSum:b,askSum:a,delta:b-a,imb:b+a>0?b/(b+a):.5};
+ STC[pi]={key,t:now,st};r.stats=st}
 function fixedHtml(F){
  let h='<div class="pt">Fixed ±'+sel.fr+'% · USD</div>',part=false;
  const grp=(g,label)=>{if(!g)return;
