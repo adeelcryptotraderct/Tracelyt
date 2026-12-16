@@ -410,7 +410,7 @@ function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <spa
  if(!k){$("ohlc").innerHTML=MS.msg?"":hd;return}const up=k.c>=k.o,col=up?"pos":"neg";let h=hd;
  if(S.ohlc)h+=`  <span class="mut">O</span> <span class="${col}">${nf(k.o)}</span> <span class="mut">H</span> <span class="${col}">${nf(k.h)}</span> <span class="mut">L</span> <span class="${col}">${nf(k.l)}</span> <span class="mut">C</span> <span class="${col}">${nf(k.c)}</span>`;
  if(S.chg)h+=` <span class="${col} pcx">${pc(k.c,k.o)}</span>`;
- if(S.vol&&!(G.fmt&&G.fmt.novol))h+=` <span class="mut vl">Vol $${Math.round(k.v).toLocaleString()}</span>`;
+ if(S.vol&&IND.hasVol()&&!(G.fmt&&G.fmt.novol))h+=` <span class="mut vl">Vol $${Math.round(k.v).toLocaleString()}</span>`;
  if(MS.rpOn)h+=' <span class="ac">replay</span>';else if(!k.x)h+=' <span class="ac">forming</span>';
  const t=S.ind&&IND.any()?IND.text(i):"";if(t)h+="<br>"+t;
  h+=cmpText(i);
@@ -532,7 +532,7 @@ function apBuild(){
  $("apt").innerHTML=CTS.map(t=>`<button class="chip" data-ct="${t}">${CTN[t]}</button>`).join("");
  $("app").innerHTML=PRESETS.map((p,i)=>`<button class="chip pre" data-pr="${i}"><i style="background:${p.c.bg}"></i><b style="background:${p.c.up}"></b><b style="background:${p.c.dn}"></b>${p.n}</button>`).join("");
  $("apc").innerHTML=CROWS.map(r=>`<div class="crow ${r[2]?"sub":""}"><label for="ak_${r[0]}">${r[1]}</label><input type="color" id="ak_${r[0]}" data-ak="${r[0]}"></div>`).join("");
- $("aps").innerHTML=`<button class="chip" data-tg="gridOn">Grid lines</button><button class="chip" data-tg="vol">Volume bars</button>`}
+ $("aps").innerHTML=`<button class="chip" data-tg="gridOn">Grid lines</button>`}
 function apSync(){
  document.querySelectorAll("#apt [data-ct]").forEach(b=>b.classList.toggle("on",b.dataset.ct==AP.ct));
  document.querySelectorAll("#apc [data-ak]").forEach(i=>{if(i.value!==AP[i.dataset.ak])i.value=AP[i.dataset.ak]});
@@ -556,7 +556,7 @@ function ipBuild(){const T=IND.T;$("ipa").innerHTML=["ov","vol","sub"].map(g=>`<
 function ipList(){const T=IND.T,a=IND.list();
  $("ipl").innerHTML=a.length?a.map(d=>`<div class="irow ${d.on?"":"off"}" data-id="${d.id}"><button class="chip ic eye ${d.on?"on":""}" data-tog="1" title="Show or hide">${EYE}</button><span class="nm">${esc(T[d.t].n)}</span>
   <span class="pl">${d.p.map((v,i)=>{const q=(T[d.t].q||[])[i]||[1,500,0];return`<small>${esc(T[d.t].pn[i])}</small><input type="number" data-pi="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`}).join("")}</span>
-  <span class="pl">${d.c.map((c,i)=>`<input type="color" data-ci="${i}" value="${c}" title="Colour">`).join("")}</span>
+  <span class="pl">${d.c.map((c,i)=>`<input type="color" data-ci="${i}" value="${d.t=="vol"&&c==T.vol.c[i]?[AP.up,AP.dn][i]:c}" title="${d.t=="vol"?["Colour of volume on up candles","Colour of volume on down candles"][i]:"Colour"}">`).join("")}</span>
   <button class="chip ic" data-del="1" title="Remove">${XI}</button></div>`).join(""):`<div class="mut" style="padding:6px 0">No indicators yet. The chart is clean.</div>`}
 IND.on(()=>{ipList();paint()});
 $("ib").onclick=e=>{e.stopPropagation();popTo("ip")};$("ipx").onclick=closePops;
@@ -734,9 +734,9 @@ steps:[
  rm:["Chart ki tasveer","Chart ko drawings ke saath PNG tasveer ki shakal mein save karein, ya copy karein. Upar coin, timeframe aur tareekh ki chhoti title line lag jati hai."],
  ur:["چارٹ کی تصویر","چارٹ کو ڈرائنگز کے ساتھ PNG تصویر کی شکل میں محفوظ کریں، یا کاپی کریں۔ اوپر کوائن، ٹائم فریم اور تاریخ کی چھوٹی ٹائٹل لائن لگ جاتی ہے۔"]}},
 {hole:()=>[document.getElementById("ib")],t:{
- en:["Indicators, only if you want them","Nothing is added for you. Press Indicators to add up to 12: moving averages (MA, EMA, WMA, Hull), bands (Bollinger, Keltner, Donchian), VWAP, Supertrend, Parabolic SAR, Ichimoku and Volume MA on the chart, and RSI, MACD, Stochastic, ATR, OBV, ADX, CCI, Williams %R, MFI and ROC in small charts under it (up to 4 at once). You can change the numbers, hide or remove each one. They are lines worked out from past candles. They are not signals."],
- rm:["Indicators, sirf agar chahiye","Aap ke liye kuch add nahi hota. Indicators dabayein aur 12 tak add karein: moving averages (MA, EMA, WMA, Hull), bands (Bollinger, Keltner, Donchian), VWAP, Supertrend, Parabolic SAR, Ichimoku aur Volume MA chart par, aur RSI, MACD, Stochastic, ATR, OBV, ADX, CCI, Williams %R, MFI aur ROC neeche chhote charts mein (aik waqt mein 4 tak). Har aik ke numbers badal sakte hain, chhupa ya hata sakte hain. Yeh guzri hui candles se nikali gayi lines hain. Yeh signals nahi hain."],
- ur:["انڈیکیٹرز، صرف اگر چاہیں","آپ کے لیے کچھ شامل نہیں ہوتا۔ Indicators دبائیں اور 12 تک شامل کریں: موونگ ایوریجز (MA، EMA، WMA، Hull)، بینڈز (Bollinger، Keltner، Donchian)، VWAP، Supertrend، Parabolic SAR، Ichimoku اور Volume MA چارٹ پر، اور RSI، MACD، Stochastic، ATR، OBV، ADX، CCI، Williams %R، MFI اور ROC نیچے چھوٹے چارٹس میں (ایک وقت میں 4 تک)۔ ہر ایک کے نمبر بدل سکتے ہیں، چھپا یا ہٹا سکتے ہیں۔ یہ گزری ہوئی کینڈلز سے نکالی گئی لائنیں ہیں۔ یہ سگنل نہیں ہیں۔"]}},
+ en:["Indicators, only if you want them","Nothing is added for you. Press Indicators to add up to 12: moving averages (MA, EMA, WMA, Hull), bands (Bollinger, Keltner, Donchian), VWAP, Supertrend, Parabolic SAR, Ichimoku, Volume and Volume MA on the chart, and RSI, MACD, Stochastic, ATR, OBV, ADX, CCI, Williams %R, MFI and ROC in small charts under it (up to 4 at once). You can change the numbers, hide or remove each one. They are lines worked out from past candles. They are not signals."],
+ rm:["Indicators, sirf agar chahiye","Aap ke liye kuch add nahi hota. Indicators dabayein aur 12 tak add karein: moving averages (MA, EMA, WMA, Hull), bands (Bollinger, Keltner, Donchian), VWAP, Supertrend, Parabolic SAR, Ichimoku, Volume aur Volume MA chart par, aur RSI, MACD, Stochastic, ATR, OBV, ADX, CCI, Williams %R, MFI aur ROC neeche chhote charts mein (aik waqt mein 4 tak). Har aik ke numbers badal sakte hain, chhupa ya hata sakte hain. Yeh guzri hui candles se nikali gayi lines hain. Yeh signals nahi hain."],
+ ur:["انڈیکیٹرز، صرف اگر چاہیں","آپ کے لیے کچھ شامل نہیں ہوتا۔ Indicators دبائیں اور 12 تک شامل کریں: موونگ ایوریجز (MA، EMA، WMA، Hull)، بینڈز (Bollinger، Keltner، Donchian)، VWAP، Supertrend، Parabolic SAR، Ichimoku، Volume اور Volume MA چارٹ پر، اور RSI، MACD، Stochastic، ATR، OBV، ADX، CCI، Williams %R، MFI اور ROC نیچے چھوٹے چارٹس میں (ایک وقت میں 4 تک)۔ ہر ایک کے نمبر بدل سکتے ہیں، چھپا یا ہٹا سکتے ہیں۔ یہ گزری ہوئی کینڈلز سے نکالی گئی لائنیں ہیں۔ یہ سگنل نہیں ہیں۔"]}},
 {hole:()=>[document.getElementById("stb")],t:{
  en:["Settings","The gear opens the settings window. Symbol: decimals, time zone and colouring candles by the previous close. Status line: choose what the line at the top left shows. Scales and lines: normal, logarithmic or percent scale, and the last price line and labels. Canvas: background (also a gradient), grid, crosshair, margins and a watermark. Templates: save your whole look under a name and bring it back with one click."],
  rm:["Settings","Gear se settings window khulti hai. Symbol: decimals, time zone aur pichli close ke hisaab se candles ka rang. Status line: upar baayein wali line mein kya dikhe. Scales and lines: normal, logarithmic ya percent scale, aur aakhri price ki line aur labels. Canvas: background (gradient bhi), grid, crosshair, margins aur watermark. Templates: apna poora look naam se save karein aur aik click se wapas laayein."],
