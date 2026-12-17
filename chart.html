@@ -77,6 +77,15 @@ body.zen #zx{display:block}
 #ohlc{position:absolute;left:10px;top:8px;right:84px;pointer-events:none;font-size:12px;line-height:1.5;text-shadow:0 0 4px #0a0f1e,0 0 4px #0a0f1e}
 #ohlc b{font-weight:700}
 #jump{position:absolute;right:80px;bottom:34px;display:none;z-index:4}
+/* the bar that appears at the bottom of the chart when the mouse is near it: move left, zoom out, zoom in, move right (like TradingView) */
+#zb{position:absolute;left:calc((100% - var(--pr,72px))/2);bottom:36px;transform:translateX(-50%);display:flex;gap:1px;padding:2px;border-radius:8px;background:rgba(30,34,45,.94);border:1px solid #363a45;box-shadow:0 2px 10px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .15s;z-index:5;user-select:none;-webkit-user-select:none;touch-action:none}
+#zb.on{opacity:1;pointer-events:auto}
+#zb button{width:32px;height:28px;border:0;border-radius:6px;background:transparent;color:#d1d4dc;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#zb button:hover{background:#2a2e39;color:#fff}
+#zb button:active{background:#363a45}
+#zb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(pointer:coarse){#zb{display:none}}
+body.zen #zb{display:none}
 #te{position:absolute;z-index:8;width:200px;background:#0d1328;border:1px solid #ff8a2a;border-radius:8px;padding:5px 8px}
 #pb{position:absolute;top:36px;left:50%;transform:translateX(-50%);width:max-content;display:none;gap:8px;align-items:center;background:#111830f2;border:1px solid #34447a;border-radius:12px;padding:5px 9px;z-index:6;box-shadow:0 8px 30px #0008;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
 #pb.on{display:flex}
@@ -304,6 +313,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
   <div class="pop" id="tvp"><div class="ph"><b>Table view</b><button class="chip" id="tvx">Close</button></div><p class="mut" id="tvn" style="margin:6px 0 0"></p><div class="tw" id="tvb"></div></div>
   <div id="pb"><span class="pg" id="pbs"></span><span class="pg" id="pbq"><input type="color" id="pbc" title="Pick any colour" aria-label="Pick any colour"><input type="range" id="pbo" min="10" max="100" title="How strong the colour is" aria-label="Opacity"><input type="color" id="pbf" title="Fill colour" aria-label="Fill colour"><button class="b" id="pbbd" title="Border: on or off" aria-label="Border on or off" style="display:none"><svg viewBox="0 0 20 20" width="14" height="14"><rect x="3.5" y="5" width="13" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button class="b" id="pbfl" title="Background colour inside: on or off" aria-label="Background on or off" style="display:none"><svg viewBox="0 0 20 20" width="14" height="14"><rect x="3.5" y="5" width="13" height="10" rx="1" fill="currentColor" fill-opacity=".45" stroke="none"/></svg></button></span><span class="pg" id="pbw"><button class="b" data-w="1" title="Thin">1</button><button class="b" data-w="2" title="Normal">2</button><button class="b" data-w="3" title="Thick">3</button><button class="b" data-w="4" title="Thickest">4</button></span><span class="pg" id="pbd"><button class="b" data-ds="0" title="Solid">━</button><button class="b" data-ds="1" title="Dashed">╍</button><button class="b" data-ds="2" title="Dotted">┅</button></span><button class="chip" id="pbx" style="display:none" title="Draw the Fib lines on to the right edge">Extend →</button><button class="chip" id="pbe" style="display:none">Edit text</button><button class="chip ic" id="pba" style="display:none" title="Alert on this drawing"><svg viewBox="0 0 20 20"><path d="M5 14.5V9a5 5 0 0110 0v5.5l1.2 1.5H3.8zM8.3 17.5a1.8 1.8 0 003.4 0"/></svg></button><button class="chip ic" id="pbg" title="Settings of this drawing: colours, lines, text, coordinates, which timeframes" aria-label="Drawing settings"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6"/></svg></button><button class="chip ic" id="pbk" title="Make a copy of this drawing" aria-label="Clone"><svg viewBox="0 0 20 20"><rect x="7" y="7" width="9" height="9" rx="1.5"/><path d="M4 12V5a1 1 0 011-1h7"/></svg></button><button class="chip ic" id="pbl" title="Lock this drawing so it cannot be moved by accident" aria-label="Lock"><svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg></button><button class="chip del" id="pbr" title="Delete (Del key)">Delete</button></div>
   <button class="chip" id="jump">Latest ▶</button>
+  <div id="zb" role="toolbar" aria-label="Move and zoom the chart"><button data-z="l" title="Move left (←)" aria-label="Move left"><svg viewBox="0 0 20 20"><path d="M12 4.5L6.5 10l5.5 5.5"/></svg></button><button data-z="o" title="Zoom out (−)" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4.5 10h11"/></svg></button><button data-z="i" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M4.5 10h11M10 4.5v11"/></svg></button><button data-z="r" title="Move right (→)" aria-label="Move right"><svg viewBox="0 0 20 20"><path d="M8 4.5l5.5 5.5L8 15.5"/></svg></button></div>
   <div id="rpb"></div>
   <div class="pop" id="cmp"></div>
   <div class="pop" id="alp">
@@ -449,7 +459,8 @@ function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <spa
  if(h!==ohH){ohH=h;$("ohlc").innerHTML=h}}
 // ---------- drawing + input ----------
 const cv=$("cv"),box=$("cw");let hov=-1;
-function render(){ohlc(hov>=0&&hov<K.length?hov:K.length-1);try{draw(cv)}catch(e){console.error(e)}jumpBtn();{const a=V.man?"":"none";if(a!==autoV){autoV=a;(auE||(auE=$("auto"))).style.display=a}}scSync();if(needOld())loadOlder()}
+let zbR=0;
+function render(){if(G.padR!==zbR){zbR=G.padR;$("zb").style.setProperty("--pr",zbR+"px")}ohlc(hov>=0&&hov<K.length?hov:K.length-1);try{draw(cv)}catch(e){console.error(e)}jumpBtn();{const a=V.man?"":"none";if(a!==autoV){autoV=a;(auE||(auE=$("auto"))).style.display=a}}scSync();if(needOld())loadOlder()}
 let VIS=true,visDirty=false;   // false while the shell shows another page: the chart keeps its data and alerts but does not redraw
 function paint(){if(!VIS){visDirty=true;return}if(need)return;need=requestAnimationFrame(()=>{need=0;render()})}
 function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: resizing a canvas clears it
@@ -469,6 +480,20 @@ if(window.ResizeObserver){const ro=new ResizeObserver(es=>{const e=es[es.length-
 cv.addEventListener("wheel",e=>{e.preventDefault();if(!K.length||!G.pw)return;const r=cv.getBoundingClientRect(),xf=Math.max(0,Math.min(1,(e.clientX-r.left)/G.pw));
  if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){V.vr+=(e.deltaX||e.deltaY)/G.pw*V.n}
  else{const idx=V.vr-V.n+xf*V.n,f=Math.pow(1.0016,e.deltaY);V.n*=f;V.vr=idx-xf*V.n+V.n}clampView();paint()},{passive:false});
+// ---- zoom and move buttons, and the keys (like TradingView): + and - zoom, the arrow keys move the chart, Home and End jump to the oldest and the newest candle
+let zT=0,tax=null;
+function zoomBy(f){if(!K.length||!G.pw)return;const L=K.length,n0=V.n,n1=Math.max(20,Math.min(n0*f,Math.max(40,L+60),6000));if(Math.abs(n1-n0)<1e-6)return;
+ const an=V.vr>=L-1?1:.5,idx=V.vr-n0+an*n0;V.n=n1;V.vr=idx-an*n1+n1;clampView();paint()}   // the newest candle stays where it is; away from it the middle stays
+function moveBy(d){if(!K.length||!G.pw)return;V.vr+=d*V.n;clampView();paint()}
+function zDo(a,rep){const st=rep?.93:.8;if(a=="i")zoomBy(st);else if(a=="o")zoomBy(1/st);else if(a=="l")moveBy(rep?-.04:-.2);else if(a=="r")moveBy(rep?.04:.2)}
+$("zb").addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.z;zDo(a,false);clearTimeout(zT);clearInterval(zT);
+ zT=setTimeout(()=>{zT=setInterval(()=>zDo(a,true),45)},380);
+ const stop=()=>{clearTimeout(zT);clearInterval(zT);zT=0;removeEventListener("pointerup",stop);removeEventListener("pointercancel",stop)};addEventListener("pointerup",stop);addEventListener("pointercancel",stop)});
+$("zb").addEventListener("click",e=>e.stopPropagation());
+let zbV=false;
+function zbShow(v){if(v!==zbV){zbV=v;$("zb").classList.toggle("on",v)}}
+box.addEventListener("pointermove",e=>{if(e.pointerType!="mouse")return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;zbShow(!e.buttons&&x<G.pw&&y>G.ph-130&&y<G.H)});
+box.addEventListener("pointerleave",()=>zbShow(false));
 const P=new Map();let pd=0,ax=null;
 // press and hold on a phone (like TradingView): the crosshair appears with the numbers of that candle, the finger moves it, and it stays until the next touch. The + next to the price opens the menu for that price.
 let LP=0,LPon=false,lastTouch=0;
@@ -496,6 +521,7 @@ cv.addEventListener("pointerdown",e=>{if(e.button>0)return;const r=cv.getBoundin
  if(MS.rp=="pick"&&x<G.pw){P.get(e.pointerId).mode="none";rpPick(x);return}
  {const dvi=dvAt(x,y,e.pointerType);if(dvi>=0){P.get(e.pointerId).mode="dv";dvStart(dvi,e.clientY);cv.style.cursor="ns-resize";MS.x=null;paint();return}}
  if(x>=G.pw&&y<G.pe){P.get(e.pointerId).mode="axis";ax={y:e.clientY,lo:G.lo,hi:G.hi};return}   // the price numbers: drag to stretch the price scale
+ if(x<G.pw&&y>=G.ph&&y<=G.H){P.get(e.pointerId).mode="tax";tax={x,n:V.n};return}   // the time numbers: drag left to zoom in, right to zoom out (the newest candle stays at the right)
  if(DR.down(e,x,y))P.get(e.pointerId).mode="dr";
  else if(e.pointerType!="mouse"&&DR.st().tool=="cur"&&x<G.pw&&y<G.ph){const id=e.pointerId;LPon=true;clearTimeout(LP);LP=setTimeout(()=>{const o=P.get(id);LPon=false;if(!o||o.mode!="pan"||P.size!=1)return;o.mode="xh";xhAt(o.cx+(o.x-o.sx),o.cy+(o.y-o.sy));try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}paint()},380)}
  paint()});
@@ -504,12 +530,13 @@ cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect(),x=e.cli
   if(o.mode=="dr"){DR.move(e,x,y);MS.x=x;MS.y=y;paint();return}
   if(o.mode=="dv"){dvMove(e.clientY);MS.x=null;paint();return}
   if(o.mode=="xh"){lastTouch=Date.now();xhAt(x,y);paint();return}
+  if(o.mode=="tax"){const d0=Math.max(24,G.pw-tax.x),d1=Math.max(24,G.pw-x);V.n=tax.n*d0/d1;clampView();MS.x=null;paint();return}
   if(o.mode=="axis"){const f=Math.exp((e.clientY-ax.y)/250),c=(ax.lo+ax.hi)/2,h=(ax.hi-ax.lo)/2*f;V.man={lo:c-h,hi:c+h};paint();return}
   if(o.mode=="pan"&&P.size==1&&LPon){if(Math.hypot(e.clientX-o.sx,e.clientY-o.sy)<=9){lastTouch=Date.now();return}LPon=false;clearTimeout(LP)}   // a small shake of the finger is not a drag while the press is still being timed
   if(o.mode=="pan"&&P.size==1){V.vr-=(e.clientX-o.x)/G.pw*V.n;if(V.man){const dp=(e.clientY-o.y)/(G.pp-6)*(G.hi-G.lo);V.man={lo:V.man.lo+dp,hi:V.man.hi+dp}}o.x=e.clientX;o.y=e.clientY;clampView();MS.x=null;paint();return}
   P.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:"pinch"});if(P.size==2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0&&d>0){V.n*=pd/d;pd=d;clampView();paint()}}return}
  MS.x=x;MS.y=y;MS.mouse=e.pointerType=="mouse";hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;DR.move(e,x,y);G.dvh=dvAt(x,y,e.pointerType);
- cv.style.cursor=G.dvh>=0?"ns-resize":alHit(x,y,e.pointerType!="mouse")?"pointer":x>=G.pw?"ns-resize":(G.plus&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10?"pointer":DR.cursor());paint()});
+ cv.style.cursor=G.dvh>=0?"ns-resize":alHit(x,y,e.pointerType!="mouse")?"pointer":x>=G.pw?"ns-resize":(y>=G.ph&&y<=G.H&&!DR.st().busy)?"ew-resize":(G.plus&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10?"pointer":DR.cursor());paint()});
 const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;clearTimeout(LP);LPon=false;if(e.pointerType!="mouse")lastTouch=Date.now();if(o&&o.mode=="dv")dvEnd();if(o&&o.mode=="dr")DR.up(e);if(P.size==1)for(const q of P.values())q.mode="pinch"};
 cv.addEventListener("pointerup",upf);cv.addEventListener("pointercancel",upf);
 cv.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse"&&!P.size){MS.x=null;hov=-1;G.dvh=-1;paint()}});
@@ -570,6 +597,13 @@ document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;
  else if(e.altKey&&e.code=="KeyA"){e.preventDefault();if(MS.x!=null&&MS.x<G.pw&&MS.y<G.pp)alertAt(py(MS.y));else toast("Move the mouse over the chart where you want the alert, then press Alt+A.")}
  else if(e.altKey&&SHORT[e.code]){e.preventDefault();DR.tool(SHORT[e.code])}
  else if(k=="Delete"||k=="Backspace"){if(DR.delSel())e.preventDefault()}
+ else if(!m&&!e.altKey&&(k=="+"||k=="=")){e.preventDefault();zoomBy(.8)}
+ else if(!m&&!e.altKey&&(k=="-"||k=="_")){e.preventDefault();zoomBy(1.25)}
+ else if(m&&!e.altKey&&k=="ArrowUp"){e.preventDefault();zoomBy(.8)}
+ else if(m&&!e.altKey&&k=="ArrowDown"){e.preventDefault();zoomBy(1.25)}
+ else if(!m&&!e.altKey&&(k=="ArrowLeft"||k=="ArrowRight")&&K.length){e.preventDefault();moveBy((k=="ArrowLeft"?-1:1)*(e.shiftKey?.5:.1))}
+ else if(!m&&!e.altKey&&k=="Home"&&K.length){e.preventDefault();V.vr=Math.min(V.n*.6,K.length-1);clampView();paint()}
+ else if(!m&&!e.altKey&&k=="End"&&K.length){e.preventDefault();V.vr=K.length-1+UI.rb;clampView();paint()}
  else if(m&&(k=="z"||k=="Z")){e.preventDefault();e.shiftKey?DR.redo():DR.undo()}
  else if(m&&(k=="y"||k=="Y")){e.preventDefault();DR.redo()}});
 // the favourites button floats over the top right corner on a wide screen, so the bar keeps room for it (the phone layout keeps it in the row)
@@ -584,6 +618,8 @@ window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="vis"&&e.source=
    // the page around the chart asked for the normal view back
 // ---------- chart look: chart type and colours ----------
 const PRESETS=[
+ {n:"TradingView dark",c:{bg:"#131722",grid:"#2a2e39",tx:"#b2b5be",up:"#089981",dn:"#f23645",line:"#2962ff"}},
+ {n:"TradingView black",c:{bg:"#000000",grid:"#1e222d",tx:"#b2b5be",up:"#089981",dn:"#f23645",line:"#2962ff"}},
  {n:"Tracelyt dark",c:{bg:"#0a0f1e",grid:"#141c36",tx:"#8b97b8",up:"#2fd18b",dn:"#ff5c6c",line:"#4cc9f0"}},
  {n:"Black",c:{bg:"#000000",grid:"#161616",tx:"#9a9fa8",up:"#22c55e",dn:"#ef4444",line:"#f59e0b"}},
  {n:"Light",c:{bg:"#ffffff",grid:"#e6eaf3",tx:"#5b6785",up:"#16a34a",dn:"#dc2626",line:"#2563eb"}},
@@ -768,9 +804,9 @@ steps:[
  rm:["Drawing tools","Left se tool chunein, phir chart par click karein. Tools groups mein hain: Cursor, Lines, Channels aur pitchfork, Fib aur Gann, Patterns, Forecasting aur measure, Brushes aur shapes, Text aur marks, aur Zoom. Button ke chhote arrow se poora group khulta hai, aur button phir aakhri use kiya hua tool yaad rakhta hai. Alt+T, H, V, C, F aur J se trendline, horizontal line, vertical line, cross line, Fib retracement aur info line chun sakte hain. Tracelyt aap ke liye kuch draw nahi karta. Chart aap ka apna hai."],
  ur:["ڈرائنگ ٹولز","بائیں طرف سے ٹول چنیں، پھر چارٹ پر کلک کریں۔ ٹولز گروپس میں ہیں: Cursor، Lines، Channels اور pitchfork، Fib اور Gann، Patterns، Forecasting اور measure، Brushes اور shapes، Text اور marks، اور Zoom۔ بٹن کے چھوٹے تیر سے پورا گروپ کھلتا ہے، اور بٹن پھر آخری استعمال کیا ہوا ٹول یاد رکھتا ہے۔ Alt+T، H، V، C، F اور J سے ٹرینڈ لائن، horizontal line، vertical line، cross line، Fib retracement اور info line چن سکتے ہیں۔ Tracelyt آپ کے لیے کچھ ڈرا نہیں کرتا۔ چارٹ آپ کا اپنا ہے۔"]}},
 {hole:()=>[document.getElementById("cw")],t:{
- en:["Draw on the chart","A trendline, ray, rectangle, Fib or measure has two points: drag from the first point to the second, or click the first, move, and click the second. Horizontal line, vertical line and text need one click. A parallel channel needs a third click for the second line. A position: drag from the entry to the target, and the stop is added for you. The brush draws freehand while you hold the button. Drag the chart to move it, use the mouse wheel to zoom, and drag the price numbers on the right to stretch the price scale. Double click the chart to bring the latest candles back."],
- rm:["Chart par draw karein","Trendline, ray, rectangle, Fib ya measure ke do points hote hain: pehle point se doosre tak drag karein, ya pehle par click karein, mouse hilayein aur doosre par click karein. Horizontal line, vertical line aur text ke liye aik click kafi hai. Parallel channel ki doosri line ke liye teesra click chahiye. Position mein entry se target tak drag karein, stop khud lag jata hai. Brush button dabaye rakhne par hath se draw karta hai. Chart ko drag karke hilayein, mouse wheel se zoom karein, aur daayein taraf price ke numbers ko drag karke price scale kheenchein. Double click se taaza candles wapas aa jati hain."],
- ur:["چارٹ پر ڈرا کریں","ٹرینڈ لائن، ray، rectangle، Fib یا measure کے دو پوائنٹ ہوتے ہیں: پہلے پوائنٹ سے دوسرے تک ڈریگ کریں، یا پہلے پر کلک کریں، ماؤس ہلائیں اور دوسرے پر کلک کریں۔ Horizontal line، vertical line اور text کے لیے ایک کلک کافی ہے۔ Parallel channel کی دوسری لائن کے لیے تیسرا کلک چاہیے۔ Position میں انٹری سے ٹارگٹ تک ڈریگ کریں، اسٹاپ خود لگ جاتا ہے۔ Brush بٹن دبائے رکھنے پر ہاتھ سے ڈرا کرتا ہے۔ چارٹ کو ڈریگ کر کے ہلائیں، ماؤس وہیل سے زوم کریں، اور دائیں طرف قیمت کے نمبروں کو ڈریگ کر کے پرائس اسکیل کھینچیں۔ ڈبل کلک سے تازہ کینڈلز واپس آ جاتی ہیں۔"]}},
+ en:["Draw on the chart","A trendline, ray, rectangle, Fib or measure has two points: drag from the first point to the second, or click the first, move, and click the second. Horizontal line, vertical line and text need one click. A parallel channel needs a third click for the second line. A position: drag from the entry to the target, and the stop is added for you. The brush draws freehand while you hold the button. Drag the chart to move it, use the mouse wheel to zoom, and drag the price numbers on the right to stretch the price scale. Double click the chart to bring the latest candles back. To zoom you can also move the mouse near the bottom of the chart (a small bar with left, minus, plus and right appears), press + and - on the keyboard, or drag the dates at the bottom: left to zoom in, right to zoom out."],
+ rm:["Chart par draw karein","Trendline, ray, rectangle, Fib ya measure ke do points hote hain: pehle point se doosre tak drag karein, ya pehle par click karein, mouse hilayein aur doosre par click karein. Horizontal line, vertical line aur text ke liye aik click kafi hai. Parallel channel ki doosri line ke liye teesra click chahiye. Position mein entry se target tak drag karein, stop khud lag jata hai. Brush button dabaye rakhne par hath se draw karta hai. Chart ko drag karke hilayein, mouse wheel se zoom karein, aur daayein taraf price ke numbers ko drag karke price scale kheenchein. Double click se taaza candles wapas aa jati hain. Zoom ke liye mouse chart ke neeche le jayein (left, minus, plus aur right wali chhoti bar aa jati hai), keyboard par + aur - dabayein, ya neeche tareekhon ko drag karein: left par zoom in, right par zoom out."],
+ ur:["چارٹ پر ڈرا کریں","ٹرینڈ لائن، ray، rectangle، Fib یا measure کے دو پوائنٹ ہوتے ہیں: پہلے پوائنٹ سے دوسرے تک ڈریگ کریں، یا پہلے پر کلک کریں، ماؤس ہلائیں اور دوسرے پر کلک کریں۔ Horizontal line، vertical line اور text کے لیے ایک کلک کافی ہے۔ Parallel channel کی دوسری لائن کے لیے تیسرا کلک چاہیے۔ Position میں انٹری سے ٹارگٹ تک ڈریگ کریں، اسٹاپ خود لگ جاتا ہے۔ Brush بٹن دبائے رکھنے پر ہاتھ سے ڈرا کرتا ہے۔ چارٹ کو ڈریگ کر کے ہلائیں، ماؤس وہیل سے زوم کریں، اور دائیں طرف قیمت کے نمبروں کو ڈریگ کر کے پرائس اسکیل کھینچیں۔ ڈبل کلک سے تازہ کینڈلز واپس آ جاتی ہیں۔ زوم کے لیے ماؤس کو چارٹ کے نیچے لے جائیں (بائیں، مائنس، پلس اور دائیں والی چھوٹی بار آ جاتی ہے)، کی بورڈ پر + اور - دبائیں، یا نیچے تاریخوں کو ڈریگ کریں: بائیں طرف زوم ان، دائیں طرف زوم آؤٹ۔"]}},
 {hole:()=>[document.getElementById("cw")],t:{
  en:["Change a drawing","Use the Cursor, then click a drawing to select it. Drag the dots to resize it, or drag the line to move it. A small bar shows colours (and any colour you pick, with a see-through slider), thickness, line style, a bell for alerts, a gear, Clone, Lock and Delete. The gear opens the full settings of that drawing, like on the big charting sites: extend a line left or right, arrow heads, price labels, numbers, a text on the line, border and background colours, the Fib levels list, the position size calculator, exact prices and dates, and the timeframes where it shows. The Template list at the bottom keeps the look as the usual look of that tool. Right-click a drawing for the same actions. The Delete key works too. Double click a text to edit it. A rectangle also has two switches here, Border and Background, to take away its outline or the colour inside, and a handle in the middle of each side that stretches only that side."],
  rm:["Drawing badlein","Cursor se kisi drawing par click karke usay chunein. Dots ko drag karke size badlein, ya line ko drag karke hilayein. Aik chhota bar rang (aur koi bhi rang chunne ka picker, see-through slider), motai, line style, alert ki ghanti, gear, Clone, Lock aur Delete dikhata hai. Gear us drawing ki poori settings kholta hai, bade charting sites jaisi: line ko left ya right extend karna, arrow heads, price labels, numbers, line par text, border aur background ke rang, Fib levels ki list, position size calculator, theek price aur tareekh, aur woh timeframes jin par woh nazar aaye. Neeche ki Template list us shakal ko us tool ki aam shakal bana deti hai. Drawing par right-click se bhi yehi kaam hote hain. Delete key bhi kaam karti hai. Text par double click karke usay edit karein. Rectangle mein yahan do switches bhi hote hain, Border aur Background, jin se kinara ya andar ka rang hata sakte hain, aur har side ke beech mein handle hota hai jo sirf usi side ko stretch karta hai."],

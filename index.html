@@ -4540,6 +4540,15 @@ body.zen #zx{display:block}
 #ohlc{position:absolute;left:10px;top:8px;right:84px;pointer-events:none;font-size:12px;line-height:1.5;text-shadow:0 0 4px #0a0f1e,0 0 4px #0a0f1e}
 #ohlc b{font-weight:700}
 #jump{position:absolute;right:80px;bottom:34px;display:none;z-index:4}
+/* the bar that appears at the bottom of the chart when the mouse is near it: move left, zoom out, zoom in, move right (like TradingView) */
+#zb{position:absolute;left:calc((100% - var(--pr,72px))/2);bottom:36px;transform:translateX(-50%);display:flex;gap:1px;padding:2px;border-radius:8px;background:rgba(30,34,45,.94);border:1px solid #363a45;box-shadow:0 2px 10px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .15s;z-index:5;user-select:none;-webkit-user-select:none;touch-action:none}
+#zb.on{opacity:1;pointer-events:auto}
+#zb button{width:32px;height:28px;border:0;border-radius:6px;background:transparent;color:#d1d4dc;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#zb button:hover{background:#2a2e39;color:#fff}
+#zb button:active{background:#363a45}
+#zb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(pointer:coarse){#zb{display:none}}
+body.zen #zb{display:none}
 #te{position:absolute;z-index:8;width:200px;background:#0d1328;border:1px solid #ff8a2a;border-radius:8px;padding:5px 8px}
 #pb{position:absolute;top:36px;left:50%;transform:translateX(-50%);width:max-content;display:none;gap:8px;align-items:center;background:#111830f2;border:1px solid #34447a;border-radius:12px;padding:5px 9px;z-index:6;box-shadow:0 8px 30px #0008;max-width:calc(100% - 20px);flex-wrap:wrap;justify-content:center}
 #pb.on{display:flex}
@@ -4767,6 +4776,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
   <div class=&quot;pop&quot; id=&quot;tvp&quot;><div class=&quot;ph&quot;><b>Table view</b><button class=&quot;chip&quot; id=&quot;tvx&quot;>Close</button></div><p class=&quot;mut&quot; id=&quot;tvn&quot; style=&quot;margin:6px 0 0&quot;></p><div class=&quot;tw&quot; id=&quot;tvb&quot;></div></div>
   <div id=&quot;pb&quot;><span class=&quot;pg&quot; id=&quot;pbs&quot;></span><span class=&quot;pg&quot; id=&quot;pbq&quot;><input type=&quot;color&quot; id=&quot;pbc&quot; title=&quot;Pick any colour&quot; aria-label=&quot;Pick any colour&quot;><input type=&quot;range&quot; id=&quot;pbo&quot; min=&quot;10&quot; max=&quot;100&quot; title=&quot;How strong the colour is&quot; aria-label=&quot;Opacity&quot;><input type=&quot;color&quot; id=&quot;pbf&quot; title=&quot;Fill colour&quot; aria-label=&quot;Fill colour&quot;><button class=&quot;b&quot; id=&quot;pbbd&quot; title=&quot;Border: on or off&quot; aria-label=&quot;Border on or off&quot; style=&quot;display:none&quot;><svg viewBox=&quot;0 0 20 20&quot; width=&quot;14&quot; height=&quot;14&quot;><rect x=&quot;3.5&quot; y=&quot;5&quot; width=&quot;13&quot; height=&quot;10&quot; rx=&quot;1&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;/></svg></button><button class=&quot;b&quot; id=&quot;pbfl&quot; title=&quot;Background colour inside: on or off&quot; aria-label=&quot;Background on or off&quot; style=&quot;display:none&quot;><svg viewBox=&quot;0 0 20 20&quot; width=&quot;14&quot; height=&quot;14&quot;><rect x=&quot;3.5&quot; y=&quot;5&quot; width=&quot;13&quot; height=&quot;10&quot; rx=&quot;1&quot; fill=&quot;currentColor&quot; fill-opacity=&quot;.45&quot; stroke=&quot;none&quot;/></svg></button></span><span class=&quot;pg&quot; id=&quot;pbw&quot;><button class=&quot;b&quot; data-w=&quot;1&quot; title=&quot;Thin&quot;>1</button><button class=&quot;b&quot; data-w=&quot;2&quot; title=&quot;Normal&quot;>2</button><button class=&quot;b&quot; data-w=&quot;3&quot; title=&quot;Thick&quot;>3</button><button class=&quot;b&quot; data-w=&quot;4&quot; title=&quot;Thickest&quot;>4</button></span><span class=&quot;pg&quot; id=&quot;pbd&quot;><button class=&quot;b&quot; data-ds=&quot;0&quot; title=&quot;Solid&quot;>━</button><button class=&quot;b&quot; data-ds=&quot;1&quot; title=&quot;Dashed&quot;>╍</button><button class=&quot;b&quot; data-ds=&quot;2&quot; title=&quot;Dotted&quot;>┅</button></span><button class=&quot;chip&quot; id=&quot;pbx&quot; style=&quot;display:none&quot; title=&quot;Draw the Fib lines on to the right edge&quot;>Extend →</button><button class=&quot;chip&quot; id=&quot;pbe&quot; style=&quot;display:none&quot;>Edit text</button><button class=&quot;chip ic&quot; id=&quot;pba&quot; style=&quot;display:none&quot; title=&quot;Alert on this drawing&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M5 14.5V9a5 5 0 0110 0v5.5l1.2 1.5H3.8zM8.3 17.5a1.8 1.8 0 003.4 0&quot;/></svg></button><button class=&quot;chip ic&quot; id=&quot;pbg&quot; title=&quot;Settings of this drawing: colours, lines, text, coordinates, which timeframes&quot; aria-label=&quot;Drawing settings&quot;><svg viewBox=&quot;0 0 20 20&quot;><circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;2.6&quot;/><path d=&quot;M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6&quot;/></svg></button><button class=&quot;chip ic&quot; id=&quot;pbk&quot; title=&quot;Make a copy of this drawing&quot; aria-label=&quot;Clone&quot;><svg viewBox=&quot;0 0 20 20&quot;><rect x=&quot;7&quot; y=&quot;7&quot; width=&quot;9&quot; height=&quot;9&quot; rx=&quot;1.5&quot;/><path d=&quot;M4 12V5a1 1 0 011-1h7&quot;/></svg></button><button class=&quot;chip ic&quot; id=&quot;pbl&quot; title=&quot;Lock this drawing so it cannot be moved by accident&quot; aria-label=&quot;Lock&quot;><svg viewBox=&quot;0 0 20 20&quot;><rect x=&quot;4.5&quot; y=&quot;9&quot; width=&quot;11&quot; height=&quot;8&quot; rx=&quot;1.5&quot;/><path d=&quot;M7 9V6.5a3 3 0 016 0V9&quot;/></svg></button><button class=&quot;chip del&quot; id=&quot;pbr&quot; title=&quot;Delete (Del key)&quot;>Delete</button></div>
   <button class=&quot;chip&quot; id=&quot;jump&quot;>Latest ▶</button>
+  <div id=&quot;zb&quot; role=&quot;toolbar&quot; aria-label=&quot;Move and zoom the chart&quot;><button data-z=&quot;l&quot; title=&quot;Move left (←)&quot; aria-label=&quot;Move left&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M12 4.5L6.5 10l5.5 5.5&quot;/></svg></button><button data-z=&quot;o&quot; title=&quot;Zoom out (−)&quot; aria-label=&quot;Zoom out&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M4.5 10h11&quot;/></svg></button><button data-z=&quot;i&quot; title=&quot;Zoom in (+)&quot; aria-label=&quot;Zoom in&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M4.5 10h11M10 4.5v11&quot;/></svg></button><button data-z=&quot;r&quot; title=&quot;Move right (→)&quot; aria-label=&quot;Move right&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M8 4.5l5.5 5.5L8 15.5&quot;/></svg></button></div>
   <div id=&quot;rpb&quot;></div>
   <div class=&quot;pop&quot; id=&quot;cmp&quot;></div>
   <div class=&quot;pop&quot; id=&quot;alp&quot;>
@@ -4806,7 +4816,8 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 const $=id=>document.getElementById(id),esc=s=>String(s==null?&quot;&quot;:s).replace(/&amp;/g,&quot;&amp;amp;&quot;).replace(/&quot;/g,&quot;&amp;quot;&quot;).replace(/</g,&quot;&amp;lt;&quot;);
 const ST=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},SV=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
 // ---- how the chart looks: chart type and colours. AP is what you chose (saved in this browser as c.ap), TH is worked out from it.
-const AP0={ct:&quot;candles&quot;,bg:&quot;#0a0f1e&quot;,grid:&quot;#141c36&quot;,tx:&quot;#8b97b8&quot;,up:&quot;#2fd18b&quot;,dn:&quot;#ff5c6c&quot;,upB:&quot;#2fd18b&quot;,dnB:&quot;#ff5c6c&quot;,upW:&quot;#2fd18b&quot;,dnW:&quot;#ff5c6c&quot;,line:&quot;#4cc9f0&quot;,gridOn:true};
+// the starting colours follow TradingView's dark theme: teal and red candles (#089981 / #f23645), a #131722 background and the same grey text
+const AP0={ct:&quot;candles&quot;,bg:&quot;#131722&quot;,grid:&quot;#2a2e39&quot;,tx:&quot;#b2b5be&quot;,up:&quot;#089981&quot;,dn:&quot;#f23645&quot;,upB:&quot;#089981&quot;,dnB:&quot;#f23645&quot;,upW:&quot;#089981&quot;,dnW:&quot;#f23645&quot;,line:&quot;#2962ff&quot;,gridOn:true};
 const CTS=[&quot;candles&quot;,&quot;hollow&quot;,&quot;ha&quot;,&quot;bars&quot;,&quot;hilo&quot;,&quot;cols&quot;,&quot;line&quot;,&quot;linemk&quot;,&quot;step&quot;,&quot;area&quot;,&quot;base&quot;],HEXC=/^#[0-9a-fA-F]{6}$/;
 const isLine=t=>t==&quot;line&quot;||t==&quot;linemk&quot;||t==&quot;step&quot;||t==&quot;area&quot;||t==&quot;base&quot;||t==&quot;cols&quot;;
 let AP=Object.assign({},AP0),TH={};
@@ -4817,8 +4828,10 @@ function apLoad(){const o=ST(&quot;c.ap&quot;,{});AP=Object.assign({},AP0);
  for(const k in AP0){const v=o[k];if(typeof AP0[k]==&quot;boolean&quot;){if(typeof v==&quot;boolean&quot;)AP[k]=v}else if(k==&quot;ct&quot;){if(CTS.includes(v))AP.ct=v}else if(HEXC.test(v))AP[k]=v}apTheme()}
 const apSave=()=>SV(&quot;c.ap&quot;,AP);
 apLoad();
+// one time: the candle colours of earlier versions (and the bright ones people picked to get close to TradingView) are replaced by the TradingView colours. Background, grid and text keep what was chosen.
+try{if(ST(&quot;c.apv&quot;,0)<2){for(const k of[&quot;up&quot;,&quot;dn&quot;,&quot;upB&quot;,&quot;dnB&quot;,&quot;upW&quot;,&quot;dnW&quot;])AP[k]=AP0[k];apTheme();apSave();SV(&quot;c.apv&quot;,2)}}catch(e){}
 // ---- small chart settings (c.ui): scale, lines, grid, cursor, status line, margins, time zone, number of decimals
-const UI0={snapX:false,prec:-1,tz:&quot;&quot;,pc:false,scale:&quot;auto&quot;,lastLine:true,lastLbl:true,cd:true,pcl:false,hl:false,gridV:true,gridH:true,gridS:0,cs:1,cc:&quot;&quot;,wm:false,fs:11,top:6,bot:6,rb:10,rg:true,alLine:false,shotLogo:true,bgG:false,bg2:&quot;#05080f&quot;,
+const UI0={volOv:true,snapX:false,prec:-1,tz:&quot;&quot;,pc:false,scale:&quot;auto&quot;,lastLine:true,lastLbl:true,cd:true,pcl:false,hl:false,gridV:true,gridH:true,gridS:0,cs:1,cc:&quot;&quot;,wm:false,fs:11,top:6,bot:6,rb:10,rg:true,alLine:false,shotLogo:true,bgG:false,bg2:&quot;#05080f&quot;,
  sl:{name:true,ohlc:true,chg:true,vol:true,ind:true}};
 const UI=JSON.parse(JSON.stringify(UI0));
 const UIR={prec:[-1,8],fs:[8,18],top:[0,40],bot:[0,40],rb:[0,60],gridS:[0,2],cs:[0,2]};
@@ -4877,8 +4890,12 @@ const SRCOK=s=>s==&quot;spot&quot;||s==&quot;fut&quot;||s==&quot;idx&quot;||/^(o
 const snx=v=>Math.round(v*G.sx)/G.sx,sny=v=>Math.round(v*G.sy)/G.sy;           // the edge of a device pixel
 const lnx=v=>(Math.floor(v*G.sx)+.5)/G.sx,lny=v=>(Math.floor(v*G.sy)+.5)/G.sy;  // the middle of a device pixel (a one-pixel line stays sharp there)
 const frs=(c,x,y,w,h)=>{const l=snx(x),t=sny(y);let r=snx(x+w),b=sny(y+h);if(r-l<1/G.sx)r=l+1/G.sx;if(b-t<1/G.sy)b=t+1/G.sy;c.fillRect(l,t,r-l,b-t)};
+// the width of a candle body in device pixels, worked out like TradingView does it: when the candles are close together they touch (no gaps), around 2.5 to 4 pixels apart a body is 3 pixels,
+// and when there is room a body takes about 80 to 90% of the space. A wider chart is never made of hair-thin lines.
+function candW(bw,P){let w;if(bw>=2.5&amp;&amp;bw<=4)w=Math.floor(3*P);else{const co=1-.2*Math.atan(Math.max(4,bw)-4)/1.5708;w=Math.min(Math.floor(bw*co*P),Math.floor(bw*P))}
+ w=Math.max(Math.floor(P)||1,w);if(w>2&amp;&amp;w%2==0)w--;return w}
 function fitView(){const L=K.length;V.n=Math.min(130,Math.max(30,L));V.vr=L-1+UI.rb;V.man=null}
-function clampView(){const L=K.length;V.n=Math.max(20,Math.min(V.n,Math.max(40,L+60),2000));V.vr=Math.max(Math.min(V.n*.4,L-1),Math.min(V.vr,L-1+V.n*.5))}
+function clampView(){const L=K.length;V.n=Math.max(20,Math.min(V.n,Math.max(40,L+60),6000));V.vr=Math.max(Math.min(V.n*.4,L-1),Math.min(V.vr,L-1+V.n*.5))}
 
 function niceTicks(lo,hi,n){const r=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(r))),f=r/m,s=(f<1.5?1:f<3?2:f<7?5:10)*m,o=[];if(!(s>0)||!isFinite(s)){o.step=1;return o}for(let v=Math.ceil(lo/s)*s,i=0;v<=hi&amp;&amp;i<60;v+=s,i++)o.push(v);o.step=s;return o}
 // ticks for a log scale: 1, 2, 5 of every power of ten (more of them when the range is small)
@@ -4907,6 +4924,26 @@ const fmtDT=(t,dayOnly)=>{const p=tzp(t);return p.Y+&quot;-&quot;+two(p.M+1)+&qu
 function tlabel(t,tf,first){const d=tzp(t);
  if(DAILY(tf))return MON[d.M]+&quot; &quot;+d.D;
  const hm=two(d.h)+&quot;:&quot;+two(d.m);return first||(d.h==0&amp;&amp;d.m==0)?MON[d.M]+&quot; &quot;+d.D+&quot; &quot;+hm:hm}
+// ---- the marks on the time axis, chosen like TradingView does it: the start of a year, month, day or hour, the bigger ones first, and only as many as there is room for.
+// The result is kept while the view does not change, so moving the cursor over the chart costs nothing.
+const TZC=new Map();let TZK=null;
+function tzq(t){if(TZK!==UI.tz||TZC.size>60000){TZC.clear();TZK=UI.tz}let p=TZC.get(t);if(!p){p=tzp(t);TZC.set(t,p)}return p}
+const TWC=new Map();
+function tmText(w,p){return w>=70?String(p.Y):w>=60?MON[p.M]:w>=50?String(p.D):two(p.h)+&quot;:&quot;+two(p.m)}
+let TMK=&quot;&quot;,TMV=[];
+function tmarks(c,i0,ie,bw,fs){const L=K.length;if(!L)return[];
+ const key=[i0,ie,L,K[L-1].t,bw.toFixed(3),MS.tf,UI.tz,fs].join(&quot;|&quot;);if(key===TMK)return TMV;
+ const fam=fs+&quot;px system-ui,-apple-system,Segoe UI,sans-serif&quot;,cand=[];let pp=tzq(i0>0?K[i0-1].t:i2t(i0-1));
+ for(let i=i0;i<=ie;i++){const t=i<L?K[i].t:i2t(i),p=tzq(t);let w=0;
+  if(p.Y!==pp.Y)w=70;else if(p.M!==pp.M)w=60;else if(p.D!==pp.D)w=50;else if(p.h!==pp.h)w=p.h%12==0?36:p.h%6==0?34:p.h%3==0?32:30;else if(p.m!==pp.m)w=p.m%30==0?24:p.m%15==0?23:p.m%5==0?22:20;
+  if(w)cand.push({i,w,p});pp=p}
+ cand.sort((a,b)=>b.w-a.w||a.i-b.i);
+ const acc=[];
+ for(const m of cand){m.t=tmText(m.w,m.p);const bold=m.w>=60||(m.w>=50&amp;&amp;!DAILY(MS.tf)),k=(bold?&quot;b&quot;:&quot;n&quot;)+fs+m.t;let wd=TWC.get(k);
+  if(wd==null){if(TWC.size>400)TWC.clear();c.font=(bold?&quot;600 &quot;:&quot;&quot;)+fam;wd=c.measureText(m.t).width;TWC.set(k,wd)}
+  m.wd=wd;let ok=true;const x=m.i*bw;for(const a of acc)if(Math.abs(x-a.i*bw)<(wd+a.wd)/2+16){ok=false;break}
+  if(ok)acc.push(m)}
+ TMK=key;TMV=acc;return acc}
 // the time tag that follows the crosshair on the time axis
 function ttag(t,tf){const d=tzp(t);return DAILY(tf)?MON[d.M]+&quot; &quot;+d.D+&quot;, &quot;+d.Y:MON[d.M]+&quot; &quot;+d.D+&quot; &quot;+two(d.h)+&quot;:&quot;+two(d.m)}
 
@@ -4935,15 +4972,22 @@ function series(c,S,i0,i1,bw){const ct=AP.ct,L=S.length;
   return}
  // The candles are placed on the pixel grid of the screen (like TradingView does): the body has an odd number of device pixels so the wick
  // sits exactly in its middle, and every edge is a whole pixel. That is what keeps them sharp, also at 110%, 125% or 150% screen scaling.
- const SX=G.sx,SY=G.sy,px=1/SX,py1=1/SY;let bwD=Math.max(1,Math.floor(bw*SX*.68));if(bwD%2==0)bwD--;if(bwD<1)bwD=1;const half=(bwD-1)/2,tickD=Math.max(1,Math.floor(bw*SX*.34)),sb=AP.upB!=AP.up||AP.dnB!=AP.dn;
+ const SX=G.sx,SY=G.sy,px=1/SX,py1=1/SY;let bwD=candW(bw,SX);const half=Math.floor((bwD-1)/2),tickD=Math.max(1,Math.floor(bw*SX*.34)),sb=AP.upB!=AP.up||AP.dnB!=AP.dn;
  const R=(l,t,w,h)=>c.fillRect(l/SX,t/SY,w/SX,h/SY);   // a rectangle given in whole device pixels
- for(let i=i0;i<=i1;i++){const k=S[i];if(!k)continue;const xc=Math.round(gx(i)*SX),up=upOf(S,i),yh=Math.round(gy(k.h)*SY),yl=Math.round(gy(k.l)*SY),yo=Math.round(gy(k.o)*SY),yc=Math.round(gy(k.c)*SY);
-  if(ct==&quot;hilo&quot;){c.fillStyle=up?AP.up:AP.dn;R(xc-half,yh,bwD,Math.max(1,yl-yh));continue}
-  if(ct==&quot;bars&quot;){c.fillStyle=up?AP.up:AP.dn;R(xc,yh,1,Math.max(1,yl-yh));R(xc-tickD,yo,tickD,1);R(xc+1,yc,tickD,1);continue}
+ const one=(xc,yh,yl,yo,yc,up)=>{
+  if(ct==&quot;hilo&quot;){c.fillStyle=up?AP.up:AP.dn;R(xc-half,yh,bwD,Math.max(1,yl-yh));return}
+  if(ct==&quot;bars&quot;){c.fillStyle=up?AP.up:AP.dn;R(xc,yh,1,Math.max(1,yl-yh));R(xc-tickD,yo,tickD,1);R(xc+1,yc,tickD,1);return}
   c.fillStyle=up?AP.upW:AP.dnW;R(xc,yh,1,Math.max(1,yl-yh));
   const x0=xc-half,y0=Math.min(yo,yc),hh=Math.max(1,Math.abs(yo-yc));
   if(ct==&quot;hollow&quot;&amp;&amp;up){c.fillStyle=AP.upB;if(bwD>=3&amp;&amp;hh>=3){R(x0,y0,bwD,1);R(x0,y0+hh-1,bwD,1);R(x0,y0+1,1,hh-2);R(x0+bwD-1,y0+1,1,hh-2)}else R(x0,y0,bwD,hh)}
-  else{if(sb&amp;&amp;bwD>=5&amp;&amp;hh>=3){c.fillStyle=up?AP.upB:AP.dnB;R(x0,y0,bwD,hh);c.fillStyle=up?AP.up:AP.dn;R(x0+1,y0+1,bwD-2,hh-2)}else{c.fillStyle=up?AP.up:AP.dn;R(x0,y0,bwD,hh)}}}}
+  else{if(sb&amp;&amp;bwD>=5&amp;&amp;hh>=3){c.fillStyle=up?AP.upB:AP.dnB;R(x0,y0,bwD,hh);c.fillStyle=up?AP.up:AP.dn;R(x0+1,y0+1,bwD-2,hh-2)}else{c.fillStyle=up?AP.up:AP.dn;R(x0,y0,bwD,hh)}}};
+ // zoomed far out (more than one candle in a pixel column): the candles of a column are joined into one (first open, highest high, lowest low, last close), so the picture stays clean and is quicker to draw
+ const dense=bw*SX<1.6;let gx0=null,gh=0,gl=0,go=0,gc=0,gu=true;
+ for(let i=i0;i<=i1;i++){const k=S[i];if(!k)continue;const xc=Math.round(gx(i)*SX),up=upOf(S,i),yh=Math.round(gy(k.h)*SY),yl=Math.round(gy(k.l)*SY),yo=Math.round(gy(k.o)*SY),yc=Math.round(gy(k.c)*SY);
+  if(dense){if(gx0===xc){gh=Math.min(gh,yh);gl=Math.max(gl,yl);gc=yc;gu=UI.pc?up:gc<=go;continue}
+   if(gx0!==null)one(gx0,gh,gl,go,gc,gu);gx0=xc;gh=yh;gl=yl;go=yo;gc=yc;gu=up;continue}
+  one(xc,yh,yl,yo,yc,up)}
+ if(dense&amp;&amp;gx0!==null)one(gx0,gh,gl,go,gc,gu)}
 
 // time left until the last candle closes: mm:ss, hh:mm:ss, or days and hours
 function cdTxt(k){let t=Math.floor(((k.ct||0)+1-Date.now())/1000);if(!(t>0))return&quot;&quot;;const d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),s=t%60;return d?d+&quot;d &quot;+two(h)+&quot;:&quot;+two(m):h?two(h)+&quot;:&quot;+two(m)+&quot;:&quot;+two(s):two(m)+&quot;:&quot;+two(s)}
@@ -4968,10 +5012,10 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
  let hs=sbs.map(d=>d.h>0?Math.max(38,Math.round(d.h*G.ph)):dfl);const hmax=Math.max(38*ns,G.ph-150),ht=hs.reduce((a,b)=>a+b,0);
  if(ht>hmax)hs=hs.map(h=>Math.max(38,Math.floor(h*hmax/ht)));
  G.subHs=hs;G.subH=ns?hs[0]:0;G.pe=G.ph-hs.reduce((a,b)=>a+b,0);
- const vd=IND.volInd(),volH=vd&amp;&amp;!(G.fmt&amp;&amp;G.fmt.novol)?Math.max(22,Math.min(Math.round(G.pe*(vd.h>0?vd.h:.13)),G.pe-110)):0;G.pp=G.pe-volH-(volH?6:0);G.volH=volH;   // the Volume indicator: no bars (and no empty strip) until you add it
+ const vd=IND.volInd(),vov=!!UI.volOv,volH=vd&amp;&amp;!(G.fmt&amp;&amp;G.fmt.novol)?Math.max(22,Math.min(Math.round(G.pe*(vd.h>0?vd.h:vov?.2:.13)),G.pe-110)):0;G.pp=vov?G.pe:G.pe-volH-(volH?6:0);G.volH=volH;G.vov=vov&amp;&amp;volH>0;   // the Volume indicator: no bars (and no empty strip) until you add it
  // the lines between the price chart and the small charts, and above the volume bars: they can be dragged
- G.dpb=volH?G.pp+3:G.pe;   // drawings stay inside the price chart: they stop at the line above the volume bars
- G.dv=[];if(volH)G.dv.push({k:&quot;v&quot;,y:G.pp+3});{let y=G.pe;sbs.forEach((d,i)=>{G.dv.push({k:&quot;s&quot;,i,y});y+=hs[i]})}
+ G.dpb=volH&amp;&amp;!vov?G.pp+3:G.pe;   // drawings stay inside the price chart: they stop at the line above the volume bars
+ G.dv=[];if(volH&amp;&amp;!vov)G.dv.push({k:&quot;v&quot;,y:G.pp+3});{let y=G.pe;sbs.forEach((d,i)=>{G.dv.push({k:&quot;s&quot;,i,y});y+=hs[i]})}
  const i0=Math.max(0,Math.floor(V.vr-V.n)),i1=Math.min(L-1,Math.ceil(V.vr));let lo=1/0,hi=-1/0,vm=0;
  // percent scale (also used when you compare with other coins): 0% is the close of the first candle on the screen
  G.pct=UI.scale==&quot;pct&quot;||CMP.length>0;G.base=K[Math.min(i0,L-1)].c||1;
@@ -4998,12 +5042,15 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
   c.font=(q.m?&quot;600 &quot;:&quot;&quot;)+fs+&quot;px system-ui,-apple-system,Segoe UI,sans-serif&quot;;c.fillStyle=q.m?TH.tx:TH.mut;c.fillText(q.t,snx(G.pw+6),sny(y+3.5))}
  c.font=fs+&quot;px system-ui,-apple-system,Segoe UI,sans-serif&quot;;
  // time axis
- const stepB=Math.max(1,Math.round(95/bw));let lastDay=-1;
- for(let i=Math.ceil(i0/stepB)*stepB;i<=i1;i+=stepB){if(!K[i])continue;const x=gx(i),d=tzp(K[i].t).D;if(AP.gridOn&amp;&amp;UI.gridV){c.strokeStyle=TH.grid;c.lineWidth=U;c.setLineDash(DSH(UI.gridS));c.beginPath();c.moveTo(lnx(x),0);c.lineTo(lnx(x),G.ph);c.stroke();c.setLineDash([])}
-  c.fillStyle=TH.mut;c.textAlign=&quot;center&quot;;c.fillText(tlabel(K[i].t,MS.tf,d!=lastDay&amp;&amp;lastDay!=-1),snx(x),sny(G.H-8));lastDay=d}
+ {const tm=tmarks(c,i0,Math.ceil(V.vr),bw,fs);c.textAlign=&quot;center&quot;;const fam=fs+&quot;px system-ui,-apple-system,Segoe UI,sans-serif&quot;;
+  for(const m of tm){const x=gx(m.i);if(x<m.wd/2||x>G.pw-m.wd/2+8)continue;
+   if(AP.gridOn&amp;&amp;UI.gridV){c.strokeStyle=TH.grid;c.lineWidth=U;c.setLineDash(DSH(UI.gridS));c.beginPath();c.moveTo(lnx(x),0);c.lineTo(lnx(x),G.ph);c.stroke();c.setLineDash([])}
+   const big=m.w>=60||(m.w>=50&amp;&amp;!DAILY(MS.tf));c.font=(big?&quot;600 &quot;:&quot;&quot;)+fam;c.fillStyle=big?TH.tx:TH.mut;c.fillText(m.t,snx(x),sny(G.H-8))}c.font=fam}
  c.textAlign=&quot;left&quot;;
  // volume
- if(volH){const vc=IND.volCols();for(let i=i0;i<=i1;i++){const k=K[i],x=gx(i),h=vm?k.v/vm*volH:0;c.fillStyle=hexA(upOf(K,i)?vc[0]:vc[1],.22);frs(c,x-bw*.35,G.pe-h,Math.max(1,bw*.7),h)}}
+ // the volume bars: half see-through, as wide as the candles, on the pixel grid (on the price chart itself, like TradingView, or in a strip of their own)
+ if(volH){const vc=IND.volCols(),cu=hexA(vc[0],.5),cd=hexA(vc[1],.5),SXv=G.sx,SYv=G.sy,wv=candW(bw,SXv),hv=Math.floor((wv-1)/2),yb=Math.round(G.pe*SYv);
+  for(let i=i0;i<=i1;i++){const k=K[i],h=vm?Math.round(k.v/vm*volH*SYv):0;if(h<1)continue;c.fillStyle=upOf(K,i)?cu:cd;c.fillRect((Math.round(gx(i)*SXv)-hv)/SXv,(yb-h)/SYv,wv/SXv,h/SYv)}}
  G.vm=vm;if(volH&amp;&amp;IND.drawVol)IND.drawVol(c,i0,i1);
  // candles (clipped, so a price range set by hand never paints over the axis)
  c.save();c.beginPath();c.rect(0,0,G.pw,G.pp+6);c.clip();series(c,S,i0,i1,bw);
@@ -5055,7 +5102,7 @@ const T={
  psar:{n:&quot;Parabolic SAR&quot;,g:&quot;ov&quot;,sub:0,p:[.02,.2],pn:[&quot;Step&quot;,&quot;Max&quot;],q:[[.001,.5,3],[.01,1,2]],c:[&quot;#e6ebf7&quot;]},
  ichi:{n:&quot;Ichimoku Cloud&quot;,g:&quot;ov&quot;,sub:0,p:[9,26,52],pn:[&quot;Tenkan&quot;,&quot;Kijun&quot;,&quot;Senkou B&quot;],q:[[1,200,0],[1,200,0],[1,300,0]],c:[&quot;#3b9bff&quot;,&quot;#ff5c6c&quot;,&quot;#2fd18b&quot;,&quot;#ff8a2a&quot;,&quot;#b388ff&quot;]},
  vol:{n:&quot;Volume&quot;,g:&quot;vol&quot;,sub:0,bars:1,p:[],pn:[],c:[&quot;#2fd18b&quot;,&quot;#ff5c6c&quot;]},   // the bars are drawn by the chart; the two colours are up and down (the defaults follow the candle colours)
- volma:{n:&quot;Volume MA&quot;,g:&quot;vol&quot;,sub:0,vol:1,p:[20],pn:[&quot;Period&quot;],c:[&quot;#ffd166&quot;]},
+ volma:{n:&quot;Volume MA&quot;,g:&quot;vol&quot;,sub:0,vol:1,p:[20],pn:[&quot;Period&quot;],c:[&quot;#2962ff&quot;]},
  rsi:{n:&quot;RSI&quot;,g:&quot;sub&quot;,sub:1,p:[14],pn:[&quot;Period&quot;],c:[&quot;#ff8a2a&quot;],rg:[0,100],gl:[30,70]},
  macd:{n:&quot;MACD&quot;,g:&quot;sub&quot;,sub:1,p:[12,26,9],pn:[&quot;Fast&quot;,&quot;Slow&quot;,&quot;Signal&quot;],q:[[1,200,0],[1,200,0],[1,200,0]],c:[&quot;#4cc9f0&quot;,&quot;#ff8a2a&quot;]},
  stoch:{n:&quot;Stochastic&quot;,g:&quot;sub&quot;,sub:1,p:[14,3,3],pn:[&quot;%K period&quot;,&quot;%K smoothing&quot;,&quot;%D period&quot;],q:[[1,200,0],[1,50,0],[1,50,0]],c:[&quot;#4cc9f0&quot;,&quot;#ff8a2a&quot;],rg:[0,100],gl:[20,80]},
@@ -5225,7 +5272,7 @@ function add(t){if(!T[t])return&quot;&quot;;
  if(L.length>=MAXI)return&quot;You can add up to &quot;+MAXI+&quot; indicators. Remove one first.&quot;;
  if(T[t].sub&amp;&amp;subs().length>=MAXSUB)return&quot;You can show up to &quot;+MAXSUB+&quot; small charts at once. Hide or remove one first.&quot;;
  const d=norm({t});
- if(!T[t].sub&amp;&amp;T[t].c.length==1)d.c[0]=CYC[nOv()%CYC.length];
+ if(!T[t].sub&amp;&amp;!T[t].vol&amp;&amp;T[t].c.length==1)d.c[0]=CYC[nOv()%CYC.length];   // (the Volume MA keeps its own blue, like TradingView)
  if(t==&quot;ma&quot;)d.p[0]=[20,50,200][Math.min(L.filter(x=>x.t==&quot;ma&quot;).length,2)];
  if(t==&quot;ema&quot;)d.p[0]=[50,20,200][Math.min(L.filter(x=>x.t==&quot;ema&quot;).length,2)];
  L.push(d);save();ck=&quot;&quot;;cb();return&quot;&quot;}
@@ -6043,7 +6090,7 @@ function stBody(t){
   `<h4>Grid</h4>`+chk(&quot;gridV&quot;,&quot;Vertical lines&quot;,UI.gridV)+chk(&quot;gridH&quot;,&quot;Horizontal lines&quot;,UI.gridH)+opt(&quot;gridS&quot;,&quot;Line style&quot;,LSTY,UI.gridS)+col(&quot;grid&quot;,&quot;Grid colour&quot;,AP.grid,&quot;data-ap&quot;)+
   `<h4>Cursor</h4>`+opt(&quot;cs&quot;,&quot;Crosshair style&quot;,LSTY,UI.cs)+row(&quot;Crosshair colour&quot;,`<span><input type=&quot;color&quot; data-u=&quot;cc&quot; value=&quot;${UI.cc||(TH.light?&quot;#4a5578&quot;:&quot;#8b97b8&quot;)}&quot;> <button class=&quot;chip&quot; data-ccd=&quot;1&quot;>Default</button></span>`)+
   `<h4>Pictures</h4>`+chk(&quot;shotLogo&quot;,&quot;Put the Tracelyt logo and name in the corner of saved and copied pictures&quot;,UI.shotLogo)+`<h4>Text and margins</h4>`+nbx(&quot;fs&quot;,&quot;Scale text size (px)&quot;,UI.fs,8,18)+col(&quot;tx&quot;,&quot;Scale text colour&quot;,AP.tx,&quot;data-ap&quot;)+nbx(&quot;top&quot;,&quot;Top margin (%)&quot;,UI.top,0,40)+nbx(&quot;bot&quot;,&quot;Bottom margin (%)&quot;,UI.bot,0,40)+nbx(&quot;rb&quot;,&quot;Empty space on the right (bars)&quot;,UI.rb,0,60)+
-  `<h4>Extras</h4>`+chk(&quot;wm&quot;,&quot;Watermark: the coin name behind the chart&quot;,UI.wm)+chk(&quot;rg&quot;,&quot;Range bar under the chart (1D, 5D, 1M ...)&quot;,UI.rg);
+  `<h4>Extras</h4>`+chk(&quot;volOv&quot;,&quot;Volume bars on top of the price chart, half see-through (like TradingView). Off: a strip of their own under the prices&quot;,UI.volOv)+chk(&quot;wm&quot;,&quot;Watermark: the coin name behind the chart&quot;,UI.wm)+chk(&quot;rg&quot;,&quot;Range bar under the chart (1D, 5D, 1M ...)&quot;,UI.rg);
  if(t==&quot;tp&quot;){const T=ST(&quot;c.tpl&quot;,{}),ks=Object.keys(T);
   return`<h4>Save the way your chart looks</h4><p class=&quot;note&quot; style=&quot;margin-top:2px&quot;>A template keeps the chart type, colours, these settings and your indicators. It does not keep drawings or the coin.</p>
    <div class=&quot;row&quot;><input type=&quot;text&quot; id=&quot;tpn&quot; maxlength=&quot;30&quot; placeholder=&quot;Name of the template&quot; style=&quot;flex:1&quot;><button class=&quot;chip&quot; data-tps=&quot;1&quot;>Save</button></div>
@@ -6860,7 +6907,8 @@ function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <spa
  if(h!==ohH){ohH=h;$(&quot;ohlc&quot;).innerHTML=h}}
 // ---------- drawing + input ----------
 const cv=$(&quot;cv&quot;),box=$(&quot;cw&quot;);let hov=-1;
-function render(){ohlc(hov>=0&amp;&amp;hov<K.length?hov:K.length-1);try{draw(cv)}catch(e){console.error(e)}jumpBtn();{const a=V.man?&quot;&quot;:&quot;none&quot;;if(a!==autoV){autoV=a;(auE||(auE=$(&quot;auto&quot;))).style.display=a}}scSync();if(needOld())loadOlder()}
+let zbR=0;
+function render(){if(G.padR!==zbR){zbR=G.padR;$(&quot;zb&quot;).style.setProperty(&quot;--pr&quot;,zbR+&quot;px&quot;)}ohlc(hov>=0&amp;&amp;hov<K.length?hov:K.length-1);try{draw(cv)}catch(e){console.error(e)}jumpBtn();{const a=V.man?&quot;&quot;:&quot;none&quot;;if(a!==autoV){autoV=a;(auE||(auE=$(&quot;auto&quot;))).style.display=a}}scSync();if(needOld())loadOlder()}
 let VIS=true,visDirty=false;   // false while the shell shows another page: the chart keeps its data and alerts but does not redraw
 function paint(){if(!VIS){visDirty=true;return}if(need)return;need=requestAnimationFrame(()=>{need=0;render()})}
 function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: resizing a canvas clears it
@@ -6880,6 +6928,20 @@ if(window.ResizeObserver){const ro=new ResizeObserver(es=>{const e=es[es.length-
 cv.addEventListener(&quot;wheel&quot;,e=>{e.preventDefault();if(!K.length||!G.pw)return;const r=cv.getBoundingClientRect(),xf=Math.max(0,Math.min(1,(e.clientX-r.left)/G.pw));
  if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){V.vr+=(e.deltaX||e.deltaY)/G.pw*V.n}
  else{const idx=V.vr-V.n+xf*V.n,f=Math.pow(1.0016,e.deltaY);V.n*=f;V.vr=idx-xf*V.n+V.n}clampView();paint()},{passive:false});
+// ---- zoom and move buttons, and the keys (like TradingView): + and - zoom, the arrow keys move the chart, Home and End jump to the oldest and the newest candle
+let zT=0,tax=null;
+function zoomBy(f){if(!K.length||!G.pw)return;const L=K.length,n0=V.n,n1=Math.max(20,Math.min(n0*f,Math.max(40,L+60),6000));if(Math.abs(n1-n0)<1e-6)return;
+ const an=V.vr>=L-1?1:.5,idx=V.vr-n0+an*n0;V.n=n1;V.vr=idx-an*n1+n1;clampView();paint()}   // the newest candle stays where it is; away from it the middle stays
+function moveBy(d){if(!K.length||!G.pw)return;V.vr+=d*V.n;clampView();paint()}
+function zDo(a,rep){const st=rep?.93:.8;if(a==&quot;i&quot;)zoomBy(st);else if(a==&quot;o&quot;)zoomBy(1/st);else if(a==&quot;l&quot;)moveBy(rep?-.04:-.2);else if(a==&quot;r&quot;)moveBy(rep?.04:.2)}
+$(&quot;zb&quot;).addEventListener(&quot;pointerdown&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.z;zDo(a,false);clearTimeout(zT);clearInterval(zT);
+ zT=setTimeout(()=>{zT=setInterval(()=>zDo(a,true),45)},380);
+ const stop=()=>{clearTimeout(zT);clearInterval(zT);zT=0;removeEventListener(&quot;pointerup&quot;,stop);removeEventListener(&quot;pointercancel&quot;,stop)};addEventListener(&quot;pointerup&quot;,stop);addEventListener(&quot;pointercancel&quot;,stop)});
+$(&quot;zb&quot;).addEventListener(&quot;click&quot;,e=>e.stopPropagation());
+let zbV=false;
+function zbShow(v){if(v!==zbV){zbV=v;$(&quot;zb&quot;).classList.toggle(&quot;on&quot;,v)}}
+box.addEventListener(&quot;pointermove&quot;,e=>{if(e.pointerType!=&quot;mouse&quot;)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;zbShow(!e.buttons&amp;&amp;x<G.pw&amp;&amp;y>G.ph-130&amp;&amp;y<G.H)});
+box.addEventListener(&quot;pointerleave&quot;,()=>zbShow(false));
 const P=new Map();let pd=0,ax=null;
 // press and hold on a phone (like TradingView): the crosshair appears with the numbers of that candle, the finger moves it, and it stays until the next touch. The + next to the price opens the menu for that price.
 let LP=0,LPon=false,lastTouch=0;
@@ -6907,6 +6969,7 @@ cv.addEventListener(&quot;pointerdown&quot;,e=>{if(e.button>0)return;const r=cv.
  if(MS.rp==&quot;pick&quot;&amp;&amp;x<G.pw){P.get(e.pointerId).mode=&quot;none&quot;;rpPick(x);return}
  {const dvi=dvAt(x,y,e.pointerType);if(dvi>=0){P.get(e.pointerId).mode=&quot;dv&quot;;dvStart(dvi,e.clientY);cv.style.cursor=&quot;ns-resize&quot;;MS.x=null;paint();return}}
  if(x>=G.pw&amp;&amp;y<G.pe){P.get(e.pointerId).mode=&quot;axis&quot;;ax={y:e.clientY,lo:G.lo,hi:G.hi};return}   // the price numbers: drag to stretch the price scale
+ if(x<G.pw&amp;&amp;y>=G.ph&amp;&amp;y<=G.H){P.get(e.pointerId).mode=&quot;tax&quot;;tax={x,n:V.n};return}   // the time numbers: drag left to zoom in, right to zoom out (the newest candle stays at the right)
  if(DR.down(e,x,y))P.get(e.pointerId).mode=&quot;dr&quot;;
  else if(e.pointerType!=&quot;mouse&quot;&amp;&amp;DR.st().tool==&quot;cur&quot;&amp;&amp;x<G.pw&amp;&amp;y<G.ph){const id=e.pointerId;LPon=true;clearTimeout(LP);LP=setTimeout(()=>{const o=P.get(id);LPon=false;if(!o||o.mode!=&quot;pan&quot;||P.size!=1)return;o.mode=&quot;xh&quot;;xhAt(o.cx+(o.x-o.sx),o.cy+(o.y-o.sy));try{navigator.vibrate&amp;&amp;navigator.vibrate(12)}catch(e){}paint()},380)}
  paint()});
@@ -6915,12 +6978,13 @@ cv.addEventListener(&quot;pointermove&quot;,e=>{const r=cv.getBoundingClientRect
   if(o.mode==&quot;dr&quot;){DR.move(e,x,y);MS.x=x;MS.y=y;paint();return}
   if(o.mode==&quot;dv&quot;){dvMove(e.clientY);MS.x=null;paint();return}
   if(o.mode==&quot;xh&quot;){lastTouch=Date.now();xhAt(x,y);paint();return}
+  if(o.mode==&quot;tax&quot;){const d0=Math.max(24,G.pw-tax.x),d1=Math.max(24,G.pw-x);V.n=tax.n*d0/d1;clampView();MS.x=null;paint();return}
   if(o.mode==&quot;axis&quot;){const f=Math.exp((e.clientY-ax.y)/250),c=(ax.lo+ax.hi)/2,h=(ax.hi-ax.lo)/2*f;V.man={lo:c-h,hi:c+h};paint();return}
   if(o.mode==&quot;pan&quot;&amp;&amp;P.size==1&amp;&amp;LPon){if(Math.hypot(e.clientX-o.sx,e.clientY-o.sy)<=9){lastTouch=Date.now();return}LPon=false;clearTimeout(LP)}   // a small shake of the finger is not a drag while the press is still being timed
   if(o.mode==&quot;pan&quot;&amp;&amp;P.size==1){V.vr-=(e.clientX-o.x)/G.pw*V.n;if(V.man){const dp=(e.clientY-o.y)/(G.pp-6)*(G.hi-G.lo);V.man={lo:V.man.lo+dp,hi:V.man.hi+dp}}o.x=e.clientX;o.y=e.clientY;clampView();MS.x=null;paint();return}
   P.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:&quot;pinch&quot;});if(P.size==2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0&amp;&amp;d>0){V.n*=pd/d;pd=d;clampView();paint()}}return}
  MS.x=x;MS.y=y;MS.mouse=e.pointerType==&quot;mouse&quot;;hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;DR.move(e,x,y);G.dvh=dvAt(x,y,e.pointerType);
- cv.style.cursor=G.dvh>=0?&quot;ns-resize&quot;:alHit(x,y,e.pointerType!=&quot;mouse&quot;)?&quot;pointer&quot;:x>=G.pw?&quot;ns-resize&quot;:(G.plus&amp;&amp;Math.hypot(x-G.plus.x,y-G.plus.y)<=10?&quot;pointer&quot;:DR.cursor());paint()});
+ cv.style.cursor=G.dvh>=0?&quot;ns-resize&quot;:alHit(x,y,e.pointerType!=&quot;mouse&quot;)?&quot;pointer&quot;:x>=G.pw?&quot;ns-resize&quot;:(y>=G.ph&amp;&amp;y<=G.H&amp;&amp;!DR.st().busy)?&quot;ew-resize&quot;:(G.plus&amp;&amp;Math.hypot(x-G.plus.x,y-G.plus.y)<=10?&quot;pointer&quot;:DR.cursor());paint()});
 const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;clearTimeout(LP);LPon=false;if(e.pointerType!=&quot;mouse&quot;)lastTouch=Date.now();if(o&amp;&amp;o.mode==&quot;dv&quot;)dvEnd();if(o&amp;&amp;o.mode==&quot;dr&quot;)DR.up(e);if(P.size==1)for(const q of P.values())q.mode=&quot;pinch&quot;};
 cv.addEventListener(&quot;pointerup&quot;,upf);cv.addEventListener(&quot;pointercancel&quot;,upf);
 cv.addEventListener(&quot;pointerleave&quot;,e=>{if(e.pointerType==&quot;mouse&quot;&amp;&amp;!P.size){MS.x=null;hov=-1;G.dvh=-1;paint()}});
@@ -6981,6 +7045,13 @@ document.addEventListener(&quot;keydown&quot;,e=>{if(document.getElementById(&qu
  else if(e.altKey&amp;&amp;e.code==&quot;KeyA&quot;){e.preventDefault();if(MS.x!=null&amp;&amp;MS.x<G.pw&amp;&amp;MS.y<G.pp)alertAt(py(MS.y));else toast(&quot;Move the mouse over the chart where you want the alert, then press Alt+A.&quot;)}
  else if(e.altKey&amp;&amp;SHORT[e.code]){e.preventDefault();DR.tool(SHORT[e.code])}
  else if(k==&quot;Delete&quot;||k==&quot;Backspace&quot;){if(DR.delSel())e.preventDefault()}
+ else if(!m&amp;&amp;!e.altKey&amp;&amp;(k==&quot;+&quot;||k==&quot;=&quot;)){e.preventDefault();zoomBy(.8)}
+ else if(!m&amp;&amp;!e.altKey&amp;&amp;(k==&quot;-&quot;||k==&quot;_&quot;)){e.preventDefault();zoomBy(1.25)}
+ else if(m&amp;&amp;!e.altKey&amp;&amp;k==&quot;ArrowUp&quot;){e.preventDefault();zoomBy(.8)}
+ else if(m&amp;&amp;!e.altKey&amp;&amp;k==&quot;ArrowDown&quot;){e.preventDefault();zoomBy(1.25)}
+ else if(!m&amp;&amp;!e.altKey&amp;&amp;(k==&quot;ArrowLeft&quot;||k==&quot;ArrowRight&quot;)&amp;&amp;K.length){e.preventDefault();moveBy((k==&quot;ArrowLeft&quot;?-1:1)*(e.shiftKey?.5:.1))}
+ else if(!m&amp;&amp;!e.altKey&amp;&amp;k==&quot;Home&quot;&amp;&amp;K.length){e.preventDefault();V.vr=Math.min(V.n*.6,K.length-1);clampView();paint()}
+ else if(!m&amp;&amp;!e.altKey&amp;&amp;k==&quot;End&quot;&amp;&amp;K.length){e.preventDefault();V.vr=K.length-1+UI.rb;clampView();paint()}
  else if(m&amp;&amp;(k==&quot;z&quot;||k==&quot;Z&quot;)){e.preventDefault();e.shiftKey?DR.redo():DR.undo()}
  else if(m&amp;&amp;(k==&quot;y&quot;||k==&quot;Y&quot;)){e.preventDefault();DR.redo()}});
 // the favourites button floats over the top right corner on a wide screen, so the bar keeps room for it (the phone layout keeps it in the row)
@@ -6995,6 +7066,8 @@ window.addEventListener(&quot;message&quot;,e=>{const d=e.data;if(d&amp;&amp;d.t
    // the page around the chart asked for the normal view back
 // ---------- chart look: chart type and colours ----------
 const PRESETS=[
+ {n:&quot;TradingView dark&quot;,c:{bg:&quot;#131722&quot;,grid:&quot;#2a2e39&quot;,tx:&quot;#b2b5be&quot;,up:&quot;#089981&quot;,dn:&quot;#f23645&quot;,line:&quot;#2962ff&quot;}},
+ {n:&quot;TradingView black&quot;,c:{bg:&quot;#000000&quot;,grid:&quot;#1e222d&quot;,tx:&quot;#b2b5be&quot;,up:&quot;#089981&quot;,dn:&quot;#f23645&quot;,line:&quot;#2962ff&quot;}},
  {n:&quot;Tracelyt dark&quot;,c:{bg:&quot;#0a0f1e&quot;,grid:&quot;#141c36&quot;,tx:&quot;#8b97b8&quot;,up:&quot;#2fd18b&quot;,dn:&quot;#ff5c6c&quot;,line:&quot;#4cc9f0&quot;}},
  {n:&quot;Black&quot;,c:{bg:&quot;#000000&quot;,grid:&quot;#161616&quot;,tx:&quot;#9a9fa8&quot;,up:&quot;#22c55e&quot;,dn:&quot;#ef4444&quot;,line:&quot;#f59e0b&quot;}},
  {n:&quot;Light&quot;,c:{bg:&quot;#ffffff&quot;,grid:&quot;#e6eaf3&quot;,tx:&quot;#5b6785&quot;,up:&quot;#16a34a&quot;,dn:&quot;#dc2626&quot;,line:&quot;#2563eb&quot;}},
@@ -7179,9 +7252,9 @@ steps:[
  rm:[&quot;Drawing tools&quot;,&quot;Left se tool chunein, phir chart par click karein. Tools groups mein hain: Cursor, Lines, Channels aur pitchfork, Fib aur Gann, Patterns, Forecasting aur measure, Brushes aur shapes, Text aur marks, aur Zoom. Button ke chhote arrow se poora group khulta hai, aur button phir aakhri use kiya hua tool yaad rakhta hai. Alt+T, H, V, C, F aur J se trendline, horizontal line, vertical line, cross line, Fib retracement aur info line chun sakte hain. Tracelyt aap ke liye kuch draw nahi karta. Chart aap ka apna hai.&quot;],
  ur:[&quot;ڈرائنگ ٹولز&quot;,&quot;بائیں طرف سے ٹول چنیں، پھر چارٹ پر کلک کریں۔ ٹولز گروپس میں ہیں: Cursor، Lines، Channels اور pitchfork، Fib اور Gann، Patterns، Forecasting اور measure، Brushes اور shapes، Text اور marks، اور Zoom۔ بٹن کے چھوٹے تیر سے پورا گروپ کھلتا ہے، اور بٹن پھر آخری استعمال کیا ہوا ٹول یاد رکھتا ہے۔ Alt+T، H، V، C، F اور J سے ٹرینڈ لائن، horizontal line، vertical line، cross line، Fib retracement اور info line چن سکتے ہیں۔ Tracelyt آپ کے لیے کچھ ڈرا نہیں کرتا۔ چارٹ آپ کا اپنا ہے۔&quot;]}},
 {hole:()=>[document.getElementById(&quot;cw&quot;)],t:{
- en:[&quot;Draw on the chart&quot;,&quot;A trendline, ray, rectangle, Fib or measure has two points: drag from the first point to the second, or click the first, move, and click the second. Horizontal line, vertical line and text need one click. A parallel channel needs a third click for the second line. A position: drag from the entry to the target, and the stop is added for you. The brush draws freehand while you hold the button. Drag the chart to move it, use the mouse wheel to zoom, and drag the price numbers on the right to stretch the price scale. Double click the chart to bring the latest candles back.&quot;],
- rm:[&quot;Chart par draw karein&quot;,&quot;Trendline, ray, rectangle, Fib ya measure ke do points hote hain: pehle point se doosre tak drag karein, ya pehle par click karein, mouse hilayein aur doosre par click karein. Horizontal line, vertical line aur text ke liye aik click kafi hai. Parallel channel ki doosri line ke liye teesra click chahiye. Position mein entry se target tak drag karein, stop khud lag jata hai. Brush button dabaye rakhne par hath se draw karta hai. Chart ko drag karke hilayein, mouse wheel se zoom karein, aur daayein taraf price ke numbers ko drag karke price scale kheenchein. Double click se taaza candles wapas aa jati hain.&quot;],
- ur:[&quot;چارٹ پر ڈرا کریں&quot;,&quot;ٹرینڈ لائن، ray، rectangle، Fib یا measure کے دو پوائنٹ ہوتے ہیں: پہلے پوائنٹ سے دوسرے تک ڈریگ کریں، یا پہلے پر کلک کریں، ماؤس ہلائیں اور دوسرے پر کلک کریں۔ Horizontal line، vertical line اور text کے لیے ایک کلک کافی ہے۔ Parallel channel کی دوسری لائن کے لیے تیسرا کلک چاہیے۔ Position میں انٹری سے ٹارگٹ تک ڈریگ کریں، اسٹاپ خود لگ جاتا ہے۔ Brush بٹن دبائے رکھنے پر ہاتھ سے ڈرا کرتا ہے۔ چارٹ کو ڈریگ کر کے ہلائیں، ماؤس وہیل سے زوم کریں، اور دائیں طرف قیمت کے نمبروں کو ڈریگ کر کے پرائس اسکیل کھینچیں۔ ڈبل کلک سے تازہ کینڈلز واپس آ جاتی ہیں۔&quot;]}},
+ en:[&quot;Draw on the chart&quot;,&quot;A trendline, ray, rectangle, Fib or measure has two points: drag from the first point to the second, or click the first, move, and click the second. Horizontal line, vertical line and text need one click. A parallel channel needs a third click for the second line. A position: drag from the entry to the target, and the stop is added for you. The brush draws freehand while you hold the button. Drag the chart to move it, use the mouse wheel to zoom, and drag the price numbers on the right to stretch the price scale. Double click the chart to bring the latest candles back. To zoom you can also move the mouse near the bottom of the chart (a small bar with left, minus, plus and right appears), press + and - on the keyboard, or drag the dates at the bottom: left to zoom in, right to zoom out.&quot;],
+ rm:[&quot;Chart par draw karein&quot;,&quot;Trendline, ray, rectangle, Fib ya measure ke do points hote hain: pehle point se doosre tak drag karein, ya pehle par click karein, mouse hilayein aur doosre par click karein. Horizontal line, vertical line aur text ke liye aik click kafi hai. Parallel channel ki doosri line ke liye teesra click chahiye. Position mein entry se target tak drag karein, stop khud lag jata hai. Brush button dabaye rakhne par hath se draw karta hai. Chart ko drag karke hilayein, mouse wheel se zoom karein, aur daayein taraf price ke numbers ko drag karke price scale kheenchein. Double click se taaza candles wapas aa jati hain. Zoom ke liye mouse chart ke neeche le jayein (left, minus, plus aur right wali chhoti bar aa jati hai), keyboard par + aur - dabayein, ya neeche tareekhon ko drag karein: left par zoom in, right par zoom out.&quot;],
+ ur:[&quot;چارٹ پر ڈرا کریں&quot;,&quot;ٹرینڈ لائن، ray، rectangle، Fib یا measure کے دو پوائنٹ ہوتے ہیں: پہلے پوائنٹ سے دوسرے تک ڈریگ کریں، یا پہلے پر کلک کریں، ماؤس ہلائیں اور دوسرے پر کلک کریں۔ Horizontal line، vertical line اور text کے لیے ایک کلک کافی ہے۔ Parallel channel کی دوسری لائن کے لیے تیسرا کلک چاہیے۔ Position میں انٹری سے ٹارگٹ تک ڈریگ کریں، اسٹاپ خود لگ جاتا ہے۔ Brush بٹن دبائے رکھنے پر ہاتھ سے ڈرا کرتا ہے۔ چارٹ کو ڈریگ کر کے ہلائیں، ماؤس وہیل سے زوم کریں، اور دائیں طرف قیمت کے نمبروں کو ڈریگ کر کے پرائس اسکیل کھینچیں۔ ڈبل کلک سے تازہ کینڈلز واپس آ جاتی ہیں۔ زوم کے لیے ماؤس کو چارٹ کے نیچے لے جائیں (بائیں، مائنس، پلس اور دائیں والی چھوٹی بار آ جاتی ہے)، کی بورڈ پر + اور - دبائیں، یا نیچے تاریخوں کو ڈریگ کریں: بائیں طرف زوم ان، دائیں طرف زوم آؤٹ۔&quot;]}},
 {hole:()=>[document.getElementById(&quot;cw&quot;)],t:{
  en:[&quot;Change a drawing&quot;,&quot;Use the Cursor, then click a drawing to select it. Drag the dots to resize it, or drag the line to move it. A small bar shows colours (and any colour you pick, with a see-through slider), thickness, line style, a bell for alerts, a gear, Clone, Lock and Delete. The gear opens the full settings of that drawing, like on the big charting sites: extend a line left or right, arrow heads, price labels, numbers, a text on the line, border and background colours, the Fib levels list, the position size calculator, exact prices and dates, and the timeframes where it shows. The Template list at the bottom keeps the look as the usual look of that tool. Right-click a drawing for the same actions. The Delete key works too. Double click a text to edit it. A rectangle also has two switches here, Border and Background, to take away its outline or the colour inside, and a handle in the middle of each side that stretches only that side.&quot;],
  rm:[&quot;Drawing badlein&quot;,&quot;Cursor se kisi drawing par click karke usay chunein. Dots ko drag karke size badlein, ya line ko drag karke hilayein. Aik chhota bar rang (aur koi bhi rang chunne ka picker, see-through slider), motai, line style, alert ki ghanti, gear, Clone, Lock aur Delete dikhata hai. Gear us drawing ki poori settings kholta hai, bade charting sites jaisi: line ko left ya right extend karna, arrow heads, price labels, numbers, line par text, border aur background ke rang, Fib levels ki list, position size calculator, theek price aur tareekh, aur woh timeframes jin par woh nazar aaye. Neeche ki Template list us shakal ko us tool ki aam shakal bana deti hai. Drawing par right-click se bhi yehi kaam hote hain. Delete key bhi kaam karti hai. Text par double click karke usay edit karein. Rectangle mein yahan do switches bhi hote hain, Border aur Background, jin se kinara ya andar ka rang hata sakte hain, aur har side ke beech mein handle hota hai jo sirf usi side ko stretch karta hai.&quot;],
