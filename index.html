@@ -1412,7 +1412,8 @@ const lite=()=>root.classList.contains(&quot;lite&quot;);
 function setLite(on,auto){root.classList.toggle(&quot;lite&quot;,on);root.classList.toggle(&quot;lm&quot;,on&amp;&amp;!auto);$(&quot;lt&quot;).textContent=on?(auto?&quot;Effects off (auto)&quot;:&quot;Effects off&quot;):&quot;Effects on&quot;}
 if(litePref==&quot;1&quot;)setLite(true);
 $(&quot;lt&quot;).onclick=()=>{setLite(!lite());litePref=lite()?&quot;1&quot;:&quot;0&quot;;try{localStorage.lite=litePref}catch(e){}};
-(function(){let n=0,t0=0,bad=0;function f(t){if(!t0)t0=t;n++;const d=t-t0;if(d>4000){n=0;t0=t;bad=0}else if(d>3000){if(n*1000/d<40&amp;&amp;!lite()&amp;&amp;litePref!==&quot;0&quot;){if(++bad>=2)setLite(true,1)}else bad=0;n=0;t0=t}requestAnimationFrame(f)}requestAnimationFrame(f)})();
+(function(){let n=0,t0=0,bad=0,on=true;addEventListener(&quot;message&quot;,e=>{const d=e.data;if(d&amp;&amp;d.t==&quot;vis&quot;&amp;&amp;e.source===parent){const v=!!d.on;if(v&amp;&amp;!on){n=0;t0=0;bad=0;on=true;requestAnimationFrame(f)}else on=v}});   // this speed check only runs while the page is on the screen
+function f(t){if(!on)return;if(!t0)t0=t;n++;const d=t-t0;if(d>4000){n=0;t0=t;bad=0}else if(d>3000){if(n*1000/d<40&amp;&amp;!lite()&amp;&amp;litePref!==&quot;0&quot;){if(++bad>=2)setLite(true,1)}else bad=0;n=0;t0=t}requestAnimationFrame(f)}requestAnimationFrame(f)})();
 document.addEventListener(&quot;pointerdown&quot;,e=>{
  const b=e.target.closest&amp;&amp;e.target.closest(&quot;.chip&quot;);if(!b||RM||lite())return;
  const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=document.createElement(&quot;span&quot;);
@@ -4639,6 +4640,8 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 .wl .n{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wl .n sup{color:var(--ac);font-size:9px;margin-left:2px}
 .wl .p{text-align:right;min-width:66px}.wl .c{text-align:right;min-width:56px;font-size:12px}
+.wl .p{transition:color .5s}.wl .p.fu{color:var(--up);transition:none}.wl .p.fd{color:var(--dn);transition:none}
+#rp .tabs button.lv::after{content:&quot;&quot;;display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:var(--up);box-shadow:0 0 6px var(--up);vertical-align:middle}
 .wl .x,.wh .x{opacity:0;background:none;border:0;color:var(--mut);cursor:pointer;padding:0 3px;line-height:1}.wl:hover .x,.wh:hover .x{opacity:1}
 .wh{display:flex;align-items:center;gap:6px;padding:9px 10px 3px;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
 .wh span{flex:1}
@@ -6086,8 +6089,8 @@ const WP={};   // last prices of the watchlist coins
 function rpToggle(){RPS.open=!RPS.open;if(innerWidth>760)SV(&quot;c.rps&quot;,RPS);rpShow()}
 // the list of favourite coins: the + in the search window and Alt+W use these
 const wlHas=(src,sym)=>WL.some(x=>x.src==src&amp;&amp;x.sym==sym);
-function wlToggle(src,sym){if(!src||src==&quot;idx&quot;||!sym)return&quot;&quot;;if(wlHas(src,sym)){WL=WL.filter(x=>!(x.src==src&amp;&amp;x.sym==sym));saveWL();if(RPS.open&amp;&amp;RPS.tab==&quot;wl&quot;)rpWl();return&quot;out&quot;}
- if(WL.filter(x=>x.sym).length>=60){toast(&quot;You can keep up to 60 coins.&quot;);return&quot;&quot;}WL.push({src,sym});saveWL();if(RPS.open&amp;&amp;RPS.tab==&quot;wl&quot;)rpWl();wlFetch();return&quot;in&quot;}
+function wlToggle(src,sym){if(!src||src==&quot;idx&quot;||!sym)return&quot;&quot;;if(wlHas(src,sym)){WL=WL.filter(x=>!(x.src==src&amp;&amp;x.sym==sym));saveWL();if(RPS.open&amp;&amp;RPS.tab==&quot;wl&quot;)rpWl();wlLiveSync();return&quot;out&quot;}
+ if(WL.filter(x=>x.sym).length>=60){toast(&quot;You can keep up to 60 coins.&quot;);return&quot;&quot;}WL.push({src,sym});saveWL();if(RPS.open&amp;&amp;RPS.tab==&quot;wl&quot;)rpWl();wlFetch();wlLiveSync();return&quot;in&quot;}
 function wlAddCur(){if(sel.src==&quot;idx&quot;){toast(&quot;Indexes cannot be added to the list.&quot;);return}
  if(wlHas(sel.src,sel.sym)){toast(nm(sel.sym)+&quot; is already in your list.&quot;);return}if(wlToggle(sel.src,sel.sym)==&quot;in&quot;)toast(nm(sel.sym)+&quot; added to your list.&quot;)}
 // on a phone the favourites list is the first thing you see when the page opens (a link to one coin goes straight to its chart)
@@ -6095,7 +6098,7 @@ function rpFav(){if(innerWidth>760)return;let deep=false;try{deep=!!sessionStora
 function rpShow(){const p=$(&quot;rp&quot;);p.classList.toggle(&quot;on&quot;,!!RPS.open);$(&quot;rpt&quot;).classList.toggle(&quot;on&quot;,!!RPS.open);
  document.querySelectorAll(&quot;#rp [data-rt]&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,b.dataset.rt==RPS.tab));
  if(RPS.open){rpRender();if(RPS.tab==&quot;wl&quot;)wlFetch();else if(RPS.tab==&quot;dt&quot;)dtFetch()}
- setTimeout(size,30)}
+ wlLiveSync();setTimeout(size,30)}
 function rpRender(){if(!RPS.open)return;if(RPS.tab==&quot;wl&quot;)rpWlFrame();else if(RPS.tab==&quot;ob&quot;)rpOb();else rpDt()}
 function rpWlFrame(){const c=$(&quot;rpc&quot;);
  if(!$(&quot;wll&quot;)){c.innerHTML=`<div id=&quot;wll&quot;></div><div class=&quot;wa&quot;><input type=&quot;text&quot; id=&quot;wla&quot; maxlength=&quot;24&quot; placeholder=&quot;Coin or section name&quot; autocomplete=&quot;off&quot; spellcheck=&quot;false&quot;></div><div class=&quot;wa&quot; style=&quot;padding-top:0&quot;><button class=&quot;chip&quot; data-wla=&quot;coin&quot;>Add coin</button><button class=&quot;chip&quot; data-wla=&quot;sec&quot;>Add section</button></div><div class=&quot;wa&quot; style=&quot;padding-top:0&quot;><button class=&quot;chip&quot; data-wla=&quot;find&quot;>Search coins</button><button class=&quot;chip&quot; data-wla=&quot;cur&quot;>Add this coin</button></div><div class=&quot;wn&quot;>The coin is added on the exchange and market you are on (for example Binance Spot or OKX Perpetual). Click a coin to open it. Prices are refreshed every few seconds while this panel is open.</div>`}
@@ -6105,21 +6108,61 @@ function rpWl(){const L=$(&quot;wll&quot;);if(!L)return;
   if(x.h!==undefined)return`<div class=&quot;wh&quot;><span>${esc(x.h)}</span><button class=&quot;x&quot; data-wlx=&quot;${i}&quot; title=&quot;Remove this section&quot; aria-label=&quot;Remove&quot;>✕</button></div>`;
   const q=WP[x.src+x.sym],on=x.src==sel.src&amp;&amp;x.sym==sel.sym;
   return`<div class=&quot;wl ${on?&quot;on&quot;:&quot;&quot;}&quot; data-wls=&quot;${i}&quot;><span class=&quot;n&quot;>${esc(nm(x.sym))}${EX.isFut(x.src)?&quot;<sup>P</sup>&quot;:&quot;&quot;}${EX.exOf(x.src)!=&quot;binance&quot;?`<small class=&quot;mut&quot; style=&quot;margin-left:4px;font-size:10px&quot;>${esc(EX.EXN[EX.exOf(x.src)])}</small>`:&quot;&quot;}</span><span class=&quot;p&quot;>${q?nf(q.p):&quot;…&quot;}</span><span class=&quot;c ${q&amp;&amp;isFinite(q.c)?pcol(q.c):&quot;mut&quot;}&quot;>${q&amp;&amp;isFinite(q.c)?(q.c>=0?&quot;+&quot;:&quot;&quot;)+q.c.toFixed(2)+&quot;%&quot;:&quot;&quot;}</span><button class=&quot;x&quot; data-wlx=&quot;${i}&quot; title=&quot;Remove&quot; aria-label=&quot;Remove&quot;>✕</button></div>`}).join(&quot;&quot;):`<div class=&quot;wn&quot;>Your watchlist is empty. Add a coin below.</div>`}
+// ---- live prices for the favourites list, like a TradingView watchlist: one websocket per Binance market (spot, perpetual) for all the coins in the list.
+// The other exchanges and any coin the stream has not covered are asked over the normal way every few seconds, with a time limit so one slow answer can never freeze the list.
+let WSEQ=0;
+function wlSet(src,sym,p,c){if(!(p>0))return;const k=src+sym,o=WP[k];WP[k]={p,c:isFinite(c)?c:(o?o.c:NaN),t:Date.now(),v:++WSEQ}}
+const WLV={ws:{},sub:{spot:new Set(),fut:new Set()},tr:{spot:0,fut:0},tt:{},lt:{},msg:0,pt:0,ban:0,bad:{},fl:[],ft:0};
+const wlOn=()=>RPS.open&amp;&amp;RPS.tab==&quot;wl&quot;&amp;&amp;!document.hidden&amp;&amp;VIS;
+const wlLive=()=>Date.now()-WLV.msg<12000;
+function wlWanted(src){const s=new Set();for(const x of WL)if(x.sym&amp;&amp;x.src==src&amp;&amp;/^[A-Z0-9]{2,}$/.test(x.sym))s.add(x.sym.toLowerCase()+&quot;@miniTicker&quot;);return s}
+function wlConn(src){
+ if(WLV.ws[src]||WLV.tt[src])return;let w;try{w=new WebSocket(WSU[src])}catch(e){return}
+ WLV.ws[src]=w;WLV.sub[src]=new Set();
+ w.onopen=()=>{if(WLV.ws[src]!==w)return;WLV.tr[src]=0;WLV.lt[src]=Date.now();wlSub(src)};
+ w.onmessage=m=>{try{const d=JSON.parse(m.data).data;if(!d||d.e!==&quot;24hrMiniTicker&quot;)return;const o=+d.o,c=+d.c;WLV.msg=WLV.lt[src]=Date.now();wlSet(src,d.s,c,o>0?(c-o)/o*100:NaN);wlSchedule()}catch(e){}};
+ w.onclose=()=>{if(WLV.ws[src]!==w)return;WLV.ws[src]=null;WLV.sub[src]=new Set();if(wlOn()&amp;&amp;wlWanted(src).size)WLV.tt[src]=setTimeout(()=>{WLV.tt[src]=0;if(wlOn())wlConn(src)},Math.min(20000,2000*(++WLV.tr[src])))};
+ w.onerror=()=>{try{w.close()}catch(e){}}}
+function wlSub(src){const w=WLV.ws[src];if(!w||w.readyState!==1)return;const want=wlWanted(src),have=WLV.sub[src],add=[...want].filter(s=>!have.has(s)),del=[...have].filter(s=>!want.has(s));
+ try{if(add.length)w.send(JSON.stringify({method:&quot;SUBSCRIBE&quot;,params:add,id:1}));if(del.length)w.send(JSON.stringify({method:&quot;UNSUBSCRIBE&quot;,params:del,id:2}))}catch(e){return}
+ WLV.sub[src]=want}
+// the streams run only while the list is on the screen; closing the panel or leaving the page stops them
+function wlLiveSync(){
+ for(const src of[&quot;spot&quot;,&quot;fut&quot;]){
+  if(wlOn()&amp;&amp;wlWanted(src).size){if(!WLV.ws[src])wlConn(src);else wlSub(src)}
+  else{clearTimeout(WLV.tt[src]);WLV.tt[src]=0;const w=WLV.ws[src];if(w){WLV.ws[src]=null;w.onclose=w.onmessage=w.onerror=null;try{w.close()}catch(e){}}WLV.sub[src]=new Set()}}}
+function wlVis(v){wlLiveSync();if(v&amp;&amp;RPS.open&amp;&amp;RPS.tab==&quot;wl&quot;)wlFetch()}
+function wlSchedule(){if(WLV.pt)return;WLV.pt=setTimeout(()=>{WLV.pt=0;wlPaint()},250)}
+function wlClearFl(){WLV.ft=0;for(const p of WLV.fl)p.className=&quot;p&quot;;WLV.fl.length=0}
+// only the numbers that changed are written into the list (no rebuild), and a price that moved flashes green or red for a moment
+function wlPaint(){if(!RPS.open||RPS.tab!=&quot;wl&quot;)return;const L=$(&quot;wll&quot;);if(!L)return;if(L.children.length!==WL.length){rpWl();return}
+ for(let i=0;i<WL.length;i++){const x=WL[i];if(x.h!==undefined)continue;const q=WP[x.src+x.sym],r=L.children[i];if(!q||!r||r._v===q.v)continue;
+  const p=r.querySelector(&quot;.p&quot;),c=r.querySelector(&quot;.c&quot;);if(!p||!c)continue;
+  const dir=r._pp!==undefined?(q.p>r._pp?1:q.p<r._pp?-1:0):0;r._v=q.v;r._pp=q.p;
+  const pt=nf(q.p);if(p.textContent!==pt)p.textContent=pt;
+  const ok=isFinite(q.c),ct=ok?(q.c>=0?&quot;+&quot;:&quot;&quot;)+q.c.toFixed(2)+&quot;%&quot;:&quot;&quot;,cc=&quot;c &quot;+(ok?pcol(q.c):&quot;mut&quot;);
+  if(c.textContent!==ct)c.textContent=ct;if(c.className!==cc)c.className=cc;
+  if(dir){p.className=&quot;p &quot;+(dir>0?&quot;fu&quot;:&quot;fd&quot;);WLV.fl.push(p)}}
+ if(WLV.fl.length&amp;&amp;!WLV.ft)WLV.ft=setTimeout(wlClearFl,700);
+ const t=document.querySelector('#rp [data-rt=&quot;wl&quot;]');if(t)t.classList.toggle(&quot;lv&quot;,wlLive())}
+async function wlGet(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+ try{const r=await fetch(u,{cache:&quot;no-store&quot;,signal:c.signal});if(r.status==429||r.status==418){WLV.ban=Date.now()+Math.min(300,+r.headers.get(&quot;retry-after&quot;)||60)*1000;return null}return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(t)}}
 async function wlFetch(){
- const it=WL.filter(x=>x.sym);if(!it.length)return;
- const sp=[...new Set(it.filter(x=>x.src==&quot;spot&quot;).map(x=>x.sym))],fu=[...new Set(it.filter(x=>x.src==&quot;fut&quot;).map(x=>x.sym))],jobs=[];
- const one=async(src,s)=>{for(const h of HOSTS[src]){try{const r=await fetch(h+&quot;/ticker/24hr?symbol=&quot;+s);if(!r.ok)continue;const t=await r.json();if(t&amp;&amp;t.symbol){WP[src+t.symbol]={p:+t.lastPrice,c:+t.priceChangePercent};return}}catch(e){}}};
- if(sp.length)jobs.push((async()=>{for(const h of HOSTS.spot){try{const r=await fetch(h+&quot;/ticker/24hr?symbols=&quot;+encodeURIComponent(JSON.stringify(sp)));if(!r.ok)break;const a=await r.json();if(Array.isArray(a)){for(const t of a)WP[&quot;spot&quot;+t.symbol]={p:+t.lastPrice,c:+t.priceChangePercent};return}}catch(e){}}
+ const it=WL.filter(x=>x.sym);if(!it.length)return;const now=Date.now(),jobs=[],gate=now<WLV.ban;
+ const stale=x=>{const k=x.src+x.sym,q=WP[k];return(!q||now-WLV.lt[x.src]>12000||!(WLV.lt[x.src]>0)||now-q.t>20000)&amp;&amp;!(WLV.bad[k]>now)};   // the coins the stream is already giving are not asked again
+ const sp=[...new Set(it.filter(x=>x.src==&quot;spot&quot;&amp;&amp;stale(x)).map(x=>x.sym))],fu=[...new Set(it.filter(x=>x.src==&quot;fut&quot;&amp;&amp;stale(x)).map(x=>x.sym))];
+ const one=async(src,s)=>{for(const h of HOSTS[src]){if(Date.now()<WLV.ban)return;const t=await wlGet(h+&quot;/ticker/24hr?symbol=&quot;+s);if(t&amp;&amp;t.symbol){wlSet(src,t.symbol,+t.lastPrice,+t.priceChangePercent);return}}WLV.bad[src+s]=Date.now()+12e4};
+ if(sp.length&amp;&amp;!gate)jobs.push((async()=>{for(const h of HOSTS.spot){if(Date.now()<WLV.ban)return;const a=await wlGet(h+&quot;/ticker/24hr?symbols=&quot;+encodeURIComponent(JSON.stringify(sp)));if(Array.isArray(a)){for(const t of a)wlSet(&quot;spot&quot;,t.symbol,+t.lastPrice,+t.priceChangePercent);return}}
   await Promise.all(sp.slice(0,30).map(s=>one(&quot;spot&quot;,s)))})());   // one wrong name makes the batch fail: ask one by one
- for(const s of fu.slice(0,30))jobs.push(one(&quot;fut&quot;,s));
- for(const src of[...new Set(it.map(x=>x.src).filter(s=>EX.exOf(s)!=&quot;binance&quot;&amp;&amp;EX.ok(s)))])jobs.push((async()=>{await EX.ticks(src);for(const x of it)if(x.src==src){const t=EX.tick(src,x.sym);if(t&amp;&amp;t.p>0)WP[src+x.sym]={p:t.p,c:t.c}}})());   // the other exchanges: the numbers that came with their coin list
- await Promise.all(jobs);if(RPS.open&amp;&amp;RPS.tab==&quot;wl&quot;)rpWl()}
+ if(!gate)for(const s of fu.slice(0,30))jobs.push(one(&quot;fut&quot;,s));
+ for(const src of[...new Set(it.map(x=>x.src).filter(s=>EX.exOf(s)!=&quot;binance&quot;&amp;&amp;EX.ok(s)))])jobs.push((async()=>{await EX.ticks(src);for(const x of it)if(x.src==src){const t=EX.tick(src,x.sym);if(t&amp;&amp;t.p>0)wlSet(src,x.sym,t.p,t.c)}})());   // the other exchanges: the numbers that came with their coin list
+ await Promise.all(jobs);wlPaint()}
 function wlAdd(kind){const i=$(&quot;wla&quot;),v=(i.value||&quot;&quot;).trim();if(!v)return;const ws=sel.src==&quot;idx&quot;?&quot;spot&quot;:sel.src;
  if(kind==&quot;sec&quot;){WL.push({h:v.slice(0,24)})}
  else{let s=v.toUpperCase().replace(/\.P$/,&quot;&quot;).replace(/[^A-Z0-9]/g,&quot;&quot;);if(!EX.split(s)[1])s+=&quot;USDT&quot;;if(!okSym(s)){toast(&quot;That is not a coin name.&quot;);return}
   if(LIST[ws].length&amp;&amp;!LIST[ws].includes(s)){toast(EX.srcName(ws)+&quot; has no coin called &quot;+s+&quot;.&quot;);return}
   if(WL.some(x=>x.src==ws&amp;&amp;x.sym==s)){toast(nm(s)+&quot; is already in the list.&quot;);return}if(WL.filter(x=>x.sym).length>=60){toast(&quot;You can keep up to 60 coins.&quot;);return}WL.push({src:ws,sym:s})}
- i.value=&quot;&quot;;saveWL();rpWl();wlFetch()}
+ i.value=&quot;&quot;;saveWL();rpWl();wlFetch();wlLiveSync()}
 // objects: drawings and indicators on this chart
 function rpOb(){const c=$(&quot;rpc&quot;),dr=DR.items().reverse(),ind=IND.list();let h=&quot;&quot;;
  h+=`<div class=&quot;wh&quot;><span>Drawings (${dr.length})</span></div>`;
@@ -6149,7 +6192,7 @@ function panelClick(e){
  if(d.wla==&quot;find&quot;){EX.openSearch(&quot;&quot;);return}
  if(d.wla==&quot;cur&quot;){wlAddCur();return}
  if(d.wla){wlAdd(d.wla);return}
- if(d.wlx!=null){e.stopPropagation();WL.splice(+d.wlx,1);saveWL();rpWl();return}
+ if(d.wlx!=null){e.stopPropagation();WL.splice(+d.wlx,1);saveWL();rpWl();wlLiveSync();return}
  if(d.wls!=null){const x=WL[+d.wls];if(x&amp;&amp;x.sym){if(innerWidth<=760){RPS.open=false;rpShow()}pickSym(x.src,x.sym)}return}
  if(d.obh){e.stopPropagation();const x=DR.find(d.obh);if(x)DR.field(x.id,&quot;hid&quot;,!x.hid);return}
  if(d.obl){e.stopPropagation();const x=DR.find(d.obl);if(x)DR.field(x.id,&quot;lk&quot;,!x.lk);return}
@@ -6367,7 +6410,8 @@ function moreInit(){
  $(&quot;cmp&quot;).addEventListener(&quot;click&quot;,cmpClick);$(&quot;cmp&quot;).addEventListener(&quot;keydown&quot;,e=>{e.stopPropagation();if(e.key==&quot;Enter&quot;&amp;&amp;e.target.id==&quot;cmi&quot;)$(&quot;cma&quot;).click()});
  $(&quot;rpb&quot;).addEventListener(&quot;click&quot;,rbClick);$(&quot;rpb&quot;).addEventListener(&quot;change&quot;,e=>{if(e.target.id==&quot;rps&quot;){RP.sp=+e.target.value;if(RP.tm){clearInterval(RP.tm);RP.tm=setInterval(()=>rpStep(1),RP.sp)}}});
  $(&quot;rg&quot;).style.display=UI.rg?&quot;&quot;:&quot;none&quot;;rpShow();
- setInterval(()=>{if(RPS.open&amp;&amp;!document.hidden){if(RPS.tab==&quot;wl&quot;)wlFetch();else if(RPS.tab==&quot;dt&quot;)dtFetch()}},6000);
+ setInterval(()=>{if(RPS.open&amp;&amp;!document.hidden&amp;&amp;VIS){if(RPS.tab==&quot;wl&quot;){wlLiveSync();wlFetch();for(const k of[&quot;spot&quot;,&quot;fut&quot;]){const w=WLV.ws[k];if(w&amp;&amp;w.readyState===1&amp;&amp;Date.now()-(WLV.lt[k]||0)>25000){try{w.close()}catch(e){}}}}else if(RPS.tab==&quot;dt&quot;)dtFetch()}},6000);
+ document.addEventListener(&quot;visibilitychange&quot;,()=>{wlLiveSync();if(!document.hidden&amp;&amp;RPS.open&amp;&amp;RPS.tab==&quot;wl&quot;)wlFetch()});addEventListener(&quot;online&quot;,()=>{wlLiveSync();if(RPS.open&amp;&amp;RPS.tab==&quot;wl&quot;)wlFetch()});
  setInterval(cmpPoll,7000)}
 // ================= price alerts: a bell tag on the price scale, no drawing =================
 function alTags(c){
@@ -6382,7 +6426,7 @@ function alTags(c){
   const cx=G.pw-12;c.fillStyle=TH.tagBg;c.beginPath();c.arc(cx,y,8,0,6.283);c.fill();c.strokeStyle=TH.tagTx;c.lineWidth=1.4;c.beginPath();c.moveTo(cx-3,y-3);c.lineTo(cx+3,y+3);c.moveTo(cx+3,y-3);c.lineTo(cx-3,y+3);c.stroke();
   c.restore();G.alt.push({id:it.id,y,cx})}}
 function alHit(x,y,touch){const r=touch?13:9;for(const t of G.alt||[]){if(Math.hypot(x-t.cx,y-t.y)<=r)return{id:t.id,rm:true};if(x>=G.pw&amp;&amp;Math.abs(y-t.y)<=9)return{id:t.id,rm:false}}return null}
-Object.assign(window,{mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+Object.assign(window,{wlVis,wlState:WLV,wlPrices:WP,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
 })();
 </script>
 <script>// Tracelyt Technical Analysis: crypto market charts (TOTAL, TOTAL2, TOTAL3, OTHERS and the dominance charts BTC.D, ETH.D, USDT.D ...).
@@ -6817,7 +6861,8 @@ function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <spa
 // ---------- drawing + input ----------
 const cv=$(&quot;cv&quot;),box=$(&quot;cw&quot;);let hov=-1;
 function render(){ohlc(hov>=0&amp;&amp;hov<K.length?hov:K.length-1);try{draw(cv)}catch(e){console.error(e)}jumpBtn();{const a=V.man?&quot;&quot;:&quot;none&quot;;if(a!==autoV){autoV=a;(auE||(auE=$(&quot;auto&quot;))).style.display=a}}scSync();if(needOld())loadOlder()}
-function paint(){if(need)return;need=requestAnimationFrame(()=>{need=0;render()})}
+let VIS=true,visDirty=false;   // false while the shell shows another page: the chart keeps its data and alerts but does not redraw
+function paint(){if(!VIS){visDirty=true;return}if(need)return;need=requestAnimationFrame(()=>{need=0;render()})}
 function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: resizing a canvas clears it
 let jmV=null,autoV=null,jmE=null,auE=null;
 function jumpBtn(){const v=K.length&amp;&amp;V.vr<K.length-1-V.n*.15?&quot;block&quot;:&quot;none&quot;;if(v!==jmV){jmV=v;(jmE||(jmE=$(&quot;jump&quot;))).style.display=v}}
@@ -6946,7 +6991,7 @@ window.addEventListener(&quot;resize&quot;,padSoon);padBar();
 // the Learn button: opens the course of the Tracelyt page around this one (it is hidden on this page at the top right, so it lives here)
 if(parent!==window){const lb=$(&quot;lrnb&quot;);lb.style.display=&quot;&quot;;lb.addEventListener(&quot;click&quot;,()=>{try{parent.document.getElementById(&quot;lrn&quot;).click()}catch(e){}})}
 if(parent!==window){$(&quot;mnb&quot;).style.display=&quot;&quot;;$(&quot;mnb&quot;).addEventListener(&quot;click&quot;,()=>{try{parent.postMessage({t:&quot;side&quot;},&quot;*&quot;)}catch(e){}})}   // inside the Tracelyt page: the button opens its menu (which is hidden here)
-window.addEventListener(&quot;message&quot;,e=>{const d=e.data;if(d&amp;&amp;d.t==&quot;zenoff&quot;&amp;&amp;zenIs())zenSet(false);else if(d&amp;&amp;d.t==&quot;fav&quot;){rpFav()}else if(d&amp;&amp;d.t==&quot;key&quot;&amp;&amp;typeof d.k==&quot;string&quot;&amp;&amp;d.k.length==1)EX.typed(d.k)});
+window.addEventListener(&quot;message&quot;,e=>{const d=e.data;if(d&amp;&amp;d.t==&quot;vis&quot;&amp;&amp;e.source===parent){const v=!!d.on;if(v!==VIS){VIS=v;if(window.wlVis)wlVis(v);if(v&amp;&amp;visDirty){visDirty=false;paint()}}}else if(d&amp;&amp;d.t==&quot;zenoff&quot;&amp;&amp;zenIs())zenSet(false);else if(d&amp;&amp;d.t==&quot;fav&quot;){rpFav()}else if(d&amp;&amp;d.t==&quot;key&quot;&amp;&amp;typeof d.k==&quot;string&quot;&amp;&amp;d.k.length==1)EX.typed(d.k)});
    // the page around the chart asked for the normal view back
 // ---------- chart look: chart type and colours ----------
 const PRESETS=[
@@ -8731,6 +8776,17 @@ try{const a=JSON.parse(localStorage["c.al"]);if(a&&(a.items||[]).some(x=>x.on))l
 // The Orderflow page (live order book) is created on first use. While another page is open it is told to stop its feeds, so it does not use data or CPU in the background.
 let ofOn=0;
 function loadOf(){if(ofOn)return;ofOn=1;fr.orderflow.srcdoc=fr.orderflow.dataset.src}
+// A page that is not on the screen does not need its animations (the moving background, the ticker, the progress bar): they keep the browser busy and take speed away from the page you are using.
+// They are paused while the page is hidden; the scanners and their alerts keep running as before.
+// (A page that is hidden has its animations paused through the browser's animation list, because the plain CSS "paused" setting still makes the browser wake up 60 times a second. They are started again when the page is shown.)
+function pza(k){try{const f=fr[k],d=f.contentDocument,w=f.contentWindow;if(!d||!d.documentElement||!d.getAnimations)return;
+ if(f.classList.contains("on")){if(w.__tlp){w.__tlp.forEach(x=>{try{if(x.playState=="paused")x.play()}catch(e){}});w.__tlp=null}return}
+ for(const x of d.getAnimations())if(x.playState=="running"){try{x.pause();(w.__tlp||(w.__tlp=new Set())).add(x)}catch(e){}}}catch(e){}}
+function pz(){S.forEach(k=>{try{const d=fr[k].contentDocument;if(!d||!d.documentElement)return;
+ if(!d.getElementById("tlpzs")){const s=d.createElement("style");s.id="tlpzs";s.textContent="html.tlpz *,html.tlpz *::before,html.tlpz *::after{animation-play-state:paused!important}";(d.head||d.documentElement).appendChild(s)}
+ d.documentElement.classList.toggle("tlpz",!fr[k].classList.contains("on"));pza(k);fr[k].contentWindow.postMessage({t:"vis",on:fr[k].classList.contains("on")},"*")}catch(e){}})}
+setInterval(()=>{if(!document.hidden)S.forEach(k=>{if(!fr[k].classList.contains("on"))pza(k)})},2500);   // a hidden page may start a new animation (a progress bar): stop that too
+S.forEach(k=>fr[k].addEventListener("load",pz));
 function show(n){
  if(!fr[n])n="monitor";
  const wasTech=fr.technical.classList.contains("on");
@@ -8744,7 +8800,7 @@ function show(n){
  try{if(ofOn)fr.orderflow.contentWindow.postMessage({t:"vis",on:n=="orderflow"},"*")}catch(e){}
  try{if(n=="technical"&&!wasTech&&techLoaded)fr.technical.contentWindow.postMessage({t:"fav"},"*")}catch(e){}   // phone: the favourite coins come first each time the page is opened
  try{fr[n].contentWindow.focus()}catch(e){}
- place()
+ pz();place()
 }
 const ind=$(".ind"),pill=$(".pill");let indFirst=true;
 function place(){const b=$("nav#side button.i.on");if(!ind||!b)return;const h=Math.round(b.offsetHeight*.56);ind.style.height=h+"px";if(pill)pill.style.height=b.offsetHeight+"px";if(indFirst){ind.style.transition="none";if(pill)pill.style.transition="none"}ind.style.transform="translateY("+Math.round(b.offsetTop+(b.offsetHeight-h)/2)+"px)";if(pill)pill.style.transform="translateY("+b.offsetTop+"px)";if(indFirst){indFirst=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{ind.style.transition="";if(pill)pill.style.transition=""}))}}

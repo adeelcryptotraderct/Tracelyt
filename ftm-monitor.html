@@ -1081,7 +1081,8 @@ const lite=()=>root.classList.contains("lite");
 function setLite(on,auto){root.classList.toggle("lite",on);root.classList.toggle("lm",on&&!auto);$("lt").textContent=on?(auto?"Effects off (auto)":"Effects off"):"Effects on"}
 if(litePref=="1")setLite(true);
 $("lt").onclick=()=>{setLite(!lite());litePref=lite()?"1":"0";try{localStorage.lite=litePref}catch(e){}};
-(function(){let n=0,t0=0,bad=0;function f(t){if(!t0)t0=t;n++;const d=t-t0;if(d>4000){n=0;t0=t;bad=0}else if(d>3000){if(n*1000/d<40&&!lite()&&litePref!=="0"){if(++bad>=2)setLite(true,1)}else bad=0;n=0;t0=t}requestAnimationFrame(f)}requestAnimationFrame(f)})();
+(function(){let n=0,t0=0,bad=0,on=true;addEventListener("message",e=>{const d=e.data;if(d&&d.t=="vis"&&e.source===parent){const v=!!d.on;if(v&&!on){n=0;t0=0;bad=0;on=true;requestAnimationFrame(f)}else on=v}});   // this speed check only runs while the page is on the screen
+function f(t){if(!on)return;if(!t0)t0=t;n++;const d=t-t0;if(d>4000){n=0;t0=t;bad=0}else if(d>3000){if(n*1000/d<40&&!lite()&&litePref!=="0"){if(++bad>=2)setLite(true,1)}else bad=0;n=0;t0=t}requestAnimationFrame(f)}requestAnimationFrame(f)})();
 document.addEventListener("pointerdown",e=>{
  const b=e.target.closest&&e.target.closest(".chip");if(!b||RM||lite())return;
  const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=document.createElement("span");

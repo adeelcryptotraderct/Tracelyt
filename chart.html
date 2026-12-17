@@ -177,6 +177,8 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 .wl .n{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wl .n sup{color:var(--ac);font-size:9px;margin-left:2px}
 .wl .p{text-align:right;min-width:66px}.wl .c{text-align:right;min-width:56px;font-size:12px}
+.wl .p{transition:color .5s}.wl .p.fu{color:var(--up);transition:none}.wl .p.fd{color:var(--dn);transition:none}
+#rp .tabs button.lv::after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:var(--up);box-shadow:0 0 6px var(--up);vertical-align:middle}
 .wl .x,.wh .x{opacity:0;background:none;border:0;color:var(--mut);cursor:pointer;padding:0 3px;line-height:1}.wl:hover .x,.wh:hover .x{opacity:1}
 .wh{display:flex;align-items:center;gap:6px;padding:9px 10px 3px;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
 .wh span{flex:1}
@@ -448,7 +450,8 @@ function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <spa
 // ---------- drawing + input ----------
 const cv=$("cv"),box=$("cw");let hov=-1;
 function render(){ohlc(hov>=0&&hov<K.length?hov:K.length-1);try{draw(cv)}catch(e){console.error(e)}jumpBtn();{const a=V.man?"":"none";if(a!==autoV){autoV=a;(auE||(auE=$("auto"))).style.display=a}}scSync();if(needOld())loadOlder()}
-function paint(){if(need)return;need=requestAnimationFrame(()=>{need=0;render()})}
+let VIS=true,visDirty=false;   // false while the shell shows another page: the chart keeps its data and alerts but does not redraw
+function paint(){if(!VIS){visDirty=true;return}if(need)return;need=requestAnimationFrame(()=>{need=0;render()})}
 function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: resizing a canvas clears it
 let jmV=null,autoV=null,jmE=null,auE=null;
 function jumpBtn(){const v=K.length&&V.vr<K.length-1-V.n*.15?"block":"none";if(v!==jmV){jmV=v;(jmE||(jmE=$("jump"))).style.display=v}}
@@ -577,7 +580,7 @@ window.addEventListener("resize",padSoon);padBar();
 // the Learn button: opens the course of the Tracelyt page around this one (it is hidden on this page at the top right, so it lives here)
 if(parent!==window){const lb=$("lrnb");lb.style.display="";lb.addEventListener("click",()=>{try{parent.document.getElementById("lrn").click()}catch(e){}})}
 if(parent!==window){$("mnb").style.display="";$("mnb").addEventListener("click",()=>{try{parent.postMessage({t:"side"},"*")}catch(e){}})}   // inside the Tracelyt page: the button opens its menu (which is hidden here)
-window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="zenoff"&&zenIs())zenSet(false);else if(d&&d.t=="fav"){rpFav()}else if(d&&d.t=="key"&&typeof d.k=="string"&&d.k.length==1)EX.typed(d.k)});
+window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="vis"&&e.source===parent){const v=!!d.on;if(v!==VIS){VIS=v;if(window.wlVis)wlVis(v);if(v&&visDirty){visDirty=false;paint()}}}else if(d&&d.t=="zenoff"&&zenIs())zenSet(false);else if(d&&d.t=="fav"){rpFav()}else if(d&&d.t=="key"&&typeof d.k=="string"&&d.k.length==1)EX.typed(d.k)});
    // the page around the chart asked for the normal view back
 // ---------- chart look: chart type and colours ----------
 const PRESETS=[
