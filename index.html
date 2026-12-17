@@ -1248,14 +1248,30 @@ function go(sym){
 const SL={ok:[&quot;sent to phone&quot;,&quot;pos&quot;],fail:[&quot;not delivered&quot;,&quot;neg&quot;],wait:[&quot;sending&quot;,&quot;mut&quot;],warn:[&quot;warning&quot;,&quot;neg&quot;]};
 function histUI(){
  $(&quot;hn&quot;).textContent=hist.length;
- $(&quot;hl&quot;).innerHTML=hist.map(x=>{const s=SL[x.s];return`<div class=&quot;hrow${fresh.has(x.id)?&quot; new&quot;:&quot;&quot;}&quot;><span><b>${esc(x.c)}</b> <span class=&quot;mut&quot;>${esc(x.r)}, ${new Date(x.t).toLocaleString()}</span>${s?` <span class=&quot;${s[1]}&quot;>${s[0]}</span>`:&quot;&quot;}<br>${esc(x.v)}</span><button class=&quot;chip&quot; data-hd=&quot;${x.id}&quot;>Remove</button></div>`}).join(&quot;&quot;)||'<div class=&quot;sub&quot;>No alerts yet.</div>';
+ $(&quot;hl&quot;).innerHTML=hist.map(x=>{const s=SL[x.s];return`<div class=&quot;hrow${fresh.has(x.id)?&quot; new&quot;:&quot;&quot;}&quot;><span><b>${esc(x.c)}</b> <span class=&quot;mut&quot;>${esc(x.r)}, ${new Date(x.t).toLocaleString()}</span>${s?` <span class=&quot;${s[1]}&quot;>${s[0]}${x.s==&quot;fail&quot;&amp;&amp;x.w?&quot; (&quot;+esc(x.w)+&quot;)&quot;:&quot;&quot;}</span>`:&quot;&quot;}<br>${esc(x.v)}</span><button class=&quot;chip&quot; data-hd=&quot;${x.id}&quot;>Remove</button></div>`}).join(&quot;&quot;)||'<div class=&quot;sub&quot;>No alerts yet.</div>';
  fresh.clear();
 }
 function logA(t){$(&quot;sys&quot;).textContent=new Date().toLocaleTimeString()+&quot;  &quot;+t}
 const okT=t=>/^[A-Za-z0-9_-]{1,64}$/.test(t);let warned=0;
+//@relay-start
+// ntfy.sh now refuses messages that come from another website (403 &quot;blocked&quot;), so the browser may not be able to send directly.
+// Try ntfy.sh first. If the browser could not send, use the Tracelyt relay (a small server that passes the message on), when one is set.
+const RELAY=(()=>{try{return localStorage.getItem(&quot;tl.relay&quot;)||&quot;&quot;}catch(e){return&quot;&quot;}})()||&quot;&quot;;let viaRelay=0;
+async function ntfyPost(o){const b=JSON.stringify(o);let why=&quot;&quot;;
+ if(!(viaRelay>Date.now())){
+  try{const r=await fetch(&quot;https://ntfy.sh&quot;,{method:&quot;POST&quot;,body:b});if(r.ok)return&quot;&quot;;return r.status==429?&quot;ntfy limit reached (429)&quot;:&quot;ntfy answered &quot;+r.status+(r.status==400||r.status==404?&quot;, check the topic name&quot;:&quot;&quot;)}
+  catch(e){why=navigator.onLine===false?&quot;no internet&quot;:&quot;ntfy.sh could not be reached from this browser&quot;}}
+ if(RELAY&amp;&amp;why!=&quot;no internet&quot;){
+  try{const r=await fetch(RELAY,{method:&quot;POST&quot;,headers:{&quot;Content-Type&quot;:&quot;text/plain&quot;},body:b});if(r.ok){viaRelay=Date.now()+18e5;return&quot;&quot;}viaRelay=0;let t=&quot;&quot;;try{t=(await r.text()).slice(0,80)}catch(e){}return&quot;relay answered &quot;+r.status+(t?&quot; (&quot;+t+&quot;)&quot;:&quot;&quot;)}
+  catch(e){viaRelay=0;return&quot;relay not reachable&quot;}}
+ return why}
+//@relay-end
+// returns &quot;&quot; when ntfy took the message, otherwise the reason it was not sent
 async function notify(title,msg){
- if(!okT(al.topic)){logA(&quot;Topic can only use letters, numbers, - and _ (max 64). Fix the topic and try again.&quot;);return false}
- try{const r=await fetch(&quot;https://ntfy.sh&quot;,{method:&quot;POST&quot;,body:JSON.stringify({topic:al.topic,title:FUT?&quot;[Futures] &quot;+title:BY?&quot;[Bybit] &quot;+title:title,message:msg,priority:al.pri||5,tags:[&quot;chart_with_upwards_trend&quot;]})});if(!r.ok){logA(`ntfy rejected the message (${r.status}). Check the topic name.`);return false}return true}catch(e){logA(&quot;ntfy send failed&quot;);return false}
+ if(!okT(al.topic)){logA(&quot;Topic can only use letters, numbers, - and _ (max 64). Fix the topic and try again.&quot;);return&quot;invalid topic name&quot;}
+ const why=await ntfyPost({topic:al.topic,title:FUT?&quot;[Futures] &quot;+title:BY?&quot;[Bybit] &quot;+title:title,message:msg,priority:al.pri||5,tags:[&quot;chart_with_upwards_trend&quot;]});
+ if(why)logA(&quot;Alert not sent: &quot;+why);
+ return why
 }
 const pend=new Map(),nid=()=>Date.now()+&quot;-&quot;+Math.random().toString(36).slice(2,7);let hold=0;
 const setS=(id,s)=>{const x=hist.find(y=>y.id===id);if(x)x.s=s};
@@ -1280,8 +1296,8 @@ function checkAlerts(A){
   for(const[k,id]of pend)if(k.startsWith(r.id+&quot;|&quot;)&amp;&amp;!hits.has(k)){pend.delete(k);setS(id,&quot;fail&quot;)}
   if(!out.length||now<hold)continue;
   const ids=keys.map(k=>pend.get(k));
-  notify(`${r.name}: ${out.length} coin${out.length>1?&quot;s&quot;:&quot;&quot;}`,out.slice(0,15).join(&quot;\n&quot;)+(out.length>15?`\n+${out.length-15} more`:&quot;&quot;)).then(ok=>{
-   ids.forEach(id=>setS(id,ok?&quot;ok&quot;:&quot;fail&quot;));
+  notify(`${r.name}: ${out.length} coin${out.length>1?&quot;s&quot;:&quot;&quot;}`,out.slice(0,15).join(&quot;\n&quot;)+(out.length>15?`\n+${out.length-15} more`:&quot;&quot;)).then(why=>{const ok=!why;
+   ids.forEach(id=>{setS(id,ok?&quot;ok&quot;:&quot;fail&quot;);const x=hist.find(y=>y.id===id);if(x){if(ok)delete x.w;else x.w=why}});
    if(ok)keys.forEach(k=>{fired[k]=Date.now();pend.delete(k)});else hold=Date.now()+6e4;
    saveH();histUI();
   });
@@ -1314,7 +1330,7 @@ document.addEventListener(&quot;click&quot;,e=>{
  if(d.hd!=null){hist=hist.filter(y=>y.id!==d.hd);saveH();histUI();return}
  if(x.id==&quot;hclr&quot;){if(hist.length&amp;&amp;confirm(&quot;Clear all alerts?&quot;)){hist=[];saveH();histUI()}return}
  if(x.id==&quot;addr&quot;)al.rules.push({id:Date.now(),name:&quot;Rule &quot;+(al.rules.length+1),on:true,cd:60,c:[{p:5,m:&quot;to&quot;,o:&quot;>=&quot;,v:70}]});
- else if(x.id==&quot;tst&quot;){if(!al.topic)return logA(&quot;Enter a topic first&quot;);notify(&quot;Test&quot;,&quot;Tracelyt alert test&quot;).then(ok=>ok&amp;&amp;logA(&quot;Test message sent. Check the ntfy app.&quot;));return}
+ else if(x.id==&quot;tst&quot;){if(!al.topic)return logA(&quot;Enter a topic first&quot;);notify(&quot;Test&quot;,&quot;Tracelyt alert test&quot;).then(why=>{if(!why)logA(&quot;Test message sent. Check the ntfy app.&quot;)});return}
  else if(d.del!=null)al.rules.splice(+d.del,1);
  else if(d.addc!=null)al.rules[+d.addc].c.push({p:5,m:&quot;chg&quot;,o:&quot;<=&quot;,v:3});
  else if(d.delc!=null){const[i,j]=d.delc.split(&quot;.&quot;);al.rules[i].c.splice(j,1)}
@@ -5984,8 +6000,21 @@ function check(src,sym,price,now){if(!(price>0))return;now=now||Date.now();let c
   if(hit){it.on=false;it.at=now;it.px=price;if(claim(it))fire(it,nmShort(sym)+&quot; &quot;+(EX.exOf(src)!=&quot;binance&quot;?&quot;(&quot;+EX.srcName(src)+&quot;) &quot;:src==&quot;fut&quot;?&quot;(Futures) &quot;:&quot;&quot;)+&quot;price &quot;+hit+&quot;. Price now &quot;+nf(price)+&quot;.&quot;)}}
  if(ch){save();cb()}}
 const nmShort=s=>s.replace(/USDT$/,&quot;&quot;);
+//@relay-start
+// ntfy.sh now refuses messages that come from another website (403 &quot;blocked&quot;), so the browser may not be able to send directly.
+// Try ntfy.sh first. If the browser could not send, use the Tracelyt relay (a small server that passes the message on), when one is set.
+const RELAY=(()=>{try{return localStorage.getItem(&quot;tl.relay&quot;)||&quot;&quot;}catch(e){return&quot;&quot;}})()||&quot;&quot;;let viaRelay=0;
+async function ntfyPost(o){const b=JSON.stringify(o);let why=&quot;&quot;;
+ if(!(viaRelay>Date.now())){
+  try{const r=await fetch(&quot;https://ntfy.sh&quot;,{method:&quot;POST&quot;,body:b});if(r.ok)return&quot;&quot;;return r.status==429?&quot;ntfy limit reached (429)&quot;:&quot;ntfy answered &quot;+r.status+(r.status==400||r.status==404?&quot;, check the topic name&quot;:&quot;&quot;)}
+  catch(e){why=navigator.onLine===false?&quot;no internet&quot;:&quot;ntfy.sh could not be reached from this browser&quot;}}
+ if(RELAY&amp;&amp;why!=&quot;no internet&quot;){
+  try{const r=await fetch(RELAY,{method:&quot;POST&quot;,headers:{&quot;Content-Type&quot;:&quot;text/plain&quot;},body:b});if(r.ok){viaRelay=Date.now()+18e5;return&quot;&quot;}viaRelay=0;let t=&quot;&quot;;try{t=(await r.text()).slice(0,80)}catch(e){}return&quot;relay answered &quot;+r.status+(t?&quot; (&quot;+t+&quot;)&quot;:&quot;&quot;)}
+  catch(e){viaRelay=0;return&quot;relay not reachable&quot;}}
+ return why}
+//@relay-end
 async function ntfy(title,msg){if(!OKT.test(S.topic))return&quot;no topic&quot;;
- try{const r=await fetch(&quot;https://ntfy.sh&quot;,{method:&quot;POST&quot;,body:JSON.stringify({topic:S.topic,title,message:msg,priority:5,tags:[&quot;chart_with_upwards_trend&quot;]})});return r.ok?&quot;&quot;:&quot;ntfy said &quot;+r.status}catch(e){return&quot;could not reach ntfy&quot;}}
+ return ntfyPost({topic:S.topic,title,message:msg,priority:5,tags:[&quot;chart_with_upwards_trend&quot;]})}
 async function fire(it,txt){
  say(txt);
  if(S.browser&amp;&amp;window.Notification&amp;&amp;Notification.permission==&quot;granted&quot;){try{new Notification(&quot;Tracelyt alert&quot;,{body:txt})}catch(e){}}
@@ -9458,8 +9487,21 @@ function toast(t,m,k){
  b.appendChild(c);while(b.children.length>4)b.firstChild.remove()}
 function note(t,m){if(!S.bn||typeof Notification=="undefined"||Notification.permission!="granted")return;try{new Notification(t,{body:m,tag:"tl-news",icon:"icon-192.png"})}catch(e){}}
 function topic(){for(const k of["al","f.al","by.al"]){const a=rd(k,null);if(a&&typeof a=="object"&&OKT.test(a.topic||""))return{t:a.topic,p:[1,2,3,4,5].includes(+a.pri)?+a.pri:5}}return null}
+//@relay-start
+// ntfy.sh now refuses messages that come from another website (403 "blocked"), so the browser may not be able to send directly.
+// Try ntfy.sh first. If the browser could not send, use the Tracelyt relay (a small server that passes the message on), when one is set.
+const RELAY=(()=>{try{return localStorage.getItem("tl.relay")||""}catch(e){return""}})()||"";let viaRelay=0;
+async function ntfyPost(o){const b=JSON.stringify(o);let why="";
+ if(!(viaRelay>Date.now())){
+  try{const r=await fetch("https://ntfy.sh",{method:"POST",body:b});if(r.ok)return"";return r.status==429?"ntfy limit reached (429)":"ntfy answered "+r.status+(r.status==400||r.status==404?", check the topic name":"")}
+  catch(e){why=navigator.onLine===false?"no internet":"ntfy.sh could not be reached from this browser"}}
+ if(RELAY&&why!="no internet"){
+  try{const r=await fetch(RELAY,{method:"POST",headers:{"Content-Type":"text/plain"},body:b});if(r.ok){viaRelay=Date.now()+18e5;return""}viaRelay=0;let t="";try{t=(await r.text()).slice(0,80)}catch(e){}return"relay answered "+r.status+(t?" ("+t+")":"")}
+  catch(e){viaRelay=0;return"relay not reachable"}}
+ return why}
+//@relay-end
 async function push(title,message,tag){const o=topic();if(!o)return"";
- try{const r=await fetch("https://ntfy.sh",{method:"POST",body:JSON.stringify({topic:o.t,title,message,priority:o.p,tags:[tag]})});return r.ok?"":"ntfy "+r.status}catch(e){return"offline"}}
+ return ntfyPost({topic:o.t,title,message,priority:o.p,tags:[tag]})}
 async function fire(title,msg,tag){toast(title,msg);note(title,msg);const e=await push(title,msg,tag);if(e)toast(T("ntfyFail"),e,"w")}
 // each message is sent once, even when Tracelyt is open in two tabs: a tab writes its own mark on a message, waits a moment and sends only if its mark is still the one that stands
 const ME=Math.random().toString(36).slice(2,10);
