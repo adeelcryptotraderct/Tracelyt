@@ -925,7 +925,7 @@ const okT=t=>/^[A-Za-z0-9_-]{1,64}$/.test(t);let warned=0;
 //@relay-start
 // ntfy.sh now refuses messages that come from another website (403 "blocked"), so the browser may not be able to send directly.
 // Try ntfy.sh first. If the browser could not send, use the Tracelyt relay (a small server that passes the message on), when one is set.
-const RELAY=(()=>{try{return localStorage.getItem("tl.relay")||""}catch(e){return""}})()||"";let viaRelay=0;
+const RELAY=(()=>{try{return localStorage.getItem("tl.relay")||""}catch(e){return""}})()||"https://tracelyt-relay.adeelbro88.workers.dev/";let viaRelay=0;
 async function ntfyPost(o){const b=JSON.stringify(o);let why="";
  if(!(viaRelay>Date.now())){
   try{const r=await fetch("https://ntfy.sh",{method:"POST",body:b});if(r.ok)return"";return r.status==429?"ntfy limit reached (429)":"ntfy answered "+r.status+(r.status==400||r.status==404?", check the topic name":"")}
