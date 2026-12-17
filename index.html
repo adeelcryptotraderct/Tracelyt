@@ -4504,9 +4504,6 @@ input:focus{outline:none;border-color:#ff8a2a88}
 .sdz{padding:26px 12px;text-align:center;color:var(--mut)}.sdn{padding:7px 14px;border-top:1px solid var(--line);color:var(--mut);font-size:11.5px}
 .tdw{padding:16px 18px}.tdh{font-weight:700;margin-bottom:10px}.tdw input{width:100%;font-size:18px;font-weight:700;padding:8px 10px;box-sizing:border-box}
 .tdp{margin:10px 0 4px;min-height:18px;color:var(--mut)}.tdp.good{color:#7fd6a3}.tdp.bad{color:#ff8f8f}.tdn{color:var(--mut);font-size:11.5px;line-height:1.5}
-#rc .xn{font-size:9px;color:var(--mut);margin-left:3px}
-#rc{display:flex;gap:4px;flex-wrap:wrap}
-#rc .chip{padding:3px 8px;font-size:12px}#rc sup{font-size:9px;color:var(--ac);margin-left:1px}
 #live{font-size:11px;display:flex;gap:6px;align-items:center;color:var(--mut);margin-right:8px;padding-right:10px;border-right:1px solid var(--line)}   /* in the bottom row, left of % / log / auto */
 #live i{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block}
 #live.ok i{background:var(--up);box-shadow:0 0 8px var(--up)}#live.poll i{background:#ffb703}
@@ -4595,7 +4592,6 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
  #pb{top:auto;bottom:36px}
  #bar{gap:6px 8px;padding:8px 10px}
  #tf{width:100%;flex-wrap:nowrap;overflow-x:auto}
- #rc{flex-wrap:nowrap;overflow-x:auto;max-width:100%}
 }
 
 /* ---- right-click menu, more timeframes, range bar, table view ---- */
@@ -4710,7 +4706,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 @media(max-width:760px){
  #bar{flex-wrap:wrap;gap:6px;padding:6px 8px;align-items:center}
  #sy{order:1;flex:1;min-width:0;gap:0}#sw{flex:1;min-width:0}#sq{width:100%;padding:5px 8px;font-size:14px}#sxl{display:none}
- #rc{display:none}#tf{display:none}
+ #tf{display:none}
  #mnb{order:0}#tfq{display:inline-block;order:2;padding:5px 9px}#mib{display:inline-block;order:3}#mmb{display:inline-block;order:4}
  #rpt{order:6;position:static}
  #acts{order:9;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;display:none;gap:5px;padding:2px 0 1px;-webkit-overflow-scrolling:touch}
@@ -4726,6 +4722,48 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
  .wl .x,.wh .x{opacity:.55;padding:6px 8px;font-size:14px}
  .wa input{font-size:16px}
 }
+
+/* ---- compact bars (like TradingView): smaller buttons and text, so everything fits on a small laptop. Settings > Extras turns it off (class &quot;big&quot;). Phones keep their own layout. ---- */
+@media(min-width:761px){
+ html:not(.big) body{font-size:12px}
+ html:not(.big) #bar{gap:4px 8px;padding:5px 140px 5px 8px}
+ html:not(.big) .seg button,html:not(.big) .chip{padding:3px 8px;border-radius:6px;font-size:12px}
+ html:not(.big) .chip.ic{padding:3px 5px}
+ html:not(.big) .chip svg{width:15px;height:15px}
+ html:not(.big) input[type=text],html:not(.big) input:not([type]){padding:3px 7px;border-radius:6px}
+ html:not(.big) #sq{width:150px;font-size:12px}
+ html:not(.big) #sy{gap:6px}
+ html:not(.big) #tfmb{padding:3px 6px}
+ html:not(.big) #rpt{top:5px}
+ html:not(.big) #tools{width:38px;padding:5px 0;gap:1px}
+ html:not(.big) .tb{width:30px;height:30px;border-radius:7px}
+ html:not(.big) .tb svg{width:18px;height:18px}
+ html:not(.big) .sepv{margin:3px 0}
+ html:not(.big) #rg{padding:2px 8px}
+ html:not(.big) #rg .chip{padding:1px 8px;font-size:11.5px}
+ html:not(.big) #rg .gt{font-size:11.5px}
+ html:not(.big) #rg input[type=date]{padding:1px 5px;font-size:11.5px;width:122px;min-width:122px}
+ html:not(.big) #ohlc{font-size:11.5px;top:6px;left:8px}
+ html:not(.big) #fvl .fvt{width:26px;height:26px}
+ html:not(.big) #fvl .fvt svg{width:17px;height:17px}
+ html:not(.big) #pb{top:30px}
+}
+/* a small laptop (narrow or not tall): one step smaller again */
+@media(min-width:761px) and (max-width:1440px),(min-width:761px) and (max-height:720px){
+ html:not(.big) #bar{gap:3px 6px;padding:4px 120px 4px 6px}
+ html:not(.big) .seg button,html:not(.big) .chip{padding:2px 7px;font-size:11.5px}
+ html:not(.big) .chip.ic{padding:2px 4px}
+ html:not(.big) .chip svg{width:14px;height:14px}
+ html:not(.big) #sq{width:132px;font-size:11.5px;padding-right:56px}
+ html:not(.big) #rpt{top:4px}
+ html:not(.big) #tools{width:34px;padding:4px 0}
+ html:not(.big) .tb{width:27px;height:27px;border-radius:6px}
+ html:not(.big) .tb svg{width:16px;height:16px}
+ html:not(.big) #rg{padding:1px 6px}
+ html:not(.big) #rg .chip{padding:1px 7px;font-size:11px}
+ html:not(.big) #ohlc{font-size:11px}
+ html:not(.big) #pb{top:26px}
+}
 </style>
 </head>
 <body>
@@ -4733,7 +4771,6 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
  <button class=&quot;chip ic&quot; id=&quot;mnb&quot; type=&quot;button&quot; style=&quot;display:none&quot; title=&quot;Menu: Binance Spot, Futures, Bybit, Orderflow, Journal and Help&quot; aria-label=&quot;Open the menu&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M3.5 5.5h13M3.5 10h13M3.5 14.5h13&quot;/></svg></button>
  <div class=&quot;grp&quot; id=&quot;sy&quot;>
   <div id=&quot;sw&quot;><input id=&quot;sq&quot; type=&quot;text&quot; readonly autocomplete=&quot;off&quot; spellcheck=&quot;false&quot; placeholder=&quot;Search&quot; title=&quot;Search any coin on any exchange (or just start typing on the chart)&quot; aria-label=&quot;Symbol search&quot;><span id=&quot;sxl&quot;></span></div>
-  <div id=&quot;rc&quot;></div>
  </div>
  <button class=&quot;chip&quot; id=&quot;tfq&quot; type=&quot;button&quot; title=&quot;Timeframe&quot; aria-label=&quot;Timeframe&quot;></button><div class=&quot;grp seg&quot; id=&quot;tf&quot;></div><div id=&quot;tfd&quot;></div>
  <button class=&quot;chip ic&quot; id=&quot;mib&quot; type=&quot;button&quot; title=&quot;Indicators&quot; aria-label=&quot;Indicators&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M2.5 13.5l4-5 3.5 3 4-6 3.5 4&quot;/><path d=&quot;M2.5 17h15&quot;/></svg></button>
@@ -4831,7 +4868,7 @@ apLoad();
 // one time: the candle colours of earlier versions (and the bright ones people picked to get close to TradingView) are replaced by the TradingView colours. Background, grid and text keep what was chosen.
 try{if(ST(&quot;c.apv&quot;,0)<2){for(const k of[&quot;up&quot;,&quot;dn&quot;,&quot;upB&quot;,&quot;dnB&quot;,&quot;upW&quot;,&quot;dnW&quot;])AP[k]=AP0[k];apTheme();apSave();SV(&quot;c.apv&quot;,2)}}catch(e){}
 // ---- small chart settings (c.ui): scale, lines, grid, cursor, status line, margins, time zone, number of decimals
-const UI0={volOv:true,snapX:false,prec:-1,tz:&quot;&quot;,pc:false,scale:&quot;auto&quot;,lastLine:true,lastLbl:true,cd:true,pcl:false,hl:false,gridV:true,gridH:true,gridS:0,cs:1,cc:&quot;&quot;,wm:false,fs:11,top:6,bot:6,rb:10,rg:true,alLine:false,shotLogo:true,bgG:false,bg2:&quot;#05080f&quot;,
+const UI0={cmp:true,volOv:true,snapX:false,prec:-1,tz:&quot;&quot;,pc:false,scale:&quot;auto&quot;,lastLine:true,lastLbl:true,cd:true,pcl:false,hl:false,gridV:true,gridH:true,gridS:0,cs:1,cc:&quot;&quot;,wm:false,fs:11,top:6,bot:6,rb:10,rg:true,alLine:false,shotLogo:true,bgG:false,bg2:&quot;#05080f&quot;,
  sl:{name:true,ohlc:true,chg:true,vol:true,ind:true}};
 const UI=JSON.parse(JSON.stringify(UI0));
 const UIR={prec:[-1,8],fs:[8,18],top:[0,40],bot:[0,40],rb:[0,60],gridS:[0,2],cs:[0,2]};
@@ -4844,6 +4881,7 @@ function uiSet(o){o=o&amp;&amp;typeof o==&quot;object&quot;?o:{};
   else if(k==&quot;tz&quot;)UI[k]=typeof v==&quot;string&quot;&amp;&amp;/^[A-Za-z_\/+-]{0,40}$/.test(v)?v:&quot;&quot;;
   else UI[k]=v===&quot;&quot;||HEXC.test(v)?v:d}}
 uiSet(ST(&quot;c.ui&quot;,{}));
+document.documentElement.classList.toggle(&quot;big&quot;,!UI.cmp);   // compact bars are the normal look; the class &quot;big&quot; brings the larger buttons back
 const saveUI=()=>SV(&quot;c.ui&quot;,UI);
 // numbers: the number of decimals follows the size of the price unless you chose a fixed number in the settings
 // number formatters are made once and kept (making one for every number on every frame was the slowest thing the chart did)
@@ -4943,6 +4981,7 @@ function tmarks(c,i0,ie,bw,fs){const L=K.length;if(!L)return[];
   if(wd==null){if(TWC.size>400)TWC.clear();c.font=(bold?&quot;600 &quot;:&quot;&quot;)+fam;wd=c.measureText(m.t).width;TWC.set(k,wd)}
   m.wd=wd;let ok=true;const x=m.i*bw;for(const a of acc)if(Math.abs(x-a.i*bw)<(wd+a.wd)/2+16){ok=false;break}
   if(ok)acc.push(m)}
+ acc.fine=acc.some(m=>m.w<50);   // hours or minutes are shown: then the day numbers are bold, like on TradingView. With days as the finest label they stay plain
  TMK=key;TMV=acc;return acc}
 // the time tag that follows the crosshair on the time axis
 function ttag(t,tf){const d=tzp(t);return DAILY(tf)?MON[d.M]+&quot; &quot;+d.D+&quot;, &quot;+d.Y:MON[d.M]+&quot; &quot;+d.D+&quot; &quot;+two(d.h)+&quot;:&quot;+two(d.m)}
@@ -5012,7 +5051,7 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
  let hs=sbs.map(d=>d.h>0?Math.max(38,Math.round(d.h*G.ph)):dfl);const hmax=Math.max(38*ns,G.ph-150),ht=hs.reduce((a,b)=>a+b,0);
  if(ht>hmax)hs=hs.map(h=>Math.max(38,Math.floor(h*hmax/ht)));
  G.subHs=hs;G.subH=ns?hs[0]:0;G.pe=G.ph-hs.reduce((a,b)=>a+b,0);
- const vd=IND.volInd(),vov=!!UI.volOv,volH=vd&amp;&amp;!(G.fmt&amp;&amp;G.fmt.novol)?Math.max(22,Math.min(Math.round(G.pe*(vd.h>0?vd.h:vov?.2:.13)),G.pe-110)):0;G.pp=vov?G.pe:G.pe-volH-(volH?6:0);G.volH=volH;G.vov=vov&amp;&amp;volH>0;   // the Volume indicator: no bars (and no empty strip) until you add it
+ const vd=IND.volInd(),vov=!!UI.volOv,volH=vd&amp;&amp;!(G.fmt&amp;&amp;G.fmt.novol)?Math.max(22,Math.min(Math.round(G.pe*(vov?.2:vd.h>0?vd.h:.13)),G.pe-110)):0;G.pp=vov?G.pe:G.pe-volH-(volH?6:0);G.volH=volH;G.vov=vov&amp;&amp;volH>0;   // the Volume indicator: no bars (and no empty strip) until you add it
  // the lines between the price chart and the small charts, and above the volume bars: they can be dragged
  G.dpb=volH&amp;&amp;!vov?G.pp+3:G.pe;   // drawings stay inside the price chart: they stop at the line above the volume bars
  G.dv=[];if(volH&amp;&amp;!vov)G.dv.push({k:&quot;v&quot;,y:G.pp+3});{let y=G.pe;sbs.forEach((d,i)=>{G.dv.push({k:&quot;s&quot;,i,y});y+=hs[i]})}
@@ -5045,7 +5084,7 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
  {const tm=tmarks(c,i0,Math.ceil(V.vr),bw,fs);c.textAlign=&quot;center&quot;;const fam=fs+&quot;px system-ui,-apple-system,Segoe UI,sans-serif&quot;;
   for(const m of tm){const x=gx(m.i);if(x<m.wd/2||x>G.pw-m.wd/2+8)continue;
    if(AP.gridOn&amp;&amp;UI.gridV){c.strokeStyle=TH.grid;c.lineWidth=U;c.setLineDash(DSH(UI.gridS));c.beginPath();c.moveTo(lnx(x),0);c.lineTo(lnx(x),G.ph);c.stroke();c.setLineDash([])}
-   const big=m.w>=60||(m.w>=50&amp;&amp;!DAILY(MS.tf));c.font=(big?&quot;600 &quot;:&quot;&quot;)+fam;c.fillStyle=big?TH.tx:TH.mut;c.fillText(m.t,snx(x),sny(G.H-8))}c.font=fam}
+   const big=m.w>=60||(m.w>=50&amp;&amp;tm.fine&amp;&amp;!DAILY(MS.tf));c.font=(big?&quot;600 &quot;:&quot;&quot;)+fam;c.fillStyle=big?TH.tx:TH.mut;c.fillText(m.t,snx(x),sny(G.H-8))}c.font=fam}
  c.textAlign=&quot;left&quot;;
  // volume
  // the volume bars: half see-through, as wide as the candles, on the pixel grid (on the price chart itself, like TradingView, or in a strip of their own)
@@ -5126,6 +5165,8 @@ function setAll(a){let s=0;const q=(Array.isArray(a)?a:[]).map(norm).filter(Bool
  L=q.slice(0,MAXI).filter(x=>!T[x.t].sub||++s<=MAXSUB);ck=&quot;&quot;}
 setAll(ST(&quot;c.ind&quot;,[]));
 const save=()=>SV(&quot;c.ind&quot;,L);
+// one time: the Volume MA line gets the TradingView blue (earlier versions gave it a colour from the cycle)
+try{if(ST(&quot;c.indv&quot;,0)<1){for(const d of L)if(d.t==&quot;volma&quot;)d.c[0]=T.volma.c[0];SV(&quot;c.indv&quot;,1);save()}}catch(e){}
 const subs=()=>L.filter(x=>x.on&amp;&amp;T[x.t].sub);
 
 // ---- the numbers (NaN where there is not enough history yet)
@@ -6090,7 +6131,7 @@ function stBody(t){
   `<h4>Grid</h4>`+chk(&quot;gridV&quot;,&quot;Vertical lines&quot;,UI.gridV)+chk(&quot;gridH&quot;,&quot;Horizontal lines&quot;,UI.gridH)+opt(&quot;gridS&quot;,&quot;Line style&quot;,LSTY,UI.gridS)+col(&quot;grid&quot;,&quot;Grid colour&quot;,AP.grid,&quot;data-ap&quot;)+
   `<h4>Cursor</h4>`+opt(&quot;cs&quot;,&quot;Crosshair style&quot;,LSTY,UI.cs)+row(&quot;Crosshair colour&quot;,`<span><input type=&quot;color&quot; data-u=&quot;cc&quot; value=&quot;${UI.cc||(TH.light?&quot;#4a5578&quot;:&quot;#8b97b8&quot;)}&quot;> <button class=&quot;chip&quot; data-ccd=&quot;1&quot;>Default</button></span>`)+
   `<h4>Pictures</h4>`+chk(&quot;shotLogo&quot;,&quot;Put the Tracelyt logo and name in the corner of saved and copied pictures&quot;,UI.shotLogo)+`<h4>Text and margins</h4>`+nbx(&quot;fs&quot;,&quot;Scale text size (px)&quot;,UI.fs,8,18)+col(&quot;tx&quot;,&quot;Scale text colour&quot;,AP.tx,&quot;data-ap&quot;)+nbx(&quot;top&quot;,&quot;Top margin (%)&quot;,UI.top,0,40)+nbx(&quot;bot&quot;,&quot;Bottom margin (%)&quot;,UI.bot,0,40)+nbx(&quot;rb&quot;,&quot;Empty space on the right (bars)&quot;,UI.rb,0,60)+
-  `<h4>Extras</h4>`+chk(&quot;volOv&quot;,&quot;Volume bars on top of the price chart, half see-through (like TradingView). Off: a strip of their own under the prices&quot;,UI.volOv)+chk(&quot;wm&quot;,&quot;Watermark: the coin name behind the chart&quot;,UI.wm)+chk(&quot;rg&quot;,&quot;Range bar under the chart (1D, 5D, 1M ...)&quot;,UI.rg);
+  `<h4>Extras</h4>`+chk(&quot;cmp&quot;,&quot;Compact bars: smaller buttons and text (good for a small laptop). Off: the larger buttons&quot;,UI.cmp)+chk(&quot;volOv&quot;,&quot;Volume bars on top of the price chart, half see-through (like TradingView). Off: a strip of their own under the prices&quot;,UI.volOv)+chk(&quot;wm&quot;,&quot;Watermark: the coin name behind the chart&quot;,UI.wm)+chk(&quot;rg&quot;,&quot;Range bar under the chart (1D, 5D, 1M ...)&quot;,UI.rg);
  if(t==&quot;tp&quot;){const T=ST(&quot;c.tpl&quot;,{}),ks=Object.keys(T);
   return`<h4>Save the way your chart looks</h4><p class=&quot;note&quot; style=&quot;margin-top:2px&quot;>A template keeps the chart type, colours, these settings and your indicators. It does not keep drawings or the coin.</p>
    <div class=&quot;row&quot;><input type=&quot;text&quot; id=&quot;tpn&quot; maxlength=&quot;30&quot; placeholder=&quot;Name of the template&quot; style=&quot;flex:1&quot;><button class=&quot;chip&quot; data-tps=&quot;1&quot;>Save</button></div>
@@ -6100,7 +6141,7 @@ let stTab=&quot;sym&quot;;
 function stOpen(tab){
  if(tab)stTab=tab;
  mdlShow(`<div class=&quot;mh&quot;><b>Settings</b><button class=&quot;chip&quot; data-mx=&quot;1&quot;>Close</button></div><div class=&quot;mb&quot;><div class=&quot;mt&quot;>${ST_TABS.map(t=>`<button data-stt=&quot;${t[0]}&quot; class=&quot;${t[0]==stTab?&quot;on&quot;:&quot;&quot;}&quot;>${t[1]}</button>`).join(&quot;&quot;)}</div><div class=&quot;mc&quot; id=&quot;mcc&quot;>${stBody(stTab)}</div></div><div class=&quot;mf&quot;><button class=&quot;chip&quot; data-str=&quot;1&quot;>Reset all settings</button><button class=&quot;chip on&quot; data-mx=&quot;1&quot;>Done</button></div>`,&quot;st&quot;)}
-function uiApply(){$(&quot;rg&quot;).style.display=UI.rg?&quot;&quot;:&quot;none&quot;;size()}
+function uiApply(){$(&quot;rg&quot;).style.display=UI.rg?&quot;&quot;:&quot;none&quot;;document.documentElement.classList.toggle(&quot;big&quot;,!UI.cmp);size()}
 function uSet(k,v){const o=JSON.parse(JSON.stringify(UI));o[k]=v;uiSet(o);saveUI();uiApply()}
 function tplApply(n){const t=ST(&quot;c.tpl&quot;,{})[n];if(!t)return;
  const a=Object.assign({},AP0);for(const k in AP0){const v=t.ap&amp;&amp;t.ap[k];if(typeof AP0[k]==&quot;boolean&quot;){if(typeof v==&quot;boolean&quot;)a[k]=v}else if(k==&quot;ct&quot;){if(CTS.includes(v))a.ct=v}else if(HEXC.test(v))a[k]=v}
@@ -6892,7 +6933,6 @@ function ui(){
  {const na=t=>sel.src!=&quot;idx&quot;&amp;&amp;!EX.tfOk(sel.src,t),tb=t=>`<button data-tf=&quot;${t}&quot; class=&quot;${t==sel.tf?&quot;on&quot;:&quot;&quot;}${na(t)?&quot; na&quot;:&quot;&quot;}&quot;${na(t)?` title=&quot;${esc(EX.srcName(sel.src))} does not have ${TFN[t]} candles&quot;`:&quot;&quot;}>${TFN[t]}</button>`,ex=TFS.filter(t=>!TFMAIN.includes(t));
   $(&quot;tf&quot;).innerHTML=TFMAIN.map(tb).join(&quot;&quot;)+(TFMAIN.includes(sel.tf)?&quot;&quot;:tb(sel.tf))+`<span id=&quot;tfw&quot;><button id=&quot;tfmb&quot; class=&quot;chip&quot; title=&quot;More timeframes: 3m, 2h, 6h, 8h, 12h, 3D, 1M&quot; aria-label=&quot;More timeframes&quot;>▾</button></span>`;
   $(&quot;tfd&quot;).innerHTML=(innerWidth<=760?TFS:ex).map(tb).join(&quot;&quot;);$(&quot;tfq&quot;).textContent=TFN[sel.tf]+&quot; ▾&quot;}
- $(&quot;rc&quot;).innerHTML=REC.map(r=>`<button class=&quot;chip ${r.src==sel.src&amp;&amp;r.sym==sel.sym?&quot;on&quot;:&quot;&quot;}&quot; data-rs=&quot;${r.src}&quot; data-rm=&quot;${r.sym}&quot; title=&quot;${esc(r.src==&quot;idx&quot;?IDX.desc(r.sym):r.sym+&quot; on &quot;+srcTitle(r.src))}&quot;>${esc(nm(r.sym))}${EX.isFut(r.src)?&quot;<sup>P</sup>&quot;:&quot;&quot;}${r.src!=&quot;idx&quot;&amp;&amp;EX.exOf(r.src)!=&quot;binance&quot;?`<span class=&quot;xn&quot;>${esc(EX.EXN[EX.exOf(r.src)])}</span>`:&quot;&quot;}</button>`).join(&quot;&quot;);
  sq.value=EX.lbl(sel.src,sel.sym);$(&quot;sxl&quot;).textContent=sel.src==&quot;idx&quot;?&quot;Tracelyt&quot;:EX.EXN[EX.exOf(sel.src)];sq.title=srcTitle(sel.src)+&quot;: click to search any coin on any exchange (or just start typing on the chart)&quot;;MS.wmt=nm(sel.sym)+&quot; · &quot;+TFN[sel.tf]}
 const pc=(a,b)=>((a-b)/b*100).toFixed(2)+&quot;%&quot;;
 const VNF=new Intl.NumberFormat();let ohH=null;   // the legend is only written to the page when its text has changed
@@ -7034,8 +7074,7 @@ const pbSet=(e,quiet)=>{const t=e.target,s=DR.st().sel;if(!s||!t.id)return;
 $(&quot;pb&quot;).addEventListener(&quot;input&quot;,e=>pbSet(e,true));$(&quot;pb&quot;).addEventListener(&quot;change&quot;,e=>pbSet(e,false));
 // the top bar
 document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;
- if(false){} else if(b.dataset.tf){$(&quot;tfd&quot;).classList.remove(&quot;on&quot;);const t=b.dataset.tf;if(sel.src!=&quot;idx&quot;&amp;&amp;!EX.tfOk(sel.src,t)){toast(EX.srcName(sel.src)+&quot; does not have &quot;+TFN[t]+&quot; candles.&quot;);return}if(t!=sel.tf){pend=null;sel.tf=t;saveSel();load()}}
- else if(b.dataset.rm){pickSym(b.dataset.rs,b.dataset.rm)}});
+ if(false){} else if(b.dataset.tf){$(&quot;tfd&quot;).classList.remove(&quot;on&quot;);const t=b.dataset.tf;if(sel.src!=&quot;idx&quot;&amp;&amp;!EX.tfOk(sel.src,t)){toast(EX.srcName(sel.src)+&quot; does not have &quot;+TFN[t]+&quot; candles.&quot;);return}if(t!=sel.tf){pend=null;sel.tf=t;saveSel();load()}}});
 document.addEventListener(&quot;keydown&quot;,e=>{if(document.getElementById(&quot;cc&quot;))return;const t=e.target;if(t&amp;&amp;(t.tagName==&quot;INPUT&quot;||t.tagName==&quot;TEXTAREA&quot;||t.tagName==&quot;SELECT&quot;))return;
  const k=e.key,m=e.ctrlKey||e.metaKey;
  if(k==&quot;Escape&quot;){if(document.querySelector(&quot;.mdl.on&quot;)){mdlClose();e.preventDefault()}else if(document.querySelector(&quot;.pop.on,#cm.on,#tfd.on,#fly.on&quot;)){closePops();e.preventDefault()}else if(MS.rp==&quot;pick&quot;){rpStop(1);paint();e.preventDefault()}else if(DR.esc())e.preventDefault();else if(zenIs()){zenSet(false);e.preventDefault()}}
@@ -7240,9 +7279,9 @@ tgBuild();apBuild();ipBuild();alBadge();if(AL.armed())AL.start();moreInit();rpFa
 ready:()=>!!document.getElementById(&quot;gd&quot;)&amp;&amp;!!document.getElementById(&quot;tf&quot;)&amp;&amp;document.getElementById(&quot;tf&quot;).children.length>0&amp;&amp;!!document.getElementById(&quot;tools&quot;),
 steps:[
 {hole:()=>[document.getElementById(&quot;sy&quot;)],t:{
- en:[&quot;Pick the coin&quot;,&quot;Click this box, or just start typing a coin name anywhere on the chart, for example SOL. A search window opens and lists the coin for every exchange: Binance, OKX, Bybit, KuCoin, MEXC, Bitget, Gate and Coinbase. BTCUSDT is the spot coin. Write BTCUSDT.P to find only the perpetual contracts. The crypto market charts are in the same search: TOTAL, TOTAL2, TOTAL3, OTHERS and the dominance charts BTC.D, ETH.D, USDT.D, USDC.D, STABLE.D and OTHERS.D. Tracelyt works these out itself from the 125 biggest coins, so they can differ a little from other sites. The coins you used last stay next to the box as buttons. Alerts and the watchlist work on coins only.&quot;],
- rm:[&quot;Coin chunein&quot;,&quot;Is box par click karein, ya chart par kahin bhi seedha coin ka naam likhna shuru kar dein, jaise SOL. Search window khul jati hai aur har exchange ka coin dikhati hai: Binance, OKX, Bybit, KuCoin, MEXC, Bitget, Gate aur Coinbase. BTCUSDT spot coin hai. Sirf perpetual contracts ke liye BTCUSDT.P likhein. Crypto market ke charts isi search mein hain: TOTAL, TOTAL2, TOTAL3, OTHERS aur dominance charts BTC.D, ETH.D, USDT.D, USDC.D, STABLE.D, OTHERS.D. Tracelyt inhein 125 sab se bade coins se khud calculate karta hai, is liye doosri sites se thora farq ho sakta hai. Jo coins aap ne aakhir mein use kiye woh box ke saath buttons ban kar rehte hain. Alerts aur watchlist sirf coins par chalte hain.&quot;],
- ur:[&quot;کوائن چنیں&quot;,&quot;اس باکس پر کلک کریں، یا چارٹ پر کہیں بھی سیدھا کوائن کا نام لکھنا شروع کر دیں، جیسے SOL۔ سرچ ونڈو کھل جاتی ہے اور ہر ایکسچینج کا کوائن دکھاتی ہے: Binance، OKX، Bybit، KuCoin، MEXC، Bitget، Gate اور Coinbase۔ BTCUSDT اسپاٹ کوائن ہے۔ صرف پرپیچوئل کنٹریکٹس کے لیے BTCUSDT.P لکھیں۔ کرپٹو مارکیٹ کے چارٹس اسی سرچ میں ہیں: TOTAL، TOTAL2، TOTAL3، OTHERS اور ڈومیننس چارٹس BTC.D، ETH.D، USDT.D، USDC.D، STABLE.D، OTHERS.D۔ Tracelyt انہیں 125 سب سے بڑے کوائنز سے خود نکالتا ہے، اس لیے دوسری سائٹس سے تھوڑا فرق ہو سکتا ہے۔ جو کوائنز آپ نے آخر میں استعمال کیے وہ باکس کے ساتھ بٹن بن کر رہتے ہیں۔ الرٹس اور watchlist صرف کوائنز پر چلتے ہیں۔&quot;]}},
+ en:[&quot;Pick the coin&quot;,&quot;Click this box, or just start typing a coin name anywhere on the chart, for example SOL. A search window opens and lists the coin for every exchange: Binance, OKX, Bybit, KuCoin, MEXC, Bitget, Gate and Coinbase. BTCUSDT is the spot coin. Write BTCUSDT.P to find only the perpetual contracts. The crypto market charts are in the same search: TOTAL, TOTAL2, TOTAL3, OTHERS and the dominance charts BTC.D, ETH.D, USDT.D, USDC.D, STABLE.D and OTHERS.D. Tracelyt works these out itself from the 125 biggest coins, so they can differ a little from other sites. The coins you used last are listed first when you open the search window. Alerts and the watchlist work on coins only.&quot;],
+ rm:[&quot;Coin chunein&quot;,&quot;Is box par click karein, ya chart par kahin bhi seedha coin ka naam likhna shuru kar dein, jaise SOL. Search window khul jati hai aur har exchange ka coin dikhati hai: Binance, OKX, Bybit, KuCoin, MEXC, Bitget, Gate aur Coinbase. BTCUSDT spot coin hai. Sirf perpetual contracts ke liye BTCUSDT.P likhein. Crypto market ke charts isi search mein hain: TOTAL, TOTAL2, TOTAL3, OTHERS aur dominance charts BTC.D, ETH.D, USDT.D, USDC.D, STABLE.D, OTHERS.D. Tracelyt inhein 125 sab se bade coins se khud calculate karta hai, is liye doosri sites se thora farq ho sakta hai. Jo coins aap ne aakhir mein use kiye woh search window kholte hi sab se pehle nazar aate hain. Alerts aur watchlist sirf coins par chalte hain.&quot;],
+ ur:[&quot;کوائن چنیں&quot;,&quot;اس باکس پر کلک کریں، یا چارٹ پر کہیں بھی سیدھا کوائن کا نام لکھنا شروع کر دیں، جیسے SOL۔ سرچ ونڈو کھل جاتی ہے اور ہر ایکسچینج کا کوائن دکھاتی ہے: Binance، OKX، Bybit، KuCoin، MEXC، Bitget، Gate اور Coinbase۔ BTCUSDT اسپاٹ کوائن ہے۔ صرف پرپیچوئل کنٹریکٹس کے لیے BTCUSDT.P لکھیں۔ کرپٹو مارکیٹ کے چارٹس اسی سرچ میں ہیں: TOTAL، TOTAL2، TOTAL3، OTHERS اور ڈومیننس چارٹس BTC.D، ETH.D، USDT.D، USDC.D، STABLE.D، OTHERS.D۔ Tracelyt انہیں 125 سب سے بڑے کوائنز سے خود نکالتا ہے، اس لیے دوسری سائٹس سے تھوڑا فرق ہو سکتا ہے۔ جو کوائنز آپ نے آخر میں استعمال کیے وہ سرچ ونڈو کھولتے ہی سب سے پہلے نظر آتے ہیں۔ الرٹس اور watchlist صرف کوائنز پر چلتے ہیں۔&quot;]}},
 {hole:()=>[document.getElementById(&quot;tf&quot;)],t:{
  en:[&quot;Pick the timeframe&quot;,&quot;Each candle covers this much time, from 1m to 1W, and the ▾ button has 3m, 2h, 6h, 8h, 12h, 3D and 1M. Your drawings stay in place when you change the timeframe, so you can mark the 4h levels and then look at the 15m chart.&quot;],
  rm:[&quot;Timeframe chunein&quot;,&quot;Har candle itna waqt dikhati hai, 1m se 1W tak, aur ▾ button mein 3m, 2h, 6h, 8h, 12h, 3D aur 1M hain. Timeframe badalne par aap ki drawings wahin rehti hain, is liye 4h ke levels laga kar 15m ka chart dekh sakte hain.&quot;],

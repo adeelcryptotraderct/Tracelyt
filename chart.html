@@ -41,9 +41,6 @@ input:focus{outline:none;border-color:#ff8a2a88}
 .sdz{padding:26px 12px;text-align:center;color:var(--mut)}.sdn{padding:7px 14px;border-top:1px solid var(--line);color:var(--mut);font-size:11.5px}
 .tdw{padding:16px 18px}.tdh{font-weight:700;margin-bottom:10px}.tdw input{width:100%;font-size:18px;font-weight:700;padding:8px 10px;box-sizing:border-box}
 .tdp{margin:10px 0 4px;min-height:18px;color:var(--mut)}.tdp.good{color:#7fd6a3}.tdp.bad{color:#ff8f8f}.tdn{color:var(--mut);font-size:11.5px;line-height:1.5}
-#rc .xn{font-size:9px;color:var(--mut);margin-left:3px}
-#rc{display:flex;gap:4px;flex-wrap:wrap}
-#rc .chip{padding:3px 8px;font-size:12px}#rc sup{font-size:9px;color:var(--ac);margin-left:1px}
 #live{font-size:11px;display:flex;gap:6px;align-items:center;color:var(--mut);margin-right:8px;padding-right:10px;border-right:1px solid var(--line)}   /* in the bottom row, left of % / log / auto */
 #live i{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block}
 #live.ok i{background:var(--up);box-shadow:0 0 8px var(--up)}#live.poll i{background:#ffb703}
@@ -132,7 +129,6 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
  #pb{top:auto;bottom:36px}
  #bar{gap:6px 8px;padding:8px 10px}
  #tf{width:100%;flex-wrap:nowrap;overflow-x:auto}
- #rc{flex-wrap:nowrap;overflow-x:auto;max-width:100%}
 }
 
 /* ---- right-click menu, more timeframes, range bar, table view ---- */
@@ -247,7 +243,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 @media(max-width:760px){
  #bar{flex-wrap:wrap;gap:6px;padding:6px 8px;align-items:center}
  #sy{order:1;flex:1;min-width:0;gap:0}#sw{flex:1;min-width:0}#sq{width:100%;padding:5px 8px;font-size:14px}#sxl{display:none}
- #rc{display:none}#tf{display:none}
+ #tf{display:none}
  #mnb{order:0}#tfq{display:inline-block;order:2;padding:5px 9px}#mib{display:inline-block;order:3}#mmb{display:inline-block;order:4}
  #rpt{order:6;position:static}
  #acts{order:9;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;display:none;gap:5px;padding:2px 0 1px;-webkit-overflow-scrolling:touch}
@@ -263,6 +259,48 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
  .wl .x,.wh .x{opacity:.55;padding:6px 8px;font-size:14px}
  .wa input{font-size:16px}
 }
+
+/* ---- compact bars (like TradingView): smaller buttons and text, so everything fits on a small laptop. Settings > Extras turns it off (class "big"). Phones keep their own layout. ---- */
+@media(min-width:761px){
+ html:not(.big) body{font-size:12px}
+ html:not(.big) #bar{gap:4px 8px;padding:5px 140px 5px 8px}
+ html:not(.big) .seg button,html:not(.big) .chip{padding:3px 8px;border-radius:6px;font-size:12px}
+ html:not(.big) .chip.ic{padding:3px 5px}
+ html:not(.big) .chip svg{width:15px;height:15px}
+ html:not(.big) input[type=text],html:not(.big) input:not([type]){padding:3px 7px;border-radius:6px}
+ html:not(.big) #sq{width:150px;font-size:12px}
+ html:not(.big) #sy{gap:6px}
+ html:not(.big) #tfmb{padding:3px 6px}
+ html:not(.big) #rpt{top:5px}
+ html:not(.big) #tools{width:38px;padding:5px 0;gap:1px}
+ html:not(.big) .tb{width:30px;height:30px;border-radius:7px}
+ html:not(.big) .tb svg{width:18px;height:18px}
+ html:not(.big) .sepv{margin:3px 0}
+ html:not(.big) #rg{padding:2px 8px}
+ html:not(.big) #rg .chip{padding:1px 8px;font-size:11.5px}
+ html:not(.big) #rg .gt{font-size:11.5px}
+ html:not(.big) #rg input[type=date]{padding:1px 5px;font-size:11.5px;width:122px;min-width:122px}
+ html:not(.big) #ohlc{font-size:11.5px;top:6px;left:8px}
+ html:not(.big) #fvl .fvt{width:26px;height:26px}
+ html:not(.big) #fvl .fvt svg{width:17px;height:17px}
+ html:not(.big) #pb{top:30px}
+}
+/* a small laptop (narrow or not tall): one step smaller again */
+@media(min-width:761px) and (max-width:1440px),(min-width:761px) and (max-height:720px){
+ html:not(.big) #bar{gap:3px 6px;padding:4px 120px 4px 6px}
+ html:not(.big) .seg button,html:not(.big) .chip{padding:2px 7px;font-size:11.5px}
+ html:not(.big) .chip.ic{padding:2px 4px}
+ html:not(.big) .chip svg{width:14px;height:14px}
+ html:not(.big) #sq{width:132px;font-size:11.5px;padding-right:56px}
+ html:not(.big) #rpt{top:4px}
+ html:not(.big) #tools{width:34px;padding:4px 0}
+ html:not(.big) .tb{width:27px;height:27px;border-radius:6px}
+ html:not(.big) .tb svg{width:16px;height:16px}
+ html:not(.big) #rg{padding:1px 6px}
+ html:not(.big) #rg .chip{padding:1px 7px;font-size:11px}
+ html:not(.big) #ohlc{font-size:11px}
+ html:not(.big) #pb{top:26px}
+}
 </style>
 </head>
 <body>
@@ -270,7 +308,6 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
  <button class="chip ic" id="mnb" type="button" style="display:none" title="Menu: Binance Spot, Futures, Bybit, Orderflow, Journal and Help" aria-label="Open the menu"><svg viewBox="0 0 20 20"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13"/></svg></button>
  <div class="grp" id="sy">
   <div id="sw"><input id="sq" type="text" readonly autocomplete="off" spellcheck="false" placeholder="Search" title="Search any coin on any exchange (or just start typing on the chart)" aria-label="Symbol search"><span id="sxl"></span></div>
-  <div id="rc"></div>
  </div>
  <button class="chip" id="tfq" type="button" title="Timeframe" aria-label="Timeframe"></button><div class="grp seg" id="tf"></div><div id="tfd"></div>
  <button class="chip ic" id="mib" type="button" title="Indicators" aria-label="Indicators"><svg viewBox="0 0 20 20"><path d="M2.5 13.5l4-5 3.5 3 4-6 3.5 4"/><path d="M2.5 17h15"/></svg></button>
@@ -444,7 +481,6 @@ function ui(){
  {const na=t=>sel.src!="idx"&&!EX.tfOk(sel.src,t),tb=t=>`<button data-tf="${t}" class="${t==sel.tf?"on":""}${na(t)?" na":""}"${na(t)?` title="${esc(EX.srcName(sel.src))} does not have ${TFN[t]} candles"`:""}>${TFN[t]}</button>`,ex=TFS.filter(t=>!TFMAIN.includes(t));
   $("tf").innerHTML=TFMAIN.map(tb).join("")+(TFMAIN.includes(sel.tf)?"":tb(sel.tf))+`<span id="tfw"><button id="tfmb" class="chip" title="More timeframes: 3m, 2h, 6h, 8h, 12h, 3D, 1M" aria-label="More timeframes">▾</button></span>`;
   $("tfd").innerHTML=(innerWidth<=760?TFS:ex).map(tb).join("");$("tfq").textContent=TFN[sel.tf]+" ▾"}
- $("rc").innerHTML=REC.map(r=>`<button class="chip ${r.src==sel.src&&r.sym==sel.sym?"on":""}" data-rs="${r.src}" data-rm="${r.sym}" title="${esc(r.src=="idx"?IDX.desc(r.sym):r.sym+" on "+srcTitle(r.src))}">${esc(nm(r.sym))}${EX.isFut(r.src)?"<sup>P</sup>":""}${r.src!="idx"&&EX.exOf(r.src)!="binance"?`<span class="xn">${esc(EX.EXN[EX.exOf(r.src)])}</span>`:""}</button>`).join("");
  sq.value=EX.lbl(sel.src,sel.sym);$("sxl").textContent=sel.src=="idx"?"Tracelyt":EX.EXN[EX.exOf(sel.src)];sq.title=srcTitle(sel.src)+": click to search any coin on any exchange (or just start typing on the chart)";MS.wmt=nm(sel.sym)+" · "+TFN[sel.tf]}
 const pc=(a,b)=>((a-b)/b*100).toFixed(2)+"%";
 const VNF=new Intl.NumberFormat();let ohH=null;   // the legend is only written to the page when its text has changed
@@ -586,8 +622,7 @@ const pbSet=(e,quiet)=>{const t=e.target,s=DR.st().sel;if(!s||!t.id)return;
 $("pb").addEventListener("input",e=>pbSet(e,true));$("pb").addEventListener("change",e=>pbSet(e,false));
 // the top bar
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(false){} else if(b.dataset.tf){$("tfd").classList.remove("on");const t=b.dataset.tf;if(sel.src!="idx"&&!EX.tfOk(sel.src,t)){toast(EX.srcName(sel.src)+" does not have "+TFN[t]+" candles.");return}if(t!=sel.tf){pend=null;sel.tf=t;saveSel();load()}}
- else if(b.dataset.rm){pickSym(b.dataset.rs,b.dataset.rm)}});
+ if(false){} else if(b.dataset.tf){$("tfd").classList.remove("on");const t=b.dataset.tf;if(sel.src!="idx"&&!EX.tfOk(sel.src,t)){toast(EX.srcName(sel.src)+" does not have "+TFN[t]+" candles.");return}if(t!=sel.tf){pend=null;sel.tf=t;saveSel();load()}}});
 document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;const t=e.target;if(t&&(t.tagName=="INPUT"||t.tagName=="TEXTAREA"||t.tagName=="SELECT"))return;
  const k=e.key,m=e.ctrlKey||e.metaKey;
  if(k=="Escape"){if(document.querySelector(".mdl.on")){mdlClose();e.preventDefault()}else if(document.querySelector(".pop.on,#cm.on,#tfd.on,#fly.on")){closePops();e.preventDefault()}else if(MS.rp=="pick"){rpStop(1);paint();e.preventDefault()}else if(DR.esc())e.preventDefault();else if(zenIs()){zenSet(false);e.preventDefault()}}
@@ -792,9 +827,9 @@ tgBuild();apBuild();ipBuild();alBadge();if(AL.armed())AL.start();moreInit();rpFa
 ready:()=>!!document.getElementById("gd")&&!!document.getElementById("tf")&&document.getElementById("tf").children.length>0&&!!document.getElementById("tools"),
 steps:[
 {hole:()=>[document.getElementById("sy")],t:{
- en:["Pick the coin","Click this box, or just start typing a coin name anywhere on the chart, for example SOL. A search window opens and lists the coin for every exchange: Binance, OKX, Bybit, KuCoin, MEXC, Bitget, Gate and Coinbase. BTCUSDT is the spot coin. Write BTCUSDT.P to find only the perpetual contracts. The crypto market charts are in the same search: TOTAL, TOTAL2, TOTAL3, OTHERS and the dominance charts BTC.D, ETH.D, USDT.D, USDC.D, STABLE.D and OTHERS.D. Tracelyt works these out itself from the 125 biggest coins, so they can differ a little from other sites. The coins you used last stay next to the box as buttons. Alerts and the watchlist work on coins only."],
- rm:["Coin chunein","Is box par click karein, ya chart par kahin bhi seedha coin ka naam likhna shuru kar dein, jaise SOL. Search window khul jati hai aur har exchange ka coin dikhati hai: Binance, OKX, Bybit, KuCoin, MEXC, Bitget, Gate aur Coinbase. BTCUSDT spot coin hai. Sirf perpetual contracts ke liye BTCUSDT.P likhein. Crypto market ke charts isi search mein hain: TOTAL, TOTAL2, TOTAL3, OTHERS aur dominance charts BTC.D, ETH.D, USDT.D, USDC.D, STABLE.D, OTHERS.D. Tracelyt inhein 125 sab se bade coins se khud calculate karta hai, is liye doosri sites se thora farq ho sakta hai. Jo coins aap ne aakhir mein use kiye woh box ke saath buttons ban kar rehte hain. Alerts aur watchlist sirf coins par chalte hain."],
- ur:["کوائن چنیں","اس باکس پر کلک کریں، یا چارٹ پر کہیں بھی سیدھا کوائن کا نام لکھنا شروع کر دیں، جیسے SOL۔ سرچ ونڈو کھل جاتی ہے اور ہر ایکسچینج کا کوائن دکھاتی ہے: Binance، OKX، Bybit، KuCoin، MEXC، Bitget، Gate اور Coinbase۔ BTCUSDT اسپاٹ کوائن ہے۔ صرف پرپیچوئل کنٹریکٹس کے لیے BTCUSDT.P لکھیں۔ کرپٹو مارکیٹ کے چارٹس اسی سرچ میں ہیں: TOTAL، TOTAL2، TOTAL3، OTHERS اور ڈومیننس چارٹس BTC.D، ETH.D، USDT.D، USDC.D، STABLE.D، OTHERS.D۔ Tracelyt انہیں 125 سب سے بڑے کوائنز سے خود نکالتا ہے، اس لیے دوسری سائٹس سے تھوڑا فرق ہو سکتا ہے۔ جو کوائنز آپ نے آخر میں استعمال کیے وہ باکس کے ساتھ بٹن بن کر رہتے ہیں۔ الرٹس اور watchlist صرف کوائنز پر چلتے ہیں۔"]}},
+ en:["Pick the coin","Click this box, or just start typing a coin name anywhere on the chart, for example SOL. A search window opens and lists the coin for every exchange: Binance, OKX, Bybit, KuCoin, MEXC, Bitget, Gate and Coinbase. BTCUSDT is the spot coin. Write BTCUSDT.P to find only the perpetual contracts. The crypto market charts are in the same search: TOTAL, TOTAL2, TOTAL3, OTHERS and the dominance charts BTC.D, ETH.D, USDT.D, USDC.D, STABLE.D and OTHERS.D. Tracelyt works these out itself from the 125 biggest coins, so they can differ a little from other sites. The coins you used last are listed first when you open the search window. Alerts and the watchlist work on coins only."],
+ rm:["Coin chunein","Is box par click karein, ya chart par kahin bhi seedha coin ka naam likhna shuru kar dein, jaise SOL. Search window khul jati hai aur har exchange ka coin dikhati hai: Binance, OKX, Bybit, KuCoin, MEXC, Bitget, Gate aur Coinbase. BTCUSDT spot coin hai. Sirf perpetual contracts ke liye BTCUSDT.P likhein. Crypto market ke charts isi search mein hain: TOTAL, TOTAL2, TOTAL3, OTHERS aur dominance charts BTC.D, ETH.D, USDT.D, USDC.D, STABLE.D, OTHERS.D. Tracelyt inhein 125 sab se bade coins se khud calculate karta hai, is liye doosri sites se thora farq ho sakta hai. Jo coins aap ne aakhir mein use kiye woh search window kholte hi sab se pehle nazar aate hain. Alerts aur watchlist sirf coins par chalte hain."],
+ ur:["کوائن چنیں","اس باکس پر کلک کریں، یا چارٹ پر کہیں بھی سیدھا کوائن کا نام لکھنا شروع کر دیں، جیسے SOL۔ سرچ ونڈو کھل جاتی ہے اور ہر ایکسچینج کا کوائن دکھاتی ہے: Binance، OKX، Bybit، KuCoin، MEXC، Bitget، Gate اور Coinbase۔ BTCUSDT اسپاٹ کوائن ہے۔ صرف پرپیچوئل کنٹریکٹس کے لیے BTCUSDT.P لکھیں۔ کرپٹو مارکیٹ کے چارٹس اسی سرچ میں ہیں: TOTAL، TOTAL2، TOTAL3، OTHERS اور ڈومیننس چارٹس BTC.D، ETH.D، USDT.D، USDC.D، STABLE.D، OTHERS.D۔ Tracelyt انہیں 125 سب سے بڑے کوائنز سے خود نکالتا ہے، اس لیے دوسری سائٹس سے تھوڑا فرق ہو سکتا ہے۔ جو کوائنز آپ نے آخر میں استعمال کیے وہ سرچ ونڈو کھولتے ہی سب سے پہلے نظر آتے ہیں۔ الرٹس اور watchlist صرف کوائنز پر چلتے ہیں۔"]}},
 {hole:()=>[document.getElementById("tf")],t:{
  en:["Pick the timeframe","Each candle covers this much time, from 1m to 1W, and the ▾ button has 3m, 2h, 6h, 8h, 12h, 3D and 1M. Your drawings stay in place when you change the timeframe, so you can mark the 4h levels and then look at the 15m chart."],
  rm:["Timeframe chunein","Har candle itna waqt dikhati hai, 1m se 1W tak, aur ▾ button mein 3m, 2h, 6h, 8h, 12h, 3D aur 1M hain. Timeframe badalne par aap ki drawings wahin rehti hain, is liye 4h ke levels laga kar 15m ka chart dekh sakte hain."],
