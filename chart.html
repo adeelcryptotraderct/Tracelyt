@@ -44,7 +44,7 @@ input:focus{outline:none;border-color:#ff8a2a88}
 #rc .xn{font-size:9px;color:var(--mut);margin-left:3px}
 #rc{display:flex;gap:4px;flex-wrap:wrap}
 #rc .chip{padding:3px 8px;font-size:12px}#rc sup{font-size:9px;color:var(--ac);margin-left:1px}
-#live{font-size:11px;display:flex;gap:6px;align-items:center;color:var(--mut);margin-left:auto}
+#live{font-size:11px;display:flex;gap:6px;align-items:center;color:var(--mut);margin-right:8px;padding-right:10px;border-right:1px solid var(--line)}   /* in the bottom row, left of % / log / auto */
 #live i{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block}
 #live.ok i{background:var(--up);box-shadow:0 0 8px var(--up)}#live.poll i{background:#ffb703}
 #main{flex:1;min-height:0;display:flex}
@@ -133,7 +133,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 #rg .chip{padding:2px 9px;font-size:12px}
 #rg .gt{margin-left:auto;display:flex;gap:6px;align-items:center;color:var(--mut);font-size:12px}
 #rg .sc{display:flex;gap:3px;margin-right:8px;padding-right:10px;border-right:1px solid var(--line)}
-#rpt{position:absolute;top:9px;right:var(--rr,14px)}   /* top right, right next to the Learn button (the bar leaves room for it) */
+#rpt{position:absolute;top:9px;right:14px}   /* the only thing at the top right corner (Learn is in the toolbar, the live dot in the bottom row) */
 #rg input[type=date]{color-scheme:dark;padding:2px 6px;font-size:12px;flex:none;width:132px;min-width:132px;box-sizing:border-box}
 #rg .gt{flex:none}#rg .gt label{white-space:nowrap}
 #tfw{display:inline-flex}#tfmb{padding:5px 8px}
@@ -238,7 +238,6 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
  #sy{order:1;flex:1;min-width:0;gap:0}#sw{flex:1;min-width:0}#sq{width:100%;padding:5px 8px;font-size:14px}#sxl{display:none}
  #rc{display:none}#tf{display:none}
  #mnb{order:0}#tfq{display:inline-block;order:2;padding:5px 9px}#mib{display:inline-block;order:3}#mmb{display:inline-block;order:4}
- #live{display:none}html.mm #live{display:flex;order:10;margin-left:auto;flex:0 0 auto}
  #rpt{order:6;position:static}
  #acts{order:9;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;display:none;gap:5px;padding:2px 0 1px;-webkit-overflow-scrolling:touch}
  html.mm #acts{display:flex}
@@ -280,8 +279,8 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
   <button class="chip ic" id="stb" title="Settings: chart, scales, status line, grid, time zone, templates" aria-label="Settings"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6"/></svg></button>
   <button class="chip ic" id="zenb" title="Focus mode: show only the chart and your favourite tools (Alt+Z). Esc brings everything back" aria-label="Focus mode"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
   <button class="chip pgq" id="gd" title="Quick guide: a short tour of this page" aria-label="Quick guide">?</button>
+  <button class="chip" id="lrnb" type="button" title="Learn Tracelyt: the full course, step by step" style="display:none"><svg viewBox="0 0 20 20" style="display:inline-block;vertical-align:-3px;margin-right:5px"><path d="M2 7.5L10 4l8 3.5-8 3.5z"/><path d="M5.5 9.3v3.7c0 1 2 2.2 4.5 2.2s4.5-1.2 4.5-2.2V9.3"/><path d="M18 7.5V12"/></svg>Learn</button>
  </div>
- <div id="live"><i></i><span id="lt">connecting</span></div>
 </div>
 <div id="main">
  <div id="tools">
@@ -330,7 +329,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
    <div style="margin-top:12px"><button class="chip" id="apr">Back to default</button></div>
   </div></div>
  <div id="rg"><button class="chip" data-rg="1D" title="Last day (5 minute candles)">1D</button><button class="chip" data-rg="5D" title="Last 5 days (30 minute candles)">5D</button><button class="chip" data-rg="1M" title="Last month (2 hour candles)">1M</button><button class="chip" data-rg="3M" title="Last 3 months (6 hour candles)">3M</button><button class="chip" data-rg="6M" title="Last 6 months (12 hour candles)">6M</button><button class="chip" data-rg="YTD" title="This year so far (daily candles)">YTD</button><button class="chip" data-rg="1Y" title="Last year (daily candles)">1Y</button><button class="chip" data-rg="5Y" title="Last 5 years (weekly candles)">5Y</button><button class="chip" data-rg="All" title="All the history (monthly candles)">All</button>
-  <span class="gt"><span class="sc" id="sc"><button class="chip" data-sc="pct" title="Percent scale: 0% is the first candle on the screen">%</button><button class="chip" data-sc="log" title="Logarithmic price scale">log</button><button class="chip" data-sc="auto" title="Auto scale: the price scale fits the candles on the screen">auto</button></span><label for="gdt">Go to</label><input type="date" id="gdt" title="Pick a date and the chart jumps there"></span></div>
+  <span class="gt"><span id="live"><i></i><span id="lt">connecting</span></span><span class="sc" id="sc"><button class="chip" data-sc="pct" title="Percent scale: 0% is the first candle on the screen">%</button><button class="chip" data-sc="log" title="Logarithmic price scale">log</button><button class="chip" data-sc="auto" title="Auto scale: the price scale fits the candles on the screen">auto</button></span><label for="gdt">Go to</label><input type="date" id="gdt" title="Pick a date and the chart jumps there"></span></div>
  </div>
  <div id="rp"><div class="tabs"><button data-rt="wl">Watchlist</button><button data-rt="ob">Objects</button><button data-rt="dt">Details</button></div><div id="rpc"></div></div>
 </div>
@@ -570,13 +569,13 @@ document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;
  else if(k=="Delete"||k=="Backspace"){if(DR.delSel())e.preventDefault()}
  else if(m&&(k=="z"||k=="Z")){e.preventDefault();e.shiftKey?DR.redo():DR.undo()}
  else if(m&&(k=="y"||k=="Y")){e.preventDefault();DR.redo()}});
-// the Learn button floats over the top right corner (except in the phone layout, where it sits in the menu bar)
-function padBar(){let w=true,rr=14,pad;try{w=parent.innerWidth>760}catch(e){}
- if(w){if(parent!==window){try{const l=parent.document.getElementById("lrn"),f=window.frameElement;if(l&&l.offsetWidth){rr=Math.max(14,Math.round((f?f.getBoundingClientRect().right:parent.innerWidth)-l.getBoundingClientRect().left+8))}else rr=110}catch(e){rr=110}}pad=rr+34+8}   // the favourites button sits just left of the Learn button
- else pad=parent!==window?54:8;   // phone inside Tracelyt: room for the round Learn button at the top right
- $("bar").style.setProperty("--rr",rr+"px");$("bar").style.paddingRight=pad+"px"}
-let pbT=0;const padSoon=()=>{if(pbT)return;pbT=requestAnimationFrame(()=>{pbT=0;padBar()})};   // measured at most once per frame, so dragging the window edge stays smooth
-window.addEventListener("resize",padSoon);window.addEventListener("focus",padSoon);padBar();setTimeout(padBar,1500);
+// the favourites button floats over the top right corner on a wide screen, so the bar keeps room for it (the phone layout keeps it in the row)
+function padBar(){let w=true;try{w=parent.innerWidth>760}catch(e){}
+ $("bar").style.paddingRight=w?"56px":"8px"}
+let pbT=0;const padSoon=()=>{if(pbT)return;pbT=requestAnimationFrame(()=>{pbT=0;padBar()})};   // at most once per frame, so dragging the window edge stays smooth
+window.addEventListener("resize",padSoon);padBar();
+// the Learn button: opens the course of the Tracelyt page around this one (it is hidden on this page at the top right, so it lives here)
+if(parent!==window){const lb=$("lrnb");lb.style.display="";lb.addEventListener("click",()=>{try{parent.document.getElementById("lrn").click()}catch(e){}})}
 if(parent!==window){$("mnb").style.display="";$("mnb").addEventListener("click",()=>{try{parent.postMessage({t:"side"},"*")}catch(e){}})}   // inside the Tracelyt page: the button opens its menu (which is hidden here)
 window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="zenoff"&&zenIs())zenSet(false);else if(d&&d.t=="fav"){rpFav()}else if(d&&d.t=="key"&&typeof d.k=="string"&&d.k.length==1)EX.typed(d.k)});
    // the page around the chart asked for the normal view back
@@ -818,9 +817,9 @@ steps:[
  rm:["Apni lines par alerts","Line, ray, trendline, rectangle ya position chunein, chhote bar mein ghanti dabayein aur chunein ke kab chalna chahiye. Message aap ke phone par ntfy se aata hai. Price taqreeban har 5 second baad check hota hai, sirf jab Tracelyt browser ke tab mein khula ho."],
  ur:["اپنی لائنوں پر الرٹس","لائن، ray، ٹرینڈ لائن، rectangle یا position چنیں، چھوٹے بار میں گھنٹی دبائیں اور چنیں کہ کب چلنا چاہیے۔ پیغام آپ کے فون پر ntfy سے آتا ہے۔ قیمت تقریباً ہر 5 سیکنڈ بعد چیک ہوتی ہے، صرف جب Tracelyt براؤزر کے ٹیب میں کھلا ہو۔"]}},
 {hole:()=>[document.getElementById("gd")],t:{
- en:["That is it","Press the ? button any time to see this guide again. The Learn button at the top right has the full course."],
- rm:["Bas, ho gaya","Yeh guide dobara dekhni ho to ? button dabayein. Poora course upar daayein taraf Seekhein button mein hai."],
- ur:["بس، ہو گیا","یہ گائیڈ دوبارہ دیکھنی ہو تو ؟ بٹن دبائیں۔ پورا کورس اوپر دائیں طرف سیکھیں بٹن میں ہے۔"]}}
+ en:["That is it","Press the ? button any time to see this guide again. The Learn button next to it has the full course."],
+ rm:["Bas, ho gaya","Yeh guide dobara dekhni ho to ? button dabayein. Poora course uske saath wale Learn button mein hai."],
+ ur:["بس، ہو گیا","یہ گائیڈ دوبارہ دیکھنی ہو تو ؟ بٹن دبائیں۔ پورا کورس اس کے ساتھ والے Learn بٹن میں ہے۔"]}}
 ]};
 </script>
 <script>@@PGGUIDE@@</script>

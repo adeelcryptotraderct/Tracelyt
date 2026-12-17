@@ -31,7 +31,9 @@
 :root{--bg:#0a0f1e;--line:#1f2a4a;--tx:#e6ebf7;--mut:#8b97b8;--ac:#ff8a2a;--sw:208px;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
-html.zen nav#side,html.zen #lrn,html.zen #sbk{display:none!important}html.zen #stage{left:0!important;top:0!important}
+html.zen nav#side,html.zen #lrn,html.zen #sbk{display:none!important}
+/* on the Technical page the top right corner belongs to the favourites button: its toolbar has its own Learn button */
+html.tsb #lrn{display:none!important}html.zen #stage{left:0!important;top:0!important}
 /* the Technical Analysis page uses the whole screen: the menu is hidden, and the button at the start of its top bar opens it over the chart */
 html.tsb #stage{left:0!important;top:0!important}
 html.tsb nav#side{display:none}
@@ -48,14 +50,14 @@ nav#side button.i{display:flex;gap:10px;align-items:center;padding:10px 12px;bor
 nav#side button.i:hover{background:#ffffff0a;transform:translateX(3px)}
 nav#side button.i.on{color:#ffd2a8}
 nav#side .ic{width:22px;text-align:center;flex:none}
-#hlpb{margin-top:auto}
+#nwb{margin-top:auto}#hlpb{margin-top:0}
 #sc{margin-top:6px;background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:4px;cursor:pointer}
 html.sc{--sw:64px}html.sc nav#side .t{display:none}
 #stage{position:fixed;left:var(--sw);top:0;right:0;bottom:0;transition:left .3s cubic-bezier(.2,.8,.2,1)}
 .fr{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;visibility:hidden;transform:translateX(var(--dx,0px)) scale(.985);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
 #f-monitor{--dx:-40px}#f-futures{--dx:-10px}#f-bybit{--dx:10px}#f-orderflow{--dx:20px}#f-technical{--dx:30px}#f-journal{--dx:40px}
 .fr.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-@media(max-width:760px){.tag{display:none}nav#side{left:0;right:0;top:0;bottom:auto;width:auto;height:58px;flex-direction:row;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.brand,#sc{display:none}#hlpb{margin-top:0}#stage{left:0;top:58px}nav#side{padding-right:56px;gap:4px}nav#side button.i{flex:1 1 0;min-width:0;justify-content:center;gap:6px;padding:8px 6px}nav#side button.i .t{display:none}nav#side button.i .s{display:inline}}
+@media(max-width:760px){.tag{display:none}nav#side{left:0;right:0;top:0;bottom:auto;width:auto;height:58px;flex-direction:row;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.brand,#sc{display:none}#nwb,#hlpb{margin-top:0}#stage{left:0;top:58px}nav#side{padding-right:56px;gap:4px}nav#side button.i{flex:1 1 0;min-width:0;justify-content:center;gap:6px;padding:8px 6px}nav#side button.i .t{display:none}nav#side button.i .s{display:inline}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 nav#side .s{display:none}
 .tag{font-size:11px;color:var(--mut);padding:0 10px 12px;line-height:1.35;width:184px;flex:none}
@@ -245,6 +247,68 @@ nav#side button.i:hover .ob,nav#side button.i.on .ob{animation:obg .5s var(--d,0
 #hlp .l{unicode-bidi:isolate;direction:ltr}
 @media(max-width:560px){#hlp .hg{grid-template-columns:1fr}#hlp .hb{padding:16px 14px 14px}#hlp .hh b{flex:1 1 60%}#hlp .hh .hl{order:3;flex:1 1 100%;justify-content:center}}
 
+/* USD news alerts: menu dot, window, on-screen messages */
+#nwb{position:relative}
+#nwb svg .nwc1{transition:transform .25s}
+#nwb:hover svg .nwc1{transform:translateY(-1px)}
+html.nwd #nwb .ic::after{content:"";position:absolute;top:7px;left:25px;width:8px;height:8px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 2px #0d1328;animation:nwp 1.8s ease-in-out infinite}
+@keyframes nwp{50%{transform:scale(1.25)}}
+#nwb .ic{position:relative}
+#nws{position:fixed;inset:0;z-index:92;display:none;align-items:center;justify-content:center;padding:14px;background:#050813d9}
+#nws.on{display:flex;animation:tfi .25s ease}
+#nws .nwc{width:min(640px,100%);max-height:min(90vh,820px);display:flex;flex-direction:column;background:#0d1328;border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 80px #000b;overflow:hidden;animation:tup .4s cubic-bezier(.2,.8,.2,1)}
+#nws .nwh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+#nws .nwh b{font-size:15px;color:#ffd2a8;margin-inline-end:auto}
+#nws .nwx{border:1px solid var(--line);background:none;color:var(--mut);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:13px}
+#nws .nwx:hover{color:var(--tx);border-color:#ff8a2a66}
+#nws .nwb2{padding:14px 20px 18px;overflow:auto;flex:1 1 auto;font-size:14px;line-height:1.5;color:#cdd5ea}
+#nws h3{margin:20px 0 8px;font-size:14px;color:#ffd2a8}
+#nws p{margin:0 0 8px}
+#nws .nws{font-size:13px;color:var(--mut)}
+#nws .nwo{margin-top:14px}
+#nws .nwt{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#111830}
+#nws .nwt b{font-size:15px;color:var(--tx)}
+#nws .nwt span{font-size:13px;color:var(--mut)}
+#nws .nwu{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:12px;color:var(--mut)}
+#nws .nwu button,#nws .nwp button,#nws .nwb,#nws .nwv button{border:1px solid #ff8a2a77;background:#ff8a2a1f;color:#ffd2a8;font:600 12.5px/1 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:8px 12px;border-radius:9px;cursor:pointer}
+#nws .nwu button:hover,#nws .nwp button:hover,#nws .nwb:hover,#nws .nwv button:hover{background:#ff8a2a33}
+#nws .nwe{color:#ff9b9b;font-size:13px;margin:8px 0}
+#nws .nwp{margin:10px 0;padding:12px 14px;border:1px solid #ff8a2a55;border-radius:12px;background:#ff8a2a0d}
+#nws .nwp b{color:#ffd2a8}
+#nws .nwp a{color:#ffb36b;font-size:13px;display:inline-block;margin:2px 0 8px}
+#nws .nwp textarea{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:8px;border-radius:9px;border:1px solid var(--line);background:#0a0f1e;color:var(--tx);font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+#nws .nwp small{margin-inline-start:10px;color:#ff9b9b}
+#nws .nwl{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#nws .nwd1{padding:7px 12px;background:#111830;font-size:12.5px;font-weight:700;color:#ffd2a8;border-top:1px solid var(--line)}
+#nws .nwd1:first-child{border-top:0}
+#nws .nwd1.td{background:#ff8a2a22}
+#nws .nwd1 i{font-style:normal;font-size:10.5px;margin-inline-start:6px;padding:2px 6px;border-radius:999px;background:#ff8a2a;color:#0a0f1e}
+#nws .nwr{display:grid;grid-template-columns:10px 76px 1fr;gap:4px 10px;align-items:baseline;padding:8px 12px;border-top:1px solid #1f2a4a66}
+#nws .nwr.ps{opacity:.5}
+#nws .nwr time{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
+#nws .nwn{color:var(--tx);min-width:0;overflow-wrap:anywhere}
+#nws .nwr small{grid-column:3;color:var(--mut);font-size:12px}
+#nws .nwi{width:8px;height:8px;border-radius:50%;align-self:center}
+#nws .nwi.H{background:#ff4d4d}#nws .nwi.M{background:#ff9f1a}
+#nws .nwg{display:flex;flex-direction:column;gap:9px}
+#nws .nwg label,#nws .nwv label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
+#nws input[type=checkbox]{width:17px;height:17px;accent-color:#ff8a2a}
+#nws select{background:#0a0f1e;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
+#nws .nwv{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
+#nws .nwv li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#nws .nwv i{width:9px;height:9px;border-radius:50%;flex:none}
+#nws .nwv i.ok{background:#3ddc84}#nws .nwv i.no{background:#5b6788}
+#nws button:focus-visible,#nws select:focus-visible,#nws input:focus-visible,#nws a:focus-visible,#nws textarea:focus-visible{outline:2px solid #ffb36b;outline-offset:2px}
+#nwt{position:fixed;right:14px;bottom:14px;z-index:93;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 28px));pointer-events:none}
+#nwt .nc{pointer-events:auto;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#111830;border:1px solid #ff4d4d99;box-shadow:0 12px 40px #000a;animation:tup .35s cubic-bezier(.2,.8,.2,1)}
+#nwt .nc.w{border-color:#ff9f1a99}
+#nwt .nc div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#nwt .nc b{font-size:14px;color:#ffd2a8}
+#nwt .nc span{font-size:13px;color:#cdd5ea;white-space:pre-line;overflow-wrap:anywhere}
+#nwt .nc button{border:0;background:none;color:var(--mut);cursor:pointer;font-size:13px;padding:2px 4px}
+@media(max-width:760px){#nwt{right:10px;bottom:auto;top:66px}#nws .nwr{grid-template-columns:10px 72px 1fr}}
+@media(max-width:400px){nav#side{gap:2px;padding-left:6px}nav#side button.i{padding:8px 3px;gap:4px}.xy{width:25px;height:8.2px}}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}#intro{display:none}}
 </style>
 <script data-goatcounter="https://tracelyt.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -260,7 +324,8 @@ nav#side button.i:hover .ob,nav#side button.i.on .ob{animation:obg .5s var(--d,0
 <button class="i" data-s="orderflow" style="--k:3" title="Orderflow"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="ob" style="--d:.1s" d="M4 3.5h5"/><path class="ob" style="--d:.05s" d="M4 6.5h9"/><path d="M2.5 10h15" stroke-width="1" stroke-dasharray="1.5 2.5"/><path class="ob" style="--d:.05s" d="M4 13.5h9"/><path class="ob" style="--d:.1s" d="M4 16.5h5"/></svg></span><span class="t">Orderflow</span><span class="s">Orderflow</span></button>
 <button class="i" data-s="technical" style="--k:4" title="Technical Analysis"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v14h14"/><path class="tl" d="M5.5 13.5l3.5-4 2.5 2.5 4-6"/><circle class="tp" cx="15.5" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg></span><span class="t">Technical Analysis</span><span class="s">Technical</span></button>
 <button class="i" data-s="journal" style="--k:5" title="Trade Journal"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="jc"><rect x="4.5" y="2.5" width="12" height="15" rx="2"/><path d="M2.5 6.5h3M2.5 10h3M2.5 13.5h3"/><path class="jl" style="--d:.05s" d="M8.5 7h5"/><path class="jl" style="--d:.2s" d="M8.5 10.5h5"/><path class="jl" style="--d:.35s" d="M8.5 14h3"/></g></svg></span><span class="t">Trade Journal</span><span class="s">Journal</span></button>
-<button class="i" id="hlpb" type="button" style="--k:6" title="Help and contact" aria-haspopup="dialog"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h13v9H10l-3.8 3v-3H3.5z"/><path d="M7 8h6M7 10.8h3.5"/></svg></span><span class="t">Help &amp; contact</span><span class="s">Help</span></button><button id="sc" title="Collapse menu" aria-label="Collapse menu">‹</button></nav><div id="sbk"></div>
+<button class="i" id="nwb" type="button" style="--k:6" title="USD news alerts (Forex Factory)" aria-haspopup="dialog"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/><path class="nwc1" d="M10 11v2.4M10 14.9v.1"/></svg></span><span class="t">USD News</span><span class="s">News</span></button>
+<button class="i" id="hlpb" type="button" style="--k:7" title="Help and contact" aria-haspopup="dialog"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h13v9H10l-3.8 3v-3H3.5z"/><path d="M7 8h6M7 10.8h3.5"/></svg></span><span class="t">Help &amp; contact</span><span class="s">Help</span></button><button id="sc" title="Collapse menu" aria-label="Collapse menu">‹</button></nav><div id="sbk"></div>
 <noscript>Tracelyt needs JavaScript. It is a Binance coin scanner (volume momentum, CVD, orderbook depth, category pulse, alerts) with a built-in trade journal.</noscript>
 <button id="lrn" type="button" aria-haspopup="dialog"><i>?</i><span>Learn</span></button>
 <div id="stage">
@@ -4441,7 +4506,7 @@ input:focus{outline:none;border-color:#ff8a2a88}
 #rc .xn{font-size:9px;color:var(--mut);margin-left:3px}
 #rc{display:flex;gap:4px;flex-wrap:wrap}
 #rc .chip{padding:3px 8px;font-size:12px}#rc sup{font-size:9px;color:var(--ac);margin-left:1px}
-#live{font-size:11px;display:flex;gap:6px;align-items:center;color:var(--mut);margin-left:auto}
+#live{font-size:11px;display:flex;gap:6px;align-items:center;color:var(--mut);margin-right:8px;padding-right:10px;border-right:1px solid var(--line)}   /* in the bottom row, left of % / log / auto */
 #live i{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block}
 #live.ok i{background:var(--up);box-shadow:0 0 8px var(--up)}#live.poll i{background:#ffb703}
 #main{flex:1;min-height:0;display:flex}
@@ -4530,7 +4595,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 #rg .chip{padding:2px 9px;font-size:12px}
 #rg .gt{margin-left:auto;display:flex;gap:6px;align-items:center;color:var(--mut);font-size:12px}
 #rg .sc{display:flex;gap:3px;margin-right:8px;padding-right:10px;border-right:1px solid var(--line)}
-#rpt{position:absolute;top:9px;right:var(--rr,14px)}   /* top right, right next to the Learn button (the bar leaves room for it) */
+#rpt{position:absolute;top:9px;right:14px}   /* the only thing at the top right corner (Learn is in the toolbar, the live dot in the bottom row) */
 #rg input[type=date]{color-scheme:dark;padding:2px 6px;font-size:12px;flex:none;width:132px;min-width:132px;box-sizing:border-box}
 #rg .gt{flex:none}#rg .gt label{white-space:nowrap}
 #tfw{display:inline-flex}#tfmb{padding:5px 8px}
@@ -4635,7 +4700,6 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
  #sy{order:1;flex:1;min-width:0;gap:0}#sw{flex:1;min-width:0}#sq{width:100%;padding:5px 8px;font-size:14px}#sxl{display:none}
  #rc{display:none}#tf{display:none}
  #mnb{order:0}#tfq{display:inline-block;order:2;padding:5px 9px}#mib{display:inline-block;order:3}#mmb{display:inline-block;order:4}
- #live{display:none}html.mm #live{display:flex;order:10;margin-left:auto;flex:0 0 auto}
  #rpt{order:6;position:static}
  #acts{order:9;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;display:none;gap:5px;padding:2px 0 1px;-webkit-overflow-scrolling:touch}
  html.mm #acts{display:flex}
@@ -4677,8 +4741,8 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
   <button class=&quot;chip ic&quot; id=&quot;stb&quot; title=&quot;Settings: chart, scales, status line, grid, time zone, templates&quot; aria-label=&quot;Settings&quot;><svg viewBox=&quot;0 0 20 20&quot;><circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;2.6&quot;/><path d=&quot;M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6&quot;/></svg></button>
   <button class=&quot;chip ic&quot; id=&quot;zenb&quot; title=&quot;Focus mode: show only the chart and your favourite tools (Alt+Z). Esc brings everything back&quot; aria-label=&quot;Focus mode&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4&quot;/></svg></button>
   <button class=&quot;chip pgq&quot; id=&quot;gd&quot; title=&quot;Quick guide: a short tour of this page&quot; aria-label=&quot;Quick guide&quot;>?</button>
+  <button class=&quot;chip&quot; id=&quot;lrnb&quot; type=&quot;button&quot; title=&quot;Learn Tracelyt: the full course, step by step&quot; style=&quot;display:none&quot;><svg viewBox=&quot;0 0 20 20&quot; style=&quot;display:inline-block;vertical-align:-3px;margin-right:5px&quot;><path d=&quot;M2 7.5L10 4l8 3.5-8 3.5z&quot;/><path d=&quot;M5.5 9.3v3.7c0 1 2 2.2 4.5 2.2s4.5-1.2 4.5-2.2V9.3&quot;/><path d=&quot;M18 7.5V12&quot;/></svg>Learn</button>
  </div>
- <div id=&quot;live&quot;><i></i><span id=&quot;lt&quot;>connecting</span></div>
 </div>
 <div id=&quot;main&quot;>
  <div id=&quot;tools&quot;>
@@ -4727,7 +4791,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
    <div style=&quot;margin-top:12px&quot;><button class=&quot;chip&quot; id=&quot;apr&quot;>Back to default</button></div>
   </div></div>
  <div id=&quot;rg&quot;><button class=&quot;chip&quot; data-rg=&quot;1D&quot; title=&quot;Last day (5 minute candles)&quot;>1D</button><button class=&quot;chip&quot; data-rg=&quot;5D&quot; title=&quot;Last 5 days (30 minute candles)&quot;>5D</button><button class=&quot;chip&quot; data-rg=&quot;1M&quot; title=&quot;Last month (2 hour candles)&quot;>1M</button><button class=&quot;chip&quot; data-rg=&quot;3M&quot; title=&quot;Last 3 months (6 hour candles)&quot;>3M</button><button class=&quot;chip&quot; data-rg=&quot;6M&quot; title=&quot;Last 6 months (12 hour candles)&quot;>6M</button><button class=&quot;chip&quot; data-rg=&quot;YTD&quot; title=&quot;This year so far (daily candles)&quot;>YTD</button><button class=&quot;chip&quot; data-rg=&quot;1Y&quot; title=&quot;Last year (daily candles)&quot;>1Y</button><button class=&quot;chip&quot; data-rg=&quot;5Y&quot; title=&quot;Last 5 years (weekly candles)&quot;>5Y</button><button class=&quot;chip&quot; data-rg=&quot;All&quot; title=&quot;All the history (monthly candles)&quot;>All</button>
-  <span class=&quot;gt&quot;><span class=&quot;sc&quot; id=&quot;sc&quot;><button class=&quot;chip&quot; data-sc=&quot;pct&quot; title=&quot;Percent scale: 0% is the first candle on the screen&quot;>%</button><button class=&quot;chip&quot; data-sc=&quot;log&quot; title=&quot;Logarithmic price scale&quot;>log</button><button class=&quot;chip&quot; data-sc=&quot;auto&quot; title=&quot;Auto scale: the price scale fits the candles on the screen&quot;>auto</button></span><label for=&quot;gdt&quot;>Go to</label><input type=&quot;date&quot; id=&quot;gdt&quot; title=&quot;Pick a date and the chart jumps there&quot;></span></div>
+  <span class=&quot;gt&quot;><span id=&quot;live&quot;><i></i><span id=&quot;lt&quot;>connecting</span></span><span class=&quot;sc&quot; id=&quot;sc&quot;><button class=&quot;chip&quot; data-sc=&quot;pct&quot; title=&quot;Percent scale: 0% is the first candle on the screen&quot;>%</button><button class=&quot;chip&quot; data-sc=&quot;log&quot; title=&quot;Logarithmic price scale&quot;>log</button><button class=&quot;chip&quot; data-sc=&quot;auto&quot; title=&quot;Auto scale: the price scale fits the candles on the screen&quot;>auto</button></span><label for=&quot;gdt&quot;>Go to</label><input type=&quot;date&quot; id=&quot;gdt&quot; title=&quot;Pick a date and the chart jumps there&quot;></span></div>
  </div>
  <div id=&quot;rp&quot;><div class=&quot;tabs&quot;><button data-rt=&quot;wl&quot;>Watchlist</button><button data-rt=&quot;ob&quot;>Objects</button><button data-rt=&quot;dt&quot;>Details</button></div><div id=&quot;rpc&quot;></div></div>
 </div>
@@ -6874,13 +6938,13 @@ document.addEventListener(&quot;keydown&quot;,e=>{if(document.getElementById(&qu
  else if(k==&quot;Delete&quot;||k==&quot;Backspace&quot;){if(DR.delSel())e.preventDefault()}
  else if(m&amp;&amp;(k==&quot;z&quot;||k==&quot;Z&quot;)){e.preventDefault();e.shiftKey?DR.redo():DR.undo()}
  else if(m&amp;&amp;(k==&quot;y&quot;||k==&quot;Y&quot;)){e.preventDefault();DR.redo()}});
-// the Learn button floats over the top right corner (except in the phone layout, where it sits in the menu bar)
-function padBar(){let w=true,rr=14,pad;try{w=parent.innerWidth>760}catch(e){}
- if(w){if(parent!==window){try{const l=parent.document.getElementById(&quot;lrn&quot;),f=window.frameElement;if(l&amp;&amp;l.offsetWidth){rr=Math.max(14,Math.round((f?f.getBoundingClientRect().right:parent.innerWidth)-l.getBoundingClientRect().left+8))}else rr=110}catch(e){rr=110}}pad=rr+34+8}   // the favourites button sits just left of the Learn button
- else pad=parent!==window?54:8;   // phone inside Tracelyt: room for the round Learn button at the top right
- $(&quot;bar&quot;).style.setProperty(&quot;--rr&quot;,rr+&quot;px&quot;);$(&quot;bar&quot;).style.paddingRight=pad+&quot;px&quot;}
-let pbT=0;const padSoon=()=>{if(pbT)return;pbT=requestAnimationFrame(()=>{pbT=0;padBar()})};   // measured at most once per frame, so dragging the window edge stays smooth
-window.addEventListener(&quot;resize&quot;,padSoon);window.addEventListener(&quot;focus&quot;,padSoon);padBar();setTimeout(padBar,1500);
+// the favourites button floats over the top right corner on a wide screen, so the bar keeps room for it (the phone layout keeps it in the row)
+function padBar(){let w=true;try{w=parent.innerWidth>760}catch(e){}
+ $(&quot;bar&quot;).style.paddingRight=w?&quot;56px&quot;:&quot;8px&quot;}
+let pbT=0;const padSoon=()=>{if(pbT)return;pbT=requestAnimationFrame(()=>{pbT=0;padBar()})};   // at most once per frame, so dragging the window edge stays smooth
+window.addEventListener(&quot;resize&quot;,padSoon);padBar();
+// the Learn button: opens the course of the Tracelyt page around this one (it is hidden on this page at the top right, so it lives here)
+if(parent!==window){const lb=$(&quot;lrnb&quot;);lb.style.display=&quot;&quot;;lb.addEventListener(&quot;click&quot;,()=>{try{parent.document.getElementById(&quot;lrn&quot;).click()}catch(e){}})}
 if(parent!==window){$(&quot;mnb&quot;).style.display=&quot;&quot;;$(&quot;mnb&quot;).addEventListener(&quot;click&quot;,()=>{try{parent.postMessage({t:&quot;side&quot;},&quot;*&quot;)}catch(e){}})}   // inside the Tracelyt page: the button opens its menu (which is hidden here)
 window.addEventListener(&quot;message&quot;,e=>{const d=e.data;if(d&amp;&amp;d.t==&quot;zenoff&quot;&amp;&amp;zenIs())zenSet(false);else if(d&amp;&amp;d.t==&quot;fav&quot;){rpFav()}else if(d&amp;&amp;d.t==&quot;key&quot;&amp;&amp;typeof d.k==&quot;string&quot;&amp;&amp;d.k.length==1)EX.typed(d.k)});
    // the page around the chart asked for the normal view back
@@ -7122,9 +7186,9 @@ steps:[
  rm:[&quot;Apni lines par alerts&quot;,&quot;Line, ray, trendline, rectangle ya position chunein, chhote bar mein ghanti dabayein aur chunein ke kab chalna chahiye. Message aap ke phone par ntfy se aata hai. Price taqreeban har 5 second baad check hota hai, sirf jab Tracelyt browser ke tab mein khula ho.&quot;],
  ur:[&quot;اپنی لائنوں پر الرٹس&quot;,&quot;لائن، ray، ٹرینڈ لائن، rectangle یا position چنیں، چھوٹے بار میں گھنٹی دبائیں اور چنیں کہ کب چلنا چاہیے۔ پیغام آپ کے فون پر ntfy سے آتا ہے۔ قیمت تقریباً ہر 5 سیکنڈ بعد چیک ہوتی ہے، صرف جب Tracelyt براؤزر کے ٹیب میں کھلا ہو۔&quot;]}},
 {hole:()=>[document.getElementById(&quot;gd&quot;)],t:{
- en:[&quot;That is it&quot;,&quot;Press the ? button any time to see this guide again. The Learn button at the top right has the full course.&quot;],
- rm:[&quot;Bas, ho gaya&quot;,&quot;Yeh guide dobara dekhni ho to ? button dabayein. Poora course upar daayein taraf Seekhein button mein hai.&quot;],
- ur:[&quot;بس، ہو گیا&quot;,&quot;یہ گائیڈ دوبارہ دیکھنی ہو تو ؟ بٹن دبائیں۔ پورا کورس اوپر دائیں طرف سیکھیں بٹن میں ہے۔&quot;]}}
+ en:[&quot;That is it&quot;,&quot;Press the ? button any time to see this guide again. The Learn button next to it has the full course.&quot;],
+ rm:[&quot;Bas, ho gaya&quot;,&quot;Yeh guide dobara dekhni ho to ? button dabayein. Poora course uske saath wale Learn button mein hai.&quot;],
+ ur:[&quot;بس، ہو گیا&quot;,&quot;یہ گائیڈ دوبارہ دیکھنی ہو تو ؟ بٹن دبائیں۔ پورا کورس اس کے ساتھ والے Learn بٹن میں ہے۔&quot;]}}
 ]};
 </script>
 <script>/* Quick guide for Journal, Orderflow and Technical: spotlight + arrow + small card, in English, Roman Urdu and Urdu.
@@ -8661,7 +8725,7 @@ function loadBy(){if(byOn)return;byOn=1;fr.bybit.srcdoc=fr.monitor.srcdoc.replac
 // The Technical Analysis page (the chart with your drawings) is also created on first use
 let techOn=0;
 let techLoaded=0;
-function loadTech(){if(techOn)return;techOn=1;fr.technical.addEventListener("load",()=>{techLoaded=1;try{if(document.documentElement.classList.contains("tsb")&&!$("#hlp.on")&&!$("#tut.on"))fr.technical.contentWindow.focus()}catch(e){}},{once:true});fr.technical.srcdoc=fr.technical.dataset.src}
+function loadTech(){if(techOn)return;techOn=1;fr.technical.addEventListener("load",()=>{techLoaded=1;try{if(document.documentElement.classList.contains("tsb")&&!$("#hlp.on")&&!$("#nws.on")&&!$("#tut.on"))fr.technical.contentWindow.focus()}catch(e){}},{once:true});fr.technical.srcdoc=fr.technical.dataset.src}
 // alerts on the Technical page only run while that page is loaded, so load it at once when one is armed
 try{const a=JSON.parse(localStorage["c.al"]);if(a&&(a.items||[]).some(x=>x.on))loadTech()}catch(e){}
 // The Orderflow page (live order book) is created on first use. While another page is open it is told to stop its feeds, so it does not use data or CPU in the background.
@@ -8696,7 +8760,7 @@ document.addEventListener("keydown",e=>{const h=document.documentElement.classLi
 function sbOpen(on){const h=document.documentElement;if(!h.classList.contains("tsb"))return;if(on==null)on=!h.classList.contains("sbo");h.classList.toggle("sbo",!!on);
  if(on){place();try{const b=$("nav#side button.i.on");b&&b.focus()}catch(e){}}else{try{fr.technical.contentWindow.focus()}catch(e){}}}
 $("#sbk").addEventListener("click",()=>sbOpen(false));
-document.addEventListener("keydown",e=>{if(e.key=="Escape"&&document.documentElement.classList.contains("sbo")&&!$("#hlp.on")&&!$("#tut.on")){e.preventDefault();sbOpen(false)}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&document.documentElement.classList.contains("sbo")&&!$("#hlp.on")&&!$("#nws.on")&&!$("#tut.on")){e.preventDefault();sbOpen(false)}});
 window.addEventListener("hashchange",()=>{if(document.documentElement.classList.contains("zen")){document.documentElement.classList.remove("zen");try{fr.technical.contentWindow.postMessage({t:"zenoff"},"*")}catch(x){}}show(location.hash.slice(1))});
 window.addEventListener("message",e=>{
  const d=e.data;if(!d||!d.t)return;
@@ -9145,6 +9209,169 @@ s:[
  globalThis.openTracelytHelp=open;
 })();
 
+
+// Tracelyt: USD news alerts. Reads this week's Forex Factory calendar (the free feed from Fair Economy, the company behind it) and tells you
+// on a day with high-impact USD news: a heads-up in the morning, a warning before each event and a message when it is released.
+// Messages go to the screen, to the browser (if you allow it) and to your phone through the same ntfy topic as the coin alerts.
+// It runs in the Tracelyt page itself, so it works while that page is open in a browser tab (no server). The coin scanners are not touched.
+(()=>{
+"use strict";
+const FEED="https://nfs.faireconomy.media/ff_calendar_thisweek.json",OKT=/^[A-Za-z0-9_-]{1,64}$/,H3=36e5;
+const rd=(k,d)=>{try{const v=JSON.parse(localStorage[k]);return v==null?d:v}catch(e){return d}};
+const wr=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DEF={on:1,morning:1,mh:8,lead:15,rel:1,med:0,bn:0};
+let S=Object.assign({},DEF,rd("nw.s",{}));
+function clean(){S.on=S.on?1:0;S.morning=S.morning?1:0;S.rel=S.rel?1:0;S.med=S.med?1:0;S.bn=S.bn?1:0;
+ S.mh=Math.max(0,Math.min(23,Math.round(+S.mh)));if(!isFinite(S.mh))S.mh=8;
+ S.lead=[0,5,10,15,30,60].includes(+S.lead)?+S.lead:15}
+clean();const save=()=>wr("nw.s",S);
+// ---- words (English and Roman Urdu; the same language choice as the Help window)
+const L={en:{ttl:"USD news alerts",sub:"From the Forex Factory calendar. Times are in your time zone",t0:"No high-impact USD news today.",tn:n=>n+(n==1?" high-impact USD event today.":" high-impact USD events today."),
+ nx:"Next",wk:"This week",none:"No events to show.",upd:"Updated",rf:"Refresh",on:"Alerts on",mo:"Heads-up on a news day, at",bf:"Warning before each event",bfm:"min before",off:"off",rel:"Message when it is released",med:"Also medium impact (orange)",
+ dl:"Where the alerts go",scr:"On this screen",bn:"Browser notification",bnA:"Allow",bnOn:"allowed",bnNo:"blocked in this browser",ph:"Your phone (ntfy)",phOk:"ready, same topic as your coin alerts",phNo:"not set. Add your ntfy topic in Binance Spot, Alerts.",
+ test:"Send test alert",tt:"Test: USD news alert",tm:"If you see this, news alerts work.",note:"Alerts work only while Tracelyt is open in a browser tab. Times can move: the calendar is checked again every few hours.",
+ pasteH:"The calendar could not be loaded here.",pasteP:"Open the link below, copy everything on that page, paste it here and press Use it.",pasteB:"Use it",open:"Open the calendar page",bad:"That did not look like the calendar. Copy the whole page.",
+ mt:n=>"USD news today: "+n+(n==1?" high-impact event":" high-impact events"),lt:(m,x)=>"USD news in "+m+" min: "+x,rt:x=>"USD news now: "+x,fc:"forecast",pv:"previous",hi:"High impact",md:"Medium impact",
+ fast:"Prices can move fast around the release.",more:n=>"+"+n+" more",e1:"The calendar server is limiting requests right now. Tracelyt will try again later.",e2:s=>"The calendar server answered "+s+".",e3:"Could not reach the calendar (no internet, or the feed blocks this browser).",e4:"The feed did not return a calendar.",today:"TODAY",at:"at",ntfyFail:"Message to the phone was not sent"},
+ rm:{ttl:"USD news alerts",sub:"Forex Factory calendar se. Waqt aap ke time zone mein hai",t0:"Aaj koi high-impact USD news nahi hai.",tn:n=>"Aaj USD ki "+n+" high-impact news hain.",
+ nx:"Agli",wk:"Is hafte",none:"Dikhane ke liye koi event nahi.",upd:"Update hua",rf:"Refresh",on:"Alerts on",mo:"News wale din subah ka heads-up, waqt",bf:"Har event se pehle warning",bfm:"minute pehle",off:"band",rel:"Release hone par message",med:"Medium impact (orange) bhi",
+ dl:"Alerts kahan jayenge",scr:"Is screen par",bn:"Browser notification",bnA:"Ijazat dein",bnOn:"allowed hai",bnNo:"is browser mein blocked hai",ph:"Aap ka phone (ntfy)",phOk:"tayyar, coin alerts wala hi topic",phNo:"set nahi. Binance Spot ke Alerts mein apna ntfy topic likhein.",
+ test:"Test alert bhejein",tt:"Test: USD news alert",tm:"Yeh nazar aa raha hai to news alerts theek kaam kar rahe hain.",note:"Alerts tab hi chalte hain jab Tracelyt browser tab mein khula ho. Calendar har kuch ghantay baad dobara check hota hai.",
+ pasteH:"Calendar yahan load nahi ho saka.",pasteP:"Neeche wala link kholein, us page par sab kuch copy karein, yahan paste karein aur Use it dabayein.",pasteB:"Use it",open:"Calendar page kholein",bad:"Yeh calendar nahi lag raha. Poora page copy karein.",
+ mt:n=>"Aaj USD ki "+n+" high-impact news",lt:(m,x)=>m+" minute baad USD news: "+x,rt:x=>"USD news abhi: "+x,fc:"forecast",pv:"pichla",hi:"High impact",md:"Medium impact",
+ fast:"Release ke aas paas price tezi se hil sakti hai.",more:n=>"+"+n+" aur",e1:"Calendar server abhi requests rok raha hai. Tracelyt baad mein dobara koshish karega.",e2:s=>"Calendar server ne "+s+" jawab diya.",e3:"Calendar tak pohanch nahi saka (internet nahi, ya feed is browser ko block karta hai).",e4:"Feed ne calendar wapas nahi diya.",today:"AAJ",at:"waqt",ntfyFail:"Phone par message nahi gaya"}};
+let lang="en";try{lang=localStorage["tl.hlang"]||localStorage["tl.lang"]||"";if(!L[lang]){lang="en";if(Intl.DateTimeFormat().resolvedOptions().timeZone=="Asia/Karachi")lang="rm"}}catch(e){lang="en"}
+const T=k=>(L[lang]&&L[lang][k]!=null?L[lang][k]:L.en[k]);
+// ---- time helpers (your computer's time zone)
+const tz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){return""}};
+const tm=ms=>new Date(ms).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const dy=ms=>new Date(ms).toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"});
+const ymd=ms=>{const d=new Date(ms);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const hh=h=>(h<10?"0":"")+h+":00";
+// ---- the calendar: kept in this browser (nw.d), asked for at most every few hours, never faster than the server allows (about 2 requests in 5 minutes)
+const cl=v=>typeof v=="string"?v.slice(0,24):"";
+function parse(j){
+ if(!Array.isArray(j))throw new Error(T("e4"));
+ let w0=Infinity,w1=0;const ev=[];
+ for(const x of j){if(!x||typeof x!="object")continue;const ms=Date.parse(x.date);if(!isFinite(ms))continue;w0=Math.min(w0,ms);w1=Math.max(w1,ms);
+  if(x.country!=="USD"||(x.impact!=="High"&&x.impact!=="Medium"))continue;
+  const title=String(x.title||"").slice(0,80);ev.push({id:title+"|"+ms,title,ms,imp:x.impact==="High"?"H":"M",fc:cl(x.forecast),pv:cl(x.previous)})}
+ if(!isFinite(w0))throw new Error(T("e4"));
+ ev.sort((a,b)=>a.ms-b.ms);return{t:Date.now(),w0,w1,ev}}
+async function pull(){
+ const c=new AbortController(),to=setTimeout(()=>c.abort(),15000);
+ try{const r=await fetch(FEED,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:c.signal});
+  if(!r.ok)throw new Error(r.status==429?T("e1"):T("e2")(r.status));
+  return parse(await r.json())}
+ catch(e){throw e instanceof TypeError||e.name=="AbortError"?new Error(T("e3")):e}
+ finally{clearTimeout(to)}}
+let busy=null,shown=false;
+function load(force){
+ const now=Date.now(),d=rd("nw.d",null);
+ if(d&&!force&&now-d.t<3*H3&&now>=d.w0-12*H3&&now<=d.w1+12*H3)return Promise.resolve(d);
+ const fa=+localStorage["nw.fa"]||0,failed=!!localStorage["nw.e"];
+ if(now-fa<(force?12e4:failed?18e5:6e5))return Promise.resolve(d);
+ if(busy)return busy;
+ try{localStorage["nw.fa"]=String(now)}catch(e){}
+ busy=pull().then(x=>{wr("nw.d",x);try{localStorage.removeItem("nw.e")}catch(e){}return x},e=>{try{localStorage["nw.e"]=String(e&&e.message||e)}catch(x){}return d}).then(x=>{busy=null;paint();return x});
+ return busy}
+const keep=e=>e.imp=="H"||S.med;
+const evs=d=>d?d.ev.filter(keep):[];
+// ---- the messages
+const grp=list=>{const m=new Map();for(const e of list){const a=m.get(e.ms)||[];a.push(e);m.set(e.ms,a)}return[...m.values()]};
+const name=g=>g[0].title+(g.length>1?" "+T("more")(g.length-1):"");
+const det=e=>{const p=[e.imp=="H"?T("hi"):T("md")];if(e.fc)p.push(T("fc")+" "+e.fc);if(e.pv)p.push(T("pv")+" "+e.pv);return p.join(", ")};
+function toast(t,m,k){
+ let b=document.getElementById("nwt");if(!b){b=document.createElement("div");b.id="nwt";b.setAttribute("role","status");b.setAttribute("aria-live","polite");document.body.appendChild(b)}
+ const c=document.createElement("div");c.className="nc"+(k?" "+k:"");c.innerHTML='<div><b></b><span></span></div><button type="button" aria-label="Close">✕</button>';
+ c.querySelector("b").textContent=t;c.querySelector("span").textContent=m;
+ const gone=()=>{clearTimeout(tt);c.remove()};const tt=setTimeout(gone,60000);c.querySelector("button").addEventListener("click",gone);
+ b.appendChild(c);while(b.children.length>4)b.firstChild.remove()}
+function note(t,m){if(!S.bn||typeof Notification=="undefined"||Notification.permission!="granted")return;try{new Notification(t,{body:m,tag:"tl-news",icon:"icon-192.png"})}catch(e){}}
+function topic(){for(const k of["al","f.al","by.al"]){const a=rd(k,null);if(a&&typeof a=="object"&&OKT.test(a.topic||""))return{t:a.topic,p:[1,2,3,4,5].includes(+a.pri)?+a.pri:5}}return null}
+async function push(title,message,tag){const o=topic();if(!o)return"";
+ try{const r=await fetch("https://ntfy.sh",{method:"POST",body:JSON.stringify({topic:o.t,title,message,priority:o.p,tags:[tag]})});return r.ok?"":"ntfy "+r.status}catch(e){return"offline"}}
+async function fire(title,msg,tag){toast(title,msg);note(title,msg);const e=await push(title,msg,tag);if(e)toast(T("ntfyFail"),e,"w")}
+// each message is sent once, even when Tracelyt is open in two tabs: a tab writes its own mark on a message, waits a moment and sends only if its mark is still the one that stands
+const ME=Math.random().toString(36).slice(2,10);
+async function claim(k){const key="nw.c."+k,now=Date.now();try{
+ if(localStorage[key])return false;localStorage[key]=ME+":"+now;
+ await new Promise(r=>setTimeout(r,90));
+ const ok=String(localStorage[key]).startsWith(ME+":");
+ for(let i=localStorage.length-1;i>=0;i--){const q=localStorage.key(i);if(q&&q.startsWith("nw.c.")&&now-(+String(localStorage[q]).split(":")[1]||0)>10*864e5)localStorage.removeItem(q)}
+ return ok}catch(e){return true}}
+// ---- the watcher: every 20 seconds, and when you come back to the tab
+let ticking=false;
+async function tick(now){
+ now=now||Date.now();if(ticking)return;ticking=true;
+ try{const d=await load(false);badge(d,now);if(!S.on||!d)return;
+  const E=evs(d),day=ymd(now),today=E.filter(e=>ymd(e.ms)==day),sent=[];
+  const at8=new Date(now);at8.setHours(S.mh,0,0,0);
+  if(S.morning&&today.length&&now>=at8.getTime()&&today.some(e=>e.ms>now-30*6e4)&&await claim("m|"+day)){
+   const g=grp(today);fire(T("mt")(today.length),g.map(x=>tm(x[0].ms)+" "+name(x)+(x[0].fc||x[0].pv?" ("+[x[0].fc&&T("fc")+" "+x[0].fc,x[0].pv&&T("pv")+" "+x[0].pv].filter(Boolean).join(", ")+")":"")).join("\n"),"calendar");sent.push("m")}
+  for(const g of grp(E)){const ms=g[0].ms;
+   if(S.lead>0&&now>=ms-S.lead*6e4&&now<ms&&await claim("l|"+ms)){const m=Math.max(1,Math.ceil((ms-now)/6e4));fire(T("lt")(m,name(g)),tm(ms)+"\n"+g.map(det).slice(0,1).join("")+"\n"+T("fast"),"rotating_light");sent.push("l")}
+   if(S.rel&&now>=ms&&now<ms+3*6e4&&await claim("r|"+ms)){fire(T("rt")(name(g)),tm(ms)+"\n"+det(g[0])+"\n"+T("fast"),"rotating_light");sent.push("r")}}
+  return sent}
+ finally{ticking=false}}
+// ---- the window (menu button "USD News")
+let el=null,isOpen=false,from=null;
+function badge(d,now){const n=evs(d||rd("nw.d",null)).filter(e=>ymd(e.ms)==ymd(now||Date.now())).length;document.documentElement.classList.toggle("nwd",n>0&&!!S.on);return n}
+function perm(){return typeof Notification=="undefined"?"unsupported":Notification.permission}
+function draw(){
+ if(!el)return;const d=rd("nw.d",null),err=localStorage["nw.e"]||"",now=Date.now(),E=evs(d),day=ymd(now),today=E.filter(e=>ymd(e.ms)==day);
+ const nxt=E.find(e=>e.ms>now);
+ let h='<p class="nws">'+esc(T("sub"))+": <b>"+esc(tz())+"</b></p>";
+ h+='<div class="nwt"><b>'+esc(today.length?T("tn")(today.length):T("t0"))+"</b>"+(nxt?'<span>'+esc(T("nx"))+": "+esc(dy(nxt.ms)+" "+tm(nxt.ms)+" "+nxt.title)+"</span>":"")+"</div>";
+ h+='<div class="nwu">'+(d?esc(T("upd"))+" "+esc(tm(d.t)):"")+' <button type="button" data-a="rf">'+esc(T("rf"))+"</button></div>";
+ if(err)h+='<p class="nwe">'+esc(err)+"</p>";
+ if(!d||err){h+='<div class="nwp"><b>'+esc(T("pasteH"))+"</b><p>"+esc(T("pasteP"))+'</p><a href="'+FEED+'" target="_blank" rel="noopener noreferrer">'+esc(T("open"))+'</a><textarea id="nwx" rows="3" spellcheck="false" placeholder="[ {&quot;title&quot;: ...} ]"></textarea><button type="button" data-a="use">'+esc(T("pasteB"))+'</button><small id="nwm"></small></div>'}
+ h+='<h3>'+esc(T("wk"))+"</h3>";
+ if(!E.length)h+='<p class="nws">'+esc(T("none"))+"</p>";
+ else{let cur=0;h+='<div class="nwl">';for(const e of E){const k=ymd(e.ms);if(k!=cur){cur=k;h+='<div class="nwd1'+(k==day?" td":"")+'">'+esc(dy(e.ms))+(k==day?" <i>"+esc(T("today"))+"</i>":"")+"</div>"}
+  h+='<div class="nwr'+(e.ms<now?" ps":"")+'"><span class="nwi '+e.imp+'"></span><time>'+esc(tm(e.ms))+"</time><span class=\"nwn\">"+esc(e.title)+"</span><small>"+esc([e.fc&&T("fc")+" "+e.fc,e.pv&&T("pv")+" "+e.pv].filter(Boolean).join(" · "))+"</small></div>"}
+  h+="</div>"}
+ const lead=[0,5,10,15,30,60].map(v=>'<option value="'+v+'"'+(S.lead==v?" selected":"")+">"+(v?v+" "+esc(T("bfm")):esc(T("off")))+"</option>").join("");
+ const hrs=Array.from({length:24},(_,i)=>'<option value="'+i+'"'+(S.mh==i?" selected":"")+">"+hh(i)+"</option>").join("");
+ h+='<h3>'+esc(T("ttl"))+"</h3><div class=\"nwg\">"
+  +'<label><input type="checkbox" data-k="on"'+(S.on?" checked":"")+"> "+esc(T("on"))+"</label>"
+  +'<label><input type="checkbox" data-k="morning"'+(S.morning?" checked":"")+"> "+esc(T("mo"))+' <select data-k="mh">'+hrs+"</select></label>"
+  +'<label>'+esc(T("bf"))+' <select data-k="lead">'+lead+"</select></label>"
+  +'<label><input type="checkbox" data-k="rel"'+(S.rel?" checked":"")+"> "+esc(T("rel"))+"</label>"
+  +'<label><input type="checkbox" data-k="med"'+(S.med?" checked":"")+"> "+esc(T("med"))+"</label></div>";
+ const p=perm(),tp=topic();
+ h+='<h3>'+esc(T("dl"))+'</h3><ul class="nwv"><li><i class="ok"></i>'+esc(T("scr"))+"</li>"
+  +'<li><i class="'+(S.bn&&p=="granted"?"ok":"no")+'"></i>'+esc(T("bn"))+": "+(p=="granted"?'<label><input type="checkbox" data-k="bn"'+(S.bn?" checked":"")+"> "+esc(T("bnOn"))+"</label>":p=="denied"||p=="unsupported"?esc(T("bnNo")):'<button type="button" data-a="bn">'+esc(T("bnA"))+"</button>")+"</li>"
+  +'<li><i class="'+(tp?"ok":"no")+'"></i>'+esc(T("ph"))+": "+esc(tp?T("phOk"):T("phNo"))+"</li></ul>"
+  +'<button type="button" class="nwb" data-a="test">'+esc(T("test"))+"</button>"
+  +'<p class="nws nwo">'+esc(T("note"))+"</p>";
+ document.getElementById("nwb2").innerHTML=h}
+function paint(){badge(null);if(isOpen)draw()}
+function build(){
+ el=document.createElement("div");el.id="nws";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-labelledby","nwh");
+ el.innerHTML='<div class="nwc"><div class="nwh"><b id="nwh"></b><button type="button" class="nwx" aria-label="Close">✕</button></div><div class="nwb2" id="nwb2"></div></div>';
+ document.body.appendChild(el);
+ el.addEventListener("click",e=>{const t=e.target;if(t===el||t.closest(".nwx"))return close();
+  const a=t.closest("[data-a]");if(!a)return;const k=a.dataset.a;
+  if(k=="rf")load(true).then(()=>draw());
+  else if(k=="bn"){try{Notification.requestPermission().then(r=>{if(r=="granted"){S.bn=1;save()}draw()})}catch(x){}}
+  else if(k=="test"){fire(T("tt"),T("tm"),"white_check_mark")}
+  else if(k=="use"){const m=document.getElementById("nwm");try{const x=parse(JSON.parse(document.getElementById("nwx").value));wr("nw.d",x);try{localStorage.removeItem("nw.e")}catch(z){}paint();tick()}catch(z){m.textContent=T("bad")}}});
+ el.addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;S[k]=e.target.type=="checkbox"?(e.target.checked?1:0):+e.target.value;clean();save();draw();tick()});
+ document.addEventListener("keydown",e=>{if(!isOpen)return;if(e.key=="Escape"){e.preventDefault();close()}
+  else if(e.key=="Tab"){const c=el.querySelector(".nwc"),f=[...c.querySelectorAll("button,a[href],input,select,textarea")].filter(b=>b.offsetParent!==null),a=document.activeElement;if(!f.length)return;
+   if(e.shiftKey&&(a===f[0]||!c.contains(a))){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(a===f[f.length-1]||!c.contains(a))){e.preventDefault();f[0].focus()}}})}
+function open(){if(isOpen)return;if(!el)build();isOpen=true;from=document.activeElement;try{typeof sbOpen=="function"&&sbOpen(false)}catch(e){}
+ document.getElementById("nwh").textContent=T("ttl");draw();el.classList.add("on");const b=el.querySelector(".nwx");b&&b.focus();load(false).then(()=>draw())}
+function close(){if(!isOpen)return;isOpen=false;el.classList.remove("on");try{(from&&from.focus&&from!==document.body?from:document.getElementById("nwb")).focus()}catch(e){}}
+const btn=document.getElementById("nwb");if(btn)btn.addEventListener("click",open);
+// a news day shows a small dot on the menu button; the watcher starts a few seconds after the page opens
+setTimeout(()=>{tick();setInterval(tick,2e4)},4000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});window.addEventListener("online",()=>tick());
+addEventListener("storage",e=>{if(e.key=="nw.d"||e.key=="nw.s"||e.key=="nw.e"){if(e.key=="nw.s"){S=Object.assign({},DEF,rd("nw.s",{}));clean()}paint()}});
+globalThis.TracelytNews={tick,load,open,close,state:()=>({S,topic:topic()}),parse};
+})();
 
 try{if(JSON.parse(localStorage["f.al"]).on)loadFut()}catch(e){}
 try{if(JSON.parse(localStorage["by.al"]).on)loadBy()}catch(e){}
