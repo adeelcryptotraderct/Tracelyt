@@ -258,8 +258,8 @@ function wlPaint(){if(!RPS.open||RPS.tab!="wl"||WD.s&&WD.s.go)return;const L=$("
   if(dir){p.className="p "+(dir>0?"fu":"fd");WLV.fl.push(p)}}
  if(WLV.fl.length&&!WLV.ft)WLV.ft=setTimeout(wlClearFl,700);
  const t=document.querySelector('#rp [data-rt="wl"]');if(t)t.classList.toggle("lv",wlLive())}
-async function wlGet(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
- try{const r=await fetch(u,{cache:"no-store",signal:c.signal});if(r.status==429||r.status==418){WLV.ban=Date.now()+Math.min(300,+r.headers.get("retry-after")||60)*1000;return null}return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(t)}}
+async function wlGet(u){if(!/fapi/.test(u)&&typeof banLeft=="function"&&banLeft()>0)return null;const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+ try{const r=await fetch(u,{cache:"no-store",signal:c.signal});if(r.status==429||r.status==418){if(!/fapi/.test(u)&&typeof banSet=="function")banSet(r);WLV.ban=Date.now()+Math.min(300,+r.headers.get("retry-after")||60)*1000;return null}return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(t)}}
 async function wlFetch(){
  const it=WL.filter(x=>x.sym);if(!it.length)return;const now=Date.now(),jobs=[],gate=now<WLV.ban;
  const stale=x=>{const k=x.src+x.sym,q=WP[k];return(!q||now-WLV.lt[x.src]>12000||!(WLV.lt[x.src]>0)||now-q.t>20000)&&!(WLV.bad[k]>now)};   // the coins the stream is already giving are not asked again

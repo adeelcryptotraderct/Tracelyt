@@ -428,10 +428,17 @@ let pend=null;   // a range button waits here for the candles to load
 const dkey=()=>"c.dr."+sel.src+":"+sel.sym;
 const nm=s=>NAMES[s]||(IDX.has(s)?IDX.name(s):s.replace(/USDT$/,""));
 // ---------- data ----------
+// Binance IP ban flag shared by every Tracelyt page (browser storage tl.ban): while Binance blocks this IP (418/429) nothing asks again
+const banLeft=()=>{try{return Math.max(0,(+localStorage.getItem("tl.ban")||0)-Date.now())}catch(e){return 0}};
+const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+const banMsg=()=>"Binance has temporarily blocked this IP for too many requests";
+async function banSet(r){let u=Date.now()+(r.status==418?3e5:6e4);try{const m=/banned until (\d{12,14})/.exec(await r.clone().text());if(m&&+m[1]>Date.now()&&+m[1]-Date.now()<3*864e5)u=+m[1]+1500}catch(e){}try{if(u>Date.now()+banLeft())localStorage.setItem("tl.ban",String(u))}catch(e){}}
 async function getKB(src,sym,tf,limit,end){
  let err=null;
- for(const h of HOSTS[src]){try{const r=await fetch(h+"/klines?symbol="+sym+"&interval="+tf+"&limit="+limit+(end?"&endTime="+end:""));
-  if(!r.ok){err=new Error("HTTP "+r.status);err.st=r.status;if(r.status==400)break;continue}
+ for(const h of HOSTS[src]){try{
+  if(src=="spot"&&banLeft()>0)throw Object.assign(new Error(banMsg()),{st:418,ban:1});
+  const r=await fetch(h+"/klines?symbol="+sym+"&interval="+tf+"&limit="+limit+(end?"&endTime="+end:""));
+  if(!r.ok){if(src=="spot"&&(r.status==418||r.status==429)){await banSet(r);throw Object.assign(new Error(banMsg()),{st:r.status,ban:1})}err=new Error("HTTP "+r.status);err.st=r.status;if(r.status==400)break;continue}
   const a=await r.json(),now=Date.now();if(!Array.isArray(a))throw new Error("bad data");
   return a.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[7]||0,bv:+x[5]||0,ct:+x[6],x:+x[6]<=now}))}catch(e){err=e}}
  throw err||new Error("no host")}
@@ -445,7 +452,7 @@ async function load(){
   if(sel.src=="idx"){MS.msg="Could not work out "+IDX.name(sel.sym)+": "+(e&&e.message||e)+". Trying again in 20 seconds…";setLive("","offline");paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},20000);return}
   if(e&&e.tf){MS.msg=e.message+". Pick another time frame.";setLive("","no candles");paint();return}
   if(e&&e.st==400){MS.msg=EX.srcName(sel.src)+" has no coin called "+sel.sym+(e.api&&e.message?" ("+e.message+")":"")+". Search for another coin.";setLive("","not found");paint();return}
-  MS.msg="Could not reach "+EX.srcName(sel.src)+" ("+(e&&e.message||e)+"). Retrying in 15 seconds…";setLive("","offline");paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},15000)}}
+  const bl=sel.src=="spot"?banLeft():0;MS.msg="Could not reach "+EX.srcName(sel.src)+" ("+(e&&e.message||e)+"). "+(bl>0?"Trying again at about "+hhmm(Date.now()+bl)+".":"Retrying in 15 seconds…");setLive("","offline");paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},Math.max(15000,bl>0?bl+1500:0))}}
 // when you move to the left edge, older candles are loaded (1000 at a time)
 function needOld(){return K.length&&!MS.rpOn&&!oldBusy&&!oldDone&&K.length<30000&&V.vr-V.n<8&&!MS.msg&&Date.now()>oldNext}
 async function loadOlder(){oldBusy=1;const id=loadId;

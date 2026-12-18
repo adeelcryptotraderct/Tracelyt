@@ -799,7 +799,26 @@ function tick(A){
  if(v.length)$(&quot;tk&quot;).innerHTML=it+it;
 }
 
-async function spot(p){for(let k=0;k<2;k++){try{const r=await fetch(S[(si+k)%2]+p);if(r.ok){si=(si+k)%2;return r.json()}}catch(e){}}throw new Error(&quot;spot&quot;)}
+// Binance blocks an IP that uses too much &quot;request weight&quot;: first 429 (slow down), then 418 (banned for minutes or hours). One shared flag in the browser storage (tl.ban) tells every Tracelyt page to stop asking until the ban is over, so nothing keeps knocking while the IP is blocked.
+let lastWhy=&quot;&quot;,sHold=0;const swq=[];
+const banLeft=()=>{try{return Math.max(0,(+localStorage.getItem(&quot;tl.ban&quot;)||0)-Date.now())}catch(e){return 0}};
+const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:&quot;numeric&quot;,minute:&quot;2-digit&quot;});
+const netWhy=()=>navigator.onLine===false?&quot;no internet connection&quot;:&quot;the browser could not connect to Binance, check the internet, VPN or ad-blocker&quot;;
+const banMsg=()=>{const b=banLeft();return b>0?&quot;Binance has told this IP to stop sending requests for a while (too many requests, error 418 or 429). It opens again at about &quot;+hhmm(Date.now()+b)+&quot;. Tracelyt waits until then and tries again by itself.&quot;:&quot;&quot;};
+async function banSet(r){let u=Date.now()+(r.status==418?3e5:6e4);try{const m=/banned until (\d{12,14})/.exec(await r.clone().text());if(m&amp;&amp;+m[1]>Date.now()&amp;&amp;+m[1]-Date.now()<3*864e5)u=+m[1]+1500}catch(e){}try{if(u>Date.now()+banLeft())localStorage.setItem(&quot;tl.ban&quot;,String(u))}catch(e){}}
+const banErr=()=>{const e=new Error(&quot;ban&quot;);e.ban=1;return e};
+const sw=p=>/^\/klines/.test(p)?2:/^\/ticker\/price/.test(p)?4:/^\/ticker\/24hr/.test(p)?80:/^\/ticker\?/.test(p)?200:10;   // Binance spot request weights
+async function sgate(w){for(;;){const n=Date.now();while(swq.length&amp;&amp;n-swq[0][0]>=6e4)swq.shift();if(banLeft()>0)return;if(n<sHold){await sleep(Math.min(sHold-n,5e3));continue}if(swq.reduce((t,x)=>t+x[1],0)+w<=3000){swq.push([n,w]);return}await sleep(Math.max(120,swq[0][0]+6e4-n))}}   // this page uses at most 3000 of the 6000 weight Binance gives an IP each minute, the rest is for the other pages and devices
+async function spot(p){
+ const w=sw(p);
+ for(let k=0;k<2;k++){
+  await sgate(w);if(banLeft()>0)throw banErr();
+  try{const r=await fetch(S[(si+k)%2]+p);
+   if(r.ok){try{if(+r.headers.get(&quot;x-mbx-used-weight-1m&quot;)>=4500)sHold=Date.now()+61e3-Date.now()%6e4}catch(e){}si=(si+k)%2;return r.json()}   // the whole IP (all pages and devices) is close to the limit: rest until the next minute
+   if(r.status==418||r.status==429){await banSet(r);throw banErr()}
+   lastWhy=&quot;Binance answered HTTP &quot;+r.status+(r.status==451?&quot;, not available from this country or network&quot;:r.status==403?&quot;, blocked, a VPN, firewall or ad-blocker may be the cause&quot;:&quot;&quot;)}
+  catch(e){if(e&amp;&amp;e.ban)throw e;lastWhy=netWhy()}}
+ throw new Error(&quot;spot&quot;)}
 // Binance futures allows 2400 request weight a minute per IP (spot allows 6000), so every futures call waits for room in a rolling minute
 const WMAX=1200,wq=[];let wHold=0;
 let uw=null,uwT=0,IPLIM=2400;   // weight this IP has used (from Binance's response header, when the browser may read it) and the IP limit from exchangeInfo
@@ -807,7 +826,7 @@ function rlim(j){try{const x=(j.rateLimits||[]).find(r=>r.rateLimitType==&quot;R
 async function gate(w){for(;;){const n=Date.now();while(wq.length&amp;&amp;n-wq[0][0]>=6e4)wq.shift();if(n<wHold){await sleep(Math.min(wHold-n,5e3));continue}if(wq.reduce((s,x)=>s+x[1],0)+w<=WMAX){wq.push([n,w]);return}await sleep(Math.max(120,wq[0][0]+6e4-n))}}
 const kw=x=>x<100?1:x<500?2:x<=1000?5:10;   // futures request weight for a klines call with this many candles
 const slow=r=>{if(r.status==429||r.status==418)wHold=Math.max(wHold,Date.now()+(r.status==418?3e5:6e4))};
-async function fut(p,w){await gate(w||1);const r=await fetch(F+p);try{const u=r.headers&amp;&amp;r.headers.get&amp;&amp;r.headers.get(&quot;x-mbx-used-weight-1m&quot;);if(u!=null&amp;&amp;u!==&quot;&quot;&amp;&amp;isFinite(+u)){uw=+u;uwT=Date.now()}}catch(e){}if(!r.ok){slow(r);throw new Error(&quot;fut&quot;)}return r.json()}
+async function fut(p,w){await gate(w||1);let r;try{r=await fetch(F+p)}catch(e){lastWhy=netWhy();throw e}try{const u=r.headers&amp;&amp;r.headers.get&amp;&amp;r.headers.get(&quot;x-mbx-used-weight-1m&quot;);if(u!=null&amp;&amp;u!==&quot;&quot;&amp;&amp;isFinite(+u)){uw=+u;uwT=Date.now()}}catch(e){}if(!r.ok){slow(r);lastWhy=&quot;Binance Futures answered HTTP &quot;+r.status+(r.status==418||r.status==429?&quot;, too many requests, waiting a few minutes&quot;:&quot;&quot;);throw new Error(&quot;fut&quot;)}return r.json()}
 async function pool(a,n,fn){let i=0;await Promise.all(Array(n).fill().map(async()=>{while(i<a.length){const x=a[i++];try{await fn(x)}catch(e){}}}))}
 // Bybit spot: public v5 REST (tickers, 1-minute klines, orderbook) and its own WebSocket. Everything is turned into the same 1-minute rows Binance gives.
 // Bybit allows 600 requests per 5 seconds per IP and bans the IP for 10 minutes above that, so this keeps to 200 and stops at once when told to slow down.
@@ -1006,6 +1025,7 @@ const CAP=()=>sel.p.includes(1440)?1440:720;
 function trim(c){const m=CAP();if(c.k.length>m){c.k.splice(0,c.k.length-m);if((c.full||0)>m+2)c.full=m+2}}
 async function load(c){
  const W=Math.min(1440,Math.max(...sel.p,1)+2),full=!c.k.length||(c.full||0)<W,n=full?W:Math.min(1440,Math.ceil((Date.now()-(c.rt||c.t))/6e4)+2);
+ if(!full&amp;&amp;c.rt&amp;&amp;Date.now()-c.rt<9e5&amp;&amp;covered(c))return;   // the live stream keeps this coin current (checked against Binance again every 15 minutes)
  const a=await kl(c,n);
  if(a.length){let i=c.k.length;while(i>0&amp;&amp;c.k[i-1][0]>=a[0][0])i--;c.k.length=i;c.k.push(...a);trim(c)}
  if(full)c.full=W;
@@ -1341,6 +1361,8 @@ document.addEventListener(&quot;click&quot;,e=>{
 // Live stream: Binance pushes 1-minute candle updates, so data flows continuously instead of in bursts; polling stays as a fallback
 let wsKey=&quot;&quot;,wsList=[],wsFails=0,dirty=false,lastFlush=0,ft=0;
 const wsLive=()=>wsList.some(s=>s._ok&amp;&amp;s.readyState===1);
+// A coin whose candles were loaded after its stream started, and whose stream is still delivering, needs no request: Binance pushes every change. This is what keeps Tracelyt far away from Binance's request limit.
+const covered=c=>wsList.some(s=>s._ok&amp;&amp;s._sub&amp;&amp;s.readyState===1&amp;&amp;s._set&amp;&amp;s._set.has(c.sym)&amp;&amp;c.rt>=s._sub&amp;&amp;Date.now()-s._m<3e4);
 function flush(){
  lastFlush=Date.now();lastAct=lastFlush;dirty=false;clearTimeout(ft);ft=0;
  const A=act();
@@ -1385,10 +1407,10 @@ function wsOpen(){
  const A=act();if(BY){wsBy(A);return}
  const go=(fut,cs,url)=>{
   for(let i=0;i<cs.length;i+=700){
-   const part=cs.slice(i,i+700),s=new WebSocket(url);s._f=fut;wsList.push(s);
-   s.onopen=()=>{const p=part.map(c=>c.sym.toLowerCase()+&quot;@kline_1m&quot;);let j=0;(function nx(){if(s.readyState!==1||j>=p.length)return;s.send(JSON.stringify({method:&quot;SUBSCRIBE&quot;,params:p.slice(j,j+100),id:j+1}));j+=100;setTimeout(nx,300)})()};
-   s.onmessage=e=>{s._ok=1;wsFails=0;onMsg(e,fut)};
-   s.onclose=()=>{if(s._x)return;s._ok=0;wsFails++;setTimeout(()=>{if(!s._x)wsOpen()},Math.min(30000,2000*wsFails))};
+   const part=cs.slice(i,i+700),s=new WebSocket(url);s._f=fut;s._set=new Set(part.map(c=>c.sym));wsList.push(s);
+   s.onopen=()=>{const p=part.map(c=>c.sym.toLowerCase()+&quot;@kline_1m&quot;);let j=0;(function nx(){if(s.readyState!==1)return;if(j>=p.length){s._sub=Date.now()+1500;return}s.send(JSON.stringify({method:&quot;SUBSCRIBE&quot;,params:p.slice(j,j+100),id:j+1}));j+=100;setTimeout(nx,300)})()};   // _sub: from this moment on every coin of this stream is pushed
+   s.onmessage=e=>{s._ok=1;s._m=Date.now();wsFails=0;onMsg(e,fut)};
+   s.onclose=()=>{if(s._x)return;s._ok=0;s._sub=0;wsFails++;setTimeout(()=>{if(!s._x)wsOpen()},Math.min(30000,2000*wsFails))};
    s.onerror=()=>{};
   }
  };
@@ -1399,7 +1421,9 @@ $(&quot;wr&quot;).addEventListener(&quot;scroll&quot;,()=>{if(!sc){sc=1;requestA
 document.addEventListener(&quot;visibilitychange&quot;,()=>{if(!document.hidden)flush()});
 
 async function cycle(){
- if(running)return;running=1;bar(&quot;load&quot;);wake();
+ if(running)return;running=1;lastWhy=&quot;&quot;;
+ if(!FUT&amp;&amp;!BY&amp;&amp;banLeft()>0){status(banMsg(),1);bar(wsLive()?&quot;live&quot;:&quot;run&quot;);running=0;clearTimeout(tm);tm=setTimeout(cycle,banLeft()+1500);return}   // Binance has blocked this IP: send nothing until it opens again
+ bar(&quot;load&quot;);wake();
  if(lastEnd&amp;&amp;al.on&amp;&amp;Date.now()-Math.max(lastEnd,lastAct)>12e4){const m=Math.round((Date.now()-Math.max(lastEnd,lastAct))/6e4),id=nid();fresh.add(id);hist.unshift({id,t:Date.now(),r:&quot;Paused&quot;,c:&quot;Tab was asleep&quot;,v:`Checks stopped for about ${m} min, so alerts in that time may have been missed.`,s:&quot;warn&quot;});saveH();histUI()}
  try{
   if(!all.length||forceRes||Date.now()-allT>(FUT?108e5:36e5)){   // new listings and delistings: the coin list is refreshed every hour (futures: 3 hours) and when the Refresh coins button is pressed
@@ -1415,8 +1439,8 @@ async function cycle(){
   if(!document.hidden){render();tick(A)}
   checkAlerts(A);
   status(`${ok}/${A.length} coins synced at ${new Date().toLocaleTimeString()}${wsLive()?&quot; | live stream on&quot;:&quot; | live stream off, refreshing every 15 s&quot;}`+(FUT||Object.keys(tags).length?&quot;&quot;:&quot; | &quot;+(BY?&quot;Categories&quot;:&quot;Binance categories&quot;)+&quot; did not load, paste the JSON below&quot;)+(FUT&amp;&amp;oErr?&quot; | Open interest could not load, so those cells show —&quot;:&quot;&quot;)+(FUT&amp;&amp;o1Pause>Date.now()?&quot; | 1-minute open interest is paused for a few minutes to stay within Binance limits&quot;:&quot;&quot;)+(miss.length?` | FTM coins not on Binance spot or perps: ${miss.join(&quot;, &quot;)}`:&quot;&quot;)+(cgErr?&quot; | CoinGecko failed, so market cap and volume momentum show —&quot;:&quot;&quot;));
- }catch(e){status(BY&amp;&amp;Date.now()<bHold?&quot;Bybit asked us to slow down. Trying again in a few minutes…&quot;:&quot;Could not reach &quot;+EX+&quot;. Retrying in 15 seconds…&quot;,1)}
- bar(wsLive()?&quot;live&quot;:&quot;run&quot;);lastEnd=Date.now();running=0;tm=setTimeout(cycle,wsLive()?60000:15000);
+ }catch(e){const bm=!FUT&amp;&amp;!BY?banMsg():&quot;&quot;;status(BY&amp;&amp;Date.now()<bHold?&quot;Bybit asked us to slow down. Trying again in a few minutes…&quot;:bm||&quot;Could not reach &quot;+EX+(lastWhy?&quot; (&quot;+lastWhy+&quot;)&quot;:&quot;&quot;)+&quot;. Retrying in 15 seconds…&quot;,1)}
+ bar(wsLive()?&quot;live&quot;:&quot;run&quot;);lastEnd=Date.now();running=0;tm=setTimeout(cycle,Math.max(wsLive()?60000:15000,!FUT&amp;&amp;!BY&amp;&amp;banLeft()>0?banLeft()+1500:0));
 }
 const kids=[...document.body.children].filter(e=>e.tagName!=&quot;SCRIPT&quot;&amp;&amp;e.id!=&quot;bar&quot;&amp;&amp;e.id!=&quot;toasts&quot;);
 kids.forEach((e,i)=>e.style.animationDelay=i*70+&quot;ms&quot;);setTimeout(()=>kids.forEach(e=>e.style.animationDelay=&quot;&quot;),1600);
@@ -1471,7 +1495,7 @@ document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest&amp;&am
 // Category pulse: which Binance categories are moving, and where volume is surging
 let PL={w:&quot;1h&quot;,s:&quot;med&quot;,th:5,fl:3,mv:200000};if(FUT)PL.mv=1e6;try{Object.assign(PL,JSON.parse(localStorage[KP+&quot;pl&quot;]))}catch(e){}
 const plSave=()=>{try{localStorage[KP+&quot;pl&quot;]=JSON.stringify(PL)}catch(e){}};
-let plBusy=0,plT=0,plD=null,plErr=0,plRows=[],plSum=null;const tiles=new Map();
+let plBusy=0,plT=0,plD=null,plErr=0,plRows=[],plSum=null;const plC=new Map();const tiles=new Map();
 const PLW=[[&quot;1h&quot;,&quot;1 hour&quot;],[&quot;4h&quot;,&quot;4 hours&quot;],[&quot;24h&quot;,&quot;24 hours&quot;]],PLS=[[&quot;med&quot;,&quot;Median change&quot;],[&quot;pump&quot;,&quot;Pumpers&quot;],[&quot;rv&quot;,&quot;Volume surge&quot;],[&quot;vol&quot;,&quot;Volume $&quot;]];
 function plCtl(){
  $(&quot;pl-ctl&quot;).innerHTML='<span class=&quot;mut&quot;>Window</span>'+PLW.map(([v,l])=>`<button class=&quot;chip${PL.w==v?&quot; on&quot;:&quot;&quot;}&quot; data-pw=&quot;${v}&quot;>${l}</button>`).join(&quot;&quot;)+'<span class=&quot;mut&quot; style=&quot;margin-left:10px&quot;>Rank by</span>'+PLS.map(([v,l])=>`<button class=&quot;chip${PL.s==v?&quot; on&quot;:&quot;&quot;}&quot; data-ps=&quot;${v}&quot;>${l}</button>`).join(&quot;&quot;)
@@ -1498,8 +1522,14 @@ async function plLoad(){
     await pool(need,6,async c=>{const a=await fut(&quot;/klines?symbol=&quot;+c.sym+&quot;&amp;interval=&quot;+iv[0]+&quot;&amp;limit=&quot;+iv[1]);if(a.length)win.set(c.sym,{o:+a[0][1],l:+a[a.length-1][4],v:a.reduce((t,r)=>t+ +r[7],0)})});
    }
    else{
-    const ch=[];for(let i=0;i<sc.length;i+=100)ch.push(sc.slice(i,i+100).map(c=>c.sym));
-    await pool(ch,3,async l=>{for(const x of await spot(&quot;/ticker?windowSize=&quot;+PL.w+&quot;&amp;type=MINI&amp;symbols=&quot;+encodeURIComponent(JSON.stringify(l))))win.set(x.symbol,{o:+x.openPrice,l:+x.lastPrice,v:+x.quoteVolume})});
+    // coins whose candles Tracelyt already holds (they stream live) need no request; the other coins are asked in one go and their answer is kept for 5 minutes
+    const mn=PL.w==&quot;1h&quot;?60:240,t0=Date.now()-mn*6e4,need=[];
+    for(const c of sc){
+     const a=(c.full||0)>=mn&amp;&amp;c.k.length?c.k.filter(r=>r[0]>=t0):[];
+     if(a.length){win.set(c.sym,{o:a[0][1],l:a[a.length-1][4],v:a.reduce((t,r)=>t+r[5],0)});continue}
+     const q=plC.get(c.sym+PL.w);if(q&amp;&amp;Date.now()-q.t<3e5)win.set(c.sym,q.x);else need.push(c.sym)}
+    const ch=[];for(let i=0;i<need.length;i+=100)ch.push(need.slice(i,i+100));
+    await pool(ch,3,async l=>{for(const x of await spot(&quot;/ticker?windowSize=&quot;+PL.w+&quot;&amp;type=MINI&amp;symbols=&quot;+encodeURIComponent(JSON.stringify(l)))){const y={o:+x.openPrice,l:+x.lastPrice,v:+x.quoteVolume};win.set(x.symbol,y);plC.set(x.symbol+PL.w,{t:Date.now(),x:y})}});
    }
    const coins=[];
    for(const c of sc){const w=win.get(c.sym),d=v24.get(c.sym);if(w&amp;&amp;w.o>0&amp;&amp;d>=0)coins.push({c,chg:(w.l/w.o-1)*100,v:w.v,d})}
@@ -6529,8 +6559,8 @@ function wlPaint(){if(!RPS.open||RPS.tab!=&quot;wl&quot;||WD.s&amp;&amp;WD.s.go)
   if(dir){p.className=&quot;p &quot;+(dir>0?&quot;fu&quot;:&quot;fd&quot;);WLV.fl.push(p)}}
  if(WLV.fl.length&amp;&amp;!WLV.ft)WLV.ft=setTimeout(wlClearFl,700);
  const t=document.querySelector('#rp [data-rt=&quot;wl&quot;]');if(t)t.classList.toggle(&quot;lv&quot;,wlLive())}
-async function wlGet(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
- try{const r=await fetch(u,{cache:&quot;no-store&quot;,signal:c.signal});if(r.status==429||r.status==418){WLV.ban=Date.now()+Math.min(300,+r.headers.get(&quot;retry-after&quot;)||60)*1000;return null}return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(t)}}
+async function wlGet(u){if(!/fapi/.test(u)&amp;&amp;typeof banLeft==&quot;function&quot;&amp;&amp;banLeft()>0)return null;const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+ try{const r=await fetch(u,{cache:&quot;no-store&quot;,signal:c.signal});if(r.status==429||r.status==418){if(!/fapi/.test(u)&amp;&amp;typeof banSet==&quot;function&quot;)banSet(r);WLV.ban=Date.now()+Math.min(300,+r.headers.get(&quot;retry-after&quot;)||60)*1000;return null}return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(t)}}
 async function wlFetch(){
  const it=WL.filter(x=>x.sym);if(!it.length)return;const now=Date.now(),jobs=[],gate=now<WLV.ban;
  const stale=x=>{const k=x.src+x.sym,q=WP[k];return(!q||now-WLV.lt[x.src]>12000||!(WLV.lt[x.src]>0)||now-q.t>20000)&amp;&amp;!(WLV.bad[k]>now)};   // the coins the stream is already giving are not asked again
@@ -7169,10 +7199,17 @@ let pend=null;   // a range button waits here for the candles to load
 const dkey=()=>&quot;c.dr.&quot;+sel.src+&quot;:&quot;+sel.sym;
 const nm=s=>NAMES[s]||(IDX.has(s)?IDX.name(s):s.replace(/USDT$/,&quot;&quot;));
 // ---------- data ----------
+// Binance IP ban flag shared by every Tracelyt page (browser storage tl.ban): while Binance blocks this IP (418/429) nothing asks again
+const banLeft=()=>{try{return Math.max(0,(+localStorage.getItem(&quot;tl.ban&quot;)||0)-Date.now())}catch(e){return 0}};
+const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:&quot;numeric&quot;,minute:&quot;2-digit&quot;});
+const banMsg=()=>&quot;Binance has temporarily blocked this IP for too many requests&quot;;
+async function banSet(r){let u=Date.now()+(r.status==418?3e5:6e4);try{const m=/banned until (\d{12,14})/.exec(await r.clone().text());if(m&amp;&amp;+m[1]>Date.now()&amp;&amp;+m[1]-Date.now()<3*864e5)u=+m[1]+1500}catch(e){}try{if(u>Date.now()+banLeft())localStorage.setItem(&quot;tl.ban&quot;,String(u))}catch(e){}}
 async function getKB(src,sym,tf,limit,end){
  let err=null;
- for(const h of HOSTS[src]){try{const r=await fetch(h+&quot;/klines?symbol=&quot;+sym+&quot;&amp;interval=&quot;+tf+&quot;&amp;limit=&quot;+limit+(end?&quot;&amp;endTime=&quot;+end:&quot;&quot;));
-  if(!r.ok){err=new Error(&quot;HTTP &quot;+r.status);err.st=r.status;if(r.status==400)break;continue}
+ for(const h of HOSTS[src]){try{
+  if(src==&quot;spot&quot;&amp;&amp;banLeft()>0)throw Object.assign(new Error(banMsg()),{st:418,ban:1});
+  const r=await fetch(h+&quot;/klines?symbol=&quot;+sym+&quot;&amp;interval=&quot;+tf+&quot;&amp;limit=&quot;+limit+(end?&quot;&amp;endTime=&quot;+end:&quot;&quot;));
+  if(!r.ok){if(src==&quot;spot&quot;&amp;&amp;(r.status==418||r.status==429)){await banSet(r);throw Object.assign(new Error(banMsg()),{st:r.status,ban:1})}err=new Error(&quot;HTTP &quot;+r.status);err.st=r.status;if(r.status==400)break;continue}
   const a=await r.json(),now=Date.now();if(!Array.isArray(a))throw new Error(&quot;bad data&quot;);
   return a.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[7]||0,bv:+x[5]||0,ct:+x[6],x:+x[6]<=now}))}catch(e){err=e}}
  throw err||new Error(&quot;no host&quot;)}
@@ -7186,7 +7223,7 @@ async function load(){
   if(sel.src==&quot;idx&quot;){MS.msg=&quot;Could not work out &quot;+IDX.name(sel.sym)+&quot;: &quot;+(e&amp;&amp;e.message||e)+&quot;. Trying again in 20 seconds…&quot;;setLive(&quot;&quot;,&quot;offline&quot;);paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},20000);return}
   if(e&amp;&amp;e.tf){MS.msg=e.message+&quot;. Pick another time frame.&quot;;setLive(&quot;&quot;,&quot;no candles&quot;);paint();return}
   if(e&amp;&amp;e.st==400){MS.msg=EX.srcName(sel.src)+&quot; has no coin called &quot;+sel.sym+(e.api&amp;&amp;e.message?&quot; (&quot;+e.message+&quot;)&quot;:&quot;&quot;)+&quot;. Search for another coin.&quot;;setLive(&quot;&quot;,&quot;not found&quot;);paint();return}
-  MS.msg=&quot;Could not reach &quot;+EX.srcName(sel.src)+&quot; (&quot;+(e&amp;&amp;e.message||e)+&quot;). Retrying in 15 seconds…&quot;;setLive(&quot;&quot;,&quot;offline&quot;);paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},15000)}}
+  const bl=sel.src==&quot;spot&quot;?banLeft():0;MS.msg=&quot;Could not reach &quot;+EX.srcName(sel.src)+&quot; (&quot;+(e&amp;&amp;e.message||e)+&quot;). &quot;+(bl>0?&quot;Trying again at about &quot;+hhmm(Date.now()+bl)+&quot;.&quot;:&quot;Retrying in 15 seconds…&quot;);setLive(&quot;&quot;,&quot;offline&quot;);paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},Math.max(15000,bl>0?bl+1500:0))}}
 // when you move to the left edge, older candles are loaded (1000 at a time)
 function needOld(){return K.length&amp;&amp;!MS.rpOn&amp;&amp;!oldBusy&amp;&amp;!oldDone&amp;&amp;K.length<30000&amp;&amp;V.vr-V.n<8&amp;&amp;!MS.msg&amp;&amp;Date.now()>oldNext}
 async function loadOlder(){oldBusy=1;const id=loadId;
