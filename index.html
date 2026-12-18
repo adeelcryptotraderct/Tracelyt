@@ -6802,7 +6802,7 @@ function sdFind(S){
   const seen=new Set(),add=(src,sym)=>{const key=src+&quot;|&quot;+sym;if(seen.has(key)||!ok(src))return;if(src!=&quot;idx&quot;&amp;&amp;((ty==&quot;spot&quot;&amp;&amp;isFut(src))||(ty==&quot;fut&quot;&amp;&amp;!isFut(src))||ty==&quot;idx&quot;||(exf!=&quot;all&quot;&amp;&amp;exf!=exOf(src))))return;
    if(src==&quot;idx&quot;&amp;&amp;!wantIdx)return;seen.add(key);const p=src==&quot;idx&quot;?[sym,&quot;&quot;]:bq(src,sym);out.push({src,sym,b:p[0],q:p[1]})};
   for(const r of REC)add(r.src,r.sym);
-  if(wantIdx)for(const s of IDX.syms.slice(0,4))add(&quot;idx&quot;,s);
+  if(wantIdx)for(const s of IDX.syms.slice(0,ty==&quot;idx&quot;||exf==&quot;idx&quot;?IDX.syms.length:4))add(&quot;idx&quot;,s);   // the Indices tab (or the Tracelyt exchange) lists every market chart; &quot;All&quot; shows the first few
   for(const s of BASIC)add(ty==&quot;fut&quot;?&quot;fut&quot;:&quot;spot&quot;,s);return out}
  const m=[];
  if(wantIdx)for(const s of IDX.syms){const n=IDX.name(s).replace(/[^A-Z0-9]/g,&quot;&quot;),d=IDX.desc(s).toUpperCase();let sc=n==q||s==q?0:n.startsWith(q)||s.startsWith(q)?2:n.includes(q)||s.includes(q)||d.includes(raw)?3:9;if(sc<9)m.push({src:&quot;idx&quot;,sym:s,b:IDX.name(s),q:&quot;&quot;,sc,ty:0,qr:0,xr:-1,l:s.length})}
@@ -6816,8 +6816,8 @@ function sdRow(r,i,hi){const idx=r.src==&quot;idx&quot;,fut=!idx&amp;&amp;isFut(
  return`<button type=&quot;button&quot; class=&quot;sdr${i==hi?&quot; hi&quot;:&quot;&quot;}&quot; data-sdi=&quot;${i}&quot; role=&quot;option&quot;><i class=&quot;ci&quot; style=&quot;background:${hue(r.b||name)}&quot;>${esc(String(r.b||name).slice(0,2))}</i><span class=&quot;sm&quot;><b>${esc(name)}</b><small>${esc(sub)}</small></span><span class=&quot;ex&quot;>${idx?&quot;Tracelyt&quot;:esc(EXN[exOf(r.src)])}</span>${idx?&quot;&quot;:(wlHas(r.src,r.sym)?`<span class=&quot;sdp on&quot; data-sda=&quot;${i}&quot; role=&quot;button&quot; title=&quot;In your list. Press to remove it&quot; aria-label=&quot;Remove from your list&quot;>✓</span>`:`<span class=&quot;sdp&quot; data-sda=&quot;${i}&quot; role=&quot;button&quot; title=&quot;Add to your list of favourite coins&quot; aria-label=&quot;Add to your list&quot;>+</span>`)}</button>`}
 function sdDraw(keepScroll){const S=SDS,l=$(&quot;sdl&quot;);if(!l)return;const top=keepScroll?l.scrollTop:0,n=Math.min(S.res.length,S.n);
  l.innerHTML=n?S.res.slice(0,n).map((r,i)=>sdRow(r,i,S.hi)).join(&quot;&quot;):`<div class=&quot;sdz&quot;>${S.ld?&quot;Loading the coin lists ...&quot;:&quot;No symbol found. Check the name, or pick another exchange.&quot;}</div>`;l.scrollTop=top;
- const miss=S.fail.length?&quot; Could not load: &quot;+S.fail.map(srcName).join(&quot;, &quot;)+&quot;.&quot;:&quot;&quot;;
- $(&quot;sdn&quot;).textContent=(S.q.trim()?S.res.length+&quot; found.&quot;:&quot;Recent and popular. Type to search.&quot;)+(S.ld?&quot; Loading lists (&quot;+(SRCS.length-S.ld)+&quot; of &quot;+SRCS.length+&quot;) ...&quot;:&quot;&quot;)+miss}
+ const io=S.ty==&quot;idx&quot;||S.ex==&quot;idx&quot;,miss=S.fail.length&amp;&amp;!io?&quot; Could not load: &quot;+S.fail.map(srcName).join(&quot;, &quot;)+&quot;.&quot;:&quot;&quot;;   // market charts do not need the exchange lists, so no exchange news there
+ $(&quot;sdn&quot;).textContent=(S.q.trim()?S.res.length+&quot; found.&quot;:io?&quot;All &quot;+S.res.length+&quot; market charts. Tracelyt works them out from the whole market.&quot;:&quot;Recent and popular. Type to search.&quot;)+(S.ld&amp;&amp;!io?&quot; Loading lists (&quot;+(SRCS.length-S.ld)+&quot; of &quot;+SRCS.length+&quot;) ...&quot;:&quot;&quot;)+miss}
 function sdRun(reset){const S=SDS;if(!S)return;S.res=sdFind(S);S.hi=reset?0:Math.min(S.hi,Math.max(0,S.res.length-1));if(reset)S.n=120;sdDraw(!reset)}
 function sdLoad(){const S=SDS;let done=0,tm=0;S.ld=SRCS.length;
  const upd=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(SDS===S&amp;&amp;alive())sdRun(false)},150)};
