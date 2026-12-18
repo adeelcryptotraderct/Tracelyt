@@ -413,9 +413,8 @@ html.mn #st{margin-bottom:8px}
 <div class="row" id="pl-ctl"></div><div class="sub" id="pl-sum">Loading categories…</div><div class="pl-grid" id="pl-grid"></div></details>
 <details class="box" id="al"><summary>Alerts (ntfy) <button type="button" class="chip agq" data-ag title="Step-by-step guide to set up alerts">❓ How to set alerts</button></summary>
 <div class="agbn"><span>New to alerts? Set up phone alerts in about 2 minutes. The guide works in English, Roman Urdu and Urdu.</span><button type="button" class="chip on" data-ag>Start easy guide</button></div>
-<div class="sub">Alerts are checked while this tab is open. Switch on the 24/7 server below and Binance Spot alerts keep running when the tab is closed. Free ntfy.sh allows roughly 250 messages a day, so all hits of a rule in one check go into a single message.</div>
+<div class="sub">Alerts are checked only while this tab is open. Free ntfy.sh allows roughly 250 messages a day, so all hits of a rule in one check go into a single message.</div>
 <div class="row"><input id="alt" placeholder="ntfy topic, a long random name"><label><input type="checkbox" id="alon"> Alerts on</label><button class="chip" id="tst">Send test</button><label>Phone priority <select id="alp"><option value="3">Normal</option><option value="4">High</option><option value="5">Max (loud)</option></select></label><button class="chip" id="addr">+ Rule</button></div>
-<div class="row" id="srvrow"><label><input type="checkbox" id="srvon"> Run on the Tracelyt server 24/7 (works with this tab closed)</label></div><div id="srvst" class="sub"></div>
 <div id="alr"></div><div id="sys" class="sub"></div></details>
 <details class="box" id="hist" open><summary>Alert history (<span id="hn">0</span>)</summary>
 <div class="row"><button class="chip" id="hclr">Clear all</button></div><div id="hl"></div></details>
@@ -824,7 +823,7 @@ function cats(){
  const nm={ALL:"All"},o=k=>k=="ALL"?0:1,tip={ALL:FUT?"Every crypto perpetual contract on Binance Futures":"",TradFi:"Stock, gold and other traditional-market contracts. Off by default, so All stays crypto only.","Pre-market":"Contracts for tokens that are not yet listed on spot",Index:"Index contracts such as crypto dominance"};
  $("cats").innerHTML=`<div class="row"><b>${FUT?"Sectors":"Categories"}</b>${Object.keys(t).sort((a,b)=>o(a)-o(b)||a.localeCompare(b)).map(g=>`<button class="chip${sel.g.includes(g)?" on":""}" data-c2="${g}"${FUT&&tip[g]?` title="${esc(tip[g])}"`:""}>${nm[g]||g} ${t[g]}</button>`).join("")}</div>`;
 }
-const save=()=>{try{localStorage[KP+"sel"]=JSON.stringify(sel)}catch(e){}try{srvSync()}catch(e){}};
+const save=()=>{try{localStorage[KP+"sel"]=JSON.stringify(sel)}catch(e){}};
 const kick=()=>{clearTimeout(kt);kt=setTimeout(()=>{clearTimeout(tm);cycle()},800)};
 
 // one backwards pass over the candles gives every selected period (Ns sorted ascending)
@@ -914,7 +913,7 @@ let al={topic:"",on:false,rules:[],pri:5};let lastEnd=0,lastAct=0,wl=null;const 
 try{Object.assign(al,JSON.parse(localStorage[KP+"al"]))}catch(e){}
 if((FUT||BY)&&!al.topic)try{const o=JSON.parse(localStorage.al);al.topic=o.topic||"";al.pri=o.pri||5}catch(e){}   // start from the topic already set up on Binance Spot
 al.rules=(al.rules||[]).map(r=>{const n=(r.c||[]).length;r.c=(r.c||[]).filter(d=>NPM.has(d.m)||MK.has(d.m));if(r.c.length<n){r.on=false;r.name=(r.name||"Rule")+" (old metric removed)"}return r}).filter(r=>r.c.length);
-const saveAl=()=>{try{localStorage[KP+"al"]=JSON.stringify(al)}catch(e){}try{srvSync()}catch(e){}};
+const saveAl=()=>{try{localStorage[KP+"al"]=JSON.stringify(al)}catch(e){}};
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 const lab=d=>NPM.has(d.m)?DEPM.find(m=>m[0]==d.m)[1]:PER.find(p=>p[0]==d.p)[1]+" "+MET.find(m=>m[0]==d.m)[1];
 const fv=(m,x)=>m=="dr"?x.toFixed(2)+"x":m=="cvd"?(x<0?"-":"+")+"$"+cp(Math.abs(x)):m=="vol"?"$"+cp(x):m=="trd"?String(Math.round(x)):x.toFixed(2)+"%";
@@ -975,9 +974,8 @@ function checkAlerts(A){
  warned=0;const now=Date.now();
  for(const r of al.rules){
   if(!r.on||!r.c.length)continue;
-  const out=[],keys=[],hits=new Set(),sk=srvSkip(r);
+  const out=[],keys=[],hits=new Set();
   for(const c of A){
-   if(sk&&!c.f)continue;   // the 24/7 server is running this rule for Binance spot coins
    const k=r.id+"|"+c.s;if(now-(fired[k]||0)<r.cd*6e4)continue;
    const v=[];let hit=1;   // open interest change reads the 5-minute OI history, so its period does not need to be in the table
    for(const d of r.c){const dm=NPM.has(d.m),oc=d.m=="oic",s=dm||oc?null:stats(c,d.p),x=dm?(d.m=="oip"?oiPct(c):c.dep?c.dep[d.m]:null):oc?oiChg(c,d.p):(s&&s[d.m]);if(x==null||!(d.o==">="?x>=d.v:x<=d.v)){hit=0;break}v.push(lab(d)+" "+fv(d.m,x))}
@@ -1012,7 +1010,6 @@ document.addEventListener("change",e=>{
  if(t.id=="alt"){al.topic=t.value.trim();saveAl()}
  if(t.id=="alon"){al.on=t.checked;saveAl()}
  if(t.id=="alp"){al.pri=+t.value;saveAl()}
- if(t.id=="srvon"){al.srv=t.checked;saveAl();srvSync(1);srvUI();return}
  if(t.dataset.r==null)return;
  const r=al.rules[t.dataset.r];
  if(t.dataset.j!=null){const c=r.c[t.dataset.j];c[f]=f=="o"||f=="m"?t.value:+t.value;if(f=="m")alUI()}
@@ -1031,70 +1028,6 @@ document.addEventListener("click",e=>{
  else return;
  saveAl();alUI();
 });
-
-// 24/7 server (Binance Spot only): the Tracelyt server runs the same rules while this tab is closed.
-// This tab keeps checking by itself until the server has said it is ready, and again whenever the server cannot be reached.
-const SRV=(()=>{try{return localStorage.getItem("tl.srv")||""}catch(e){return""}})()||"https://api.tracelyt.pro";
-const srv={ok:0,ready:false,server:[],browser:[],coins:0,error:"",binance:"",tags:true,fail:"",last:"",ch:"",busy:0,topic:"",t0:Date.now()};let srvT=0;
-const srvWant=()=>!FUT&&!BY&&!!al.srv&&okT(al.topic);
-function srvSkip(r){
- if(FUT||BY||!al.srv||!al.on)return false;
- if(!srv.ok&&!srv.fail&&srvWant()&&Date.now()-srv.t0<15e3)return true;   // the page was just opened: wait for the server's first answer, so a rule is not sent twice
- return srv.ready&&Date.now()-srv.ok<18e4&&srv.server.includes(String(r.id))}
-async function srvCall(path,body){
- const r=await fetch(SRV+path,{method:body?"POST":"GET",body:body?JSON.stringify(body):undefined,headers:body?{"Content-Type":"text/plain"}:undefined,signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});
- let j=null;try{j=await r.json()}catch(e){}return[r.status,j]}
-function srvCoins(){const o=[];try{for(const c of act())if(!c.f&&o.length<1500)o.push(c.s)}catch(e){}return o}
-function srvBody(){return{topic:al.topic,on:!!al.on,pri:al.pri||5,sel:{g:sel.g,inc:sel.inc||"",exc:sel.exc||"",pins:pins},coins:srvCoins(),
- rules:al.rules.map(r=>({id:String(r.id),name:r.name,on:!!r.on,cd:r.cd,c:r.c.map(d=>({p:d.p,m:d.m,o:d.o,v:d.v}))}))}}
-function srvSync(now){if(FUT||BY)return;clearTimeout(srvT);srvT=setTimeout(srvDo,now?0:4000)}
-function srvGot(j){srv.ok=Date.now();srv.ready=!!j.ready&&!!j.running;srv.server=j.server||[];srv.browser=j.browser||[];srv.coins=j.coins||0;srv.error=j.error||"";srv.binance=j.binance||"";srv.tags=j.tags!==false}
-async function srvDo(){
- if(srv.busy){srvSync();return}
- if(srv.topic&&(!al.srv||srv.topic!==al.topic)){   // switched off, or the topic changed: take the old one off the server
-  srv.busy=1;try{await srvCall("/api/alerts/delete",{topic:srv.topic})}catch(e){}
-  srv.busy=0;srv.topic="";srv.last="";srv.ok=0;srv.ready=false;srv.server=[];srv.browser=[]}
- if(!srvWant()){srvUI();return}
- const b=srvBody(),key=JSON.stringify(b);
- if(key===srv.last&&Date.now()-srv.ok<3e5){srvUI();return}
- srv.busy=1;
- try{const[s,j]=await srvCall("/api/alerts/sync",b);
-  if(s===200&&j&&j.ok){srv.topic=b.topic;srv.last=key;srv.ch=b.coins.join();srvGot(j);srv.fail=""}
-  else if(s===429){srv.last="";setTimeout(()=>srvSync(),3e4)}   // too many changes in a minute, try again soon
-  else srv.fail=(j&&j.error)||("the server answered "+s)}
- catch(e){srv.fail="the server could not be reached"}
- srv.busy=0;srvUI();srvRecheck()}
-function srvRecheck(){try{if(all.length)checkAlerts(act())}catch(e){}}   // the answer may change who sends a rule, so look again at once
-async function srvPoll(){
- if(!srvWant()||srv.busy)return;
- if(!srv.topic){srvSync(1);return}   // not on the server yet, or it was not reachable before: try again
- try{const[s,j]=await srvCall("/api/alerts/status?topic="+encodeURIComponent(al.topic)+"&since="+(al.sid||0));
-  if(s===200&&j&&j.ok){
-   if(!j.known){srv.last="";srvSync(1);return}   // the server lost its copy (new server): send it again
-   srvGot(j);srv.fail="";let n=0;
-   for(const e of j.events||[]){const id="s"+e.id;al.sid=Math.max(al.sid||0,e.id);if(hist.some(x=>x.id===id))continue;hist.unshift({id,t:e.t,r:e.r+" (24/7 server)",c:e.c,v:e.v,s:e.s,w:e.w});fresh.add(id);n++}
-   try{localStorage[KP+"al"]=JSON.stringify(al)}catch(e){}
-   if(n){hist.sort((a,b)=>b.t-a.t);if(hist.length>300)hist.length=300;saveH();histUI();pulse($("hn"),"bump");pulse($("hist"),"alert")}
-   if(!j.tags&&srvCoins().join()!==srv.ch){srv.last="";srvSync(1)}   // the server has no categories, so it relies on this tab's coin list
-  }else if(s!==429)srv.fail=(j&&j.error)||("the server answered "+s)}
- catch(e){srv.fail="the server could not be reached"}
- srvUI();srvRecheck()}
-function srvUI(){
- const el=$("srvst");if(!el)return;
- if(FUT||BY){$("srvrow").style.display="none";el.textContent="24/7 server alerts are for Binance Spot only for now. Alerts here run while this tab is open.";return}
- $("srvon").checked=!!al.srv;
- const up=srv.ok&&Date.now()-srv.ok<18e4,n=srv.server.length,pl=n>1?"s":"";let t="";
- if(!al.srv)t="";
- else if(!okT(al.topic))t="Enter your ntfy topic first.";
- else if(!al.on)t="Tick “Alerts on” to start.";
- else if(srv.fail&&!up)t="The server is not reachable ("+srv.fail+"). This tab keeps checking your alerts meanwhile.";
- else if(!srv.ok)t="Connecting to the server…";
- else if(!n&&srv.browser.length)t="Your rules use Depth, which only this tab can check, so nothing runs on the server.";
- else if(!n)t="Add a rule and the server will run it.";
- else if(!srv.ready)t="The server is loading candles for "+(srv.coins||"…")+" coins. Until it is ready, this tab keeps checking."+(srv.binance?" ("+srv.binance+")":"");
- else t="Running on the server 24/7: "+n+" rule"+pl+", "+srv.coins+" coins."+(srv.browser.length?" "+srv.browser.length+" Depth rule"+(srv.browser.length>1?"s":"")+" still need this tab open.":"")+(srv.tags?"":" The server has no Binance categories, so it uses this tab's coin list.")+(srv.error?" Last problem: "+srv.error:"");
- el.textContent=t;el.classList.toggle("neg",!!(al.srv&&al.on&&((srv.fail&&!up)||srv.error)))}
-srvUI();setInterval(srvPoll,6e4);setTimeout(()=>{if(srvWant())srvSync(1)},2500);
 
 // Live stream: Binance pushes 1-minute candle updates, so data flows continuously instead of in bursts; polling stays as a fallback
 let wsKey="",wsList=[],wsFails=0,dirty=false,lastFlush=0,ft=0;
@@ -1338,7 +1271,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.
 setInterval(()=>{const p=$("pulse");if(p&&p.open&&!document.hidden&&all.length&&(!FUT||lastEnd)&&!plBusy&&Date.now()-plT>=(PL.w=="24h"?6e4:FUT?12e4:75e3))plLoad()},3000);
 plCtl();
 // Watchlist pins, saved setups and share image
-const savePins=()=>{try{localStorage[KP+"pin"]=JSON.stringify(pins)}catch(e){}try{srvSync()}catch(e){}};
+const savePins=()=>{try{localStorage[KP+"pin"]=JSON.stringify(pins)}catch(e){}};
 const savePre=()=>{try{localStorage[KP+"pre"]=JSON.stringify(pres)}catch(e){}};
 function note(m){const box=$("toasts");while(box.children.length>=3)box.firstElementChild.remove();const t=document.createElement("div");t.className="toast";t.style.cssText="border-color:var(--line);box-shadow:0 8px 28px #0008";t.textContent=m;box.append(t);setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),300)},2600)}
 function pinUI(){rowMap.forEach((tr,s)=>{const b=tr.querySelector(".pb");if(!b)return;const on=pins.includes(s);b.classList.toggle("on",on);b.textContent=on?"★":"☆";b.title=on?"Unpin":"Pin to top"})}
