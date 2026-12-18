@@ -471,7 +471,8 @@ async function loadList(src){if(src=="idx"||EX.exOf(src)!="binance")return;const
  if(!LIST[src].length)throw new Error("coin list not reachable")}
 // the symbol box opens the search window (chart-ex.js); you can also just start typing anywhere on the chart
 const sq=$("sq");
-function pickSym(src,sym){if(!EX.ok(src)||(src=="idx"?!IDX.has(sym):!okSym(sym)))return;pend=null;const was=sel.src+sel.sym;sel.src=src;sel.sym=sym;
+function pickSym(src,sym){if(!EX.ok(src)||(src=="idx"?!IDX.has(sym):!okSym(sym)))return;rpClose();   // on a phone the list covers the chart: close it whenever a coin is picked, from the search window too
+ pend=null;const was=sel.src+sel.sym;sel.src=src;sel.sym=sym;
  if(src!="idx"&&!EX.tfOk(src,sel.tf)){const t=EX.nearTf(src,sel.tf);toast(EX.srcName(src)+" has no "+TFN[sel.tf]+" candles. Showing "+TFN[t]+" instead.");sel.tf=t}
  if(src=="idx")LASTC.idx=sym;else LASTC.coin={src,sym};SV("c.lastc",LASTC);REC=REC.filter(r=>!(r.src==src&&r.sym==sym));REC.unshift({src,sym});REC=REC.slice(0,6);SV("c.rec",REC);saveSel();if(was==src+sym){ui();return}ui();load();if(src!="idx")EX.list(src).catch(()=>{})}
 sq.addEventListener("mousedown",e=>{e.preventDefault();EX.openSearch("")});

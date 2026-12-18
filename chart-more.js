@@ -1,0 +1,502 @@
+// Tracelyt Technical Analysis: the extra windows and panels.
+// The tool groups with their flyouts, the Settings window and templates, the side panel (Watchlist, Objects, Details), Compare, Replay,
+// the settings window of a single drawing and the right-click menu of a drawing.
+// Everything lives inside this one function, and only the names the page needs are handed out at the bottom.
+(()=>{
+const SHORT={KeyT:"tl",KeyH:"hl",KeyV:"vl",KeyC:"cross",KeyF:"fib",KeyJ:"info"};
+const svgI=k=>`<svg viewBox="0 0 20 20">${TINFO[k]?TINFO[k][1]:""}</svg>`;
+const tName=k=>(TINFO[k]?TINFO[k][0]:k).split(":")[0];
+const LOCK='<svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg>';
+const TRASH='<svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6"/></svg>';
+const pcol=v=>v>=0?"pos":"neg";
+const fvol=v=>v>=1e9?(v/1e9).toFixed(2)+"B":v>=1e6?(v/1e6).toFixed(2)+"M":v>=1e3?(v/1e3).toFixed(1)+"K":Math.round(v)+"";
+
+// ================= tool groups (the left toolbar) =================
+let GT=ST("c.gt",{});if(!GT||typeof GT!="object")GT={};
+const gcur=g=>g.t.includes(GT[g.id])?GT[g.id]:g.t[0];
+function tgBuild(){
+ $("tg").innerHTML=TGROUPS.map(g=>{const cur=gcur(g);
+  return`<div class="tgw"><button class="tb" data-tool="${cur}" data-g="${g.id}" title="${esc(TINFO[cur][0])}">${svgI(cur)}</button>${g.t.length>1?`<span class="tga" data-fly="${g.id}" title="${esc(g.n)}: more tools"></span>`:""}</div>`}).join("")}
+function tgSync(tool){
+ let ch=false;
+ for(const g of TGROUPS){const b=document.querySelector('#tg [data-g="'+g.id+'"]');if(!b)continue;
+  const has=g.t.includes(tool);if(has&&GT[g.id]!==tool){GT[g.id]=tool;ch=true}
+  const cur=gcur(g);if(b.dataset.tool!==cur){b.dataset.tool=cur;b.title=TINFO[cur][0];b.innerHTML=svgI(cur)}
+  b.classList.toggle("on",has)}
+ if(ch)SV("c.gt",GT);
+ fvSync(tool)}
+function tgClick(b){closePops();DR.tool(b.dataset.tool)}
+function flyOpen(gid,anchor){
+ const g=TGROUPS.find(x=>x.id==gid),f=$("fly");if(!g)return;
+ if(f.classList.contains("on")&&f.dataset.g==gid){closePops();return}
+ closePops();const cur=DR.st().tool;f.dataset.g=gid;
+ f.innerHTML=`<div class="gh">${esc(g.n)}</div>`+g.t.map(k=>`<button class="fli ${k==cur?"on":""}" data-ft="${k}" title="${esc(TINFO[k][0])}">${svgI(k)}<span>${esc(tName(k))}</span>${fvStar(k)}</button>`).join("")+
+  (gid=="ann"?`<div class="emo">${EMOJIS.map(e=>`<button data-emo="${e}" class="${e==DR.emo()?"on":""}" title="Use this emoji">${e}</button>`).join("")}</div>`:"");
+ f.classList.add("on");
+ const r=anchor.getBoundingClientRect(),w=f.offsetWidth,h=f.offsetHeight,phone=innerWidth<=760;
+ if(phone){f.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px";f.style.top=Math.min(r.bottom+6,innerHeight-h-8)+"px"}
+ else{f.style.left=(r.right+6)+"px";f.style.top=Math.max(8,Math.min(r.top,innerHeight-h-8))+"px"}}
+
+// ================= favourites: a small bar on the chart with the drawing tools you use most =================
+const FV0=["tl","hl","fib","rect","pos","text"];
+let FV=ST("c.fav",null);FV=Array.isArray(FV)?FV.filter((k,i,a)=>typeof k=="string"&&k!="cur"&&TINFO[k]&&a.indexOf(k)==i).slice(0,30):FV0.slice();
+let FVP=ST("c.fvp",null);if(!FVP||typeof FVP!="object"||!isFinite(FVP.x)||!isFinite(FVP.y))FVP=null;
+let FVZ=ST("c.fvpz",null);if(!FVZ||typeof FVZ!="object"||!isFinite(FVZ.x)||!isFinite(FVZ.y))FVZ=null;
+let ZEN=false;   // focus mode: only the chart and the favourites bar stay on the screen
+const fvOn=()=>{const v=ST("c.fvon","");return v?v=="on":innerWidth>760};
+const fvStar=k=>k=="cur"?"":`<i class="fst ${FV.includes(k)?"on":""}" data-fav="${k}" role="button" aria-label="${FV.includes(k)?"Remove from":"Add to"} the favourites bar" title="${FV.includes(k)?"Remove from the favourites bar":"Add to the favourites bar"}">${FV.includes(k)?"★":"☆"}</i>`;
+function fvBuild(){
+ const b=$("fvb");if(!b)return;
+ $("fvl").innerHTML=FV.length?FV.map(k=>`<button class="fvt" data-fvt="${k}" title="${esc(TINFO[k][0])}" aria-label="${esc(tName(k))}">${svgI(k)}</button>`).join(""):`<span class="fvh">Click the ☆ next to a tool to put it here</span>`;
+ b.classList.toggle("on",ZEN?FV.length>0:fvOn());fvSync(DR.st().tool);fvPlace()}
+function fvSync(tool){
+ document.querySelectorAll("#fvl .fvt").forEach(x=>x.classList.toggle("on",x.dataset.fvt==tool));
+ const t=$("fv");if(t){const on=fvOn();t.classList.toggle("on",on);t.title=on?"Hide the favourites bar":"Show the favourites bar (the tools you starred)"}}
+function fvPlace(){
+ const b=$("fvb"),w=$("cw");if(!b||!w||!b.classList.contains("on"))return;
+ const P=ZEN?FVZ:FVP,W=Math.max(0,w.clientWidth-b.offsetWidth),H=Math.max(0,w.clientHeight-b.offsetHeight);
+ if(!P){
+  if(ZEN){   // focus mode: in the middle at the bottom, just above the time scale
+   b.style.right="auto";b.style.left=Math.round(Math.max(0,(w.clientWidth-(G.padR||72)-b.offsetWidth)/2))+"px";b.style.top=Math.round(Math.max(0,H-40))+"px";return}
+  b.style.left=b.style.top="";b.style.right="";return}
+ b.style.right="auto";b.style.left=Math.round(Math.min(1,Math.max(0,P.x))*W)+"px";b.style.top=Math.round(Math.min(1,Math.max(0,P.y))*H)+"px"}
+// focus mode: the chart and the favourites bar only (the page around them is hidden; Esc or the Exit button come back)
+function zenSet(on){
+ on=!!on;if(on==ZEN)return;ZEN=on;
+ document.body.classList.toggle("zen",on);
+ document.querySelectorAll(".pop.on,#cm.on,#tfd.on,#fly.on").forEach(p=>p.classList.remove("on"));
+ try{parent!==window&&parent.postMessage({t:"zen",on},"*")}catch(e){}
+ const z=$("zenb");if(z)z.classList.toggle("on",on);
+ fvBuild();
+ requestAnimationFrame(()=>{window.dispatchEvent(new Event("resize"));fvPlace()});
+ if(on)toast("Focus mode. Press Esc to bring everything back.",3500)}
+function fvBar(){SV("c.fvon",fvOn()?"off":"on");fvBuild()}
+function fvStarClick(el){
+ const k=el.dataset.fav,i=FV.indexOf(k);
+ if(i<0){if(FV.length>=30){toast("The favourites bar holds up to 30 tools.");return}FV.push(k)}else FV.splice(i,1);
+ SV("c.fav",FV);const on=FV.includes(k);
+ el.classList.toggle("on",on);el.textContent=on?"★":"☆";el.title=on?"Remove from the favourites bar":"Add to the favourites bar";el.setAttribute("aria-label",on?"Remove from the favourites bar":"Add to the favourites bar");
+ if(!fvOn()){SV("c.fvon","on")}
+ fvBuild()}
+function fvDragStart(e){
+ const g=$("fvg"),b=$("fvb"),w=$("cw");if(e.button>0)return;const zz=ZEN;
+ const r=b.getBoundingClientRect(),c=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;
+ try{g.setPointerCapture(e.pointerId)}catch(x){}
+ const mv=ev=>{const W=Math.max(1,c.width-r.width),H=Math.max(1,c.height-r.height);
+  const q={x:Math.min(1,Math.max(0,(ev.clientX-c.left-dx)/W)),y:Math.min(1,Math.max(0,(ev.clientY-c.top-dy)/H))};if(zz)FVZ=q;else FVP=q;fvPlace()};
+ const up=()=>{g.removeEventListener("pointermove",mv);g.removeEventListener("pointerup",up);g.removeEventListener("pointercancel",up);if(zz)SV("c.fvpz",FVZ);else SV("c.fvp",FVP)};
+ g.addEventListener("pointermove",mv);g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up);e.preventDefault()}
+
+// ================= a window in the middle of the page =================
+let MDL=null;
+function mdlShow(html,k){const b=$("mbx");b.className="mbx";b.dataset.k=k||"";b.innerHTML=html;$("mdl").classList.add("on");MDL={k}}
+function mdlClose(){$("mdl").classList.remove("on");$("mbx").innerHTML="";$("mbx").dataset.k="";MDL=null}
+
+// ================= Settings =================
+const ST_TABS=[["sym","Symbol"],["sl","Status line"],["sc","Scales and lines"],["cv","Canvas"],["tp","Templates"]];
+const TZS=[["","Your computer's time zone"],["UTC","UTC"],["Asia/Karachi","Karachi"],["Asia/Dubai","Dubai"],["Asia/Riyadh","Riyadh"],["Asia/Kolkata","India"],["Asia/Dhaka","Dhaka"],["Asia/Singapore","Singapore"],["Asia/Hong_Kong","Hong Kong"],["Asia/Shanghai","Shanghai"],["Asia/Tokyo","Tokyo"],["Australia/Sydney","Sydney"],["Europe/Istanbul","Istanbul"],["Europe/London","London"],["Europe/Berlin","Berlin, Paris"],["America/New_York","New York"],["America/Chicago","Chicago"],["America/Los_Angeles","Los Angeles"]];
+const row=(l,c)=>`<div class="row"><label>${l}</label>${c}</div>`;
+const chk=(k,l,v)=>row(l,`<input type="checkbox" data-u="${k}" ${v?"checked":""}>`);
+const nbx=(k,l,v,a,b)=>row(l,`<input type="number" data-u="${k}" value="${v}" min="${a}" max="${b}" step="1">`);
+const opt=(k,l,o,v,at)=>row(l,`<select ${at||"data-u"}="${k}">${o.map(x=>`<option value="${x[0]}" ${String(x[0])==String(v)?"selected":""}>${esc(x[1])}</option>`).join("")}</select>`);
+const col=(k,l,v,at)=>row(l,`<input type="color" ${at||"data-u"}="${k}" value="${v}">`);
+const LSTY=[[0,"Solid"],[1,"Dashed"],[2,"Dotted"]];
+function stBody(t){
+ if(t=="sym")return`<h4>Numbers</h4>`+opt("prec","Decimals on the price scale",[[-1,"Automatic"]].concat([0,1,2,3,4,5,6,7,8].map(n=>[n,String(n)])),UI.prec)+
+  `<h4>Time</h4>`+opt("tz","Time zone",TZS,UI.tz)+`<p class="note">The time zone changes the times under the chart and the daily reset of VWAP. The candles themselves do not move.</p>`+
+  `<h4>Candles</h4>`+chk("pc","Colour the candles by the previous close (green when the close is above the close of the candle before)",UI.pc)+
+  `<p class="note">Chart type, colours and themes are in <a href="#" data-go="look" style="color:#ffb27a">Chart look</a>.</p>`;
+ if(t=="sl")return`<h4>What the line at the top left shows</h4>`+[["name","Coin, timeframe and market"],["ohlc","Open, high, low, close"],["chg","Change of the candle"],["vol","Volume"],["ind","Indicator values"]].map(r=>row(r[1],`<input type="checkbox" data-us="${r[0]}" ${UI.sl[r[0]]?"checked":""}>`)).join("");
+ if(t=="sc")return`<h4>Price scale</h4>`+opt("scale","Scale type",[["auto","Normal"],["log","Logarithmic"],["pct","Percent"]],UI.scale)+
+  `<p class="note">Percent shows the change from the first candle on the screen. It is switched on by itself while you compare coins.</p>`+
+  `<h4>Lines and labels</h4>`+chk("lastLine","Line at the last price",UI.lastLine)+chk("lastLbl","Label of the last price",UI.lastLbl)+chk("cd","Time left on the candle",UI.cd)+chk("pcl","Line at the previous close",UI.pcl)+chk("hl","High and low price labels",UI.hl)+chk("alLine","Thin dashed line at price alerts (the bell tag on the price scale is always shown)",UI.alLine);
+ if(t=="cv")return`<h4>Background</h4>`+opt("bgG","Type",[[0,"Solid"],[1,"Gradient (top to bottom)"]],UI.bgG?1:0)+col("bg","Colour",AP.bg,"data-ap")+(UI.bgG?col("bg2","Second colour",UI.bg2):"")+
+  `<h4>Grid</h4>`+chk("gridV","Vertical lines",UI.gridV)+chk("gridH","Horizontal lines",UI.gridH)+opt("gridS","Line style",LSTY,UI.gridS)+col("grid","Grid colour",AP.grid,"data-ap")+
+  `<h4>Cursor</h4>`+opt("cs","Crosshair style",LSTY,UI.cs)+row("Crosshair colour",`<span><input type="color" data-u="cc" value="${UI.cc||(TH.light?"#4a5578":"#8b97b8")}"> <button class="chip" data-ccd="1">Default</button></span>`)+
+  `<h4>Pictures</h4>`+chk("shotLogo","Put the Tracelyt logo and name in the corner of saved and copied pictures",UI.shotLogo)+`<h4>Text and margins</h4>`+nbx("fs","Scale text size (px)",UI.fs,8,18)+col("tx","Scale text colour",AP.tx,"data-ap")+nbx("top","Top margin (%)",UI.top,0,40)+nbx("bot","Bottom margin (%)",UI.bot,0,40)+nbx("rb","Empty space on the right (bars)",UI.rb,0,60)+
+  `<h4>Extras</h4>`+chk("cmp","Compact bars: smaller buttons and text (good for a small laptop). Off: the larger buttons",UI.cmp)+chk("volOv","Volume bars on top of the price chart, half see-through (like TradingView). Off: a strip of their own under the prices",UI.volOv)+chk("wm","Watermark: the coin name behind the chart",UI.wm)+chk("rg","Range bar under the chart (1D, 5D, 1M ...)",UI.rg);
+ if(t=="tp"){const T=ST("c.tpl",{}),ks=Object.keys(T);
+  return`<h4>Save the way your chart looks</h4><p class="note" style="margin-top:2px">A template keeps the chart type, colours, these settings and your indicators. It does not keep drawings or the coin.</p>
+   <div class="row"><input type="text" id="tpn" maxlength="30" placeholder="Name of the template" style="flex:1"><button class="chip" data-tps="1">Save</button></div>
+   <h4>Your templates</h4>`+(ks.length?ks.map(k=>`<div class="tpr"><span class="n">${esc(k)}</span><button class="chip" data-tpa="${esc(k)}">Use</button><button class="chip ic" data-tpd="${esc(k)}" title="Delete" aria-label="Delete">${TRASH}</button></div>`).join(""):`<div class="mut" style="padding:6px 0">None yet.</div>`)}
+ return""}
+let stTab="sym";
+function stOpen(tab){
+ if(tab)stTab=tab;
+ mdlShow(`<div class="mh"><b>Settings</b><button class="chip" data-mx="1">Close</button></div><div class="mb"><div class="mt">${ST_TABS.map(t=>`<button data-stt="${t[0]}" class="${t[0]==stTab?"on":""}">${t[1]}</button>`).join("")}</div><div class="mc" id="mcc">${stBody(stTab)}</div></div><div class="mf"><button class="chip" data-str="1">Reset all settings</button><button class="chip on" data-mx="1">Done</button></div>`,"st")}
+function uiApply(){$("rg").style.display=UI.rg?"":"none";document.documentElement.classList.toggle("big",!UI.cmp);size()}
+function uSet(k,v){const o=JSON.parse(JSON.stringify(UI));o[k]=v;uiSet(o);saveUI();uiApply()}
+function tplApply(n){const t=ST("c.tpl",{})[n];if(!t)return;
+ const a=Object.assign({},AP0);for(const k in AP0){const v=t.ap&&t.ap[k];if(typeof AP0[k]=="boolean"){if(typeof v=="boolean")a[k]=v}else if(k=="ct"){if(CTS.includes(v))a.ct=v}else if(HEXC.test(v))a[k]=v}
+ AP=a;uiSet(t.ui);saveUI();IND.setAll(t.ind);apApply(1);uiApply()}
+function stClick(e){
+ const b=e.target.closest("button,a");if(!b)return;
+ if(b.dataset.mx){mdlClose();return}
+ if(b.dataset.stt){stTab=b.dataset.stt;stOpen();return}
+ if(b.dataset.go=="look"){e.preventDefault();mdlClose();popTo("ap");return}
+ if(b.dataset.ccd){uSet("cc","");stOpen();return}
+ if(b.dataset.str){uiSet({});saveUI();AP=Object.assign({},AP0);apApply(1);uiApply();stOpen();toast("Settings are back to the default.");return}
+ if(b.dataset.tps){const n=($("tpn").value||"").trim().slice(0,30),T=ST("c.tpl",{});if(!n){toast("Type a name for the template first.");return}
+  if(!T[n]&&Object.keys(T).length>=20){toast("You can keep up to 20 templates.");return}
+  T[n]={ap:Object.assign({},AP),ui:JSON.parse(JSON.stringify(UI)),ind:IND.list().map(d=>({t:d.t,on:d.on,p:d.p.slice(),c:d.c.slice(),h:d.h}))};SV("c.tpl",T);stOpen();toast("Template saved: "+n);return}
+ if(b.dataset.tpa){tplApply(b.dataset.tpa);toast("Template used: "+b.dataset.tpa);return}
+ if(b.dataset.tpd){const T=ST("c.tpl",{});delete T[b.dataset.tpd];SV("c.tpl",T);stOpen();return}}
+function stInput(e){
+ const i=e.target;
+ if(i.dataset.u!=null){const k=i.dataset.u;let v;
+  if(i.type=="checkbox")v=i.checked;else if(i.type=="number")v=+i.value;else if(k=="bgG")v=i.value=="1";else if(k=="prec"||k=="gridS"||k=="cs")v=+i.value;else v=i.value;
+  if(i.type=="number"&&!isFinite(v))return;
+  if(e.type=="input"&&i.type!="color"&&i.type!="number")return;
+  uSet(k,v);if(k=="bgG"||k=="prec")stOpen()}
+ else if(i.dataset.us){const o=JSON.parse(JSON.stringify(UI));o.sl[i.dataset.us]=i.checked;uiSet(o);saveUI();paint()}
+ else if(i.dataset.ap&&HEXC.test(i.value)){AP[i.dataset.ap]=i.value;apApply(1)}}
+
+// ================= side panel =================
+let RPS=ST("c.rps",{open:false,tab:"wl"});if(!RPS||typeof RPS!="object")RPS={open:false,tab:"wl"};if(!["wl","ob","dt"].includes(RPS.tab))RPS.tab="wl";
+const DEFWL=["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","DOGEUSDT"];
+let WL=[];
+const saveWL=()=>SV("c.wl",WL);
+const WP={};   // last prices of the watchlist coins
+function rpToggle(){RPS.open=!RPS.open;if(innerWidth>760)SV("c.rps",RPS);rpShow()}
+function rpClose(){if(innerWidth<=760&&RPS.open){RPS.open=false;rpShow()}}   // phone only: the list covers the whole chart
+// the list of favourite coins: the + in the search window and Alt+W use these
+const wlHas=(src,sym)=>WL.some(x=>x.src==src&&x.sym==sym);
+function wlToggle(src,sym){if(!src||src=="idx"||!sym)return"";if(wlHas(src,sym)){WL=WL.filter(x=>!(x.src==src&&x.sym==sym));saveWL();if(RPS.open&&RPS.tab=="wl")rpWl();wlLiveSync();return"out"}
+ if(WL.filter(x=>x.sym).length>=60){toast("You can keep up to 60 coins.");return""}WL.push({src,sym});saveWL();if(RPS.open&&RPS.tab=="wl")rpWl();wlFetch();wlLiveSync();return"in"}
+function wlAddCur(){if(sel.src=="idx"){toast("Indexes cannot be added to the list.");return}
+ if(wlHas(sel.src,sel.sym)){toast(nm(sel.sym)+" is already in your list.");return}if(wlToggle(sel.src,sel.sym)=="in")toast(nm(sel.sym)+" added to your list.")}
+// on a phone the favourites list is the first thing you see when the page opens (a link to one coin goes straight to its chart)
+function rpFav(){if(innerWidth>760)return;let deep=false;try{deep=!!sessionStorage["c.deep"];sessionStorage.removeItem("c.deep")}catch(e){}if(deep)return;RPS.open=true;RPS.tab="wl";rpShow()}
+function rpShow(){const p=$("rp");p.classList.toggle("on",!!RPS.open);$("rpt").classList.toggle("on",!!RPS.open);
+ document.querySelectorAll("#rp [data-rt]").forEach(b=>b.classList.toggle("on",b.dataset.rt==RPS.tab));
+ if(RPS.open){rpRender();if(RPS.tab=="wl")wlFetch();else if(RPS.tab=="dt")dtFetch()}
+ wlLiveSync();setTimeout(size,30)}
+function rpRender(){if(!RPS.open)return;if(RPS.tab=="wl")rpWlFrame();else if(RPS.tab=="ob")rpOb();else rpDt()}
+function rpWlFrame(){const c=$("rpc");
+ if(!$("wll")){c.innerHTML=`<div id="wll"></div><div class="wa"><input type="text" id="wla" maxlength="24" placeholder="Coin or section name" autocomplete="off" spellcheck="false"></div><div class="wa" style="padding-top:0"><button class="chip" data-wla="coin">Add coin</button><button class="chip" data-wla="sec">Add section</button></div><div class="wa" style="padding-top:0"><button class="chip" data-wla="find">Search coins</button><button class="chip" data-wla="cur">Add this coin</button></div><div class="wn">The coin is added on the exchange and market you are on (for example Binance Spot or OKX Perpetual). Click a coin to open it. Prices are refreshed every few seconds while this panel is open.</div>`}
+ rpWl()}
+function rpWl(){const L=$("wll");if(!L)return;
+ L.innerHTML=WL.length?WL.map((x,i)=>{
+  if(x.h!==undefined)return`<div class="wh"><span>${esc(x.h)}</span><button class="x" data-wlx="${i}" title="Remove this section" aria-label="Remove">✕</button></div>`;
+  const q=WP[x.src+x.sym],on=x.src==sel.src&&x.sym==sel.sym;
+  return`<div class="wl ${on?"on":""}" data-wls="${i}"><span class="n">${esc(nm(x.sym))}${EX.isFut(x.src)?"<sup>P</sup>":""}${EX.exOf(x.src)!="binance"?`<small class="mut" style="margin-left:4px;font-size:10px">${esc(EX.EXN[EX.exOf(x.src)])}</small>`:""}</span><span class="p">${q?nf(q.p):"…"}</span><span class="c ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${q&&isFinite(q.c)?(q.c>=0?"+":"")+q.c.toFixed(2)+"%":""}</span><button class="x" data-wlx="${i}" title="Remove" aria-label="Remove">✕</button></div>`}).join(""):`<div class="wn">Your watchlist is empty. Add a coin below.</div>`}
+// ---- live prices for the favourites list, like a TradingView watchlist: one websocket per Binance market (spot, perpetual) for all the coins in the list.
+// The other exchanges and any coin the stream has not covered are asked over the normal way every few seconds, with a time limit so one slow answer can never freeze the list.
+let WSEQ=0;
+function wlSet(src,sym,p,c){if(!(p>0))return;const k=src+sym,o=WP[k];WP[k]={p,c:isFinite(c)?c:(o?o.c:NaN),t:Date.now(),v:++WSEQ}}
+const WLV={ws:{},sub:{spot:new Set(),fut:new Set()},tr:{spot:0,fut:0},tt:{},lt:{},msg:0,pt:0,ban:0,bad:{},fl:[],ft:0};
+const wlOn=()=>RPS.open&&RPS.tab=="wl"&&!document.hidden&&VIS;
+const wlLive=()=>Date.now()-WLV.msg<12000;
+function wlWanted(src){const s=new Set();for(const x of WL)if(x.sym&&x.src==src&&/^[A-Z0-9]{2,}$/.test(x.sym))s.add(x.sym.toLowerCase()+"@miniTicker");return s}
+function wlConn(src){
+ if(WLV.ws[src]||WLV.tt[src])return;let w;try{w=new WebSocket(WSU[src])}catch(e){return}
+ WLV.ws[src]=w;WLV.sub[src]=new Set();
+ w.onopen=()=>{if(WLV.ws[src]!==w)return;WLV.tr[src]=0;WLV.lt[src]=Date.now();wlSub(src)};
+ w.onmessage=m=>{try{const d=JSON.parse(m.data).data;if(!d||d.e!=="24hrMiniTicker")return;const o=+d.o,c=+d.c;WLV.msg=WLV.lt[src]=Date.now();wlSet(src,d.s,c,o>0?(c-o)/o*100:NaN);wlSchedule()}catch(e){}};
+ w.onclose=()=>{if(WLV.ws[src]!==w)return;WLV.ws[src]=null;WLV.sub[src]=new Set();if(wlOn()&&wlWanted(src).size)WLV.tt[src]=setTimeout(()=>{WLV.tt[src]=0;if(wlOn())wlConn(src)},Math.min(20000,2000*(++WLV.tr[src])))};
+ w.onerror=()=>{try{w.close()}catch(e){}}}
+function wlSub(src){const w=WLV.ws[src];if(!w||w.readyState!==1)return;const want=wlWanted(src),have=WLV.sub[src],add=[...want].filter(s=>!have.has(s)),del=[...have].filter(s=>!want.has(s));
+ try{if(add.length)w.send(JSON.stringify({method:"SUBSCRIBE",params:add,id:1}));if(del.length)w.send(JSON.stringify({method:"UNSUBSCRIBE",params:del,id:2}))}catch(e){return}
+ WLV.sub[src]=want}
+// the streams run only while the list is on the screen; closing the panel or leaving the page stops them
+function wlLiveSync(){
+ for(const src of["spot","fut"]){
+  if(wlOn()&&wlWanted(src).size){if(!WLV.ws[src])wlConn(src);else wlSub(src)}
+  else{clearTimeout(WLV.tt[src]);WLV.tt[src]=0;const w=WLV.ws[src];if(w){WLV.ws[src]=null;w.onclose=w.onmessage=w.onerror=null;try{w.close()}catch(e){}}WLV.sub[src]=new Set()}}}
+function wlVis(v){wlLiveSync();if(v&&RPS.open&&RPS.tab=="wl")wlFetch()}
+function wlSchedule(){if(WLV.pt)return;WLV.pt=setTimeout(()=>{WLV.pt=0;wlPaint()},250)}
+function wlClearFl(){WLV.ft=0;for(const p of WLV.fl)p.className="p";WLV.fl.length=0}
+// only the numbers that changed are written into the list (no rebuild), and a price that moved flashes green or red for a moment
+function wlPaint(){if(!RPS.open||RPS.tab!="wl")return;const L=$("wll");if(!L)return;if(L.children.length!==WL.length){rpWl();return}
+ for(let i=0;i<WL.length;i++){const x=WL[i];if(x.h!==undefined)continue;const q=WP[x.src+x.sym],r=L.children[i];if(!q||!r||r._v===q.v)continue;
+  const p=r.querySelector(".p"),c=r.querySelector(".c");if(!p||!c)continue;
+  const dir=r._pp!==undefined?(q.p>r._pp?1:q.p<r._pp?-1:0):0;r._v=q.v;r._pp=q.p;
+  const pt=nf(q.p);if(p.textContent!==pt)p.textContent=pt;
+  const ok=isFinite(q.c),ct=ok?(q.c>=0?"+":"")+q.c.toFixed(2)+"%":"",cc="c "+(ok?pcol(q.c):"mut");
+  if(c.textContent!==ct)c.textContent=ct;if(c.className!==cc)c.className=cc;
+  if(dir){p.className="p "+(dir>0?"fu":"fd");WLV.fl.push(p)}}
+ if(WLV.fl.length&&!WLV.ft)WLV.ft=setTimeout(wlClearFl,700);
+ const t=document.querySelector('#rp [data-rt="wl"]');if(t)t.classList.toggle("lv",wlLive())}
+async function wlGet(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+ try{const r=await fetch(u,{cache:"no-store",signal:c.signal});if(r.status==429||r.status==418){WLV.ban=Date.now()+Math.min(300,+r.headers.get("retry-after")||60)*1000;return null}return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(t)}}
+async function wlFetch(){
+ const it=WL.filter(x=>x.sym);if(!it.length)return;const now=Date.now(),jobs=[],gate=now<WLV.ban;
+ const stale=x=>{const k=x.src+x.sym,q=WP[k];return(!q||now-WLV.lt[x.src]>12000||!(WLV.lt[x.src]>0)||now-q.t>20000)&&!(WLV.bad[k]>now)};   // the coins the stream is already giving are not asked again
+ const sp=[...new Set(it.filter(x=>x.src=="spot"&&stale(x)).map(x=>x.sym))],fu=[...new Set(it.filter(x=>x.src=="fut"&&stale(x)).map(x=>x.sym))];
+ const one=async(src,s)=>{for(const h of HOSTS[src]){if(Date.now()<WLV.ban)return;const t=await wlGet(h+"/ticker/24hr?symbol="+s);if(t&&t.symbol){wlSet(src,t.symbol,+t.lastPrice,+t.priceChangePercent);return}}WLV.bad[src+s]=Date.now()+12e4};
+ if(sp.length&&!gate)jobs.push((async()=>{for(const h of HOSTS.spot){if(Date.now()<WLV.ban)return;const a=await wlGet(h+"/ticker/24hr?symbols="+encodeURIComponent(JSON.stringify(sp)));if(Array.isArray(a)){for(const t of a)wlSet("spot",t.symbol,+t.lastPrice,+t.priceChangePercent);return}}
+  await Promise.all(sp.slice(0,30).map(s=>one("spot",s)))})());   // one wrong name makes the batch fail: ask one by one
+ if(!gate)for(const s of fu.slice(0,30))jobs.push(one("fut",s));
+ for(const src of[...new Set(it.map(x=>x.src).filter(s=>EX.exOf(s)!="binance"&&EX.ok(s)))])jobs.push((async()=>{await EX.ticks(src);for(const x of it)if(x.src==src){const t=EX.tick(src,x.sym);if(t&&t.p>0)wlSet(src,x.sym,t.p,t.c)}})());   // the other exchanges: the numbers that came with their coin list
+ await Promise.all(jobs);wlPaint()}
+function wlAdd(kind){const i=$("wla"),v=(i.value||"").trim();if(!v)return;const ws=sel.src=="idx"?"spot":sel.src;
+ if(kind=="sec"){WL.push({h:v.slice(0,24)})}
+ else{let s=v.toUpperCase().replace(/\.P$/,"").replace(/[^A-Z0-9]/g,"");if(!EX.split(s)[1])s+="USDT";if(!okSym(s)){toast("That is not a coin name.");return}
+  if(LIST[ws].length&&!LIST[ws].includes(s)){toast(EX.srcName(ws)+" has no coin called "+s+".");return}
+  if(WL.some(x=>x.src==ws&&x.sym==s)){toast(nm(s)+" is already in the list.");return}if(WL.filter(x=>x.sym).length>=60){toast("You can keep up to 60 coins.");return}WL.push({src:ws,sym:s})}
+ i.value="";saveWL();rpWl();wlFetch();wlLiveSync()}
+// objects: drawings and indicators on this chart
+function rpOb(){const c=$("rpc"),dr=DR.items().reverse(),ind=IND.list();let h="";
+ h+=`<div class="wh"><span>Drawings (${dr.length})</span></div>`;
+ h+=dr.length?dr.map(d=>`<div class="ob ${d.sel?"on":""} ${d.hid?"off":""}" data-obd="${d.id}"><i style="background:${d.c}"></i><span class="n">${esc(d.x?d.name+": "+d.x:d.name)}</span><button data-obh="${d.id}" class="${d.hid?"":"on"}" title="Show or hide" aria-label="Show or hide">${EYE}</button><button data-obl="${d.id}" class="${d.lk?"on":""}" title="Lock" aria-label="Lock">${LOCK}</button><button data-obx="${d.id}" title="Delete" aria-label="Delete">${TRASH}</button></div>`).join(""):`<div class="wn">No drawings on this coin yet.</div>`;
+ h+=`<div class="wh"><span>Indicators (${ind.length})</span></div>`;
+ h+=ind.length?ind.map(d=>`<div class="ob ${d.on?"":"off"}" data-obi="${d.id}"><i style="background:${d.c[0]}"></i><span class="n">${esc(IND.label(d))}</span><button data-obit="${d.id}" class="${d.on?"on":""}" title="Show or hide" aria-label="Show or hide">${EYE}</button><button data-obix="${d.id}" title="Remove" aria-label="Remove">${TRASH}</button></div>`).join(""):`<div class="wn">No indicators.</div>`;
+ if(CMP.length){h+=`<div class="wh"><span>Compared coins (${CMP.length})</span></div>`+CMP.map(m=>`<div class="ob" data-obc="${m.id}"><i style="background:${m.col}"></i><span class="n">${esc(nm(m.sym))}${EX.isFut(m.src)?".P":""}</span><button data-obcx="${m.id}" title="Remove" aria-label="Remove">${TRASH}</button></div>`).join("")}
+ c.innerHTML=h}
+let DTX=null;
+async function dtFetch(){if(sel.src=="idx")return;const key=sel.src+sel.sym;let ok=null;
+ if(EX.exOf(sel.src)!="binance"){await EX.ticks(sel.src);const t=EX.tick(sel.src,sel.sym);if(key==sel.src+sel.sym){DTX=t?{symbol:sel.sym,ex:1,lastPrice:t.p,priceChangePercent:t.c,highPrice:t.h,lowPrice:t.l,quoteVolume:t.v}:{symbol:sel.sym,ex:2};if(RPS.open&&RPS.tab=="dt")rpDt()}return}
+ for(const h of HOSTS[sel.src]){try{const r=await fetch(h+"/ticker/24hr?symbol="+sel.sym);if(!r.ok)continue;ok=await r.json();break}catch(e){}}
+ if(ok&&ok.symbol&&key==sel.src+sel.sym){DTX=ok;if(RPS.open&&RPS.tab=="dt")rpDt()}}
+function rpDt(){const c=$("rpc"),t=DTX&&DTX.symbol==sel.sym?DTX:null;
+ if(sel.src=="idx"){c.innerHTML=`<div class="dt"><div class="big">${esc(nm(sel.sym))}</div><div class="mut">${esc(IDX.desc(sel.sym))}</div><div class="wn" style="padding:10px 0">This chart is calculated by Tracelyt from the 125 biggest coins (their supply from CoinGecko and their candles from Binance). Coins that Binance does not list move together with the other altcoins, and stablecoins are kept at their size. It is close to the real market, but it is not the same calculation as other sites, so small differences are normal. Coin details, alerts and the watchlist work on coins only.</div></div>`;return}
+ if(!t){c.innerHTML=`<div class="dt"><div class="big">${esc(nm(sel.sym))}</div><div class="mut">${esc(EX.lbl(sel.src,sel.sym))} · ${esc(EX.srcName(sel.src))}</div><div class="wn" style="padding:10px 0">Loading the details of this coin…</div></div>`;return}
+ if(t.ex){const f=x=>x!=null&&isFinite(x)&&x>0,r=(a,b)=>`<div class="row"><span class="mut">${a}</span><span>${b}</span></div>`,ch=t.priceChangePercent;
+  c.innerHTML=`<div class="dt"><div class="big">${esc(nm(sel.sym))} ${f(t.lastPrice)?`<span class="${isFinite(ch)?pcol(ch):"mut"}" style="font-size:15px">${nf(t.lastPrice)}</span>`:""}</div><div class="mut">${esc(EX.lbl(sel.src,sel.sym))} · ${esc(EX.srcName(sel.src))} · last 24 hours</div>
+   <div style="margin-top:8px">${t.ex==2?`<div class="wn">This exchange did not give 24 hour numbers for this coin.</div>`:r("Change",isFinite(ch)?`<b class="${pcol(ch)}">${ch>=0?"+":""}${ch.toFixed(2)}%</b>`:"not given")+(f(t.highPrice)?r("High",nf(t.highPrice)):"")+(f(t.lowPrice)?r("Low",nf(t.lowPrice)):"")+(f(t.quoteVolume)?r("Volume (quote)","$"+fvol(t.quoteVolume)):"")}</div></div>`;return}
+ const ch=+t.priceChangePercent,r=(a,b)=>`<div class="row"><span class="mut">${a}</span><span>${b}</span></div>`;
+ c.innerHTML=`<div class="dt"><div class="big">${esc(nm(sel.sym))} <span class="${pcol(ch)}" style="font-size:15px">${nf(+t.lastPrice)}</span></div><div class="mut">${esc(EX.lbl(sel.src,sel.sym))} · ${esc(EX.srcName(sel.src))} · last 24 hours</div>
+  <div style="margin-top:8px">${r("Change",`<b class="${pcol(ch)}">${ch>=0?"+":""}${ch.toFixed(2)}% (${nf(+t.priceChange)})</b>`)}${r("High",nf(+t.highPrice))}${r("Low",nf(+t.lowPrice))}${r("Open",nf(+t.openPrice))}${r("Volume (USDT)","$"+fvol(+t.quoteVolume))}${r("Volume ("+esc(nm(sel.sym))+")",fvol(+t.volume))}${r("Trades",(+t.count).toLocaleString())}</div></div>`}
+function moreSync(){if(!RPS.open)return;if(RPS.tab=="ob")rpOb();else if(RPS.tab=="wl")rpWl()}
+function panelClick(e){
+ const b=e.target.closest("button,.wl,.ob");if(!b)return;const d=b.dataset;
+ if(d.rt){RPS.tab=d.rt;SV("c.rps",RPS);rpShow();return}
+ if(d.wla=="find"){EX.openSearch("");return}
+ if(d.wla=="cur"){wlAddCur();return}
+ if(d.wla){wlAdd(d.wla);return}
+ if(d.wlx!=null){e.stopPropagation();WL.splice(+d.wlx,1);saveWL();rpWl();wlLiveSync();return}
+ if(d.wls!=null){const x=WL[+d.wls];if(x&&x.sym){if(innerWidth<=760){RPS.open=false;rpShow()}pickSym(x.src,x.sym)}return}
+ if(d.obh){e.stopPropagation();const x=DR.find(d.obh);if(x)DR.field(x.id,"hid",!x.hid);return}
+ if(d.obl){e.stopPropagation();const x=DR.find(d.obl);if(x)DR.field(x.id,"lk",!x.lk);return}
+ if(d.obx){e.stopPropagation();DR.del(d.obx);return}
+ if(d.obit){e.stopPropagation();const m=IND.toggle(d.obit);if(m)toast(m);return}
+ if(d.obix){e.stopPropagation();IND.remove(d.obix);return}
+ if(d.obcx){e.stopPropagation();cmpDel(d.obcx);return}
+ if(d.obd){const x=DR.find(d.obd);if(x){if(x.hid)DR.field(x.id,"hid",false);DR.select(x.id)}return}
+ if(d.obi){popTo("ip");return}}
+
+// ================= Compare =================
+const CCOL=["#ff8a2a","#b388ff","#2fd18b"];
+let CP=[];
+const saveCP=()=>SV("c.cmp",CMP.map(m=>({src:m.src,sym:m.sym,col:m.col})));
+let cmpId=0,cmpGen=0;
+async function cmpFill(m,gen){   // fetch the closes of the compared coin so they cover the candles on the screen
+ try{let a=await getK(m.src,m.sym,sel.tf,1000);if(gen!==cmpGen)return;for(const k of a)m.map.set(k.t,k.c);
+  let first=a.length?a[0].t:0,pages=0;
+  while(first>K[0].t&&pages<30&&a.length>=999){a=await getK(m.src,m.sym,sel.tf,1000,first-1);if(gen!==cmpGen||!a.length)break;for(const k of a)m.map.set(k.t,k.c);first=a[0].t;pages++}
+  m.err=false}catch(e){m.err=true}
+ if(gen===cmpGen)paint()}
+function cmpAdd(src,sym){sym=(sym||"").toUpperCase().replace(/\.P$/,"").replace(/[^A-Z0-9]/g,"");if(!EX.split(sym)[1])sym+="USDT";
+ if(!okSym(sym)){toast("That is not a coin name.");return}
+ if(LIST[src].length&&!LIST[src].includes(sym)){toast(EX.srcName(src)+" has no coin called "+sym+".");return}
+ if(sym==sel.sym&&src==sel.src){toast("That is the coin you are looking at.");return}
+ if(CMP.some(m=>m.src==src&&m.sym==sym)){toast(nm(sym)+" is already compared.");return}
+ if(CMP.length>=3){toast("You can compare up to 3 coins. Remove one first.");return}
+ const used=CMP.map(m=>m.col),m={id:"c"+(++cmpId),src,sym,col:CCOL.find(c=>!used.includes(c))||CCOL[0],map:new Map(),cb:null};
+ CMP.push(m);saveCP();cmpFill(m,cmpGen);cmpRender();paint();if(RPS.open)moreSync()}
+function cmpDel(id){const i=CMP.findIndex(m=>m.id==id);if(i<0)return;CMP.splice(i,1);saveCP();cmpRender();paint();if(RPS.open)moreSync()}
+function cmpReload(){   // the main coin or timeframe changed: fetch the compared coins again
+ if(CP&&CP.length&&!CMP.length){for(const x of CP)CMP.push({id:"c"+(++cmpId),src:x.src,sym:x.sym,col:HEXC.test(x.col)?x.col:CCOL[CMP.length%3],map:new Map(),cb:null});CP=null}
+ cmpGen++;for(let i=CMP.length-1;i>=0;i--)if(CMP[i].src==sel.src&&CMP[i].sym==sel.sym)CMP.splice(i,1);
+ for(const m of CMP){m.map=new Map();m.cb=null;cmpFill(m,cmpGen)}saveCP();if(RPS.open)moreSync()}
+function cmpMore(){const gen=cmpGen;for(const m of CMP)cmpFill(m,gen)}   // older candles were loaded: fetch the same for the compared coins
+async function cmpPoll(){if(!CMP.length||!K.length||document.hidden||MS.rpOn)return;const gen=cmpGen;
+ for(const m of CMP){try{const a=await getK(m.src,m.sym,sel.tf,2);if(gen!==cmpGen)return;for(const k of a)m.map.set(k.t,k.c)}catch(e){}}paint()}
+function cmpText(i){const k=K[i];if(!k||!CMP.length)return"";let h="";
+ for(const m of CMP){const v=m.map.get(k.t);h+=`<br><span style="color:${m.col}">${esc(nm(m.sym))}${EX.isFut(m.src)?".P":""} <b>${v!=null?nf(v):m.err?"no data":"…"}</b></span>`}return h}
+function cmpRender(){const p=$("cmp");
+ p.innerHTML=`<div class="ph"><b>Compare</b><button class="chip" id="cmx">Close</button></div>
+  <p class="mut" style="margin:8px 0 2px">Draw other coins on the same chart. The scale changes to percent, so you can see which coin moved more.</p>
+  <div class="sec">Add a coin</div><div class="opts"><input type="text" id="cmi" maxlength="24" placeholder="For example ETH" autocomplete="off" spellcheck="false" style="flex:1;min-width:100px;text-transform:uppercase"><select id="cms">${EX.SRCS.map(s=>`<option value="${s}">${esc(EX.srcName(s))}</option>`).join("")}</select><button class="chip" id="cma">Add</button></div>
+  <div class="sec">On this chart</div>`+(CMP.length?CMP.map(m=>`<div class="irow"><i style="width:12px;height:12px;border-radius:50%;background:${m.col};display:inline-block"></i><span class="nm">${esc(nm(m.sym))}${m.src!="spot"?` <small class='mut'>${esc(EX.srcName(m.src))}</small>`:""}</span><button class="chip ic" data-cmd="${m.id}" title="Remove" aria-label="Remove">${XI}</button></div>`).join(""):`<div class="mut" style="padding:6px 0">None. Only the coin you are looking at is drawn.</div>`);
+ if($("cms"))$("cms").value=sel.src=="idx"?"spot":sel.src}
+function cmpClick(e){const b=e.target.closest("button");if(!b)return;
+ if(b.id=="cmx")closePops();else if(b.id=="cma"){const v=$("cmi").value.trim();if(v)cmpAdd($("cms").value,v)}else if(b.dataset.cmd)cmpDel(b.dataset.cmd)}
+
+// ================= Replay =================
+const RP={full:null,i:0,tm:0,sp:1000};
+function rpBar(){const b=$("rpb");
+ if(!MS.rpOn){b.classList.remove("on");b.innerHTML="";return}
+ const t=K.length?fmtDT(K[K.length-1].t):"";
+ b.innerHTML=`<b>Replay</b><span class="mut" id="rpt2">${esc(t)}</span><button class="chip ic" data-rb="back" title="One candle back" aria-label="Back"><svg viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6M5 4v12"/></svg></button><button class="chip ic" data-rb="play" title="Play or pause" aria-label="Play">${RP.tm?'<svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12"/></svg>':'<svg viewBox="0 0 20 20"><path d="M6 4l9 6-9 6z"/></svg>'}</button><button class="chip ic" data-rb="fwd" title="One candle forward" aria-label="Forward"><svg viewBox="0 0 20 20"><path d="M8 4l6 6-6 6M15 4v12"/></svg></button><select id="rps" title="Speed"><option value="2000">1 candle / 2 s</option><option value="1000">1 candle / s</option><option value="330">3 candles / s</option><option value="100">10 candles / s</option></select><button class="chip" data-rb="exit">Exit replay</button>`;
+ $("rps").value=String(RP.sp);b.classList.add("on")}
+function rpStart(){
+ if(MS.rpOn||MS.rp=="pick"){rpStop();return}
+ if(!K.length){toast("Wait until the candles are loaded.");return}
+ closePops();MS.rp="pick";paint();toast("Replay: click the candle where the replay should start. Press Esc to cancel.",6000)}
+function rpPick(x){
+ const i=Math.round(fx(x));if(i<5||i>K.length-2){toast(i>K.length-2?"Pick an earlier candle. The replay goes forward from there.":"Pick a candle that has a few candles before it.");return}
+ stopLive();RP.full=K.slice();K=RP.full.slice(0,i+1).map(k=>Object.assign({},k,{x:true}));RP.i=i;MS.rp="";MS.rpOn=true;V.man=null;V.vr=K.length-1+Math.round(V.n*.15);rpBar();paint();drUI(true)}
+function rpStep(d){
+ if(!MS.rpOn)return;
+ if(d>0){if(RP.i>=RP.full.length-1){rpPause();toast("The replay reached the latest candle.");return}
+  const L=K.length;RP.i++;K.push(Object.assign({},RP.full[RP.i],{x:true}));if(V.vr>=L-1&&V.vr<=L+Math.round(V.n*.3)+1)V.vr+=1}
+ else{if(K.length<8)return;K.pop();RP.i--;if(V.vr>K.length+Math.round(V.n*.3))V.vr=K.length-1+Math.round(V.n*.15)}
+ const t=$("rpt2");if(t&&K.length)t.textContent=fmtDT(K[K.length-1].t);paint()}
+function rpPause(){clearInterval(RP.tm);RP.tm=0;if(MS.rpOn)rpBar()}
+function rpPlay(){if(RP.tm){rpPause();return}RP.tm=setInterval(()=>rpStep(1),RP.sp);rpBar()}
+function rpStop(silent){   // silent: the page is loading another coin or timeframe anyway
+ const was=MS.rpOn;clearInterval(RP.tm);RP.tm=0;
+ if(MS.rp=="pick")MS.rp="";
+ if(was){MS.rpOn=false;K=RP.full||K;RP.full=null;rpBar();if(!silent){load();return}}
+ paint()}
+function rbClick(e){const b=e.target.closest("[data-rb]");if(!b)return;const a=b.dataset.rb;
+ if(a=="back"){rpPause();rpStep(-1)}else if(a=="fwd"){rpPause();rpStep(1)}else if(a=="play")rpPlay();else if(a=="exit")rpStop()}
+
+// ================= settings window of one drawing =================
+let DSID=null,DSTAB="st";
+const dtl=t=>{const d=new Date(t);return d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate())+"T"+two(d.getHours())+":"+two(d.getMinutes())};
+function dsPts(d){const T=TOOLS[d.k];
+ if(T)return d.q.map((q,i)=>[T.n>1?"Point "+(i+1):"Point",q.t,q.p,i]);
+ if(d.k=="hl")return[["Price",d.a.t,d.a.p,0,"p"]];if(d.k=="vl")return[["Time",d.a.t,d.a.p,0,"t"]];
+ if(d.k=="brush")return[];
+ if(d.k=="pos")return[["Entry",d.a.t,d.a.p,0],["Target",d.b.t,d.b.p,1]];
+ return d.b?[["Point 1",d.a.t,d.a.p,0],["Point 2",d.b.t,d.b.p,1]]:[["Point",d.a.t,d.a.p,0]]}
+// ---- small pieces used by the settings window of a drawing ----
+const chk2=(k,l,v)=>row(l,`<input type="checkbox" data-df="${k}" ${v?"checked":""}>`);
+const dsSel=(k,l,o,v,ty)=>row(l,`<select data-df="${k}" data-ty="${ty||"n"}">${o.map(x=>`<option value="${x[0]}" ${String(x[0])==String(v)?"selected":""}>${esc(x[1])}</option>`).join("")}</select>`);
+const pct=v=>Math.round(v*100);
+const dsCol=(k,l,v)=>row(l,`<input type="color" data-df="${k}" value="${v}">`);
+const dsRng=(ok,o)=>`<input type="range" data-df="${ok}" min="0" max="100" value="${pct(o)}" title="How strong the colour is"><b class="pc">${pct(o)}%</b>`;
+// a colour, with a slider for how see-through it is, and (when sk is given) a switch in front of it
+const dsCop=(l,ck,c,ok,o,sk,on)=>row(l,`<span class="cc">${sk?`<input type="checkbox" data-df="${sk}" ${on?"checked":""}>`:""}<input type="color" data-df="${ck}" value="${c}">${ok?dsRng(ok,o):""}</span>`);
+const dsNum=(k,l,v,a,b,st)=>row(l,`<input type="number" data-df="${k}" value="${v}" min="${a}" max="${b}" step="${st||1}">`);
+const opts=(a,v,suf)=>{a=a.slice();if(!a.includes(v))a.push(v);a.sort((x,y)=>x-y);return a.map(n=>[n,n+suf])};
+const WOP=w=>opts([1,2,3,4,5,6],w,w==1?" px":" px"),SZOP=s=>opts([10,11,12,13,14,16,18,20,24,28,32,40,48],s," px");
+const FAD={fib:.07,pos:.16,chan:.1,reg:.1,gbox:.06,disj:.1,drange:.1,xabcd:.1,hs:.1,tri:.1,pitch:.08};
+const LINEK=["tl","ray","arrow","ext"],TXTK=["tl","ray","arrow","ext","info","angle","hl","hray","vl","rect","ell","gbox","tri3","rrect","prange"],LBK=["reg","gfan","xabcd","abcd","tri"];
+const labelable=d=>TXTK.includes(d.k);
+const lineRows=d=>dsCop("Line colour","c",d.c,"lo",lca(d))+dsSel("w","Line width",WOP(d.w),d.w)+dsSel("s","Line style",LSTY,d.s);
+const bgRows=(d,l,def)=>dsCop(l||"Background","fc",HEXC.test(d.fc||"")?d.fc:d.c,"fa",typeof d.fa=="number"?d.fa:def,"fb",d.fb!==false);
+const fvRows=d=>{const L=fibAll(d);return`<h4>Levels</h4><div class="fvs">`+L.map((q,i)=>`<div class="fv"><input type="checkbox" data-fv="on" data-i="${i}" ${q[1]?"checked":""}><input type="number" data-fv="v" data-i="${i}" value="${q[0]}" step="any" min="-100" max="100"><input type="color" data-fv="c" data-i="${i}" value="${HEXC.test(q[2]||"")?q[2]:"#8b97b8"}"><button class="chip" data-fvdel="${i}" title="Remove this level">×</button></div>`).join("")+`</div><div class="fvb"><button class="chip" data-fvadd="1">+ Add a level</button> <button class="chip" data-fvreset="1">Back to the usual levels</button></div>`};
+function dsStyle(d){const T=TOOLS[d.k],k=d.k;let h="";
+ if(LINEK.includes(k)){h+=lineRows(d)+`<h4>Ends</h4>`+chk2("el","Extend to the left",dfl(d,"el"))+chk2("er","Extend to the right",dfl(d,"er"))+dsSel("c1","Start",[[0,"Normal"],[1,"Arrow"]],dfl(d,"c1")?1:0,"b")+dsSel("c2","End",[[0,"Normal"],[1,"Arrow"]],dfl(d,"c2")?1:0,"b")+
+  `<h4>Show</h4>`+chk2("lp","Price labels",!!d.lp)+chk2("lm","Point in the middle",!!d.lm)+chk2("st","Numbers (change, bars, angle)",!!d.st)}
+ else if(k=="hl")h+=lineRows(d)+chk2("lp","Price label on the scale",d.lp!==false);
+ else if(k=="hray")h+=lineRows(d)+chk2("lp","Price label on the scale",!!d.lp);
+ else if(k=="vl"||k=="cross")h+=lineRows(d);
+ else if(k=="chan")h+=lineRows(d)+chk2("md","Middle line",dfl(d,"md"))+`<h4>Fill</h4>`+bgRows(d,"Background",.1)+`<h4>Ends</h4>`+chk2("el","Extend to the left",dfl(d,"el"))+chk2("er","Extend to the right",dfl(d,"er"));
+ else if(k=="rect")h+=dsCop("Border","c",d.c,"lo",lca(d),"bd",d.bd!==false)+dsSel("w","Border width",WOP(d.w),d.w)+dsSel("s","Border style",LSTY,d.s)+bgRows(d,"Background",.12)+`<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("er","Extend to the right",!!d.er);
+ else if(k=="fib"){h+=dsCop("Trend line","c",d.c,null,0,"fl",d.fl!==false)+dsSel("fw","Trend line width",WOP(d.fw||1),d.fw||1)+dsSel("fs","Trend line style",LSTY,d.fs==null?1:d.fs)+
+   `<h4>Level lines</h4>`+row("Opacity",`<span class="cc">${dsRng("lo",lca(d))}</span>`)+dsSel("lw","Width",WOP(d.lw||1),d.lw||1)+dsSel("ls","Style",LSTY,d.ls||0)+
+   `<h4>Fill</h4>`+row("Background between the levels",`<span class="cc"><input type="checkbox" data-df="fb" ${d.fb!==false?"checked":""}>${dsRng("fa",typeof d.fa=="number"?d.fa:.07)}</span>`)+
+   `<h4>Labels</h4>`+chk2("fvl","Show the level numbers",d.fvl!==false)+chk2("fpr","Show the prices",d.fpr!==false)+dsSel("fbp","Put them on the",[[0,"Left"],[1,"Right"]],d.fbp?1:0)+chk2("rv","Count the levels the other way round",!!d.rv)+
+   `<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("erx","Extend to the right",!!(d.er||d.ext))+fvRows(d)}
+ else if(k=="reg"){h+=dsSel("w","Line width",WOP(d.w),d.w)+dsCop("Base line","rcb",HEXC.test(d.rcb||"")?d.rcb:d.c,"lo",lca(d),"rbs",d.rbs!==false)+dsCop("Upper line","rcu",HEXC.test(d.rcu||"")?d.rcu:d.c,null,0,"rus",d.rus!==false)+dsCop("Lower line","rcl",HEXC.test(d.rcl||"")?d.rcl:d.c,null,0,"rls",d.rls!==false)+
+   dsNum("dvu","Upper distance (σ)",d.dvu==null?2:d.dvu,.1,10,.1)+dsNum("dvl","Lower distance (σ)",d.dvl==null?2:d.dvl,.1,10,.1)+dsCol("c","Text colour",d.c)+bgRows(d,"Background",.1)+chk2("lb","Show the upper distance",d.lb!==false)+chk2("rr","Show Pearson's R",!!d.rr)+`<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("er","Extend to the right",!!d.er)}
+ else if(k=="pos"){h+=dsCol("pc1","Profit colour",HEXC.test(d.pc1||"")?d.pc1:AP.up)+dsCol("pc2","Loss colour",HEXC.test(d.pc2||"")?d.pc2:AP.dn)+row("Background strength",`<span class="cc">${dsRng("fa",typeof d.fa=="number"?d.fa:.16)}</span>`)+
+   `<h4>Position size</h4>`+dsNum("acc","Account size ($)",d.acc==null?1000:d.acc,0,1e9,10)+dsNum("rk","Risk (% of the account)",d.rk==null?1:d.rk,0,100,.1)+chk2("pcm","Compact (hide the size line)",!!d.pcm)}
+ else if(k=="text"||(T&&T.text&&!T.emo)){h+=row("Text",`<input type="text" data-df="x" maxlength="80" value="${esc(d.x||"")}" style="width:210px">`)+dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:d.c)+dsSel("ts","Text size",SZOP(d.ts||12),d.ts||12)+chk2("tb","Bold",d.tb!==false)+chk2("ti","Italic",!!d.ti)+
+   dsCop("Background","fc",HEXC.test(d.fc||"")?d.fc:"#1c2433","fa",typeof d.fa=="number"?d.fa:1,"fb",d.fb!==false)+dsCop("Border","bc",HEXC.test(d.bc||"")?d.bc:d.c,null,0,"bd",d.bd!==false)}
+ else if(k=="plabel")h+=dsCol("c","Colour",d.c)+dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:"#ffffff");
+ else if(k=="emoji")h+=row("Emoji",`<select data-df="x">${EMOJIS.map(e=>`<option ${e==d.x?"selected":""}>${e}</option>`).join("")}</select>`)+row("Size (px)",`<input type="number" data-df="ft" min="10" max="64" value="${d.ft||26}">`);
+ else if(k=="brush")h+=dsCol("c","Colour",d.c)+row("Opacity",`<span class="cc">${dsRng("lo",typeof d.lo=="number"?d.lo:d.hi?.32:1)}</span>`)+dsSel("w","Width",WOP(d.w),d.w)+(d.hi?"":dsSel("s","Style",LSTY,d.s))+(d.hi?`<p class="note">This is the highlighter: a wide see-through brush.</p>`:"");
+ else{ // every other tool: line, optional background, optional labels
+  h+=lineRows(d);
+  if(T&&T.fill&&k!="plabel")h+=bgRows(d,"Background",FAD[k]||.12);
+  if(LBK.includes(k)&&k!="reg")h+=chk2("lb","Show the labels",d.lb!==false);
+  if(T&&T.ext&&k!="fib")h+=chk2("ext","Draw the lines on to the right edge",!!d.ext);
+  if(T&&T.lv)h+=fvRows(d);}
+ return h||`<p class="note">This drawing has no style settings.</p>`}
+function dsTextTab(d){return row("Text",`<input type="text" data-df="lt" maxlength="80" value="${esc(d.lt||"")}" style="width:210px" placeholder="Write on the drawing">`)+
+ dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:d.c)+dsSel("ts","Size",SZOP(d.ts||12),d.ts||12)+chk2("tb","Bold",d.tb!==false)+chk2("ti","Italic",!!d.ti)+
+ dsSel("th","Left / right",[[0,"Left"],[1,"Centre"],[2,"Right"]],d.th==null?1:d.th)+dsSel("tv","Up / down",[[0,"Above"],[1,"On the line"],[2,"Below"]],d.tv==null?0:d.tv)+
+ `<p class="note">On a line the text follows the line. On a box it goes inside the box.</p>`}
+function dsBody(d,t){
+ if(t=="st")return dsStyle(d);
+ if(t=="tx")return dsTextTab(d);
+ if(t=="co"){const P=dsPts(d);if(!P.length)return`<p class="note">A free-hand brush stroke has no coordinates.</p>`;
+  let h=`<p class="note" style="margin-top:4px">Times are shown in your computer's time zone.</p>`;
+  for(const p of P){h+=`<h4>${esc(p[0])}</h4>`;if(p[4]!="t")h+=row("Price",`<input type="number" data-dp="${p[3]}" value="${+p[2].toPrecision(10)}" step="any">`);if(p[4]!="p")h+=row("Date and time",`<input type="datetime-local" data-dt="${p[3]}" value="${dtl(p[1])}">`)}
+  if(d.k=="pos")h+=`<h4>Stop</h4>`+row("Price",`<input type="number" data-dsp="1" value="${+d.sp.toPrecision(10)}" step="any">`);
+  return h}
+ if(t=="vi"){const all=!d.tfs;
+  return`<h4>Where to show it</h4>`+row("Show on every timeframe",`<input type="checkbox" data-tfall="1" ${all?"checked":""}>`)+`<div class="tfs">${TFS.map(f=>`<label class="chip ${all||d.tfs.includes(f)?"on":""}" style="cursor:pointer"><input type="checkbox" data-tf1="${f}" ${all||d.tfs.includes(f)?"checked":""} style="display:none">${TFN[f]}</label>`).join("")}</div>`+
+   `<h4>State</h4>`+row("Hide this drawing",`<input type="checkbox" data-df="hid" ${d.hid?"checked":""}>`)+row("Lock it (cannot be moved)",`<input type="checkbox" data-df="lk" ${d.lk?"checked":""}>`)}
+ return""}
+function dsOpen(id,tab){const d=DR.find(id);if(!d)return;DSID=id;if(tab)DSTAB=tab;if(DSTAB=="tx"&&!labelable(d))DSTAB="st";
+ const tabs=[["st","Style"]].concat(labelable(d)?[["tx","Text"]]:[],[["co","Coordinates"],["vi","Visibility"]]),has=DR.tplHas(id);
+ mdlShow(`<div class="mh"><b>${esc(DR.nameOf(d))}</b><button class="chip" data-mx="1">Close</button></div><div class="mb"><div class="mt">${tabs.map(t=>`<button data-dst="${t[0]}" class="${t[0]==DSTAB?"on":""}">${t[1]}</button>`).join("")}</div><div class="mc">${dsBody(d,DSTAB)}</div></div><div class="mf"><span><select data-tpl="1" title="Keep this look for the next drawings of this tool"><option value="">Template</option><option value="save">Save this look as the usual one</option>${has?`<option value="use">Use my usual look here</option><option value="clear">Forget my usual look</option>`:""}<option value="reset">Back to the original look</option></select> <button class="chip" data-dsa="clone">Clone</button> <button class="chip" data-dsa="front" title="Draw it on top of the others">To front</button> <button class="chip" data-dsa="back" title="Draw it below the others">To back</button> <button class="chip del" data-dsa="del">Delete</button></span><button class="chip on" data-mx="1">Done</button></div>`,"ds")}
+function dsClick(e){const b=e.target.closest("button");if(!b||!DSID)return;const d=b.dataset;
+ if(d.mx){mdlClose();return}
+ if(d.dst){DSTAB=d.dst;dsOpen(DSID);return}
+ if(d.fvdel!=null){const o=DR.find(DSID),L=fibAll(o),n=+d.fvdel;if(L.length<2){toast("Keep at least one level.");return}L.splice(n,1);DR.field(DSID,"fv",L);dsOpen(DSID);return}
+ if(d.fvadd){const o=DR.find(DSID),L=fibAll(o);if(L.length>=24){toast("You can have up to 24 levels.");return}const mx=Math.max(...L.map(q=>q[0]));L.push([+(mx+.5).toFixed(3),1,"#8b97b8"]);L.sort((a,b)=>a[0]-b[0]);DR.field(DSID,"fv",L);dsOpen(DSID);return}
+ if(d.fvreset){DR.props(DSID,{fv:null,lvOn:null});dsOpen(DSID);return}
+ if(d.dsa){const a=d.dsa;if(a=="del"){DR.del(DSID);mdlClose()}else if(a=="clone"){const c=DR.clone(DSID);if(c)dsOpen(c.id);else toast("You can keep up to 300 drawings for one coin.")}else{DR.order(DSID,a);toast(a=="front"?"Moved to the front.":"Moved to the back.")}}}
+function dsInput(e){const i=e.target,id=DSID;if(!id||!DR.find(id))return;const quiet=e.type=="input";
+ if(i.dataset.tpl!=null){if(quiet||!i.value)return;const a=i.value;
+  if(a=="save"){DR.tplSave(id);toast("Saved. The next drawings of this tool will look like this.")}else if(a=="use"){DR.tplUse(id);toast("Your usual look is on this drawing.")}
+  else if(a=="clear"){DR.tplClear(id);toast("Your usual look for this tool is forgotten.")}else if(a=="reset"){DR.resetStyle(id);toast("Back to the original look.")}
+  dsOpen(id);return}
+ if(i.dataset.df!=null){const k=i.dataset.df,ty=i.dataset.ty;let v;
+  if(i.type=="checkbox")v=i.checked;else if(i.type=="range")v=+i.value/100;else if(ty=="b")v=i.value=="1";else if(ty=="n"||i.type=="number")v=i.value===""?NaN:+i.value;else v=i.value;
+  if(typeof v=="number"&&!isFinite(v))return;if(quiet&&i.tagName=="SELECT")return;
+  if(i.type=="range"&&i.nextElementSibling&&i.nextElementSibling.className=="pc")i.nextElementSibling.textContent=Math.round(v*100)+"%";
+  if(i.type=="color"&&!HEXC.test(v))return;
+  if(k=="erx")DR.props(id,{er:v,ext:v},quiet);else DR.field(id,k,v,quiet)}
+ else if(i.dataset.fv){const d=DR.find(id),L=fibAll(d),n=+i.dataset.i,k=i.dataset.fv;if(!L[n])return;
+  if(k=="on")L[n][1]=i.checked?1:0;else if(k=="c"){if(!HEXC.test(i.value))return;L[n][2]=i.value}else{if(quiet||i.value===""||!isFinite(+i.value))return;L[n][0]=+i.value;L.sort((a,b)=>a[0]-b[0])}
+  DR.field(id,"fv",L,quiet);if(k=="v")dsOpen(id)}
+ else if(i.dataset.lv){const d=DR.find(id),cur=Array.isArray(d.lvOn)?d.lvOn.slice():FIBD.slice(),v=+i.dataset.lv,j=cur.indexOf(v);if(i.checked&&j<0)cur.push(v);else if(!i.checked&&j>=0)cur.splice(j,1);DR.field(id,"lvOn",cur)}
+ else if(i.dataset.dp!=null){if(quiet)return;const d=DR.find(id),n=+i.dataset.dp,p=+i.value;if(p>0&&isFinite(p)){const pt=dsPts(d).find(x=>x[3]==n);DR.setPoint(id,n,pt[1],p)}}
+ else if(i.dataset.dt!=null){if(quiet)return;const d=DR.find(id),n=+i.dataset.dt,t=new Date(i.value).getTime();if(t>0){const pt=dsPts(d).find(x=>x[3]==n);DR.setPoint(id,n,t,pt[2])}}
+ else if(i.dataset.dsp){if(quiet)return;const p=+i.value;if(p>0)DR.field(id,"sp",p)}
+ else if(i.dataset.tfall!=null){if(quiet)return;DR.field(id,"tfs",i.checked?null:[sel.tf]);dsOpen(id)}
+ else if(i.dataset.tf1){if(quiet)return;const d=DR.find(id);let a=d.tfs?d.tfs.slice():TFS.slice();const f=i.dataset.tf1;if(i.checked){if(!a.includes(f))a.push(f)}else a=a.filter(x=>x!=f);if(!a.length){toast("A drawing must show on at least one timeframe.");a=[f]}DR.field(id,"tfs",a.length==TFS.length?null:a);dsOpen(id)}}
+
+// ================= right-click menu of a drawing =================
+let DCM=null;
+function dcmOpen(x,y,d){DCM=d.id;const T=AL.MODES[d.k];
+ const a=[["d_set","Settings…"],["d_clone","Clone"],["d_lock",(d.lk?"Unlock":"Lock")],["d_hide","Hide"],"-",["d_front","Bring to front"],["d_back","Send to back"]];
+ if(T&&!d.tmp)a.push("-",["d_alert","Alert on this drawing…"]);
+ a.push("-",["d_del","Delete","Del"]);
+ cm.innerHTML=a.map(r=>r=="-"?"<hr>":`<button data-cm="${r[0]}"><span>${esc(r[1])}</span>${r[2]?`<kbd>${r[2]}</kbd>`:""}</button>`).join("");
+ closePops();cm.classList.add("on");
+ cm.style.left=Math.max(4,Math.min(x,box.clientWidth-cm.offsetWidth-4))+"px";cm.style.top=Math.max(4,Math.min(y,box.clientHeight-cm.offsetHeight-4))+"px"}
+function dcmDo(a){const id=DCM;if(!id||!DR.find(id))return;
+ if(a=="d_set")dsOpen(id,"st");else if(a=="d_clone"){if(!DR.clone(id))toast("You can keep up to 300 drawings for one coin.")}
+ else if(a=="d_lock"){const d=DR.find(id);DR.field(id,"lk",!d.lk)}else if(a=="d_hide")DR.field(id,"hid",true);
+ else if(a=="d_front")DR.order(id,"front");else if(a=="d_back")DR.order(id,"back");else if(a=="d_del")DR.del(id);
+ else if(a=="d_alert"){DR.select(id);alRender();showPop("alp")}}
+
+// ================= start =================
+function moreInit(){
+ WL=ST("c.wl",null);WL=(Array.isArray(WL)?WL:DEFWL.map(s=>({src:"spot",sym:s}))).filter(x=>x&&(typeof x.h=="string"||(SRCOK(x.src)&&okSym(x.sym)))).slice(0,80);
+ CP=ST("c.cmp",[]);CP=(Array.isArray(CP)?CP:[]).filter(x=>x&&SRCOK(x.src)&&x.src!="idx"&&okSym(x.sym)).slice(0,3);
+ $("tools").addEventListener("click",e=>{const a=e.target.closest(".tga");if(a){e.stopPropagation();flyOpen(a.dataset.fly,a.parentNode)}});
+ $("fly").addEventListener("click",e=>{const st=e.target.closest("[data-fav]");if(st){e.stopPropagation();e.preventDefault();fvStarClick(st);return}
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.ft){const k=b.dataset.ft;closePops();if(DR.st().tool!==k)DR.tool(k)}
+  else if(b.dataset.emo){DR.emoji(b.dataset.emo);closePops();if(DR.st().tool!=="emoji")DR.tool("emoji")}});
+ $("fvl").addEventListener("click",e=>{const b=e.target.closest("[data-fvt]");if(b){closePops();DR.tool(b.dataset.fvt)}});
+ $("fvg").addEventListener("pointerdown",fvDragStart);$("fvg").addEventListener("dblclick",()=>{if(ZEN){FVZ=null;SV("c.fvpz",null)}else{FVP=null;SV("c.fvp",null)}fvPlace()});
+ addEventListener("resize",fvPlace);$("zenb").addEventListener("click",()=>zenSet(!ZEN));$("zx").addEventListener("click",()=>zenSet(false));fvBuild();
+ $("mdl").addEventListener("pointerdown",e=>{if(e.target===$("mdl"))mdlClose()});
+ $("mbx").addEventListener("click",e=>{if(!MDL)return;if(MDL.k=="st")stClick(e);else dsClick(e)});
+ $("mbx").addEventListener("change",e=>{if(!MDL)return;if(MDL.k=="st")stInput(e);else dsInput(e)});
+ $("mbx").addEventListener("input",e=>{if(!MDL)return;const t=e.target;if(MDL.k=="st"){if(t.type=="color"||t.type=="number")stInput(e)}else if(t.type=="color"||t.type=="range")dsInput(e)});
+ $("mbx").addEventListener("keydown",e=>{if(e.key=="Escape"){e.stopPropagation();mdlClose()}else if(e.target.tagName=="INPUT")e.stopPropagation()});
+ $("rp").addEventListener("click",panelClick);
+ $("rp").addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Enter"&&e.target.id=="wla")wlAdd("coin")});
+ $("cmp").addEventListener("click",cmpClick);$("cmp").addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Enter"&&e.target.id=="cmi")$("cma").click()});
+ $("rpb").addEventListener("click",rbClick);$("rpb").addEventListener("change",e=>{if(e.target.id=="rps"){RP.sp=+e.target.value;if(RP.tm){clearInterval(RP.tm);RP.tm=setInterval(()=>rpStep(1),RP.sp)}}});
+ $("rg").style.display=UI.rg?"":"none";rpShow();
+ setInterval(()=>{if(RPS.open&&!document.hidden&&VIS){if(RPS.tab=="wl"){wlLiveSync();wlFetch();for(const k of["spot","fut"]){const w=WLV.ws[k];if(w&&w.readyState===1&&Date.now()-(WLV.lt[k]||0)>25000){try{w.close()}catch(e){}}}}else if(RPS.tab=="dt")dtFetch()}},6000);
+ document.addEventListener("visibilitychange",()=>{wlLiveSync();if(!document.hidden&&RPS.open&&RPS.tab=="wl")wlFetch()});addEventListener("online",()=>{wlLiveSync();if(RPS.open&&RPS.tab=="wl")wlFetch()});
+ setInterval(cmpPoll,7000)}
+// ================= price alerts: a bell tag on the price scale, no drawing =================
+function alTags(c){
+ G.alt=[];if(!K.length||MS.rpOn)return;
+ for(const it of AL.S().items){if(it.k!="px"||!it.on||it.src!=sel.src||it.sym!=sel.sym)continue;
+  const y=gy(it.pv);if(!(y>9&&y<G.pp-9))continue;
+  c.save();
+  if(UI.alLine){c.strokeStyle="#ffb21e";c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(0,Math.round(y)+.5);c.lineTo(G.pw,Math.round(y)+.5);c.stroke();c.setLineDash([])}
+  c.fillStyle="#ffb21e";c.fillRect(G.pw+1,y-9,G.padR-2,18);
+  const bx=G.pw+12;c.fillStyle="#0a0f1e";c.beginPath();c.arc(bx,y-1,4,Math.PI,0);c.lineTo(bx+4.6,y+3);c.lineTo(bx-4.6,y+3);c.closePath();c.fill();c.fillRect(bx-1,y+3.6,2,1.8);
+  c.font="700 11px system-ui";c.textAlign="left";c.fillText(pf(it.pv),G.pw+23,y+4);
+  const cx=G.pw-12;c.fillStyle=TH.tagBg;c.beginPath();c.arc(cx,y,8,0,6.283);c.fill();c.strokeStyle=TH.tagTx;c.lineWidth=1.4;c.beginPath();c.moveTo(cx-3,y-3);c.lineTo(cx+3,y+3);c.moveTo(cx+3,y-3);c.lineTo(cx-3,y+3);c.stroke();
+  c.restore();G.alt.push({id:it.id,y,cx})}}
+function alHit(x,y,touch){const r=touch?13:9;for(const t of G.alt||[]){if(Math.hypot(x-t.cx,y-t.y)<=r)return{id:t.id,rm:true};if(x>=G.pw&&Math.abs(y-t.y)<=9)return{id:t.id,rm:false}}return null}
+Object.assign(window,{wlVis,wlState:WLV,wlPrices:WP,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+})();

@@ -6204,6 +6204,7 @@ let WL=[];
 const saveWL=()=>SV(&quot;c.wl&quot;,WL);
 const WP={};   // last prices of the watchlist coins
 function rpToggle(){RPS.open=!RPS.open;if(innerWidth>760)SV(&quot;c.rps&quot;,RPS);rpShow()}
+function rpClose(){if(innerWidth<=760&amp;&amp;RPS.open){RPS.open=false;rpShow()}}   // phone only: the list covers the whole chart
 // the list of favourite coins: the + in the search window and Alt+W use these
 const wlHas=(src,sym)=>WL.some(x=>x.src==src&amp;&amp;x.sym==sym);
 function wlToggle(src,sym){if(!src||src==&quot;idx&quot;||!sym)return&quot;&quot;;if(wlHas(src,sym)){WL=WL.filter(x=>!(x.src==src&amp;&amp;x.sym==sym));saveWL();if(RPS.open&amp;&amp;RPS.tab==&quot;wl&quot;)rpWl();wlLiveSync();return&quot;out&quot;}
@@ -6543,7 +6544,7 @@ function alTags(c){
   const cx=G.pw-12;c.fillStyle=TH.tagBg;c.beginPath();c.arc(cx,y,8,0,6.283);c.fill();c.strokeStyle=TH.tagTx;c.lineWidth=1.4;c.beginPath();c.moveTo(cx-3,y-3);c.lineTo(cx+3,y+3);c.moveTo(cx+3,y-3);c.lineTo(cx-3,y+3);c.stroke();
   c.restore();G.alt.push({id:it.id,y,cx})}}
 function alHit(x,y,touch){const r=touch?13:9;for(const t of G.alt||[]){if(Math.hypot(x-t.cx,y-t.y)<=r)return{id:t.id,rm:true};if(x>=G.pw&amp;&amp;Math.abs(y-t.y)<=9)return{id:t.id,rm:false}}return null}
-Object.assign(window,{wlVis,wlState:WLV,wlPrices:WP,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+Object.assign(window,{wlVis,wlState:WLV,wlPrices:WP,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
 })();
 </script>
 <script>// Tracelyt Technical Analysis: crypto market charts (TOTAL, TOTAL2, TOTAL3, OTHERS and the dominance charts BTC.D, ETH.D, USDT.D ...).
@@ -6952,7 +6953,8 @@ async function loadList(src){if(src==&quot;idx&quot;||EX.exOf(src)!=&quot;binanc
  if(!LIST[src].length)throw new Error(&quot;coin list not reachable&quot;)}
 // the symbol box opens the search window (chart-ex.js); you can also just start typing anywhere on the chart
 const sq=$(&quot;sq&quot;);
-function pickSym(src,sym){if(!EX.ok(src)||(src==&quot;idx&quot;?!IDX.has(sym):!okSym(sym)))return;pend=null;const was=sel.src+sel.sym;sel.src=src;sel.sym=sym;
+function pickSym(src,sym){if(!EX.ok(src)||(src==&quot;idx&quot;?!IDX.has(sym):!okSym(sym)))return;rpClose();   // on a phone the list covers the chart: close it whenever a coin is picked, from the search window too
+ pend=null;const was=sel.src+sel.sym;sel.src=src;sel.sym=sym;
  if(src!=&quot;idx&quot;&amp;&amp;!EX.tfOk(src,sel.tf)){const t=EX.nearTf(src,sel.tf);toast(EX.srcName(src)+&quot; has no &quot;+TFN[sel.tf]+&quot; candles. Showing &quot;+TFN[t]+&quot; instead.&quot;);sel.tf=t}
  if(src==&quot;idx&quot;)LASTC.idx=sym;else LASTC.coin={src,sym};SV(&quot;c.lastc&quot;,LASTC);REC=REC.filter(r=>!(r.src==src&amp;&amp;r.sym==sym));REC.unshift({src,sym});REC=REC.slice(0,6);SV(&quot;c.rec&quot;,REC);saveSel();if(was==src+sym){ui();return}ui();load();if(src!=&quot;idx&quot;)EX.list(src).catch(()=>{})}
 sq.addEventListener(&quot;mousedown&quot;,e=>{e.preventDefault();EX.openSearch(&quot;&quot;)});
