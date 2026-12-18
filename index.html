@@ -9,6 +9,10 @@
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0a0f1e">
 <link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tracelyt">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -62,6 +66,14 @@ html.sc{--sw:64px}html.sc nav#side .t{display:none}
 nav#side .s{display:none}
 .tag{font-size:11px;color:var(--mut);padding:0 10px 12px;line-height:1.35;width:184px;flex:none}
 html.sc .tag{display:none}
+/* "Install app" card: shown once (20 s after opening) when the browser can install Tracelyt, and never again for 30 days after it is closed */
+#pwa{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;width:max-content;max-width:min(440px,calc(100vw - 24px));display:none;gap:10px;align-items:center;background:#0d1328;border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 12px 40px #000a;font-size:13px}
+#pwa.on{display:flex;animation:pwi .35s cubic-bezier(.2,.8,.2,1)}
+#pwa img{width:36px;height:36px;border-radius:9px;flex:none}
+#pwa b{display:block}#pwa span{color:var(--mut);font-size:12px}
+#pwa button{font:inherit;cursor:pointer;border-radius:9px;padding:7px 12px;border:1px solid var(--line);background:none;color:var(--tx);flex:none}
+#pwa button.go{background:var(--ac);border-color:var(--ac);color:#1a1000;font-weight:600}
+@keyframes pwi{from{opacity:0;transform:translate(-50%,12px)}}
 .ind{position:absolute;left:0;top:0;width:3px;height:0;border-radius:0 3px 3px 0;background:var(--ac);box-shadow:0 0 14px var(--ac);transition:transform .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 nav#side button.i{position:relative}
 nav#side button.i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,#ffffff12 50%,transparent 60%);transform:translateX(-110%);pointer-events:none}
@@ -744,8 +756,9 @@ html.mn #st{margin-bottom:8px}
 <div class=&quot;row&quot; id=&quot;pl-ctl&quot;></div><div class=&quot;sub&quot; id=&quot;pl-sum&quot;>Loading categories…</div><div class=&quot;pl-grid&quot; id=&quot;pl-grid&quot;></div></details>
 <details class=&quot;box&quot; id=&quot;al&quot;><summary>Alerts (ntfy) <button type=&quot;button&quot; class=&quot;chip agq&quot; data-ag title=&quot;Step-by-step guide to set up alerts&quot;>❓ How to set alerts</button></summary>
 <div class=&quot;agbn&quot;><span>New to alerts? Set up phone alerts in about 2 minutes. The guide works in English, Roman Urdu and Urdu.</span><button type=&quot;button&quot; class=&quot;chip on&quot; data-ag>Start easy guide</button></div>
-<div class=&quot;sub&quot;>Alerts are checked only while this tab is open. Free ntfy.sh allows roughly 250 messages a day, so all hits of a rule in one check go into a single message.</div>
+<div class=&quot;sub&quot;>Alerts are checked while this tab is open. Switch on the 24/7 server below and Binance Spot alerts keep running when the tab is closed. Free ntfy.sh allows roughly 250 messages a day, so all hits of a rule in one check go into a single message.</div>
 <div class=&quot;row&quot;><input id=&quot;alt&quot; placeholder=&quot;ntfy topic, a long random name&quot;><label><input type=&quot;checkbox&quot; id=&quot;alon&quot;> Alerts on</label><button class=&quot;chip&quot; id=&quot;tst&quot;>Send test</button><label>Phone priority <select id=&quot;alp&quot;><option value=&quot;3&quot;>Normal</option><option value=&quot;4&quot;>High</option><option value=&quot;5&quot;>Max (loud)</option></select></label><button class=&quot;chip&quot; id=&quot;addr&quot;>+ Rule</button></div>
+<div class=&quot;row&quot; id=&quot;srvrow&quot;><label><input type=&quot;checkbox&quot; id=&quot;srvon&quot;> Run on the Tracelyt server 24/7 (works with this tab closed)</label></div><div id=&quot;srvst&quot; class=&quot;sub&quot;></div>
 <div id=&quot;alr&quot;></div><div id=&quot;sys&quot; class=&quot;sub&quot;></div></details>
 <details class=&quot;box&quot; id=&quot;hist&quot; open><summary>Alert history (<span id=&quot;hn&quot;>0</span>)</summary>
 <div class=&quot;row&quot;><button class=&quot;chip&quot; id=&quot;hclr&quot;>Clear all</button></div><div id=&quot;hl&quot;></div></details>
@@ -1154,7 +1167,7 @@ function cats(){
  const nm={ALL:&quot;All&quot;},o=k=>k==&quot;ALL&quot;?0:1,tip={ALL:FUT?&quot;Every crypto perpetual contract on Binance Futures&quot;:&quot;&quot;,TradFi:&quot;Stock, gold and other traditional-market contracts. Off by default, so All stays crypto only.&quot;,&quot;Pre-market&quot;:&quot;Contracts for tokens that are not yet listed on spot&quot;,Index:&quot;Index contracts such as crypto dominance&quot;};
  $(&quot;cats&quot;).innerHTML=`<div class=&quot;row&quot;><b>${FUT?&quot;Sectors&quot;:&quot;Categories&quot;}</b>${Object.keys(t).sort((a,b)=>o(a)-o(b)||a.localeCompare(b)).map(g=>`<button class=&quot;chip${sel.g.includes(g)?&quot; on&quot;:&quot;&quot;}&quot; data-c2=&quot;${g}&quot;${FUT&amp;&amp;tip[g]?` title=&quot;${esc(tip[g])}&quot;`:&quot;&quot;}>${nm[g]||g} ${t[g]}</button>`).join(&quot;&quot;)}</div>`;
 }
-const save=()=>{try{localStorage[KP+&quot;sel&quot;]=JSON.stringify(sel)}catch(e){}};
+const save=()=>{try{localStorage[KP+&quot;sel&quot;]=JSON.stringify(sel)}catch(e){}try{srvSync()}catch(e){}};
 const kick=()=>{clearTimeout(kt);kt=setTimeout(()=>{clearTimeout(tm);cycle()},800)};
 
 // one backwards pass over the candles gives every selected period (Ns sorted ascending)
@@ -1244,7 +1257,7 @@ let al={topic:&quot;&quot;,on:false,rules:[],pri:5};let lastEnd=0,lastAct=0,wl=n
 try{Object.assign(al,JSON.parse(localStorage[KP+&quot;al&quot;]))}catch(e){}
 if((FUT||BY)&amp;&amp;!al.topic)try{const o=JSON.parse(localStorage.al);al.topic=o.topic||&quot;&quot;;al.pri=o.pri||5}catch(e){}   // start from the topic already set up on Binance Spot
 al.rules=(al.rules||[]).map(r=>{const n=(r.c||[]).length;r.c=(r.c||[]).filter(d=>NPM.has(d.m)||MK.has(d.m));if(r.c.length<n){r.on=false;r.name=(r.name||&quot;Rule&quot;)+&quot; (old metric removed)&quot;}return r}).filter(r=>r.c.length);
-const saveAl=()=>{try{localStorage[KP+&quot;al&quot;]=JSON.stringify(al)}catch(e){}};
+const saveAl=()=>{try{localStorage[KP+&quot;al&quot;]=JSON.stringify(al)}catch(e){}try{srvSync()}catch(e){}};
 const esc=s=>String(s).replace(/&amp;/g,&quot;&amp;amp;&quot;).replace(/&quot;/g,&quot;&amp;quot;&quot;).replace(/</g,&quot;&amp;lt;&quot;);
 const lab=d=>NPM.has(d.m)?DEPM.find(m=>m[0]==d.m)[1]:PER.find(p=>p[0]==d.p)[1]+&quot; &quot;+MET.find(m=>m[0]==d.m)[1];
 const fv=(m,x)=>m==&quot;dr&quot;?x.toFixed(2)+&quot;x&quot;:m==&quot;cvd&quot;?(x<0?&quot;-&quot;:&quot;+&quot;)+&quot;$&quot;+cp(Math.abs(x)):m==&quot;vol&quot;?&quot;$&quot;+cp(x):m==&quot;trd&quot;?String(Math.round(x)):x.toFixed(2)+&quot;%&quot;;
@@ -1277,7 +1290,7 @@ const okT=t=>/^[A-Za-z0-9_-]{1,64}$/.test(t);let warned=0;
 // ntfy.sh now refuses messages that come from another website (403 &quot;blocked&quot;), so the browser may not be able to send directly.
 // Try ntfy.sh first. If the browser could not send, use the Tracelyt relay (a small server that passes the message on), when one is set.
 const RELAY=(()=>{try{return localStorage.getItem(&quot;tl.relay&quot;)||&quot;&quot;}catch(e){return&quot;&quot;}})()||&quot;https://tracelyt-relay.adeelbro88.workers.dev/&quot;;let viaRelay=0;
-async function ntfyPost(o){const b=JSON.stringify(o);let why=&quot;&quot;;
+async function ntfyPost1(o){const b=JSON.stringify(o);let why=&quot;&quot;;
  if(!(viaRelay>Date.now())){
   try{const r=await fetch(&quot;https://ntfy.sh&quot;,{method:&quot;POST&quot;,body:b});if(r.ok)return&quot;&quot;;return r.status==429?&quot;ntfy limit reached (429)&quot;:&quot;ntfy answered &quot;+r.status+(r.status==400||r.status==404?&quot;, check the topic name&quot;:&quot;&quot;)}
   catch(e){why=navigator.onLine===false?&quot;no internet&quot;:&quot;ntfy.sh could not be reached from this browser&quot;}}
@@ -1285,6 +1298,8 @@ async function ntfyPost(o){const b=JSON.stringify(o);let why=&quot;&quot;;
   try{const r=await fetch(RELAY,{method:&quot;POST&quot;,headers:{&quot;Content-Type&quot;:&quot;text/plain&quot;},body:b});if(r.ok){viaRelay=Date.now()+18e5;return&quot;&quot;}viaRelay=0;let t=&quot;&quot;;try{t=(await r.text()).slice(0,80)}catch(e){}return&quot;relay answered &quot;+r.status+(t?&quot; (&quot;+t+&quot;)&quot;:&quot;&quot;)}
   catch(e){viaRelay=0;return&quot;relay not reachable&quot;}}
  return why}
+// A short network hiccup should not lose an alert: a failed send is tried again after 3 and 8 seconds (not for a wrong topic, a limit or no internet)
+async function ntfyPost(o){let w=await ntfyPost1(o);for(const d of[3e3,8e3]){if(!w||!/could not be reached|not reachable|answered 5\d\d/.test(w))break;await new Promise(r=>setTimeout(r,d));w=await ntfyPost1(o)}return w}
 //@relay-end
 // returns &quot;&quot; when ntfy took the message, otherwise the reason it was not sent
 async function notify(title,msg){
@@ -1303,8 +1318,9 @@ function checkAlerts(A){
  warned=0;const now=Date.now();
  for(const r of al.rules){
   if(!r.on||!r.c.length)continue;
-  const out=[],keys=[],hits=new Set();
+  const out=[],keys=[],hits=new Set(),sk=srvSkip(r);
   for(const c of A){
+   if(sk&amp;&amp;!c.f)continue;   // the 24/7 server is running this rule for Binance spot coins
    const k=r.id+&quot;|&quot;+c.s;if(now-(fired[k]||0)<r.cd*6e4)continue;
    const v=[];let hit=1;   // open interest change reads the 5-minute OI history, so its period does not need to be in the table
    for(const d of r.c){const dm=NPM.has(d.m),oc=d.m==&quot;oic&quot;,s=dm||oc?null:stats(c,d.p),x=dm?(d.m==&quot;oip&quot;?oiPct(c):c.dep?c.dep[d.m]:null):oc?oiChg(c,d.p):(s&amp;&amp;s[d.m]);if(x==null||!(d.o==&quot;>=&quot;?x>=d.v:x<=d.v)){hit=0;break}v.push(lab(d)+&quot; &quot;+fv(d.m,x))}
@@ -1339,6 +1355,7 @@ document.addEventListener(&quot;change&quot;,e=>{
  if(t.id==&quot;alt&quot;){al.topic=t.value.trim();saveAl()}
  if(t.id==&quot;alon&quot;){al.on=t.checked;saveAl()}
  if(t.id==&quot;alp&quot;){al.pri=+t.value;saveAl()}
+ if(t.id==&quot;srvon&quot;){al.srv=t.checked;saveAl();srvSync(1);srvUI();return}
  if(t.dataset.r==null)return;
  const r=al.rules[t.dataset.r];
  if(t.dataset.j!=null){const c=r.c[t.dataset.j];c[f]=f==&quot;o&quot;||f==&quot;m&quot;?t.value:+t.value;if(f==&quot;m&quot;)alUI()}
@@ -1357,6 +1374,70 @@ document.addEventListener(&quot;click&quot;,e=>{
  else return;
  saveAl();alUI();
 });
+
+// 24/7 server (Binance Spot only): the Tracelyt server runs the same rules while this tab is closed.
+// This tab keeps checking by itself until the server has said it is ready, and again whenever the server cannot be reached.
+const SRV=(()=>{try{return localStorage.getItem(&quot;tl.srv&quot;)||&quot;&quot;}catch(e){return&quot;&quot;}})()||&quot;https://api.tracelyt.pro&quot;;
+const srv={ok:0,ready:false,server:[],browser:[],coins:0,error:&quot;&quot;,binance:&quot;&quot;,tags:true,fail:&quot;&quot;,last:&quot;&quot;,ch:&quot;&quot;,busy:0,topic:&quot;&quot;,t0:Date.now()};let srvT=0;
+const srvWant=()=>!FUT&amp;&amp;!BY&amp;&amp;!!al.srv&amp;&amp;okT(al.topic);
+function srvSkip(r){
+ if(FUT||BY||!al.srv||!al.on)return false;
+ if(!srv.ok&amp;&amp;!srv.fail&amp;&amp;srvWant()&amp;&amp;Date.now()-srv.t0<15e3)return true;   // the page was just opened: wait for the server's first answer, so a rule is not sent twice
+ return srv.ready&amp;&amp;Date.now()-srv.ok<18e4&amp;&amp;srv.server.includes(String(r.id))}
+async function srvCall(path,body){
+ const r=await fetch(SRV+path,{method:body?&quot;POST&quot;:&quot;GET&quot;,body:body?JSON.stringify(body):undefined,headers:body?{&quot;Content-Type&quot;:&quot;text/plain&quot;}:undefined,signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});
+ let j=null;try{j=await r.json()}catch(e){}return[r.status,j]}
+function srvCoins(){const o=[];try{for(const c of act())if(!c.f&amp;&amp;o.length<1500)o.push(c.s)}catch(e){}return o}
+function srvBody(){return{topic:al.topic,on:!!al.on,pri:al.pri||5,sel:{g:sel.g,inc:sel.inc||&quot;&quot;,exc:sel.exc||&quot;&quot;,pins:pins},coins:srvCoins(),
+ rules:al.rules.map(r=>({id:String(r.id),name:r.name,on:!!r.on,cd:r.cd,c:r.c.map(d=>({p:d.p,m:d.m,o:d.o,v:d.v}))}))}}
+function srvSync(now){if(FUT||BY)return;clearTimeout(srvT);srvT=setTimeout(srvDo,now?0:4000)}
+function srvGot(j){srv.ok=Date.now();srv.ready=!!j.ready&amp;&amp;!!j.running;srv.server=j.server||[];srv.browser=j.browser||[];srv.coins=j.coins||0;srv.error=j.error||&quot;&quot;;srv.binance=j.binance||&quot;&quot;;srv.tags=j.tags!==false}
+async function srvDo(){
+ if(srv.busy){srvSync();return}
+ if(srv.topic&amp;&amp;(!al.srv||srv.topic!==al.topic)){   // switched off, or the topic changed: take the old one off the server
+  srv.busy=1;try{await srvCall(&quot;/api/alerts/delete&quot;,{topic:srv.topic})}catch(e){}
+  srv.busy=0;srv.topic=&quot;&quot;;srv.last=&quot;&quot;;srv.ok=0;srv.ready=false;srv.server=[];srv.browser=[]}
+ if(!srvWant()){srvUI();return}
+ const b=srvBody(),key=JSON.stringify(b);
+ if(key===srv.last&amp;&amp;Date.now()-srv.ok<3e5){srvUI();return}
+ srv.busy=1;
+ try{const[s,j]=await srvCall(&quot;/api/alerts/sync&quot;,b);
+  if(s===200&amp;&amp;j&amp;&amp;j.ok){srv.topic=b.topic;srv.last=key;srv.ch=b.coins.join();srvGot(j);srv.fail=&quot;&quot;}
+  else if(s===429){srv.last=&quot;&quot;;setTimeout(()=>srvSync(),3e4)}   // too many changes in a minute, try again soon
+  else srv.fail=(j&amp;&amp;j.error)||(&quot;the server answered &quot;+s)}
+ catch(e){srv.fail=&quot;the server could not be reached&quot;}
+ srv.busy=0;srvUI();srvRecheck()}
+function srvRecheck(){try{if(all.length)checkAlerts(act())}catch(e){}}   // the answer may change who sends a rule, so look again at once
+async function srvPoll(){
+ if(!srvWant()||srv.busy)return;
+ if(!srv.topic){srvSync(1);return}   // not on the server yet, or it was not reachable before: try again
+ try{const[s,j]=await srvCall(&quot;/api/alerts/status?topic=&quot;+encodeURIComponent(al.topic)+&quot;&amp;since=&quot;+(al.sid||0));
+  if(s===200&amp;&amp;j&amp;&amp;j.ok){
+   if(!j.known){srv.last=&quot;&quot;;srvSync(1);return}   // the server lost its copy (new server): send it again
+   srvGot(j);srv.fail=&quot;&quot;;let n=0;
+   for(const e of j.events||[]){const id=&quot;s&quot;+e.id;al.sid=Math.max(al.sid||0,e.id);if(hist.some(x=>x.id===id))continue;hist.unshift({id,t:e.t,r:e.r+&quot; (24/7 server)&quot;,c:e.c,v:e.v,s:e.s,w:e.w});fresh.add(id);n++}
+   try{localStorage[KP+&quot;al&quot;]=JSON.stringify(al)}catch(e){}
+   if(n){hist.sort((a,b)=>b.t-a.t);if(hist.length>300)hist.length=300;saveH();histUI();pulse($(&quot;hn&quot;),&quot;bump&quot;);pulse($(&quot;hist&quot;),&quot;alert&quot;)}
+   if(!j.tags&amp;&amp;srvCoins().join()!==srv.ch){srv.last=&quot;&quot;;srvSync(1)}   // the server has no categories, so it relies on this tab's coin list
+  }else if(s!==429)srv.fail=(j&amp;&amp;j.error)||(&quot;the server answered &quot;+s)}
+ catch(e){srv.fail=&quot;the server could not be reached&quot;}
+ srvUI();srvRecheck()}
+function srvUI(){
+ const el=$(&quot;srvst&quot;);if(!el)return;
+ if(FUT||BY){$(&quot;srvrow&quot;).style.display=&quot;none&quot;;el.textContent=&quot;24/7 server alerts are for Binance Spot only for now. Alerts here run while this tab is open.&quot;;return}
+ $(&quot;srvon&quot;).checked=!!al.srv;
+ const up=srv.ok&amp;&amp;Date.now()-srv.ok<18e4,n=srv.server.length,pl=n>1?&quot;s&quot;:&quot;&quot;;let t=&quot;&quot;;
+ if(!al.srv)t=&quot;&quot;;
+ else if(!okT(al.topic))t=&quot;Enter your ntfy topic first.&quot;;
+ else if(!al.on)t=&quot;Tick “Alerts on” to start.&quot;;
+ else if(srv.fail&amp;&amp;!up)t=&quot;The server is not reachable (&quot;+srv.fail+&quot;). This tab keeps checking your alerts meanwhile.&quot;;
+ else if(!srv.ok)t=&quot;Connecting to the server…&quot;;
+ else if(!n&amp;&amp;srv.browser.length)t=&quot;Your rules use Depth, which only this tab can check, so nothing runs on the server.&quot;;
+ else if(!n)t=&quot;Add a rule and the server will run it.&quot;;
+ else if(!srv.ready)t=&quot;The server is loading candles for &quot;+(srv.coins||&quot;…&quot;)+&quot; coins. Until it is ready, this tab keeps checking.&quot;+(srv.binance?&quot; (&quot;+srv.binance+&quot;)&quot;:&quot;&quot;);
+ else t=&quot;Running on the server 24/7: &quot;+n+&quot; rule&quot;+pl+&quot;, &quot;+srv.coins+&quot; coins.&quot;+(srv.browser.length?&quot; &quot;+srv.browser.length+&quot; Depth rule&quot;+(srv.browser.length>1?&quot;s&quot;:&quot;&quot;)+&quot; still need this tab open.&quot;:&quot;&quot;)+(srv.tags?&quot;&quot;:&quot; The server has no Binance categories, so it uses this tab's coin list.&quot;)+(srv.error?&quot; Last problem: &quot;+srv.error:&quot;&quot;);
+ el.textContent=t;el.classList.toggle(&quot;neg&quot;,!!(al.srv&amp;&amp;al.on&amp;&amp;((srv.fail&amp;&amp;!up)||srv.error)))}
+srvUI();setInterval(srvPoll,6e4);setTimeout(()=>{if(srvWant())srvSync(1)},2500);
 
 // Live stream: Binance pushes 1-minute candle updates, so data flows continuously instead of in bursts; polling stays as a fallback
 let wsKey=&quot;&quot;,wsList=[],wsFails=0,dirty=false,lastFlush=0,ft=0;
@@ -1600,7 +1681,7 @@ document.addEventListener(&quot;change&quot;,e=>{const t=e.target;if(t.dataset&a
 setInterval(()=>{const p=$(&quot;pulse&quot;);if(p&amp;&amp;p.open&amp;&amp;!document.hidden&amp;&amp;all.length&amp;&amp;(!FUT||lastEnd)&amp;&amp;!plBusy&amp;&amp;Date.now()-plT>=(PL.w==&quot;24h&quot;?6e4:FUT?12e4:75e3))plLoad()},3000);
 plCtl();
 // Watchlist pins, saved setups and share image
-const savePins=()=>{try{localStorage[KP+&quot;pin&quot;]=JSON.stringify(pins)}catch(e){}};
+const savePins=()=>{try{localStorage[KP+&quot;pin&quot;]=JSON.stringify(pins)}catch(e){}try{srvSync()}catch(e){}};
 const savePre=()=>{try{localStorage[KP+&quot;pre&quot;]=JSON.stringify(pres)}catch(e){}};
 function note(m){const box=$(&quot;toasts&quot;);while(box.children.length>=3)box.firstElementChild.remove();const t=document.createElement(&quot;div&quot;);t.className=&quot;toast&quot;;t.style.cssText=&quot;border-color:var(--line);box-shadow:0 8px 28px #0008&quot;;t.textContent=m;box.append(t);setTimeout(()=>{t.classList.add(&quot;out&quot;);setTimeout(()=>t.remove(),300)},2600)}
 function pinUI(){rowMap.forEach((tr,s)=>{const b=tr.querySelector(&quot;.pb&quot;);if(!b)return;const on=pins.includes(s);b.classList.toggle(&quot;on&quot;,on);b.textContent=on?&quot;★&quot;:&quot;☆&quot;;b.title=on?&quot;Unpin&quot;:&quot;Pin to top&quot;})}
@@ -6259,7 +6340,7 @@ const nmShort=s=>s.replace(/USDT$/,&quot;&quot;);
 // ntfy.sh now refuses messages that come from another website (403 &quot;blocked&quot;), so the browser may not be able to send directly.
 // Try ntfy.sh first. If the browser could not send, use the Tracelyt relay (a small server that passes the message on), when one is set.
 const RELAY=(()=>{try{return localStorage.getItem(&quot;tl.relay&quot;)||&quot;&quot;}catch(e){return&quot;&quot;}})()||&quot;https://tracelyt-relay.adeelbro88.workers.dev/&quot;;let viaRelay=0;
-async function ntfyPost(o){const b=JSON.stringify(o);let why=&quot;&quot;;
+async function ntfyPost1(o){const b=JSON.stringify(o);let why=&quot;&quot;;
  if(!(viaRelay>Date.now())){
   try{const r=await fetch(&quot;https://ntfy.sh&quot;,{method:&quot;POST&quot;,body:b});if(r.ok)return&quot;&quot;;return r.status==429?&quot;ntfy limit reached (429)&quot;:&quot;ntfy answered &quot;+r.status+(r.status==400||r.status==404?&quot;, check the topic name&quot;:&quot;&quot;)}
   catch(e){why=navigator.onLine===false?&quot;no internet&quot;:&quot;ntfy.sh could not be reached from this browser&quot;}}
@@ -6267,6 +6348,8 @@ async function ntfyPost(o){const b=JSON.stringify(o);let why=&quot;&quot;;
   try{const r=await fetch(RELAY,{method:&quot;POST&quot;,headers:{&quot;Content-Type&quot;:&quot;text/plain&quot;},body:b});if(r.ok){viaRelay=Date.now()+18e5;return&quot;&quot;}viaRelay=0;let t=&quot;&quot;;try{t=(await r.text()).slice(0,80)}catch(e){}return&quot;relay answered &quot;+r.status+(t?&quot; (&quot;+t+&quot;)&quot;:&quot;&quot;)}
   catch(e){viaRelay=0;return&quot;relay not reachable&quot;}}
  return why}
+// A short network hiccup should not lose an alert: a failed send is tried again after 3 and 8 seconds (not for a wrong topic, a limit or no internet)
+async function ntfyPost(o){let w=await ntfyPost1(o);for(const d of[3e3,8e3]){if(!w||!/could not be reached|not reachable|answered 5\d\d/.test(w))break;await new Promise(r=>setTimeout(r,d));w=await ntfyPost1(o)}return w}
 //@relay-end
 async function ntfy(title,msg){if(!OKT.test(S.topic))return&quot;no topic&quot;;
  return ntfyPost({topic:S.topic,title,message:msg,priority:5,tags:[&quot;chart_with_upwards_trend&quot;]})}
@@ -9799,7 +9882,7 @@ function topic(){for(const k of["al","f.al","by.al"]){const a=rd(k,null);if(a&&t
 // ntfy.sh now refuses messages that come from another website (403 "blocked"), so the browser may not be able to send directly.
 // Try ntfy.sh first. If the browser could not send, use the Tracelyt relay (a small server that passes the message on), when one is set.
 const RELAY=(()=>{try{return localStorage.getItem("tl.relay")||""}catch(e){return""}})()||"https://tracelyt-relay.adeelbro88.workers.dev/";let viaRelay=0;
-async function ntfyPost(o){const b=JSON.stringify(o);let why="";
+async function ntfyPost1(o){const b=JSON.stringify(o);let why="";
  if(!(viaRelay>Date.now())){
   try{const r=await fetch("https://ntfy.sh",{method:"POST",body:b});if(r.ok)return"";return r.status==429?"ntfy limit reached (429)":"ntfy answered "+r.status+(r.status==400||r.status==404?", check the topic name":"")}
   catch(e){why=navigator.onLine===false?"no internet":"ntfy.sh could not be reached from this browser"}}
@@ -9807,6 +9890,8 @@ async function ntfyPost(o){const b=JSON.stringify(o);let why="";
   try{const r=await fetch(RELAY,{method:"POST",headers:{"Content-Type":"text/plain"},body:b});if(r.ok){viaRelay=Date.now()+18e5;return""}viaRelay=0;let t="";try{t=(await r.text()).slice(0,80)}catch(e){}return"relay answered "+r.status+(t?" ("+t+")":"")}
   catch(e){viaRelay=0;return"relay not reachable"}}
  return why}
+// A short network hiccup should not lose an alert: a failed send is tried again after 3 and 8 seconds (not for a wrong topic, a limit or no internet)
+async function ntfyPost(o){let w=await ntfyPost1(o);for(const d of[3e3,8e3]){if(!w||!/could not be reached|not reachable|answered 5\d\d/.test(w))break;await new Promise(r=>setTimeout(r,d));w=await ntfyPost1(o)}return w}
 //@relay-end
 async function push(title,message,tag){const o=topic();if(!o)return"";
  return ntfyPost({topic:o.t,title,message,priority:o.p,tags:[tag]})}
@@ -9900,6 +9985,25 @@ try{const q=new URLSearchParams(location.search),c=(q.get("c")||"").toUpperCase(
   history.replaceState(null,"",location.pathname+"#technical")}}catch(e){}
 let start=location.hash.slice(1);try{start=start||localStorage["ftm.sec"]}catch(e){}
 show(start||"monitor");
+</script>
+<div id="pwa" role="dialog" aria-label="Install Tracelyt"><img src="/icon-192.png" alt="" width="36" height="36"><div><b>Install Tracelyt</b><span id="pwat">Opens in its own window, one tap from your home screen.</span></div><button type="button" class="go" id="pwag">Install</button><button type="button" id="pwax" aria-label="Not now">✕</button></div>
+<script>
+// Installable app: the browser's own install prompt, plus a small hint on iPhone. The service worker (sw.js) stores nothing, so the data and pages are always live.
+(function(){try{
+ const D=document.getElementById("pwa");if(!D)return;
+ const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ let ev=null,shown=0;
+ const closed=()=>{try{return Date.now()-(+localStorage["tl.pwa"]||0)<30*864e5}catch(e){return false}};
+ const mark=()=>{try{localStorage["tl.pwa"]=Date.now()}catch(e){}};
+ const show=()=>{if(shown||standalone()||closed())return;shown=1;setTimeout(()=>{if(!standalone())D.classList.add("on")},20000)};
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;show()});
+ addEventListener("appinstalled",()=>{D.classList.remove("on");ev=null;mark()});
+ if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!/crios|fxios|edgios/i.test(navigator.userAgent)){   // Safari on iPhone has no install button, only Share and Add to Home Screen
+  document.getElementById("pwat").textContent="Tap the Share button, then “Add to Home Screen”.";document.getElementById("pwag").style.display="none";show()}
+ document.getElementById("pwag").onclick=async()=>{if(!ev)return;D.classList.remove("on");try{ev.prompt();await ev.userChoice}catch(e){}ev=null;mark()};
+ document.getElementById("pwax").onclick=()=>{D.classList.remove("on");mark()};
+ if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{})});
+}catch(e){}})();
 </script>
 </body>
 </html>
