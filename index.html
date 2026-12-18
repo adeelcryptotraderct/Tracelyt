@@ -4638,12 +4638,13 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 
 /* ---- tool groups with flyouts, side panel, settings windows, replay ---- */
 .tgw{position:relative;flex:none}
-.tga{position:absolute;right:0;bottom:0;width:13px;height:15px;cursor:pointer;border-radius:4px}
+.tga{position:absolute;right:0;bottom:0;width:11px;height:13px;cursor:pointer;border-radius:4px}
 .tga:after{content:&quot;&quot;;position:absolute;right:2px;bottom:3px;border:3px solid transparent;border-top:4px solid var(--mut);border-bottom-width:0}
 .tga:hover:after{border-top-color:var(--tx)}
-#fly{display:none;position:fixed;z-index:40;background:#111830;border:1px solid #34447a;border-radius:10px;padding:5px;box-shadow:0 12px 40px #000a;flex-direction:column;gap:1px;min-width:250px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow-y:auto}
+#fly{display:none;position:fixed;z-index:40;background:#111830;border:1px solid #34447a;border-radius:10px;padding:5px;box-shadow:0 12px 40px #000a;flex-direction:column;gap:1px;min-width:290px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow-y:auto}
 #fly.on{display:flex}
-#fly .gh{padding:4px 8px 3px;color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em}
+#fly .gh{padding:4px 8px 3px;color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em}#fly .gh:not(:first-child){margin-top:5px;padding-top:9px;border-top:1px solid var(--line)}
+#fly kbd{margin-left:auto;color:var(--mut);font:600 11px system-ui,sans-serif;padding:0 4px;white-space:nowrap}#fly kbd+.fst{margin-left:2px}
 #fly button.fli{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:7px;padding:5px 8px;color:var(--tx);cursor:pointer;text-align:left}
 #fly button.fli:hover{background:#ff8a2a1f}#fly button.fli.on{color:#ffd2a8;background:#ff8a2a14}
 #fly svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -5343,7 +5344,7 @@ return{T,GN,label,list:()=>L,subs,hasVol,volInd,volCols,setH,resetH,persist:save
 <script>// Tracelyt Technical Analysis: more drawing tools. Each tool is a short description: how many points it has, how it is drawn and where a click counts as a hit.
 // chart-draw.js (DR) places the points, keeps them, moves them, saves them and calls draw() here. A point is {t: time, p: price}.
 const FIBA=[0,.236,.382,.5,.618,.786,1,1.272,1.618,2,2.618,3.618,4.236],FIBD=[0,.236,.382,.5,.618,.786,1];
-const FC={0:&quot;#8b97b8&quot;,.236:&quot;#ff5c6c&quot;,.382:&quot;#ffb703&quot;,.5:&quot;#2fd18b&quot;,.618:&quot;#4cc9f0&quot;,.786:&quot;#b388ff&quot;,1:&quot;#8b97b8&quot;,1.272:&quot;#ff8a2a&quot;,1.618:&quot;#4cc9f0&quot;,2:&quot;#2fd18b&quot;,2.618:&quot;#ff5c6c&quot;,3.618:&quot;#b388ff&quot;,4.236:&quot;#ffb703&quot;};
+const FC={0:&quot;#787b86&quot;,.236:&quot;#f23645&quot;,.382:&quot;#ff9800&quot;,.5:&quot;#4caf50&quot;,.618:&quot;#089981&quot;,.786:&quot;#00bcd4&quot;,1:&quot;#787b86&quot;,1.272:&quot;#fdd835&quot;,1.618:&quot;#2962ff&quot;,2:&quot;#2196f3&quot;,2.618:&quot;#f23645&quot;,3.618:&quot;#9c27b0&quot;,4.236:&quot;#e91e63&quot;};
 // the Fib levels of one drawing: all of the default ones, or the ones you ticked in its settings
 function fibLv(d){if(Array.isArray(d.fv)&amp;&amp;d.fv.length)return d.fv.filter(q=>q[1]).map(q=>[q[0],HEXC.test(q[2]||&quot;&quot;)?q[2]:&quot;#8b97b8&quot;]);   // your own list of levels (value, on, colour)
  const on=Array.isArray(d.lvOn)?d.lvOn:FIBD;return FIBA.filter(v=>on.includes(v)).map(v=>[v,FC[v]])}
@@ -5440,7 +5441,7 @@ def(&quot;angle&quot;,{n:2,nm:&quot;Trend angle&quot;,draw(c,P,d){const a=P[0],b
   tx(c,Math.round(-ang*180/Math.PI)+&quot;°&quot;,a.x+r+6,a.y+(ang<0?-6:14),d.c)},segs:P=>segsOf(P)});
 
 // ---------------- channels ----------------
-def(&quot;flat&quot;,{n:3,nm:&quot;Flat top / bottom&quot;,draw(c,P,d){const a=P[0],b=P[1],y=P[2].y;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineTo(b.x,y);c.lineTo(a.x,y);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.12));c.fill();ln(c,a.x,a.y,b.x,b.y);ln(c,a.x,y,b.x,y)},
+def(&quot;flat&quot;,{n:3,nm:&quot;Flat top / bottom&quot;,draw(c,P,d){const a=P[0],b=P[1],y=P[2].y;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineTo(b.x,y);c.lineTo(a.x,y);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.15));c.fill();ln(c,a.x,a.y,b.x,b.y);ln(c,a.x,y,b.x,y)},
   segs(P){return[[P[0].x,P[0].y,P[1].x,P[1].y],[P[0].x,P[2].y,P[1].x,P[2].y]]},poly:P=>[P[0],P[1],{x:P[1].x,y:P[2].y},{x:P[0].x,y:P[2].y}],fill:1,tag:0});
 def(&quot;disj&quot;,{n:4,nm:&quot;Disjoint channel&quot;,draw(c,P,d){c.beginPath();c.moveTo(P[0].x,P[0].y);c.lineTo(P[1].x,P[1].y);c.lineTo(P[3].x,P[3].y);c.lineTo(P[2].x,P[2].y);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.1));c.fill();ln(c,P[0].x,P[0].y,P[1].x,P[1].y);ln(c,P[2].x,P[2].y,P[3].x,P[3].y)},
   segs:P=>[[P[0].x,P[0].y,P[1].x,P[1].y],[P[2].x,P[2].y,P[3].x,P[3].y]],poly:P=>[P[0],P[1],P[3],P[2]],fill:1});
@@ -5459,7 +5460,7 @@ def(&quot;reg&quot;,{n:2,nm:&quot;Regression trend&quot;,fix(d){const r=regr(d);
    if(d.rr)tx(c,&quot;R = &quot;+r.r.toFixed(3),x0+4,gy(f(j0)-ml)+15,d.c)},
   segs(P,d){const r=regr(d);if(!r)return segsOf(P);const f=i=>r.a+r.b*i,mu=(d.dvu==null?2:d.dvu)*r.sd,ml=(d.dvl==null?2:d.dvl)*r.sd,j0=d.el?fx(-400):r.i0,j1=d.er?fx(G.pw+400):r.i1,x0=gx(j0),x1=gx(j1);return[[x0,gy(f(j0)),x1,gy(f(j1))],[x0,gy(f(j0)+mu),x1,gy(f(j1)+mu)],[x0,gy(f(j0)-ml),x1,gy(f(j1)-ml)]]},fill:1,inf:1});
 def(&quot;pitch&quot;,{n:3,nm:&quot;Pitchfork&quot;,draw(c,P,d){const A=P[0],B=P[1],C=P[2],M={x:(B.x+C.x)/2,y:(B.y+C.y)/2},e=far(A,M),dx=M.x-A.x,dy=M.y-A.y,k=6000/Math.max(Math.abs(dx),Math.abs(dy),1);
-   c.beginPath();c.moveTo(B.x,B.y);c.lineTo(B.x+dx*k,B.y+dy*k);c.lineTo(C.x+dx*k,C.y+dy*k);c.lineTo(C.x,C.y);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.08));c.fill();
+   c.beginPath();c.moveTo(B.x,B.y);c.lineTo(B.x+dx*k,B.y+dy*k);c.lineTo(C.x+dx*k,C.y+dy*k);c.lineTo(C.x,C.y);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.1));c.fill();
    ln(c,A.x,A.y,e[0],e[1]);ln(c,B.x,B.y,B.x+dx*k,B.y+dy*k);ln(c,C.x,C.y,C.x+dx*k,C.y+dy*k);c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,B.x,B.y,C.x,C.y);c.restore()},
   segs(P){const A=P[0],B=P[1],C=P[2],M={x:(B.x+C.x)/2,y:(B.y+C.y)/2},dx=M.x-A.x,dy=M.y-A.y,k=6000/Math.max(Math.abs(dx),Math.abs(dy),1),e=far(A,M);return[[A.x,A.y,e[0],e[1]],[B.x,B.y,B.x+dx*k,B.y+dy*k],[C.x,C.y,C.x+dx*k,C.y+dy*k]]},fill:1,inf:1});
 
@@ -5467,7 +5468,7 @@ def(&quot;pitch&quot;,{n:3,nm:&quot;Pitchfork&quot;,draw(c,P,d){const A=P[0],B=P
 def(&quot;fibx&quot;,{n:3,nm:&quot;Trend-based Fib extension&quot;,lv:1,draw(c,P,d){const A=P[0],B=P[1],C=P[2],mv=B.p-A.p,xr=Math.max(C.x+60,Math.min(G.pw,Math.max(A.x,B.x,C.x)+(d.ext?9999:80)));
    c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,A.x,A.y,B.x,B.y);ln(c,B.x,B.y,C.x,C.y);c.restore();
    const ls=fibLv(d),ys=ls.map(l=>gy(C.p+mv*l[0]));
-   for(let i=0;i<ls.length-1;i++){c.fillStyle=rg(ls[i][1],.06);c.fillRect(C.x,Math.min(ys[i],ys[i+1]),xr-C.x,Math.abs(ys[i+1]-ys[i]))}
+   for(let i=0;i<ls.length-1;i++){c.fillStyle=rg(ls[i][1],.1);c.fillRect(C.x,Math.min(ys[i],ys[i+1]),xr-C.x,Math.abs(ys[i+1]-ys[i]))}
    c.font=&quot;600 10.5px system-ui&quot;;c.setLineDash([]);ls.forEach((l,i)=>{c.strokeStyle=l[1];c.lineWidth=1;ln(c,C.x,ys[i],xr,ys[i]);c.fillStyle=l[1];c.textAlign=&quot;left&quot;;c.fillText(flab(d,l[0],C.p+mv*l[0]),C.x+4,ys[i]-3)})},
   segs(P,d){const C=P[2],mv=P[1].p-P[0].p,xr=Math.max(C.x+60,Math.min(G.pw,Math.max(P[0].x,P[1].x,C.x)+(d.ext?9999:80)));return segsOf(P).concat(fibLv(d).map(l=>{const y=gy(C.p+mv*l[0]);return[C.x,y,xr,y]}))},ext:1});
 def(&quot;fibch&quot;,{n:3,nm:&quot;Fib channel&quot;,lv:1,draw(c,P,d){const A=P[0],B=P[1],C=P[2],dxy=B.x-A.x||1,yl=C.y-(A.y+(B.y-A.y)*(C.x-A.x)/dxy),ls=fibLv(d);
@@ -5487,48 +5488,48 @@ const GF=[[8,&quot;8x1&quot;],[4,&quot;4x1&quot;],[3,&quot;3x1&quot;],[2,&quot;2
 def(&quot;gfan&quot;,{n:2,nm:&quot;Gann fan&quot;,draw(c,P,d){const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y;c.font=&quot;600 10px system-ui&quot;;
    GF.forEach(([m,n],i)=>{const t={x:b.x,y:a.y+dy*m},e=far(a,t);c.strokeStyle=m==1?d.c:rg(d.c,.6);c.lineWidth=m==1?1.6:1;ln(c,a.x,a.y,e[0],e[1]);if(dx&amp;&amp;d.lb!==false)tx(c,n,b.x+4,t.y+3,d.c)})},
   segs(P){const a=P[0],b=P[1],dy=b.y-a.y;return GF.map(([m])=>{const e=far(a,{x:b.x,y:a.y+dy*m});return[a.x,a.y,e[0],e[1]]})},inf:1});
-def(&quot;gbox&quot;,{n:2,nm:&quot;Gann box&quot;,shape:1,draw(c,P,d){const l=Math.min(P[0].x,P[1].x),r=Math.max(P[0].x,P[1].x),t=Math.min(P[0].y,P[1].y),b=Math.max(P[0].y,P[1].y);c.fillStyle=rg(fcol(d),fa(d,.06));c.fillRect(l,t,r-l,b-t);c.strokeRect(l,t,r-l,b-t);
+def(&quot;gbox&quot;,{n:2,nm:&quot;Gann box&quot;,shape:1,draw(c,P,d){const l=Math.min(P[0].x,P[1].x),r=Math.max(P[0].x,P[1].x),t=Math.min(P[0].y,P[1].y),b=Math.max(P[0].y,P[1].y);c.fillStyle=rg(fcol(d),fa(d,.08));c.fillRect(l,t,r-l,b-t);c.strokeRect(l,t,r-l,b-t);
    c.save();c.lineWidth=1;c.strokeStyle=rg(d.c,.65);for(const v of[.25,.382,.5,.618,.75]){ln(c,l+(r-l)*v,t,l+(r-l)*v,b);ln(c,l,t+(b-t)*v,r,t+(b-t)*v)}ln(c,l,t,r,b);ln(c,l,b,r,t);c.restore()},
   segs(P){const l=Math.min(P[0].x,P[1].x),r=Math.max(P[0].x,P[1].x),t=Math.min(P[0].y,P[1].y),b=Math.max(P[0].y,P[1].y);return[[l,t,r,t],[r,t,r,b],[r,b,l,b],[l,b,l,t],[l,t,r,b],[l,b,r,t],[(l+r)/2,t,(l+r)/2,b],[l,(t+b)/2,r,(t+b)/2]]},poly:P=>[P[0],{x:P[1].x,y:P[0].y},P[1],{x:P[0].x,y:P[1].y}],fill:1});
 
 // ---------------- patterns ----------------
 function labels(c,P,names,col){if(curD&amp;&amp;curD.lb===false)return;c.font=&quot;700 11.5px system-ui&quot;;c.fillStyle=col;c.textAlign=&quot;center&quot;;P.forEach((p,i)=>{const up=i==0?P[1].y>p.y:(i==P.length-1?P[i-1].y>p.y:P[i-1].y>p.y&amp;&amp;(P[i+1]?P[i+1].y>p.y:true));c.fillText(names[i],p.x,p.y+(up?-9:17))});c.textAlign=&quot;left&quot;}
 function mid(c,a,b,t,col){if(curD&amp;&amp;curD.lb===false)return;tx(c,t,(a.x+b.x)/2,(a.y+b.y)/2-4,col,&quot;center&quot;)}
-def(&quot;xabcd&quot;,{n:5,nm:&quot;XABCD pattern&quot;,draw(c,P,d){const[X,A,B,C,D]=P;c.fillStyle=rg(fcol(d),fa(d,.1));poly(c,[X,A,B],c.fillStyle,d.c,true);poly(c,[B,C,D],c.fillStyle,d.c,true);
+def(&quot;xabcd&quot;,{n:5,nm:&quot;XABCD pattern&quot;,draw(c,P,d){const[X,A,B,C,D]=P;c.fillStyle=rg(fcol(d),fa(d,.15));poly(c,[X,A,B],c.fillStyle,d.c,true);poly(c,[B,C,D],c.fillStyle,d.c,true);
    c.save();c.setLineDash([4,4]);c.lineWidth=1;ln(c,X.x,X.y,B.x,B.y);ln(c,A.x,A.y,C.x,C.y);ln(c,B.x,B.y,D.x,D.y);ln(c,X.x,X.y,D.x,D.y);c.restore();
    mid(c,A,B,ratio(B.p-A.p,A.p-X.p),d.c);mid(c,B,C,ratio(C.p-B.p,B.p-A.p),d.c);mid(c,C,D,ratio(D.p-C.p,C.p-B.p),d.c);mid(c,X,D,ratio(D.p-A.p,A.p-X.p),d.c);labels(c,P,[&quot;X&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
   segs(P){return segsOf(P).concat([[P[0].x,P[0].y,P[2].x,P[2].y],[P[1].x,P[1].y,P[3].x,P[3].y],[P[2].x,P[2].y,P[4].x,P[4].y],[P[0].x,P[0].y,P[4].x,P[4].y]])},poly:P=>[P[0],P[1],P[2]],fill:1});
 def(&quot;abcd&quot;,{n:4,nm:&quot;ABCD pattern&quot;,draw(c,P,d){const[A,B,C,D]=P;poly(c,[A,B,C,D],null,d.c,false);c.save();c.setLineDash([4,4]);c.lineWidth=1;ln(c,A.x,A.y,C.x,C.y);ln(c,B.x,B.y,D.x,D.y);c.restore();
    mid(c,B,C,ratio(C.p-B.p,B.p-A.p),d.c);mid(c,C,D,ratio(D.p-C.p,C.p-B.p),d.c);labels(c,P,[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
   segs(P){return segsOf(P).concat([[P[0].x,P[0].y,P[2].x,P[2].y],[P[1].x,P[1].y,P[3].x,P[3].y]])}});
-def(&quot;hs&quot;,{n:5,nm:&quot;Head and shoulders&quot;,draw(c,P,d){const[LS,LN,H,RN,RS]=P,e=far(LN,RN);poly(c,P,null,d.c,false);c.beginPath();c.moveTo(LN.x,LN.y);c.lineTo(H.x,H.y);c.lineTo(RN.x,RN.y);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.1));c.fill();
+def(&quot;hs&quot;,{n:5,nm:&quot;Head and shoulders&quot;,draw(c,P,d){const[LS,LN,H,RN,RS]=P,e=far(LN,RN);poly(c,P,null,d.c,false);c.beginPath();c.moveTo(LN.x,LN.y);c.lineTo(H.x,H.y);c.lineTo(RN.x,RN.y);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.15));c.fill();
    c.save();c.setLineDash([5,4]);c.lineWidth=1.3;ln(c,LN.x,LN.y,e[0],e[1]);c.restore();c.font=&quot;700 11.5px system-ui&quot;;c.fillStyle=d.c;c.textAlign=&quot;center&quot;;
    const up=H.y<LN.y;c.fillText(&quot;Left shoulder&quot;,LS.x,LS.y+(up?-9:17));c.fillText(&quot;Head&quot;,H.x,H.y+(up?-9:17));c.fillText(&quot;Right shoulder&quot;,RS.x,RS.y+(up?-9:17));c.textAlign=&quot;left&quot;},
   segs(P){const e=far(P[1],P[3]);return segsOf(P).concat([[P[1].x,P[1].y,e[0],e[1]]])},poly:P=>[P[1],P[2],P[3]],fill:1,inf:1});
 def(&quot;tri&quot;,{n:4,nm:&quot;Triangle pattern&quot;,draw(c,P,d){const[A,B,C,D]=P,e1=far(A,C),e2=far(B,D);c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.lineTo(C.x,C.y);c.lineTo(D.x,D.y);c.stroke();
    c.save();c.setLineDash([5,4]);ln(c,A.x,A.y,Math.min(e1[0],C.x+(C.x-A.x)),A.y+(C.y-A.y)*((Math.min(e1[0],C.x+(C.x-A.x))-A.x)/((C.x-A.x)||1)));ln(c,B.x,B.y,Math.min(e2[0],D.x+(D.x-B.x)),B.y+(D.y-B.y)*((Math.min(e2[0],D.x+(D.x-B.x))-B.x)/((D.x-B.x)||1)));c.restore();
-   c.beginPath();c.moveTo(A.x,A.y);c.lineTo(C.x,C.y);c.lineTo(D.x,D.y);c.lineTo(B.x,B.y);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.08));c.fill();labels(c,P,[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
+   c.beginPath();c.moveTo(A.x,A.y);c.lineTo(C.x,C.y);c.lineTo(D.x,D.y);c.lineTo(B.x,B.y);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.12));c.fill();labels(c,P,[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
   segs(P){return segsOf(P).concat([[P[0].x,P[0].y,P[2].x,P[2].y],[P[1].x,P[1].y,P[3].x,P[3].y]])},poly:P=>[P[0],P[2],P[3],P[1]],fill:1});
 def(&quot;elliott&quot;,{n:6,nm:&quot;Elliott impulse wave&quot;,draw(c,P,d){poly(c,P,null,d.c,false);c.font=&quot;700 11px system-ui&quot;;P.forEach((p,i)=>{c.fillStyle=TH.panel;c.strokeStyle=d.c;c.lineWidth=1;c.beginPath();c.arc(p.x,p.y+(i&amp;&amp;P[i-1].y>p.y?-15:15),9,0,6.283);c.fill();c.stroke();c.fillStyle=d.c;c.textAlign=&quot;center&quot;;c.fillText(String(i),p.x,p.y+(i&amp;&amp;P[i-1].y>p.y?-11:19));c.textAlign=&quot;left&quot;})},segs:P=>segsOf(P)});
 def(&quot;ellc&quot;,{n:4,nm:&quot;Elliott correction wave&quot;,draw(c,P,d){poly(c,P,null,d.c,false);const nm=[&quot;0&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;];c.font=&quot;700 11px system-ui&quot;;P.forEach((p,i)=>{c.fillStyle=TH.panel;c.strokeStyle=d.c;c.lineWidth=1;c.beginPath();c.arc(p.x,p.y+(i&amp;&amp;P[i-1].y>p.y?-15:15),9,0,6.283);c.fill();c.stroke();c.fillStyle=d.c;c.textAlign=&quot;center&quot;;c.fillText(nm[i],p.x,p.y+(i&amp;&amp;P[i-1].y>p.y?-11:19));c.textAlign=&quot;left&quot;})},segs:P=>segsOf(P)});
 
 // ---------------- measuring ----------------
-def(&quot;prange&quot;,{n:2,nm:&quot;Price range&quot;,draw(c,P,d){const a=P[0],b=P[1],l=Math.min(a.x,b.x),r=Math.max(a.x,b.x),up=b.p>=a.p,cc=up?AP.up:AP.dn,cx=(a.x+b.x)/2;c.fillStyle=rg(cc,fa(d,.12));c.fillRect(l,Math.min(a.y,b.y),Math.max(1,r-l),Math.abs(b.y-a.y));
+def(&quot;prange&quot;,{n:2,nm:&quot;Price range&quot;,draw(c,P,d){const a=P[0],b=P[1],l=Math.min(a.x,b.x),r=Math.max(a.x,b.x),up=b.p>=a.p,cc=up?AP.up:AP.dn,cx=(a.x+b.x)/2;c.fillStyle=rg(cc,fa(d,.15));c.fillRect(l,Math.min(a.y,b.y),Math.max(1,r-l),Math.abs(b.y-a.y));
    c.strokeStyle=cc;c.lineWidth=1;ln(c,l,a.y,r+1,a.y);ln(c,l,b.y,r+1,b.y);ln(c,cx,a.y,cx,b.y);const w=b.y<a.y?6:-6;ln(c,cx-5,b.y+w,cx,b.y);ln(c,cx+5,b.y+w,cx,b.y);
    const dp=b.p-a.p,pc=a.p?dp/a.p*100:0,sg=dp>=0?&quot;+&quot;:&quot;-&quot;;box(c,[sg+nf(Math.abs(dp))+&quot; (&quot;+sg+Math.abs(pc).toFixed(2)+&quot;%)&quot;],cx-50,(up?Math.min(a.y,b.y)-26:Math.max(a.y,b.y)+6),cc)},
   segs(P){const l=Math.min(P[0].x,P[1].x),r=Math.max(P[0].x,P[1].x);return[[l,P[0].y,r,P[0].y],[l,P[1].y,r,P[1].y],[(l+r)/2,P[0].y,(l+r)/2,P[1].y]]},poly:P=>[P[0],{x:P[1].x,y:P[0].y},P[1],{x:P[0].x,y:P[1].y}],fill:1});
-def(&quot;drange&quot;,{n:2,nm:&quot;Date range&quot;,draw(c,P,d){const a=P[0],b=P[1],t=Math.min(a.y,b.y),bt=t+Math.max(40,Math.abs(b.y-a.y)),cy=(t+bt)/2;c.fillStyle=rg(fcol(d),fa(d,.1));c.fillRect(Math.min(a.x,b.x),0,Math.abs(b.x-a.x),G.dpb);
+def(&quot;drange&quot;,{n:2,nm:&quot;Date range&quot;,draw(c,P,d){const a=P[0],b=P[1],t=Math.min(a.y,b.y),bt=t+Math.max(40,Math.abs(b.y-a.y)),cy=(t+bt)/2;c.fillStyle=rg(fcol(d),fa(d,.15));c.fillRect(Math.min(a.x,b.x),0,Math.abs(b.x-a.x),G.dpb);
    c.strokeStyle=d.c;c.lineWidth=1;ln(c,a.x,0,a.x,G.dpb);ln(c,b.x,0,b.x,G.dpb);ln(c,a.x,cy,b.x,cy);const s=b.x>=a.x?-1:1;ln(c,b.x+6*s,cy-5,b.x,cy);ln(c,b.x+6*s,cy+5,b.x,cy);
    const bars=Math.round(tf2i(b.t)-tf2i(a.t));box(c,[Math.abs(bars)+&quot; bars&quot;,dur(Math.abs(b.t-a.t))],(a.x+b.x)/2-34,cy-40,d.c)},
   segs:P=>[[P[0].x,0,P[0].x,G.dpb],[P[1].x,0,P[1].x,G.dpb],[P[0].x,(P[0].y+P[1].y)/2,P[1].x,(P[0].y+P[1].y)/2]],poly:P=>[{x:P[0].x,y:0},{x:P[1].x,y:0},{x:P[1].x,y:G.dpb},{x:P[0].x,y:G.dpb}],fill:1,inf:1});
 
 // ---------------- shapes ----------------
 function rrectPts(P){const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=(P[2].x-a.x)*nx+(P[2].y-a.y)*ny;return[a,b,{x:b.x+nx*w,y:b.y+ny*w},{x:a.x+nx*w,y:a.y+ny*w}]}
-def(&quot;rrect&quot;,{n:3,nm:&quot;Rotated rectangle&quot;,shape:1,draw(c,P,d){const q=rrectPts(P);c.beginPath();q.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fillStyle=rg(fcol(d),fa(d,.12));c.fill();c.stroke()},segs:P=>{const q=rrectPts(P);return[[q[0].x,q[0].y,q[1].x,q[1].y],[q[1].x,q[1].y,q[2].x,q[2].y],[q[2].x,q[2].y,q[3].x,q[3].y],[q[3].x,q[3].y,q[0].x,q[0].y]]},poly:P=>rrectPts(P),fill:1});
-def(&quot;ell&quot;,{n:2,nm:&quot;Ellipse&quot;,shape:1,draw(c,P,d){const cx=(P[0].x+P[1].x)/2,cy=(P[0].y+P[1].y)/2,rx=Math.abs(P[1].x-P[0].x)/2,ry=Math.abs(P[1].y-P[0].y)/2;c.beginPath();c.ellipse(cx,cy,Math.max(1,rx),Math.max(1,ry),0,0,6.283);c.fillStyle=rg(fcol(d),fa(d,.12));c.fill();c.stroke()},
+def(&quot;rrect&quot;,{n:3,nm:&quot;Rotated rectangle&quot;,shape:1,draw(c,P,d){const q=rrectPts(P);c.beginPath();q.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fillStyle=rg(fcol(d),fa(d,.2));c.fill();c.stroke()},segs:P=>{const q=rrectPts(P);return[[q[0].x,q[0].y,q[1].x,q[1].y],[q[1].x,q[1].y,q[2].x,q[2].y],[q[2].x,q[2].y,q[3].x,q[3].y],[q[3].x,q[3].y,q[0].x,q[0].y]]},poly:P=>rrectPts(P),fill:1});
+def(&quot;ell&quot;,{n:2,nm:&quot;Ellipse&quot;,shape:1,draw(c,P,d){const cx=(P[0].x+P[1].x)/2,cy=(P[0].y+P[1].y)/2,rx=Math.abs(P[1].x-P[0].x)/2,ry=Math.abs(P[1].y-P[0].y)/2;c.beginPath();c.ellipse(cx,cy,Math.max(1,rx),Math.max(1,ry),0,0,6.283);c.fillStyle=rg(fcol(d),fa(d,.2));c.fill();c.stroke()},
   segs(P){const cx=(P[0].x+P[1].x)/2,cy=(P[0].y+P[1].y)/2,rx=Math.abs(P[1].x-P[0].x)/2,ry=Math.abs(P[1].y-P[0].y)/2,o=[];for(let k=0;k<36;k++){const a=k/36*6.283,b=(k+1)/36*6.283;o.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a),cx+rx*Math.cos(b),cy+ry*Math.sin(b)])}return o},
   hitFill(P,x,y){const cx=(P[0].x+P[1].x)/2,cy=(P[0].y+P[1].y)/2,rx=Math.abs(P[1].x-P[0].x)/2||1,ry=Math.abs(P[1].y-P[0].y)/2||1;return((x-cx)/rx)**2+((y-cy)/ry)**2<=1},fill:1});
-def(&quot;tri3&quot;,{n:3,nm:&quot;Triangle&quot;,shape:1,draw(c,P,d){poly(c,P,rg(fcol(d),fa(d,.12)),d.c,true)},segs:P=>segsOf(P).concat([[P[2].x,P[2].y,P[0].x,P[0].y]]),poly:P=>P,fill:1});
+def(&quot;tri3&quot;,{n:3,nm:&quot;Triangle&quot;,shape:1,draw(c,P,d){poly(c,P,rg(fcol(d),fa(d,.2)),d.c,true)},segs:P=>segsOf(P).concat([[P[2].x,P[2].y,P[0].x,P[0].y]]),poly:P=>P,fill:1});
 
 // ---------------- text and marks ----------------
 def(&quot;callout&quot;,{n:2,nm:&quot;Callout&quot;,text:1,ai:1,draw(c,P,d){const a=P[0],b=P[1];c.font=tbFont(d,12);const w=c.measureText(d.x||&quot;Callout&quot;).width+14,h=Math.round((d.ts||12)*1.85),x=b.x,y=b.y-h/2;
@@ -5546,18 +5547,176 @@ def(&quot;arrdn&quot;,{n:1,nm:&quot;Arrow mark down&quot;,draw(c,P,d){const p=P[
   segs:P=>[[P[0].x,P[0].y,P[0].x+9,P[0].y-11],[P[0].x,P[0].y,P[0].x-9,P[0].y-11],[P[0].x,P[0].y-10,P[0].x,P[0].y-26]]});
 def(&quot;emoji&quot;,{n:1,nm:&quot;Emoji&quot;,draw(c,P,d){const p=P[0];c.font=(d.ft||26)+&quot;px system-ui,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif&quot;;c.textAlign=&quot;center&quot;;c.textBaseline=&quot;middle&quot;;c.fillStyle=d.c;c.fillText(d.x||&quot;⭐&quot;,p.x,p.y);c.textBaseline=&quot;alphabetic&quot;;c.textAlign=&quot;left&quot;;const s=d.ft||26;d._r=[p.x-s*.65,p.y-s*.65,s*1.3,s*1.3]},
   segs(P,d){const r=d._r||[P[0].x-16,P[0].y-16,32,32];return[[r[0],r[1],r[0]+r[2],r[1]],[r[0]+r[2],r[1],r[0]+r[2],r[1]+r[3]],[r[0]+r[2],r[1]+r[3],r[0],r[1]+r[3]],[r[0],r[1]+r[3],r[0],r[1]]]},hitFill(P,x,y,d){const r=d._r;return!!r&amp;&amp;x>=r[0]&amp;&amp;x<=r[0]+r[2]&amp;&amp;y>=r[1]&amp;&amp;y<=r[1]+r[3]},fill:1,emo:1});
+// ---------------- more tools (second batch) ----------------
+// pitchforks: the median line starts at the first point (Pitchfork), at the same time but the middle price of the first two points (Schiff), or in the middle of the first two points (Modified Schiff)
+const pfO={pitch:A=>({x:A.x,y:A.y}),schiff:(A,B)=>({x:A.x,y:(A.y+B.y)/2}),mschiff:(A,B)=>({x:(A.x+B.x)/2,y:(A.y+B.y)/2})};
+function pfG(P,k){const A=P[0],B=P[1],C=P[2],O=pfO[k](A,B),M={x:(B.x+C.x)/2,y:(B.y+C.y)/2},dx=M.x-O.x,dy=M.y-O.y;return{A,B,C,O,dx,dy,kk:6000/Math.max(Math.abs(dx),Math.abs(dy),1)}}
+const pfork=(k,nm,tip)=>def(k,{n:3,nm,draw(c,P,d){const g=pfG(P,k),B=g.B,C=g.C,O=g.O,dx=g.dx,dy=g.dy,kk=g.kk;
+  c.beginPath();c.moveTo(B.x,B.y);c.lineTo(B.x+dx*kk,B.y+dy*kk);c.lineTo(C.x+dx*kk,C.y+dy*kk);c.lineTo(C.x,C.y);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.1));c.fill();
+  ln(c,O.x,O.y,O.x+dx*kk,O.y+dy*kk);ln(c,B.x,B.y,B.x+dx*kk,B.y+dy*kk);ln(c,C.x,C.y,C.x+dx*kk,C.y+dy*kk);
+  c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,B.x,B.y,C.x,C.y);ln(c,g.A.x,g.A.y,B.x,B.y);c.restore()},
+  segs(P){const g=pfG(P,k);return[[g.O.x,g.O.y,g.O.x+g.dx*g.kk,g.O.y+g.dy*g.kk],[g.B.x,g.B.y,g.B.x+g.dx*g.kk,g.B.y+g.dy*g.kk],[g.C.x,g.C.y,g.C.x+g.dx*g.kk,g.C.y+g.dy*g.kk]]},fill:1,inf:1});
+pfork(&quot;schiff&quot;,&quot;Schiff pitchfork&quot;);pfork(&quot;mschiff&quot;,&quot;Modified Schiff pitchfork&quot;);
+// pitchfan: lines from the first point through Fib levels of the segment between the second and the third point
+const PFL=[0,.236,.382,.5,.618,.786,1];
+def(&quot;pitchfan&quot;,{n:3,nm:&quot;Pitchfan&quot;,draw(c,P,d){const A=P[0],B=P[1],C=P[2],T=PFL.map(v=>({x:B.x+(C.x-B.x)*v,y:B.y+(C.y-B.y)*v})),E=T.map(t=>far(A,t));
+   for(let i=0;i<PFL.length-1;i++){c.beginPath();c.moveTo(A.x,A.y);c.lineTo(E[i][0],E[i][1]);c.lineTo(E[i+1][0],E[i+1][1]);c.closePath();c.fillStyle=rg(FC[PFL[i+1]]||d.c,.07);c.fill()}
+   c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,A.x,A.y,B.x,B.y);ln(c,B.x,B.y,C.x,C.y);c.restore();c.font=&quot;600 10.5px system-ui&quot;;
+   PFL.forEach((v,i)=>{const col=FC[v]||d.c;c.strokeStyle=col;c.lineWidth=1;ln(c,A.x,A.y,E[i][0],E[i][1]);c.fillStyle=col;c.textAlign=&quot;left&quot;;c.fillText(String(v),T[i].x+4,T[i].y-3)})},
+  segs(P){const A=P[0],B=P[1],C=P[2];return PFL.map(v=>{const e=far(A,{x:B.x+(C.x-B.x)*v,y:B.y+(C.y-B.y)*v});return[A.x,A.y,e[0],e[1]]}).concat([[B.x,B.y,C.x,C.y]])},fill:1,inf:1});
+
+// ---------------- more Fib tools ----------------
+const FTL=[0,.382,.618,1,1.382,1.618,2,2.618,3.618,4.236];
+def(&quot;fibtt&quot;,{n:3,nm:&quot;Trend-based Fib time&quot;,draw(c,P,d){const i0=tf2i(P[0].t),i1=tf2i(P[1].t),i2=tf2i(P[2].t),base=i1-i0;c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,P[0].x,P[0].y,P[1].x,P[1].y);ln(c,P[1].x,P[1].y,P[2].x,P[2].y);c.restore();if(!base)return;c.font=&quot;600 10.5px system-ui&quot;;
+   for(const f of FTL){const x=gx(i2+base*f);if(x<-5||x>G.pw+5)continue;const col=FC[f]||d.c;c.strokeStyle=col;c.lineWidth=1;ln(c,x,0,x,G.dpb);c.fillStyle=col;c.fillText(String(f),x+3,14)}},
+  segs(P){const i2=tf2i(P[2].t),base=tf2i(P[1].t)-tf2i(P[0].t),o=segsOf(P);if(base)for(const f of FTL){const x=gx(i2+base*f);o.push([x,0,x,G.dpb])}return o},inf:1});
+// the golden spiral: starts at the first point (the centre) and goes out through the second point
+function spiralPts(P){const a=P[0],b=P[1],R=Math.hypot(b.x-a.x,b.y-a.y);if(R<2)return[];const th0=Math.atan2(b.y-a.y,b.x-a.x),g=1.618034,o=[];
+ for(let th=th0-6*Math.PI;th<=th0+Math.PI*.75;th+=.14){const r=R*Math.pow(g,(th-th0)/(Math.PI/2));if(r<.6)continue;o.push({x:a.x+r*Math.cos(th),y:a.y+r*Math.sin(th)})}return o}
+def(&quot;fibspiral&quot;,{n:2,nm:&quot;Fib spiral&quot;,draw(c,P,d){const o=spiralPts(P);c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,P[0].x,P[0].y,P[1].x,P[1].y);c.restore();if(o.length>1){c.beginPath();o.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke()}},
+  segs:P=>segsOf(P).concat(segsOf(spiralPts(P))),inf:1});
+// arcs: half circles around the second point, on the side of the first point
+const ARCL=[.236,.382,.5,.618,.786,1];
+function arcSegs(cx,cy,r,a0,a1,n){const o=[];for(let k=0;k<n;k++){const s=a0+(a1-a0)*k/n,e=a0+(a1-a0)*(k+1)/n;o.push([cx+r*Math.cos(s),cy+r*Math.sin(s),cx+r*Math.cos(e),cy+r*Math.sin(e)])}return o}
+def(&quot;fibarc&quot;,{n:2,nm:&quot;Fib speed resistance arcs&quot;,draw(c,P,d){const a=P[0],b=P[1],R=Math.hypot(b.x-a.x,b.y-a.y),th=Math.atan2(a.y-b.y,a.x-b.x);c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,a.x,a.y,b.x,b.y);c.restore();c.font=&quot;600 10.5px system-ui&quot;;
+   for(const v of ARCL){const col=FC[v]||d.c;c.strokeStyle=col;c.lineWidth=1;c.beginPath();c.arc(b.x,b.y,R*v,th-Math.PI/2,th+Math.PI/2);c.stroke();c.fillStyle=col;c.fillText(String(v),b.x+R*v*Math.cos(th)+3,b.y+R*v*Math.sin(th)-3)}},
+  segs(P){const a=P[0],b=P[1],R=Math.hypot(b.x-a.x,b.y-a.y),th=Math.atan2(a.y-b.y,a.x-b.x);let o=segsOf(P);for(const v of ARCL)o=o.concat(arcSegs(b.x,b.y,R*v,th-Math.PI/2,th+Math.PI/2,20));return o},inf:1});
+// wedge: two rays from the first point, with arcs between them at Fib levels of the length of the first ray
+const WGL=[.236,.382,.5,.618,.786,1,1.618,2.618];
+function wedgeG(P){const A=P[0],B=P[1],C=P[2],R=Math.hypot(B.x-A.x,B.y-A.y),t1=Math.atan2(B.y-A.y,B.x-A.x),t2=Math.atan2(C.y-A.y,C.x-A.x);let dt=t2-t1;while(dt>Math.PI)dt-=2*Math.PI;while(dt<-Math.PI)dt+=2*Math.PI;return{A,B,C,R,t1,dt}}
+def(&quot;fibwedge&quot;,{n:3,nm:&quot;Fib wedge&quot;,draw(c,P,d){const g=wedgeG(P),e1=far(g.A,g.B),e2=far(g.A,g.C);c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,g.A.x,g.A.y,e1[0],e1[1]);ln(c,g.A.x,g.A.y,e2[0],e2[1]);c.restore();c.font=&quot;600 10.5px system-ui&quot;;
+   for(const v of WGL){const col=FC[v]||d.c;c.strokeStyle=col;c.lineWidth=1;c.beginPath();c.arc(g.A.x,g.A.y,g.R*v,g.t1,g.t1+g.dt,g.dt<0);c.stroke();c.fillStyle=col;c.fillText(String(v),g.A.x+g.R*v*Math.cos(g.t1)+3,g.A.y+g.R*v*Math.sin(g.t1)-3)}},
+  segs(P){const g=wedgeG(P),e1=far(g.A,g.B),e2=far(g.A,g.C);let o=[[g.A.x,g.A.y,e1[0],e1[1]],[g.A.x,g.A.y,e2[0],e2[1]]];for(const v of WGL)o=o.concat(arcSegs(g.A.x,g.A.y,g.R*v,g.t1,g.t1+g.dt,16));return o},inf:1});
+
+// ---------------- more patterns ----------------
+def(&quot;cypher&quot;,{n:5,nm:&quot;Cypher pattern&quot;,draw(c,P,d){const X=P[0],A=P[1],B=P[2],C=P[3],D=P[4];c.fillStyle=rg(fcol(d),fa(d,.15));poly(c,[X,A,B],c.fillStyle,d.c,true);poly(c,[B,C,D],c.fillStyle,d.c,true);
+   c.save();c.setLineDash([4,4]);c.lineWidth=1;ln(c,X.x,X.y,B.x,B.y);ln(c,A.x,A.y,C.x,C.y);ln(c,X.x,X.y,C.x,C.y);ln(c,B.x,B.y,D.x,D.y);c.restore();
+   mid(c,A,B,ratio(B.p-A.p,A.p-X.p),d.c);mid(c,B,C,ratio(C.p-X.p,A.p-X.p),d.c);mid(c,C,D,ratio(D.p-C.p,C.p-X.p),d.c);labels(c,P,[&quot;X&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
+  segs(P){return segsOf(P).concat([[P[0].x,P[0].y,P[2].x,P[2].y],[P[1].x,P[1].y,P[3].x,P[3].y],[P[0].x,P[0].y,P[3].x,P[3].y],[P[2].x,P[2].y,P[4].x,P[4].y]])},poly:P=>[P[0],P[1],P[2]],fill:1});
+def(&quot;drives&quot;,{n:7,nm:&quot;Three drives pattern&quot;,draw(c,P,d){poly(c,P,null,d.c,false);c.save();c.setLineDash([4,4]);c.lineWidth=1;ln(c,P[0].x,P[0].y,P[2].x,P[2].y);ln(c,P[2].x,P[2].y,P[4].x,P[4].y);ln(c,P[1].x,P[1].y,P[3].x,P[3].y);ln(c,P[3].x,P[3].y,P[5].x,P[5].y);c.restore();
+   for(let i=2;i<P.length;i++)mid(c,P[i-1],P[i],ratio(P[i].p-P[i-1].p,P[i-1].p-P[i-2].p),d.c);labels(c,P,[&quot;0&quot;,&quot;1&quot;,&quot;A&quot;,&quot;2&quot;,&quot;B&quot;,&quot;3&quot;,&quot;C&quot;],d.c)},
+  segs:P=>segsOf(P)});
+// Elliott waves with their own labels
+const ew=(k,nm,names)=>def(k,{n:names.length,nm,draw(c,P,d){poly(c,P,null,d.c,false);if(d.lb===false)return;c.font=&quot;700 11px system-ui&quot;;P.forEach((p,i)=>{const up=i&amp;&amp;P[i-1].y>p.y;c.fillStyle=TH.panel;c.strokeStyle=d.c;c.lineWidth=1;c.beginPath();c.arc(p.x,p.y+(up?-15:15),9,0,6.283);c.fill();c.stroke();c.fillStyle=d.c;c.textAlign=&quot;center&quot;;c.fillText(names[i],p.x,p.y+(up?-11:19));c.textAlign=&quot;left&quot;})},segs:P=>segsOf(P)});
+ew(&quot;elltri&quot;,&quot;Elliott triangle wave&quot;,[&quot;0&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;,&quot;E&quot;]);ew(&quot;elldc&quot;,&quot;Elliott double combo wave&quot;,[&quot;0&quot;,&quot;W&quot;,&quot;X&quot;,&quot;Y&quot;]);ew(&quot;elltc&quot;,&quot;Elliott triple combo wave&quot;,[&quot;0&quot;,&quot;W&quot;,&quot;X&quot;,&quot;Y&quot;,&quot;X&quot;,&quot;Z&quot;]);
+
+// ---------------- cycles ----------------
+// the times of a cycle: every (point 2 - point 1) candles, to the left and to the right, as far as the screen goes
+function cycX(P){const i0=tf2i(P[0].t),pp=Math.abs(tf2i(P[1].t)-i0),o=[];if(pp<.01||Math.abs(gx(i0+pp)-gx(i0))<3)return o;const k0=Math.floor((fx(-5)-i0)/pp)-1,k1=Math.ceil((fx(G.pw+5)-i0)/pp)+1;for(let k=k0;k<=k1&amp;&amp;o.length<400;k++)o.push(gx(i0+k*pp));return o}
+def(&quot;cyc&quot;,{n:2,nm:&quot;Cyclic lines&quot;,draw(c,P,d){c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,P[0].x,P[0].y,P[1].x,P[1].y);c.restore();for(const x of cycX(P))ln(c,x,0,x,G.dpb)},
+  segs:P=>segsOf(P).concat(cycX(P).map(x=>[x,0,x,G.dpb])),inf:1});
+def(&quot;tcyc&quot;,{n:2,nm:&quot;Time cycles&quot;,shape:1,draw(c,P,d){const xs=cycX(P),by=P[0].y,h0=Math.abs(P[1].y-P[0].y),dn=P[1].y>P[0].y;c.fillStyle=rg(fcol(d),fa(d,.08));
+   for(let i=1;i<xs.length;i++){const rx=(xs[i]-xs[i-1])/2,ry=Math.max(6,h0||rx);c.beginPath();c.ellipse((xs[i]+xs[i-1])/2,by,Math.max(1,rx),ry,0,dn?0:Math.PI,dn?Math.PI:6.283);c.closePath();c.fill();c.stroke()}},
+  segs(P){const xs=cycX(P),by=P[0].y,h0=Math.abs(P[1].y-P[0].y),dn=P[1].y>P[0].y,o=segsOf(P);for(let i=1;i<xs.length;i++){const cx=(xs[i]+xs[i-1])/2,rx=(xs[i]-xs[i-1])/2,ry=Math.max(6,h0||rx);for(let k=0;k<10;k++){const a=k/10*Math.PI,b=(k+1)/10*Math.PI,s=dn?1:-1;o.push([cx+rx*Math.cos(a),by+s*ry*Math.sin(a),cx+rx*Math.cos(b),by+s*ry*Math.sin(b)])}}return o},inf:1});
+function sineY(P,x){const a=P[0],b=P[1],dxp=b.x-a.x;return(a.y+b.y)/2-(b.y-a.y)/2*Math.cos(Math.PI*(x-a.x)/dxp)}
+def(&quot;sine&quot;,{n:2,nm:&quot;Sine line&quot;,draw(c,P,d){if(Math.abs(P[1].x-P[0].x)<2){ln(c,P[0].x,P[0].y,P[1].x,P[1].y);return}c.beginPath();for(let x=-5;x<=G.pw+5;x+=3){const y=sineY(P,x);x==-5?c.moveTo(x,y):c.lineTo(x,y)}c.stroke()},
+  segs(P){if(Math.abs(P[1].x-P[0].x)<2)return segsOf(P);const o=[];for(let x=-5;x<G.pw+5;x+=6)o.push([x,sineY(P,x),x+6,sineY(P,x+6)]);return o},inf:1});
+
+// ---------------- measuring: date and price range ----------------
+def(&quot;dpr&quot;,{n:2,nm:&quot;Date and price range&quot;,shape:1,draw(c,P,d){const a=P[0],b=P[1],l=Math.min(a.x,b.x),r=Math.max(a.x,b.x),t=Math.min(a.y,b.y),bt=Math.max(a.y,b.y),up=b.p>=a.p,cc=up?AP.up:AP.dn,cx=(l+r)/2,cy=(t+bt)/2;
+   c.fillStyle=rg(cc,fa(d,.15));c.fillRect(l,t,Math.max(1,r-l),Math.max(1,bt-t));c.strokeStyle=cc;c.lineWidth=1;c.strokeRect(l+.5,t+.5,Math.max(1,r-l)-1,Math.max(1,bt-t)-1);ln(c,cx,a.y,cx,b.y);ln(c,a.x,cy,b.x,cy);
+   const w=b.y<a.y?6:-6,s=b.x>=a.x?-6:6;ln(c,cx-5,b.y+w,cx,b.y);ln(c,cx+5,b.y+w,cx,b.y);ln(c,b.x+s,cy-5,b.x,cy);ln(c,b.x+s,cy+5,b.x,cy);
+   const dp=b.p-a.p,pc=a.p?dp/a.p*100:0,sg=dp>=0?&quot;+&quot;:&quot;-&quot;,bars=Math.round(tf2i(b.t)-tf2i(a.t));box(c,[sg+nf(Math.abs(dp))+&quot; (&quot;+sg+Math.abs(pc).toFixed(2)+&quot;%)&quot;,Math.abs(bars)+&quot; bars · &quot;+dur(Math.abs(b.t-a.t))],cx-62,up?t-44:bt+6,cc)},
+  segs(P){const l=Math.min(P[0].x,P[1].x),r=Math.max(P[0].x,P[1].x),t=Math.min(P[0].y,P[1].y),b=Math.max(P[0].y,P[1].y);return[[l,t,r,t],[r,t,r,b],[r,b,l,b],[l,b,l,t]]},poly:P=>[P[0],{x:P[1].x,y:P[0].y},P[1],{x:P[0].x,y:P[1].y}],fill:1});
+
+// ---------------- forecasting and volume ----------------
+def(&quot;fcast&quot;,{n:2,nm:&quot;Forecast&quot;,draw(c,P,d){const a=P[0],b=P[1],an=Math.atan2(b.y-a.y,b.x-a.x),up=b.p>=a.p,cc=up?AP.up:AP.dn;c.setLineDash([6,4]);ln(c,a.x,a.y,b.x,b.y);c.setLineDash([]);c.fillStyle=lcol(d);capAt(c,b.x,b.y,an,10);
+   c.beginPath();c.arc(a.x,a.y,4,0,6.283);c.fillStyle=TH.bg;c.fill();c.stroke();const dp=b.p-a.p,pc=a.p?dp/a.p*100:0,sg=dp>=0?&quot;+&quot;:&quot;-&quot;,bars=Math.round(tf2i(b.t)-tf2i(a.t));
+   box(c,[&quot;Forecast &quot;+sg+Math.abs(pc).toFixed(2)+&quot;%&quot;,nf(b.p)+&quot; · &quot;+Math.abs(bars)+&quot; bars&quot;],b.x+10,up?b.y-8:b.y-14,cc)},segs:P=>segsOf(P)});
+function barsG(P){const t0=tf2i(P[0].t),t1=tf2i(P[1].t);return{i0:Math.max(0,Math.round(Math.min(t0,t1))),i1:Math.min(K.length-1,Math.round(Math.max(t0,t1)))}}
+// bars pattern: the candles between the first two points are copied, starting at the third point
+def(&quot;barsp&quot;,{n:3,nm:&quot;Bars pattern&quot;,draw(c,P,d){const g=barsG(P);if(g.i1<g.i0||!K.length)return;const off=P[2].p-K[g.i0].c,ci=tf2i(P[2].t)-g.i0,sp=Math.max(1,Math.abs(gx(1)-gx(0))),bw=Math.max(1,sp*.7);let lo=1e18,hi=-1e18;
+   for(let j=g.i0;j<=g.i1;j++){lo=Math.min(lo,K[j].l);hi=Math.max(hi,K[j].h)}
+   c.save();c.setLineDash([4,4]);c.lineWidth=1;c.strokeRect(gx(g.i0)-sp/2,gy(hi),gx(g.i1)-gx(g.i0)+sp,gy(lo)-gy(hi));ln(c,gx(g.i1),gy(K[g.i1].c),P[2].x,P[2].y);c.restore();
+   c.save();c.globalAlpha=.7;
+   for(let j=g.i0;j<=g.i1;j++){const k=K[j],x=gx(j+ci),col=k.c>=k.o?AP.up:AP.dn;if(x<-sp||x>G.pw+sp)continue;c.strokeStyle=col;c.lineWidth=1;ln(c,x,gy(k.h+off),x,gy(k.l+off));c.fillStyle=col;const y1=gy(k.o+off),y2=gy(k.c+off);c.fillRect(x-bw/2,Math.min(y1,y2),bw,Math.max(1,Math.abs(y2-y1)))}c.restore()},
+  segs(P){const g=barsG(P);if(g.i1<g.i0||!K.length)return segsOf(P);const sp=Math.max(1,Math.abs(gx(1)-gx(0))),ci=tf2i(P[2].t)-g.i0,off=P[2].p-K[g.i0].c;let lo=1e18,hi=-1e18;for(let j=g.i0;j<=g.i1;j++){lo=Math.min(lo,K[j].l);hi=Math.max(hi,K[j].h)}
+   const l=gx(g.i0)-sp/2,r=gx(g.i1)+sp/2,t=gy(hi),b=gy(lo),l2=gx(g.i0+ci)-sp/2,r2=gx(g.i1+ci)+sp/2,t2=gy(hi+off),b2=gy(lo+off);return[[l,t,r,t],[r,t,r,b],[r,b,l,b],[l,b,l,t],[l2,t2,r2,t2],[r2,t2,r2,b2],[r2,b2,l2,b2],[l2,b2,l2,t2]]}});
+// projection: the move from point 1 to point 2, repeated from point 3
+def(&quot;proj&quot;,{n:3,nm:&quot;Projection&quot;,draw(c,P,d){const A=P[0],B=P[1],C=P[2],D={x:C.x+B.x-A.x,y:C.y+B.y-A.y},dp=B.p-A.p,Dp=C.p+dp;c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.lineTo(D.x,D.y);c.lineTo(C.x,C.y);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.1));c.fill();
+   ln(c,A.x,A.y,B.x,B.y);ln(c,C.x,C.y,D.x,D.y);c.save();c.setLineDash([4,4]);c.lineWidth=1;ln(c,B.x,B.y,C.x,C.y);c.restore();c.fillStyle=lcol(d);capAt(c,D.x,D.y,Math.atan2(D.y-C.y,D.x-C.x),9);
+   const pc=C.p?dp/C.p*100:0;tx(c,(dp>=0?&quot;+&quot;:&quot;-&quot;)+Math.abs(pc).toFixed(2)+&quot;%  &quot;+nf(Dp),D.x+6,D.y-6,d.c)},
+  segs(P){const A=P[0],B=P[1],C=P[2],D={x:C.x+B.x-A.x,y:C.y+B.y-A.y};return[[A.x,A.y,B.x,B.y],[B.x,B.y,C.x,C.y],[C.x,C.y,D.x,D.y]]},poly:P=>[P[0],P[1],{x:P[2].x+P[1].x-P[0].x,y:P[2].y+P[1].y-P[0].y},P[2]],fill:1});
+// anchored VWAP: the volume weighted average price from the first point to the last candle
+function vwapPts(d){const i0=Math.max(0,Math.round(tf2i(d.q[0].t)));if(!K.length||i0>=K.length)return[];let pv=0,vv=0;const o=[];for(let i=i0;i<K.length;i++){const k=K[i],tp=(k.h+k.l+k.c)/3,v=k.v||0;pv+=tp*v;vv+=v;o.push([i,vv?pv/vv:tp])}return o}
+def(&quot;vwap&quot;,{n:1,nm:&quot;Anchored VWAP&quot;,draw(c,P,d){const o=vwapPts(d);if(o.length<1)return;c.beginPath();o.forEach((q,i)=>i?c.lineTo(gx(q[0]),gy(q[1])):c.moveTo(gx(q[0]),gy(q[1])));c.stroke();const l=o[o.length-1];c.font=&quot;600 10.5px system-ui&quot;;c.fillStyle=d.c;c.fillText(&quot;VWAP &quot;+nf(l[1]),Math.min(G.pw-70,gx(l[0])+6),gy(l[1])-5);c.beginPath();c.arc(P[0].x,gy(o[0][1]),3.5,0,6.283);c.fill()},
+  segs(P,d){const o=vwapPts(d),s=Math.max(1,Math.floor(o.length/300)),r=[];for(let i=s;i<o.length;i+=s)r.push([gx(o[i-s][0]),gy(o[i-s][1]),gx(o[i][0]),gy(o[i][1])]);return r.length?r:[[P[0].x-4,P[0].y,P[0].x+4,P[0].y]]},inf:1});
+// volume profile: how much was traded at each price between two candles. Up candles and down candles are shown apart
+let vpc={k:&quot;&quot;,v:null};
+function vprof(i0,i1,rows){i0=Math.max(0,i0);i1=Math.min(K.length-1,i1);if(i1<i0||!K.length)return null;const key=i0+&quot;|&quot;+i1+&quot;|&quot;+rows+&quot;|&quot;+K.length+&quot;|&quot;+K[i1].c+&quot;|&quot;+K[i1].v;if(vpc.k==key)return vpc.v;
+ let lo=1e18,hi=-1e18;for(let i=i0;i<=i1;i++){lo=Math.min(lo,K[i].l);hi=Math.max(hi,K[i].h)}if(!(hi>lo)){vpc={k:key,v:null};return null}
+ const st=(hi-lo)/rows,R=[];for(let r=0;r<rows;r++)R.push({u:0,d:0});
+ for(let i=i0;i<=i1;i++){const k=K[i],v=k.v||0;if(!v)continue;const a=Math.max(0,Math.min(rows-1,Math.floor((k.l-lo)/st))),b=Math.max(0,Math.min(rows-1,Math.floor((k.h-lo)/st))),n=b-a+1,up=k.c>=k.o;for(let r=a;r<=b;r++){if(up)R[r].u+=v/n;else R[r].d+=v/n}}
+ let mx=0,poc=0;R.forEach((q,r)=>{const t=q.u+q.d;if(t>mx){mx=t;poc=r}});const val={lo,hi,st,R,mx,poc,i0,i1};vpc={k:key,v:val};return val}
+function vpDraw(c,d,i0,i1,x0,x1){const v=vprof(i0,i1,d.rows||24);if(!v||!v.mx)return;const w=Math.max(30,Math.min(260,Math.abs(x1-x0)*.7)),lx=Math.min(x0,x1);
+ c.save();c.setLineDash([]);v.R.forEach((q,r)=>{const yt=gy(v.lo+(r+1)*v.st),yb=gy(v.lo+r*v.st),h=Math.max(1,yb-yt-1),wu=q.u/v.mx*w,wd=q.d/v.mx*w;c.fillStyle=hexRgba(AP.up,r==v.poc?.75:.45);c.fillRect(lx,yt,wu,h);c.fillStyle=hexRgba(AP.dn,r==v.poc?.75:.45);c.fillRect(lx+wu,yt,wd,h)});
+ const py=gy(v.lo+(v.poc+.5)*v.st);c.strokeStyle=&quot;#fdd835&quot;;c.lineWidth=1;c.setLineDash([5,4]);ln(c,lx,py,Math.max(x0,x1),py);c.setLineDash([]);c.font=&quot;600 10.5px system-ui&quot;;c.fillStyle=&quot;#fdd835&quot;;c.fillText(&quot;POC &quot;+nf(v.lo+(v.poc+.5)*v.st),lx+w+6,py-4);c.restore()}
+function vpBox(i0,i1,x0,x1){const v=vprof(i0,i1,24);if(!v)return null;const w=Math.max(30,Math.min(260,Math.abs(x1-x0)*.7)),l=Math.min(x0,x1),t=gy(v.hi),b=gy(v.lo);return{l,t,r:l+w,b,x2:Math.max(x0,x1)}}
+def(&quot;vpfr&quot;,{n:2,nobg:1,nm:&quot;Fixed range volume profile&quot;,draw(c,P,d){const a=Math.round(Math.min(tf2i(P[0].t),tf2i(P[1].t))),b=Math.round(Math.max(tf2i(P[0].t),tf2i(P[1].t)));c.save();c.lineWidth=1;c.setLineDash([3,4]);ln(c,P[0].x,0,P[0].x,G.dpb);ln(c,P[1].x,0,P[1].x,G.dpb);c.restore();vpDraw(c,d,a,b,P[0].x,P[1].x)},
+  segs(P){const a=Math.round(Math.min(tf2i(P[0].t),tf2i(P[1].t))),b=Math.round(Math.max(tf2i(P[0].t),tf2i(P[1].t))),g=vpBox(a,b,P[0].x,P[1].x),o=[[P[0].x,0,P[0].x,G.dpb],[P[1].x,0,P[1].x,G.dpb]];if(g)o.push([g.l,g.t,g.r,g.t],[g.r,g.t,g.r,g.b],[g.r,g.b,g.l,g.b]);return o},
+  poly(P){const a=Math.round(Math.min(tf2i(P[0].t),tf2i(P[1].t))),b=Math.round(Math.max(tf2i(P[0].t),tf2i(P[1].t))),g=vpBox(a,b,P[0].x,P[1].x);return g?[{x:g.l,y:g.t},{x:g.r,y:g.t},{x:g.r,y:g.b},{x:g.l,y:g.b}]:[]},fill:1,inf:1});
+def(&quot;vpa&quot;,{n:1,nobg:1,nm:&quot;Anchored volume profile&quot;,draw(c,P,d){const a=Math.round(tf2i(P[0].t));c.save();c.lineWidth=1;c.setLineDash([3,4]);ln(c,P[0].x,0,P[0].x,G.dpb);c.restore();vpDraw(c,d,a,K.length-1,P[0].x,gx(K.length-1))},
+  segs(P){const a=Math.round(tf2i(P[0].t)),g=vpBox(a,K.length-1,P[0].x,gx(K.length-1)),o=[[P[0].x,0,P[0].x,G.dpb]];if(g)o.push([g.l,g.t,g.r,g.t],[g.r,g.t,g.r,g.b],[g.r,g.b,g.l,g.b]);return o},
+  poly(P){const a=Math.round(tf2i(P[0].t)),g=vpBox(a,K.length-1,P[0].x,gx(K.length-1));return g?[{x:g.l,y:g.t},{x:g.r,y:g.t},{x:g.r,y:g.b},{x:g.l,y:g.b}]:[]},fill:1,inf:1});
+
+// ---------------- more shapes and arrows ----------------
+def(&quot;circ&quot;,{n:2,nm:&quot;Circle&quot;,shape:1,draw(c,P,d){const r=Math.max(1,Math.hypot(P[1].x-P[0].x,P[1].y-P[0].y));c.beginPath();c.arc(P[0].x,P[0].y,r,0,6.283);c.fillStyle=rg(fcol(d),fa(d,.2));c.fill();c.stroke()},
+  segs(P){const r=Math.hypot(P[1].x-P[0].x,P[1].y-P[0].y);return arcSegs(P[0].x,P[0].y,r,0,6.283,40)},hitFill(P,x,y){return Math.hypot(x-P[0].x,y-P[0].y)<=Math.hypot(P[1].x-P[0].x,P[1].y-P[0].y)},fill:1});
+// the circle that goes through three points
+function circ3(a,b,c){const d=2*(a.x*(b.y-c.y)+b.x*(c.y-a.y)+c.x*(a.y-b.y));if(Math.abs(d)<1e-6)return null;const A=a.x*a.x+a.y*a.y,B=b.x*b.x+b.y*b.y,C=c.x*c.x+c.y*c.y,ux=(A*(b.y-c.y)+B*(c.y-a.y)+C*(a.y-b.y))/d,uy=(A*(c.x-b.x)+B*(a.x-c.x)+C*(b.x-a.x))/d,r=Math.hypot(a.x-ux,a.y-uy);return r>2e4?null:{x:ux,y:uy,r}}
+function arcG(P){const g=circ3(P[0],P[1],P[2]);if(!g)return null;const T=2*Math.PI,n=v=>((v%T)+T)%T,a0=Math.atan2(P[0].y-g.y,P[0].x-g.x),a1=Math.atan2(P[1].y-g.y,P[1].x-g.x),a2=Math.atan2(P[2].y-g.y,P[2].x-g.x),s=n(a1-a0),t2=n(a2-a0);g.a0=a0;g.a1=a1;g.ccw=!(t2<=s);g.sw=g.ccw?-(T-s):s;return g}
+def(&quot;arc&quot;,{n:3,nm:&quot;Arc&quot;,shape:1,draw(c,P,d){const g=arcG(P);c.beginPath();if(!g){c.moveTo(P[0].x,P[0].y);c.lineTo(P[1].x,P[1].y);c.stroke();return}c.arc(g.x,g.y,g.r,g.a0,g.a1,g.ccw);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.15));c.fill();c.stroke()},
+  segs(P){const g=arcG(P);return g?arcSegs(g.x,g.y,g.r,g.a0,g.a0+g.sw,48).concat([[P[0].x,P[0].y,P[1].x,P[1].y]]):[[P[0].x,P[0].y,P[1].x,P[1].y]]}});
+// curves: one that goes through the third point, and an S shaped one
+const qc=P=>({x:2*P[2].x-(P[0].x+P[1].x)/2,y:2*P[2].y-(P[0].y+P[1].y)/2});
+def(&quot;curve&quot;,{n:3,nm:&quot;Curve&quot;,draw(c,P,d){const q=qc(P);c.beginPath();c.moveTo(P[0].x,P[0].y);c.quadraticCurveTo(q.x,q.y,P[1].x,P[1].y);c.stroke()},
+  segs(P){const q=qc(P),o=[];let px=P[0].x,py=P[0].y;for(let k=1;k<=24;k++){const t=k/24,u=1-t,x=u*u*P[0].x+2*u*t*q.x+t*t*P[1].x,y=u*u*P[0].y+2*u*t*q.y+t*t*P[1].y;o.push([px,py,x,y]);px=x;py=y}return o}});
+const dcs=(a,b)=>{const mx=(a.x+b.x)/2;return[mx,a.y,mx,b.y]};
+def(&quot;dcurve&quot;,{n:2,nm:&quot;Double curve&quot;,draw(c,P,d){const k=dcs(P[0],P[1]);c.beginPath();c.moveTo(P[0].x,P[0].y);c.bezierCurveTo(k[0],k[1],k[2],k[3],P[1].x,P[1].y);c.stroke()},
+  segs(P){const k=dcs(P[0],P[1]),o=[];let px=P[0].x,py=P[0].y;for(let s=1;s<=24;s++){const t=s/24,u=1-t,x=u*u*u*P[0].x+3*u*u*t*k[0]+3*u*t*t*k[2]+t*t*t*P[1].x,y=u*u*u*P[0].y+3*u*u*t*k[1]+3*u*t*t*k[3]+t*t*t*P[1].y;o.push([px,py,x,y]);px=x;py=y}return o}});
+// a fat arrow that gets wider toward its head
+function amPts(P,d){const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,w=2+d.w*1.5,hw=w*2.4+3,hl=Math.min(L*.6,hw*1.8),bx=b.x-ux*hl,by=b.y-uy*hl;
+ return[{x:a.x,y:a.y},{x:bx+nx*w*.5,y:by+ny*w*.5},{x:bx+nx*hw,y:by+ny*hw},{x:b.x,y:b.y},{x:bx-nx*hw,y:by-ny*hw},{x:bx-nx*w*.5,y:by-ny*w*.5}]}
+def(&quot;arrmk&quot;,{n:2,nobg:1,nm:&quot;Arrow marker&quot;,draw(c,P,d){const q=amPts(P,d);c.beginPath();q.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fillStyle=lcol(d);c.fill()},
+  segs(P,d){const q=amPts(P,d),o=segsOf(q);o.push([q[5].x,q[5].y,q[0].x,q[0].y]);return o},poly:(P,d)=>amPts(P,d||{w:2}),fill:1});
+// path (open, with an arrow at the end) and polyline (closed, filled): any number of points, you finish them with a double click, Enter or Esc
+def(&quot;path&quot;,{n:2,vn:1,nm:&quot;Path&quot;,draw(c,P,d){poly(c,P,null,d.c,false);if(P.length>1){const L=P[P.length-1],Q=P[P.length-2];if(Math.hypot(L.x-Q.x,L.y-Q.y)>2){c.fillStyle=lcol(d);capAt(c,L.x,L.y,Math.atan2(L.y-Q.y,L.x-Q.x),8+d.w*2)}}},segs:P=>segsOf(P)});
+def(&quot;polyl&quot;,{n:2,vn:1,nm:&quot;Polyline&quot;,shape:1,draw(c,P,d){poly(c,P,P.length>2?rg(fcol(d),fa(d,.2)):null,d.c,P.length>2)},segs:P=>segsOf(P).concat(P.length>2?[[P[P.length-1].x,P[P.length-1].y,P[0].x,P[0].y]]:[]),poly:P=>P,fill:1});
+
+// ---------------- more notes ----------------
+const rectSegs=r=>[[r[0],r[1],r[0]+r[2],r[1]],[r[0]+r[2],r[1],r[0]+r[2],r[1]+r[3]],[r[0]+r[2],r[1]+r[3],r[0],r[1]+r[3]],[r[0],r[1]+r[3],r[0],r[1]]];
+const inR=(r,x,y)=>!!r&amp;&amp;x>=r[0]&amp;&amp;x<=r[0]+r[2]&amp;&amp;y>=r[1]&amp;&amp;y<=r[1]+r[3];
+const tcl=(d,f)=>HEXC.test(d.tc||&quot;&quot;)?d.tc:f;
+def(&quot;note&quot;,{n:1,nm:&quot;Note&quot;,text:1,draw(c,P,d){const p=P[0],dd=Object.assign({},d,{fc:HEXC.test(d.fc||&quot;&quot;)?d.fc:&quot;#ffd54f&quot;,tc:tcl(d,&quot;#1b1b1b&quot;),bc:HEXC.test(d.bc||&quot;&quot;)?d.bc:&quot;#d9a400&quot;,fa:typeof d.fa==&quot;number&quot;?d.fa:1});d._r=tbDraw(c,dd,d.x||&quot;Note&quot;,p.x,p.y,false,false)},
+  segs(P,d){return rectSegs(d._r||[P[0].x,P[0].y,60,22])},hitFill(P,x,y,d){return inR(d._r,x,y)},fill:1});
+def(&quot;pnote&quot;,{n:2,nm:&quot;Price note&quot;,text:1,ai:1,draw(c,P,d){const a=P[0],b=P[1];c.font=tbFont(d,12);const txt=nf(d.q[0].p)+(d.x?&quot;  &quot;+d.x:&quot;&quot;),w=c.measureText(txt).width+14,h=Math.round((d.ts||12)*1.85),x=b.x,y=b.y-h/2;
+   c.beginPath();c.moveTo(a.x,a.y);c.lineTo(x+(a.x>x+w/2?w:0),y+h/2);c.setLineDash([]);c.stroke();d._r=tbDraw(c,d,txt,x,y,false,false);c.fillStyle=d.c;c.beginPath();c.arc(a.x,a.y,3.5,0,6.283);c.fill()},
+  segs(P,d){const r=d._r,o=[[P[0].x,P[0].y,P[1].x,P[1].y]];return r?o.concat(rectSegs(r)):o},hitFill(P,x,y,d){return inR(d._r,x,y)},fill:1});
+def(&quot;pin&quot;,{n:1,nm:&quot;Pin&quot;,text:1,draw(c,P,d){const p=P[0];c.beginPath();c.moveTo(p.x,p.y);c.bezierCurveTo(p.x-15,p.y-14,p.x-11,p.y-36,p.x,p.y-36);c.bezierCurveTo(p.x+11,p.y-36,p.x+15,p.y-14,p.x,p.y);c.closePath();c.fillStyle=lcol(d);c.fill();
+   c.fillStyle=&quot;#ffffff&quot;;c.beginPath();c.arc(p.x,p.y-24,3.6,0,6.283);c.fill();let r=[p.x-12,p.y-37,24,37];
+   if(d.x){c.font=tbFont(d,12);const w=c.measureText(d.x).width+14,h=Math.round((d.ts||12)*1.85),lr=tbDraw(c,d,d.x,p.x-w/2,p.y-37-h-4,false,false);r=[Math.min(r[0],lr[0]),lr[1],Math.max(r[2],lr[2]),p.y-lr[1]]}d._r=r},
+  segs(P,d){return rectSegs(d._r||[P[0].x-12,P[0].y-37,24,37])},hitFill(P,x,y,d){return inR(d._r,x,y)},fill:1});
+def(&quot;sign&quot;,{n:1,nm:&quot;Signpost&quot;,text:1,draw(c,P,d){const p=P[0];c.font=tbFont(d,12);const w=c.measureText(d.x||&quot;Signpost&quot;).width+14,h=Math.round((d.ts||12)*1.85),dd=Object.assign({},d,{fc:HEXC.test(d.fc||&quot;&quot;)?d.fc:d.c,tc:tcl(d,lum(d.c)>.6?&quot;#0a0f1e&quot;:&quot;#ffffff&quot;),bc:HEXC.test(d.bc||&quot;&quot;)?d.bc:d.c,fa:typeof d.fa==&quot;number&quot;?d.fa:1});
+   c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x,p.y-48);c.stroke();c.fillStyle=lcol(d);c.beginPath();c.arc(p.x,p.y,3.5,0,6.283);c.fill();const r=tbDraw(c,dd,d.x||&quot;Signpost&quot;,p.x,p.y-48-h,false,false);d._r=[r[0],r[1],r[2],p.y-r[1]]},
+  segs(P,d){return rectSegs(d._r||[P[0].x,P[0].y-70,60,70])},hitFill(P,x,y,d){return inR(d._r,x,y)},fill:1});
+def(&quot;cmt&quot;,{n:1,nm:&quot;Comment&quot;,text:1,draw(c,P,d){const p=P[0];c.font=tbFont(d,12);const txt=d.x||&quot;Comment&quot;,w=c.measureText(txt).width+18,h=Math.round((d.ts||12)*1.85),x=p.x-14,y=p.y-12-h;
+   c.setLineDash([]);c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,7);else c.rect(x,y,w,h);c.moveTo(p.x,p.y);c.lineTo(p.x-3,y+h-1);c.lineTo(p.x+13,y+h-1);c.closePath();
+   if(d.fb!==false){c.globalAlpha=typeof d.fa==&quot;number&quot;?d.fa:1;c.fillStyle=HEXC.test(d.fc||&quot;&quot;)?d.fc:TH.panel;c.fill();c.globalAlpha=1}if(d.bd!==false){c.strokeStyle=HEXC.test(d.bc||&quot;&quot;)?d.bc:d.c;c.lineWidth=1.4;c.stroke()}
+   c.fillStyle=tcl(d,d.c);c.textAlign=&quot;left&quot;;c.textBaseline=&quot;middle&quot;;c.fillText(txt,x+9,y+h/2+.5);c.textBaseline=&quot;alphabetic&quot;;d._r=[x,y,w,h+12]},
+  segs(P,d){return rectSegs(d._r||[P[0].x-14,P[0].y-34,60,34])},hitFill(P,x,y,d){return inR(d._r,x,y)},fill:1});
+
 return T})();
 
 // ---- the toolbar: groups of tools (the first tool of a group is the one on the button until you pick another)
 const TGROUPS=[
- {id:&quot;cur&quot;,n:&quot;Cursor&quot;,t:[&quot;cur&quot;]},
- {id:&quot;lines&quot;,n:&quot;Lines&quot;,t:[&quot;tl&quot;,&quot;ray&quot;,&quot;arrow&quot;,&quot;ext&quot;,&quot;hray&quot;,&quot;hl&quot;,&quot;vl&quot;,&quot;cross&quot;,&quot;info&quot;,&quot;angle&quot;]},
- {id:&quot;chan&quot;,n:&quot;Channels and pitchfork&quot;,t:[&quot;chan&quot;,&quot;flat&quot;,&quot;disj&quot;,&quot;reg&quot;,&quot;pitch&quot;]},
- {id:&quot;fib&quot;,n:&quot;Fib and Gann&quot;,t:[&quot;fib&quot;,&quot;fibx&quot;,&quot;fibch&quot;,&quot;fibtz&quot;,&quot;fibfan&quot;,&quot;fibcirc&quot;,&quot;gfan&quot;,&quot;gbox&quot;]},
- {id:&quot;pat&quot;,n:&quot;Patterns&quot;,t:[&quot;xabcd&quot;,&quot;abcd&quot;,&quot;hs&quot;,&quot;tri&quot;,&quot;elliott&quot;,&quot;ellc&quot;]},
- {id:&quot;fc&quot;,n:&quot;Forecasting and measure&quot;,t:[&quot;pos&quot;,&quot;meas&quot;,&quot;prange&quot;,&quot;drange&quot;]},
- {id:&quot;shp&quot;,n:&quot;Brushes and shapes&quot;,t:[&quot;brush&quot;,&quot;hilite&quot;,&quot;rect&quot;,&quot;rrect&quot;,&quot;ell&quot;,&quot;tri3&quot;]},
- {id:&quot;ann&quot;,n:&quot;Text and marks&quot;,t:[&quot;text&quot;,&quot;callout&quot;,&quot;plabel&quot;,&quot;flag&quot;,&quot;arrup&quot;,&quot;arrdn&quot;,&quot;emoji&quot;]},
+ {id:&quot;cur&quot;,n:&quot;Cursors&quot;,t:[&quot;cur&quot;,&quot;eraser&quot;],h:{cur:&quot;Cursors&quot;,eraser:&quot;Remove&quot;}},
+ {id:&quot;lines&quot;,n:&quot;Trend line tools&quot;,t:[&quot;tl&quot;,&quot;ray&quot;,&quot;info&quot;,&quot;ext&quot;,&quot;angle&quot;,&quot;hl&quot;,&quot;hray&quot;,&quot;vl&quot;,&quot;cross&quot;,&quot;chan&quot;,&quot;reg&quot;,&quot;flat&quot;,&quot;disj&quot;,&quot;pitch&quot;,&quot;schiff&quot;,&quot;mschiff&quot;],h:{tl:&quot;Lines&quot;,chan:&quot;Channels&quot;,pitch:&quot;Pitchforks&quot;}},
+ {id:&quot;fib&quot;,n:&quot;Fib and Gann tools&quot;,t:[&quot;fib&quot;,&quot;fibx&quot;,&quot;fibch&quot;,&quot;fibtz&quot;,&quot;fibfan&quot;,&quot;fibtt&quot;,&quot;fibcirc&quot;,&quot;fibspiral&quot;,&quot;fibarc&quot;,&quot;fibwedge&quot;,&quot;pitchfan&quot;,&quot;gbox&quot;,&quot;gfan&quot;],h:{fib:&quot;Fibonacci&quot;,gbox:&quot;Gann&quot;}},
+ {id:&quot;pat&quot;,n:&quot;Patterns&quot;,t:[&quot;xabcd&quot;,&quot;cypher&quot;,&quot;abcd&quot;,&quot;drives&quot;,&quot;hs&quot;,&quot;tri&quot;,&quot;elliott&quot;,&quot;ellc&quot;,&quot;elltri&quot;,&quot;elldc&quot;,&quot;elltc&quot;,&quot;cyc&quot;,&quot;tcyc&quot;,&quot;sine&quot;],h:{xabcd:&quot;Chart patterns&quot;,elliott:&quot;Elliott waves&quot;,cyc:&quot;Cycles&quot;}},
+ {id:&quot;fc&quot;,n:&quot;Forecasting and measuring&quot;,t:[&quot;long&quot;,&quot;short&quot;,&quot;fcast&quot;,&quot;barsp&quot;,&quot;proj&quot;,&quot;vwap&quot;,&quot;vpfr&quot;,&quot;vpa&quot;,&quot;meas&quot;,&quot;prange&quot;,&quot;drange&quot;,&quot;dpr&quot;],h:{long:&quot;Forecasting&quot;,vwap:&quot;Volume-based&quot;,meas:&quot;Measurer&quot;}},
+ {id:&quot;shp&quot;,n:&quot;Brushes, arrows and shapes&quot;,t:[&quot;brush&quot;,&quot;hilite&quot;,&quot;arrmk&quot;,&quot;arrow&quot;,&quot;arrup&quot;,&quot;arrdn&quot;,&quot;rect&quot;,&quot;rrect&quot;,&quot;path&quot;,&quot;circ&quot;,&quot;ell&quot;,&quot;polyl&quot;,&quot;tri3&quot;,&quot;arc&quot;,&quot;curve&quot;,&quot;dcurve&quot;],h:{brush:&quot;Brushes&quot;,arrmk:&quot;Arrows&quot;,rect:&quot;Shapes&quot;}},
+ {id:&quot;ann&quot;,n:&quot;Text and notes&quot;,t:[&quot;text&quot;,&quot;note&quot;,&quot;pnote&quot;,&quot;pin&quot;,&quot;callout&quot;,&quot;cmt&quot;,&quot;plabel&quot;,&quot;sign&quot;,&quot;flag&quot;],h:{text:&quot;Text and notes&quot;}},
+ {id:&quot;emj&quot;,n:&quot;Emojis&quot;,t:[&quot;emoji&quot;]},
  {id:&quot;zoom&quot;,n:&quot;Zoom&quot;,t:[&quot;zoom&quot;]}];
 const EMOJIS=[&quot;🚀&quot;,&quot;⭐&quot;,&quot;🔥&quot;,&quot;💰&quot;,&quot;📈&quot;,&quot;📉&quot;,&quot;✅&quot;,&quot;❌&quot;,&quot;⚠️&quot;,&quot;👍&quot;,&quot;👎&quot;,&quot;💎&quot;,&quot;🎯&quot;,&quot;🐂&quot;,&quot;🐻&quot;,&quot;👀&quot;];
 const TINFO={
@@ -5608,13 +5767,50 @@ const TINFO={
  arrup:[&quot;Arrow mark up: one click&quot;,'<path d=&quot;M10 17V5M5 9l5-5 5 5&quot;/>'],
  arrdn:[&quot;Arrow mark down: one click&quot;,'<path d=&quot;M10 3v12M5 11l5 5 5-5&quot;/>'],
  emoji:[&quot;Emoji: pick one from the list, then click the chart&quot;,'<circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;7&quot;/><path d=&quot;M7 8.2v.6M13 8.2v.6M7 12c1.5 2 4.5 2 6 0&quot;/>'],
+ long:[&quot;Long position: entry, then a target above and a stop below, with the risk to reward&quot;,'<rect x=&quot;3.5&quot; y=&quot;3.5&quot; width=&quot;13&quot; height=&quot;7&quot;/><rect x=&quot;3.5&quot; y=&quot;10.5&quot; width=&quot;13&quot; height=&quot;6&quot;/><path d=&quot;M10 9V5M8 6.8l2-2 2 2&quot;/>'],
+ short:[&quot;Short position: entry, then a target below and a stop above, with the risk to reward&quot;,'<rect x=&quot;3.5&quot; y=&quot;3.5&quot; width=&quot;13&quot; height=&quot;6&quot;/><rect x=&quot;3.5&quot; y=&quot;9.5&quot; width=&quot;13&quot; height=&quot;7&quot;/><path d=&quot;M10 11v4M8 13.2l2 2 2-2&quot;/>'],
+ schiff:[&quot;Schiff pitchfork: the median line starts at the same time as point 1, but half way in price to point 2&quot;,'<path d=&quot;M3 12h14M7 12L16 5M7 12l9 6M3 8l4 4&quot; />'],
+ mschiff:[&quot;Modified Schiff pitchfork: the median line starts half way between point 1 and point 2&quot;,'<path d=&quot;M3 13h14M9 11L17 4M9 11l8 6M3 15l6-4&quot; />'],
+ pitchfan:[&quot;Pitchfan: lines from point 1 through Fib levels of the line between points 2 and 3&quot;,'<path d=&quot;M3 10L17 3M3 10L17 7M3 10L17 11M3 10L17 15M3 10L17 18&quot;/>'],
+ fibtt:[&quot;Trend-based Fib time: vertical lines at Fib multiples of the time of the first move, starting at point 3&quot;,'<path d=&quot;M3 15l4-6 4 3M11 12V3M14 12V3M17 12V3&quot;/>'],
+ fibspiral:[&quot;Fib spiral: a golden spiral from the first point out through the second point&quot;,'<path d=&quot;M10 10a1.5 1.5 0 11-1.5-1.5 3 3 0 013 3 5 5 0 01-5 5 8 8 0 01-8-8&quot;/>'],
+ fibarc:[&quot;Fib speed resistance arcs: arcs around the second point at Fib levels of the line&quot;,'<path d=&quot;M4 16a12 12 0 0112-12M7 16a9 9 0 019-9M10 16a6 6 0 016-6&quot;/>'],
+ fibwedge:[&quot;Fib wedge: two rays from point 1 with arcs at Fib levels between them&quot;,'<path d=&quot;M3 16L17 4M3 16L17 12M8 11a7 7 0 013 4M12 8a10 10 0 012 6&quot;/>'],
+ cypher:[&quot;Cypher pattern: 5 points, with the ratios between the legs&quot;,'<path d=&quot;M3 15l3-9 4 6 3-8 4 9&quot;/>'],
+ drives:[&quot;Three drives pattern: 7 points, with the ratios between the legs&quot;,'<path d=&quot;M2 16l3-5 2 2 3-6 2 3 3-7 3 4&quot;/>'],
+ elltri:[&quot;Elliott triangle wave: 6 points, 0, A, B, C, D, E&quot;,'<path d=&quot;M2 14l3-8 3 5 3-6 3 4 3-2&quot;/>'],
+ elldc:[&quot;Elliott double combo wave: 4 points, 0, W, X, Y&quot;,'<path d=&quot;M3 14l4-8 3 3 4-6 3 4&quot;/>'],
+ elltc:[&quot;Elliott triple combo wave: 6 points, 0, W, X, Y, X, Z&quot;,'<path d=&quot;M2 15l3-6 3 3 3-7 3 4 3-3&quot;/>'],
+ cyc:[&quot;Cyclic lines: vertical lines, repeated every time between the two points&quot;,'<path d=&quot;M3.5 3v14M8 3v14M12.5 3v14M17 3v14&quot;/>'],
+ tcyc:[&quot;Time cycles: arches that repeat over the time between the two points&quot;,'<path d=&quot;M2 15a4 7 0 018 0 4 7 0 018 0&quot;/>'],
+ sine:[&quot;Sine line: a wave that goes through the two points&quot;,'<path d=&quot;M2 10c3-9 5-9 8 0s5 9 8 0&quot;/>'],
+ dpr:[&quot;Date and price range: the price change, the bars and the time of a box&quot;,'<rect x=&quot;3.5&quot; y=&quot;5&quot; width=&quot;13&quot; height=&quot;10&quot;/><path d=&quot;M10 6.5v7M5 10h10&quot;/>'],
+ fcast:[&quot;Forecast: an arrow with the change, price and bars to the target&quot;,'<path d=&quot;M4 15l11-9M10.5 6H15v4.5&quot;/><circle cx=&quot;4&quot; cy=&quot;15&quot; r=&quot;1.6&quot;/>'],
+ barsp:[&quot;Bars pattern: copy the candles between two points and put them at a third point&quot;,'<path d=&quot;M4 6v7M3 8h2M3 11h2M9 4v9M8 6h2M8 10h2M14 8v8M13 10h2M13 13h2&quot;/>'],
+ proj:[&quot;Projection: the move from point 1 to point 2, repeated from point 3&quot;,'<path d=&quot;M3 15l5-8M10 17l6-9M8 7h8&quot;/>'],
+ vwap:[&quot;Anchored VWAP: the volume weighted average price from the point you click&quot;,'<path d=&quot;M3 14c3-6 5-2 8-5s4-3 6-5&quot;/><circle cx=&quot;3.5&quot; cy=&quot;14&quot; r=&quot;1.4&quot;/>'],
+ vpfr:[&quot;Fixed range volume profile: the volume traded at each price between two candles&quot;,'<path d=&quot;M3.5 3v14M3.5 5h8M3.5 8h11M3.5 11h6M3.5 14h4&quot;/>'],
+ vpa:[&quot;Anchored volume profile: the volume at each price from the candle you click up to now&quot;,'<path d=&quot;M3.5 3v14M3.5 5h6M3.5 8h10M3.5 11h12M3.5 14h5&quot;/><circle cx=&quot;3.5&quot; cy=&quot;3.5&quot; r=&quot;1.4&quot;/>'],
+ circ:[&quot;Circle: click the centre, then a point on the edge&quot;,'<circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;6.5&quot;/>'],
+ arc:[&quot;Arc: 3 points, the start, the end and a point the arc goes through&quot;,'<path d=&quot;M3 15A8 8 0 0117 15z&quot;/>'],
+ curve:[&quot;Curve: 3 points, the start, the end and a point the curve goes through&quot;,'<path d=&quot;M3 15Q10 1 17 15&quot;/>'],
+ dcurve:[&quot;Double curve: an S shaped curve between two points&quot;,'<path d=&quot;M3 15C10 15 10 5 17 5&quot;/>'],
+ arrmk:[&quot;Arrow marker: a fat arrow that gets wider toward its head&quot;,'<path d=&quot;M3 17l7-1 2-5 3 3 3-9-9 3 3 3-4 2z&quot;/>'],
+ path:[&quot;Path: click as many points as you like, finish with a double click, Enter or Esc. It ends with an arrow&quot;,'<path d=&quot;M3 15l4-8 5 6 5-9M14 4h3v3&quot;/>'],
+ polyl:[&quot;Polyline: click as many points as you like, finish with a double click, Enter or Esc. The shape is filled&quot;,'<path d=&quot;M4 14l2-8 6 2 4 5-5 3z&quot;/>'],
+ note:[&quot;Note: a sticky note with your text&quot;,'<path d=&quot;M4 4h12v9l-3 3H4zM13 16v-3h3&quot;/>'],
+ pnote:[&quot;Price note: your text with the price of the point it points to&quot;,'<path d=&quot;M3 10l4-4h10v8H7z&quot;/><path d=&quot;M9 9h5M9 11.5h3&quot;/>'],
+ pin:[&quot;Pin: a pin on the chart with your text above it&quot;,'<path d=&quot;M10 17c-4-4-5-6-5-8a5 5 0 0110 0c0 2-1 4-5 8z&quot;/><circle cx=&quot;10&quot; cy=&quot;9&quot; r=&quot;1.8&quot;/>'],
+ sign:[&quot;Signpost: a pole with a sign that carries your text&quot;,'<path d=&quot;M6 17V3M6 4h10v5H6&quot;/>'],
+ cmt:[&quot;Comment: a speech bubble with your text&quot;,'<path d=&quot;M4 4h12v9H9l-3 3v-3H4z&quot;/><path d=&quot;M7 7.5h6M7 10h4&quot;/>'],
+ eraser:[&quot;Eraser: click a drawing, or drag over drawings, to remove them. Esc to stop&quot;,'<path d=&quot;M4 13l7-8 5 4-6 7H6zM9 17h8&quot;/>'],
  zoom:[&quot;Zoom in: drag a box around the part you want to see&quot;,'<circle cx=&quot;9&quot; cy=&quot;9&quot; r=&quot;5.5&quot;/><path d=&quot;M13 13l4 4M9 6.5v5M6.5 9h5&quot;/>']};
 </script>
 <script>// Tracelyt Technical Analysis: the drawing tools (horizontal line, vertical line, trendline, ray, arrow, parallel channel, rectangle, Fib retracement, long/short position, measure, brush, text).
 // A drawing keeps a time and a price for each of its points, so it stays in the right place when you change the timeframe.
 // Drawings are saved in this browser, one list for each coin (spot and futures are kept apart).
 const DR=(()=>{
-const PAL=[&quot;#4cc9f0&quot;,&quot;#ff8a2a&quot;,&quot;#2fd18b&quot;,&quot;#ff5c6c&quot;,&quot;#b388ff&quot;,&quot;#ffd166&quot;,&quot;#e6ebf7&quot;];
+const PAL=[&quot;#2962ff&quot;,&quot;#f23645&quot;,&quot;#089981&quot;,&quot;#ff9800&quot;,&quot;#9c27b0&quot;,&quot;#fdd835&quot;,&quot;#d1d4dc&quot;];   // the first one is the default colour of a new drawing
 const TWO={tl:1,ray:1,rect:1,fib:1,meas:1,arrow:1,chan:1,pos:1},KINDS={hl:1,vl:1,tl:1,ray:1,rect:1,fib:1,meas:1,text:1,arrow:1,chan:1,pos:1,brush:1};
 const MAXB=40,MAXPTS=150;
 const KN={hl:&quot;Horizontal line&quot;,vl:&quot;Vertical line&quot;,tl:&quot;Trendline&quot;,ray:&quot;Ray&quot;,rect:&quot;Rectangle&quot;,fib:&quot;Fib retracement&quot;,meas:&quot;Measure&quot;,text:&quot;Text&quot;,arrow:&quot;Arrow&quot;,chan:&quot;Parallel channel&quot;,pos:&quot;Long / Short position&quot;,brush:&quot;Brush&quot;};
@@ -5626,13 +5822,13 @@ const sync=d=>{const T=TOOLS[d.k];if(T)d.a=d.q[T.ai||0]};
 const MAXD=300,HEX=/^#[0-9a-fA-F]{6}$/;
 // your own default look for each tool (&quot;Save as default&quot; in the settings window of a drawing)
 const TPL=(()=>{const o=ST(&quot;c.dtpl&quot;,{});return o&amp;&amp;typeof o==&quot;object&quot;&amp;&amp;!Array.isArray(o)?o:{}})();
-const TKEYS=[&quot;c&quot;,&quot;w&quot;,&quot;s&quot;,&quot;lo&quot;,&quot;fc&quot;,&quot;fa&quot;,&quot;fb&quot;,&quot;bd&quot;,&quot;bc&quot;,&quot;el&quot;,&quot;er&quot;,&quot;c1&quot;,&quot;c2&quot;,&quot;lp&quot;,&quot;lm&quot;,&quot;st&quot;,&quot;lb&quot;,&quot;tc&quot;,&quot;ts&quot;,&quot;tb&quot;,&quot;ti&quot;,&quot;th&quot;,&quot;tv&quot;,&quot;fv&quot;,&quot;fl&quot;,&quot;fw&quot;,&quot;fs&quot;,&quot;lw&quot;,&quot;ls&quot;,&quot;fvl&quot;,&quot;fpr&quot;,&quot;fbp&quot;,&quot;rv&quot;,&quot;md&quot;,&quot;dvu&quot;,&quot;dvl&quot;,&quot;rbs&quot;,&quot;rus&quot;,&quot;rls&quot;,&quot;rcb&quot;,&quot;rcu&quot;,&quot;rcl&quot;,&quot;rr&quot;,&quot;pc1&quot;,&quot;pc2&quot;,&quot;acc&quot;,&quot;rk&quot;,&quot;pcm&quot;,&quot;ft&quot;,&quot;ext&quot;,&quot;lvOn&quot;];
+const TKEYS=[&quot;c&quot;,&quot;w&quot;,&quot;s&quot;,&quot;lo&quot;,&quot;fc&quot;,&quot;fa&quot;,&quot;fb&quot;,&quot;bd&quot;,&quot;bc&quot;,&quot;el&quot;,&quot;er&quot;,&quot;c1&quot;,&quot;c2&quot;,&quot;lp&quot;,&quot;lm&quot;,&quot;st&quot;,&quot;lb&quot;,&quot;tc&quot;,&quot;ts&quot;,&quot;tb&quot;,&quot;ti&quot;,&quot;th&quot;,&quot;tv&quot;,&quot;fv&quot;,&quot;fl&quot;,&quot;fw&quot;,&quot;fs&quot;,&quot;lw&quot;,&quot;ls&quot;,&quot;fvl&quot;,&quot;fpr&quot;,&quot;fbp&quot;,&quot;rv&quot;,&quot;md&quot;,&quot;dvu&quot;,&quot;dvl&quot;,&quot;rbs&quot;,&quot;rus&quot;,&quot;rls&quot;,&quot;rcb&quot;,&quot;rcu&quot;,&quot;rcl&quot;,&quot;rr&quot;,&quot;pc1&quot;,&quot;pc2&quot;,&quot;acc&quot;,&quot;rk&quot;,&quot;pcm&quot;,&quot;ft&quot;,&quot;ext&quot;,&quot;lvOn&quot;,&quot;rows&quot;];
 const tplKey=d=>d.k==&quot;brush&quot;&amp;&amp;d.hi?&quot;hilite&quot;:d.k;
 const cp_=v=>JSON.parse(JSON.stringify(v));
 function tplApply(d){const o=TPL[tplKey(d)];if(!o||typeof o!=&quot;object&quot;)return;for(const k of TKEYS)if(o[k]!=null)d[k]=cp_(o[k])}
 const S0=Object.assign({magnet:true,keep:false,lock:false,c:PAL[0],w:2,s:0,emo:&quot;⭐&quot;},ST(&quot;c.set&quot;,{}));
 if(typeof S0.emo!=&quot;string&quot;||!S0.emo||S0.emo.length>8)S0.emo=&quot;⭐&quot;;
-if(!HEX.test(S0.c))S0.c=PAL[0];
+if(!HEX.test(S0.c)||S0.c==&quot;#4cc9f0&quot;)S0.c=PAL[0];   // the old default cyan is replaced by the new default blue
 let D=[],sel=null,hot=null,hotH=null,tool=&quot;cur&quot;,hidden=false,act=null,key=&quot;&quot;,undo=[],redo=[],cb=()=>{},note=()=>{},seq=0;
 const saveSet=()=>SV(&quot;c.set&quot;,{magnet:S0.magnet,keep:S0.keep,lock:S0.lock,c:S0.c,w:S0.w,s:S0.s,emo:S0.emo});
 const nid=()=>Date.now().toString(36)+(++seq).toString(36);
@@ -5644,12 +5840,13 @@ const saved=()=>D.filter(d=>!d.tmp);
 function save(){if(!key)return;const a=saved();try{if(a.length)localStorage[key]=JSON.stringify({v:1,d:a});else localStorage.removeItem(key)}catch(e){}}
 function pushUndo(pre){undo.push(pre);if(undo.length>60)undo.shift();redo=[]}
 const num=v=>typeof v==&quot;number&quot;&amp;&amp;isFinite(v);
+const MAXV=60;   // most points of a path or a polyline
 function ok(d){const f=a=>a&amp;&amp;num(a.t)&amp;&amp;num(a.p);if(!d||!(KINDS[d.k]||TOOLS[d.k]))return false;
- if(TOOLS[d.k])return Array.isArray(d.q)&amp;&amp;d.q.length==TOOLS[d.k].n&amp;&amp;d.q.every(f);
+ if(TOOLS[d.k])return Array.isArray(d.q)&amp;&amp;(TOOLS[d.k].vn?d.q.length>=2&amp;&amp;d.q.length<=MAXV:d.q.length==TOOLS[d.k].n)&amp;&amp;d.q.every(f);
  if(d.k==&quot;brush&quot;)return Array.isArray(d.pts)&amp;&amp;d.pts.length>1&amp;&amp;d.pts.every(q=>Array.isArray(q)&amp;&amp;num(q[0])&amp;&amp;num(q[1]));
  return f(d.a)&amp;&amp;(!TWO[d.k]||f(d.b))&amp;&amp;(d.k!=&quot;chan&quot;||num(d.o))&amp;&amp;(d.k!=&quot;pos&quot;||num(d.sp))}
 const BOOLK=[&quot;bd&quot;,&quot;fb&quot;,&quot;el&quot;,&quot;er&quot;,&quot;c1&quot;,&quot;c2&quot;,&quot;lp&quot;,&quot;lm&quot;,&quot;st&quot;,&quot;lb&quot;,&quot;tb&quot;,&quot;ti&quot;,&quot;fl&quot;,&quot;fvl&quot;,&quot;fpr&quot;,&quot;rv&quot;,&quot;md&quot;,&quot;rbs&quot;,&quot;rus&quot;,&quot;rls&quot;,&quot;rr&quot;,&quot;pcm&quot;],HEXK=[&quot;fc&quot;,&quot;bc&quot;,&quot;tc&quot;,&quot;pc1&quot;,&quot;pc2&quot;,&quot;rcb&quot;,&quot;rcu&quot;,&quot;rcl&quot;];
-const NUMK={lo:[0,1,0],fa:[0,1,0],th:[0,2,1],tv:[0,2,1],ts:[8,60,1],fs:[0,2,1],fw:[1,6,1],lw:[1,6,1],ls:[0,2,1],fbp:[0,1,1],dvu:[.1,10,0],dvl:[.1,10,0],acc:[0,1e9,0],rk:[0,100,0],ft:[10,64,1]};
+const NUMK={lo:[0,1,0],fa:[0,1,0],th:[0,2,1],tv:[0,2,1],ts:[8,60,1],fs:[0,2,1],fw:[1,6,1],lw:[1,6,1],ls:[0,2,1],fbp:[0,1,1],dvu:[.1,10,0],dvl:[.1,10,0],acc:[0,1e9,0],rk:[0,100,0],ft:[10,64,1],pd:[-1,1,1],rows:[8,60,1]};
 function clean(d){d.id=String(d.id||nid());if(!HEX.test(d.c))d.c=PAL[0];d.w=Number.isInteger(d.w)&amp;&amp;d.w>=1&amp;&amp;d.w<=8?d.w:2;d.s=[0,1,2].includes(d.s)?d.s:0;
  for(const k of BOOLK)if(typeof d[k]!=&quot;boolean&quot;)delete d[k];for(const k of HEXK)if(!HEX.test(d[k]||&quot;&quot;))delete d[k];
  for(const k in NUMK){const r=NUMK[k];if(typeof d[k]==&quot;number&quot;&amp;&amp;isFinite(d[k]))d[k]=Math.max(r[0],Math.min(r[1],r[2]?Math.round(d[k]):d[k]));else delete d[k]}
@@ -5700,7 +5897,7 @@ function body(d,x,y,t,fill){const k=d.k,TG=TOOLS[k];
  if(k==&quot;pos&quot;){const l=Math.min(x1,x2),r=Math.max(x1,x2),yt=gy(d.b.p),ys=gy(d.sp);if(x<l-t||x>r+t)return false;
   if(fill)return x>=l&amp;&amp;x<=r&amp;&amp;y>=Math.min(y1,yt,ys)&amp;&amp;y<=Math.max(y1,yt,ys);return Math.abs(y-y1)<=t||Math.abs(y-yt)<=t||Math.abs(y-ys)<=t}
  if(k==&quot;meas&quot;&amp;&amp;dseg(x,y,x1,y1,x2,y2)<=t)return true;
- if(k==&quot;rect&quot;||k==&quot;meas&quot;){let l=Math.min(x1,x2),r=Math.max(x1,x2);const tp=Math.min(y1,y2),bt=Math.max(y1,y2);if(k==&quot;rect&quot;){if(d.el)l=-400;if(d.er)r=G.pw+400}if(!(x>=l-t&amp;&amp;x<=r+t&amp;&amp;y>=tp-t&amp;&amp;y<=bt+t))return false;return(fill&amp;&amp;(k!=&quot;rect&quot;||fa(d,.12)>0))||(k==&quot;rect&quot;&amp;&amp;(x<=l+t||x>=r-t||y<=tp+t||y>=bt-t))}
+ if(k==&quot;rect&quot;||k==&quot;meas&quot;){let l=Math.min(x1,x2),r=Math.max(x1,x2);const tp=Math.min(y1,y2),bt=Math.max(y1,y2);if(k==&quot;rect&quot;){if(d.el)l=-400;if(d.er)r=G.pw+400}if(!(x>=l-t&amp;&amp;x<=r+t&amp;&amp;y>=tp-t&amp;&amp;y<=bt+t))return false;return(fill&amp;&amp;(k!=&quot;rect&quot;||fa(d,.2)>0))||(k==&quot;rect&quot;&amp;&amp;(x<=l+t||x>=r-t||y<=tp+t||y>=bt-t))}
  if(k==&quot;fib&quot;){const FIB=fibLv(d);if(d.fl!==false&amp;&amp;dseg(x,y,x1,y1,x2,y2)<=t)return true;const xe=fibX(d),xl=xe[0],xr=xe[1]+(d.ext||d.er?50:0);if(x<xl-t||x>xr+t)return false;return FIB.some(l=>Math.abs(y-gy(fibP(d,l[0])))<=t)}
  return false}
 function pick(x,y,t){const s=D.find(d=>d.id==sel);
@@ -5714,6 +5911,9 @@ function dot(c,x,y,col){c.setLineDash([]);c.fillStyle=TH.bg;c.strokeStyle=col;c.
 function dur(ms){const m=Math.round(ms/6e4);if(m<60)return m+&quot;m&quot;;const h=Math.floor(m/60);if(h<48)return h+&quot;h &quot;+(m%60)+&quot;m&quot;;return Math.floor(h/24)+&quot;d &quot;+(h%24)+&quot;h&quot;}
 function lab(c,t,x,y,col){c.font=&quot;600 11.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const w=c.measureText(t).width+12,bx=Math.max(4,Math.min(G.pw-w-4,x-w/2)),by=Math.max(4,Math.min(G.dpb-22,y));
  c.fillStyle=TH.panel;c.fillRect(bx,by,w,18);c.strokeStyle=col;c.lineWidth=1;c.setLineDash([]);c.strokeRect(bx+.5,by+.5,w-1,17);c.fillStyle=col;c.textAlign=&quot;left&quot;;c.fillText(t,bx+6,by+13)}
+// the coloured tag of a position (target, stop, risk to reward): solid colour with white text
+function pill(c,t,x,y,bg,fg){c.font=&quot;600 11.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const w=c.measureText(t).width+14,bx=Math.max(4,Math.min(G.pw-w-4,x-w/2)),by=Math.max(4,Math.min(G.dpb-22,y));
+ c.setLineDash([]);c.fillStyle=bg;c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,18,4);else c.rect(bx,by,w,18);c.fill();c.fillStyle=fg;c.textAlign=&quot;left&quot;;c.fillText(t,bx+7,by+13)}
 function drawGen(c,d,s,h){const T=TOOLS[d.k],P=pts(d);c.save();c.lineCap=&quot;round&quot;;c.lineJoin=&quot;round&quot;;c.strokeStyle=T.shape&amp;&amp;d.bd===false?&quot;rgba(0,0,0,0)&quot;:lcol(d);c.lineWidth=d.w+(s||h?.6:0);c.setLineDash(dsh(d.s));
  try{T.draw(c,P,d,{show:s||h});c.setLineDash([]);lbDraw(c,d)}catch(e){}
  if(s||h){c.setLineDash([]);for(const p of P)dot(c,p.x,p.y,d.c)}c.restore()}
@@ -5732,11 +5932,11 @@ function drawOne(c,d,s,h){const k=d.k;if(TOOLS[k])return drawGen(c,d,s,h);c.save
  else if(k==&quot;vl&quot;){const x=X(d.a);ln(c,x,0,x,G.dpb);if(s)dot(c,x,G.dpb*.5,d.c)}
  else if(k==&quot;tl&quot;||k==&quot;ray&quot;||k==&quot;arrow&quot;){lnDraw(c,d);if(show){c.setLineDash([]);dot(c,X(d.a),Y(d.a),d.c);dot(c,X(d.b),Y(d.b),d.c)}}
  else if(k==&quot;rect&quot;){const x1=X(d.a),y1=Y(d.a),x2=X(d.b),y2=Y(d.b),l=d.el?-400:Math.min(x1,x2),r=d.er?G.pw+400:Math.max(x1,x2),t=Math.min(y1,y2),hh=Math.abs(y2-y1);
-  c.fillStyle=rgba(fcol(d),fa(d,.12));c.fillRect(l,t,r-l,hh);if(d.bd!==false)c.strokeRect(l,t,r-l,hh);
+  c.fillStyle=rgba(fcol(d),fa(d,.2));c.fillRect(l,t,r-l,hh);if(d.bd!==false)c.strokeRect(l,t,r-l,hh);
   if(show){if(d.bd===false){c.save();c.strokeStyle=rgba(d.c,.55);c.lineWidth=1;c.setLineDash([4,4]);c.strokeRect(l+.5,t+.5,r-l-1,hh-1);c.restore()}   // the border is switched off: a thin dotted outline shows where the rectangle is while you work on it
    c.setLineDash([]);const H=hnd(d);for(const q in H)dot(c,H[q][0],H[q][1],d.c)}}
  else if(k==&quot;fib&quot;){const FIB=fibLv(d),x1=X(d.a),y1=Y(d.a),x2=X(d.b),y2=Y(d.b),xe=fibX(d),xl=xe[0],xr=xe[1],ys=FIB.map(l=>gy(fibP(d,l[0])));
-  if(d.fb!==false)for(let i=0;i<FIB.length-1;i++){c.fillStyle=rgba(FIB[i][1],fa(d,.07));c.fillRect(xl,Math.min(ys[i],ys[i+1]),xr-xl,Math.abs(ys[i+1]-ys[i]))}
+  if(d.fb!==false)for(let i=0;i<FIB.length-1;i++){c.fillStyle=rgba(FIB[i][1],fa(d,.12));c.fillRect(xl,Math.min(ys[i],ys[i+1]),xr-xl,Math.abs(ys[i+1]-ys[i]))}
   c.setLineDash(dsh(d.ls||0));c.font=&quot;600 10.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;
   FIB.forEach((l,i)=>{c.strokeStyle=hexRgba(l[1],lca(d));c.lineWidth=(d.lw||1)+(show?.5:0);ln(c,xl,ys[i],xr,ys[i]);const tx=flab(d,l[0],fibP(d,l[0]));
    if(tx){c.fillStyle=l[1];if(d.fbp==1){c.textAlign=&quot;right&quot;;c.fillText(tx,Math.min(xr,G.pw)-4,ys[i]-3)}else{c.textAlign=&quot;left&quot;;c.fillText(tx,Math.max(xl,0)+4,ys[i]-3)}}});
@@ -5757,14 +5957,14 @@ function drawOne(c,d,s,h){const k=d.k;if(TOOLS[k])return drawGen(c,d,s,h);c.save
   ln(c,g.xl,g.yl,g.xr,g.yr);ln(c,g.xl,g.yl+dy,g.xr,g.yr+dy);if(dfl(d,&quot;md&quot;)){c.save();c.lineWidth=1;c.setLineDash([5,5]);ln(c,g.xl,g.yl+dy/2,g.xr,g.yr+dy/2);c.restore()}
   if(show){c.setLineDash([]);dot(c,g.x1,g.y1,d.c);dot(c,g.x2,g.y2,d.c);dot(c,(g.x1+g.x2)/2,(g.y1+g.y2)/2+dy,d.c)}}
  else if(k==&quot;pos&quot;){const xa=X(d.a),xb=X(d.b),x1=Math.min(xa,xb),x2=Math.max(xa,xb),ye=Y(d.a),yt=gy(d.b.p),ys=gy(d.sp),en=d.a.p,tg=d.b.p,sp=d.sp,risk=Math.abs(en-sp),rew=Math.abs(tg-en),rr=risk>0?rew/risk:0,cx=(x1+x2)/2,pc=v=>(v>=0?&quot;+&quot;:&quot;-&quot;)+Math.abs(v/en*100).toFixed(2)+&quot;%&quot;;
-  const cg=HEX.test(d.pc1||&quot;&quot;)?d.pc1:AP.up,cr=HEX.test(d.pc2||&quot;&quot;)?d.pc2:AP.dn,fp=fa(d,.16),acc=d.acc==null?1000:d.acc,rk=d.rk==null?1:d.rk,qty=acc>0&amp;&amp;rk>0&amp;&amp;risk>0?acc*rk/100/risk:0;
+  const cg=HEX.test(d.pc1||&quot;&quot;)?d.pc1:AP.up,cr=HEX.test(d.pc2||&quot;&quot;)?d.pc2:AP.dn,fp=fa(d,.2),acc=d.acc==null?1000:d.acc,rk=d.rk==null?1:d.rk,qty=acc>0&amp;&amp;rk>0&amp;&amp;risk>0?acc*rk/100/risk:0;
   c.setLineDash([]);c.lineWidth=1;
   c.fillStyle=rgba(cg,fp);c.fillRect(x1,Math.min(ye,yt),x2-x1,Math.abs(yt-ye));c.strokeStyle=cg;c.strokeRect(x1+.5,Math.min(ye,yt)+.5,x2-x1,Math.abs(yt-ye));
   c.fillStyle=rgba(cr,fp);c.fillRect(x1,Math.min(ye,ys),x2-x1,Math.abs(ys-ye));c.strokeStyle=cr;c.strokeRect(x1+.5,Math.min(ye,ys)+.5,x2-x1,Math.abs(ys-ye));
   c.strokeStyle=TH.mut;c.lineWidth=1.5;ln(c,x1,ye,x2,ye);
-  lab(c,&quot;Target &quot;+nf(tg)+&quot; (&quot;+pc(tg-en)+&quot;)&quot;+(qty?&quot;  +&quot;+money(qty*rew):&quot;&quot;),cx,tg>=en?yt+4:yt-22,cg);lab(c,&quot;Stop &quot;+nf(sp)+&quot; (&quot;+pc(sp-en)+&quot;)&quot;+(qty?&quot;  -&quot;+money(qty*risk):&quot;&quot;),cx,sp<=en?ys-22:ys+4,cr);
-  lab(c,(tg>=en?&quot;Long&quot;:&quot;Short&quot;)+&quot; · Risk:Reward 1 : &quot;+rr.toFixed(2),cx,ye-9-(qty&amp;&amp;!d.pcm?20:0),TH.tx);
-  if(qty&amp;&amp;!d.pcm)lab(c,&quot;Size &quot;+fq(qty)+&quot; · risk &quot;+rk+&quot;% of &quot;+money(acc).replace(&quot;$&quot;,&quot;$&quot;),cx,ye-9,TH.mut);
+  pill(c,&quot;Target &quot;+nf(tg)+&quot; (&quot;+pc(tg-en)+&quot;)&quot;+(qty?&quot;  +&quot;+money(qty*rew):&quot;&quot;),cx,tg>=en?yt+4:yt-22,cg,&quot;#ffffff&quot;);pill(c,&quot;Stop &quot;+nf(sp)+&quot; (&quot;+pc(sp-en)+&quot;)&quot;+(qty?&quot;  -&quot;+money(qty*risk):&quot;&quot;),cx,sp<=en?ys-22:ys+4,cr,&quot;#ffffff&quot;);
+  pill(c,(tg>=en?&quot;Long&quot;:&quot;Short&quot;)+&quot; · Risk:Reward 1 : &quot;+rr.toFixed(2),cx,ye-9-(qty&amp;&amp;!d.pcm?20:0),&quot;#5d6678&quot;,&quot;#ffffff&quot;);
+  if(qty&amp;&amp;!d.pcm)pill(c,&quot;Size &quot;+fq(qty)+&quot; · risk &quot;+rk+&quot;% of &quot;+money(acc).replace(&quot;$&quot;,&quot;$&quot;),cx,ye-9,&quot;#434b5c&quot;,&quot;#e6ebf7&quot;);
   if(show){dot(c,xa,ye,TH.mut);dot(c,xb,yt,cg);dot(c,xb,ys,cr)}}
  else if(k==&quot;brush&quot;){const P=d.pts.map(q=>[gx(tf2i(q[0])),gy(q[1])]);if(d.hi)c.strokeStyle=d.c;c.beginPath();c.moveTo(P[0][0],P[0][1]);
   for(let i=1;i<P.length-1;i++)c.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);c.lineTo(P[P.length-1][0],P[P.length-1][1]);if(d.hi){c.globalAlpha=typeof d.lo==&quot;number&quot;?d.lo:.32;c.lineWidth=d.w*6+6}c.stroke();c.globalAlpha=1;
@@ -5795,7 +5995,7 @@ function begin(x,y){
  if(hidden)hidden=false;
  if(tool==&quot;zoom&quot;){act={type:&quot;zoom&quot;,x0:x,y0:y,x1:x,y1:y,sx:x,sy:y,moved:0};cb();return true}
  if(saved().length>=MAXD){note(&quot;You can keep up to &quot;+MAXD+&quot; drawings for one coin. Delete some first.&quot;);return true}
- const kk=tool==&quot;hilite&quot;?&quot;brush&quot;:tool;
+ const kk=tool==&quot;hilite&quot;?&quot;brush&quot;:tool==&quot;long&quot;||tool==&quot;short&quot;?&quot;pos&quot;:tool;
  if(kk==&quot;brush&quot;&amp;&amp;saved().filter(q=>q.k==&quot;brush&quot;).length>=MAXB){note(&quot;You can keep up to &quot;+MAXB+&quot; brush strokes for one coin. Delete some first.&quot;);return true}
  removeTmp();
  const a=anchor(x,y,kk==&quot;brush&quot;),d={id:nid(),k:kk,a,c:S0.c,w:S0.w,s:S0.s},pre=snap(),T=TOOLS[kk];
@@ -5806,8 +6006,11 @@ function begin(x,y){
   D.push(d);sel=d.id;act={type:&quot;new&quot;,d,pre,sx:x,sy:y,moved:0,placing:false,i:1};cb();return true}
  if(tool==&quot;hl&quot;||tool==&quot;vl&quot;){D.push(d);commit(pre,d);return true}
  if(tool==&quot;text&quot;){d.x=&quot;&quot;;D.push(d);sel=d.id;editText(d,true,pre);return true}
- if(kk==&quot;brush&quot;)d.pts=[[a.t,a.p]];else d.b=Object.assign({},a);if(tool==&quot;meas&quot;){d.tmp=1;d.c=&quot;#8b97b8&quot;}if(tool==&quot;fib&quot;)d.ext=0;if(tool==&quot;chan&quot;)d.o=0;if(tool==&quot;pos&quot;)d.sp=a.p;
+ if(kk==&quot;brush&quot;)d.pts=[[a.t,a.p]];else d.b=Object.assign({},a);if(tool==&quot;meas&quot;){d.tmp=1;d.c=&quot;#8b97b8&quot;}if(tool==&quot;fib&quot;){d.ext=0;d.c=&quot;#787b86&quot;}if(tool==&quot;chan&quot;)d.o=0;if(kk==&quot;pos&quot;){d.sp=a.p;if(tool==&quot;long&quot;)d.pd=1;if(tool==&quot;short&quot;)d.pd=-1}
  D.push(d);sel=d.id;act={type:&quot;new&quot;,d,pre,sx:x,sy:y,moved:0,placing:false};cb();return true}
+// a long position has its target above the entry and its stop below it, a short position the other way round
+const posT=(d,p)=>d.pd==1?d.a.p+Math.abs(p-d.a.p):d.pd==-1?d.a.p-Math.abs(p-d.a.p):p;
+const posS=(d,p)=>d.pd==1?Math.min(p,d.a.p):d.pd==-1?Math.max(p,d.a.p):p;
 function chanO(d,x,y){const fa=tf2i(d.a.t),fb=tf2i(d.b.t),f=fx(x),bp=Math.abs(fb-fa)<1e-9?d.a.p:d.a.p+(d.b.p-d.a.p)*(f-fa)/(fb-fa);return py(y)-bp}   // how far the second line of a channel is from the first, in price
 function finish(){const a=act;act=null;const d=a.d;MS.sn=null;const T=TOOLS[d.k];
  if(T){let far=0;for(const p of d.q)for(const q of d.q)far=Math.max(far,Math.hypot(X(p)-X(q),Y(p)-Y(q)));
@@ -5819,6 +6022,12 @@ function finish(){const a=act;act=null;const d=a.d;MS.sn=null;const T=TOOLS[d.k]
  if(Math.hypot(X(d.a)-X(d.b),Y(d.a)-Y(d.b))<3){D=D.filter(q=>q!==d);sel=null;cb();return}
  if(d.tmp){sel=d.id;if(!S0.keep)tool=&quot;cur&quot;;cb();return}
  commit(a.pre,d)}
+// the points of a path or a polyline are done: the last point still follows the pointer, so it goes away (and a doubled point from a double click)
+function finishVn(){if(!act||act.type!=&quot;new&quot;)return false;const d=act.d,T=TOOLS[d.k];if(!T||!T.vn)return false;d.q.pop();const n=d.q.length;
+ if(n>1&amp;&amp;Math.hypot(X(d.q[n-1])-X(d.q[n-2]),Y(d.q[n-1])-Y(d.q[n-2]))<6)d.q.pop();
+ if(d.q.length<2){cancel();return true}
+ sync(d);finish();return true}
+function erase(x,y){if(!act||act.type!=&quot;er&quot;||hidden)return;const h=pick(x,y,7);if(h&amp;&amp;!h.d.lk&amp;&amp;!S0.lock){D=D.filter(q=>q!==h.d);act.n++;hot=null;cb()}}
 function cancel(){if(!act)return false;const a=act;act=null;MS.sn=null;if(a.type==&quot;zoom&quot;){cb();return true}if(a.type==&quot;new&quot;)D=D.filter(d=>d!==a.d);else{try{D=JSON.parse(a.pre)}catch(e){}}sel=null;cb();return true}
 function editText(d,isNew,pre){const box=document.getElementById(&quot;cw&quot;);if(!box)return;hideEdit();
  const inp=document.createElement(&quot;input&quot;);inp.id=&quot;te&quot;;inp.maxLength=80;inp.placeholder=&quot;Type your text, press Enter&quot;;inp.value=d.x||&quot;&quot;;
@@ -5838,9 +6047,13 @@ function down(e,x,y){
   if(!K.length||!G.pw||x>=G.pw||y>=G.dpb)return false;
  const t=e.pointerType==&quot;touch&quot;?14:7;
  if(act&amp;&amp;act.type==&quot;new&quot;&amp;&amp;act.placing){const d=act.d,T=TOOLS[d.k];
+  if(T&amp;&amp;T.vn){const a=anchor(x,y),pv=d.q[act.i-1];   // a path or a polyline: every click adds a point; a click on the last point (or a double click) ends it
+   if(act.i>=2&amp;&amp;pv&amp;&amp;Math.hypot(X(pv)-x,Y(pv)-y)<9){finishVn();return true}
+   d.q[act.i]={t:a.t,p:a.p};act.i++;d.q[act.i]={t:a.t,p:a.p};sync(d);if(act.i+1>=MAXV)finishVn();else cb();return true}
   if(T){const a=anchor(x,y);d.q[act.i]={t:a.t,p:a.p};act.i++;for(let j=act.i;j<T.n;j++)d.q[j]={t:a.t,p:a.p};sync(d);if(act.i>=T.n)finish();else cb();return true}
   if(d.k==&quot;chan&quot;){if(!act.st3){d.b=anchor(x,y);act.st3=true;return true}d.o=chanO(d,x,y);finish();return true}   // a channel: the first line, then one more click for the second line
-  d.b=anchor(x,y);if(d.k==&quot;pos&quot;)d.sp=2*d.a.p-d.b.p;finish();return true}
+  d.b=anchor(x,y);if(d.k==&quot;pos&quot;){d.b={t:d.b.t,p:posT(d,d.b.p)};d.sp=2*d.a.p-d.b.p}finish();return true}
+ if(tool==&quot;eraser&quot;){act={type:&quot;er&quot;,pre:snap(),n:0,sx:x,sy:y,moved:0};erase(x,y);return true}
  if(tool!=&quot;cur&quot;)return begin(x,y);
  const h=hidden?null:pick(x,y,t);
  if(h){const d=h.d;if(sel!==d.id){removeTmp(d.id);sel=d.id}
@@ -5854,11 +6067,13 @@ function move(e,x,y){
  if(act){
   act.moved=Math.max(act.moved,Math.hypot(x-act.sx,y-act.sy));
   if(act.type==&quot;zoom&quot;){act.x1=Math.max(0,Math.min(G.pw,x));act.y1=Math.max(0,Math.min(G.dpb,y));cb(true);return true}
+  if(act.type==&quot;er&quot;){erase(x,y);return true}
   if(act.type==&quot;new&quot;){const d=act.d,T=TOOLS[d.k];
-   if(T){const a=anchor(x,y);for(let j=act.i;j<T.n;j++)d.q[j]={t:a.t,p:a.p};sync(d);showSnap(a)}
+   if(T&amp;&amp;T.vn){const a=anchor(x,y);d.q[act.i]={t:a.t,p:a.p};sync(d);showSnap(a)}
+   else if(T){const a=anchor(x,y);for(let j=act.i;j<T.n;j++)d.q[j]={t:a.t,p:a.p};sync(d);showSnap(a)}
    else if(d.k==&quot;brush&quot;){const a=anchor(x,y,true),l=d.pts[d.pts.length-1];if(Math.hypot(gx(tf2i(a.t))-gx(tf2i(l[0])),gy(a.p)-gy(l[1]))>3&amp;&amp;d.pts.length<2000)d.pts.push([a.t,a.p])}
    else if(d.k==&quot;chan&quot;&amp;&amp;act.st3)d.o=chanO(d,x,y);
-   else{const a=anchor(x,y);d.b=a;if(d.k==&quot;pos&quot;)d.sp=2*d.a.p-a.p;showSnap(a)}}
+   else{const a=anchor(x,y);d.b=d.k==&quot;pos&quot;?{t:a.t,p:posT(d,a.p)}:a;if(d.k==&quot;pos&quot;)d.sp=2*d.a.p-d.b.p;showSnap(a)}}
   else if(act.type==&quot;mv&quot;){const d=act.d,o=act.o;
    if(act.moved>2&amp;&amp;TOOLS[d.k]){const df=fx(x)-act.f0,dp=py(y)-act.p0;d.q.forEach((q,i)=>{q.t=Math.round(i2t(tf2i(o.q[i].t)+df));q.p=o.q[i].p+dp});sync(d);fixd(d)}
    else if(act.moved>2){const df=fx(x)-act.f0,dp=py(y)-act.p0,mv=(a,b)=>{if(d.k!=&quot;hl&quot;)a.t=Math.round(i2t(tf2i(b.t)+df));if(d.k!=&quot;vl&quot;)a.p=b.p+dp};mv(d.a,o.a);if(d.b&amp;&amp;o.b)mv(d.b,o.b);if(d.k==&quot;pos&quot;)d.sp=o.sp+dp;if(d.pts){d.pts=o.pts.map(q=>[Math.round(i2t(tf2i(q[0])+df)),q[1]+dp]);d.a={t:d.pts[0][0],p:d.pts[0][1]}}}}
@@ -5867,19 +6082,21 @@ function move(e,x,y){
    else if(d.k==&quot;rect&quot;&amp;&amp;(h==&quot;mt&quot;||h==&quot;mb&quot;||h==&quot;ml&quot;||h==&quot;mr&quot;)){   // one side of the rectangle: only that side moves
     if(!act.ax){act.ax={top:d.a.p>=d.b.p?&quot;a&quot;:&quot;b&quot;,left:d.a.t<=d.b.t?&quot;a&quot;:&quot;b&quot;}}
     if(h==&quot;mt&quot;)d[act.ax.top].p=n.p;else if(h==&quot;mb&quot;)d[act.ax.top==&quot;a&quot;?&quot;b&quot;:&quot;a&quot;].p=n.p;else if(h==&quot;ml&quot;)d[act.ax.left].t=n.t;else d[act.ax.left==&quot;a&quot;?&quot;b&quot;:&quot;a&quot;].t=n.t}
-   else if(h==&quot;a&quot;)d.a=n;else if(h==&quot;b&quot;)d.b=n;else if(h==&quot;s&quot;)d.sp=n.p;else if(h==&quot;c&quot;){if(d.k==&quot;chan&quot;)d.o=chanO(d,x,y);else{d.a.t=n.t;d.b.p=n.p}}else if(h==&quot;d&quot;){d.b.t=n.t;d.a.p=n.p}}
+   else if(h==&quot;a&quot;){d.a=n;if(d.k==&quot;pos&quot;&amp;&amp;d.pd){d.b.p=posT(d,d.b.p);d.sp=posS(d,d.sp)}}else if(h==&quot;b&quot;)d.b=d.k==&quot;pos&quot;?{t:n.t,p:posT(d,n.p)}:n;else if(h==&quot;s&quot;)d.sp=d.k==&quot;pos&quot;?posS(d,n.p):n.p;else if(h==&quot;c&quot;){if(d.k==&quot;chan&quot;)d.o=chanO(d,x,y);else{d.a.t=n.t;d.b.p=n.p}}else if(h==&quot;d&quot;){d.b.t=n.t;d.a.p=n.p}}
   cb(true);return true}
  if(tool!=&quot;cur&quot;&amp;&amp;x<G.pw&amp;&amp;y<G.dpb)showSnap(anchor(x,y));else MS.sn=null;
- const h=hidden||tool!=&quot;cur&quot;||x>=G.pw||y>=G.dpb?null:pick(x,y,7);hot=h?h.d.id:null;hotH=h?h.h:null;
+ const h=hidden||(tool!=&quot;cur&quot;&amp;&amp;tool!=&quot;eraser&quot;)||x>=G.pw||y>=G.dpb?null:pick(x,y,7);hot=h?h.d.id:null;hotH=h?h.h:null;
  return false}
 function zoomTo(a){const f0=fx(Math.min(a.x0,a.x1)),f1=fx(Math.max(a.x0,a.x1)),p0=py(Math.max(a.y0,a.y1)),p1=py(Math.min(a.y0,a.y1));
  V.n=Math.max(8,f1-f0);V.vr=f1+.5;if(isFinite(p0)&amp;&amp;isFinite(p1)&amp;&amp;p0!=p1)V.man={lo:Math.min(p0,p1),hi:Math.max(p0,p1)}}
 function up(){
  if(!act)return;
+ if(act.type==&quot;er&quot;){const a=act;act=null;if(a.n){pushUndo(a.pre);save()}cb();return}
  if(act.type==&quot;zoom&quot;){const a=act;act=null;if(Math.abs(a.x1-a.x0)>10&amp;&amp;Math.abs(a.y1-a.y0)>10)zoomTo(a);if(!S0.keep)tool=&quot;cur&quot;;cb();return}
  if(act.type==&quot;new&quot;){
   if(act.placing){cb();return}   // the click that ends a click, move, click drawing was handled in down()
   if(act.d.k==&quot;brush&quot;){finish();return}
+  if(act.moved>6&amp;&amp;TOOLS[act.d.k]&amp;&amp;TOOLS[act.d.k].vn){act.i=2;act.placing=true;const d=act.d,a=d.q[1];d.q[2]={t:a.t,p:a.p};sync(d);cb();return}   // dragged the first segment of a path: the next point follows
   if(act.moved>6&amp;&amp;TOOLS[act.d.k]&amp;&amp;TOOLS[act.d.k].n>2){act.i=2;act.placing=true;const d=act.d,T=TOOLS[d.k],a=d.q[1];for(let j=2;j<T.n;j++)d.q[j]={t:a.t,p:a.p};sync(d)}
   else if(act.moved>6){if(act.d.k==&quot;chan&quot;){act.st3=true;act.placing=true}else finish()}   // dragged: done (a channel still needs its second line)
   else act.placing=true;
@@ -5894,7 +6111,7 @@ function cursor(){if(tool!=&quot;cur&quot;)return&quot;crosshair&quot;;if(act&am
 
 // ---- the buttons
 function setTool(n){if(act&amp;&amp;act.type==&quot;new&quot;)cancel();hideEdit();removeTmp();tool=n==tool?&quot;cur&quot;:n;if(tool!=&quot;cur&quot;)sel=null;MS.sn=null;cb()}
-function esc_(){if(act){cancel();return true}if(tool!=&quot;cur&quot;){tool=&quot;cur&quot;;MS.sn=null;cb();return true}if(sel||D.some(d=>d.tmp)){sel=null;removeTmp();cb();return true}return false}
+function esc_(){if(act){if(act.type==&quot;new&quot;&amp;&amp;act.placing&amp;&amp;TOOLS[act.d.k]&amp;&amp;TOOLS[act.d.k].vn&amp;&amp;finishVn())return true;cancel();return true}if(tool!=&quot;cur&quot;){tool=&quot;cur&quot;;MS.sn=null;cb();return true}if(sel||D.some(d=>d.tmp)){sel=null;removeTmp();cb();return true}return false}
 function delSel(){const d=D.find(q=>q.id==sel);if(!d)return false;const pre=snap();D=D.filter(q=>q!==d);sel=null;if(!d.tmp)pushUndo(pre);save();cb();return true}
 function clearAll(){if(!saved().length)return;const pre=snap();D=[];sel=null;act=null;pushUndo(pre);save();cb()}
 function undoDo(){if(!undo.length)return;redo.push(snap());try{D=JSON.parse(undo.pop()).filter(ok).map(clean)}catch(e){D=[]}sel=null;act=null;save();cb()}
@@ -5909,7 +6126,7 @@ function addHL(p){if(!(p>0)||!K.length)return null;if(hidden)hidden=false;if(sav
  removeTmp();const d={id:nid(),k:&quot;hl&quot;,a:{t:K[K.length-1].t,p},c:S0.c,w:S0.w,s:S0.s},pre=snap();D.push(d);pushUndo(pre);sel=d.id;save();cb();return d}
 // ---- for the settings dialog, the object tree and the right-click menu of a drawing
 const find=id=>D.find(d=>d.id==id)||null;
-function nameOf(d){return d.k==&quot;brush&quot;&amp;&amp;d.hi?&quot;Highlighter&quot;:TOOLS[d.k]?TOOLS[d.k].nm:KN[d.k]||d.k}
+function nameOf(d){return d.k==&quot;brush&quot;&amp;&amp;d.hi?&quot;Highlighter&quot;:d.k==&quot;pos&quot;&amp;&amp;d.pd?(d.pd==1?&quot;Long position&quot;:&quot;Short position&quot;):TOOLS[d.k]?TOOLS[d.k].nm:KN[d.k]||d.k}
 let QP=null,QT=0;   // QP: the state before a slider or colour picker was dragged (the undo step is saved when you let go); QT: the timer that saves while you drag
 function saveSoon(){if(QT)return;QT=setTimeout(()=>{QT=0;save()},250)}
 function saveNow(){if(QT){clearTimeout(QT);QT=0}save()}
@@ -5935,7 +6152,7 @@ return{
  find,nameOf,selectAt,select,del:delId,clone,order,setPoint,field,props,tplSave,tplUse,tplHas,tplClear,resetStyle,items,emoji:g=>{S0.emo=String(g).slice(0,8);saveSet();cb()},emo:()=>S0.emo,
  draw,tags,down,move,up,dbl,cursor,cancel,delSel,clearAll,prop,editSel,addHL,PAL,
  hit:(x,y)=>!hidden&amp;&amp;!!pick(x,y,8),
- undo:undoDo,redo:redoDo,esc:esc_,setSym:load,
+ undo:undoDo,redo:redoDo,esc:esc_,finishVn:()=>finishVn(),setSym:load,
  tool:setTool,magnet:v=>{S0.magnet=v==null?!S0.magnet:!!v;saveSet();MS.sn=null;cb()},keep:v=>{S0.keep=v==null?!S0.keep:!!v;saveSet();cb()},lockAll:v=>{S0.lock=v==null?!S0.lock:!!v;saveSet();cb()},hide:v=>{hidden=v==null?!hidden:!!v;if(hidden){sel=null;hot=null}cb()},
  on:f=>{cb=f},note:f=>{note=f},
  shot:f=>{const a=sel,b=hot;sel=hot=null;try{return f()}finally{sel=a;hot=b}},   // run f (for a picture of the chart) with nothing selected
@@ -6052,6 +6269,7 @@ return{KN,MODES,S:()=>S,find,set,setPrice,remove,rearm,setTopic,setBrowser,test,
 const SHORT={KeyT:&quot;tl&quot;,KeyH:&quot;hl&quot;,KeyV:&quot;vl&quot;,KeyC:&quot;cross&quot;,KeyF:&quot;fib&quot;,KeyJ:&quot;info&quot;};
 const svgI=k=>`<svg viewBox=&quot;0 0 20 20&quot;>${TINFO[k]?TINFO[k][1]:&quot;&quot;}</svg>`;
 const tName=k=>(TINFO[k]?TINFO[k][0]:k).split(&quot;:&quot;)[0];
+const HK={};for(const c in SHORT)HK[SHORT[c]]=&quot;Alt+&quot;+c.slice(3);   // the shortcut shown beside a tool
 const LOCK='<svg viewBox=&quot;0 0 20 20&quot;><rect x=&quot;4.5&quot; y=&quot;9&quot; width=&quot;11&quot; height=&quot;8&quot; rx=&quot;1.5&quot;/><path d=&quot;M7 9V6.5a3 3 0 016 0V9&quot;/></svg>';
 const TRASH='<svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6&quot;/></svg>';
 const pcol=v=>v>=0?&quot;pos&quot;:&quot;neg&quot;;
@@ -6062,7 +6280,7 @@ let GT=ST(&quot;c.gt&quot;,{});if(!GT||typeof GT!=&quot;object&quot;)GT={};
 const gcur=g=>g.t.includes(GT[g.id])?GT[g.id]:g.t[0];
 function tgBuild(){
  $(&quot;tg&quot;).innerHTML=TGROUPS.map(g=>{const cur=gcur(g);
-  return`<div class=&quot;tgw&quot;><button class=&quot;tb&quot; data-tool=&quot;${cur}&quot; data-g=&quot;${g.id}&quot; title=&quot;${esc(TINFO[cur][0])}&quot;>${svgI(cur)}</button>${g.t.length>1?`<span class=&quot;tga&quot; data-fly=&quot;${g.id}&quot; title=&quot;${esc(g.n)}: more tools&quot;></span>`:&quot;&quot;}</div>`}).join(&quot;&quot;)}
+  return`<div class=&quot;tgw&quot;><button class=&quot;tb&quot; data-tool=&quot;${cur}&quot; data-g=&quot;${g.id}&quot; title=&quot;${esc(TINFO[cur][0])}&quot;>${svgI(cur)}</button>${g.t.length>1||g.t.includes(&quot;emoji&quot;)?`<span class=&quot;tga&quot; data-fly=&quot;${g.id}&quot; title=&quot;${esc(g.n)}: more tools&quot;></span>`:&quot;&quot;}</div>`}).join(&quot;&quot;)}
 function tgSync(tool){
  let ch=false;
  for(const g of TGROUPS){const b=document.querySelector('#tg [data-g=&quot;'+g.id+'&quot;]');if(!b)continue;
@@ -6076,15 +6294,15 @@ function flyOpen(gid,anchor){
  const g=TGROUPS.find(x=>x.id==gid),f=$(&quot;fly&quot;);if(!g)return;
  if(f.classList.contains(&quot;on&quot;)&amp;&amp;f.dataset.g==gid){closePops();return}
  closePops();const cur=DR.st().tool;f.dataset.g=gid;
- f.innerHTML=`<div class=&quot;gh&quot;>${esc(g.n)}</div>`+g.t.map(k=>`<button class=&quot;fli ${k==cur?&quot;on&quot;:&quot;&quot;}&quot; data-ft=&quot;${k}&quot; title=&quot;${esc(TINFO[k][0])}&quot;>${svgI(k)}<span>${esc(tName(k))}</span>${fvStar(k)}</button>`).join(&quot;&quot;)+
-  (gid==&quot;ann&quot;?`<div class=&quot;emo&quot;>${EMOJIS.map(e=>`<button data-emo=&quot;${e}&quot; class=&quot;${e==DR.emo()?&quot;on&quot;:&quot;&quot;}&quot; title=&quot;Use this emoji&quot;>${e}</button>`).join(&quot;&quot;)}</div>`:&quot;&quot;);
+ f.innerHTML=(g.h?&quot;&quot;:`<div class=&quot;gh&quot;>${esc(g.n)}</div>`)+g.t.map(k=>(g.h&amp;&amp;g.h[k]?`<div class=&quot;gh&quot;>${esc(g.h[k])}</div>`:&quot;&quot;)+`<button class=&quot;fli ${k==cur?&quot;on&quot;:&quot;&quot;}&quot; data-ft=&quot;${k}&quot; title=&quot;${esc(TINFO[k][0])}&quot;>${svgI(k)}<span>${esc(tName(k))}</span>${HK[k]?`<kbd>${HK[k]}</kbd>`:&quot;&quot;}${fvStar(k)}</button>`).join(&quot;&quot;)+
+  (g.t.includes(&quot;emoji&quot;)?`<div class=&quot;emo&quot;>${EMOJIS.map(e=>`<button data-emo=&quot;${e}&quot; class=&quot;${e==DR.emo()?&quot;on&quot;:&quot;&quot;}&quot; title=&quot;Use this emoji&quot;>${e}</button>`).join(&quot;&quot;)}</div>`:&quot;&quot;);
  f.classList.add(&quot;on&quot;);
  const r=anchor.getBoundingClientRect(),w=f.offsetWidth,h=f.offsetHeight,phone=innerWidth<=760;
  if(phone){f.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+&quot;px&quot;;f.style.top=Math.min(r.bottom+6,innerHeight-h-8)+&quot;px&quot;}
  else{f.style.left=(r.right+6)+&quot;px&quot;;f.style.top=Math.max(8,Math.min(r.top,innerHeight-h-8))+&quot;px&quot;}}
 
 // ================= favourites: a small bar on the chart with the drawing tools you use most =================
-const FV0=[&quot;tl&quot;,&quot;hl&quot;,&quot;fib&quot;,&quot;rect&quot;,&quot;pos&quot;,&quot;text&quot;];
+const FV0=[&quot;tl&quot;,&quot;hl&quot;,&quot;fib&quot;,&quot;rect&quot;,&quot;long&quot;,&quot;text&quot;];
 let FV=ST(&quot;c.fav&quot;,null);FV=Array.isArray(FV)?FV.filter((k,i,a)=>typeof k==&quot;string&quot;&amp;&amp;k!=&quot;cur&quot;&amp;&amp;TINFO[k]&amp;&amp;a.indexOf(k)==i).slice(0,30):FV0.slice();
 let FVP=ST(&quot;c.fvp&quot;,null);if(!FVP||typeof FVP!=&quot;object&quot;||!isFinite(FVP.x)||!isFinite(FVP.y))FVP=null;
 let FVZ=ST(&quot;c.fvpz&quot;,null);if(!FVZ||typeof FVZ!=&quot;object&quot;||!isFinite(FVZ.x)||!isFinite(FVZ.y))FVZ=null;
@@ -6409,7 +6627,7 @@ const dsCop=(l,ck,c,ok,o,sk,on)=>row(l,`<span class=&quot;cc&quot;>${sk?`<input 
 const dsNum=(k,l,v,a,b,st)=>row(l,`<input type=&quot;number&quot; data-df=&quot;${k}&quot; value=&quot;${v}&quot; min=&quot;${a}&quot; max=&quot;${b}&quot; step=&quot;${st||1}&quot;>`);
 const opts=(a,v,suf)=>{a=a.slice();if(!a.includes(v))a.push(v);a.sort((x,y)=>x-y);return a.map(n=>[n,n+suf])};
 const WOP=w=>opts([1,2,3,4,5,6],w,w==1?&quot; px&quot;:&quot; px&quot;),SZOP=s=>opts([10,11,12,13,14,16,18,20,24,28,32,40,48],s,&quot; px&quot;);
-const FAD={fib:.07,pos:.16,chan:.1,reg:.1,gbox:.06,disj:.1,drange:.1,xabcd:.1,hs:.1,tri:.1,pitch:.08};
+const FAD={fib:.12,pos:.2,chan:.1,reg:.1,gbox:.08,disj:.1,drange:.15,prange:.15,xabcd:.15,hs:.15,tri:.12,pitch:.1,schiff:.1,mschiff:.1,flat:.15,rrect:.2,ell:.2,tri3:.2,circ:.2,arc:.15,polyl:.2,tcyc:.08,dpr:.15,proj:.1};
 const LINEK=[&quot;tl&quot;,&quot;ray&quot;,&quot;arrow&quot;,&quot;ext&quot;],TXTK=[&quot;tl&quot;,&quot;ray&quot;,&quot;arrow&quot;,&quot;ext&quot;,&quot;info&quot;,&quot;angle&quot;,&quot;hl&quot;,&quot;hray&quot;,&quot;vl&quot;,&quot;rect&quot;,&quot;ell&quot;,&quot;gbox&quot;,&quot;tri3&quot;,&quot;rrect&quot;,&quot;prange&quot;],LBK=[&quot;reg&quot;,&quot;gfan&quot;,&quot;xabcd&quot;,&quot;abcd&quot;,&quot;tri&quot;];
 const labelable=d=>TXTK.includes(d.k);
 const lineRows=d=>dsCop(&quot;Line colour&quot;,&quot;c&quot;,d.c,&quot;lo&quot;,lca(d))+dsSel(&quot;w&quot;,&quot;Line width&quot;,WOP(d.w),d.w)+dsSel(&quot;s&quot;,&quot;Line style&quot;,LSTY,d.s);
@@ -6422,24 +6640,25 @@ function dsStyle(d){const T=TOOLS[d.k],k=d.k;let h=&quot;&quot;;
  else if(k==&quot;hray&quot;)h+=lineRows(d)+chk2(&quot;lp&quot;,&quot;Price label on the scale&quot;,!!d.lp);
  else if(k==&quot;vl&quot;||k==&quot;cross&quot;)h+=lineRows(d);
  else if(k==&quot;chan&quot;)h+=lineRows(d)+chk2(&quot;md&quot;,&quot;Middle line&quot;,dfl(d,&quot;md&quot;))+`<h4>Fill</h4>`+bgRows(d,&quot;Background&quot;,.1)+`<h4>Ends</h4>`+chk2(&quot;el&quot;,&quot;Extend to the left&quot;,dfl(d,&quot;el&quot;))+chk2(&quot;er&quot;,&quot;Extend to the right&quot;,dfl(d,&quot;er&quot;));
- else if(k==&quot;rect&quot;)h+=dsCop(&quot;Border&quot;,&quot;c&quot;,d.c,&quot;lo&quot;,lca(d),&quot;bd&quot;,d.bd!==false)+dsSel(&quot;w&quot;,&quot;Border width&quot;,WOP(d.w),d.w)+dsSel(&quot;s&quot;,&quot;Border style&quot;,LSTY,d.s)+bgRows(d,&quot;Background&quot;,.12)+`<h4>Ends</h4>`+chk2(&quot;el&quot;,&quot;Extend to the left&quot;,!!d.el)+chk2(&quot;er&quot;,&quot;Extend to the right&quot;,!!d.er);
+ else if(k==&quot;rect&quot;)h+=dsCop(&quot;Border&quot;,&quot;c&quot;,d.c,&quot;lo&quot;,lca(d),&quot;bd&quot;,d.bd!==false)+dsSel(&quot;w&quot;,&quot;Border width&quot;,WOP(d.w),d.w)+dsSel(&quot;s&quot;,&quot;Border style&quot;,LSTY,d.s)+bgRows(d,&quot;Background&quot;,.2)+`<h4>Ends</h4>`+chk2(&quot;el&quot;,&quot;Extend to the left&quot;,!!d.el)+chk2(&quot;er&quot;,&quot;Extend to the right&quot;,!!d.er);
  else if(k==&quot;fib&quot;){h+=dsCop(&quot;Trend line&quot;,&quot;c&quot;,d.c,null,0,&quot;fl&quot;,d.fl!==false)+dsSel(&quot;fw&quot;,&quot;Trend line width&quot;,WOP(d.fw||1),d.fw||1)+dsSel(&quot;fs&quot;,&quot;Trend line style&quot;,LSTY,d.fs==null?1:d.fs)+
    `<h4>Level lines</h4>`+row(&quot;Opacity&quot;,`<span class=&quot;cc&quot;>${dsRng(&quot;lo&quot;,lca(d))}</span>`)+dsSel(&quot;lw&quot;,&quot;Width&quot;,WOP(d.lw||1),d.lw||1)+dsSel(&quot;ls&quot;,&quot;Style&quot;,LSTY,d.ls||0)+
-   `<h4>Fill</h4>`+row(&quot;Background between the levels&quot;,`<span class=&quot;cc&quot;><input type=&quot;checkbox&quot; data-df=&quot;fb&quot; ${d.fb!==false?&quot;checked&quot;:&quot;&quot;}>${dsRng(&quot;fa&quot;,typeof d.fa==&quot;number&quot;?d.fa:.07)}</span>`)+
+   `<h4>Fill</h4>`+row(&quot;Background between the levels&quot;,`<span class=&quot;cc&quot;><input type=&quot;checkbox&quot; data-df=&quot;fb&quot; ${d.fb!==false?&quot;checked&quot;:&quot;&quot;}>${dsRng(&quot;fa&quot;,typeof d.fa==&quot;number&quot;?d.fa:.12)}</span>`)+
    `<h4>Labels</h4>`+chk2(&quot;fvl&quot;,&quot;Show the level numbers&quot;,d.fvl!==false)+chk2(&quot;fpr&quot;,&quot;Show the prices&quot;,d.fpr!==false)+dsSel(&quot;fbp&quot;,&quot;Put them on the&quot;,[[0,&quot;Left&quot;],[1,&quot;Right&quot;]],d.fbp?1:0)+chk2(&quot;rv&quot;,&quot;Count the levels the other way round&quot;,!!d.rv)+
    `<h4>Ends</h4>`+chk2(&quot;el&quot;,&quot;Extend to the left&quot;,!!d.el)+chk2(&quot;erx&quot;,&quot;Extend to the right&quot;,!!(d.er||d.ext))+fvRows(d)}
  else if(k==&quot;reg&quot;){h+=dsSel(&quot;w&quot;,&quot;Line width&quot;,WOP(d.w),d.w)+dsCop(&quot;Base line&quot;,&quot;rcb&quot;,HEXC.test(d.rcb||&quot;&quot;)?d.rcb:d.c,&quot;lo&quot;,lca(d),&quot;rbs&quot;,d.rbs!==false)+dsCop(&quot;Upper line&quot;,&quot;rcu&quot;,HEXC.test(d.rcu||&quot;&quot;)?d.rcu:d.c,null,0,&quot;rus&quot;,d.rus!==false)+dsCop(&quot;Lower line&quot;,&quot;rcl&quot;,HEXC.test(d.rcl||&quot;&quot;)?d.rcl:d.c,null,0,&quot;rls&quot;,d.rls!==false)+
    dsNum(&quot;dvu&quot;,&quot;Upper distance (σ)&quot;,d.dvu==null?2:d.dvu,.1,10,.1)+dsNum(&quot;dvl&quot;,&quot;Lower distance (σ)&quot;,d.dvl==null?2:d.dvl,.1,10,.1)+dsCol(&quot;c&quot;,&quot;Text colour&quot;,d.c)+bgRows(d,&quot;Background&quot;,.1)+chk2(&quot;lb&quot;,&quot;Show the upper distance&quot;,d.lb!==false)+chk2(&quot;rr&quot;,&quot;Show Pearson's R&quot;,!!d.rr)+`<h4>Ends</h4>`+chk2(&quot;el&quot;,&quot;Extend to the left&quot;,!!d.el)+chk2(&quot;er&quot;,&quot;Extend to the right&quot;,!!d.er)}
- else if(k==&quot;pos&quot;){h+=dsCol(&quot;pc1&quot;,&quot;Profit colour&quot;,HEXC.test(d.pc1||&quot;&quot;)?d.pc1:AP.up)+dsCol(&quot;pc2&quot;,&quot;Loss colour&quot;,HEXC.test(d.pc2||&quot;&quot;)?d.pc2:AP.dn)+row(&quot;Background strength&quot;,`<span class=&quot;cc&quot;>${dsRng(&quot;fa&quot;,typeof d.fa==&quot;number&quot;?d.fa:.16)}</span>`)+
+ else if(k==&quot;pos&quot;){h+=dsCol(&quot;pc1&quot;,&quot;Profit colour&quot;,HEXC.test(d.pc1||&quot;&quot;)?d.pc1:AP.up)+dsCol(&quot;pc2&quot;,&quot;Loss colour&quot;,HEXC.test(d.pc2||&quot;&quot;)?d.pc2:AP.dn)+row(&quot;Background strength&quot;,`<span class=&quot;cc&quot;>${dsRng(&quot;fa&quot;,typeof d.fa==&quot;number&quot;?d.fa:.2)}</span>`)+
    `<h4>Position size</h4>`+dsNum(&quot;acc&quot;,&quot;Account size ($)&quot;,d.acc==null?1000:d.acc,0,1e9,10)+dsNum(&quot;rk&quot;,&quot;Risk (% of the account)&quot;,d.rk==null?1:d.rk,0,100,.1)+chk2(&quot;pcm&quot;,&quot;Compact (hide the size line)&quot;,!!d.pcm)}
  else if(k==&quot;text&quot;||(T&amp;&amp;T.text&amp;&amp;!T.emo)){h+=row(&quot;Text&quot;,`<input type=&quot;text&quot; data-df=&quot;x&quot; maxlength=&quot;80&quot; value=&quot;${esc(d.x||&quot;&quot;)}&quot; style=&quot;width:210px&quot;>`)+dsCol(&quot;tc&quot;,&quot;Text colour&quot;,HEXC.test(d.tc||&quot;&quot;)?d.tc:d.c)+dsSel(&quot;ts&quot;,&quot;Text size&quot;,SZOP(d.ts||12),d.ts||12)+chk2(&quot;tb&quot;,&quot;Bold&quot;,d.tb!==false)+chk2(&quot;ti&quot;,&quot;Italic&quot;,!!d.ti)+
    dsCop(&quot;Background&quot;,&quot;fc&quot;,HEXC.test(d.fc||&quot;&quot;)?d.fc:&quot;#1c2433&quot;,&quot;fa&quot;,typeof d.fa==&quot;number&quot;?d.fa:1,&quot;fb&quot;,d.fb!==false)+dsCop(&quot;Border&quot;,&quot;bc&quot;,HEXC.test(d.bc||&quot;&quot;)?d.bc:d.c,null,0,&quot;bd&quot;,d.bd!==false)}
- else if(k==&quot;plabel&quot;)h+=dsCol(&quot;c&quot;,&quot;Colour&quot;,d.c)+dsCol(&quot;tc&quot;,&quot;Text colour&quot;,HEXC.test(d.tc||&quot;&quot;)?d.tc:&quot;#ffffff&quot;);
+ else if(k==&quot;vpfr&quot;||k==&quot;vpa&quot;)h+=dsCol(&quot;c&quot;,&quot;Line colour&quot;,d.c)+dsNum(&quot;rows&quot;,&quot;Rows (price levels)&quot;,d.rows||24,8,60,1);
+  else if(k==&quot;plabel&quot;)h+=dsCol(&quot;c&quot;,&quot;Colour&quot;,d.c)+dsCol(&quot;tc&quot;,&quot;Text colour&quot;,HEXC.test(d.tc||&quot;&quot;)?d.tc:&quot;#ffffff&quot;);
  else if(k==&quot;emoji&quot;)h+=row(&quot;Emoji&quot;,`<select data-df=&quot;x&quot;>${EMOJIS.map(e=>`<option ${e==d.x?&quot;selected&quot;:&quot;&quot;}>${e}</option>`).join(&quot;&quot;)}</select>`)+row(&quot;Size (px)&quot;,`<input type=&quot;number&quot; data-df=&quot;ft&quot; min=&quot;10&quot; max=&quot;64&quot; value=&quot;${d.ft||26}&quot;>`);
  else if(k==&quot;brush&quot;)h+=dsCol(&quot;c&quot;,&quot;Colour&quot;,d.c)+row(&quot;Opacity&quot;,`<span class=&quot;cc&quot;>${dsRng(&quot;lo&quot;,typeof d.lo==&quot;number&quot;?d.lo:d.hi?.32:1)}</span>`)+dsSel(&quot;w&quot;,&quot;Width&quot;,WOP(d.w),d.w)+(d.hi?&quot;&quot;:dsSel(&quot;s&quot;,&quot;Style&quot;,LSTY,d.s))+(d.hi?`<p class=&quot;note&quot;>This is the highlighter: a wide see-through brush.</p>`:&quot;&quot;);
  else{ // every other tool: line, optional background, optional labels
   h+=lineRows(d);
-  if(T&amp;&amp;T.fill&amp;&amp;k!=&quot;plabel&quot;)h+=bgRows(d,&quot;Background&quot;,FAD[k]||.12);
+  if(T&amp;&amp;T.fill&amp;&amp;k!=&quot;plabel&quot;&amp;&amp;!T.nobg)h+=bgRows(d,&quot;Background&quot;,FAD[k]||.12);
   if(LBK.includes(k)&amp;&amp;k!=&quot;reg&quot;)h+=chk2(&quot;lb&quot;,&quot;Show the labels&quot;,d.lb!==false);
   if(T&amp;&amp;T.ext&amp;&amp;k!=&quot;fib&quot;)h+=chk2(&quot;ext&quot;,&quot;Draw the lines on to the right edge&quot;,!!d.ext);
   if(T&amp;&amp;T.lv)h+=fvRows(d);}
@@ -7109,6 +7328,7 @@ document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;b
 document.addEventListener(&quot;keydown&quot;,e=>{if(document.getElementById(&quot;cc&quot;))return;const t=e.target;if(t&amp;&amp;(t.tagName==&quot;INPUT&quot;||t.tagName==&quot;TEXTAREA&quot;||t.tagName==&quot;SELECT&quot;))return;
  const k=e.key,m=e.ctrlKey||e.metaKey;
  if(k==&quot;Escape&quot;){if(document.querySelector(&quot;.mdl.on&quot;)){mdlClose();e.preventDefault()}else if(document.querySelector(&quot;.pop.on,#cm.on,#tfd.on,#fly.on&quot;)){closePops();e.preventDefault()}else if(MS.rp==&quot;pick&quot;){rpStop(1);paint();e.preventDefault()}else if(DR.esc())e.preventDefault();else if(zenIs()){zenSet(false);e.preventDefault()}}
+ else if(k==&quot;Enter&quot;&amp;&amp;!m&amp;&amp;!e.altKey&amp;&amp;DR.finishVn()){e.preventDefault()}
  else if(e.altKey&amp;&amp;e.code==&quot;KeyR&quot;){e.preventDefault();fitView();paint()}
  else if(e.altKey&amp;&amp;e.code==&quot;KeyZ&quot;){e.preventDefault();zenSet(!zenIs())}
  else if(e.altKey&amp;&amp;e.code==&quot;KeyW&quot;){e.preventDefault();wlAddCur()}
@@ -7318,9 +7538,9 @@ steps:[
  rm:[&quot;Timeframe chunein&quot;,&quot;Har candle itna waqt dikhati hai, 1m se 1W tak, aur ▾ button mein 3m, 2h, 6h, 8h, 12h, 3D aur 1M hain. Timeframe badalne par aap ki drawings wahin rehti hain, is liye 4h ke levels laga kar 15m ka chart dekh sakte hain.&quot;],
  ur:[&quot;ٹائم فریم چنیں&quot;,&quot;ہر کینڈل اتنا وقت دکھاتی ہے، 1m سے 1W تک، اور ▾ بٹن میں 3m, 2h, 6h, 8h, 12h, 3D اور 1M ہیں۔ ٹائم فریم بدلنے پر آپ کی ڈرائنگز اسی جگہ رہتی ہیں، اس لیے 4h کے لیولز لگا کر 15m کا چارٹ دیکھ سکتے ہیں۔&quot;]}},
 {hole:()=>[document.getElementById(&quot;tools&quot;)],t:{
- en:[&quot;Your drawing tools&quot;,&quot;Pick a tool on the left, then click on the chart. The tools are in groups: Cursor, Lines, Channels and pitchfork, Fib and Gann, Patterns, Forecasting and measure, Brushes and shapes, Text and marks, and Zoom. A small arrow on a button opens the whole group, and the button then remembers the tool you used last. Alt+T, H, V, C, F and J pick the trendline, horizontal line, vertical line, cross line, Fib retracement and info line. Tracelyt draws nothing for you. The chart is yours.&quot;],
- rm:[&quot;Drawing tools&quot;,&quot;Left se tool chunein, phir chart par click karein. Tools groups mein hain: Cursor, Lines, Channels aur pitchfork, Fib aur Gann, Patterns, Forecasting aur measure, Brushes aur shapes, Text aur marks, aur Zoom. Button ke chhote arrow se poora group khulta hai, aur button phir aakhri use kiya hua tool yaad rakhta hai. Alt+T, H, V, C, F aur J se trendline, horizontal line, vertical line, cross line, Fib retracement aur info line chun sakte hain. Tracelyt aap ke liye kuch draw nahi karta. Chart aap ka apna hai.&quot;],
- ur:[&quot;ڈرائنگ ٹولز&quot;,&quot;بائیں طرف سے ٹول چنیں، پھر چارٹ پر کلک کریں۔ ٹولز گروپس میں ہیں: Cursor، Lines، Channels اور pitchfork، Fib اور Gann، Patterns، Forecasting اور measure، Brushes اور shapes، Text اور marks، اور Zoom۔ بٹن کے چھوٹے تیر سے پورا گروپ کھلتا ہے، اور بٹن پھر آخری استعمال کیا ہوا ٹول یاد رکھتا ہے۔ Alt+T، H، V، C، F اور J سے ٹرینڈ لائن، horizontal line، vertical line، cross line، Fib retracement اور info line چن سکتے ہیں۔ Tracelyt آپ کے لیے کچھ ڈرا نہیں کرتا۔ چارٹ آپ کا اپنا ہے۔&quot;]}},
+ en:[&quot;Your drawing tools&quot;,&quot;Pick a tool on the left, then click on the chart. The tools are in groups: Cursor and Eraser, Lines, Channels and Pitchforks, Fib and Gann, Patterns, Elliott waves and Cycles, Forecasting (Long and Short position, Bars pattern, Projection), Volume (VWAP and volume profile), Measurer, Brushes, Arrows and Shapes, Text and notes, and Zoom. A small arrow on a button opens the whole group, and the button then remembers the tool you used last. For a Path or a Polyline you click every point and end with a double click, Enter or Esc. Alt+T, H, V, C, F and J pick the trendline, horizontal line, vertical line, cross line, Fib retracement and info line. Tracelyt draws nothing for you. The chart is yours.&quot;],
+ rm:[&quot;Drawing tools&quot;,&quot;Left se tool chunein, phir chart par click karein. Tools groups mein hain: Cursor aur Eraser, Lines, Channels aur Pitchforks, Fib aur Gann, Patterns, Elliott waves aur Cycles, Forecasting (Long aur Short position, Bars pattern, Projection), Volume (VWAP aur volume profile), Measurer, Brushes, Arrows aur Shapes, Text aur notes, aur Zoom. Button ke chhote arrow se poora group khulta hai, aur button phir aakhri use kiya hua tool yaad rakhta hai. Path ya Polyline mein har point par click karein aur double click, Enter ya Esc se khatam karein. Alt+T, H, V, C, F aur J se trendline, horizontal line, vertical line, cross line, Fib retracement aur info line chun sakte hain. Tracelyt aap ke liye kuch draw nahi karta. Chart aap ka apna hai.&quot;],
+ ur:[&quot;ڈرائنگ ٹولز&quot;,&quot;بائیں طرف سے ٹول چنیں، پھر چارٹ پر کلک کریں۔ ٹولز گروپس میں ہیں: Cursor اور Eraser، Lines، Channels اور Pitchforks، Fib اور Gann، Patterns، Elliott waves اور Cycles، Forecasting (Long اور Short position، Bars pattern، Projection)، Volume (VWAP اور volume profile)، Measurer، Brushes، Arrows اور Shapes، Text اور notes، اور Zoom۔ بٹن کے چھوٹے تیر سے پورا گروپ کھلتا ہے، اور بٹن پھر آخری استعمال کیا ہوا ٹول یاد رکھتا ہے۔ Path یا Polyline میں ہر point پر کلک کریں اور double click، Enter یا Esc سے ختم کریں۔ Alt+T، H، V، C، F اور J سے ٹرینڈ لائن، horizontal line، vertical line، cross line، Fib retracement اور info line چن سکتے ہیں۔ Tracelyt آپ کے لیے کچھ ڈرا نہیں کرتا۔ چارٹ آپ کا اپنا ہے۔&quot;]}},
 {hole:()=>[document.getElementById(&quot;cw&quot;)],t:{
  en:[&quot;Draw on the chart&quot;,&quot;A trendline, ray, rectangle, Fib or measure has two points: drag from the first point to the second, or click the first, move, and click the second. Horizontal line, vertical line and text need one click. A parallel channel needs a third click for the second line. A position: drag from the entry to the target, and the stop is added for you. The brush draws freehand while you hold the button. Drag the chart to move it, use the mouse wheel to zoom, and drag the price numbers on the right to stretch the price scale. Double click the chart to bring the latest candles back. To zoom you can also move the mouse near the bottom of the chart (a small bar with left, minus, plus and right appears), press + and - on the keyboard, or drag the dates at the bottom: left to zoom in, right to zoom out.&quot;],
  rm:[&quot;Chart par draw karein&quot;,&quot;Trendline, ray, rectangle, Fib ya measure ke do points hote hain: pehle point se doosre tak drag karein, ya pehle par click karein, mouse hilayein aur doosre par click karein. Horizontal line, vertical line aur text ke liye aik click kafi hai. Parallel channel ki doosri line ke liye teesra click chahiye. Position mein entry se target tak drag karein, stop khud lag jata hai. Brush button dabaye rakhne par hath se draw karta hai. Chart ko drag karke hilayein, mouse wheel se zoom karein, aur daayein taraf price ke numbers ko drag karke price scale kheenchein. Double click se taaza candles wapas aa jati hain. Zoom ke liye mouse chart ke neeche le jayein (left, minus, plus aur right wali chhoti bar aa jati hai), keyboard par + aur - dabayein, ya neeche tareekhon ko drag karein: left par zoom in, right par zoom out.&quot;],
