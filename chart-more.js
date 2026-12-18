@@ -6,6 +6,7 @@
 const SHORT={KeyT:"tl",KeyH:"hl",KeyV:"vl",KeyC:"cross",KeyF:"fib",KeyJ:"info"};
 const svgI=k=>`<svg viewBox="0 0 20 20">${TINFO[k]?TINFO[k][1]:""}</svg>`;
 const tName=k=>(TINFO[k]?TINFO[k][0]:k).split(":")[0];
+const HK={};for(const c in SHORT)HK[SHORT[c]]="Alt+"+c.slice(3);   // the shortcut shown beside a tool
 const LOCK='<svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg>';
 const TRASH='<svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6"/></svg>';
 const pcol=v=>v>=0?"pos":"neg";
@@ -16,7 +17,7 @@ let GT=ST("c.gt",{});if(!GT||typeof GT!="object")GT={};
 const gcur=g=>g.t.includes(GT[g.id])?GT[g.id]:g.t[0];
 function tgBuild(){
  $("tg").innerHTML=TGROUPS.map(g=>{const cur=gcur(g);
-  return`<div class="tgw"><button class="tb" data-tool="${cur}" data-g="${g.id}" title="${esc(TINFO[cur][0])}">${svgI(cur)}</button>${g.t.length>1?`<span class="tga" data-fly="${g.id}" title="${esc(g.n)}: more tools"></span>`:""}</div>`}).join("")}
+  return`<div class="tgw"><button class="tb" data-tool="${cur}" data-g="${g.id}" title="${esc(TINFO[cur][0])}">${svgI(cur)}</button>${g.t.length>1||g.t.includes("emoji")?`<span class="tga" data-fly="${g.id}" title="${esc(g.n)}: more tools"></span>`:""}</div>`}).join("")}
 function tgSync(tool){
  let ch=false;
  for(const g of TGROUPS){const b=document.querySelector('#tg [data-g="'+g.id+'"]');if(!b)continue;
@@ -30,15 +31,15 @@ function flyOpen(gid,anchor){
  const g=TGROUPS.find(x=>x.id==gid),f=$("fly");if(!g)return;
  if(f.classList.contains("on")&&f.dataset.g==gid){closePops();return}
  closePops();const cur=DR.st().tool;f.dataset.g=gid;
- f.innerHTML=`<div class="gh">${esc(g.n)}</div>`+g.t.map(k=>`<button class="fli ${k==cur?"on":""}" data-ft="${k}" title="${esc(TINFO[k][0])}">${svgI(k)}<span>${esc(tName(k))}</span>${fvStar(k)}</button>`).join("")+
-  (gid=="ann"?`<div class="emo">${EMOJIS.map(e=>`<button data-emo="${e}" class="${e==DR.emo()?"on":""}" title="Use this emoji">${e}</button>`).join("")}</div>`:"");
+ f.innerHTML=(g.h?"":`<div class="gh">${esc(g.n)}</div>`)+g.t.map(k=>(g.h&&g.h[k]?`<div class="gh">${esc(g.h[k])}</div>`:"")+`<button class="fli ${k==cur?"on":""}" data-ft="${k}" title="${esc(TINFO[k][0])}">${svgI(k)}<span>${esc(tName(k))}</span>${HK[k]?`<kbd>${HK[k]}</kbd>`:""}${fvStar(k)}</button>`).join("")+
+  (g.t.includes("emoji")?`<div class="emo">${EMOJIS.map(e=>`<button data-emo="${e}" class="${e==DR.emo()?"on":""}" title="Use this emoji">${e}</button>`).join("")}</div>`:"");
  f.classList.add("on");
  const r=anchor.getBoundingClientRect(),w=f.offsetWidth,h=f.offsetHeight,phone=innerWidth<=760;
  if(phone){f.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px";f.style.top=Math.min(r.bottom+6,innerHeight-h-8)+"px"}
  else{f.style.left=(r.right+6)+"px";f.style.top=Math.max(8,Math.min(r.top,innerHeight-h-8))+"px"}}
 
 // ================= favourites: a small bar on the chart with the drawing tools you use most =================
-const FV0=["tl","hl","fib","rect","pos","text"];
+const FV0=["tl","hl","fib","rect","long","text"];
 let FV=ST("c.fav",null);FV=Array.isArray(FV)?FV.filter((k,i,a)=>typeof k=="string"&&k!="cur"&&TINFO[k]&&a.indexOf(k)==i).slice(0,30):FV0.slice();
 let FVP=ST("c.fvp",null);if(!FVP||typeof FVP!="object"||!isFinite(FVP.x)||!isFinite(FVP.y))FVP=null;
 let FVZ=ST("c.fvpz",null);if(!FVZ||typeof FVZ!="object"||!isFinite(FVZ.x)||!isFinite(FVZ.y))FVZ=null;
@@ -173,13 +174,53 @@ function rpShow(){const p=$("rp");p.classList.toggle("on",!!RPS.open);$("rpt").c
  wlLiveSync();setTimeout(size,30)}
 function rpRender(){if(!RPS.open)return;if(RPS.tab=="wl")rpWlFrame();else if(RPS.tab=="ob")rpOb();else rpDt()}
 function rpWlFrame(){const c=$("rpc");
- if(!$("wll")){c.innerHTML=`<div id="wll"></div><div class="wa"><input type="text" id="wla" maxlength="24" placeholder="Coin or section name" autocomplete="off" spellcheck="false"></div><div class="wa" style="padding-top:0"><button class="chip" data-wla="coin">Add coin</button><button class="chip" data-wla="sec">Add section</button></div><div class="wa" style="padding-top:0"><button class="chip" data-wla="find">Search coins</button><button class="chip" data-wla="cur">Add this coin</button></div><div class="wn">The coin is added on the exchange and market you are on (for example Binance Spot or OKX Perpetual). Click a coin to open it. Prices are refreshed every few seconds while this panel is open.</div>`}
+ if(!$("wll")){c.innerHTML=`<div id="wll"></div><div class="wa"><input type="text" id="wla" maxlength="24" placeholder="Coin or section name" autocomplete="off" spellcheck="false"></div><div class="wa" style="padding-top:0"><button class="chip" data-wla="coin">Add coin</button><button class="chip" data-wla="sec">Add section</button></div><div class="wa" style="padding-top:0"><button class="chip" data-wla="find">Search coins</button><button class="chip" data-wla="cur">Add this coin</button></div><div class="wn">The coin is added on the exchange and market you are on (for example Binance Spot or OKX Perpetual). Click a coin to open it, and drag it up or down to move it. Prices are refreshed every few seconds while this panel is open.</div>`;wlDragInit($("wll"))}
  rpWl()}
-function rpWl(){const L=$("wll");if(!L)return;
+// ---- move a coin (or a section title) up or down by dragging it, like in TradingView. A mouse drags the whole row; on a phone the small grip on the left does, so the rest of the row still scrolls the list.
+// The other rows slide aside while you drag, and the list is only changed when you let go.
+const WD={s:null};
+function wlDragInit(L){if(!L)return;
+ L.addEventListener("pointerdown",e=>{
+  if(WD.s||(e.pointerType=="mouse"&&e.button!==0)||e.target.closest("button"))return;
+  const r=e.target.closest(".wl,.wh");if(!r||r.parentNode!==L)return;
+  const touch=e.pointerType!="mouse";if(touch&&!e.target.closest(".wg"))return;
+  const sc=$("rpc"),rows=[...L.children].filter(c=>c.dataset.wi!==undefined);
+  WD.s={id:e.pointerId,L,sc,rows,i:rows.indexOf(r),y:e.clientY,sc0:sc.scrollTop,go:false,t:rows.indexOf(r),cy:e.clientY};
+  if(WD.s.i<0){WD.s=null;return}
+  window.addEventListener("pointermove",wlDragMove);window.addEventListener("pointerup",wlDragEnd);window.addEventListener("pointercancel",wlDragEnd)});
+ L.addEventListener("dragstart",e=>e.preventDefault())}
+function wlDragStart(){const s=WD.s;s.go=true;const k=s.sc.scrollTop;
+ s.tops=s.rows.map(r=>{const b=r.getBoundingClientRect();return{m:b.top+b.height/2+k,h:b.height}});   // where every row sits (in the scrolled list) before anything moves
+ document.documentElement.classList.add("wdg");s.rows[s.i].classList.add("wd");s.rows.forEach((r,j)=>{if(j!=s.i)r.classList.add("ws")});
+ try{window.getSelection().removeAllRanges()}catch(e){}
+ s.raf=requestAnimationFrame(wlDragTick)}
+function wlDragPlace(){const s=WD.s;if(!s||!s.go)return;
+ const dy=s.cy-s.y+(s.sc.scrollTop-s.sc0),me=s.tops[s.i],c=me.m+dy;let t=0;
+ s.tops.forEach((q,j)=>{if(j!=s.i&&q.m<c)t++});s.t=t;
+ s.rows.forEach((r,j)=>{if(j==s.i){r.style.transform="translateY("+dy+"px)";return}
+  const sh=s.i<t&&j>s.i&&j<=t?-me.h:s.i>t&&j>=t&&j<s.i?me.h:0;r.style.transform=sh?"translateY("+sh+"px)":""})}
+// near the top or the bottom of the list it scrolls by itself
+function wlDragTick(){const s=WD.s;if(!s||!s.go)return;const b=s.sc.getBoundingClientRect();let v=0;if(s.cy<b.top+34)v=-Math.min(14,(b.top+34-s.cy)/3+2);else if(s.cy>b.bottom-34)v=Math.min(14,(s.cy-b.bottom+34)/3+2);
+ if(v){const o=s.sc.scrollTop;s.sc.scrollTop=o+v;if(s.sc.scrollTop!==o)wlDragPlace()}
+ s.raf=requestAnimationFrame(wlDragTick)}
+function wlDragMove(e){const s=WD.s;if(!s||e.pointerId!==s.id)return;s.cy=e.clientY;
+ if(!s.go){if(Math.abs(e.clientY-s.y)<5&&Math.abs(e.clientX-(s.x0===undefined?(s.x0=e.clientX):s.x0))<5)return;if(e.pointerType!="mouse")e.preventDefault();wlDragStart()}
+ wlDragPlace()}
+function wlDragEnd(e){const s=WD.s;if(!s||e.pointerId!==s.id)return;
+ window.removeEventListener("pointermove",wlDragMove);window.removeEventListener("pointerup",wlDragEnd);window.removeEventListener("pointercancel",wlDragEnd);
+ if(!s.go){WD.s=null;return}
+ cancelAnimationFrame(s.raf);const t=s.t,i=s.i,drop=e.type!="pointercancel";
+ document.documentElement.classList.remove("wdg");s.rows.forEach(r=>{r.classList.remove("wd","ws");r.style.transform=""});
+ // the click that follows a drag must not open the coin
+ const nc=ev=>{ev.stopPropagation();ev.preventDefault()};window.addEventListener("click",nc,true);setTimeout(()=>window.removeEventListener("click",nc,true),60);
+ WD.s=null;
+ if(drop&&t!==i){const m=WL.splice(i,1)[0];WL.splice(t,0,m);saveWL()}
+ rpWl();if(drop&&t!==i)wlLiveSync()}
+function rpWl(){const L=$("wll");if(!L||WD.s&&WD.s.go)return;
  L.innerHTML=WL.length?WL.map((x,i)=>{
-  if(x.h!==undefined)return`<div class="wh"><span>${esc(x.h)}</span><button class="x" data-wlx="${i}" title="Remove this section" aria-label="Remove">✕</button></div>`;
+  if(x.h!==undefined)return`<div class="wh" data-wi="${i}"><span class="wg" title="Drag to move" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg></span><span>${esc(x.h)}</span><button class="x" data-wlx="${i}" title="Remove this section" aria-label="Remove">✕</button></div>`;
   const q=WP[x.src+x.sym],on=x.src==sel.src&&x.sym==sel.sym;
-  return`<div class="wl ${on?"on":""}" data-wls="${i}"><span class="n">${esc(nm(x.sym))}${EX.isFut(x.src)?"<sup>P</sup>":""}${EX.exOf(x.src)!="binance"?`<small class="mut" style="margin-left:4px;font-size:10px">${esc(EX.EXN[EX.exOf(x.src)])}</small>`:""}</span><span class="p">${q?nf(q.p):"…"}</span><span class="c ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${q&&isFinite(q.c)?(q.c>=0?"+":"")+q.c.toFixed(2)+"%":""}</span><button class="x" data-wlx="${i}" title="Remove" aria-label="Remove">✕</button></div>`}).join(""):`<div class="wn">Your watchlist is empty. Add a coin below.</div>`}
+  return`<div class="wl ${on?"on":""}" data-wls="${i}" data-wi="${i}"><span class="wg" title="Drag to move" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg></span><span class="n">${esc(nm(x.sym))}${EX.isFut(x.src)?"<sup>P</sup>":""}${EX.exOf(x.src)!="binance"?`<small class="mut" style="margin-left:4px;font-size:10px">${esc(EX.EXN[EX.exOf(x.src)])}</small>`:""}</span><span class="p">${q?nf(q.p):"…"}</span><span class="c ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${q&&isFinite(q.c)?(q.c>=0?"+":"")+q.c.toFixed(2)+"%":""}</span><button class="x" data-wlx="${i}" title="Remove" aria-label="Remove">✕</button></div>`}).join(""):`<div class="wn">Your watchlist is empty. Add a coin below.</div>`}
 // ---- live prices for the favourites list, like a TradingView watchlist: one websocket per Binance market (spot, perpetual) for all the coins in the list.
 // The other exchanges and any coin the stream has not covered are asked over the normal way every few seconds, with a time limit so one slow answer can never freeze the list.
 let WSEQ=0;
@@ -207,7 +248,7 @@ function wlVis(v){wlLiveSync();if(v&&RPS.open&&RPS.tab=="wl")wlFetch()}
 function wlSchedule(){if(WLV.pt)return;WLV.pt=setTimeout(()=>{WLV.pt=0;wlPaint()},250)}
 function wlClearFl(){WLV.ft=0;for(const p of WLV.fl)p.className="p";WLV.fl.length=0}
 // only the numbers that changed are written into the list (no rebuild), and a price that moved flashes green or red for a moment
-function wlPaint(){if(!RPS.open||RPS.tab!="wl")return;const L=$("wll");if(!L)return;if(L.children.length!==WL.length){rpWl();return}
+function wlPaint(){if(!RPS.open||RPS.tab!="wl"||WD.s&&WD.s.go)return;const L=$("wll");if(!L)return;if(L.children.length!==WL.length){rpWl();return}
  for(let i=0;i<WL.length;i++){const x=WL[i];if(x.h!==undefined)continue;const q=WP[x.src+x.sym],r=L.children[i];if(!q||!r||r._v===q.v)continue;
   const p=r.querySelector(".p"),c=r.querySelector(".c");if(!p||!c)continue;
   const dir=r._pp!==undefined?(q.p>r._pp?1:q.p<r._pp?-1:0):0;r._v=q.v;r._pp=q.p;
@@ -259,6 +300,7 @@ function rpDt(){const c=$("rpc"),t=DTX&&DTX.symbol==sel.sym?DTX:null;
   <div style="margin-top:8px">${r("Change",`<b class="${pcol(ch)}">${ch>=0?"+":""}${ch.toFixed(2)}% (${nf(+t.priceChange)})</b>`)}${r("High",nf(+t.highPrice))}${r("Low",nf(+t.lowPrice))}${r("Open",nf(+t.openPrice))}${r("Volume (USDT)","$"+fvol(+t.quoteVolume))}${r("Volume ("+esc(nm(sel.sym))+")",fvol(+t.volume))}${r("Trades",(+t.count).toLocaleString())}</div></div>`}
 function moreSync(){if(!RPS.open)return;if(RPS.tab=="ob")rpOb();else if(RPS.tab=="wl")rpWl()}
 function panelClick(e){
+ if(e.target.closest(".wg"))return;
  const b=e.target.closest("button,.wl,.ob");if(!b)return;const d=b.dataset;
  if(d.rt){RPS.tab=d.rt;SV("c.rps",RPS);rpShow();return}
  if(d.wla=="find"){EX.openSearch("");return}
@@ -363,7 +405,7 @@ const dsCop=(l,ck,c,ok,o,sk,on)=>row(l,`<span class="cc">${sk?`<input type="chec
 const dsNum=(k,l,v,a,b,st)=>row(l,`<input type="number" data-df="${k}" value="${v}" min="${a}" max="${b}" step="${st||1}">`);
 const opts=(a,v,suf)=>{a=a.slice();if(!a.includes(v))a.push(v);a.sort((x,y)=>x-y);return a.map(n=>[n,n+suf])};
 const WOP=w=>opts([1,2,3,4,5,6],w,w==1?" px":" px"),SZOP=s=>opts([10,11,12,13,14,16,18,20,24,28,32,40,48],s," px");
-const FAD={fib:.07,pos:.16,chan:.1,reg:.1,gbox:.06,disj:.1,drange:.1,xabcd:.1,hs:.1,tri:.1,pitch:.08};
+const FAD={fib:.12,pos:.2,chan:.1,reg:.1,gbox:.08,disj:.1,drange:.15,prange:.15,xabcd:.15,hs:.15,tri:.12,pitch:.1,schiff:.1,mschiff:.1,flat:.15,rrect:.2,ell:.2,tri3:.2,circ:.2,arc:.15,polyl:.2,tcyc:.08,dpr:.15,proj:.1};
 const LINEK=["tl","ray","arrow","ext"],TXTK=["tl","ray","arrow","ext","info","angle","hl","hray","vl","rect","ell","gbox","tri3","rrect","prange"],LBK=["reg","gfan","xabcd","abcd","tri"];
 const labelable=d=>TXTK.includes(d.k);
 const lineRows=d=>dsCop("Line colour","c",d.c,"lo",lca(d))+dsSel("w","Line width",WOP(d.w),d.w)+dsSel("s","Line style",LSTY,d.s);
@@ -376,24 +418,25 @@ function dsStyle(d){const T=TOOLS[d.k],k=d.k;let h="";
  else if(k=="hray")h+=lineRows(d)+chk2("lp","Price label on the scale",!!d.lp);
  else if(k=="vl"||k=="cross")h+=lineRows(d);
  else if(k=="chan")h+=lineRows(d)+chk2("md","Middle line",dfl(d,"md"))+`<h4>Fill</h4>`+bgRows(d,"Background",.1)+`<h4>Ends</h4>`+chk2("el","Extend to the left",dfl(d,"el"))+chk2("er","Extend to the right",dfl(d,"er"));
- else if(k=="rect")h+=dsCop("Border","c",d.c,"lo",lca(d),"bd",d.bd!==false)+dsSel("w","Border width",WOP(d.w),d.w)+dsSel("s","Border style",LSTY,d.s)+bgRows(d,"Background",.12)+`<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("er","Extend to the right",!!d.er);
+ else if(k=="rect")h+=dsCop("Border","c",d.c,"lo",lca(d),"bd",d.bd!==false)+dsSel("w","Border width",WOP(d.w),d.w)+dsSel("s","Border style",LSTY,d.s)+bgRows(d,"Background",.2)+`<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("er","Extend to the right",!!d.er);
  else if(k=="fib"){h+=dsCop("Trend line","c",d.c,null,0,"fl",d.fl!==false)+dsSel("fw","Trend line width",WOP(d.fw||1),d.fw||1)+dsSel("fs","Trend line style",LSTY,d.fs==null?1:d.fs)+
    `<h4>Level lines</h4>`+row("Opacity",`<span class="cc">${dsRng("lo",lca(d))}</span>`)+dsSel("lw","Width",WOP(d.lw||1),d.lw||1)+dsSel("ls","Style",LSTY,d.ls||0)+
-   `<h4>Fill</h4>`+row("Background between the levels",`<span class="cc"><input type="checkbox" data-df="fb" ${d.fb!==false?"checked":""}>${dsRng("fa",typeof d.fa=="number"?d.fa:.07)}</span>`)+
+   `<h4>Fill</h4>`+row("Background between the levels",`<span class="cc"><input type="checkbox" data-df="fb" ${d.fb!==false?"checked":""}>${dsRng("fa",typeof d.fa=="number"?d.fa:.12)}</span>`)+
    `<h4>Labels</h4>`+chk2("fvl","Show the level numbers",d.fvl!==false)+chk2("fpr","Show the prices",d.fpr!==false)+dsSel("fbp","Put them on the",[[0,"Left"],[1,"Right"]],d.fbp?1:0)+chk2("rv","Count the levels the other way round",!!d.rv)+
    `<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("erx","Extend to the right",!!(d.er||d.ext))+fvRows(d)}
  else if(k=="reg"){h+=dsSel("w","Line width",WOP(d.w),d.w)+dsCop("Base line","rcb",HEXC.test(d.rcb||"")?d.rcb:d.c,"lo",lca(d),"rbs",d.rbs!==false)+dsCop("Upper line","rcu",HEXC.test(d.rcu||"")?d.rcu:d.c,null,0,"rus",d.rus!==false)+dsCop("Lower line","rcl",HEXC.test(d.rcl||"")?d.rcl:d.c,null,0,"rls",d.rls!==false)+
    dsNum("dvu","Upper distance (σ)",d.dvu==null?2:d.dvu,.1,10,.1)+dsNum("dvl","Lower distance (σ)",d.dvl==null?2:d.dvl,.1,10,.1)+dsCol("c","Text colour",d.c)+bgRows(d,"Background",.1)+chk2("lb","Show the upper distance",d.lb!==false)+chk2("rr","Show Pearson's R",!!d.rr)+`<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("er","Extend to the right",!!d.er)}
- else if(k=="pos"){h+=dsCol("pc1","Profit colour",HEXC.test(d.pc1||"")?d.pc1:AP.up)+dsCol("pc2","Loss colour",HEXC.test(d.pc2||"")?d.pc2:AP.dn)+row("Background strength",`<span class="cc">${dsRng("fa",typeof d.fa=="number"?d.fa:.16)}</span>`)+
+ else if(k=="pos"){h+=dsCol("pc1","Profit colour",HEXC.test(d.pc1||"")?d.pc1:AP.up)+dsCol("pc2","Loss colour",HEXC.test(d.pc2||"")?d.pc2:AP.dn)+row("Background strength",`<span class="cc">${dsRng("fa",typeof d.fa=="number"?d.fa:.2)}</span>`)+
    `<h4>Position size</h4>`+dsNum("acc","Account size ($)",d.acc==null?1000:d.acc,0,1e9,10)+dsNum("rk","Risk (% of the account)",d.rk==null?1:d.rk,0,100,.1)+chk2("pcm","Compact (hide the size line)",!!d.pcm)}
  else if(k=="text"||(T&&T.text&&!T.emo)){h+=row("Text",`<input type="text" data-df="x" maxlength="80" value="${esc(d.x||"")}" style="width:210px">`)+dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:d.c)+dsSel("ts","Text size",SZOP(d.ts||12),d.ts||12)+chk2("tb","Bold",d.tb!==false)+chk2("ti","Italic",!!d.ti)+
    dsCop("Background","fc",HEXC.test(d.fc||"")?d.fc:"#1c2433","fa",typeof d.fa=="number"?d.fa:1,"fb",d.fb!==false)+dsCop("Border","bc",HEXC.test(d.bc||"")?d.bc:d.c,null,0,"bd",d.bd!==false)}
- else if(k=="plabel")h+=dsCol("c","Colour",d.c)+dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:"#ffffff");
+ else if(k=="vpfr"||k=="vpa")h+=dsCol("c","Line colour",d.c)+dsNum("rows","Rows (price levels)",d.rows||24,8,60,1);
+  else if(k=="plabel")h+=dsCol("c","Colour",d.c)+dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:"#ffffff");
  else if(k=="emoji")h+=row("Emoji",`<select data-df="x">${EMOJIS.map(e=>`<option ${e==d.x?"selected":""}>${e}</option>`).join("")}</select>`)+row("Size (px)",`<input type="number" data-df="ft" min="10" max="64" value="${d.ft||26}">`);
  else if(k=="brush")h+=dsCol("c","Colour",d.c)+row("Opacity",`<span class="cc">${dsRng("lo",typeof d.lo=="number"?d.lo:d.hi?.32:1)}</span>`)+dsSel("w","Width",WOP(d.w),d.w)+(d.hi?"":dsSel("s","Style",LSTY,d.s))+(d.hi?`<p class="note">This is the highlighter: a wide see-through brush.</p>`:"");
  else{ // every other tool: line, optional background, optional labels
   h+=lineRows(d);
-  if(T&&T.fill&&k!="plabel")h+=bgRows(d,"Background",FAD[k]||.12);
+  if(T&&T.fill&&k!="plabel"&&!T.nobg)h+=bgRows(d,"Background",FAD[k]||.12);
   if(LBK.includes(k)&&k!="reg")h+=chk2("lb","Show the labels",d.lb!==false);
   if(T&&T.ext&&k!="fib")h+=chk2("ext","Draw the lines on to the right edge",!!d.ext);
   if(T&&T.lv)h+=fvRows(d);}

@@ -188,6 +188,14 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 .wl .x,.wh .x{opacity:0;background:none;border:0;color:var(--mut);cursor:pointer;padding:0 3px;line-height:1}.wl:hover .x,.wh:hover .x{opacity:1}
 .wh{display:flex;align-items:center;gap:6px;padding:9px 10px 3px;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
 .wh span{flex:1}
+/* moving a coin up or down in the list */
+.wl,.wh{position:relative}
+.wg{position:absolute;left:0;top:0;bottom:0;width:11px;display:flex;align-items:center;justify-content:center;color:var(--mut);opacity:0;cursor:grab;touch-action:none;user-select:none}
+.wl:hover .wg,.wh:hover .wg{opacity:.75}
+.wl.ws,.wh.ws{transition:transform .14s ease}
+.wl.wd,.wh.wd{z-index:6;background:var(--card);box-shadow:0 5px 16px #000a;border-radius:6px;cursor:grabbing;transition:none}
+html.wdg,html.wdg *{cursor:grabbing!important;user-select:none!important}
+@media(pointer:coarse){.wg{opacity:.5;width:14px}}
 .wa{display:flex;gap:6px;padding:6px 10px}.wa input{flex:1;text-transform:uppercase}
 .wn{padding:8px 12px;color:var(--mut);font-size:12px}
 .ob{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 10px;cursor:pointer;border-left:2px solid transparent}.ob:hover{background:#ffffff08}.ob.on{background:#ff8a2a14;border-left-color:var(--ac)}.ob.off .n{opacity:.45}

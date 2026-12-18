@@ -4667,6 +4667,14 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 .wl .x,.wh .x{opacity:0;background:none;border:0;color:var(--mut);cursor:pointer;padding:0 3px;line-height:1}.wl:hover .x,.wh:hover .x{opacity:1}
 .wh{display:flex;align-items:center;gap:6px;padding:9px 10px 3px;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
 .wh span{flex:1}
+/* moving a coin up or down in the list */
+.wl,.wh{position:relative}
+.wg{position:absolute;left:0;top:0;bottom:0;width:11px;display:flex;align-items:center;justify-content:center;color:var(--mut);opacity:0;cursor:grab;touch-action:none;user-select:none}
+.wl:hover .wg,.wh:hover .wg{opacity:.75}
+.wl.ws,.wh.ws{transition:transform .14s ease}
+.wl.wd,.wh.wd{z-index:6;background:var(--card);box-shadow:0 5px 16px #000a;border-radius:6px;cursor:grabbing;transition:none}
+html.wdg,html.wdg *{cursor:grabbing!important;user-select:none!important}
+@media(pointer:coarse){.wg{opacity:.5;width:14px}}
 .wa{display:flex;gap:6px;padding:6px 10px}.wa input{flex:1;text-transform:uppercase}
 .wn{padding:8px 12px;color:var(--mut);font-size:12px}
 .ob{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 10px;cursor:pointer;border-left:2px solid transparent}.ob:hover{background:#ffffff08}.ob.on{background:#ff8a2a14;border-left-color:var(--ac)}.ob.off .n{opacity:.45}
@@ -6437,13 +6445,53 @@ function rpShow(){const p=$(&quot;rp&quot;);p.classList.toggle(&quot;on&quot;,!!
  wlLiveSync();setTimeout(size,30)}
 function rpRender(){if(!RPS.open)return;if(RPS.tab==&quot;wl&quot;)rpWlFrame();else if(RPS.tab==&quot;ob&quot;)rpOb();else rpDt()}
 function rpWlFrame(){const c=$(&quot;rpc&quot;);
- if(!$(&quot;wll&quot;)){c.innerHTML=`<div id=&quot;wll&quot;></div><div class=&quot;wa&quot;><input type=&quot;text&quot; id=&quot;wla&quot; maxlength=&quot;24&quot; placeholder=&quot;Coin or section name&quot; autocomplete=&quot;off&quot; spellcheck=&quot;false&quot;></div><div class=&quot;wa&quot; style=&quot;padding-top:0&quot;><button class=&quot;chip&quot; data-wla=&quot;coin&quot;>Add coin</button><button class=&quot;chip&quot; data-wla=&quot;sec&quot;>Add section</button></div><div class=&quot;wa&quot; style=&quot;padding-top:0&quot;><button class=&quot;chip&quot; data-wla=&quot;find&quot;>Search coins</button><button class=&quot;chip&quot; data-wla=&quot;cur&quot;>Add this coin</button></div><div class=&quot;wn&quot;>The coin is added on the exchange and market you are on (for example Binance Spot or OKX Perpetual). Click a coin to open it. Prices are refreshed every few seconds while this panel is open.</div>`}
+ if(!$(&quot;wll&quot;)){c.innerHTML=`<div id=&quot;wll&quot;></div><div class=&quot;wa&quot;><input type=&quot;text&quot; id=&quot;wla&quot; maxlength=&quot;24&quot; placeholder=&quot;Coin or section name&quot; autocomplete=&quot;off&quot; spellcheck=&quot;false&quot;></div><div class=&quot;wa&quot; style=&quot;padding-top:0&quot;><button class=&quot;chip&quot; data-wla=&quot;coin&quot;>Add coin</button><button class=&quot;chip&quot; data-wla=&quot;sec&quot;>Add section</button></div><div class=&quot;wa&quot; style=&quot;padding-top:0&quot;><button class=&quot;chip&quot; data-wla=&quot;find&quot;>Search coins</button><button class=&quot;chip&quot; data-wla=&quot;cur&quot;>Add this coin</button></div><div class=&quot;wn&quot;>The coin is added on the exchange and market you are on (for example Binance Spot or OKX Perpetual). Click a coin to open it, and drag it up or down to move it. Prices are refreshed every few seconds while this panel is open.</div>`;wlDragInit($(&quot;wll&quot;))}
  rpWl()}
-function rpWl(){const L=$(&quot;wll&quot;);if(!L)return;
+// ---- move a coin (or a section title) up or down by dragging it, like in TradingView. A mouse drags the whole row; on a phone the small grip on the left does, so the rest of the row still scrolls the list.
+// The other rows slide aside while you drag, and the list is only changed when you let go.
+const WD={s:null};
+function wlDragInit(L){if(!L)return;
+ L.addEventListener(&quot;pointerdown&quot;,e=>{
+  if(WD.s||(e.pointerType==&quot;mouse&quot;&amp;&amp;e.button!==0)||e.target.closest(&quot;button&quot;))return;
+  const r=e.target.closest(&quot;.wl,.wh&quot;);if(!r||r.parentNode!==L)return;
+  const touch=e.pointerType!=&quot;mouse&quot;;if(touch&amp;&amp;!e.target.closest(&quot;.wg&quot;))return;
+  const sc=$(&quot;rpc&quot;),rows=[...L.children].filter(c=>c.dataset.wi!==undefined);
+  WD.s={id:e.pointerId,L,sc,rows,i:rows.indexOf(r),y:e.clientY,sc0:sc.scrollTop,go:false,t:rows.indexOf(r),cy:e.clientY};
+  if(WD.s.i<0){WD.s=null;return}
+  window.addEventListener(&quot;pointermove&quot;,wlDragMove);window.addEventListener(&quot;pointerup&quot;,wlDragEnd);window.addEventListener(&quot;pointercancel&quot;,wlDragEnd)});
+ L.addEventListener(&quot;dragstart&quot;,e=>e.preventDefault())}
+function wlDragStart(){const s=WD.s;s.go=true;const k=s.sc.scrollTop;
+ s.tops=s.rows.map(r=>{const b=r.getBoundingClientRect();return{m:b.top+b.height/2+k,h:b.height}});   // where every row sits (in the scrolled list) before anything moves
+ document.documentElement.classList.add(&quot;wdg&quot;);s.rows[s.i].classList.add(&quot;wd&quot;);s.rows.forEach((r,j)=>{if(j!=s.i)r.classList.add(&quot;ws&quot;)});
+ try{window.getSelection().removeAllRanges()}catch(e){}
+ s.raf=requestAnimationFrame(wlDragTick)}
+function wlDragPlace(){const s=WD.s;if(!s||!s.go)return;
+ const dy=s.cy-s.y+(s.sc.scrollTop-s.sc0),me=s.tops[s.i],c=me.m+dy;let t=0;
+ s.tops.forEach((q,j)=>{if(j!=s.i&amp;&amp;q.m<c)t++});s.t=t;
+ s.rows.forEach((r,j)=>{if(j==s.i){r.style.transform=&quot;translateY(&quot;+dy+&quot;px)&quot;;return}
+  const sh=s.i<t&amp;&amp;j>s.i&amp;&amp;j<=t?-me.h:s.i>t&amp;&amp;j>=t&amp;&amp;j<s.i?me.h:0;r.style.transform=sh?&quot;translateY(&quot;+sh+&quot;px)&quot;:&quot;&quot;})}
+// near the top or the bottom of the list it scrolls by itself
+function wlDragTick(){const s=WD.s;if(!s||!s.go)return;const b=s.sc.getBoundingClientRect();let v=0;if(s.cy<b.top+34)v=-Math.min(14,(b.top+34-s.cy)/3+2);else if(s.cy>b.bottom-34)v=Math.min(14,(s.cy-b.bottom+34)/3+2);
+ if(v){const o=s.sc.scrollTop;s.sc.scrollTop=o+v;if(s.sc.scrollTop!==o)wlDragPlace()}
+ s.raf=requestAnimationFrame(wlDragTick)}
+function wlDragMove(e){const s=WD.s;if(!s||e.pointerId!==s.id)return;s.cy=e.clientY;
+ if(!s.go){if(Math.abs(e.clientY-s.y)<5&amp;&amp;Math.abs(e.clientX-(s.x0===undefined?(s.x0=e.clientX):s.x0))<5)return;if(e.pointerType!=&quot;mouse&quot;)e.preventDefault();wlDragStart()}
+ wlDragPlace()}
+function wlDragEnd(e){const s=WD.s;if(!s||e.pointerId!==s.id)return;
+ window.removeEventListener(&quot;pointermove&quot;,wlDragMove);window.removeEventListener(&quot;pointerup&quot;,wlDragEnd);window.removeEventListener(&quot;pointercancel&quot;,wlDragEnd);
+ if(!s.go){WD.s=null;return}
+ cancelAnimationFrame(s.raf);const t=s.t,i=s.i,drop=e.type!=&quot;pointercancel&quot;;
+ document.documentElement.classList.remove(&quot;wdg&quot;);s.rows.forEach(r=>{r.classList.remove(&quot;wd&quot;,&quot;ws&quot;);r.style.transform=&quot;&quot;});
+ // the click that follows a drag must not open the coin
+ const nc=ev=>{ev.stopPropagation();ev.preventDefault()};window.addEventListener(&quot;click&quot;,nc,true);setTimeout(()=>window.removeEventListener(&quot;click&quot;,nc,true),60);
+ WD.s=null;
+ if(drop&amp;&amp;t!==i){const m=WL.splice(i,1)[0];WL.splice(t,0,m);saveWL()}
+ rpWl();if(drop&amp;&amp;t!==i)wlLiveSync()}
+function rpWl(){const L=$(&quot;wll&quot;);if(!L||WD.s&amp;&amp;WD.s.go)return;
  L.innerHTML=WL.length?WL.map((x,i)=>{
-  if(x.h!==undefined)return`<div class=&quot;wh&quot;><span>${esc(x.h)}</span><button class=&quot;x&quot; data-wlx=&quot;${i}&quot; title=&quot;Remove this section&quot; aria-label=&quot;Remove&quot;>✕</button></div>`;
+  if(x.h!==undefined)return`<div class=&quot;wh&quot; data-wi=&quot;${i}&quot;><span class=&quot;wg&quot; title=&quot;Drag to move&quot; aria-hidden=&quot;true&quot;><svg width=&quot;8&quot; height=&quot;12&quot; viewBox=&quot;0 0 8 12&quot; fill=&quot;currentColor&quot;><circle cx=&quot;2&quot; cy=&quot;2&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;2&quot; r=&quot;1.1&quot;/><circle cx=&quot;2&quot; cy=&quot;6&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;6&quot; r=&quot;1.1&quot;/><circle cx=&quot;2&quot; cy=&quot;10&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;10&quot; r=&quot;1.1&quot;/></svg></span><span>${esc(x.h)}</span><button class=&quot;x&quot; data-wlx=&quot;${i}&quot; title=&quot;Remove this section&quot; aria-label=&quot;Remove&quot;>✕</button></div>`;
   const q=WP[x.src+x.sym],on=x.src==sel.src&amp;&amp;x.sym==sel.sym;
-  return`<div class=&quot;wl ${on?&quot;on&quot;:&quot;&quot;}&quot; data-wls=&quot;${i}&quot;><span class=&quot;n&quot;>${esc(nm(x.sym))}${EX.isFut(x.src)?&quot;<sup>P</sup>&quot;:&quot;&quot;}${EX.exOf(x.src)!=&quot;binance&quot;?`<small class=&quot;mut&quot; style=&quot;margin-left:4px;font-size:10px&quot;>${esc(EX.EXN[EX.exOf(x.src)])}</small>`:&quot;&quot;}</span><span class=&quot;p&quot;>${q?nf(q.p):&quot;…&quot;}</span><span class=&quot;c ${q&amp;&amp;isFinite(q.c)?pcol(q.c):&quot;mut&quot;}&quot;>${q&amp;&amp;isFinite(q.c)?(q.c>=0?&quot;+&quot;:&quot;&quot;)+q.c.toFixed(2)+&quot;%&quot;:&quot;&quot;}</span><button class=&quot;x&quot; data-wlx=&quot;${i}&quot; title=&quot;Remove&quot; aria-label=&quot;Remove&quot;>✕</button></div>`}).join(&quot;&quot;):`<div class=&quot;wn&quot;>Your watchlist is empty. Add a coin below.</div>`}
+  return`<div class=&quot;wl ${on?&quot;on&quot;:&quot;&quot;}&quot; data-wls=&quot;${i}&quot; data-wi=&quot;${i}&quot;><span class=&quot;wg&quot; title=&quot;Drag to move&quot; aria-hidden=&quot;true&quot;><svg width=&quot;8&quot; height=&quot;12&quot; viewBox=&quot;0 0 8 12&quot; fill=&quot;currentColor&quot;><circle cx=&quot;2&quot; cy=&quot;2&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;2&quot; r=&quot;1.1&quot;/><circle cx=&quot;2&quot; cy=&quot;6&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;6&quot; r=&quot;1.1&quot;/><circle cx=&quot;2&quot; cy=&quot;10&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;10&quot; r=&quot;1.1&quot;/></svg></span><span class=&quot;n&quot;>${esc(nm(x.sym))}${EX.isFut(x.src)?&quot;<sup>P</sup>&quot;:&quot;&quot;}${EX.exOf(x.src)!=&quot;binance&quot;?`<small class=&quot;mut&quot; style=&quot;margin-left:4px;font-size:10px&quot;>${esc(EX.EXN[EX.exOf(x.src)])}</small>`:&quot;&quot;}</span><span class=&quot;p&quot;>${q?nf(q.p):&quot;…&quot;}</span><span class=&quot;c ${q&amp;&amp;isFinite(q.c)?pcol(q.c):&quot;mut&quot;}&quot;>${q&amp;&amp;isFinite(q.c)?(q.c>=0?&quot;+&quot;:&quot;&quot;)+q.c.toFixed(2)+&quot;%&quot;:&quot;&quot;}</span><button class=&quot;x&quot; data-wlx=&quot;${i}&quot; title=&quot;Remove&quot; aria-label=&quot;Remove&quot;>✕</button></div>`}).join(&quot;&quot;):`<div class=&quot;wn&quot;>Your watchlist is empty. Add a coin below.</div>`}
 // ---- live prices for the favourites list, like a TradingView watchlist: one websocket per Binance market (spot, perpetual) for all the coins in the list.
 // The other exchanges and any coin the stream has not covered are asked over the normal way every few seconds, with a time limit so one slow answer can never freeze the list.
 let WSEQ=0;
@@ -6471,7 +6519,7 @@ function wlVis(v){wlLiveSync();if(v&amp;&amp;RPS.open&amp;&amp;RPS.tab==&quot;wl
 function wlSchedule(){if(WLV.pt)return;WLV.pt=setTimeout(()=>{WLV.pt=0;wlPaint()},250)}
 function wlClearFl(){WLV.ft=0;for(const p of WLV.fl)p.className=&quot;p&quot;;WLV.fl.length=0}
 // only the numbers that changed are written into the list (no rebuild), and a price that moved flashes green or red for a moment
-function wlPaint(){if(!RPS.open||RPS.tab!=&quot;wl&quot;)return;const L=$(&quot;wll&quot;);if(!L)return;if(L.children.length!==WL.length){rpWl();return}
+function wlPaint(){if(!RPS.open||RPS.tab!=&quot;wl&quot;||WD.s&amp;&amp;WD.s.go)return;const L=$(&quot;wll&quot;);if(!L)return;if(L.children.length!==WL.length){rpWl();return}
  for(let i=0;i<WL.length;i++){const x=WL[i];if(x.h!==undefined)continue;const q=WP[x.src+x.sym],r=L.children[i];if(!q||!r||r._v===q.v)continue;
   const p=r.querySelector(&quot;.p&quot;),c=r.querySelector(&quot;.c&quot;);if(!p||!c)continue;
   const dir=r._pp!==undefined?(q.p>r._pp?1:q.p<r._pp?-1:0):0;r._v=q.v;r._pp=q.p;
@@ -6523,6 +6571,7 @@ function rpDt(){const c=$(&quot;rpc&quot;),t=DTX&amp;&amp;DTX.symbol==sel.sym?DT
   <div style=&quot;margin-top:8px&quot;>${r(&quot;Change&quot;,`<b class=&quot;${pcol(ch)}&quot;>${ch>=0?&quot;+&quot;:&quot;&quot;}${ch.toFixed(2)}% (${nf(+t.priceChange)})</b>`)}${r(&quot;High&quot;,nf(+t.highPrice))}${r(&quot;Low&quot;,nf(+t.lowPrice))}${r(&quot;Open&quot;,nf(+t.openPrice))}${r(&quot;Volume (USDT)&quot;,&quot;$&quot;+fvol(+t.quoteVolume))}${r(&quot;Volume (&quot;+esc(nm(sel.sym))+&quot;)&quot;,fvol(+t.volume))}${r(&quot;Trades&quot;,(+t.count).toLocaleString())}</div></div>`}
 function moreSync(){if(!RPS.open)return;if(RPS.tab==&quot;ob&quot;)rpOb();else if(RPS.tab==&quot;wl&quot;)rpWl()}
 function panelClick(e){
+ if(e.target.closest(&quot;.wg&quot;))return;
  const b=e.target.closest(&quot;button,.wl,.ob&quot;);if(!b)return;const d=b.dataset;
  if(d.rt){RPS.tab=d.rt;SV(&quot;c.rps&quot;,RPS);rpShow();return}
  if(d.wla==&quot;find&quot;){EX.openSearch(&quot;&quot;);return}
