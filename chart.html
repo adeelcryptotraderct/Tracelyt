@@ -310,6 +310,58 @@ html.wdg,html.wdg *{cursor:grabbing!important;user-select:none!important}
  html:not(.big) #ohlc{font-size:11px}
  html:not(.big) #pb{top:26px}
 }
+
+/* ---- the look (night colours, soft panels, calm lines). Motion = only opacity/transform for a moment when something opens, plus hover colours.
+   Nothing here runs while the chart is drawn. html.noanim (Settings > Extras, or switched on by itself on a slow device) removes all of the motion. ---- */
+:root{--bg:#090e1b;--card:#0f1730;--line:#1a2444;--line2:#27345f;--tx:#e8edfa;--mut:#8793b4;--pn:linear-gradient(180deg,#141d3b,#0e152e);--sh:0 20px 50px -14px #000d,0 2px 8px #0007}
+::selection{background:#ff8a2a40}
+*{scrollbar-width:thin;scrollbar-color:#2a3763 transparent}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #ff8a2a99;outline-offset:1px}
+#bar{background:linear-gradient(180deg,#131c3a,#0d1429);border-bottom-color:var(--line);box-shadow:0 1px 0 #ffffff08 inset,0 8px 22px -14px #000d}
+.seg button,.chip{background:#ffffff05;border-color:#1e2a52;color:#9ba7c7}
+.seg button:hover,.chip:hover{background:#ffffff0f;border-color:#34447f;color:var(--tx)}
+.seg button.on,.chip.on{background:linear-gradient(180deg,#ff8a2a35,#ff8a2a16);border-color:#ff8a2a88;color:#ffe3cb;box-shadow:0 2px 12px -5px #ff8a2a99}
+html:not(.big) .seg button,html:not(.big) .chip{border-radius:7px}
+input[type=text],input:not([type]),select{background:#0a1124;border-color:#222e58}
+input:focus,select:focus{border-color:#ff8a2a99;box-shadow:0 0 0 3px #ff8a2a1f}
+#sq{font-weight:700;letter-spacing:.02em;color:#ffe3cb}#sq:hover{border-color:#ff8a2a77}
+#tools{background:linear-gradient(90deg,#0f1735,#0b1227);border-right-color:var(--line)}
+.tb:hover{background:#ffffff10}
+.tb.on{background:linear-gradient(180deg,#ff8a2a30,#ff8a2a12);border-color:#ff8a2a66;box-shadow:inset 2px 0 0 var(--ac)}
+.sepv{background:linear-gradient(90deg,transparent,#2a3763,transparent)}
+#rg{background:linear-gradient(180deg,#0e1631,#0b1226);border-top-color:var(--line)}
+#rp{background:linear-gradient(180deg,#0f1735,#0a1024);border-left-color:var(--line)}
+#rp .tabs{background:#ffffff04}
+#rp .tabs button.on{color:#fff;box-shadow:0 10px 16px -14px var(--ac)}
+@media(min-width:761px){.wl{padding:6px 8px 6px 14px}}
+@media(max-width:760px){.wl{padding:12px 12px 12px 18px}}
+.wl:hover{background:linear-gradient(90deg,#ffffff0d,#ffffff03)}
+.wl.on{background:linear-gradient(90deg,#ff8a2a26,#ff8a2a06)}
+.wl .n{font-weight:700;letter-spacing:.01em}
+.wl .p,.wl .d,.wl .c,#ohlc,.dt .row,.dt .big,.tpr{font-variant-numeric:tabular-nums}
+.wl .c{padding:2px 6px;border-radius:6px;font-weight:600;min-width:62px}
+.wl .c.pos{background:#2fd18b1f;color:#52e2a6}.wl .c.neg{background:#ff5c6c1f;color:#ff808d}
+.wl .d.pos{color:#52e2a6}.wl .d.neg{color:#ff808d}
+.wh{color:#7480a4}
+.pop,.mbx{border-radius:14px}
+.pop,#cm,#fly,#tfd,#fvb,#zb,#pb,#rpb,.toast,.mbx{background:var(--pn);border:1px solid var(--line2);box-shadow:var(--sh)}
+#cm,#fly,#tfd,#fvb,#zb,#pb,#rpb{border-radius:12px}
+#zb button{color:#c3cce6}#zb button:hover{background:#ffffff14;color:#fff}#zb button:active{background:#ffffff1f}
+.mdl{background:#04071093}
+.mbx .mh,.mbx .mf{background:#ffffff04}
+.mbx .mt button.on{background:linear-gradient(90deg,#ff8a2a28,#ff8a2a0a);box-shadow:inset 2px 0 0 var(--ac);color:#ffe3cb}
+#cm button:hover,#fly button.fli:hover,.sdr:hover,.sdr.hi{background:linear-gradient(90deg,#ff8a2a26,#ff8a2a0a)}
+.toast{border-left:3px solid var(--ac)}
+#live.ok i{box-shadow:0 0 0 3px #2fd18b24,0 0 10px var(--up)}
+#ohlc{font-weight:500}
+@keyframes tlin{from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes tlfd{from{opacity:0}to{opacity:1}}
+@keyframes tlsl{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+html:not(.noanim) :where(.pop.on,#cm.on,#fly.on,#tfd.on){animation:tlin .15s ease-out}
+html:not(.noanim) :where(#pb.on,#rpb.on,#fvb.on,#rp.on,.mdl.on){animation:tlfd .16s ease-out}
+html:not(.noanim) .mdl.on .mbx{animation:tlin .18s ease-out}
+html:not(.noanim) .toast{animation:tlsl .22s ease-out}
+html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm button,#fly button.fli,.mbx .mt button,#zb button,input,select){transition:background-color .12s,border-color .12s,color .12s,box-shadow .12s}
 </style>
 </head>
 <body>
@@ -445,9 +497,11 @@ async function getKB(src,sym,tf,limit,end){
 const getK=(src,sym,tf,limit,end)=>EX.k(src,sym,tf,limit,end);   // Binance goes through getKB, the other exchanges through their own adapter (chart-ex.js)
 let loadId=0,ws=null,wsT=0,pollT=0,liveKey="",oldBusy=0,oldDone=false,oldNext=0;
 function setLive(c,t){const e=$("live");e.className=c;$("lt").textContent=t}
+// a coin or time frame has just arrived: the chart fades in for a moment (only its opacity changes, the candles are not drawn again). Not when animations are off.
+function fadeIn(){try{if(document.documentElement.classList.contains("noanim")||!cv.animate)return;cv.animate([{opacity:.3},{opacity:1}],{duration:200,easing:"ease-out"})}catch(e){}}
 async function load(){
  const id=++loadId;rpStop(1);stopLive();K=[];V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src=="idx"?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();
- try{const a=sel.src=="idx"?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;K=a;MS.msg="";if(sel.src=="idx")G.pd=0;else calcPD();fitView();applyPend();startLive();cmpReload();paint()}
+ try{const a=sel.src=="idx"?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;K=a;MS.msg="";if(sel.src=="idx")G.pd=0;else calcPD();fitView();applyPend();startLive();cmpReload();paint();fadeIn()}
  catch(e){if(id!==loadId)return;
   if(sel.src=="idx"){MS.msg="Could not work out "+IDX.name(sel.sym)+": "+(e&&e.message||e)+". Trying again in 20 seconds…";setLive("","offline");paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},20000);return}
   if(e&&e.tf){MS.msg=e.message+". Pick another time frame.";setLive("","no candles");paint();return}
@@ -513,7 +567,11 @@ function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <spa
 // ---------- drawing + input ----------
 const cv=$("cv"),box=$("cw");let hov=-1;
 let zbR=0;
-function render(){if(G.padR!==zbR){zbR=G.padR;$("zb").style.setProperty("--pr",zbR+"px")}ohlc(hov>=0&&hov<K.length?hov:K.length-1);try{draw(cv)}catch(e){console.error(e)}jumpBtn();{const a=V.man?"":"none";if(a!==autoV){autoV=a;(auE||(auE=$("auto"))).style.display=a}}scSync();if(needOld())loadOlder()}
+// slow-device guard: if drawing the chart keeps taking long (40 draws in a row, twice), the little animations are switched off by themselves and the person is told how to bring them back
+let pgN=0,pgS=0,pgBad=0;
+function perfG(ms){if(!UI.anim||ANIMLOW)return;pgS+=ms;if(++pgN<40)return;const a=pgS/pgN;pgN=0;pgS=0;pgBad=a>22?pgBad+1:0;
+ if(pgBad>=2){UI.anim=false;saveUI();animSync();toast("This device is slow, so animations were switched off to keep the chart smooth. You can switch them back on in Settings > Extras.",7000)}}
+function render(){if(G.padR!==zbR){zbR=G.padR;$("zb").style.setProperty("--pr",zbR+"px")}ohlc(hov>=0&&hov<K.length?hov:K.length-1);{const t0=performance.now();try{draw(cv)}catch(e){console.error(e)}perfG(performance.now()-t0)}jumpBtn();{const a=V.man?"":"none";if(a!==autoV){autoV=a;(auE||(auE=$("auto"))).style.display=a}}scSync();if(needOld())loadOlder()}
 let VIS=true,visDirty=false;   // false while the shell shows another page: the chart keeps its data and alerts but does not redraw
 function paint(){if(!VIS){visDirty=true;return}if(need)return;need=requestAnimationFrame(()=>{need=0;render()})}
 function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: resizing a canvas clears it
@@ -673,7 +731,7 @@ window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="vis"&&e.source=
 const PRESETS=[
  {n:"TradingView dark",c:{bg:"#131722",grid:"#2a2e39",tx:"#b2b5be",up:"#089981",dn:"#f23645",line:"#2962ff"}},
  {n:"TradingView black",c:{bg:"#000000",grid:"#1e222d",tx:"#b2b5be",up:"#089981",dn:"#f23645",line:"#2962ff"}},
- {n:"Tracelyt dark",c:{bg:"#0a0f1e",grid:"#141c36",tx:"#8b97b8",up:"#2fd18b",dn:"#ff5c6c",line:"#4cc9f0"}},
+ {n:"Tracelyt night",c:{bg:AP0.bg,grid:AP0.grid,tx:AP0.tx,up:AP0.up,dn:AP0.dn,line:AP0.line}},
  {n:"Black",c:{bg:"#000000",grid:"#161616",tx:"#9a9fa8",up:"#22c55e",dn:"#ef4444",line:"#f59e0b"}},
  {n:"Light",c:{bg:"#ffffff",grid:"#e6eaf3",tx:"#5b6785",up:"#16a34a",dn:"#dc2626",line:"#2563eb"}},
  {n:"Blue and orange",c:{bg:"#0b1220",grid:"#17233b",tx:"#8b97b8",up:"#3b9bff",dn:"#ff9a3c",line:"#3b9bff"}},
@@ -691,7 +749,9 @@ function apSync(){
  document.querySelectorAll("#apc [data-ak]").forEach(i=>{if(i.value!==AP[i.dataset.ak])i.value=AP[i.dataset.ak]});
  document.querySelectorAll("#aps [data-tg]").forEach(b=>b.classList.toggle("on",!!AP[b.dataset.tg]));
  const lineOnly=AP.ct=="line"||AP.ct=="area";document.querySelectorAll("#apc .crow").forEach(r=>{const k=r.querySelector("input").dataset.ak;r.style.opacity=(lineOnly?/^(up|dn)/.test(k):k=="line")?.45:1})}
-function apApply(save){apTheme();box.style.background=AP.bg;const o=$("ohlc").style;o.setProperty("--bgc",AP.bg);o.setProperty("--up",AP.up);o.setProperty("--dn",AP.dn);o.setProperty("--mut",TH.light?"#5b6785":"#8b97b8");o.color=TH.tx;
+const mixH=(h,t,a)=>{const n=parseInt(h.slice(1),16),m=Math.round,f=(v,i)=>m(v+(i-v)*a);return"#"+[f(n>>16&255,t),f(n>>8&255,t),f(n&255,t)].map(v=>v.toString(16).padStart(2,"0")).join("")};
+function bgDepth(){return TH.light?"linear-gradient(180deg,"+AP.bg+","+mixH(AP.bg,0,.025)+")":"linear-gradient(180deg,"+mixH(AP.bg,255,.035)+","+AP.bg+" 70%)"}   // a little lighter at the top: depth for free (a CSS background, not drawn by the chart)
+function apApply(save){apTheme();box.style.background=UI.bgG?AP.bg:bgDepth();const o=$("ohlc").style;o.setProperty("--bgc",AP.bg);o.setProperty("--up",AP.up);o.setProperty("--dn",AP.dn);o.setProperty("--mut",TH.light?"#5b6785":"#8b97b8");o.color=TH.tx;
  apSync();if(save)apSave();paint()}
 function closePops(){document.querySelectorAll(".pop.on,#cm.on,#tfd.on,#fly.on").forEach(p=>p.classList.remove("on"))}
 function popTo(id){const p=$(id),was=p.classList.contains("on");closePops();if(!was)p.classList.add("on")}

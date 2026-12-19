@@ -115,7 +115,7 @@ function stBody(t){
   `<h4>Grid</h4>`+chk("gridV","Vertical lines",UI.gridV)+chk("gridH","Horizontal lines",UI.gridH)+opt("gridS","Line style",LSTY,UI.gridS)+col("grid","Grid colour",AP.grid,"data-ap")+
   `<h4>Cursor</h4>`+opt("cs","Crosshair style",LSTY,UI.cs)+row("Crosshair colour",`<span><input type="color" data-u="cc" value="${UI.cc||(TH.light?"#4a5578":"#8b97b8")}"> <button class="chip" data-ccd="1">Default</button></span>`)+
   `<h4>Pictures</h4>`+chk("shotLogo","Put the Tracelyt logo and name in the corner of saved and copied pictures",UI.shotLogo)+`<h4>Text and margins</h4>`+nbx("fs","Scale text size (px)",UI.fs,8,18)+col("tx","Scale text colour",AP.tx,"data-ap")+nbx("top","Top margin (%)",UI.top,0,40)+nbx("bot","Bottom margin (%)",UI.bot,0,40)+nbx("rb","Empty space on the right (bars)",UI.rb,0,60)+
-  `<h4>Extras</h4>`+chk("cmp","Compact bars: smaller buttons and text (good for a small laptop). Off: the larger buttons",UI.cmp)+chk("volOv","Volume bars on top of the price chart, half see-through (like TradingView). Off: a strip of their own under the prices",UI.volOv)+chk("wm","Watermark: the coin name behind the chart",UI.wm)+chk("rg","Range bar under the chart (1D, 5D, 1M ...)",UI.rg);
+  `<h4>Extras</h4>`+chk("cmp","Compact bars: smaller buttons and text (good for a small laptop). Off: the larger buttons",UI.cmp)+chk("anim","Smooth animations: menus fade in and buttons change colour softly. Off: nothing moves (lighter on a slow phone). They switch off by themselves on a slow device",UI.anim)+chk("volOv","Volume bars on top of the price chart, half see-through (like TradingView). Off: a strip of their own under the prices",UI.volOv)+chk("wm","Watermark: the coin name behind the chart",UI.wm)+chk("rg","Range bar under the chart (1D, 5D, 1M ...)",UI.rg);
  if(t=="tp"){const T=ST("c.tpl",{}),ks=Object.keys(T);
   return`<h4>Save the way your chart looks</h4><p class="note" style="margin-top:2px">A template keeps the chart type, colours, these settings and your indicators. It does not keep drawings or the coin.</p>
    <div class="row"><input type="text" id="tpn" maxlength="30" placeholder="Name of the template" style="flex:1"><button class="chip" data-tps="1">Save</button></div>
@@ -125,7 +125,7 @@ let stTab="sym";
 function stOpen(tab){
  if(tab)stTab=tab;
  mdlShow(`<div class="mh"><b>Settings</b><button class="chip" data-mx="1">Close</button></div><div class="mb"><div class="mt">${ST_TABS.map(t=>`<button data-stt="${t[0]}" class="${t[0]==stTab?"on":""}">${t[1]}</button>`).join("")}</div><div class="mc" id="mcc">${stBody(stTab)}</div></div><div class="mf"><button class="chip" data-str="1">Reset all settings</button><button class="chip on" data-mx="1">Done</button></div>`,"st")}
-function uiApply(){$("rg").style.display=UI.rg?"":"none";document.documentElement.classList.toggle("big",!UI.cmp);size()}
+function uiApply(){$("rg").style.display=UI.rg?"":"none";document.documentElement.classList.toggle("big",!UI.cmp);animSync();try{box.style.background=UI.bgG?AP.bg:bgDepth()}catch(e){}size()}
 function uSet(k,v){const o=JSON.parse(JSON.stringify(UI));o[k]=v;uiSet(o);saveUI();uiApply()}
 function tplApply(n){const t=ST("c.tpl",{})[n];if(!t)return;
  const a=Object.assign({},AP0);for(const k in AP0){const v=t.ap&&t.ap[k];if(typeof AP0[k]=="boolean"){if(typeof v=="boolean")a[k]=v}else if(k=="ct"){if(CTS.includes(v))a.ct=v}else if(HEXC.test(v))a[k]=v}

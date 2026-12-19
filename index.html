@@ -4833,6 +4833,58 @@ html.wdg,html.wdg *{cursor:grabbing!important;user-select:none!important}
  html:not(.big) #ohlc{font-size:11px}
  html:not(.big) #pb{top:26px}
 }
+
+/* ---- the look (night colours, soft panels, calm lines). Motion = only opacity/transform for a moment when something opens, plus hover colours.
+   Nothing here runs while the chart is drawn. html.noanim (Settings > Extras, or switched on by itself on a slow device) removes all of the motion. ---- */
+:root{--bg:#090e1b;--card:#0f1730;--line:#1a2444;--line2:#27345f;--tx:#e8edfa;--mut:#8793b4;--pn:linear-gradient(180deg,#141d3b,#0e152e);--sh:0 20px 50px -14px #000d,0 2px 8px #0007}
+::selection{background:#ff8a2a40}
+*{scrollbar-width:thin;scrollbar-color:#2a3763 transparent}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #ff8a2a99;outline-offset:1px}
+#bar{background:linear-gradient(180deg,#131c3a,#0d1429);border-bottom-color:var(--line);box-shadow:0 1px 0 #ffffff08 inset,0 8px 22px -14px #000d}
+.seg button,.chip{background:#ffffff05;border-color:#1e2a52;color:#9ba7c7}
+.seg button:hover,.chip:hover{background:#ffffff0f;border-color:#34447f;color:var(--tx)}
+.seg button.on,.chip.on{background:linear-gradient(180deg,#ff8a2a35,#ff8a2a16);border-color:#ff8a2a88;color:#ffe3cb;box-shadow:0 2px 12px -5px #ff8a2a99}
+html:not(.big) .seg button,html:not(.big) .chip{border-radius:7px}
+input[type=text],input:not([type]),select{background:#0a1124;border-color:#222e58}
+input:focus,select:focus{border-color:#ff8a2a99;box-shadow:0 0 0 3px #ff8a2a1f}
+#sq{font-weight:700;letter-spacing:.02em;color:#ffe3cb}#sq:hover{border-color:#ff8a2a77}
+#tools{background:linear-gradient(90deg,#0f1735,#0b1227);border-right-color:var(--line)}
+.tb:hover{background:#ffffff10}
+.tb.on{background:linear-gradient(180deg,#ff8a2a30,#ff8a2a12);border-color:#ff8a2a66;box-shadow:inset 2px 0 0 var(--ac)}
+.sepv{background:linear-gradient(90deg,transparent,#2a3763,transparent)}
+#rg{background:linear-gradient(180deg,#0e1631,#0b1226);border-top-color:var(--line)}
+#rp{background:linear-gradient(180deg,#0f1735,#0a1024);border-left-color:var(--line)}
+#rp .tabs{background:#ffffff04}
+#rp .tabs button.on{color:#fff;box-shadow:0 10px 16px -14px var(--ac)}
+@media(min-width:761px){.wl{padding:6px 8px 6px 14px}}
+@media(max-width:760px){.wl{padding:12px 12px 12px 18px}}
+.wl:hover{background:linear-gradient(90deg,#ffffff0d,#ffffff03)}
+.wl.on{background:linear-gradient(90deg,#ff8a2a26,#ff8a2a06)}
+.wl .n{font-weight:700;letter-spacing:.01em}
+.wl .p,.wl .d,.wl .c,#ohlc,.dt .row,.dt .big,.tpr{font-variant-numeric:tabular-nums}
+.wl .c{padding:2px 6px;border-radius:6px;font-weight:600;min-width:62px}
+.wl .c.pos{background:#2fd18b1f;color:#52e2a6}.wl .c.neg{background:#ff5c6c1f;color:#ff808d}
+.wl .d.pos{color:#52e2a6}.wl .d.neg{color:#ff808d}
+.wh{color:#7480a4}
+.pop,.mbx{border-radius:14px}
+.pop,#cm,#fly,#tfd,#fvb,#zb,#pb,#rpb,.toast,.mbx{background:var(--pn);border:1px solid var(--line2);box-shadow:var(--sh)}
+#cm,#fly,#tfd,#fvb,#zb,#pb,#rpb{border-radius:12px}
+#zb button{color:#c3cce6}#zb button:hover{background:#ffffff14;color:#fff}#zb button:active{background:#ffffff1f}
+.mdl{background:#04071093}
+.mbx .mh,.mbx .mf{background:#ffffff04}
+.mbx .mt button.on{background:linear-gradient(90deg,#ff8a2a28,#ff8a2a0a);box-shadow:inset 2px 0 0 var(--ac);color:#ffe3cb}
+#cm button:hover,#fly button.fli:hover,.sdr:hover,.sdr.hi{background:linear-gradient(90deg,#ff8a2a26,#ff8a2a0a)}
+.toast{border-left:3px solid var(--ac)}
+#live.ok i{box-shadow:0 0 0 3px #2fd18b24,0 0 10px var(--up)}
+#ohlc{font-weight:500}
+@keyframes tlin{from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes tlfd{from{opacity:0}to{opacity:1}}
+@keyframes tlsl{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+html:not(.noanim) :where(.pop.on,#cm.on,#fly.on,#tfd.on){animation:tlin .15s ease-out}
+html:not(.noanim) :where(#pb.on,#rpb.on,#fvb.on,#rp.on,.mdl.on){animation:tlfd .16s ease-out}
+html:not(.noanim) .mdl.on .mbx{animation:tlin .18s ease-out}
+html:not(.noanim) .toast{animation:tlsl .22s ease-out}
+html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm button,#fly button.fli,.mbx .mt button,#zb button,input,select){transition:background-color .12s,border-color .12s,color .12s,box-shadow .12s}
 </style>
 </head>
 <body>
@@ -4922,8 +4974,9 @@ html.wdg,html.wdg *{cursor:grabbing!important;user-select:none!important}
 const $=id=>document.getElementById(id),esc=s=>String(s==null?&quot;&quot;:s).replace(/&amp;/g,&quot;&amp;amp;&quot;).replace(/&quot;/g,&quot;&amp;quot;&quot;).replace(/</g,&quot;&amp;lt;&quot;);
 const ST=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},SV=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
 // ---- how the chart looks: chart type and colours. AP is what you chose (saved in this browser as c.ap), TH is worked out from it.
-// the starting colours follow TradingView's dark theme: teal and red candles (#089981 / #f23645), a #131722 background and the same grey text
-const AP0={ct:&quot;candles&quot;,bg:&quot;#131722&quot;,grid:&quot;#2a2e39&quot;,tx:&quot;#b2b5be&quot;,up:&quot;#089981&quot;,dn:&quot;#f23645&quot;,upB:&quot;#089981&quot;,dnB:&quot;#f23645&quot;,upW:&quot;#089981&quot;,dnW:&quot;#f23645&quot;,line:&quot;#2962ff&quot;,gridOn:true};
+// the starting colours are the Tracelyt night theme (the same navy as the bars around the chart). The TradingView dark colours are still in the theme list.
+const AP0={ct:&quot;candles&quot;,bg:&quot;#0b1120&quot;,grid:&quot;#151e36&quot;,tx:&quot;#8793b4&quot;,up:&quot;#22c997&quot;,dn:&quot;#f6465d&quot;,upB:&quot;#22c997&quot;,dnB:&quot;#f6465d&quot;,upW:&quot;#22c997&quot;,dnW:&quot;#f6465d&quot;,line:&quot;#4cc9f0&quot;,gridOn:true};
+const AP_TV={bg:&quot;#131722&quot;,grid:&quot;#2a2e39&quot;,tx:&quot;#b2b5be&quot;,up:&quot;#089981&quot;,dn:&quot;#f23645&quot;,line:&quot;#2962ff&quot;};   // the colours of earlier versions (TradingView dark)
 const CTS=[&quot;candles&quot;,&quot;hollow&quot;,&quot;ha&quot;,&quot;bars&quot;,&quot;hilo&quot;,&quot;cols&quot;,&quot;line&quot;,&quot;linemk&quot;,&quot;step&quot;,&quot;area&quot;,&quot;base&quot;],HEXC=/^#[0-9a-fA-F]{6}$/;
 const isLine=t=>t==&quot;line&quot;||t==&quot;linemk&quot;||t==&quot;step&quot;||t==&quot;area&quot;||t==&quot;base&quot;||t==&quot;cols&quot;;
 let AP=Object.assign({},AP0),TH={};
@@ -4936,8 +4989,10 @@ const apSave=()=>SV(&quot;c.ap&quot;,AP);
 apLoad();
 // one time: the candle colours of earlier versions (and the bright ones people picked to get close to TradingView) are replaced by the TradingView colours. Background, grid and text keep what was chosen.
 try{if(ST(&quot;c.apv&quot;,0)<2){for(const k of[&quot;up&quot;,&quot;dn&quot;,&quot;upB&quot;,&quot;dnB&quot;,&quot;upW&quot;,&quot;dnW&quot;])AP[k]=AP0[k];apTheme();apSave();SV(&quot;c.apv&quot;,2)}}catch(e){}
+// one time: if the colours are still exactly the TradingView dark ones of earlier versions (nothing was chosen by hand), the chart moves to the Tracelyt night colours. Anything you changed stays as it was.
+try{if(ST(&quot;c.apv&quot;,0)<3){if(AP.bg==AP_TV.bg&amp;&amp;AP.grid==AP_TV.grid&amp;&amp;AP.tx==AP_TV.tx&amp;&amp;AP.up==AP_TV.up&amp;&amp;AP.dn==AP_TV.dn&amp;&amp;AP.upB==AP_TV.up&amp;&amp;AP.dnB==AP_TV.dn&amp;&amp;AP.upW==AP_TV.up&amp;&amp;AP.dnW==AP_TV.dn&amp;&amp;AP.line==AP_TV.line){for(const k of[&quot;bg&quot;,&quot;grid&quot;,&quot;tx&quot;,&quot;up&quot;,&quot;dn&quot;,&quot;line&quot;])AP[k]=AP0[k];for(const k of[&quot;upB&quot;,&quot;upW&quot;])AP[k]=AP0.up;for(const k of[&quot;dnB&quot;,&quot;dnW&quot;])AP[k]=AP0.dn;apTheme();apSave()}SV(&quot;c.apv&quot;,3)}}catch(e){}
 // ---- small chart settings (c.ui): scale, lines, grid, cursor, status line, margins, time zone, number of decimals
-const UI0={cmp:true,volOv:true,snapX:false,prec:-1,tz:&quot;&quot;,pc:false,scale:&quot;auto&quot;,lastLine:true,lastLbl:true,cd:true,pcl:false,hl:false,gridV:true,gridH:true,gridS:0,cs:1,cc:&quot;&quot;,wm:false,fs:11,top:6,bot:6,rb:10,rg:true,alLine:false,shotLogo:true,bgG:false,bg2:&quot;#05080f&quot;,
+const UI0={cmp:true,volOv:true,snapX:false,prec:-1,tz:&quot;&quot;,pc:false,scale:&quot;auto&quot;,lastLine:true,lastLbl:true,cd:true,pcl:false,hl:false,gridV:true,gridH:true,gridS:0,cs:1,cc:&quot;&quot;,wm:false,fs:11,top:6,bot:6,rb:10,rg:true,alLine:false,shotLogo:true,bgG:false,bg2:&quot;#05080f&quot;,anim:true,
  sl:{name:true,ohlc:true,chg:true,vol:true,ind:true}};
 const UI=JSON.parse(JSON.stringify(UI0));
 const UIR={prec:[-1,8],fs:[8,18],top:[0,40],bot:[0,40],rb:[0,60],gridS:[0,2],cs:[0,2]};
@@ -4950,6 +5005,8 @@ function uiSet(o){o=o&amp;&amp;typeof o==&quot;object&quot;?o:{};
   else if(k==&quot;tz&quot;)UI[k]=typeof v==&quot;string&quot;&amp;&amp;/^[A-Za-z_\/+-]{0,40}$/.test(v)?v:&quot;&quot;;
   else UI[k]=v===&quot;&quot;||HEXC.test(v)?v:d}}
 uiSet(ST(&quot;c.ui&quot;,{}));
+const ANIMLOW=(()=>{try{return matchMedia(&quot;(prefers-reduced-motion:reduce)&quot;).matches||(navigator.deviceMemory>0&amp;&amp;navigator.deviceMemory<=2)}catch(e){return false}})();   // the person asked their system for less motion, or a very small device
+const animSync=()=>document.documentElement.classList.toggle(&quot;noanim&quot;,!UI.anim||ANIMLOW);animSync();
 document.documentElement.classList.toggle(&quot;big&quot;,!UI.cmp);   // compact bars are the normal look; the class &quot;big&quot; brings the larger buttons back
 const saveUI=()=>SV(&quot;c.ui&quot;,UI);
 // numbers: the number of decimals follows the size of the price unless you chose a fixed number in the settings
@@ -4998,6 +5055,7 @@ const SRCOK=s=>s==&quot;spot&quot;||s==&quot;fut&quot;||s==&quot;idx&quot;||/^(o
 const snx=v=>Math.round(v*G.sx)/G.sx,sny=v=>Math.round(v*G.sy)/G.sy;           // the edge of a device pixel
 const lnx=v=>(Math.floor(v*G.sx)+.5)/G.sx,lny=v=>(Math.floor(v*G.sy)+.5)/G.sy;  // the middle of a device pixel (a one-pixel line stays sharp there)
 const frs=(c,x,y,w,h)=>{const l=snx(x),t=sny(y);let r=snx(x+w),b=sny(y+h);if(r-l<1/G.sx)r=l+1/G.sx;if(b-t<1/G.sy)b=t+1/G.sy;c.fillRect(l,t,r-l,b-t)};
+const frr=(c,x,y,w,h,rd)=>{const l=snx(x),t=sny(y);let r=snx(x+w),b=sny(y+h);if(r-l<1/G.sx)r=l+1/G.sx;if(b-t<1/G.sy)b=t+1/G.sy;if(c.roundRect){c.beginPath();c.roundRect(l,t,r-l,b-t,rd);c.fill()}else c.fillRect(l,t,r-l,b-t)};   // the same, with rounded corners (the price and time tags)
 // the width of a candle body in device pixels, worked out like TradingView does it: when the candles are close together they touch (no gaps), around 2.5 to 4 pixels apart a body is 3 pixels,
 // and when there is room a body takes about 80 to 90% of the space. A wider chart is never made of hair-thin lines.
 function candW(bw,P){let w;if(bw>=2.5&amp;&amp;bw<=4)w=Math.floor(3*P);else{const co=1-.2*Math.atan(Math.max(4,bw)-4)/1.5708;w=Math.min(Math.floor(bw*co*P),Math.floor(bw*P))}
@@ -5158,7 +5216,7 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
  c.textAlign=&quot;left&quot;;
  // volume
  // the volume bars: half see-through, as wide as the candles, on the pixel grid (on the price chart itself, like TradingView, or in a strip of their own)
- if(volH){const vc=IND.volCols(),cu=hexA(vc[0],.5),cd=hexA(vc[1],.5),SXv=G.sx,SYv=G.sy,wv=candW(bw,SXv),hv=Math.floor((wv-1)/2),yb=Math.round(G.pe*SYv);
+ if(volH){const vc=IND.volCols(),cu=hexA(vc[0],.42),cd=hexA(vc[1],.42),SXv=G.sx,SYv=G.sy,wv=candW(bw,SXv),hv=Math.floor((wv-1)/2),yb=Math.round(G.pe*SYv);
   for(let i=i0;i<=i1;i++){const k=K[i],h=vm?Math.round(k.v/vm*volH*SYv):0;if(h<1)continue;c.fillStyle=upOf(K,i)?cu:cd;c.fillRect((Math.round(gx(i)*SXv)-hv)/SXv,(yb-h)/SYv,wv/SXv,h/SYv)}}
  G.vm=vm;if(volH&amp;&amp;IND.drawVol)IND.drawVol(c,i0,i1);
  // candles (clipped, so a price range set by hand never paints over the axis)
@@ -5180,15 +5238,15 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
  // last price
  const lk=K[L-1],lp=lk.c,ly=gy(lp),lc=upOf(K,L-1)?AP.up:AP.dn;if(ly>0&amp;&amp;ly<G.pp){
   if(UI.lastLine){c.strokeStyle=lc;c.lineWidth=U;c.setLineDash(dsh([2,3]));c.beginPath();c.moveTo(0,lny(ly));c.lineTo(G.pw,lny(ly));c.stroke();c.setLineDash([])}
-  if(UI.lastLbl){const cd=UI.cd&amp;&amp;!lk.x&amp;&amp;!MS.rpOn?cdTxt(lk):&quot;&quot;,tc=lum(lc)>.6?&quot;#0a0f1e&quot;:&quot;#ffffff&quot;;c.fillStyle=lc;const ty=sny(ly-9);frs(c,G.pw+1,ty,G.padR-2,cd?30:18);c.fillStyle=tc;c.font=&quot;700 11px system-ui&quot;;c.textAlign=&quot;left&quot;;c.fillText(pf(lp),snx(G.pw+5),ty+13);if(cd){c.font=&quot;10px system-ui&quot;;c.fillText(cd,snx(G.pw+5),ty+28)}}}
+  if(UI.lastLbl){const cd=UI.cd&amp;&amp;!lk.x&amp;&amp;!MS.rpOn?cdTxt(lk):&quot;&quot;,tc=lum(lc)>.6?&quot;#0a0f1e&quot;:&quot;#ffffff&quot;;c.fillStyle=lc;const ty=sny(ly-9);frr(c,G.pw+1,ty,G.padR-2,cd?30:18,4);c.fillStyle=tc;c.font=&quot;700 11px system-ui&quot;;c.textAlign=&quot;left&quot;;c.fillText(pf(lp),snx(G.pw+5),ty+13);if(cd){c.font=&quot;10px system-ui&quot;;c.fillText(cd,snx(G.pw+5),ty+28)}}}
  // replay: the bar you point at is where it will start, everything after it is dimmed
  if(MS.rp==&quot;pick&quot;&amp;&amp;MS.x!=null&amp;&amp;MS.x<G.pw){const cx=Math.round(gx(Math.max(0,Math.min(L-1,idxAt(MS.x)))))+.5;c.fillStyle=hexA(AP.bg,.62);c.fillRect(cx,0,G.pw-cx,G.ph);c.strokeStyle=&quot;#ff8a2a&quot;;c.lineWidth=1.5;c.setLineDash([5,4]);c.beginPath();c.moveTo(cx,0);c.lineTo(cx,G.ph);c.stroke();c.setLineDash([]);
   c.font=&quot;600 12px system-ui&quot;;const t=&quot;Click to start the replay from here&quot;,w=c.measureText(t).width+16,x=Math.max(4,Math.min(G.pw-w-4,cx-w/2));c.fillStyle=&quot;#ff8a2a&quot;;c.fillRect(x,10,w,22);c.fillStyle=&quot;#0a0f1e&quot;;c.textAlign=&quot;left&quot;;c.fillText(t,x+8,25)}
  // crosshair, with the price and the time of the pointer
  G.plus=null;if(MS.x!=null&amp;&amp;MS.x<G.pw&amp;&amp;MS.y<G.ph&amp;&amp;MS.rp!=&quot;pick&quot;){const cx=UI.snapX?lnx(gx(Math.max(0,Math.min(L-1,idxAt(MS.x))))):lnx(MS.x);c.strokeStyle=UI.cc||TH.cross;c.lineWidth=U;c.setLineDash(DSH(UI.cs));c.beginPath();c.moveTo(cx,0);c.lineTo(cx,G.ph);c.moveTo(0,lny(MS.y));c.lineTo(G.pw,lny(MS.y));c.stroke();c.setLineDash([]);
-  if(MS.y<G.pp){const p=py(MS.y);const ty=sny(MS.y-9);c.fillStyle=TH.tagBg;frs(c,G.pw+1,ty,G.padR-2,18);c.fillStyle=TH.tagTx;c.font=&quot;11px system-ui&quot;;c.textAlign=&quot;left&quot;;c.fillText(pf(p),snx(G.pw+5),ty+13);
+  if(MS.y<G.pp){const p=py(MS.y);const ty=sny(MS.y-9);c.fillStyle=TH.tagBg;frr(c,G.pw+1,ty,G.padR-2,18,4);c.fillStyle=TH.tagTx;c.font=&quot;11px system-ui&quot;;c.textAlign=&quot;left&quot;;c.fillText(pf(p),snx(G.pw+5),ty+13);
    if(MS.mouse||MS.tch){const px=G.pw-12;G.plus={x:px,y:MS.y};c.fillStyle=TH.tagBg;c.beginPath();c.arc(px,MS.y,8,0,6.283);c.fill();c.strokeStyle=TH.tagTx;c.lineWidth=1.4;c.beginPath();c.moveTo(px-4,MS.y);c.lineTo(px+4,MS.y);c.moveTo(px,MS.y-4);c.lineTo(px,MS.y+4);c.stroke()}}
-  const tx0=UI.snapX?cx:MS.x,tt=ttag(i2t(UI.snapX?Math.max(0,Math.min(L-1,idxAt(MS.x))):fx(MS.x)),MS.tf);c.font=&quot;11px system-ui&quot;;const tw=c.measureText(tt).width+14,tx=Math.max(0,Math.min(G.pw-tw,tx0-tw/2));c.fillStyle=TH.tagBg;frs(c,tx,G.ph+3,tw,18);c.fillStyle=TH.tagTx;c.textAlign=&quot;left&quot;;c.fillText(tt,snx(tx+7),sny(G.ph+16));
+  const tx0=UI.snapX?cx:MS.x,tt=ttag(i2t(UI.snapX?Math.max(0,Math.min(L-1,idxAt(MS.x))):fx(MS.x)),MS.tf);c.font=&quot;11px system-ui&quot;;const tw=c.measureText(tt).width+14,tx=Math.max(0,Math.min(G.pw-tw,tx0-tw/2));c.fillStyle=TH.tagBg;frr(c,tx,G.ph+3,tw,18,4);c.fillStyle=TH.tagTx;c.textAlign=&quot;left&quot;;c.fillText(tt,snx(tx+7),sny(G.ph+16));
   if(MS.sn){c.strokeStyle=&quot;#ff8a2a&quot;;c.lineWidth=1.5;c.beginPath();c.arc(MS.sn.x,MS.sn.y,5,0,6.283);c.stroke()}}
 }
 </script>
@@ -6433,7 +6491,7 @@ function stBody(t){
   `<h4>Grid</h4>`+chk(&quot;gridV&quot;,&quot;Vertical lines&quot;,UI.gridV)+chk(&quot;gridH&quot;,&quot;Horizontal lines&quot;,UI.gridH)+opt(&quot;gridS&quot;,&quot;Line style&quot;,LSTY,UI.gridS)+col(&quot;grid&quot;,&quot;Grid colour&quot;,AP.grid,&quot;data-ap&quot;)+
   `<h4>Cursor</h4>`+opt(&quot;cs&quot;,&quot;Crosshair style&quot;,LSTY,UI.cs)+row(&quot;Crosshair colour&quot;,`<span><input type=&quot;color&quot; data-u=&quot;cc&quot; value=&quot;${UI.cc||(TH.light?&quot;#4a5578&quot;:&quot;#8b97b8&quot;)}&quot;> <button class=&quot;chip&quot; data-ccd=&quot;1&quot;>Default</button></span>`)+
   `<h4>Pictures</h4>`+chk(&quot;shotLogo&quot;,&quot;Put the Tracelyt logo and name in the corner of saved and copied pictures&quot;,UI.shotLogo)+`<h4>Text and margins</h4>`+nbx(&quot;fs&quot;,&quot;Scale text size (px)&quot;,UI.fs,8,18)+col(&quot;tx&quot;,&quot;Scale text colour&quot;,AP.tx,&quot;data-ap&quot;)+nbx(&quot;top&quot;,&quot;Top margin (%)&quot;,UI.top,0,40)+nbx(&quot;bot&quot;,&quot;Bottom margin (%)&quot;,UI.bot,0,40)+nbx(&quot;rb&quot;,&quot;Empty space on the right (bars)&quot;,UI.rb,0,60)+
-  `<h4>Extras</h4>`+chk(&quot;cmp&quot;,&quot;Compact bars: smaller buttons and text (good for a small laptop). Off: the larger buttons&quot;,UI.cmp)+chk(&quot;volOv&quot;,&quot;Volume bars on top of the price chart, half see-through (like TradingView). Off: a strip of their own under the prices&quot;,UI.volOv)+chk(&quot;wm&quot;,&quot;Watermark: the coin name behind the chart&quot;,UI.wm)+chk(&quot;rg&quot;,&quot;Range bar under the chart (1D, 5D, 1M ...)&quot;,UI.rg);
+  `<h4>Extras</h4>`+chk(&quot;cmp&quot;,&quot;Compact bars: smaller buttons and text (good for a small laptop). Off: the larger buttons&quot;,UI.cmp)+chk(&quot;anim&quot;,&quot;Smooth animations: menus fade in and buttons change colour softly. Off: nothing moves (lighter on a slow phone). They switch off by themselves on a slow device&quot;,UI.anim)+chk(&quot;volOv&quot;,&quot;Volume bars on top of the price chart, half see-through (like TradingView). Off: a strip of their own under the prices&quot;,UI.volOv)+chk(&quot;wm&quot;,&quot;Watermark: the coin name behind the chart&quot;,UI.wm)+chk(&quot;rg&quot;,&quot;Range bar under the chart (1D, 5D, 1M ...)&quot;,UI.rg);
  if(t==&quot;tp&quot;){const T=ST(&quot;c.tpl&quot;,{}),ks=Object.keys(T);
   return`<h4>Save the way your chart looks</h4><p class=&quot;note&quot; style=&quot;margin-top:2px&quot;>A template keeps the chart type, colours, these settings and your indicators. It does not keep drawings or the coin.</p>
    <div class=&quot;row&quot;><input type=&quot;text&quot; id=&quot;tpn&quot; maxlength=&quot;30&quot; placeholder=&quot;Name of the template&quot; style=&quot;flex:1&quot;><button class=&quot;chip&quot; data-tps=&quot;1&quot;>Save</button></div>
@@ -6443,7 +6501,7 @@ let stTab=&quot;sym&quot;;
 function stOpen(tab){
  if(tab)stTab=tab;
  mdlShow(`<div class=&quot;mh&quot;><b>Settings</b><button class=&quot;chip&quot; data-mx=&quot;1&quot;>Close</button></div><div class=&quot;mb&quot;><div class=&quot;mt&quot;>${ST_TABS.map(t=>`<button data-stt=&quot;${t[0]}&quot; class=&quot;${t[0]==stTab?&quot;on&quot;:&quot;&quot;}&quot;>${t[1]}</button>`).join(&quot;&quot;)}</div><div class=&quot;mc&quot; id=&quot;mcc&quot;>${stBody(stTab)}</div></div><div class=&quot;mf&quot;><button class=&quot;chip&quot; data-str=&quot;1&quot;>Reset all settings</button><button class=&quot;chip on&quot; data-mx=&quot;1&quot;>Done</button></div>`,&quot;st&quot;)}
-function uiApply(){$(&quot;rg&quot;).style.display=UI.rg?&quot;&quot;:&quot;none&quot;;document.documentElement.classList.toggle(&quot;big&quot;,!UI.cmp);size()}
+function uiApply(){$(&quot;rg&quot;).style.display=UI.rg?&quot;&quot;:&quot;none&quot;;document.documentElement.classList.toggle(&quot;big&quot;,!UI.cmp);animSync();try{box.style.background=UI.bgG?AP.bg:bgDepth()}catch(e){}size()}
 function uSet(k,v){const o=JSON.parse(JSON.stringify(UI));o[k]=v;uiSet(o);saveUI();uiApply()}
 function tplApply(n){const t=ST(&quot;c.tpl&quot;,{})[n];if(!t)return;
  const a=Object.assign({},AP0);for(const k in AP0){const v=t.ap&amp;&amp;t.ap[k];if(typeof AP0[k]==&quot;boolean&quot;){if(typeof v==&quot;boolean&quot;)a[k]=v}else if(k==&quot;ct&quot;){if(CTS.includes(v))a.ct=v}else if(HEXC.test(v))a[k]=v}
@@ -7271,9 +7329,11 @@ async function getKB(src,sym,tf,limit,end){
 const getK=(src,sym,tf,limit,end)=>EX.k(src,sym,tf,limit,end);   // Binance goes through getKB, the other exchanges through their own adapter (chart-ex.js)
 let loadId=0,ws=null,wsT=0,pollT=0,liveKey=&quot;&quot;,oldBusy=0,oldDone=false,oldNext=0;
 function setLive(c,t){const e=$(&quot;live&quot;);e.className=c;$(&quot;lt&quot;).textContent=t}
+// a coin or time frame has just arrived: the chart fades in for a moment (only its opacity changes, the candles are not drawn again). Not when animations are off.
+function fadeIn(){try{if(document.documentElement.classList.contains(&quot;noanim&quot;)||!cv.animate)return;cv.animate([{opacity:.3},{opacity:1}],{duration:200,easing:&quot;ease-out&quot;})}catch(e){}}
 async function load(){
  const id=++loadId;rpStop(1);stopLive();K=[];V.man=null;MS.msg=&quot;Loading candles…&quot;;MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src==&quot;idx&quot;?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();
- try{const a=sel.src==&quot;idx&quot;?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;K=a;MS.msg=&quot;&quot;;if(sel.src==&quot;idx&quot;)G.pd=0;else calcPD();fitView();applyPend();startLive();cmpReload();paint()}
+ try{const a=sel.src==&quot;idx&quot;?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;K=a;MS.msg=&quot;&quot;;if(sel.src==&quot;idx&quot;)G.pd=0;else calcPD();fitView();applyPend();startLive();cmpReload();paint();fadeIn()}
  catch(e){if(id!==loadId)return;
   if(sel.src==&quot;idx&quot;){MS.msg=&quot;Could not work out &quot;+IDX.name(sel.sym)+&quot;: &quot;+(e&amp;&amp;e.message||e)+&quot;. Trying again in 20 seconds…&quot;;setLive(&quot;&quot;,&quot;offline&quot;);paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},20000);return}
   if(e&amp;&amp;e.tf){MS.msg=e.message+&quot;. Pick another time frame.&quot;;setLive(&quot;&quot;,&quot;no candles&quot;);paint();return}
@@ -7339,7 +7399,11 @@ function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <spa
 // ---------- drawing + input ----------
 const cv=$(&quot;cv&quot;),box=$(&quot;cw&quot;);let hov=-1;
 let zbR=0;
-function render(){if(G.padR!==zbR){zbR=G.padR;$(&quot;zb&quot;).style.setProperty(&quot;--pr&quot;,zbR+&quot;px&quot;)}ohlc(hov>=0&amp;&amp;hov<K.length?hov:K.length-1);try{draw(cv)}catch(e){console.error(e)}jumpBtn();{const a=V.man?&quot;&quot;:&quot;none&quot;;if(a!==autoV){autoV=a;(auE||(auE=$(&quot;auto&quot;))).style.display=a}}scSync();if(needOld())loadOlder()}
+// slow-device guard: if drawing the chart keeps taking long (40 draws in a row, twice), the little animations are switched off by themselves and the person is told how to bring them back
+let pgN=0,pgS=0,pgBad=0;
+function perfG(ms){if(!UI.anim||ANIMLOW)return;pgS+=ms;if(++pgN<40)return;const a=pgS/pgN;pgN=0;pgS=0;pgBad=a>22?pgBad+1:0;
+ if(pgBad>=2){UI.anim=false;saveUI();animSync();toast(&quot;This device is slow, so animations were switched off to keep the chart smooth. You can switch them back on in Settings > Extras.&quot;,7000)}}
+function render(){if(G.padR!==zbR){zbR=G.padR;$(&quot;zb&quot;).style.setProperty(&quot;--pr&quot;,zbR+&quot;px&quot;)}ohlc(hov>=0&amp;&amp;hov<K.length?hov:K.length-1);{const t0=performance.now();try{draw(cv)}catch(e){console.error(e)}perfG(performance.now()-t0)}jumpBtn();{const a=V.man?&quot;&quot;:&quot;none&quot;;if(a!==autoV){autoV=a;(auE||(auE=$(&quot;auto&quot;))).style.display=a}}scSync();if(needOld())loadOlder()}
 let VIS=true,visDirty=false;   // false while the shell shows another page: the chart keeps its data and alerts but does not redraw
 function paint(){if(!VIS){visDirty=true;return}if(need)return;need=requestAnimationFrame(()=>{need=0;render()})}
 function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: resizing a canvas clears it
@@ -7499,7 +7563,7 @@ window.addEventListener(&quot;message&quot;,e=>{const d=e.data;if(d&amp;&amp;d.t
 const PRESETS=[
  {n:&quot;TradingView dark&quot;,c:{bg:&quot;#131722&quot;,grid:&quot;#2a2e39&quot;,tx:&quot;#b2b5be&quot;,up:&quot;#089981&quot;,dn:&quot;#f23645&quot;,line:&quot;#2962ff&quot;}},
  {n:&quot;TradingView black&quot;,c:{bg:&quot;#000000&quot;,grid:&quot;#1e222d&quot;,tx:&quot;#b2b5be&quot;,up:&quot;#089981&quot;,dn:&quot;#f23645&quot;,line:&quot;#2962ff&quot;}},
- {n:&quot;Tracelyt dark&quot;,c:{bg:&quot;#0a0f1e&quot;,grid:&quot;#141c36&quot;,tx:&quot;#8b97b8&quot;,up:&quot;#2fd18b&quot;,dn:&quot;#ff5c6c&quot;,line:&quot;#4cc9f0&quot;}},
+ {n:&quot;Tracelyt night&quot;,c:{bg:AP0.bg,grid:AP0.grid,tx:AP0.tx,up:AP0.up,dn:AP0.dn,line:AP0.line}},
  {n:&quot;Black&quot;,c:{bg:&quot;#000000&quot;,grid:&quot;#161616&quot;,tx:&quot;#9a9fa8&quot;,up:&quot;#22c55e&quot;,dn:&quot;#ef4444&quot;,line:&quot;#f59e0b&quot;}},
  {n:&quot;Light&quot;,c:{bg:&quot;#ffffff&quot;,grid:&quot;#e6eaf3&quot;,tx:&quot;#5b6785&quot;,up:&quot;#16a34a&quot;,dn:&quot;#dc2626&quot;,line:&quot;#2563eb&quot;}},
  {n:&quot;Blue and orange&quot;,c:{bg:&quot;#0b1220&quot;,grid:&quot;#17233b&quot;,tx:&quot;#8b97b8&quot;,up:&quot;#3b9bff&quot;,dn:&quot;#ff9a3c&quot;,line:&quot;#3b9bff&quot;}},
@@ -7517,7 +7581,9 @@ function apSync(){
  document.querySelectorAll(&quot;#apc [data-ak]&quot;).forEach(i=>{if(i.value!==AP[i.dataset.ak])i.value=AP[i.dataset.ak]});
  document.querySelectorAll(&quot;#aps [data-tg]&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,!!AP[b.dataset.tg]));
  const lineOnly=AP.ct==&quot;line&quot;||AP.ct==&quot;area&quot;;document.querySelectorAll(&quot;#apc .crow&quot;).forEach(r=>{const k=r.querySelector(&quot;input&quot;).dataset.ak;r.style.opacity=(lineOnly?/^(up|dn)/.test(k):k==&quot;line&quot;)?.45:1})}
-function apApply(save){apTheme();box.style.background=AP.bg;const o=$(&quot;ohlc&quot;).style;o.setProperty(&quot;--bgc&quot;,AP.bg);o.setProperty(&quot;--up&quot;,AP.up);o.setProperty(&quot;--dn&quot;,AP.dn);o.setProperty(&quot;--mut&quot;,TH.light?&quot;#5b6785&quot;:&quot;#8b97b8&quot;);o.color=TH.tx;
+const mixH=(h,t,a)=>{const n=parseInt(h.slice(1),16),m=Math.round,f=(v,i)=>m(v+(i-v)*a);return&quot;#&quot;+[f(n>>16&amp;255,t),f(n>>8&amp;255,t),f(n&amp;255,t)].map(v=>v.toString(16).padStart(2,&quot;0&quot;)).join(&quot;&quot;)};
+function bgDepth(){return TH.light?&quot;linear-gradient(180deg,&quot;+AP.bg+&quot;,&quot;+mixH(AP.bg,0,.025)+&quot;)&quot;:&quot;linear-gradient(180deg,&quot;+mixH(AP.bg,255,.035)+&quot;,&quot;+AP.bg+&quot; 70%)&quot;}   // a little lighter at the top: depth for free (a CSS background, not drawn by the chart)
+function apApply(save){apTheme();box.style.background=UI.bgG?AP.bg:bgDepth();const o=$(&quot;ohlc&quot;).style;o.setProperty(&quot;--bgc&quot;,AP.bg);o.setProperty(&quot;--up&quot;,AP.up);o.setProperty(&quot;--dn&quot;,AP.dn);o.setProperty(&quot;--mut&quot;,TH.light?&quot;#5b6785&quot;:&quot;#8b97b8&quot;);o.color=TH.tx;
  apSync();if(save)apSave();paint()}
 function closePops(){document.querySelectorAll(&quot;.pop.on,#cm.on,#tfd.on,#fly.on&quot;).forEach(p=>p.classList.remove(&quot;on&quot;))}
 function popTo(id){const p=$(id),was=p.classList.contains(&quot;on&quot;);closePops();if(!was)p.classList.add(&quot;on&quot;)}
