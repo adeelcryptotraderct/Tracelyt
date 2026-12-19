@@ -162,9 +162,9 @@ function rpToggle(){RPS.open=!RPS.open;if(innerWidth>760)SV("c.rps",RPS);rpShow(
 function rpClose(){if(innerWidth<=760&&RPS.open){RPS.open=false;rpShow()}}   // phone only: the list covers the whole chart
 // the list of favourite coins: the + in the search window and Alt+W use these
 const wlHas=(src,sym)=>WL.some(x=>x.src==src&&x.sym==sym);
-function wlToggle(src,sym){if(!src||src=="idx"||!sym)return"";if(wlHas(src,sym)){WL=WL.filter(x=>!(x.src==src&&x.sym==sym));saveWL();if(RPS.open&&RPS.tab=="wl")rpWl();wlLiveSync();return"out"}
+function wlToggle(src,sym){if(!src||!sym||(src=="idx"&&!IDX.has(sym)))return"";if(wlHas(src,sym)){WL=WL.filter(x=>!(x.src==src&&x.sym==sym));saveWL();if(RPS.open&&RPS.tab=="wl")rpWl();wlLiveSync();return"out"}
  if(WL.filter(x=>x.sym).length>=60){toast("You can keep up to 60 coins.");return""}WL.push({src,sym});saveWL();if(RPS.open&&RPS.tab=="wl")rpWl();wlFetch();wlLiveSync();return"in"}
-function wlAddCur(){if(sel.src=="idx"){toast("Indexes cannot be added to the list.");return}
+function wlAddCur(){
  if(wlHas(sel.src,sel.sym)){toast(nm(sel.sym)+" is already in your list.");return}if(wlToggle(sel.src,sel.sym)=="in")toast(nm(sel.sym)+" added to your list.")}
 // on a phone the favourites list is the first thing you see when the page opens (a link to one coin goes straight to its chart)
 function rpFav(){if(innerWidth>760)return;let deep=false;try{deep=!!sessionStorage["c.deep"];sessionStorage.removeItem("c.deep")}catch(e){}if(deep)return;RPS.open=true;RPS.tab="wl";rpShow()}
@@ -220,13 +220,17 @@ function rpWl(){const L=$("wll");if(!L||WD.s&&WD.s.go)return;
  L.innerHTML=WL.length?WL.map((x,i)=>{
   if(x.h!==undefined)return`<div class="wh" data-wi="${i}"><span class="wg" title="Drag to move" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg></span><span>${esc(x.h)}</span><button class="x" data-wlx="${i}" title="Remove this section" aria-label="Remove">✕</button></div>`;
   const q=WP[x.src+x.sym],on=x.src==sel.src&&x.sym==sel.sym;
-  return`<div class="wl ${on?"on":""}" data-wls="${i}" data-wi="${i}"><span class="wg" title="Drag to move" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg></span><span class="n">${esc(nm(x.sym))}${EX.isFut(x.src)?"<sup>P</sup>":""}${EX.exOf(x.src)!="binance"?`<small class="mut" style="margin-left:4px;font-size:10px">${esc(EX.EXN[EX.exOf(x.src)])}</small>`:""}</span><span class="p">${q?nf(q.p):"…"}</span><span class="d ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${wlD(q)}</span><span class="c ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${q&&isFinite(q.c)?(q.c>=0?"+":"")+q.c.toFixed(2)+"%":""}</span><button class="x" data-wlx="${i}" title="Remove" aria-label="Remove">✕</button></div>`}).join(""):`<div class="wn">Your watchlist is empty. Add a coin below.</div>`}
+  return`<div class="wl ${on?"on":""}" data-wls="${i}" data-wi="${i}"><span class="wg" title="Drag to move" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg></span><span class="n">${esc(nm(x.sym))}${EX.isFut(x.src)?"<sup>P</sup>":""}${x.src!="idx"&&EX.exOf(x.src)!="binance"?`<small class="mut" style="margin-left:4px;font-size:10px">${esc(EX.EXN[EX.exOf(x.src)])}</small>`:""}</span><span class="p">${q?wlN(x.src,x.sym,q.p):"…"}</span><span class="d ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${wlD(q,x)}</span><span class="c ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${q&&isFinite(q.c)?(q.c>=0?"+":"")+q.c.toFixed(2)+"%":""}</span><button class="x" data-wlx="${i}" title="Remove" aria-label="Remove">✕</button></div>`}).join(""):`<div class="wn">Your watchlist is empty. Add a coin below.</div>`}
 // ---- live prices for the favourites list, like a TradingView watchlist: one websocket per Binance market (spot, perpetual) for all the coins in the list.
 // The other exchanges and any coin the stream has not covered are asked over the normal way every few seconds, with a time limit so one slow answer can never freeze the list.
 let WSEQ=0;
 function wlSet(src,sym,p,c,op){if(!(p>0))return;const k=src+sym,o=WP[k],cc=isFinite(c)?c:(o?o.c:NaN);WP[k]={p,c:cc,d:op>0?p-op:(isFinite(cc)?p-p/(1+cc/100):NaN),t:Date.now(),v:++WSEQ}}
 // the change in dollars (like the Chg column of a TradingView watchlist), written with the same number of decimals as the price
-function wlD(q){if(!q||!isFinite(q.d))return"";const s=nf(q.p),m=/\.(\d+)\s*$/.exec(s),dec=m?m[1].length:0,a=nfmt(dec,dec).format(Math.abs(q.d));return(q.d<0?"-":"+")+a}
+// the price of a row is written for that coin (or market chart) itself, never in the style of the chart that is open: with USDT.D open it used to get a % after it
+const wlN=(src,sym,v)=>src=="idx"?(IDX.has(sym)?IDX.fmt(sym).tag(v):String(v)):nfc(v);
+function wlD(q,x){if(!q||!isFinite(q.d))return"";const sg=q.d<0?"-":"+",v=Math.abs(q.d);
+ if(x&&x.src=="idx"){return IDX.kind(x.sym)=="cap"?sg+IDX.fmt(x.sym).tag(v):sg+v.toFixed(2)}   // a size: +23.45B, a share of the market: +0.12 (points)
+ const s=nfc(q.p),m=/\.(\d+)\s*$/.exec(s),dec=m?m[1].length:0;return sg+nfmt(dec,dec).format(v)}
 const WLV={ws:{},sub:{spot:new Set(),fut:new Set()},tr:{spot:0,fut:0},tt:{},lt:{},msg:0,pt:0,ban:0,bad:{},fl:[],ft:0};
 const wlOn=()=>RPS.open&&RPS.tab=="wl"&&!document.hidden&&VIS;
 const wlLive=()=>Date.now()-WLV.msg<12000;
@@ -254,10 +258,10 @@ function wlPaint(){if(!RPS.open||RPS.tab!="wl"||WD.s&&WD.s.go)return;const L=$("
  for(let i=0;i<WL.length;i++){const x=WL[i];if(x.h!==undefined)continue;const q=WP[x.src+x.sym],r=L.children[i];if(!q||!r||r._v===q.v)continue;
   const p=r.querySelector(".p"),c=r.querySelector(".c"),dl=r.querySelector(".d");if(!p||!c||!dl)continue;
   const dir=r._pp!==undefined?(q.p>r._pp?1:q.p<r._pp?-1:0):0;r._v=q.v;r._pp=q.p;
-  const pt=nf(q.p);if(p.textContent!==pt)p.textContent=pt;
+  const pt=wlN(x.src,x.sym,q.p);if(p.textContent!==pt)p.textContent=pt;
   const ok=isFinite(q.c),ct=ok?(q.c>=0?"+":"")+q.c.toFixed(2)+"%":"",cc="c "+(ok?pcol(q.c):"mut");
   if(c.textContent!==ct)c.textContent=ct;if(c.className!==cc)c.className=cc;
-  const dt=wlD(q),dc="d "+(ok?pcol(q.c):"mut");if(dl.textContent!==dt)dl.textContent=dt;if(dl.className!==dc)dl.className=dc;
+  const dt=wlD(q,x),dc="d "+(ok?pcol(q.c):"mut");if(dl.textContent!==dt)dl.textContent=dt;if(dl.className!==dc)dl.className=dc;
   if(dir){p.className="p "+(dir>0?"fu":"fd");WLV.fl.push(p)}}
  if(WLV.fl.length&&!WLV.ft)WLV.ft=setTimeout(wlClearFl,700);
  const t=document.querySelector('#rp [data-rt="wl"]');if(t)t.classList.toggle("lv",wlLive())}
@@ -271,9 +275,14 @@ async function wlFetch(){
  if(sp.length&&!gate)jobs.push((async()=>{for(const h of HOSTS.spot){if(Date.now()<WLV.ban)return;const a=await wlGet(h+"/ticker/24hr?symbols="+encodeURIComponent(JSON.stringify(sp)));if(Array.isArray(a)){for(const t of a)wlSet("spot",t.symbol,+t.lastPrice,+t.priceChangePercent,+t.openPrice);return}}
   await Promise.all(sp.slice(0,30).map(s=>one("spot",s)))})());   // one wrong name makes the batch fail: ask one by one
  if(!gate)for(const s of fu.slice(0,30))jobs.push(one("fut",s));
- for(const src of[...new Set(it.map(x=>x.src).filter(s=>EX.exOf(s)!="binance"&&EX.ok(s)))])jobs.push((async()=>{await EX.ticks(src);for(const x of it)if(x.src==src){const t=EX.tick(src,x.sym);if(t&&t.p>0)wlSet(src,x.sym,t.p,t.c)}})());   // the other exchanges: the numbers that came with their coin list
+ {const ix=[...new Set(it.filter(x=>x.src=="idx"&&IDX.has(x.sym)).map(x=>x.sym))];   // the market charts: one list of 24 hour prices for all of them, asked at most every 12 seconds
+  const miss=ix.some(k=>!WP["idx"+k]);   // a chart that was just added is asked for at once; the rest every 12 seconds
+  if(ix.length&&!gate&&!WLV.ixb&&now-(WLV.ix||0)>(miss?1500:12000)){WLV.ix=now;WLV.ixb=1;jobs.push(IDX.quote(ix).then(o=>{for(const k of ix){const v=o[k];if(v)wlSet("idx",k,v.p,v.o>0?(v.p-v.o)/v.o*100:NaN,v.o)}}).catch(()=>{WLV.ix=Date.now()-6000}).finally(()=>{WLV.ixb=0}))}}
+ for(const src of[...new Set(it.map(x=>x.src).filter(s=>s!="idx"&&EX.exOf(s)!="binance"&&EX.ok(s)))])jobs.push((async()=>{await EX.ticks(src);for(const x of it)if(x.src==src){const t=EX.tick(src,x.sym);if(t&&t.p>0)wlSet(src,x.sym,t.p,t.c)}})());   // the other exchanges: the numbers that came with their coin list
  await Promise.all(jobs);wlPaint()}
 function wlAdd(kind){const i=$("wla"),v=(i.value||"").trim();if(!v)return;const ws=sel.src=="idx"?"spot":sel.src;
+ const u=v.toUpperCase().replace(/[^A-Z0-9]/g,""),ix=kind=="sec"?null:IDX.syms.find(k=>k==u||IDX.name(k).replace(/[^A-Z0-9]/g,"")==u);   // TOTAL, TOTAL2, BTC.D, USDT.D ...
+ if(ix&&!(LIST[ws]&&LIST[ws].includes(u+"USDT"))){if(wlHas("idx",ix)){toast(IDX.name(ix)+" is already in the list.");return}if(WL.filter(x=>x.sym).length>=60){toast("You can keep up to 60 coins.");return}WL.push({src:"idx",sym:ix});i.value="";saveWL();rpWl();wlFetch();wlLiveSync();return}
  if(kind=="sec"){WL.push({h:v.slice(0,24)})}
  else{let s=v.toUpperCase().replace(/\.P$/,"").replace(/[^A-Z0-9]/g,"");if(!EX.split(s)[1])s+="USDT";if(!okSym(s)){toast("That is not a coin name.");return}
   if(LIST[ws].length&&!LIST[ws].includes(s)){toast(EX.srcName(ws)+" has no coin called "+s+".");return}
@@ -293,7 +302,7 @@ async function dtFetch(){if(sel.src=="idx")return;const key=sel.src+sel.sym;let 
  for(const h of HOSTS[sel.src]){try{const r=await fetch(h+"/ticker/24hr?symbol="+sel.sym);if(!r.ok)continue;ok=await r.json();break}catch(e){}}
  if(ok&&ok.symbol&&key==sel.src+sel.sym){DTX=ok;if(RPS.open&&RPS.tab=="dt")rpDt()}}
 function rpDt(){const c=$("rpc"),t=DTX&&DTX.symbol==sel.sym?DTX:null;
- if(sel.src=="idx"){c.innerHTML=`<div class="dt"><div class="big">${esc(nm(sel.sym))}</div><div class="mut">${esc(IDX.desc(sel.sym))}</div><div class="wn" style="padding:10px 0">This chart is calculated by Tracelyt from the 125 biggest coins (their supply from CoinGecko and their candles from Binance). Coins that Binance does not list move together with the other altcoins, and stablecoins are kept at their size. It is close to the real market, but it is not the same calculation as other sites, so small differences are normal. Coin details, alerts and the watchlist work on coins only.</div></div>`;return}
+ if(sel.src=="idx"){c.innerHTML=`<div class="dt"><div class="big">${esc(nm(sel.sym))}</div><div class="mut">${esc(IDX.desc(sel.sym))}</div><div class="wn" style="padding:10px 0">This chart is calculated by Tracelyt from the 125 biggest coins (their supply from CoinGecko and their candles from Binance). Only these 125 coins count, the same way TradingView does it (TOTAL, BTC.D, USDT.D ... agree with its numbers to about 0.1 point). Coins that Binance does not list move together with the other altcoins, and stablecoins are kept at their size. Coin details and alerts work on coins only. You can add this chart to your watchlist.</div></div>`;return}
  if(!t){c.innerHTML=`<div class="dt"><div class="big">${esc(nm(sel.sym))}</div><div class="mut">${esc(EX.lbl(sel.src,sel.sym))} · ${esc(EX.srcName(sel.src))}</div><div class="wn" style="padding:10px 0">Loading the details of this coin…</div></div>`;return}
  if(t.ex){const f=x=>x!=null&&isFinite(x)&&x>0,r=(a,b)=>`<div class="row"><span class="mut">${a}</span><span>${b}</span></div>`,ch=t.priceChangePercent;
   c.innerHTML=`<div class="dt"><div class="big">${esc(nm(sel.sym))} ${f(t.lastPrice)?`<span class="${isFinite(ch)?pcol(ch):"mut"}" style="font-size:15px">${nf(t.lastPrice)}</span>`:""}</div><div class="mut">${esc(EX.lbl(sel.src,sel.sym))} · ${esc(EX.srcName(sel.src))} · last 24 hours</div>
@@ -348,7 +357,7 @@ function cmpMore(){const gen=cmpGen;for(const m of CMP)cmpFill(m,gen)}   // olde
 async function cmpPoll(){if(!CMP.length||!K.length||document.hidden||MS.rpOn)return;const gen=cmpGen;
  for(const m of CMP){try{const a=await getK(m.src,m.sym,sel.tf,2);if(gen!==cmpGen)return;for(const k of a)m.map.set(k.t,k.c)}catch(e){}}paint()}
 function cmpText(i){const k=K[i];if(!k||!CMP.length)return"";let h="";
- for(const m of CMP){const v=m.map.get(k.t);h+=`<br><span style="color:${m.col}">${esc(nm(m.sym))}${EX.isFut(m.src)?".P":""} <b>${v!=null?nf(v):m.err?"no data":"…"}</b></span>`}return h}
+ for(const m of CMP){const v=m.map.get(k.t);h+=`<br><span style="color:${m.col}">${esc(nm(m.sym))}${EX.isFut(m.src)?".P":""} <b>${v!=null?nfc(v):m.err?"no data":"…"}</b></span>`}return h}
 function cmpRender(){const p=$("cmp");
  p.innerHTML=`<div class="ph"><b>Compare</b><button class="chip" id="cmx">Close</button></div>
   <p class="mut" style="margin:8px 0 2px">Draw other coins on the same chart. The scale changes to percent, so you can see which coin moved more.</p>
@@ -508,7 +517,7 @@ function dcmDo(a){const id=DCM;if(!id||!DR.find(id))return;
 
 // ================= start =================
 function moreInit(){
- WL=ST("c.wl",null);WL=(Array.isArray(WL)?WL:DEFWL.map(s=>({src:"spot",sym:s}))).filter(x=>x&&(typeof x.h=="string"||(SRCOK(x.src)&&okSym(x.sym)))).slice(0,80);
+ WL=ST("c.wl",null);WL=(Array.isArray(WL)?WL:DEFWL.map(s=>({src:"spot",sym:s}))).filter(x=>x&&(typeof x.h=="string"||(SRCOK(x.src)&&(x.src=="idx"?IDX.has(x.sym):okSym(x.sym))))).slice(0,80);
  CP=ST("c.cmp",[]);CP=(Array.isArray(CP)?CP:[]).filter(x=>x&&SRCOK(x.src)&&x.src!="idx"&&okSym(x.sym)).slice(0,3);
  $("tools").addEventListener("click",e=>{const a=e.target.closest(".tga");if(a){e.stopPropagation();flyOpen(a.dataset.fly,a.parentNode)}});
  $("fly").addEventListener("click",e=>{const st=e.target.closest("[data-fav]");if(st){e.stopPropagation();e.preventDefault();fvStarClick(st);return}

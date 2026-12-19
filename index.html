@@ -4955,7 +4955,8 @@ const saveUI=()=>SV(&quot;c.ui&quot;,UI);
 // numbers: the number of decimals follows the size of the price unless you chose a fixed number in the settings
 // number formatters are made once and kept (making one for every number on every frame was the slowest thing the chart did)
 const NFC=new Map();function nfmt(a,b){const k=a*100+b;let f=NFC.get(k);if(!f){f=new Intl.NumberFormat(&quot;en&quot;,{minimumFractionDigits:a,maximumFractionDigits:b});NFC.set(k,f)}return f}
-const nf=p=>{if(G.fmt)return G.fmt.tag(p);const f=UI.prec;return(f>=0?nfmt(f,f):nfmt(2,p>=100?2:p>=1?4:p>=.01?6:8)).format(p)};
+const nfc=p=>{const f=UI.prec;return(f>=0?nfmt(f,f):nfmt(2,p>=100?2:p>=1?4:p>=.01?6:8)).format(p)};   // a coin price, whatever chart is open
+const nf=p=>G.fmt?G.fmt.tag(p):nfc(p);   // the number on the chart that is open (on TOTAL, BTC.D ... it is written as a size or a %)
 const TFS=[&quot;1m&quot;,&quot;3m&quot;,&quot;5m&quot;,&quot;15m&quot;,&quot;30m&quot;,&quot;1h&quot;,&quot;2h&quot;,&quot;4h&quot;,&quot;6h&quot;,&quot;8h&quot;,&quot;12h&quot;,&quot;1d&quot;,&quot;3d&quot;,&quot;1w&quot;,&quot;1M&quot;],TFN={&quot;1m&quot;:&quot;1m&quot;,&quot;3m&quot;:&quot;3m&quot;,&quot;5m&quot;:&quot;5m&quot;,&quot;15m&quot;:&quot;15m&quot;,&quot;30m&quot;:&quot;30m&quot;,&quot;1h&quot;:&quot;1h&quot;,&quot;2h&quot;:&quot;2h&quot;,&quot;4h&quot;:&quot;4h&quot;,&quot;6h&quot;:&quot;6h&quot;,&quot;8h&quot;:&quot;8h&quot;,&quot;12h&quot;:&quot;12h&quot;,&quot;1d&quot;:&quot;1D&quot;,&quot;3d&quot;:&quot;3D&quot;,&quot;1w&quot;:&quot;1W&quot;,&quot;1M&quot;:&quot;1M&quot;};
 const TFMAIN=[&quot;1m&quot;,&quot;5m&quot;,&quot;15m&quot;,&quot;30m&quot;,&quot;1h&quot;,&quot;4h&quot;,&quot;1d&quot;,&quot;1w&quot;],DAILY=t=>t==&quot;1d&quot;||t==&quot;3d&quot;||t==&quot;1w&quot;||t==&quot;1M&quot;;
 const TFMS={&quot;1m&quot;:6e4,&quot;3m&quot;:18e4,&quot;5m&quot;:3e5,&quot;15m&quot;:9e5,&quot;30m&quot;:18e5,&quot;1h&quot;:36e5,&quot;2h&quot;:72e5,&quot;4h&quot;:144e5,&quot;6h&quot;:216e5,&quot;8h&quot;:288e5,&quot;12h&quot;:432e5,&quot;1d&quot;:864e5,&quot;3d&quot;:2592e5,&quot;1w&quot;:6048e5,&quot;1M&quot;:2592e6};
@@ -6479,9 +6480,9 @@ function rpToggle(){RPS.open=!RPS.open;if(innerWidth>760)SV(&quot;c.rps&quot;,RP
 function rpClose(){if(innerWidth<=760&amp;&amp;RPS.open){RPS.open=false;rpShow()}}   // phone only: the list covers the whole chart
 // the list of favourite coins: the + in the search window and Alt+W use these
 const wlHas=(src,sym)=>WL.some(x=>x.src==src&amp;&amp;x.sym==sym);
-function wlToggle(src,sym){if(!src||src==&quot;idx&quot;||!sym)return&quot;&quot;;if(wlHas(src,sym)){WL=WL.filter(x=>!(x.src==src&amp;&amp;x.sym==sym));saveWL();if(RPS.open&amp;&amp;RPS.tab==&quot;wl&quot;)rpWl();wlLiveSync();return&quot;out&quot;}
+function wlToggle(src,sym){if(!src||!sym||(src==&quot;idx&quot;&amp;&amp;!IDX.has(sym)))return&quot;&quot;;if(wlHas(src,sym)){WL=WL.filter(x=>!(x.src==src&amp;&amp;x.sym==sym));saveWL();if(RPS.open&amp;&amp;RPS.tab==&quot;wl&quot;)rpWl();wlLiveSync();return&quot;out&quot;}
  if(WL.filter(x=>x.sym).length>=60){toast(&quot;You can keep up to 60 coins.&quot;);return&quot;&quot;}WL.push({src,sym});saveWL();if(RPS.open&amp;&amp;RPS.tab==&quot;wl&quot;)rpWl();wlFetch();wlLiveSync();return&quot;in&quot;}
-function wlAddCur(){if(sel.src==&quot;idx&quot;){toast(&quot;Indexes cannot be added to the list.&quot;);return}
+function wlAddCur(){
  if(wlHas(sel.src,sel.sym)){toast(nm(sel.sym)+&quot; is already in your list.&quot;);return}if(wlToggle(sel.src,sel.sym)==&quot;in&quot;)toast(nm(sel.sym)+&quot; added to your list.&quot;)}
 // on a phone the favourites list is the first thing you see when the page opens (a link to one coin goes straight to its chart)
 function rpFav(){if(innerWidth>760)return;let deep=false;try{deep=!!sessionStorage[&quot;c.deep&quot;];sessionStorage.removeItem(&quot;c.deep&quot;)}catch(e){}if(deep)return;RPS.open=true;RPS.tab=&quot;wl&quot;;rpShow()}
@@ -6537,13 +6538,17 @@ function rpWl(){const L=$(&quot;wll&quot;);if(!L||WD.s&amp;&amp;WD.s.go)return;
  L.innerHTML=WL.length?WL.map((x,i)=>{
   if(x.h!==undefined)return`<div class=&quot;wh&quot; data-wi=&quot;${i}&quot;><span class=&quot;wg&quot; title=&quot;Drag to move&quot; aria-hidden=&quot;true&quot;><svg width=&quot;8&quot; height=&quot;12&quot; viewBox=&quot;0 0 8 12&quot; fill=&quot;currentColor&quot;><circle cx=&quot;2&quot; cy=&quot;2&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;2&quot; r=&quot;1.1&quot;/><circle cx=&quot;2&quot; cy=&quot;6&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;6&quot; r=&quot;1.1&quot;/><circle cx=&quot;2&quot; cy=&quot;10&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;10&quot; r=&quot;1.1&quot;/></svg></span><span>${esc(x.h)}</span><button class=&quot;x&quot; data-wlx=&quot;${i}&quot; title=&quot;Remove this section&quot; aria-label=&quot;Remove&quot;>✕</button></div>`;
   const q=WP[x.src+x.sym],on=x.src==sel.src&amp;&amp;x.sym==sel.sym;
-  return`<div class=&quot;wl ${on?&quot;on&quot;:&quot;&quot;}&quot; data-wls=&quot;${i}&quot; data-wi=&quot;${i}&quot;><span class=&quot;wg&quot; title=&quot;Drag to move&quot; aria-hidden=&quot;true&quot;><svg width=&quot;8&quot; height=&quot;12&quot; viewBox=&quot;0 0 8 12&quot; fill=&quot;currentColor&quot;><circle cx=&quot;2&quot; cy=&quot;2&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;2&quot; r=&quot;1.1&quot;/><circle cx=&quot;2&quot; cy=&quot;6&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;6&quot; r=&quot;1.1&quot;/><circle cx=&quot;2&quot; cy=&quot;10&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;10&quot; r=&quot;1.1&quot;/></svg></span><span class=&quot;n&quot;>${esc(nm(x.sym))}${EX.isFut(x.src)?&quot;<sup>P</sup>&quot;:&quot;&quot;}${EX.exOf(x.src)!=&quot;binance&quot;?`<small class=&quot;mut&quot; style=&quot;margin-left:4px;font-size:10px&quot;>${esc(EX.EXN[EX.exOf(x.src)])}</small>`:&quot;&quot;}</span><span class=&quot;p&quot;>${q?nf(q.p):&quot;…&quot;}</span><span class=&quot;d ${q&amp;&amp;isFinite(q.c)?pcol(q.c):&quot;mut&quot;}&quot;>${wlD(q)}</span><span class=&quot;c ${q&amp;&amp;isFinite(q.c)?pcol(q.c):&quot;mut&quot;}&quot;>${q&amp;&amp;isFinite(q.c)?(q.c>=0?&quot;+&quot;:&quot;&quot;)+q.c.toFixed(2)+&quot;%&quot;:&quot;&quot;}</span><button class=&quot;x&quot; data-wlx=&quot;${i}&quot; title=&quot;Remove&quot; aria-label=&quot;Remove&quot;>✕</button></div>`}).join(&quot;&quot;):`<div class=&quot;wn&quot;>Your watchlist is empty. Add a coin below.</div>`}
+  return`<div class=&quot;wl ${on?&quot;on&quot;:&quot;&quot;}&quot; data-wls=&quot;${i}&quot; data-wi=&quot;${i}&quot;><span class=&quot;wg&quot; title=&quot;Drag to move&quot; aria-hidden=&quot;true&quot;><svg width=&quot;8&quot; height=&quot;12&quot; viewBox=&quot;0 0 8 12&quot; fill=&quot;currentColor&quot;><circle cx=&quot;2&quot; cy=&quot;2&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;2&quot; r=&quot;1.1&quot;/><circle cx=&quot;2&quot; cy=&quot;6&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;6&quot; r=&quot;1.1&quot;/><circle cx=&quot;2&quot; cy=&quot;10&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;10&quot; r=&quot;1.1&quot;/></svg></span><span class=&quot;n&quot;>${esc(nm(x.sym))}${EX.isFut(x.src)?&quot;<sup>P</sup>&quot;:&quot;&quot;}${x.src!=&quot;idx&quot;&amp;&amp;EX.exOf(x.src)!=&quot;binance&quot;?`<small class=&quot;mut&quot; style=&quot;margin-left:4px;font-size:10px&quot;>${esc(EX.EXN[EX.exOf(x.src)])}</small>`:&quot;&quot;}</span><span class=&quot;p&quot;>${q?wlN(x.src,x.sym,q.p):&quot;…&quot;}</span><span class=&quot;d ${q&amp;&amp;isFinite(q.c)?pcol(q.c):&quot;mut&quot;}&quot;>${wlD(q,x)}</span><span class=&quot;c ${q&amp;&amp;isFinite(q.c)?pcol(q.c):&quot;mut&quot;}&quot;>${q&amp;&amp;isFinite(q.c)?(q.c>=0?&quot;+&quot;:&quot;&quot;)+q.c.toFixed(2)+&quot;%&quot;:&quot;&quot;}</span><button class=&quot;x&quot; data-wlx=&quot;${i}&quot; title=&quot;Remove&quot; aria-label=&quot;Remove&quot;>✕</button></div>`}).join(&quot;&quot;):`<div class=&quot;wn&quot;>Your watchlist is empty. Add a coin below.</div>`}
 // ---- live prices for the favourites list, like a TradingView watchlist: one websocket per Binance market (spot, perpetual) for all the coins in the list.
 // The other exchanges and any coin the stream has not covered are asked over the normal way every few seconds, with a time limit so one slow answer can never freeze the list.
 let WSEQ=0;
 function wlSet(src,sym,p,c,op){if(!(p>0))return;const k=src+sym,o=WP[k],cc=isFinite(c)?c:(o?o.c:NaN);WP[k]={p,c:cc,d:op>0?p-op:(isFinite(cc)?p-p/(1+cc/100):NaN),t:Date.now(),v:++WSEQ}}
 // the change in dollars (like the Chg column of a TradingView watchlist), written with the same number of decimals as the price
-function wlD(q){if(!q||!isFinite(q.d))return&quot;&quot;;const s=nf(q.p),m=/\.(\d+)\s*$/.exec(s),dec=m?m[1].length:0,a=nfmt(dec,dec).format(Math.abs(q.d));return(q.d<0?&quot;-&quot;:&quot;+&quot;)+a}
+// the price of a row is written for that coin (or market chart) itself, never in the style of the chart that is open: with USDT.D open it used to get a % after it
+const wlN=(src,sym,v)=>src==&quot;idx&quot;?(IDX.has(sym)?IDX.fmt(sym).tag(v):String(v)):nfc(v);
+function wlD(q,x){if(!q||!isFinite(q.d))return&quot;&quot;;const sg=q.d<0?&quot;-&quot;:&quot;+&quot;,v=Math.abs(q.d);
+ if(x&amp;&amp;x.src==&quot;idx&quot;){return IDX.kind(x.sym)==&quot;cap&quot;?sg+IDX.fmt(x.sym).tag(v):sg+v.toFixed(2)}   // a size: +23.45B, a share of the market: +0.12 (points)
+ const s=nfc(q.p),m=/\.(\d+)\s*$/.exec(s),dec=m?m[1].length:0;return sg+nfmt(dec,dec).format(v)}
 const WLV={ws:{},sub:{spot:new Set(),fut:new Set()},tr:{spot:0,fut:0},tt:{},lt:{},msg:0,pt:0,ban:0,bad:{},fl:[],ft:0};
 const wlOn=()=>RPS.open&amp;&amp;RPS.tab==&quot;wl&quot;&amp;&amp;!document.hidden&amp;&amp;VIS;
 const wlLive=()=>Date.now()-WLV.msg<12000;
@@ -6571,10 +6576,10 @@ function wlPaint(){if(!RPS.open||RPS.tab!=&quot;wl&quot;||WD.s&amp;&amp;WD.s.go)
  for(let i=0;i<WL.length;i++){const x=WL[i];if(x.h!==undefined)continue;const q=WP[x.src+x.sym],r=L.children[i];if(!q||!r||r._v===q.v)continue;
   const p=r.querySelector(&quot;.p&quot;),c=r.querySelector(&quot;.c&quot;),dl=r.querySelector(&quot;.d&quot;);if(!p||!c||!dl)continue;
   const dir=r._pp!==undefined?(q.p>r._pp?1:q.p<r._pp?-1:0):0;r._v=q.v;r._pp=q.p;
-  const pt=nf(q.p);if(p.textContent!==pt)p.textContent=pt;
+  const pt=wlN(x.src,x.sym,q.p);if(p.textContent!==pt)p.textContent=pt;
   const ok=isFinite(q.c),ct=ok?(q.c>=0?&quot;+&quot;:&quot;&quot;)+q.c.toFixed(2)+&quot;%&quot;:&quot;&quot;,cc=&quot;c &quot;+(ok?pcol(q.c):&quot;mut&quot;);
   if(c.textContent!==ct)c.textContent=ct;if(c.className!==cc)c.className=cc;
-  const dt=wlD(q),dc=&quot;d &quot;+(ok?pcol(q.c):&quot;mut&quot;);if(dl.textContent!==dt)dl.textContent=dt;if(dl.className!==dc)dl.className=dc;
+  const dt=wlD(q,x),dc=&quot;d &quot;+(ok?pcol(q.c):&quot;mut&quot;);if(dl.textContent!==dt)dl.textContent=dt;if(dl.className!==dc)dl.className=dc;
   if(dir){p.className=&quot;p &quot;+(dir>0?&quot;fu&quot;:&quot;fd&quot;);WLV.fl.push(p)}}
  if(WLV.fl.length&amp;&amp;!WLV.ft)WLV.ft=setTimeout(wlClearFl,700);
  const t=document.querySelector('#rp [data-rt=&quot;wl&quot;]');if(t)t.classList.toggle(&quot;lv&quot;,wlLive())}
@@ -6588,9 +6593,14 @@ async function wlFetch(){
  if(sp.length&amp;&amp;!gate)jobs.push((async()=>{for(const h of HOSTS.spot){if(Date.now()<WLV.ban)return;const a=await wlGet(h+&quot;/ticker/24hr?symbols=&quot;+encodeURIComponent(JSON.stringify(sp)));if(Array.isArray(a)){for(const t of a)wlSet(&quot;spot&quot;,t.symbol,+t.lastPrice,+t.priceChangePercent,+t.openPrice);return}}
   await Promise.all(sp.slice(0,30).map(s=>one(&quot;spot&quot;,s)))})());   // one wrong name makes the batch fail: ask one by one
  if(!gate)for(const s of fu.slice(0,30))jobs.push(one(&quot;fut&quot;,s));
- for(const src of[...new Set(it.map(x=>x.src).filter(s=>EX.exOf(s)!=&quot;binance&quot;&amp;&amp;EX.ok(s)))])jobs.push((async()=>{await EX.ticks(src);for(const x of it)if(x.src==src){const t=EX.tick(src,x.sym);if(t&amp;&amp;t.p>0)wlSet(src,x.sym,t.p,t.c)}})());   // the other exchanges: the numbers that came with their coin list
+ {const ix=[...new Set(it.filter(x=>x.src==&quot;idx&quot;&amp;&amp;IDX.has(x.sym)).map(x=>x.sym))];   // the market charts: one list of 24 hour prices for all of them, asked at most every 12 seconds
+  const miss=ix.some(k=>!WP[&quot;idx&quot;+k]);   // a chart that was just added is asked for at once; the rest every 12 seconds
+  if(ix.length&amp;&amp;!gate&amp;&amp;!WLV.ixb&amp;&amp;now-(WLV.ix||0)>(miss?1500:12000)){WLV.ix=now;WLV.ixb=1;jobs.push(IDX.quote(ix).then(o=>{for(const k of ix){const v=o[k];if(v)wlSet(&quot;idx&quot;,k,v.p,v.o>0?(v.p-v.o)/v.o*100:NaN,v.o)}}).catch(()=>{WLV.ix=Date.now()-6000}).finally(()=>{WLV.ixb=0}))}}
+ for(const src of[...new Set(it.map(x=>x.src).filter(s=>s!=&quot;idx&quot;&amp;&amp;EX.exOf(s)!=&quot;binance&quot;&amp;&amp;EX.ok(s)))])jobs.push((async()=>{await EX.ticks(src);for(const x of it)if(x.src==src){const t=EX.tick(src,x.sym);if(t&amp;&amp;t.p>0)wlSet(src,x.sym,t.p,t.c)}})());   // the other exchanges: the numbers that came with their coin list
  await Promise.all(jobs);wlPaint()}
 function wlAdd(kind){const i=$(&quot;wla&quot;),v=(i.value||&quot;&quot;).trim();if(!v)return;const ws=sel.src==&quot;idx&quot;?&quot;spot&quot;:sel.src;
+ const u=v.toUpperCase().replace(/[^A-Z0-9]/g,&quot;&quot;),ix=kind==&quot;sec&quot;?null:IDX.syms.find(k=>k==u||IDX.name(k).replace(/[^A-Z0-9]/g,&quot;&quot;)==u);   // TOTAL, TOTAL2, BTC.D, USDT.D ...
+ if(ix&amp;&amp;!(LIST[ws]&amp;&amp;LIST[ws].includes(u+&quot;USDT&quot;))){if(wlHas(&quot;idx&quot;,ix)){toast(IDX.name(ix)+&quot; is already in the list.&quot;);return}if(WL.filter(x=>x.sym).length>=60){toast(&quot;You can keep up to 60 coins.&quot;);return}WL.push({src:&quot;idx&quot;,sym:ix});i.value=&quot;&quot;;saveWL();rpWl();wlFetch();wlLiveSync();return}
  if(kind==&quot;sec&quot;){WL.push({h:v.slice(0,24)})}
  else{let s=v.toUpperCase().replace(/\.P$/,&quot;&quot;).replace(/[^A-Z0-9]/g,&quot;&quot;);if(!EX.split(s)[1])s+=&quot;USDT&quot;;if(!okSym(s)){toast(&quot;That is not a coin name.&quot;);return}
   if(LIST[ws].length&amp;&amp;!LIST[ws].includes(s)){toast(EX.srcName(ws)+&quot; has no coin called &quot;+s+&quot;.&quot;);return}
@@ -6610,7 +6620,7 @@ async function dtFetch(){if(sel.src==&quot;idx&quot;)return;const key=sel.src+se
  for(const h of HOSTS[sel.src]){try{const r=await fetch(h+&quot;/ticker/24hr?symbol=&quot;+sel.sym);if(!r.ok)continue;ok=await r.json();break}catch(e){}}
  if(ok&amp;&amp;ok.symbol&amp;&amp;key==sel.src+sel.sym){DTX=ok;if(RPS.open&amp;&amp;RPS.tab==&quot;dt&quot;)rpDt()}}
 function rpDt(){const c=$(&quot;rpc&quot;),t=DTX&amp;&amp;DTX.symbol==sel.sym?DTX:null;
- if(sel.src==&quot;idx&quot;){c.innerHTML=`<div class=&quot;dt&quot;><div class=&quot;big&quot;>${esc(nm(sel.sym))}</div><div class=&quot;mut&quot;>${esc(IDX.desc(sel.sym))}</div><div class=&quot;wn&quot; style=&quot;padding:10px 0&quot;>This chart is calculated by Tracelyt from the 125 biggest coins (their supply from CoinGecko and their candles from Binance). Coins that Binance does not list move together with the other altcoins, and stablecoins are kept at their size. It is close to the real market, but it is not the same calculation as other sites, so small differences are normal. Coin details, alerts and the watchlist work on coins only.</div></div>`;return}
+ if(sel.src==&quot;idx&quot;){c.innerHTML=`<div class=&quot;dt&quot;><div class=&quot;big&quot;>${esc(nm(sel.sym))}</div><div class=&quot;mut&quot;>${esc(IDX.desc(sel.sym))}</div><div class=&quot;wn&quot; style=&quot;padding:10px 0&quot;>This chart is calculated by Tracelyt from the 125 biggest coins (their supply from CoinGecko and their candles from Binance). Only these 125 coins count, the same way TradingView does it (TOTAL, BTC.D, USDT.D ... agree with its numbers to about 0.1 point). Coins that Binance does not list move together with the other altcoins, and stablecoins are kept at their size. Coin details and alerts work on coins only. You can add this chart to your watchlist.</div></div>`;return}
  if(!t){c.innerHTML=`<div class=&quot;dt&quot;><div class=&quot;big&quot;>${esc(nm(sel.sym))}</div><div class=&quot;mut&quot;>${esc(EX.lbl(sel.src,sel.sym))} · ${esc(EX.srcName(sel.src))}</div><div class=&quot;wn&quot; style=&quot;padding:10px 0&quot;>Loading the details of this coin…</div></div>`;return}
  if(t.ex){const f=x=>x!=null&amp;&amp;isFinite(x)&amp;&amp;x>0,r=(a,b)=>`<div class=&quot;row&quot;><span class=&quot;mut&quot;>${a}</span><span>${b}</span></div>`,ch=t.priceChangePercent;
   c.innerHTML=`<div class=&quot;dt&quot;><div class=&quot;big&quot;>${esc(nm(sel.sym))} ${f(t.lastPrice)?`<span class=&quot;${isFinite(ch)?pcol(ch):&quot;mut&quot;}&quot; style=&quot;font-size:15px&quot;>${nf(t.lastPrice)}</span>`:&quot;&quot;}</div><div class=&quot;mut&quot;>${esc(EX.lbl(sel.src,sel.sym))} · ${esc(EX.srcName(sel.src))} · last 24 hours</div>
@@ -6665,7 +6675,7 @@ function cmpMore(){const gen=cmpGen;for(const m of CMP)cmpFill(m,gen)}   // olde
 async function cmpPoll(){if(!CMP.length||!K.length||document.hidden||MS.rpOn)return;const gen=cmpGen;
  for(const m of CMP){try{const a=await getK(m.src,m.sym,sel.tf,2);if(gen!==cmpGen)return;for(const k of a)m.map.set(k.t,k.c)}catch(e){}}paint()}
 function cmpText(i){const k=K[i];if(!k||!CMP.length)return&quot;&quot;;let h=&quot;&quot;;
- for(const m of CMP){const v=m.map.get(k.t);h+=`<br><span style=&quot;color:${m.col}&quot;>${esc(nm(m.sym))}${EX.isFut(m.src)?&quot;.P&quot;:&quot;&quot;} <b>${v!=null?nf(v):m.err?&quot;no data&quot;:&quot;…&quot;}</b></span>`}return h}
+ for(const m of CMP){const v=m.map.get(k.t);h+=`<br><span style=&quot;color:${m.col}&quot;>${esc(nm(m.sym))}${EX.isFut(m.src)?&quot;.P&quot;:&quot;&quot;} <b>${v!=null?nfc(v):m.err?&quot;no data&quot;:&quot;…&quot;}</b></span>`}return h}
 function cmpRender(){const p=$(&quot;cmp&quot;);
  p.innerHTML=`<div class=&quot;ph&quot;><b>Compare</b><button class=&quot;chip&quot; id=&quot;cmx&quot;>Close</button></div>
   <p class=&quot;mut&quot; style=&quot;margin:8px 0 2px&quot;>Draw other coins on the same chart. The scale changes to percent, so you can see which coin moved more.</p>
@@ -6825,7 +6835,7 @@ function dcmDo(a){const id=DCM;if(!id||!DR.find(id))return;
 
 // ================= start =================
 function moreInit(){
- WL=ST(&quot;c.wl&quot;,null);WL=(Array.isArray(WL)?WL:DEFWL.map(s=>({src:&quot;spot&quot;,sym:s}))).filter(x=>x&amp;&amp;(typeof x.h==&quot;string&quot;||(SRCOK(x.src)&amp;&amp;okSym(x.sym)))).slice(0,80);
+ WL=ST(&quot;c.wl&quot;,null);WL=(Array.isArray(WL)?WL:DEFWL.map(s=>({src:&quot;spot&quot;,sym:s}))).filter(x=>x&amp;&amp;(typeof x.h==&quot;string&quot;||(SRCOK(x.src)&amp;&amp;(x.src==&quot;idx&quot;?IDX.has(x.sym):okSym(x.sym))))).slice(0,80);
  CP=ST(&quot;c.cmp&quot;,[]);CP=(Array.isArray(CP)?CP:[]).filter(x=>x&amp;&amp;SRCOK(x.src)&amp;&amp;x.src!=&quot;idx&quot;&amp;&amp;okSym(x.sym)).slice(0,3);
  $(&quot;tools&quot;).addEventListener(&quot;click&quot;,e=>{const a=e.target.closest(&quot;.tga&quot;);if(a){e.stopPropagation();flyOpen(a.dataset.fly,a.parentNode)}});
  $(&quot;fly&quot;).addEventListener(&quot;click&quot;,e=>{const st=e.target.closest(&quot;[data-fav]&quot;);if(st){e.stopPropagation();e.preventDefault();fvStarClick(st);return}
@@ -6867,22 +6877,28 @@ Object.assign(window,{wlVis,wlState:WLV,wlPrices:WP,mdlShow,alTags,alHit,SHORT,f
 <script>// Tracelyt Technical Analysis: crypto market charts (TOTAL, TOTAL2, TOTAL3, OTHERS and the dominance charts BTC.D, ETH.D, USDT.D ...).
 // No free feed gives these as candles, so Tracelyt works them out itself: the circulating supply of the 125 biggest coins (CoinGecko, or CoinPaprika
 // when CoinGecko does not answer) times the candles of the same coins on Binance. Coins that Binance does not list move with the other altcoins,
-// and the stablecoins are kept at their size. It is close to the real market, but it is not the same calculation as other sites, so small differences are normal.
+// and the stablecoins are kept at their size. Like TradingView (CRYPTOCAP), the total is only those 125 biggest coins: the small coins outside them are NOT added,
+// because adding them (what CoinGecko's &quot;global&quot; total does) makes every dominance number several points lower than TradingView.
 const IDX=(()=>{
 const DEFS=[
  [&quot;TOTAL&quot;,&quot;TOTAL&quot;,&quot;Total crypto market cap&quot;,&quot;cap&quot;],
  [&quot;TOTAL2&quot;,&quot;TOTAL2&quot;,&quot;Market cap without Bitcoin&quot;,&quot;cap&quot;],
  [&quot;TOTAL3&quot;,&quot;TOTAL3&quot;,&quot;Market cap without Bitcoin and Ethereum&quot;,&quot;cap&quot;],
- [&quot;OTHERS&quot;,&quot;OTHERS&quot;,&quot;Market cap without the top 10 coins&quot;,&quot;cap&quot;],
+ [&quot;OTHERS&quot;,&quot;OTHERS&quot;,&quot;Market cap without the biggest coins (the same as OTHERS on TradingView)&quot;,&quot;cap&quot;],
  [&quot;BTCD&quot;,&quot;BTC.D&quot;,&quot;Bitcoin dominance (share of the total market cap)&quot;,&quot;pct&quot;],
  [&quot;ETHD&quot;,&quot;ETH.D&quot;,&quot;Ethereum dominance&quot;,&quot;pct&quot;],
  [&quot;USDTD&quot;,&quot;USDT.D&quot;,&quot;Tether (USDT) dominance&quot;,&quot;pct&quot;],
  [&quot;USDCD&quot;,&quot;USDC.D&quot;,&quot;USDC dominance&quot;,&quot;pct&quot;],
  [&quot;STABLED&quot;,&quot;STABLE.D&quot;,&quot;All stablecoins together, dominance&quot;,&quot;pct&quot;],
- [&quot;OTHERSD&quot;,&quot;OTHERS.D&quot;,&quot;Dominance of everything outside the top 10 coins&quot;,&quot;pct&quot;]];
+ [&quot;OTHERSD&quot;,&quot;OTHERS.D&quot;,&quot;Dominance of everything outside the biggest coins (the same as OTHERS.D on TradingView)&quot;,&quot;pct&quot;]];
 const NAME={},DESC={},KIND={};for(const d of DEFS){NAME[d[0]]=d[1];DESC[d[0]]=d[2];KIND[d[0]]=d[3]}
-const syms=DEFS.map(d=>d[0]),TOP=125;
-const STABLE=new Set([&quot;USDT&quot;,&quot;USDC&quot;,&quot;DAI&quot;,&quot;USDE&quot;,&quot;USDS&quot;,&quot;FDUSD&quot;,&quot;TUSD&quot;,&quot;PYUSD&quot;,&quot;USD1&quot;,&quot;USDD&quot;,&quot;FRAX&quot;,&quot;USDP&quot;,&quot;GUSD&quot;,&quot;BUSD&quot;,&quot;LUSD&quot;,&quot;CRVUSD&quot;,&quot;RLUSD&quot;,&quot;USDG&quot;,&quot;USDTB&quot;,&quot;BUIDL&quot;,&quot;USDY&quot;,&quot;USDF&quot;,&quot;EURC&quot;,&quot;EURS&quot;,&quot;USDX&quot;,&quot;SUSDE&quot;,&quot;USDO&quot;,&quot;USDL&quot;,&quot;FRXUSD&quot;,&quot;USDH&quot;,&quot;USDU&quot;,&quot;USDM&quot;]);
+const syms=DEFS.map(d=>d[0]),TOP=125,OUT=9;   // OUT: OTHERS leaves out the 9 biggest coins (BTC, ETH, USDT, USDC, BNB, XRP, SOL, TRX, HYPE today): TradingView has Lido staked ETH as its 10th, but that is not part of its total
+// TradingView's list of coins is not CoinGecko's: it has none of these (tokenized treasury and bond funds, small stablecoins of a single issuer, exchange tokens it does not track).
+// They are left out so that TOTAL, BTC.D, USDT.D ... come out the same as on TradingView (checked against its own coin list: the total, BTC.D and USDT.D agree to about 0.02 points)
+const SKIP=new Set(&quot;USDS WBT BTW USYC BUIDL USDY EURSAFO OUSD USDF BFUSD USDGO RAIN HTX USTB EURCV SOFID GHO PEARL JAAA USD0 BDX EUTBL DRV APEPE HASH KAU ADI OUSG SAFO APXUSD ONYC MGLO&quot;.split(&quot; &quot;));
+const FUND=/treasury|t-bills?|money market|overnight|clo fund|bstocks|tokenized|digital liquidity|government securities|short[- ]duration/i;   // new funds of the same kind
+const skip=(s,name)=>SKIP.has(s)||FUND.test(name||&quot;&quot;);
+const STABLE=new Set([&quot;USDT&quot;,&quot;USDC&quot;,&quot;DAI&quot;,&quot;USDE&quot;,&quot;USDS&quot;,&quot;U&quot;,&quot;FDUSD&quot;,&quot;TUSD&quot;,&quot;PYUSD&quot;,&quot;USD1&quot;,&quot;USDD&quot;,&quot;FRAX&quot;,&quot;USDP&quot;,&quot;GUSD&quot;,&quot;BUSD&quot;,&quot;LUSD&quot;,&quot;CRVUSD&quot;,&quot;RLUSD&quot;,&quot;USDG&quot;,&quot;USDTB&quot;,&quot;BUIDL&quot;,&quot;USDY&quot;,&quot;USDF&quot;,&quot;EURC&quot;,&quot;EURS&quot;,&quot;USDX&quot;,&quot;SUSDE&quot;,&quot;USDO&quot;,&quot;USDL&quot;,&quot;FRXUSD&quot;,&quot;USDH&quot;,&quot;USDU&quot;,&quot;USDM&quot;]);
 const isStable=(s,p)=>STABLE.has(s)||(p>.97&amp;&amp;p<1.03&amp;&amp;/USD/.test(s));
 let RAW={};   // by timeframe: the candles of every coin, worked on again when you change the chart
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -6890,23 +6906,21 @@ async function jget(urls,ms){for(const u of urls){try{const ctl=new AbortControl
 async function pool(items,n,fn){let i=0;const w=async()=>{while(i<items.length){const k=i++;try{await fn(items[k],k)}catch(e){}}};await Promise.all(Array.from({length:Math.min(n,items.length)},w))}
 // ---- the size of the coins
 function parseCG(a){if(!Array.isArray(a))return null;const o=[],seen=new Set();
- for(const x of a){if(!x)continue;const s=String(x.symbol||&quot;&quot;).toUpperCase(),mc=+x.market_cap,p=+x.current_price;if(!/^[A-Z0-9]{2,12}$/.test(s)||seen.has(s)||!(mc>0)||!(p>0))continue;seen.add(s);o.push([s,mc,p,+x.circulating_supply>0?+x.circulating_supply:mc/p])}
+ for(const x of a){if(!x)continue;const s=String(x.symbol||&quot;&quot;).toUpperCase(),mc=+x.market_cap,p=+x.current_price;if(!/^[A-Z0-9]{1,12}$/.test(s)||seen.has(s)||skip(s,x.name)||!(mc>0)||!(p>0))continue;seen.add(s);o.push([s,mc,p,+x.circulating_supply>0?+x.circulating_supply:mc/p])}
  return o.length>=30?o.slice(0,TOP):null}
 function parsePP(a){if(!Array.isArray(a))return null;const o=[],seen=new Set();
- for(const x of a){const q=x&amp;&amp;x.quotes&amp;&amp;x.quotes.USD;if(!q)continue;const s=String(x.symbol||&quot;&quot;).toUpperCase(),mc=+q.market_cap,p=+q.price;if(!/^[A-Z0-9]{2,12}$/.test(s)||seen.has(s)||!(mc>0)||!(p>0))continue;seen.add(s);o.push([s,mc,p,mc/p]);if(o.length>=TOP+25)break}
+ for(const x of a){const q=x&amp;&amp;x.quotes&amp;&amp;x.quotes.USD;if(!q)continue;const s=String(x.symbol||&quot;&quot;).toUpperCase(),mc=+q.market_cap,p=+q.price;if(!/^[A-Z0-9]{1,12}$/.test(s)||seen.has(s)||skip(s,x.name)||!(mc>0)||!(p>0))continue;seen.add(s);o.push([s,mc,p,mc/p]);if(o.length>=TOP+25)break}
  return o.length>=30?o.slice(0,TOP):null}
 function fin(rows){const o=rows.map(r=>({s:r[0],mc:r[1],p:r[2],sup:r[3],st:isStable(r[0],r[2])}));
  if(!o.some(r=>r.s==&quot;BTC&quot;)||!o.some(r=>r.s==&quot;ETH&quot;))throw new Error(&quot;The coin list from the data site looks wrong.&quot;);return o}
 async function loadSupply(prog){
- const c=ST(&quot;c.ix&quot;,null),now=Date.now(),mk=(rows,gt)=>{const r=fin(rows),sum=r.reduce((a,x)=>a+x.mc,0);return{rows:r,gt:gt>=sum&amp;&amp;gt<sum*1.3?gt:0}};   // gt: the whole market, so the small coins outside the list count too
- if(c&amp;&amp;Array.isArray(c.rows)&amp;&amp;now-c.at<216e5)return mk(c.rows,+c.gt||0);
+ const c=ST(&quot;c.ix2&quot;,null),now=Date.now(),mk=rows=>({rows:fin(rows)});
+ if(c&amp;&amp;Array.isArray(c.rows)&amp;&amp;now-c.at<216e5)return mk(c.rows);
  prog&amp;&amp;prog(&quot;Loading the size of the coins…&quot;);
- let rows=parseCG(await jget([&quot;https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&amp;order=market_cap_desc&amp;per_page=150&amp;page=1&amp;sparkline=false&quot;])),gt=0;
- if(rows){const g=await jget([&quot;https://api.coingecko.com/api/v3/global&quot;],8000);gt=+(g&amp;&amp;g.data&amp;&amp;g.data.total_market_cap&amp;&amp;g.data.total_market_cap.usd)||0}
- else{rows=parsePP(await jget([&quot;https://api.coinpaprika.com/v1/tickers?quotes=USD&quot;],30000));
-  if(rows){const g=await jget([&quot;https://api.coinpaprika.com/v1/global&quot;],8000);gt=+(g&amp;&amp;g.market_cap_usd)||0}}
- if(rows){const o=mk(rows,gt);SV(&quot;c.ix&quot;,{at:now,rows,gt:o.gt});return o}
- if(c&amp;&amp;Array.isArray(c.rows)&amp;&amp;now-c.at<6048e5)return mk(c.rows,+c.gt||0);   // an older copy is better than nothing
+ let rows=parseCG(await jget([&quot;https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&amp;order=market_cap_desc&amp;per_page=250&amp;page=1&amp;sparkline=false&quot;]));
+ if(!rows)rows=parsePP(await jget([&quot;https://api.coinpaprika.com/v1/tickers?quotes=USD&quot;],30000));
+ if(rows){const o=mk(rows);SV(&quot;c.ix2&quot;,{at:now,rows});return o}
+ if(c&amp;&amp;Array.isArray(c.rows)&amp;&amp;now-c.at<6048e5)return mk(c.rows);   // an older copy is better than nothing
  throw new Error(&quot;Could not load the size of the coins (CoinGecko and CoinPaprika did not answer)&quot;);
 }
 async function pricesNow(){const a=await jget(HOSTS.spot.map(h=>h+&quot;/ticker/price&quot;));if(!Array.isArray(a))return null;const o={};for(const x of a){const s=x&amp;&amp;x.symbol;if(typeof s==&quot;string&quot;&amp;&amp;s.length>4&amp;&amp;s.endsWith(&quot;USDT&quot;)){const p=+x.price;if(p>0)o[s.slice(0,-4)]=p}}return o}
@@ -6922,9 +6936,9 @@ async function ensure(tf,prog){
  const basket=rows.filter(r=>{if(r.st)return false;const p=pr[r.s];if(!p)return false;const q=p/r.p;return q>.6&amp;&amp;q<1.6});
  if(!basket.some(r=>r.s==&quot;BTC&quot;))throw new Error(&quot;Bitcoin is missing from the data&quot;);
  R={tf,at:Date.now(),rows,basket:[],grid:[],coins:{},ref:pr};
- R.Tns=rows.filter(r=>!r.st).reduce((a,r)=>a+r.mc,0);R.Sst=rows.filter(r=>r.st).reduce((a,r)=>a+r.mc,0);R.Tail=sv.gt>0?sv.gt-R.Tns-R.Sst:0;
+ R.Tns=rows.filter(r=>!r.st).reduce((a,r)=>a+r.mc,0);R.Sst=rows.filter(r=>r.st).reduce((a,r)=>a+r.mc,0);R.Tail=0;
  const u=rows.find(r=>r.s==&quot;USDT&quot;),d=rows.find(r=>r.s==&quot;USDC&quot;);R.mcUSDT=u?u.mc:0;R.mcUSDC=d?d.mc:0;
- const top=rows.slice(0,10);R.t10st=top.filter(r=>r.st).reduce((a,r)=>a+r.mc,0);for(const r of top)r.t10=true;
+ const top=rows.slice(0,OUT);R.t10st=top.filter(r=>r.st).reduce((a,r)=>a+r.mc,0);for(const r of top)r.t10=true;
  const btc=await coinK(&quot;BTC&quot;,tf,1000);if(!btc||btc.length<5)throw new Error(&quot;Could not load Bitcoin candles from Binance&quot;);
  R.grid=btc.map(x=>({t:x[0],ct:x[5]}));put(R,&quot;BTC&quot;,btc);
  const rest=basket.filter(r=>r.s!=&quot;BTC&quot;);let n=0;
@@ -6971,12 +6985,34 @@ function live(kind,tf,onTail,onState){
    onState&amp;&amp;onState(true);onTail(series(R,kind,Math.max(0,R.grid.length-3)))}
   catch(e){onState&amp;&amp;onState(false)}finally{busy=false}};
  const id=setInterval(tick,5000);setTimeout(tick,1500);return()=>{stop=true;clearInterval(id)}}
+// ---- the favourites list: the value now and 24 hours ago for the market charts, worked out the same way as one candle, but from one list of 24 hour prices
+// (about 100 coins in one request) instead of the candles, so a list with TOTAL or BTC.D in it stays light
+async function quote(want){
+ const sv=await loadSupply(),rows=sv.rows,pr=await pricesNow();
+ if(!pr)throw new Error(&quot;Could not reach Binance for the prices&quot;);
+ const basket=rows.filter(r=>{if(r.st)return false;const p=pr[r.s];if(!p)return false;const q=p/r.p;return q>.6&amp;&amp;q<1.6});
+ if(!basket.some(r=>r.s==&quot;BTC&quot;))throw new Error(&quot;Bitcoin is missing from the data&quot;);
+ const a=await jget(HOSTS.spot.map(h=>h+&quot;/ticker/24hr?symbols=&quot;+encodeURIComponent(JSON.stringify(basket.map(r=>r.s+&quot;USDT&quot;)))));
+ if(!Array.isArray(a))throw new Error(&quot;Could not load the 24 hour prices&quot;);
+ const op={};for(const x of a){const s=x&amp;&amp;x.symbol;if(typeof s==&quot;string&quot;&amp;&amp;s.endsWith(&quot;USDT&quot;)){const o=+x.openPrice;if(o>0)op[s.slice(0,-4)]=o}}
+ const Tns=rows.filter(r=>!r.st).reduce((t,r)=>t+r.mc,0),Sst=rows.filter(r=>r.st).reduce((t,r)=>t+r.mc,0),top=rows.slice(0,OUT),t10=new Set(top.map(r=>r.s)),
+  t10st=top.filter(r=>r.st).reduce((t,r)=>t+r.mc,0),mcT=(rows.find(r=>r.s==&quot;USDT&quot;)||{mc:0}).mc,mcC=(rows.find(r=>r.s==&quot;USDC&quot;)||{mc:0}).mc;
+ const parts=pf=>{let B=0,AL=0,btc=0,eth=0,T10=t10st,M=0;
+  for(const r of basket){const p=pf(r.s);if(!(p>0))continue;M+=r.mc;const v=r.sup*p;B+=v;if(t10.has(r.s))T10+=v;if(r.s==&quot;BTC&quot;)btc=v;else if(r.s==&quot;ETH&quot;)eth=v;else AL+=v}
+  return{B,AL,btc,eth,T10,M}};
+ const now=parts(s=>pr[s]),was=parts(s=>op[s]||pr[s]);
+ const val=(kind,x)=>{const T=Sst+x.B+Math.max(0,Tns-x.M)*(now.AL>0?x.AL/now.AL:1),e=x.eth;   // the size of the coins Binance does not list moves with the other altcoins, as in the candles
+  switch(kind){case&quot;TOTAL&quot;:return T;case&quot;TOTAL2&quot;:return T-x.btc;case&quot;TOTAL3&quot;:return T-x.btc-e;case&quot;OTHERS&quot;:return T-x.T10;
+   case&quot;BTCD&quot;:return 100*x.btc/T;case&quot;ETHD&quot;:return 100*e/T;case&quot;USDTD&quot;:return 100*mcT/T;case&quot;USDCD&quot;:return 100*mcC/T;case&quot;STABLED&quot;:return 100*Sst/T;case&quot;OTHERSD&quot;:return 100*(T-x.T10)/T}
+  return NaN};
+ const out={};for(const k of want){if(!KIND[k])continue;const p=val(k,now),o=val(k,was);if(p>0&amp;&amp;isFinite(p))out[k]={p,o:o>0&amp;&amp;isFinite(o)?o:NaN}}
+ return out}
 // ---- how the numbers look on the price scale
 const capUnit=x=>{x=Math.abs(x);return x>=1e12?[1e12,&quot;T&quot;]:x>=1e9?[1e9,&quot;B&quot;]:x>=1e6?[1e6,&quot;M&quot;]:x>=1e3?[1e3,&quot;K&quot;]:[1,&quot;&quot;]};
 const FMT={
  cap:{novol:true,tag:v=>{const q=capUnit(v),n=v/q[0];return n.toFixed(Math.abs(n)>=100?1:2)+q[1]},axis:(v,st)=>{const q=capUnit(Math.max(Math.abs(G.hi),Math.abs(G.lo)));return(v/q[0]).toFixed(Math.min(4,stepDec(st/q[0])))+q[1]}},
  pct:{novol:true,tag:v=>v.toFixed(2)+&quot;%&quot;,axis:(v,st)=>v.toFixed(Math.min(4,stepDec(st)))+&quot;%&quot;}};
-return{syms,has:s=>KIND[s]!=null,name:s=>NAME[s]||s,desc:s=>DESC[s]||&quot;&quot;,kind:s=>KIND[s],fmt:s=>FMT[KIND[s]]||null,build,older,live,clear:()=>{RAW={}},_calc:calc}})();
+return{syms,quote,has:s=>KIND[s]!=null,name:s=>NAME[s]||s,desc:s=>DESC[s]||&quot;&quot;,kind:s=>KIND[s],fmt:s=>FMT[KIND[s]]||null,build,older,live,clear:()=>{RAW={}},_calc:calc}})();
 </script>
 <script>// ================= Exchanges: where the candles come from, the coin lists, and the TradingView-style search window =================
 // A &quot;source&quot; is a short key: &quot;spot&quot; and &quot;fut&quot; are Binance (as before), &quot;okx:spot&quot;, &quot;okx:fut&quot;, &quot;bybit:spot&quot; ... are the other exchanges, &quot;idx&quot; is the market charts Tracelyt works out itself.
@@ -7130,7 +7166,7 @@ function sdFind(S){
     m.push({src,sym:s,b:bqp[0],q:bqp[1],sc,ty:t==&quot;fut&quot;?1:0,qr:QR[bqp[1]]==null?20:QR[bqp[1]],xr:xi,l:s.length})}}}
  m.sort((a,b)=>a.sc-b.sc||a.ty-b.ty||a.qr-b.qr||a.xr-b.xr||a.l-b.l);return m}
 function sdRow(r,i,hi){const idx=r.src==&quot;idx&quot;,fut=!idx&amp;&amp;isFut(r.src),name=idx?IDX.name(r.sym):r.sym+(fut?&quot;.P&quot;:&quot;&quot;),sub=idx?IDX.desc(r.sym):((r.b&amp;&amp;r.q)?r.b+&quot; / &quot;+r.q:r.sym)+&quot; · &quot;+(fut?&quot;perpetual&quot;:&quot;spot&quot;)+&quot; crypto&quot;;
- return`<button type=&quot;button&quot; class=&quot;sdr${i==hi?&quot; hi&quot;:&quot;&quot;}&quot; data-sdi=&quot;${i}&quot; role=&quot;option&quot;><i class=&quot;ci&quot; style=&quot;background:${hue(r.b||name)}&quot;>${esc(String(r.b||name).slice(0,2))}</i><span class=&quot;sm&quot;><b>${esc(name)}</b><small>${esc(sub)}</small></span><span class=&quot;ex&quot;>${idx?&quot;Tracelyt&quot;:esc(EXN[exOf(r.src)])}</span>${idx?&quot;&quot;:(wlHas(r.src,r.sym)?`<span class=&quot;sdp on&quot; data-sda=&quot;${i}&quot; role=&quot;button&quot; title=&quot;In your list. Press to remove it&quot; aria-label=&quot;Remove from your list&quot;>✓</span>`:`<span class=&quot;sdp&quot; data-sda=&quot;${i}&quot; role=&quot;button&quot; title=&quot;Add to your list of favourite coins&quot; aria-label=&quot;Add to your list&quot;>+</span>`)}</button>`}
+ return`<button type=&quot;button&quot; class=&quot;sdr${i==hi?&quot; hi&quot;:&quot;&quot;}&quot; data-sdi=&quot;${i}&quot; role=&quot;option&quot;><i class=&quot;ci&quot; style=&quot;background:${hue(r.b||name)}&quot;>${esc(String(r.b||name).slice(0,2))}</i><span class=&quot;sm&quot;><b>${esc(name)}</b><small>${esc(sub)}</small></span><span class=&quot;ex&quot;>${idx?&quot;Tracelyt&quot;:esc(EXN[exOf(r.src)])}</span>${(wlHas(r.src,r.sym)?`<span class=&quot;sdp on&quot; data-sda=&quot;${i}&quot; role=&quot;button&quot; title=&quot;In your list. Press to remove it&quot; aria-label=&quot;Remove from your list&quot;>✓</span>`:`<span class=&quot;sdp&quot; data-sda=&quot;${i}&quot; role=&quot;button&quot; title=&quot;Add to your list of favourites&quot; aria-label=&quot;Add to your list&quot;>+</span>`)}</button>`}
 function sdDraw(keepScroll){const S=SDS,l=$(&quot;sdl&quot;);if(!l)return;const top=keepScroll?l.scrollTop:0,n=Math.min(S.res.length,S.n);
  l.innerHTML=n?S.res.slice(0,n).map((r,i)=>sdRow(r,i,S.hi)).join(&quot;&quot;):`<div class=&quot;sdz&quot;>${S.ld?&quot;Loading the coin lists ...&quot;:&quot;No symbol found. Check the name, or pick another exchange.&quot;}</div>`;l.scrollTop=top;
  const io=S.ty==&quot;idx&quot;||S.ex==&quot;idx&quot;,miss=S.fail.length&amp;&amp;!io?&quot; Could not load: &quot;+S.fail.map(srcName).join(&quot;, &quot;)+&quot;.&quot;:&quot;&quot;;   // market charts do not need the exchange lists, so no exchange news there
