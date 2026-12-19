@@ -220,11 +220,13 @@ function rpWl(){const L=$("wll");if(!L||WD.s&&WD.s.go)return;
  L.innerHTML=WL.length?WL.map((x,i)=>{
   if(x.h!==undefined)return`<div class="wh" data-wi="${i}"><span class="wg" title="Drag to move" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg></span><span>${esc(x.h)}</span><button class="x" data-wlx="${i}" title="Remove this section" aria-label="Remove">✕</button></div>`;
   const q=WP[x.src+x.sym],on=x.src==sel.src&&x.sym==sel.sym;
-  return`<div class="wl ${on?"on":""}" data-wls="${i}" data-wi="${i}"><span class="wg" title="Drag to move" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg></span><span class="n">${esc(nm(x.sym))}${EX.isFut(x.src)?"<sup>P</sup>":""}${EX.exOf(x.src)!="binance"?`<small class="mut" style="margin-left:4px;font-size:10px">${esc(EX.EXN[EX.exOf(x.src)])}</small>`:""}</span><span class="p">${q?nf(q.p):"…"}</span><span class="c ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${q&&isFinite(q.c)?(q.c>=0?"+":"")+q.c.toFixed(2)+"%":""}</span><button class="x" data-wlx="${i}" title="Remove" aria-label="Remove">✕</button></div>`}).join(""):`<div class="wn">Your watchlist is empty. Add a coin below.</div>`}
+  return`<div class="wl ${on?"on":""}" data-wls="${i}" data-wi="${i}"><span class="wg" title="Drag to move" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg></span><span class="n">${esc(nm(x.sym))}${EX.isFut(x.src)?"<sup>P</sup>":""}${EX.exOf(x.src)!="binance"?`<small class="mut" style="margin-left:4px;font-size:10px">${esc(EX.EXN[EX.exOf(x.src)])}</small>`:""}</span><span class="p">${q?nf(q.p):"…"}</span><span class="d ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${wlD(q)}</span><span class="c ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${q&&isFinite(q.c)?(q.c>=0?"+":"")+q.c.toFixed(2)+"%":""}</span><button class="x" data-wlx="${i}" title="Remove" aria-label="Remove">✕</button></div>`}).join(""):`<div class="wn">Your watchlist is empty. Add a coin below.</div>`}
 // ---- live prices for the favourites list, like a TradingView watchlist: one websocket per Binance market (spot, perpetual) for all the coins in the list.
 // The other exchanges and any coin the stream has not covered are asked over the normal way every few seconds, with a time limit so one slow answer can never freeze the list.
 let WSEQ=0;
-function wlSet(src,sym,p,c){if(!(p>0))return;const k=src+sym,o=WP[k];WP[k]={p,c:isFinite(c)?c:(o?o.c:NaN),t:Date.now(),v:++WSEQ}}
+function wlSet(src,sym,p,c,op){if(!(p>0))return;const k=src+sym,o=WP[k],cc=isFinite(c)?c:(o?o.c:NaN);WP[k]={p,c:cc,d:op>0?p-op:(isFinite(cc)?p-p/(1+cc/100):NaN),t:Date.now(),v:++WSEQ}}
+// the change in dollars (like the Chg column of a TradingView watchlist), written with the same number of decimals as the price
+function wlD(q){if(!q||!isFinite(q.d))return"";const s=nf(q.p),m=/\.(\d+)\s*$/.exec(s),dec=m?m[1].length:0,a=nfmt(dec,dec).format(Math.abs(q.d));return(q.d<0?"-":"+")+a}
 const WLV={ws:{},sub:{spot:new Set(),fut:new Set()},tr:{spot:0,fut:0},tt:{},lt:{},msg:0,pt:0,ban:0,bad:{},fl:[],ft:0};
 const wlOn=()=>RPS.open&&RPS.tab=="wl"&&!document.hidden&&VIS;
 const wlLive=()=>Date.now()-WLV.msg<12000;
@@ -233,7 +235,7 @@ function wlConn(src){
  if(WLV.ws[src]||WLV.tt[src])return;let w;try{w=new WebSocket(WSU[src])}catch(e){return}
  WLV.ws[src]=w;WLV.sub[src]=new Set();
  w.onopen=()=>{if(WLV.ws[src]!==w)return;WLV.tr[src]=0;WLV.lt[src]=Date.now();wlSub(src)};
- w.onmessage=m=>{try{const d=JSON.parse(m.data).data;if(!d||d.e!=="24hrMiniTicker")return;const o=+d.o,c=+d.c;WLV.msg=WLV.lt[src]=Date.now();wlSet(src,d.s,c,o>0?(c-o)/o*100:NaN);wlSchedule()}catch(e){}};
+ w.onmessage=m=>{try{const d=JSON.parse(m.data).data;if(!d||d.e!=="24hrMiniTicker")return;const o=+d.o,c=+d.c;WLV.msg=WLV.lt[src]=Date.now();wlSet(src,d.s,c,o>0?(c-o)/o*100:NaN,o);wlSchedule()}catch(e){}};
  w.onclose=()=>{if(WLV.ws[src]!==w)return;WLV.ws[src]=null;WLV.sub[src]=new Set();if(wlOn()&&wlWanted(src).size)WLV.tt[src]=setTimeout(()=>{WLV.tt[src]=0;if(wlOn())wlConn(src)},Math.min(20000,2000*(++WLV.tr[src])))};
  w.onerror=()=>{try{w.close()}catch(e){}}}
 function wlSub(src){const w=WLV.ws[src];if(!w||w.readyState!==1)return;const want=wlWanted(src),have=WLV.sub[src],add=[...want].filter(s=>!have.has(s)),del=[...have].filter(s=>!want.has(s));
@@ -250,11 +252,12 @@ function wlClearFl(){WLV.ft=0;for(const p of WLV.fl)p.className="p";WLV.fl.lengt
 // only the numbers that changed are written into the list (no rebuild), and a price that moved flashes green or red for a moment
 function wlPaint(){if(!RPS.open||RPS.tab!="wl"||WD.s&&WD.s.go)return;const L=$("wll");if(!L)return;if(L.children.length!==WL.length){rpWl();return}
  for(let i=0;i<WL.length;i++){const x=WL[i];if(x.h!==undefined)continue;const q=WP[x.src+x.sym],r=L.children[i];if(!q||!r||r._v===q.v)continue;
-  const p=r.querySelector(".p"),c=r.querySelector(".c");if(!p||!c)continue;
+  const p=r.querySelector(".p"),c=r.querySelector(".c"),dl=r.querySelector(".d");if(!p||!c||!dl)continue;
   const dir=r._pp!==undefined?(q.p>r._pp?1:q.p<r._pp?-1:0):0;r._v=q.v;r._pp=q.p;
   const pt=nf(q.p);if(p.textContent!==pt)p.textContent=pt;
   const ok=isFinite(q.c),ct=ok?(q.c>=0?"+":"")+q.c.toFixed(2)+"%":"",cc="c "+(ok?pcol(q.c):"mut");
   if(c.textContent!==ct)c.textContent=ct;if(c.className!==cc)c.className=cc;
+  const dt=wlD(q),dc="d "+(ok?pcol(q.c):"mut");if(dl.textContent!==dt)dl.textContent=dt;if(dl.className!==dc)dl.className=dc;
   if(dir){p.className="p "+(dir>0?"fu":"fd");WLV.fl.push(p)}}
  if(WLV.fl.length&&!WLV.ft)WLV.ft=setTimeout(wlClearFl,700);
  const t=document.querySelector('#rp [data-rt="wl"]');if(t)t.classList.toggle("lv",wlLive())}
@@ -264,8 +267,8 @@ async function wlFetch(){
  const it=WL.filter(x=>x.sym);if(!it.length)return;const now=Date.now(),jobs=[],gate=now<WLV.ban;
  const stale=x=>{const k=x.src+x.sym,q=WP[k];return(!q||now-WLV.lt[x.src]>12000||!(WLV.lt[x.src]>0)||now-q.t>20000)&&!(WLV.bad[k]>now)};   // the coins the stream is already giving are not asked again
  const sp=[...new Set(it.filter(x=>x.src=="spot"&&stale(x)).map(x=>x.sym))],fu=[...new Set(it.filter(x=>x.src=="fut"&&stale(x)).map(x=>x.sym))];
- const one=async(src,s)=>{for(const h of HOSTS[src]){if(Date.now()<WLV.ban)return;const t=await wlGet(h+"/ticker/24hr?symbol="+s);if(t&&t.symbol){wlSet(src,t.symbol,+t.lastPrice,+t.priceChangePercent);return}}WLV.bad[src+s]=Date.now()+12e4};
- if(sp.length&&!gate)jobs.push((async()=>{for(const h of HOSTS.spot){if(Date.now()<WLV.ban)return;const a=await wlGet(h+"/ticker/24hr?symbols="+encodeURIComponent(JSON.stringify(sp)));if(Array.isArray(a)){for(const t of a)wlSet("spot",t.symbol,+t.lastPrice,+t.priceChangePercent);return}}
+ const one=async(src,s)=>{for(const h of HOSTS[src]){if(Date.now()<WLV.ban)return;const t=await wlGet(h+"/ticker/24hr?symbol="+s);if(t&&t.symbol){wlSet(src,t.symbol,+t.lastPrice,+t.priceChangePercent,+t.openPrice);return}}WLV.bad[src+s]=Date.now()+12e4};
+ if(sp.length&&!gate)jobs.push((async()=>{for(const h of HOSTS.spot){if(Date.now()<WLV.ban)return;const a=await wlGet(h+"/ticker/24hr?symbols="+encodeURIComponent(JSON.stringify(sp)));if(Array.isArray(a)){for(const t of a)wlSet("spot",t.symbol,+t.lastPrice,+t.priceChangePercent,+t.openPrice);return}}
   await Promise.all(sp.slice(0,30).map(s=>one("spot",s)))})());   // one wrong name makes the batch fail: ask one by one
  if(!gate)for(const s of fu.slice(0,30))jobs.push(one("fut",s));
  for(const src of[...new Set(it.map(x=>x.src).filter(s=>EX.exOf(s)!="binance"&&EX.ok(s)))])jobs.push((async()=>{await EX.ticks(src);for(const x of it)if(x.src==src){const t=EX.tick(src,x.sym);if(t&&t.p>0)wlSet(src,x.sym,t.p,t.c)}})());   // the other exchanges: the numbers that came with their coin list
