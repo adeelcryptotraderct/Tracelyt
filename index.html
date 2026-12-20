@@ -7178,6 +7178,64 @@ function k(src,sym,tf,limit,end){const a=AD[src];if(!a)return Promise.reject(new
  if(!a.tfm[tf]){const e=new Error(srcName(src)+&quot; has no &quot;+TFN[tf]+&quot; candles&quot;);e.tf=1;return Promise.reject(e)}return a.k(sym,tf,limit,end)}
 const poll=src=>(AD[src]&amp;&amp;AD[src].poll)||3000;
 async function price(src,sym){try{const a=await k(src,sym,&quot;1m&quot;,1);return a.length?a[a.length-1].c:0}catch(e){return 0}}
+// ---------- live streams (WebSocket) ----------
+// An exchange pushes the new price (and mostly the whole forming candle) the moment it happens. live() opens one connection for one coin and one candle size and gives the events to the chart.
+// The chart keeps asking by REST (polling) until the first valid message arrives and again as soon as the stream drops, so a blocked or broken stream can never leave it frozen.
+const WSP={};
+const pbm=u=>{const o={};let i=0;const vi=()=>{let r=0,m=1;for(;;){const b=u[i++];if(b===undefined)throw 0;r+=(b&amp;127)*m;m*=128;if(!(b&amp;128))return r}};   // tiny protobuf reader (MEXC spot sends binary messages)
+ while(i<u.length){const t=vi(),f=Math.floor(t/8),w=t&amp;7;if(w==0)o[f]=vi();else if(w==2){const l=vi();if(i+l>u.length)throw 0;o[f]=u.subarray(i,i+l);i+=l}else if(w==1)i+=8;else if(w==5)i+=4;else throw 0}return o};
+const pbs=b=>b?new TextDecoder().decode(b):&quot;&quot;;
+function cd(tf,t,o,h,l,c,bv,v){o=+o;h=+h;l=+l;c=+c;if(!(t>0&amp;&amp;pos(o)&amp;&amp;pos(h)&amp;&amp;pos(l)&amp;&amp;pos(c)))return null;const ct=tEnd(t,tf);bv=bv>0?+bv:0;v=v>0?+v:bv*c;return{t,o,h,l,c,v,bv,ct,x:ct<Date.now()}}   // same candle shape as the REST adapters
+const cl=a=>a.filter(Boolean).map(c=>({k:c}));
+for(const ty of[&quot;spot&quot;,&quot;fut&quot;]){const src=&quot;bybit:&quot;+ty,cat=ty==&quot;spot&quot;?&quot;spot&quot;:&quot;linear&quot;;
+ WSP[src]={u:[&quot;wss://stream.bybit.com/v5/public/&quot;+cat,&quot;wss://stream.bytick.com/v5/public/&quot;+cat],ms:20000,ping:()=>'{&quot;op&quot;:&quot;ping&quot;}',
+  hello:(s,sym,tf)=>[{op:&quot;subscribe&quot;,args:[&quot;kline.&quot;+AD[s].tfm[tf]+&quot;.&quot;+sym,&quot;tickers.&quot;+sym]}],
+  parse(d,sym,tf){const j=JSON.parse(d),t=j.topic;if(!t)return[];
+   if(t.indexOf(&quot;kline.&quot;)==0)return cl((j.data||[]).map(x=>{const c=cd(tf,+x.start,x.open,x.high,x.low,x.close,x.volume,x.turnover);if(c)c.x=!!x.confirm;return c}));
+   if(t.indexOf(&quot;tickers.&quot;)==0&amp;&amp;j.data&amp;&amp;+j.data.lastPrice>0)return[{p:+j.data.lastPrice,ts:+j.ts||Date.now()}];return[]}}}
+for(const ty of[&quot;spot&quot;,&quot;fut&quot;]){const src=&quot;okx:&quot;+ty;
+ WSP[src]={u:[&quot;wss://ws.okx.com/ws/v5/business&quot;],ms:20000,ping:()=>&quot;ping&quot;,
+  hello:(s,sym,tf)=>{const[b,q]=bq(s,sym);return[{op:&quot;subscribe&quot;,args:[{channel:&quot;candle&quot;+[].concat(AD[s].tfm[tf])[0],instId:b+&quot;-&quot;+q+(ty==&quot;fut&quot;?&quot;-SWAP&quot;:&quot;&quot;)}]}]},
+  parse(d,sym,tf){if(d==&quot;pong&quot;)return[];const j=JSON.parse(d);if(!j.data||!j.arg||!/^candle/.test(j.arg.channel))return[];
+   return cl(j.data.map(x=>{const c=cd(tf,+x[0],x[1],x[2],x[3],x[4],x[5],x[7]);if(c)c.x=x[8]==&quot;1&quot;;return c}))}}}
+const BGW={&quot;1m&quot;:&quot;1m&quot;,&quot;3m&quot;:&quot;3m&quot;,&quot;5m&quot;:&quot;5m&quot;,&quot;15m&quot;:&quot;15m&quot;,&quot;30m&quot;:&quot;30m&quot;,&quot;1h&quot;:&quot;1H&quot;,&quot;4h&quot;:&quot;4H&quot;,&quot;6h&quot;:&quot;6Hutc&quot;,&quot;12h&quot;:&quot;12Hutc&quot;,&quot;1d&quot;:&quot;1Dutc&quot;,&quot;3d&quot;:&quot;3Dutc&quot;,&quot;1w&quot;:&quot;1Wutc&quot;,&quot;1M&quot;:&quot;1Mutc&quot;};
+for(const ty of[&quot;spot&quot;,&quot;fut&quot;]){const src=&quot;bitget:&quot;+ty;
+ WSP[src]={u:[&quot;wss://ws.bitget.com/v2/ws/public&quot;],ms:25000,ping:()=>&quot;ping&quot;,
+  hello:(s,sym,tf)=>BGW[tf]?[{op:&quot;subscribe&quot;,args:[{instType:ty==&quot;spot&quot;?&quot;SPOT&quot;:&quot;USDT-FUTURES&quot;,channel:&quot;candle&quot;+BGW[tf],instId:sym}]}]:null,
+  parse(d,sym,tf){if(d==&quot;pong&quot;)return[];const j=JSON.parse(d);if(!j.data||!j.arg||!/^candle/.test(j.arg.channel))return[];return cl(j.data.map(x=>cd(tf,+x[0],x[1],x[2],x[3],x[4],x[5],x[6])))}}}
+for(const ty of[&quot;spot&quot;,&quot;fut&quot;]){const src=&quot;gate:&quot;+ty,f=ty==&quot;spot&quot;?&quot;spot&quot;:&quot;futures&quot;;
+ WSP[src]={u:[ty==&quot;spot&quot;?&quot;wss://api.gateio.ws/ws/v4/&quot;:&quot;wss://fx-ws.gateio.ws/v4/ws/usdt&quot;],ms:15000,ping:()=>JSON.stringify({time:Math.floor(Date.now()/1e3),channel:f+&quot;.ping&quot;}),
+  hello:(s,sym,tf)=>{const[b,q]=bq(s,sym);return[{time:Math.floor(Date.now()/1e3),channel:f+&quot;.candlesticks&quot;,event:&quot;subscribe&quot;,payload:[AD[s].tfm[tf],b+&quot;_&quot;+q]}]},
+  parse(d,sym,tf){const j=JSON.parse(d);if(j.event!=&quot;update&quot;||j.channel!=f+&quot;.candlesticks&quot;)return[];
+   return cl([].concat(j.result||[]).map(x=>ty==&quot;spot&quot;?cd(tf,+x.t*1e3,x.o,x.h,x.l,x.c,x.a,x.v):cd(tf,+x.t*1e3,x.o,x.h,x.l,x.c,x.v,x.a)))}}}
+WSP[&quot;mexc:fut&quot;]={u:[&quot;wss://contract.mexc.com/edge&quot;],ms:15000,ping:()=>'{&quot;method&quot;:&quot;ping&quot;}',
+ hello:(s,sym,tf)=>{const[b,q]=bq(s,sym);return[{method:&quot;sub.kline&quot;,param:{symbol:b+&quot;_&quot;+q,interval:AD[s].tfm[tf]}}]},
+ parse(d,sym,tf){const j=JSON.parse(d);if(j.channel!=&quot;push.kline&quot;||!j.data)return[];const x=j.data;return cl([cd(tf,+x.t*1e3,x.o,x.h,x.l,x.c,x.q,x.a)])}};
+const MXW={&quot;1m&quot;:&quot;Min1&quot;,&quot;5m&quot;:&quot;Min5&quot;,&quot;15m&quot;:&quot;Min15&quot;,&quot;30m&quot;:&quot;Min30&quot;,&quot;1h&quot;:&quot;Min60&quot;,&quot;4h&quot;:&quot;Hour4&quot;,&quot;8h&quot;:&quot;Hour8&quot;,&quot;1d&quot;:&quot;Day1&quot;,&quot;1w&quot;:&quot;Week1&quot;,&quot;1M&quot;:&quot;Month1&quot;};
+WSP[&quot;mexc:spot&quot;]={u:[&quot;wss://wbs-api.mexc.com/ws&quot;],bin:1,ms:20000,ping:()=>'{&quot;method&quot;:&quot;PING&quot;}',
+ hello:(s,sym,tf)=>MXW[tf]?[{method:&quot;SUBSCRIPTION&quot;,params:[&quot;spot@public.kline.v3.api.pb@&quot;+sym+&quot;@&quot;+MXW[tf]]}]:null,
+ parse(d,sym,tf){if(typeof d==&quot;string&quot;)return[];const b=pbm(new Uint8Array(d))[308];if(!b)return[];const x=pbm(b);return cl([cd(tf,x[2]*1e3,pbs(x[3]),pbs(x[5]),pbs(x[6]),pbs(x[4]),pbs(x[7]),pbs(x[8]))])}};   // fields: 2 start, 3 open, 4 close, 5 high, 6 low, 7 base volume, 8 quote volume
+WSP[&quot;coinbase:spot&quot;]={u:[&quot;wss://ws-feed.exchange.coinbase.com&quot;],px:1,   // Coinbase has no candle stream: only the price comes live, the candle volume still comes from the slower REST check
+ hello:(s,sym)=>{const[b,q]=bq(s,sym);return[{type:&quot;subscribe&quot;,product_ids:[b+&quot;-&quot;+q],channels:[&quot;ticker&quot;,&quot;heartbeat&quot;]}]},
+ parse(d){const j=JSON.parse(d);if(j.type!=&quot;ticker&quot;||!(+j.price>0))return[];return[{p:+j.price,ts:Date.parse(j.time)||Date.now()}]}};
+// live(src,sym,tf,{k:candle=>..,p:(price,time)=>..,up:(isLive,priceOnly)=>..}) returns a stop function, or null when this market has no stream
+function live(src,sym,tf,cb){const sp=WSP[src];if(!sp||typeof WebSocket==&quot;undefined&quot;)return null;let hs=null;try{hs=sp.hello(src,sym,tf)}catch(e){}if(!hs)return null;
+ let dead=0,w=null,rt=0,pt=0,wd=0,nd=0,tries=0,ui=0,dud=0,got=0,lpT=0,lpE=null,lpM=0;
+ const clr=()=>{clearInterval(pt);clearTimeout(wd);clearTimeout(nd)};
+ const px=e=>{const n=Date.now();if(n-lpT>=120){lpT=n;cb.p(e.p,e.ts)}else{lpE=e;if(!lpM)lpM=setTimeout(()=>{lpM=0;if(!dead&amp;&amp;lpE){lpT=Date.now();const x=lpE;lpE=null;cb.p(x.p,x.ts)}},120-(n-lpT))}};   // at most about 8 price updates a second
+ const arm=()=>{clearTimeout(wd);wd=setTimeout(fail,45000)};   // nothing at all (not even the answer to our ping) for 45 s: the connection is dead
+ function fail(){const s=w;if(!s||dead)return;s.onopen=s.onmessage=s.onclose=s.onerror=null;try{s.close()}catch(e){}w=null;clr();if(got){got=0;cb.up(false)}else if(++dud>=3){dead=1;return}
+  ui++;rt=setTimeout(open,Math.min(30000,3000*(++tries)))}
+ function open(){if(dead)return;let s;try{s=new WebSocket(sp.u[ui%sp.u.length])}catch(e){w=null;if(++dud>=3){dead=1;return}ui++;rt=setTimeout(open,Math.min(30000,3000*(++tries)));return}
+  w=s;if(sp.bin)s.binaryType=&quot;arraybuffer&quot;;
+  s.onopen=()=>{try{for(const m of hs)s.send(typeof m==&quot;string&quot;?m:JSON.stringify(m))}catch(e){}
+   if(sp.ping)pt=setInterval(()=>{try{s.send(sp.ping())}catch(e){}},sp.ms||20000);
+   nd=setTimeout(()=>{if(!got)fail()},15000);arm()};   // connected but no valid data within 15 s: give up on this connection (the chart keeps asking by REST)
+  s.onmessage=m=>{if(w!==s)return;arm();let ev;try{ev=sp.parse(m.data,sym,tf)}catch(e){return}
+   for(const e of ev){if(dead)return;if(!got){got=1;dud=0;tries=0;clearTimeout(nd);cb.up(true,!!sp.px)}if(e.k)cb.k(e.k);else px(e)}};
+  s.onclose=()=>{if(w===s)fail()};s.onerror=()=>{if(w===s)fail()}}
+ open();
+ return()=>{dead=1;clearTimeout(rt);clearTimeout(lpM);clr();if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}w=null}}}
 // ---------- coin lists ----------
 const XC=ST(&quot;c.xl&quot;,{}),LP={},LD={},TKT={};
 function take(src,v){NB[src]={};LIST[src]=v.split(&quot;,&quot;).filter(Boolean).map(e=>{const p=e.split(&quot;-&quot;);NB[src][p[0]+p[1]]=[p[0],p[1]];return p[0]+p[1]})}
@@ -7283,7 +7341,7 @@ document.addEventListener(&quot;keydown&quot;,e=>{if(e.defaultPrevented||e.ctrlK
  const t=e.target;if(t&amp;&amp;(t.tagName==&quot;INPUT&quot;||t.tagName==&quot;TEXTAREA&quot;||t.tagName==&quot;SELECT&quot;||t.isContentEditable))return;
  if(typed(e.key))e.preventDefault()});
 sdEvents();tdEvents();
-window.EX={SRCS,EXN,EXO,SUP,ok,exOf,tyOf,isFut,srcName,lbl,split,bq,k,tfOk,nearTf,poll,price,list,ticks,tick,openSearch:sdOpen,openTf:tdOpen,typed,tfParse,mk,AD};
+window.EX={SRCS,EXN,EXO,SUP,ok,exOf,tyOf,isFut,srcName,lbl,split,bq,k,tfOk,nearTf,poll,live,price,list,ticks,tick,openSearch:sdOpen,openTf:tdOpen,typed,tfParse,mk,AD};
 })();
 </script>
 <script>
@@ -7345,12 +7403,24 @@ async function loadOlder(){oldBusy=1;const id=loadId;
  try{const a=sel.src==&quot;idx&quot;?await IDX.older(sel.sym,sel.tf):await getK(sel.src,sel.sym,sel.tf,1000,K[0].t-1);if(id!==loadId)return;const f=a.filter(k=>k.t<K[0].t);if(!f.length)oldDone=true;else{K=f.concat(K);V.vr+=f.length;cmpMore()}}
  catch(e){oldNext=Date.now()+10000}
  finally{oldBusy=0;if(id===loadId)paint()}}
-let idxStop=null;
-function stopLive(){if(idxStop){idxStop();idxStop=null}clearTimeout(wsT);clearInterval(pollT);pollT=0;if(ws){ws.onclose=ws.onmessage=ws.onerror=null;try{ws.close()}catch(e){}ws=null}}
+let idxStop=null,exStop=null,fxT=0,lpAt=0,lpP=0;
+function stopLive(){if(idxStop){idxStop();idxStop=null}if(exStop){exStop();exStop=null}clearTimeout(fxT);clearTimeout(wsT);clearInterval(pollT);pollT=0;if(ws){ws.onclose=ws.onmessage=ws.onerror=null;try{ws.close()}catch(e){}ws=null}}
 function startLive(){
  const key=sel.src+sel.sym+&quot;|&quot;+sel.tf,sym=sel.sym,tf=sel.tf,src=sel.src;liveKey=key;let tries=0;
  if(src==&quot;idx&quot;){setLive(&quot;poll&quot;,&quot;calculating (5s)&quot;);idxStop=IDX.live(sym,tf,a=>{if(liveKey!==key)return;for(const k of a)feed(k)},ok=>{if(liveKey===key)setLive(ok?&quot;ok&quot;:&quot;poll&quot;,ok?&quot;live (5s)&quot;:&quot;offline, trying again&quot;)});return}
- if(EX.exOf(src)!=&quot;binance&quot;){const ms=EX.poll(src);setLive(&quot;poll&quot;,&quot;polling (&quot;+ms/1000+&quot;s)&quot;);pollT=setInterval(async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}},ms);return}   // the other exchanges: ask for the newest candles every few seconds
+ if(EX.exOf(src)!=&quot;binance&quot;){const ms=EX.poll(src);let up=0,pxo=0,lastEv=0;   // the other exchanges: ask for the newest candles every few seconds, and as soon as the exchange's own live stream (WebSocket) delivers, listen to that instead
+  const askNow=async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}};
+  const pollOn=(m,cls,txt)=>{clearInterval(pollT);setLive(cls,txt);pollT=setInterval(askNow,m)};
+  const back=()=>{up=0;pollOn(ms,&quot;poll&quot;,&quot;polling (&quot;+ms/1000+&quot;s)&quot;)};
+  back();
+  exStop=EX.live(src,sym,tf,{
+   k:e=>{if(liveKey!==key)return;lastEv=Date.now();const last=K[K.length-1];if(!last)return;const P=TFMS[tf];
+    if(tf!=&quot;1M&quot;&amp;&amp;P&amp;&amp;(e.t-last.t)%P){if(exStop){exStop();exStop=null}back();return}   // this stream cuts the candles at other times than the list does: go back to asking
+    if(!e.x&amp;&amp;lpP>0&amp;&amp;Date.now()-lpAt<1500){e.c=lpP;if(lpP>e.h)e.h=lpP;if(lpP<e.l)e.l=lpP}   // the exchange's price stream is a little faster than its candle stream: do not jump back
+    feed(e)},
+   p:(p,ts)=>{if(liveKey===key){lastEv=Date.now();livePrice(p,ts,pxo)}},
+   up:(ok,px)=>{if(liveKey!==key)return;if(ok&amp;&amp;!up){   /* a quiet coin: when the stream has said nothing for 8 s, ask by REST as before */ up=1;pxo=px?1:0;if(px)pollOn(8000,&quot;ok&quot;,&quot;live (price)&quot;);else{clearInterval(pollT);setLive(&quot;ok&quot;,&quot;live&quot;);pollT=setInterval(()=>{if(Date.now()-lastEv>8000)askNow()},5000)}}else if(!ok&amp;&amp;up)back()}})||null;
+  return}
  const poll=()=>{if(pollT)return;setLive(&quot;poll&quot;,&quot;polling (5s)&quot;);pollT=setInterval(async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}},5000)};
  const open=()=>{if(liveKey!==key)return;let w;try{w=new WebSocket(WSU[src])}catch(e){return poll()}ws=w;
   w.onopen=()=>{clearInterval(pollT);pollT=0;tries=0;setLive(&quot;ok&quot;,&quot;live&quot;);w.send(JSON.stringify({method:&quot;SUBSCRIBE&quot;,params:[sym.toLowerCase()+&quot;@kline_&quot;+tf],id:1}))};
@@ -7361,9 +7431,15 @@ let need=0;
 function feed(k){const L=K.length;if(!L||MS.rpOn)return;const last=K[L-1];
  if(k.t==last.t)K[L-1]=k;
  else if(k.t>last.t){last.x=true;K.push(k);if(V.vr>=L-1&amp;&amp;V.vr<=L+Math.round(V.n*.3)+1)V.vr+=1}
- else{if(sel.src!=&quot;idx&quot;)return;for(let i=L-2;i>=Math.max(0,L-4);i--)if(K[i].t==k.t){K[i]=k;break}}
+ else{for(let i=L-2;i>=Math.max(0,L-4);i--)if(K[i].t==k.t){K[i]=k;break}if(sel.src!=&quot;idx&quot;){paint();return}}   // an older candle (the one that just closed) gets its final numbers
  if(AL.armed()&amp;&amp;sel.src!=&quot;idx&quot;)AL.tick(sel.src,sel.sym,k.c);
  paint()}
+// a new price from an exchange's live stream: move the close of the forming candle (and open the next candle when the time has come)
+function livePrice(p,ts,pxo){const L=K.length;if(!L||MS.rpOn||!(p>0))return;const last=K[L-1];if(Math.abs(p/last.c-1)>.2)return;lpAt=Date.now();lpP=p;
+ const P=TFMS[sel.tf],dl=pxo?0:2500;   // an exchange with candle messages opens the next candle itself: wait a moment for that first
+ if(sel.tf!=&quot;1M&quot;&amp;&amp;P&amp;&amp;ts>=last.t+P+dl){const one=ts<last.t+2*P+dl;if(one)feed({t:last.t+P,o:p,h:p,l:p,c:p,v:0,bv:0,ct:last.t+2*P-1,x:false});fixTail(one?1500:0);return}
+ if(p==last.c)return;const k=Object.assign({},last);k.c=p;if(p>k.h)k.h=p;if(p<k.l)k.l=p;feed(k)}
+function fixTail(ms){const key=liveKey,src=sel.src,sym=sel.sym,tf=sel.tf;clearTimeout(fxT);fxT=setTimeout(async()=>{try{const a=await getK(src,sym,tf,4);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}},ms)}   // after a candle was opened by a price: ask the exchange for the exact numbers
 // ---------- the coin list ----------
 const LC=ST(&quot;c.ls2&quot;,{});let LIST={spot:(LC.spot&amp;&amp;LC.spot.v)||[],fut:(LC.fut&amp;&amp;LC.fut.v)||[],idx:IDX.syms};for(const s of EX.SRCS)if(!LIST[s])LIST[s]=[];
 async function loadList(src){if(src==&quot;idx&quot;||EX.exOf(src)!=&quot;binance&quot;)return;const c=LC[src];if(c&amp;&amp;c.v&amp;&amp;c.v.length&amp;&amp;Date.now()-c.at<216e5)return;

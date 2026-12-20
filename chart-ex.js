@@ -104,6 +104,64 @@ function k(src,sym,tf,limit,end){const a=AD[src];if(!a)return Promise.reject(new
  if(!a.tfm[tf]){const e=new Error(srcName(src)+" has no "+TFN[tf]+" candles");e.tf=1;return Promise.reject(e)}return a.k(sym,tf,limit,end)}
 const poll=src=>(AD[src]&&AD[src].poll)||3000;
 async function price(src,sym){try{const a=await k(src,sym,"1m",1);return a.length?a[a.length-1].c:0}catch(e){return 0}}
+// ---------- live streams (WebSocket) ----------
+// An exchange pushes the new price (and mostly the whole forming candle) the moment it happens. live() opens one connection for one coin and one candle size and gives the events to the chart.
+// The chart keeps asking by REST (polling) until the first valid message arrives and again as soon as the stream drops, so a blocked or broken stream can never leave it frozen.
+const WSP={};
+const pbm=u=>{const o={};let i=0;const vi=()=>{let r=0,m=1;for(;;){const b=u[i++];if(b===undefined)throw 0;r+=(b&127)*m;m*=128;if(!(b&128))return r}};   // tiny protobuf reader (MEXC spot sends binary messages)
+ while(i<u.length){const t=vi(),f=Math.floor(t/8),w=t&7;if(w==0)o[f]=vi();else if(w==2){const l=vi();if(i+l>u.length)throw 0;o[f]=u.subarray(i,i+l);i+=l}else if(w==1)i+=8;else if(w==5)i+=4;else throw 0}return o};
+const pbs=b=>b?new TextDecoder().decode(b):"";
+function cd(tf,t,o,h,l,c,bv,v){o=+o;h=+h;l=+l;c=+c;if(!(t>0&&pos(o)&&pos(h)&&pos(l)&&pos(c)))return null;const ct=tEnd(t,tf);bv=bv>0?+bv:0;v=v>0?+v:bv*c;return{t,o,h,l,c,v,bv,ct,x:ct<Date.now()}}   // same candle shape as the REST adapters
+const cl=a=>a.filter(Boolean).map(c=>({k:c}));
+for(const ty of["spot","fut"]){const src="bybit:"+ty,cat=ty=="spot"?"spot":"linear";
+ WSP[src]={u:["wss://stream.bybit.com/v5/public/"+cat,"wss://stream.bytick.com/v5/public/"+cat],ms:20000,ping:()=>'{"op":"ping"}',
+  hello:(s,sym,tf)=>[{op:"subscribe",args:["kline."+AD[s].tfm[tf]+"."+sym,"tickers."+sym]}],
+  parse(d,sym,tf){const j=JSON.parse(d),t=j.topic;if(!t)return[];
+   if(t.indexOf("kline.")==0)return cl((j.data||[]).map(x=>{const c=cd(tf,+x.start,x.open,x.high,x.low,x.close,x.volume,x.turnover);if(c)c.x=!!x.confirm;return c}));
+   if(t.indexOf("tickers.")==0&&j.data&&+j.data.lastPrice>0)return[{p:+j.data.lastPrice,ts:+j.ts||Date.now()}];return[]}}}
+for(const ty of["spot","fut"]){const src="okx:"+ty;
+ WSP[src]={u:["wss://ws.okx.com/ws/v5/business"],ms:20000,ping:()=>"ping",
+  hello:(s,sym,tf)=>{const[b,q]=bq(s,sym);return[{op:"subscribe",args:[{channel:"candle"+[].concat(AD[s].tfm[tf])[0],instId:b+"-"+q+(ty=="fut"?"-SWAP":"")}]}]},
+  parse(d,sym,tf){if(d=="pong")return[];const j=JSON.parse(d);if(!j.data||!j.arg||!/^candle/.test(j.arg.channel))return[];
+   return cl(j.data.map(x=>{const c=cd(tf,+x[0],x[1],x[2],x[3],x[4],x[5],x[7]);if(c)c.x=x[8]=="1";return c}))}}}
+const BGW={"1m":"1m","3m":"3m","5m":"5m","15m":"15m","30m":"30m","1h":"1H","4h":"4H","6h":"6Hutc","12h":"12Hutc","1d":"1Dutc","3d":"3Dutc","1w":"1Wutc","1M":"1Mutc"};
+for(const ty of["spot","fut"]){const src="bitget:"+ty;
+ WSP[src]={u:["wss://ws.bitget.com/v2/ws/public"],ms:25000,ping:()=>"ping",
+  hello:(s,sym,tf)=>BGW[tf]?[{op:"subscribe",args:[{instType:ty=="spot"?"SPOT":"USDT-FUTURES",channel:"candle"+BGW[tf],instId:sym}]}]:null,
+  parse(d,sym,tf){if(d=="pong")return[];const j=JSON.parse(d);if(!j.data||!j.arg||!/^candle/.test(j.arg.channel))return[];return cl(j.data.map(x=>cd(tf,+x[0],x[1],x[2],x[3],x[4],x[5],x[6])))}}}
+for(const ty of["spot","fut"]){const src="gate:"+ty,f=ty=="spot"?"spot":"futures";
+ WSP[src]={u:[ty=="spot"?"wss://api.gateio.ws/ws/v4/":"wss://fx-ws.gateio.ws/v4/ws/usdt"],ms:15000,ping:()=>JSON.stringify({time:Math.floor(Date.now()/1e3),channel:f+".ping"}),
+  hello:(s,sym,tf)=>{const[b,q]=bq(s,sym);return[{time:Math.floor(Date.now()/1e3),channel:f+".candlesticks",event:"subscribe",payload:[AD[s].tfm[tf],b+"_"+q]}]},
+  parse(d,sym,tf){const j=JSON.parse(d);if(j.event!="update"||j.channel!=f+".candlesticks")return[];
+   return cl([].concat(j.result||[]).map(x=>ty=="spot"?cd(tf,+x.t*1e3,x.o,x.h,x.l,x.c,x.a,x.v):cd(tf,+x.t*1e3,x.o,x.h,x.l,x.c,x.v,x.a)))}}}
+WSP["mexc:fut"]={u:["wss://contract.mexc.com/edge"],ms:15000,ping:()=>'{"method":"ping"}',
+ hello:(s,sym,tf)=>{const[b,q]=bq(s,sym);return[{method:"sub.kline",param:{symbol:b+"_"+q,interval:AD[s].tfm[tf]}}]},
+ parse(d,sym,tf){const j=JSON.parse(d);if(j.channel!="push.kline"||!j.data)return[];const x=j.data;return cl([cd(tf,+x.t*1e3,x.o,x.h,x.l,x.c,x.q,x.a)])}};
+const MXW={"1m":"Min1","5m":"Min5","15m":"Min15","30m":"Min30","1h":"Min60","4h":"Hour4","8h":"Hour8","1d":"Day1","1w":"Week1","1M":"Month1"};
+WSP["mexc:spot"]={u:["wss://wbs-api.mexc.com/ws"],bin:1,ms:20000,ping:()=>'{"method":"PING"}',
+ hello:(s,sym,tf)=>MXW[tf]?[{method:"SUBSCRIPTION",params:["spot@public.kline.v3.api.pb@"+sym+"@"+MXW[tf]]}]:null,
+ parse(d,sym,tf){if(typeof d=="string")return[];const b=pbm(new Uint8Array(d))[308];if(!b)return[];const x=pbm(b);return cl([cd(tf,x[2]*1e3,pbs(x[3]),pbs(x[5]),pbs(x[6]),pbs(x[4]),pbs(x[7]),pbs(x[8]))])}};   // fields: 2 start, 3 open, 4 close, 5 high, 6 low, 7 base volume, 8 quote volume
+WSP["coinbase:spot"]={u:["wss://ws-feed.exchange.coinbase.com"],px:1,   // Coinbase has no candle stream: only the price comes live, the candle volume still comes from the slower REST check
+ hello:(s,sym)=>{const[b,q]=bq(s,sym);return[{type:"subscribe",product_ids:[b+"-"+q],channels:["ticker","heartbeat"]}]},
+ parse(d){const j=JSON.parse(d);if(j.type!="ticker"||!(+j.price>0))return[];return[{p:+j.price,ts:Date.parse(j.time)||Date.now()}]}};
+// live(src,sym,tf,{k:candle=>..,p:(price,time)=>..,up:(isLive,priceOnly)=>..}) returns a stop function, or null when this market has no stream
+function live(src,sym,tf,cb){const sp=WSP[src];if(!sp||typeof WebSocket=="undefined")return null;let hs=null;try{hs=sp.hello(src,sym,tf)}catch(e){}if(!hs)return null;
+ let dead=0,w=null,rt=0,pt=0,wd=0,nd=0,tries=0,ui=0,dud=0,got=0,lpT=0,lpE=null,lpM=0;
+ const clr=()=>{clearInterval(pt);clearTimeout(wd);clearTimeout(nd)};
+ const px=e=>{const n=Date.now();if(n-lpT>=120){lpT=n;cb.p(e.p,e.ts)}else{lpE=e;if(!lpM)lpM=setTimeout(()=>{lpM=0;if(!dead&&lpE){lpT=Date.now();const x=lpE;lpE=null;cb.p(x.p,x.ts)}},120-(n-lpT))}};   // at most about 8 price updates a second
+ const arm=()=>{clearTimeout(wd);wd=setTimeout(fail,45000)};   // nothing at all (not even the answer to our ping) for 45 s: the connection is dead
+ function fail(){const s=w;if(!s||dead)return;s.onopen=s.onmessage=s.onclose=s.onerror=null;try{s.close()}catch(e){}w=null;clr();if(got){got=0;cb.up(false)}else if(++dud>=3){dead=1;return}
+  ui++;rt=setTimeout(open,Math.min(30000,3000*(++tries)))}
+ function open(){if(dead)return;let s;try{s=new WebSocket(sp.u[ui%sp.u.length])}catch(e){w=null;if(++dud>=3){dead=1;return}ui++;rt=setTimeout(open,Math.min(30000,3000*(++tries)));return}
+  w=s;if(sp.bin)s.binaryType="arraybuffer";
+  s.onopen=()=>{try{for(const m of hs)s.send(typeof m=="string"?m:JSON.stringify(m))}catch(e){}
+   if(sp.ping)pt=setInterval(()=>{try{s.send(sp.ping())}catch(e){}},sp.ms||20000);
+   nd=setTimeout(()=>{if(!got)fail()},15000);arm()};   // connected but no valid data within 15 s: give up on this connection (the chart keeps asking by REST)
+  s.onmessage=m=>{if(w!==s)return;arm();let ev;try{ev=sp.parse(m.data,sym,tf)}catch(e){return}
+   for(const e of ev){if(dead)return;if(!got){got=1;dud=0;tries=0;clearTimeout(nd);cb.up(true,!!sp.px)}if(e.k)cb.k(e.k);else px(e)}};
+  s.onclose=()=>{if(w===s)fail()};s.onerror=()=>{if(w===s)fail()}}
+ open();
+ return()=>{dead=1;clearTimeout(rt);clearTimeout(lpM);clr();if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}w=null}}}
 // ---------- coin lists ----------
 const XC=ST("c.xl",{}),LP={},LD={},TKT={};
 function take(src,v){NB[src]={};LIST[src]=v.split(",").filter(Boolean).map(e=>{const p=e.split("-");NB[src][p[0]+p[1]]=[p[0],p[1]];return p[0]+p[1]})}
@@ -209,5 +267,5 @@ document.addEventListener("keydown",e=>{if(e.defaultPrevented||e.ctrlKey||e.meta
  const t=e.target;if(t&&(t.tagName=="INPUT"||t.tagName=="TEXTAREA"||t.tagName=="SELECT"||t.isContentEditable))return;
  if(typed(e.key))e.preventDefault()});
 sdEvents();tdEvents();
-window.EX={SRCS,EXN,EXO,SUP,ok,exOf,tyOf,isFut,srcName,lbl,split,bq,k,tfOk,nearTf,poll,price,list,ticks,tick,openSearch:sdOpen,openTf:tdOpen,typed,tfParse,mk,AD};
+window.EX={SRCS,EXN,EXO,SUP,ok,exOf,tyOf,isFut,srcName,lbl,split,bq,k,tfOk,nearTf,poll,live,price,list,ticks,tick,openSearch:sdOpen,openTf:tdOpen,typed,tfParse,mk,AD};
 })();

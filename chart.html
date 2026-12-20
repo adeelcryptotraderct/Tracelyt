@@ -513,12 +513,24 @@ async function loadOlder(){oldBusy=1;const id=loadId;
  try{const a=sel.src=="idx"?await IDX.older(sel.sym,sel.tf):await getK(sel.src,sel.sym,sel.tf,1000,K[0].t-1);if(id!==loadId)return;const f=a.filter(k=>k.t<K[0].t);if(!f.length)oldDone=true;else{K=f.concat(K);V.vr+=f.length;cmpMore()}}
  catch(e){oldNext=Date.now()+10000}
  finally{oldBusy=0;if(id===loadId)paint()}}
-let idxStop=null;
-function stopLive(){if(idxStop){idxStop();idxStop=null}clearTimeout(wsT);clearInterval(pollT);pollT=0;if(ws){ws.onclose=ws.onmessage=ws.onerror=null;try{ws.close()}catch(e){}ws=null}}
+let idxStop=null,exStop=null,fxT=0,lpAt=0,lpP=0;
+function stopLive(){if(idxStop){idxStop();idxStop=null}if(exStop){exStop();exStop=null}clearTimeout(fxT);clearTimeout(wsT);clearInterval(pollT);pollT=0;if(ws){ws.onclose=ws.onmessage=ws.onerror=null;try{ws.close()}catch(e){}ws=null}}
 function startLive(){
  const key=sel.src+sel.sym+"|"+sel.tf,sym=sel.sym,tf=sel.tf,src=sel.src;liveKey=key;let tries=0;
  if(src=="idx"){setLive("poll","calculating (5s)");idxStop=IDX.live(sym,tf,a=>{if(liveKey!==key)return;for(const k of a)feed(k)},ok=>{if(liveKey===key)setLive(ok?"ok":"poll",ok?"live (5s)":"offline, trying again")});return}
- if(EX.exOf(src)!="binance"){const ms=EX.poll(src);setLive("poll","polling ("+ms/1000+"s)");pollT=setInterval(async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}},ms);return}   // the other exchanges: ask for the newest candles every few seconds
+ if(EX.exOf(src)!="binance"){const ms=EX.poll(src);let up=0,pxo=0,lastEv=0;   // the other exchanges: ask for the newest candles every few seconds, and as soon as the exchange's own live stream (WebSocket) delivers, listen to that instead
+  const askNow=async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}};
+  const pollOn=(m,cls,txt)=>{clearInterval(pollT);setLive(cls,txt);pollT=setInterval(askNow,m)};
+  const back=()=>{up=0;pollOn(ms,"poll","polling ("+ms/1000+"s)")};
+  back();
+  exStop=EX.live(src,sym,tf,{
+   k:e=>{if(liveKey!==key)return;lastEv=Date.now();const last=K[K.length-1];if(!last)return;const P=TFMS[tf];
+    if(tf!="1M"&&P&&(e.t-last.t)%P){if(exStop){exStop();exStop=null}back();return}   // this stream cuts the candles at other times than the list does: go back to asking
+    if(!e.x&&lpP>0&&Date.now()-lpAt<1500){e.c=lpP;if(lpP>e.h)e.h=lpP;if(lpP<e.l)e.l=lpP}   // the exchange's price stream is a little faster than its candle stream: do not jump back
+    feed(e)},
+   p:(p,ts)=>{if(liveKey===key){lastEv=Date.now();livePrice(p,ts,pxo)}},
+   up:(ok,px)=>{if(liveKey!==key)return;if(ok&&!up){   /* a quiet coin: when the stream has said nothing for 8 s, ask by REST as before */ up=1;pxo=px?1:0;if(px)pollOn(8000,"ok","live (price)");else{clearInterval(pollT);setLive("ok","live");pollT=setInterval(()=>{if(Date.now()-lastEv>8000)askNow()},5000)}}else if(!ok&&up)back()}})||null;
+  return}
  const poll=()=>{if(pollT)return;setLive("poll","polling (5s)");pollT=setInterval(async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}},5000)};
  const open=()=>{if(liveKey!==key)return;let w;try{w=new WebSocket(WSU[src])}catch(e){return poll()}ws=w;
   w.onopen=()=>{clearInterval(pollT);pollT=0;tries=0;setLive("ok","live");w.send(JSON.stringify({method:"SUBSCRIBE",params:[sym.toLowerCase()+"@kline_"+tf],id:1}))};
@@ -529,9 +541,15 @@ let need=0;
 function feed(k){const L=K.length;if(!L||MS.rpOn)return;const last=K[L-1];
  if(k.t==last.t)K[L-1]=k;
  else if(k.t>last.t){last.x=true;K.push(k);if(V.vr>=L-1&&V.vr<=L+Math.round(V.n*.3)+1)V.vr+=1}
- else{if(sel.src!="idx")return;for(let i=L-2;i>=Math.max(0,L-4);i--)if(K[i].t==k.t){K[i]=k;break}}
+ else{for(let i=L-2;i>=Math.max(0,L-4);i--)if(K[i].t==k.t){K[i]=k;break}if(sel.src!="idx"){paint();return}}   // an older candle (the one that just closed) gets its final numbers
  if(AL.armed()&&sel.src!="idx")AL.tick(sel.src,sel.sym,k.c);
  paint()}
+// a new price from an exchange's live stream: move the close of the forming candle (and open the next candle when the time has come)
+function livePrice(p,ts,pxo){const L=K.length;if(!L||MS.rpOn||!(p>0))return;const last=K[L-1];if(Math.abs(p/last.c-1)>.2)return;lpAt=Date.now();lpP=p;
+ const P=TFMS[sel.tf],dl=pxo?0:2500;   // an exchange with candle messages opens the next candle itself: wait a moment for that first
+ if(sel.tf!="1M"&&P&&ts>=last.t+P+dl){const one=ts<last.t+2*P+dl;if(one)feed({t:last.t+P,o:p,h:p,l:p,c:p,v:0,bv:0,ct:last.t+2*P-1,x:false});fixTail(one?1500:0);return}
+ if(p==last.c)return;const k=Object.assign({},last);k.c=p;if(p>k.h)k.h=p;if(p<k.l)k.l=p;feed(k)}
+function fixTail(ms){const key=liveKey,src=sel.src,sym=sel.sym,tf=sel.tf;clearTimeout(fxT);fxT=setTimeout(async()=>{try{const a=await getK(src,sym,tf,4);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}},ms)}   // after a candle was opened by a price: ask the exchange for the exact numbers
 // ---------- the coin list ----------
 const LC=ST("c.ls2",{});let LIST={spot:(LC.spot&&LC.spot.v)||[],fut:(LC.fut&&LC.fut.v)||[],idx:IDX.syms};for(const s of EX.SRCS)if(!LIST[s])LIST[s]=[];
 async function loadList(src){if(src=="idx"||EX.exOf(src)!="binance")return;const c=LC[src];if(c&&c.v&&c.v.length&&Date.now()-c.at<216e5)return;
