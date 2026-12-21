@@ -3,8 +3,8 @@
 // "fut" always means a perpetual contract. A coin keeps its plain name (BTCUSDT) and is shown as BTCUSDT.P on a perpetual.
 (function(){
 "use strict";
-const EXN={binance:"Binance",okx:"OKX",bybit:"Bybit",kucoin:"KuCoin",mexc:"MEXC",coinbase:"Coinbase",bitget:"Bitget",gate:"Gate"},EXO=Object.keys(EXN);
-const SUP={binance:["spot","fut"],okx:["spot","fut"],bybit:["spot","fut"],kucoin:["spot"],mexc:["spot","fut"],coinbase:["spot"],bitget:["spot","fut"],gate:["spot","fut"]};
+const EXN={binance:"Binance",okx:"OKX",bybit:"Bybit",coinbase:"Coinbase",bitget:"Bitget",gate:"Gate"},EXO=Object.keys(EXN);
+const SUP={binance:["spot","fut"],okx:["spot","fut"],bybit:["spot","fut"],coinbase:["spot"],bitget:["spot","fut"],gate:["spot","fut"]};
 const mk=(ex,ty)=>ex=="binance"?ty:ex+":"+ty,SRCS=[];for(const ex of EXO)for(const ty of SUP[ex])SRCS.push(mk(ex,ty));
 const exOf=s=>s=="idx"?"idx":s.indexOf(":")<0?"binance":s.split(":")[0],tyOf=s=>s=="idx"?"idx":/fut$/.test(s)?"fut":"spot",isFut=s=>tyOf(s)=="fut",ok=s=>s=="idx"||SRCS.includes(s);   // (SRCOK in chart-core.js is the same list, known before this file loads)
 const srcName=s=>s=="idx"?"Tracelyt market charts":EXN[exOf(s)]+(isFut(s)?" Perpetual":" Spot");
@@ -49,23 +49,6 @@ for(const ty of["spot","fut"]){const sw=ty=="fut"?"-SWAP":"",id=(src,sym)=>{cons
   async list(){const j=await jf(OKH+"/market/tickers?instType="+(ty=="fut"?"SWAP":"SPOT"));if(j.code!=="0")throw apiErr(j.msg);const o=[];
    for(const x of j.data||[]){const p=String(x.instId).split("-");if(ty=="fut"){if(p.length!=3||p[2]!="SWAP"||!(p[1]=="USDT"||p[1]=="USDC"))continue}else if(p.length!=2)continue;
     o.push({s:p[0]+p[1],b:p[0],q:p[1],p:+x.last,c:(+x.last-+x.open24h)/+x.open24h*100,h:+x.high24h,l:+x.low24h,v:ty=="spot"?+x.volCcy24h:undefined})}return o}}}
-const KUH="https://api.kucoin.com/api/v1";
-AD["kucoin:spot"]={tfm:{"1m":"1min","3m":"3min","5m":"5min","15m":"15min","30m":"30min","1h":"1hour","2h":"2hour","4h":"4hour","6h":"6hour","8h":"8hour","12h":"12hour","1d":"1day","1w":"1week","1M":"1month"},poll:5000,
- async k(sym,tf,limit,end){const[b,q]=bq("kucoin:spot",sym),e=Math.floor((end?end+1:Date.now())/1e3)+1,s=e-Math.min(limit,1500)*tfSec(tf);
-  const j=await jf(KUH+"/market/candles?type="+this.tfm[tf]+"&symbol="+b+"-"+q+"&startAt="+s+"&endAt="+e);if(j.code!=="200000")throw apiErr(j.msg||j.code);
-  return fin((j.data||[]).map(x=>({t:+x[0]*1e3,o:+x[1],c:+x[2],h:+x[3],l:+x[4],bv:+x[5],v:+x[6]})),tf,limit)},
- async list(){const j=await jf(KUH+"/market/allTickers");if(j.code!=="200000")throw apiErr(j.msg);const o=[];
-  for(const x of j.data&&j.data.ticker||[]){const p=String(x.symbol).split("-");if(p.length!=2)continue;o.push({s:p[0]+p[1],b:p[0],q:p[1],p:+x.last,c:+x.changeRate*100,h:+x.high,l:+x.low,v:+x.volValue})}return o}};
-AD["mexc:spot"]={tfm:{"1m":"1m","5m":"5m","15m":"15m","30m":"30m","1h":"60m","4h":"4h","8h":"8h","1d":"1d","1w":"1W","1M":"1M"},poll:3000,
- async k(sym,tf,limit,end){const j=await jf("https://api.mexc.com/api/v3/klines?symbol="+sym+"&interval="+this.tfm[tf]+"&limit="+Math.min(limit,1000)+(end?"&endTime="+end:""));if(!Array.isArray(j))throw apiErr(j&&j.msg);
-  return fin(j.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],bv:+x[5],v:+x[7]})),tf,limit)},
- async list(){const j=await jf("https://api.mexc.com/api/v3/ticker/price");if(!Array.isArray(j))throw apiErr(j&&j.msg);return j.filter(x=>/^[A-Z0-9]+$/.test(x.symbol)).map(x=>({s:x.symbol,p:+x.price}))}};
-AD["mexc:fut"]={tfm:{"1m":"Min1","5m":"Min5","15m":"Min15","30m":"Min30","1h":"Min60","4h":"Hour4","8h":"Hour8","1d":"Day1","1w":"Week1","1M":"Month1"},poll:3000,
- async k(sym,tf,limit,end){const[b,q]=bq("mexc:fut",sym),e=Math.floor((end?end+1:Date.now())/1e3)+1,s=e-Math.min(limit,2000)*tfSec(tf);
-  const j=await jf("https://contract.mexc.com/api/v1/contract/kline/"+b+"_"+q+"?interval="+this.tfm[tf]+"&start="+s+"&end="+e);if(!j||!j.success||!j.data||!Array.isArray(j.data.time))throw apiErr(j&&j.message||"no candles");
-  const d=j.data;return fin(d.time.map((t,i)=>({t:t*1e3,o:+d.open[i],h:+d.high[i],l:+d.low[i],c:+d.close[i],bv:+d.vol[i],v:+d.amount[i]})),tf,limit)},
- async list(){const j=await jf("https://contract.mexc.com/api/v1/contract/ticker");if(!j||!Array.isArray(j.data))throw apiErr(j&&j.message);const o=[];
-  for(const x of j.data){const p=String(x.symbol).split("_");if(p.length!=2||!(p[1]=="USDT"||p[1]=="USDC"))continue;o.push({s:p[0]+p[1],b:p[0],q:p[1],p:+x.lastPrice})}return o}};
 const BGH="https://api.bitget.com/api/v2";
 const BGS={"1m":"1min","3m":"3min","5m":"5min","15m":"15min","30m":"30min","1h":"1h","4h":"4h","6h":["6Hutc","6h"],"12h":["12Hutc","12h"],"1d":["1Dutc","1day"],"3d":["3Dutc","3day"],"1w":["1Wutc","1week"],"1M":["1Mutc","1M"]};
 const BGF={"1m":"1m","3m":"3m","5m":"5m","15m":"15m","30m":"30m","1h":"1H","4h":"4H","6h":["6Hutc","6H"],"12h":["12Hutc","12H"],"1d":["1Dutc","1D"],"3d":["3Dutc","3D"],"1w":["1Wutc","1W"],"1M":["1Mutc","1M"]};
@@ -108,9 +91,6 @@ async function price(src,sym){try{const a=await k(src,sym,"1m",1);return a.lengt
 // An exchange pushes the new price (and mostly the whole forming candle) the moment it happens. live() opens one connection for one coin and one candle size and gives the events to the chart.
 // The chart keeps asking by REST (polling) until the first valid message arrives and again as soon as the stream drops, so a blocked or broken stream can never leave it frozen.
 const WSP={};
-const pbm=u=>{const o={};let i=0;const vi=()=>{let r=0,m=1;for(;;){const b=u[i++];if(b===undefined)throw 0;r+=(b&127)*m;m*=128;if(!(b&128))return r}};   // tiny protobuf reader (MEXC spot sends binary messages)
- while(i<u.length){const t=vi(),f=Math.floor(t/8),w=t&7;if(w==0)o[f]=vi();else if(w==2){const l=vi();if(i+l>u.length)throw 0;o[f]=u.subarray(i,i+l);i+=l}else if(w==1)i+=8;else if(w==5)i+=4;else throw 0}return o};
-const pbs=b=>b?new TextDecoder().decode(b):"";
 function cd(tf,t,o,h,l,c,bv,v){o=+o;h=+h;l=+l;c=+c;if(!(t>0&&pos(o)&&pos(h)&&pos(l)&&pos(c)))return null;const ct=tEnd(t,tf);bv=bv>0?+bv:0;v=v>0?+v:bv*c;return{t,o,h,l,c,v,bv,ct,x:ct<Date.now()}}   // same candle shape as the REST adapters
 const cl=a=>a.filter(Boolean).map(c=>({k:c}));
 for(const ty of["spot","fut"]){const src="bybit:"+ty,cat=ty=="spot"?"spot":"linear";
@@ -134,13 +114,6 @@ for(const ty of["spot","fut"]){const src="gate:"+ty,f=ty=="spot"?"spot":"futures
   hello:(s,sym,tf)=>{const[b,q]=bq(s,sym);return[{time:Math.floor(Date.now()/1e3),channel:f+".candlesticks",event:"subscribe",payload:[AD[s].tfm[tf],b+"_"+q]}]},
   parse(d,sym,tf){const j=JSON.parse(d);if(j.event!="update"||j.channel!=f+".candlesticks")return[];
    return cl([].concat(j.result||[]).map(x=>ty=="spot"?cd(tf,+x.t*1e3,x.o,x.h,x.l,x.c,x.a,x.v):cd(tf,+x.t*1e3,x.o,x.h,x.l,x.c,x.v,x.a)))}}}
-WSP["mexc:fut"]={u:["wss://contract.mexc.com/edge"],ms:15000,ping:()=>'{"method":"ping"}',
- hello:(s,sym,tf)=>{const[b,q]=bq(s,sym);return[{method:"sub.kline",param:{symbol:b+"_"+q,interval:AD[s].tfm[tf]}}]},
- parse(d,sym,tf){const j=JSON.parse(d);if(j.channel!="push.kline"||!j.data)return[];const x=j.data;return cl([cd(tf,+x.t*1e3,x.o,x.h,x.l,x.c,x.q,x.a)])}};
-const MXW={"1m":"Min1","5m":"Min5","15m":"Min15","30m":"Min30","1h":"Min60","4h":"Hour4","8h":"Hour8","1d":"Day1","1w":"Week1","1M":"Month1"};
-WSP["mexc:spot"]={u:["wss://wbs-api.mexc.com/ws"],bin:1,ms:20000,ping:()=>'{"method":"PING"}',
- hello:(s,sym,tf)=>MXW[tf]?[{method:"SUBSCRIPTION",params:["spot@public.kline.v3.api.pb@"+sym+"@"+MXW[tf]]}]:null,
- parse(d,sym,tf){if(typeof d=="string")return[];const b=pbm(new Uint8Array(d))[308];if(!b)return[];const x=pbm(b);return cl([cd(tf,x[2]*1e3,pbs(x[3]),pbs(x[5]),pbs(x[6]),pbs(x[4]),pbs(x[7]),pbs(x[8]))])}};   // fields: 2 start, 3 open, 4 close, 5 high, 6 low, 7 base volume, 8 quote volume
 WSP["coinbase:spot"]={u:["wss://ws-feed.exchange.coinbase.com"],px:1,   // Coinbase has no candle stream: only the price comes live, the candle volume still comes from the slower REST check
  hello:(s,sym)=>{const[b,q]=bq(s,sym);return[{type:"subscribe",product_ids:[b+"-"+q],channels:["ticker","heartbeat"]}]},
  parse(d){const j=JSON.parse(d);if(j.type!="ticker"||!(+j.price>0))return[];return[{p:+j.price,ts:Date.parse(j.time)||Date.now()}]}};

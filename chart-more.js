@@ -224,14 +224,24 @@ function rpWl(){const L=$("wll");if(!L||WD.s&&WD.s.go)return;
 // ---- live prices for the favourites list, like a TradingView watchlist: one websocket per Binance market (spot, perpetual) for all the coins in the list.
 // The other exchanges and any coin the stream has not covered are asked over the normal way every few seconds, with a time limit so one slow answer can never freeze the list.
 let WSEQ=0;
-function wlSet(src,sym,p,c,op){if(!(p>0))return;const k=src+sym,o=WP[k],cc=isFinite(c)?c:(o?o.c:NaN);WP[k]={p,c:cc,d:op>0?p-op:(isFinite(cc)?p-p/(1+cc/100):NaN),t:Date.now(),v:++WSEQ}}
+// The % and the dollar change of a row are counted from the start of today's daily candle: 05:00 AM in Pakistan, which is 00:00 UTC, when the exchanges begin their day
+// (the same as the Chg column of TradingView). The last 24 hours of the exchange are kept as c24 and d24 and are shown only if the day open cannot be loaded.
+// DO[key]={o,day}: the price at the start of today. DOF[key]: the exchange did not answer, do not ask again before this time.
+const DO={},DOF={},wlDay=()=>Math.floor(Date.now()/864e5),wlRef=k=>{const d=DO[k];return d&&d.day==wlDay()?d.o:0};
+function wlSet(src,sym,p,c,op,own){if(!(p>0))return;const k=src+sym,o=WP[k],cc=isFinite(c)?c:(o?o.c24:NaN);
+ WP[k]={p,c24:cc,d24:op>0?p-op:(isFinite(cc)?p-p/(1+cc/100):NaN),own:!!own,t:Date.now(),v:++WSEQ};wlCalc(k)}
+function wlCalc(k){const q=WP[k];if(!q)return;const r=q.own?0:wlRef(k);
+ if(r>0){q.c=(q.p-r)/r*100;q.d=q.p-r}   // since the day opened
+ else if(q.own||DOF[k]>Date.now()){q.c=q.c24;q.d=q.d24}   // the market charts bring their own day numbers; a coin whose day open could not be loaded shows the 24 hour change until it can
+ else{q.c=NaN;q.d=NaN}}   // the day open is on its way: price only for a moment
+function wlRe(k){const q=WP[k];if(q){wlCalc(k);q.v=++WSEQ}}
 // the change in dollars (like the Chg column of a TradingView watchlist), written with the same number of decimals as the price
 // the price of a row is written for that coin (or market chart) itself, never in the style of the chart that is open: with USDT.D open it used to get a % after it
 const wlN=(src,sym,v)=>src=="idx"?(IDX.has(sym)?IDX.fmt(sym).tag(v):String(v)):nfc(v);
 function wlD(q,x){if(!q||!isFinite(q.d))return"";const sg=q.d<0?"-":"+",v=Math.abs(q.d);
  if(x&&x.src=="idx"){return IDX.kind(x.sym)=="cap"?sg+IDX.fmt(x.sym).tag(v):sg+v.toFixed(2)}   // a size: +23.45B, a share of the market: +0.12 (points)
  const s=nfc(q.p),m=/\.(\d+)\s*$/.exec(s),dec=m?m[1].length:0;return sg+nfmt(dec,dec).format(v)}
-const WLV={ws:{},sub:{spot:new Set(),fut:new Set()},tr:{spot:0,fut:0},tt:{},lt:{},msg:0,pt:0,ban:0,bad:{},fl:[],ft:0};
+const WLV={hi:{},ws:{},sub:{spot:new Set(),fut:new Set()},tr:{spot:0,fut:0},tt:{},lt:{},msg:0,pt:0,ban:0,bad:{},fl:[],ft:0};
 const wlOn=()=>RPS.open&&RPS.tab=="wl"&&!document.hidden&&VIS;
 const wlLive=()=>Date.now()-WLV.msg<12000;
 function wlWanted(src){const s=new Set();for(const x of WL)if(x.sym&&x.src==src&&/^[A-Z0-9]{2,}$/.test(x.sym))s.add(x.sym.toLowerCase()+"@miniTicker");return s}
@@ -267,7 +277,23 @@ function wlPaint(){if(!RPS.open||RPS.tab!="wl"||WD.s&&WD.s.go)return;const L=$("
  const t=document.querySelector('#rp [data-rt="wl"]');if(t)t.classList.toggle("lv",wlLive())}
 async function wlGet(u){if(!/fapi/.test(u)&&typeof banLeft=="function"&&banLeft()>0)return null;const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
  try{const r=await fetch(u,{cache:"no-store",signal:c.signal});if(r.status==429||r.status==418){if(!/fapi/.test(u)&&typeof banSet=="function")banSet(r);WLV.ban=Date.now()+Math.min(300,+r.headers.get("retry-after")||60)*1000;return null}return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(t)}}
+// the price at the start of today's daily candle of one coin: Binance from its own server (the host that answered last goes first), the other exchanges through the same adapters as the charts
+async function wlOpenOf(src,sym){const t0=wlDay()*864e5;let a=null;
+ if(EX.exOf(src)=="binance"){const H=HOSTS[src];for(let j=0;j<H.length&&!a;j++){const i=((WLV.hi[src]||0)+j)%H.length;if(Date.now()<WLV.ban)return 0;
+   const r=await wlGet(H[i]+"/klines?symbol="+sym+"&interval=1d&limit=2");if(Array.isArray(r)&&r.length){WLV.hi[src]=i;a=r.map(x=>({t:+x[0],o:+x[1],c:+x[4]}))}}}
+ else{try{a=await EX.k(src,sym,"1d",2)}catch(e){}}
+ if(!a||!a.length)return 0;
+ const td=a.find(x=>x.t==t0);if(td&&td.o>0)return td.o;   // today's candle
+ const y=a.find(x=>x.t==t0-864e5);return y&&y.c>0?y.c:0}   // the new candle is not there yet in the first seconds of the day: the close of yesterday is the same price
+let WLOR=0;
+async function wlOpens(it){if(WLOR)return;const now=Date.now(),need=[],seen=new Set();
+ for(const x of it){if(x.src=="idx"||!x.sym||!EX.ok(x.src))continue;const k=x.src+x.sym;if(seen.has(k)||wlRef(k)>0||DOF[k]>now)continue;seen.add(k);need.push({k,src:x.src,sym:x.sym})}
+ if(!need.length)return;WLOR=1;
+ try{let i=0;await Promise.all(Array.from({length:Math.min(6,need.length)},async()=>{for(;;){const n=need[i++];if(!n)return;
+   const o=await wlOpenOf(n.src,n.sym);if(o>0){DO[n.k]={o,day:wlDay()};delete DOF[n.k]}else DOF[n.k]=Date.now()+(Date.now()<WLV.ban?15e3:6e4);
+   wlRe(n.k);wlSchedule()}}))}finally{WLOR=0}}
 async function wlFetch(){
+ wlOpens(WL.filter(x=>x.sym));
  const it=WL.filter(x=>x.sym);if(!it.length)return;const now=Date.now(),jobs=[],gate=now<WLV.ban;
  const stale=x=>{const k=x.src+x.sym,q=WP[k];return(!q||now-WLV.lt[x.src]>12000||!(WLV.lt[x.src]>0)||now-q.t>20000)&&!(WLV.bad[k]>now)};   // the coins the stream is already giving are not asked again
  const sp=[...new Set(it.filter(x=>x.src=="spot"&&stale(x)).map(x=>x.sym))],fu=[...new Set(it.filter(x=>x.src=="fut"&&stale(x)).map(x=>x.sym))];
@@ -277,7 +303,7 @@ async function wlFetch(){
  if(!gate)for(const s of fu.slice(0,30))jobs.push(one("fut",s));
  {const ix=[...new Set(it.filter(x=>x.src=="idx"&&IDX.has(x.sym)).map(x=>x.sym))];   // the market charts: one list of 24 hour prices for all of them, asked at most every 12 seconds
   const miss=ix.some(k=>!WP["idx"+k]);   // a chart that was just added is asked for at once; the rest every 12 seconds
-  if(ix.length&&!gate&&!WLV.ixb&&now-(WLV.ix||0)>(miss?1500:12000)){WLV.ix=now;WLV.ixb=1;jobs.push(IDX.quote(ix).then(o=>{for(const k of ix){const v=o[k];if(v)wlSet("idx",k,v.p,v.o>0?(v.p-v.o)/v.o*100:NaN,v.o)}}).catch(()=>{WLV.ix=Date.now()-6000}).finally(()=>{WLV.ixb=0}))}}
+  if(ix.length&&!gate&&!WLV.ixb&&now-(WLV.ix||0)>(miss?1500:12000)){WLV.ix=now;WLV.ixb=1;jobs.push(IDX.quote(ix).then(o=>{for(const k of ix){const v=o[k];if(v)wlSet("idx",k,v.p,v.o>0?(v.p-v.o)/v.o*100:NaN,v.o,true)}}).catch(()=>{WLV.ix=Date.now()-6000}).finally(()=>{WLV.ixb=0}))}}
  for(const src of[...new Set(it.map(x=>x.src).filter(s=>s!="idx"&&EX.exOf(s)!="binance"&&EX.ok(s)))])jobs.push((async()=>{await EX.ticks(src);for(const x of it)if(x.src==src){const t=EX.tick(src,x.sym);if(t&&t.p>0)wlSet(src,x.sym,t.p,t.c)}})());   // the other exchanges: the numbers that came with their coin list
  await Promise.all(jobs);wlPaint()}
 function wlAdd(kind){const i=$("wla"),v=(i.value||"").trim();if(!v)return;const ws=sel.src=="idx"?"spot":sel.src;
@@ -553,5 +579,5 @@ function alTags(c){
   const cx=G.pw-12;c.fillStyle=TH.tagBg;c.beginPath();c.arc(cx,y,8,0,6.283);c.fill();c.strokeStyle=TH.tagTx;c.lineWidth=1.4;c.beginPath();c.moveTo(cx-3,y-3);c.lineTo(cx+3,y+3);c.moveTo(cx+3,y-3);c.lineTo(cx-3,y+3);c.stroke();
   c.restore();G.alt.push({id:it.id,y,cx})}}
 function alHit(x,y,touch){const r=touch?13:9;for(const t of G.alt||[]){if(Math.hypot(x-t.cx,y-t.y)<=r)return{id:t.id,rm:true};if(x>=G.pw&&Math.abs(y-t.y)<=9)return{id:t.id,rm:false}}return null}
-Object.assign(window,{wlVis,wlState:WLV,wlPrices:WP,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+Object.assign(window,{wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
 })();
