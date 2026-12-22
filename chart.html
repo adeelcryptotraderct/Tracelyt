@@ -167,7 +167,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 #rg .gt{flex:none}#rg .gt label{white-space:nowrap}
 #tfw{display:inline-flex}#tfmb{padding:5px 8px}
 #tfd{display:none;position:fixed;z-index:40;background:#111830;border:1px solid #34447a;border-radius:10px;padding:4px;box-shadow:0 12px 40px #000a;flex-direction:column;gap:2px;min-width:70px}
-#tfd.on{display:flex}#tfd button{text-align:left;border:0}
+#tfd{max-height:min(74vh,560px);overflow-y:auto}.tfr{display:flex;align-items:center;gap:2px}.tfr>button[data-tf]{flex:1;min-width:52px;background:none;color:var(--tx);border-radius:7px;padding:4px 9px;cursor:pointer;font:inherit;font-size:13px}.tfr>button[data-tf]:hover{background:#ffffff14}.tfr>button[data-tf].on{background:#ff8a2a26;color:#ffb36b}.tfs{cursor:pointer;font-size:14px;border:0}#tfd .tfs{color:var(--mut);opacity:.6;padding:3px 7px;background:none}#tfd .tfs.on{color:#ffb21e;opacity:1}#tfd .tfs:hover{opacity:1}#tfd.on{display:flex}#tfd button{text-align:left;border:0}
 #cm{position:absolute;z-index:12;min-width:270px;background:#111830;border:1px solid #34447a;border-radius:10px;padding:5px;box-shadow:0 12px 40px #000a;display:none}
 #cm.on{display:block}
 #cm button{display:flex;width:100%;justify-content:space-between;gap:18px;background:none;border:0;border-radius:7px;padding:6px 9px;color:var(--tx);cursor:pointer;text-align:left}
@@ -548,8 +548,8 @@ async function load(back){
  const id=++loadId;rpStop(1);stopLive();kinStop();zAcc=0;const old=back===true?tabCache():null;K=[];V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src=="idx"?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();
  if(old){K=old.K;G.pd=0;calcPD();V.n=old.n;V.vr=K.length-1+old.off;V.man=old.man;clampView();MS.msg="";cmpReload();paint()}   // a tab you were on before: its candles are shown at once, the newest ones are added below
  try{const a=sel.src=="idx"?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;
-  if(old&&K.length&&a.length){const f=a[0].t,o=K.filter(k=>k.t<f),off=V.vr-(K.length-1),man=V.man,n=V.n;if(!o.length||K[K.length-1].t>=f){K=o.concat(a);calcPD();V.n=n;V.vr=K.length-1+off;V.man=man;clampView();startLive();paint();return}}
-  K=a;MS.msg="";if(sel.src=="idx")G.pd=0;else calcPD();fitView();applyPend();startLive();cmpReload();paint();fadeIn()}
+  if(old&&K.length&&a.length){const f=a[0].t,o=K.filter(k=>k.t<f),off=V.vr-(K.length-1),man=V.man,n=V.n;if(!o.length||K[K.length-1].t>=f){K=o.concat(a);calcPD();V.n=n;V.vr=K.length-1+off;V.man=man;clampView();titleSet(1);startLive();paint();return}}
+  K=a;MS.msg="";if(sel.src=="idx")G.pd=0;else calcPD();fitView();applyPend();titleSet(1);startLive();cmpReload();paint();fadeIn()}
  catch(e){if(id!==loadId)return;
   if(sel.src=="idx"){MS.msg="Could not work out "+IDX.name(sel.sym)+": "+(e&&e.message||e)+". Trying again in 20 seconds…";setLive("","offline");paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},20000);return}
   if(e&&e.tf){MS.msg=e.message+". Pick another time frame.";setLive("","no candles");paint();return}
@@ -586,9 +586,16 @@ function startLive(){
   w.onclose=()=>{if(liveKey!==key)return;ws=null;poll();wsT=setTimeout(open,Math.min(30000,3000*(++tries)))};w.onerror=()=>{try{w.close()}catch(e){}}};
  open()}
 let need=0;
+// the browser tab shows the coin, its live price and the change since the day opened (00:00 UTC), also while you are on another tab.
+// It is written when a price comes in (at most once a second), not with the drawing of the chart, because a browser does not draw hidden tabs.
+let ttAt=0,ttL="",ttT=0;
+function dayPct(){const L=K.length,D=864e5;if(!L||!((TFMS[sel.tf]||9e9)<=D))return null;const d=Math.floor(K[L-1].t/D)*D;if(K[0].t>d)return null;let i=L-1;while(i>0&&K[i-1].t>=d)i--;return K[i].o>0?(K[L-1].c/K[i].o-1)*100:null}
+function titleSet(now){const n=Date.now();if(!now&&n-ttAt<1000){if(!ttT)ttT=setTimeout(()=>{ttT=0;titleSet(1)},1000-(n-ttAt));return}ttAt=n;
+ const L=K.length,p=L?dayPct():null,t=nm(sel.sym)+(L?" "+nf(K[L-1].c)+(p==null?"":" "+(p>=0?"▲":"▼")+Math.abs(p).toFixed(2)+"%"):"")+" | Tracelyt";if(t===ttL)return;ttL=t;
+ try{if(parent!==window)parent.postMessage({t:"title",s:t},"*");else document.title=t}catch(e){}}
 function feed(k){const L=K.length;if(!L||MS.rpOn)return;const last=K[L-1];
- if(k.t==last.t)K[L-1]=k;
- else if(k.t>last.t){last.x=true;K.push(k);if(V.vr>=L-1&&V.vr<=L+Math.round(V.n*.3)+1)V.vr+=1}
+ if(k.t==last.t){K[L-1]=k;titleSet()}
+ else if(k.t>last.t){last.x=true;K.push(k);titleSet();if(V.vr>=L-1&&V.vr<=L+Math.round(V.n*.3)+1)V.vr+=1}
  else{for(let i=L-2;i>=Math.max(0,L-4);i--)if(K[i].t==k.t){K[i]=k;break}if(sel.src!="idx"){paint();return}}   // an older candle (the one that just closed) gets its final numbers
  if(AL.armed()&&sel.src!="idx")AL.tick(sel.src,sel.sym,k.c);
  paintL()}
@@ -645,11 +652,14 @@ const tabAdd=()=>{TAB.nw=0;EX.openSearch("");TAB.nw=1};$("tabp").addEventListene
 sq.addEventListener("mousedown",e=>{e.preventDefault();EX.openSearch("")});
 sq.addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Enter"||e.key==" "||e.key=="ArrowDown"){e.preventDefault();EX.openSearch("")}else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[A-Za-z0-9]$/.test(e.key)){e.preventDefault();EX.typed(e.key)}});
 // ---------- the top bar ----------
+// your favourite timeframes: these are on the bar, all of them are in the list behind the small arrow
+let TFFAV=ST("c.tff",null);TFFAV=Array.isArray(TFFAV)?TFS.filter(t=>TFFAV.includes(t)):TFMAIN.slice();
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tfs]");if(!b)return;const t=b.dataset.tfs;TFFAV=TFS.filter(x=>x==t?!TFFAV.includes(t):TFFAV.includes(x));SV("c.tff",TFFAV);const y=$("tfd").scrollTop;ui();$("tfd").scrollTop=y});
 function ui(){
- {const na=t=>sel.src!="idx"&&!EX.tfOk(sel.src,t),tb=t=>`<button data-tf="${t}" class="${t==sel.tf?"on":""}${na(t)?" na":""}"${na(t)?` title="${esc(EX.srcName(sel.src))} does not have ${TFN[t]} candles"`:""}>${TFN[t]}</button>`,ex=TFS.filter(t=>!TFMAIN.includes(t));
-  $("tf").innerHTML=TFMAIN.map(tb).join("")+(TFMAIN.includes(sel.tf)?"":tb(sel.tf))+`<span id="tfw"><button id="tfmb" class="chip" title="More timeframes: 3m, 2h, 6h, 8h, 12h, 3D, 1M" aria-label="More timeframes">▾</button></span>`;
-  $("tfd").innerHTML=(innerWidth<=760?TFS:ex).map(tb).join("");$("tfq").textContent=TFN[sel.tf]+" ▾"}
- sq.value=EX.lbl(sel.src,sel.sym);$("sxl").textContent=sel.src=="idx"?"Tracelyt":EX.EXN[EX.exOf(sel.src)];sq.title=srcTitle(sel.src)+": click to search any coin on any exchange (or just start typing on the chart)";MS.wmt=nm(sel.sym)+" · "+TFN[sel.tf]}
+ {const na=t=>sel.src!="idx"&&!EX.tfOk(sel.src,t),tb=t=>`<button data-tf="${t}" class="${t==sel.tf?"on":""}${na(t)?" na":""}"${na(t)?` title="${esc(EX.srcName(sel.src))} does not have ${TFN[t]} candles"`:""}>${TFN[t]}</button>`;
+  $("tf").innerHTML=TFFAV.map(tb).join("")+(TFFAV.includes(sel.tf)?"":tb(sel.tf))+`<span id="tfw"><button id="tfmb" class="chip" title="All timeframes. The star puts one on the bar or takes it off" aria-label="More timeframes">▾</button></span>`;
+  $("tfd").innerHTML=TFS.map(t=>{const f=TFFAV.includes(t),l=f?"Take "+TFN[t]+" off the bar":"Put "+TFN[t]+" on the bar";return`<div class="tfr">${tb(t)}<button class="tfs ${f?"on":""}" data-tfs="${t}" title="${l}" aria-label="${l}">${f?"★":"☆"}</button></div>`}).join("");$("tfq").textContent=TFN[sel.tf]+" ▾"}
+ sq.value=EX.lbl(sel.src,sel.sym);$("sxl").textContent=sel.src=="idx"?"Tracelyt":EX.EXN[EX.exOf(sel.src)];sq.title=srcTitle(sel.src)+": click to search any coin on any exchange (or just start typing on the chart)";MS.wmt=nm(sel.sym)+" · "+TFN[sel.tf];if(!K.length)titleSet(1)}
 const pc=(a,b)=>((a-b)/b*100).toFixed(2)+"%";
 const VNF=new Intl.NumberFormat();let ohH=null;   // the legend is only written to the page when its text has changed
 function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <span class="mut">${esc(sel.src=="idx"?IDX.desc(sel.sym):EX.lbl(sel.src,sel.sym))} · ${TFN[sel.tf]} · ${sel.src=="idx"?"calculated by Tracelyt":esc(EX.srcName(sel.src))}</span>`:"";
@@ -842,6 +852,7 @@ $("pb").addEventListener("input",e=>pbSet(e,true));$("pb").addEventListener("cha
 // the top bar
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(false){} else if(b.dataset.tf){$("tfd").classList.remove("on");const t=b.dataset.tf;if(sel.src!="idx"&&!EX.tfOk(sel.src,t)){toast(EX.srcName(sel.src)+" does not have "+TFN[t]+" candles.");return}if(t!=sel.tf){pend=null;sel.tf=t;saveSel();load()}}});
+let rpLast=false;document.addEventListener("pointerdown",e=>{rpLast=!!(e.target.closest&&e.target.closest("#rp"))},true);   // where the last click was: in the side panel the up and down keys belong to the list, on the chart to a selected drawing
 document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;const t=e.target;if(t&&(t.tagName=="INPUT"||t.tagName=="TEXTAREA"||t.tagName=="SELECT"))return;
  const k=e.key,m=e.ctrlKey||e.metaKey;
  if(k=="Escape"){if(document.querySelector(".mdl.on")){mdlClose();e.preventDefault()}else if(document.querySelector(".pop.on,#cm.on,#tfd.on,#fly.on")){closePops();e.preventDefault()}else if(MS.rp=="pick"){rpStop(1);paint();e.preventDefault()}else if(DR.esc())e.preventDefault();else if(zenIs()){zenSet(false);e.preventDefault()}}
@@ -858,6 +869,7 @@ document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;
  else if(m&&!e.altKey&&k=="ArrowDown"){e.preventDefault();zoomBy(1.25)}
  else if(m&&!e.altKey&&!e.shiftKey&&(k=="c"||k=="C")){if(!String(getSelection())&&DR.copySel()){e.preventDefault();toast("Copied. Ctrl + V puts it on the chart, also on another coin.")}}
  else if(m&&!e.altKey&&!e.shiftKey&&(k=="v"||k=="V")){if(DR.paste())e.preventDefault()}
+ else if(!m&&!e.altKey&&(k=="ArrowUp"||k=="ArrowDown")&&(rpLast||!DR.st().sel)&&wlStep(k=="ArrowUp"?-1:1,e.repeat)){e.preventDefault()}
  else if(!m&&!e.altKey&&/^Arrow/.test(k)&&DR.nudge(k=="ArrowLeft"?-(e.shiftKey?10:1):k=="ArrowRight"?(e.shiftKey?10:1):0,k=="ArrowUp"?(e.shiftKey?10:1):k=="ArrowDown"?-(e.shiftKey?10:1):0)){e.preventDefault()}
  else if(!m&&!e.altKey&&(k=="ArrowLeft"||k=="ArrowRight")&&K.length){e.preventDefault();moveBy((k=="ArrowLeft"?-1:1)*(e.shiftKey?.5:.1))}
  else if(!m&&!e.altKey&&k=="Home"&&K.length){e.preventDefault();V.vr=Math.min(V.n*.6,K.length-1);clampView();paint()}

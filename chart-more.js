@@ -285,6 +285,11 @@ async function wlOpenOf(src,sym){const t0=wlDay()*864e5;let a=null;
  if(!a||!a.length)return 0;
  const td=a.find(x=>x.t==t0);if(td&&td.o>0)return td.o;   // today's candle
  const y=a.find(x=>x.t==t0-864e5);return y&&y.c>0?y.c:0}   // the new candle is not there yet in the first seconds of the day: the close of yesterday is the same price
+// the up and down keys walk through the watchlist, like TradingView (section names are skipped; at the end it stays there)
+let WLKT=0;
+function wlStep(d,rep){const n=performance.now();if(rep&&n-WLKT<140)return true;WLKT=n;const it=WL.filter(x=>x.sym);if(!it.length)return false;
+ const i=it.findIndex(x=>x.src==sel.src&&x.sym==sel.sym),j=i<0?(d>0?0:it.length-1):Math.max(0,Math.min(it.length-1,i+d));if(j==i)return true;
+ pickSym(it[j].src,it[j].sym);if(RPS.open&&RPS.tab=="wl"){rpWl();const e=document.querySelector("#wll .wl.on");if(e)e.scrollIntoView({block:"nearest"})}return true}
 let WLOR=0;
 async function wlOpens(it){if(WLOR)return;const now=Date.now(),need=[],seen=new Set();
  for(const x of it){if(x.src=="idx"||!x.sym||!EX.ok(x.src))continue;const k=x.src+x.sym;if(seen.has(k)||wlRef(k)>0||DOF[k]>now)continue;seen.add(k);need.push({k,src:x.src,sym:x.sym})}
@@ -645,5 +650,5 @@ const CPK=(()=>{
  document.addEventListener("keydown",e=>{if(e.key=="Escape"&&S&&EL&&EL.classList.contains("on")){close();e.preventDefault();e.stopPropagation()}},true);
  addEventListener("resize",close);
  return{open,list,close,pal:PALC,isOpen:()=>!!(EL&&EL.classList.contains("on"))}})();
-Object.assign(window,{CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+Object.assign(window,{wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
 })();

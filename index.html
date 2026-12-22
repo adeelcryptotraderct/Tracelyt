@@ -4846,7 +4846,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 #rg .gt{flex:none}#rg .gt label{white-space:nowrap}
 #tfw{display:inline-flex}#tfmb{padding:5px 8px}
 #tfd{display:none;position:fixed;z-index:40;background:#111830;border:1px solid #34447a;border-radius:10px;padding:4px;box-shadow:0 12px 40px #000a;flex-direction:column;gap:2px;min-width:70px}
-#tfd.on{display:flex}#tfd button{text-align:left;border:0}
+#tfd{max-height:min(74vh,560px);overflow-y:auto}.tfr{display:flex;align-items:center;gap:2px}.tfr>button[data-tf]{flex:1;min-width:52px;background:none;color:var(--tx);border-radius:7px;padding:4px 9px;cursor:pointer;font:inherit;font-size:13px}.tfr>button[data-tf]:hover{background:#ffffff14}.tfr>button[data-tf].on{background:#ff8a2a26;color:#ffb36b}.tfs{cursor:pointer;font-size:14px;border:0}#tfd .tfs{color:var(--mut);opacity:.6;padding:3px 7px;background:none}#tfd .tfs.on{color:#ffb21e;opacity:1}#tfd .tfs:hover{opacity:1}#tfd.on{display:flex}#tfd button{text-align:left;border:0}
 #cm{position:absolute;z-index:12;min-width:270px;background:#111830;border:1px solid #34447a;border-radius:10px;padding:5px;box-shadow:0 12px 40px #000a;display:none}
 #cm.on{display:block}
 #cm button{display:flex;width:100%;justify-content:space-between;gap:18px;background:none;border:0;border-radius:7px;padding:6px 9px;color:var(--tx);cursor:pointer;text-align:left}
@@ -6939,6 +6939,11 @@ async function wlOpenOf(src,sym){const t0=wlDay()*864e5;let a=null;
  if(!a||!a.length)return 0;
  const td=a.find(x=>x.t==t0);if(td&amp;&amp;td.o>0)return td.o;   // today's candle
  const y=a.find(x=>x.t==t0-864e5);return y&amp;&amp;y.c>0?y.c:0}   // the new candle is not there yet in the first seconds of the day: the close of yesterday is the same price
+// the up and down keys walk through the watchlist, like TradingView (section names are skipped; at the end it stays there)
+let WLKT=0;
+function wlStep(d,rep){const n=performance.now();if(rep&amp;&amp;n-WLKT<140)return true;WLKT=n;const it=WL.filter(x=>x.sym);if(!it.length)return false;
+ const i=it.findIndex(x=>x.src==sel.src&amp;&amp;x.sym==sel.sym),j=i<0?(d>0?0:it.length-1):Math.max(0,Math.min(it.length-1,i+d));if(j==i)return true;
+ pickSym(it[j].src,it[j].sym);if(RPS.open&amp;&amp;RPS.tab==&quot;wl&quot;){rpWl();const e=document.querySelector(&quot;#wll .wl.on&quot;);if(e)e.scrollIntoView({block:&quot;nearest&quot;})}return true}
 let WLOR=0;
 async function wlOpens(it){if(WLOR)return;const now=Date.now(),need=[],seen=new Set();
  for(const x of it){if(x.src==&quot;idx&quot;||!x.sym||!EX.ok(x.src))continue;const k=x.src+x.sym;if(seen.has(k)||wlRef(k)>0||DOF[k]>now)continue;seen.add(k);need.push({k,src:x.src,sym:x.sym})}
@@ -7299,7 +7304,7 @@ const CPK=(()=>{
  document.addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Escape&quot;&amp;&amp;S&amp;&amp;EL&amp;&amp;EL.classList.contains(&quot;on&quot;)){close();e.preventDefault();e.stopPropagation()}},true);
  addEventListener(&quot;resize&quot;,close);
  return{open,list,close,pal:PALC,isOpen:()=>!!(EL&amp;&amp;EL.classList.contains(&quot;on&quot;))}})();
-Object.assign(window,{CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+Object.assign(window,{wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
 })();
 </script>
 <script>// Tracelyt Technical Analysis: crypto market charts (TOTAL, TOTAL2, TOTAL3, OTHERS and the dominance charts BTC.D, ETH.D, USDT.D ...).
@@ -7750,8 +7755,8 @@ async function load(back){
  const id=++loadId;rpStop(1);stopLive();kinStop();zAcc=0;const old=back===true?tabCache():null;K=[];V.man=null;MS.msg=&quot;Loading candles…&quot;;MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src==&quot;idx&quot;?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();
  if(old){K=old.K;G.pd=0;calcPD();V.n=old.n;V.vr=K.length-1+old.off;V.man=old.man;clampView();MS.msg=&quot;&quot;;cmpReload();paint()}   // a tab you were on before: its candles are shown at once, the newest ones are added below
  try{const a=sel.src==&quot;idx&quot;?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;
-  if(old&amp;&amp;K.length&amp;&amp;a.length){const f=a[0].t,o=K.filter(k=>k.t<f),off=V.vr-(K.length-1),man=V.man,n=V.n;if(!o.length||K[K.length-1].t>=f){K=o.concat(a);calcPD();V.n=n;V.vr=K.length-1+off;V.man=man;clampView();startLive();paint();return}}
-  K=a;MS.msg=&quot;&quot;;if(sel.src==&quot;idx&quot;)G.pd=0;else calcPD();fitView();applyPend();startLive();cmpReload();paint();fadeIn()}
+  if(old&amp;&amp;K.length&amp;&amp;a.length){const f=a[0].t,o=K.filter(k=>k.t<f),off=V.vr-(K.length-1),man=V.man,n=V.n;if(!o.length||K[K.length-1].t>=f){K=o.concat(a);calcPD();V.n=n;V.vr=K.length-1+off;V.man=man;clampView();titleSet(1);startLive();paint();return}}
+  K=a;MS.msg=&quot;&quot;;if(sel.src==&quot;idx&quot;)G.pd=0;else calcPD();fitView();applyPend();titleSet(1);startLive();cmpReload();paint();fadeIn()}
  catch(e){if(id!==loadId)return;
   if(sel.src==&quot;idx&quot;){MS.msg=&quot;Could not work out &quot;+IDX.name(sel.sym)+&quot;: &quot;+(e&amp;&amp;e.message||e)+&quot;. Trying again in 20 seconds…&quot;;setLive(&quot;&quot;,&quot;offline&quot;);paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},20000);return}
   if(e&amp;&amp;e.tf){MS.msg=e.message+&quot;. Pick another time frame.&quot;;setLive(&quot;&quot;,&quot;no candles&quot;);paint();return}
@@ -7788,9 +7793,16 @@ function startLive(){
   w.onclose=()=>{if(liveKey!==key)return;ws=null;poll();wsT=setTimeout(open,Math.min(30000,3000*(++tries)))};w.onerror=()=>{try{w.close()}catch(e){}}};
  open()}
 let need=0;
+// the browser tab shows the coin, its live price and the change since the day opened (00:00 UTC), also while you are on another tab.
+// It is written when a price comes in (at most once a second), not with the drawing of the chart, because a browser does not draw hidden tabs.
+let ttAt=0,ttL=&quot;&quot;,ttT=0;
+function dayPct(){const L=K.length,D=864e5;if(!L||!((TFMS[sel.tf]||9e9)<=D))return null;const d=Math.floor(K[L-1].t/D)*D;if(K[0].t>d)return null;let i=L-1;while(i>0&amp;&amp;K[i-1].t>=d)i--;return K[i].o>0?(K[L-1].c/K[i].o-1)*100:null}
+function titleSet(now){const n=Date.now();if(!now&amp;&amp;n-ttAt<1000){if(!ttT)ttT=setTimeout(()=>{ttT=0;titleSet(1)},1000-(n-ttAt));return}ttAt=n;
+ const L=K.length,p=L?dayPct():null,t=nm(sel.sym)+(L?&quot; &quot;+nf(K[L-1].c)+(p==null?&quot;&quot;:&quot; &quot;+(p>=0?&quot;▲&quot;:&quot;▼&quot;)+Math.abs(p).toFixed(2)+&quot;%&quot;):&quot;&quot;)+&quot; | Tracelyt&quot;;if(t===ttL)return;ttL=t;
+ try{if(parent!==window)parent.postMessage({t:&quot;title&quot;,s:t},&quot;*&quot;);else document.title=t}catch(e){}}
 function feed(k){const L=K.length;if(!L||MS.rpOn)return;const last=K[L-1];
- if(k.t==last.t)K[L-1]=k;
- else if(k.t>last.t){last.x=true;K.push(k);if(V.vr>=L-1&amp;&amp;V.vr<=L+Math.round(V.n*.3)+1)V.vr+=1}
+ if(k.t==last.t){K[L-1]=k;titleSet()}
+ else if(k.t>last.t){last.x=true;K.push(k);titleSet();if(V.vr>=L-1&amp;&amp;V.vr<=L+Math.round(V.n*.3)+1)V.vr+=1}
  else{for(let i=L-2;i>=Math.max(0,L-4);i--)if(K[i].t==k.t){K[i]=k;break}if(sel.src!=&quot;idx&quot;){paint();return}}   // an older candle (the one that just closed) gets its final numbers
  if(AL.armed()&amp;&amp;sel.src!=&quot;idx&quot;)AL.tick(sel.src,sel.sym,k.c);
  paintL()}
@@ -7847,11 +7859,14 @@ const tabAdd=()=>{TAB.nw=0;EX.openSearch(&quot;&quot;);TAB.nw=1};$(&quot;tabp&qu
 sq.addEventListener(&quot;mousedown&quot;,e=>{e.preventDefault();EX.openSearch(&quot;&quot;)});
 sq.addEventListener(&quot;keydown&quot;,e=>{e.stopPropagation();if(e.key==&quot;Enter&quot;||e.key==&quot; &quot;||e.key==&quot;ArrowDown&quot;){e.preventDefault();EX.openSearch(&quot;&quot;)}else if(!e.ctrlKey&amp;&amp;!e.metaKey&amp;&amp;!e.altKey&amp;&amp;/^[A-Za-z0-9]$/.test(e.key)){e.preventDefault();EX.typed(e.key)}});
 // ---------- the top bar ----------
+// your favourite timeframes: these are on the bar, all of them are in the list behind the small arrow
+let TFFAV=ST(&quot;c.tff&quot;,null);TFFAV=Array.isArray(TFFAV)?TFS.filter(t=>TFFAV.includes(t)):TFMAIN.slice();
+document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest&amp;&amp;e.target.closest(&quot;[data-tfs]&quot;);if(!b)return;const t=b.dataset.tfs;TFFAV=TFS.filter(x=>x==t?!TFFAV.includes(t):TFFAV.includes(x));SV(&quot;c.tff&quot;,TFFAV);const y=$(&quot;tfd&quot;).scrollTop;ui();$(&quot;tfd&quot;).scrollTop=y});
 function ui(){
- {const na=t=>sel.src!=&quot;idx&quot;&amp;&amp;!EX.tfOk(sel.src,t),tb=t=>`<button data-tf=&quot;${t}&quot; class=&quot;${t==sel.tf?&quot;on&quot;:&quot;&quot;}${na(t)?&quot; na&quot;:&quot;&quot;}&quot;${na(t)?` title=&quot;${esc(EX.srcName(sel.src))} does not have ${TFN[t]} candles&quot;`:&quot;&quot;}>${TFN[t]}</button>`,ex=TFS.filter(t=>!TFMAIN.includes(t));
-  $(&quot;tf&quot;).innerHTML=TFMAIN.map(tb).join(&quot;&quot;)+(TFMAIN.includes(sel.tf)?&quot;&quot;:tb(sel.tf))+`<span id=&quot;tfw&quot;><button id=&quot;tfmb&quot; class=&quot;chip&quot; title=&quot;More timeframes: 3m, 2h, 6h, 8h, 12h, 3D, 1M&quot; aria-label=&quot;More timeframes&quot;>▾</button></span>`;
-  $(&quot;tfd&quot;).innerHTML=(innerWidth<=760?TFS:ex).map(tb).join(&quot;&quot;);$(&quot;tfq&quot;).textContent=TFN[sel.tf]+&quot; ▾&quot;}
- sq.value=EX.lbl(sel.src,sel.sym);$(&quot;sxl&quot;).textContent=sel.src==&quot;idx&quot;?&quot;Tracelyt&quot;:EX.EXN[EX.exOf(sel.src)];sq.title=srcTitle(sel.src)+&quot;: click to search any coin on any exchange (or just start typing on the chart)&quot;;MS.wmt=nm(sel.sym)+&quot; · &quot;+TFN[sel.tf]}
+ {const na=t=>sel.src!=&quot;idx&quot;&amp;&amp;!EX.tfOk(sel.src,t),tb=t=>`<button data-tf=&quot;${t}&quot; class=&quot;${t==sel.tf?&quot;on&quot;:&quot;&quot;}${na(t)?&quot; na&quot;:&quot;&quot;}&quot;${na(t)?` title=&quot;${esc(EX.srcName(sel.src))} does not have ${TFN[t]} candles&quot;`:&quot;&quot;}>${TFN[t]}</button>`;
+  $(&quot;tf&quot;).innerHTML=TFFAV.map(tb).join(&quot;&quot;)+(TFFAV.includes(sel.tf)?&quot;&quot;:tb(sel.tf))+`<span id=&quot;tfw&quot;><button id=&quot;tfmb&quot; class=&quot;chip&quot; title=&quot;All timeframes. The star puts one on the bar or takes it off&quot; aria-label=&quot;More timeframes&quot;>▾</button></span>`;
+  $(&quot;tfd&quot;).innerHTML=TFS.map(t=>{const f=TFFAV.includes(t),l=f?&quot;Take &quot;+TFN[t]+&quot; off the bar&quot;:&quot;Put &quot;+TFN[t]+&quot; on the bar&quot;;return`<div class=&quot;tfr&quot;>${tb(t)}<button class=&quot;tfs ${f?&quot;on&quot;:&quot;&quot;}&quot; data-tfs=&quot;${t}&quot; title=&quot;${l}&quot; aria-label=&quot;${l}&quot;>${f?&quot;★&quot;:&quot;☆&quot;}</button></div>`}).join(&quot;&quot;);$(&quot;tfq&quot;).textContent=TFN[sel.tf]+&quot; ▾&quot;}
+ sq.value=EX.lbl(sel.src,sel.sym);$(&quot;sxl&quot;).textContent=sel.src==&quot;idx&quot;?&quot;Tracelyt&quot;:EX.EXN[EX.exOf(sel.src)];sq.title=srcTitle(sel.src)+&quot;: click to search any coin on any exchange (or just start typing on the chart)&quot;;MS.wmt=nm(sel.sym)+&quot; · &quot;+TFN[sel.tf];if(!K.length)titleSet(1)}
 const pc=(a,b)=>((a-b)/b*100).toFixed(2)+&quot;%&quot;;
 const VNF=new Intl.NumberFormat();let ohH=null;   // the legend is only written to the page when its text has changed
 function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <span class=&quot;mut&quot;>${esc(sel.src==&quot;idx&quot;?IDX.desc(sel.sym):EX.lbl(sel.src,sel.sym))} · ${TFN[sel.tf]} · ${sel.src==&quot;idx&quot;?&quot;calculated by Tracelyt&quot;:esc(EX.srcName(sel.src))}</span>`:&quot;&quot;;
@@ -8044,6 +8059,7 @@ $(&quot;pb&quot;).addEventListener(&quot;input&quot;,e=>pbSet(e,true));$(&quot;p
 // the top bar
 document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;
  if(false){} else if(b.dataset.tf){$(&quot;tfd&quot;).classList.remove(&quot;on&quot;);const t=b.dataset.tf;if(sel.src!=&quot;idx&quot;&amp;&amp;!EX.tfOk(sel.src,t)){toast(EX.srcName(sel.src)+&quot; does not have &quot;+TFN[t]+&quot; candles.&quot;);return}if(t!=sel.tf){pend=null;sel.tf=t;saveSel();load()}}});
+let rpLast=false;document.addEventListener(&quot;pointerdown&quot;,e=>{rpLast=!!(e.target.closest&amp;&amp;e.target.closest(&quot;#rp&quot;))},true);   // where the last click was: in the side panel the up and down keys belong to the list, on the chart to a selected drawing
 document.addEventListener(&quot;keydown&quot;,e=>{if(document.getElementById(&quot;cc&quot;))return;const t=e.target;if(t&amp;&amp;(t.tagName==&quot;INPUT&quot;||t.tagName==&quot;TEXTAREA&quot;||t.tagName==&quot;SELECT&quot;))return;
  const k=e.key,m=e.ctrlKey||e.metaKey;
  if(k==&quot;Escape&quot;){if(document.querySelector(&quot;.mdl.on&quot;)){mdlClose();e.preventDefault()}else if(document.querySelector(&quot;.pop.on,#cm.on,#tfd.on,#fly.on&quot;)){closePops();e.preventDefault()}else if(MS.rp==&quot;pick&quot;){rpStop(1);paint();e.preventDefault()}else if(DR.esc())e.preventDefault();else if(zenIs()){zenSet(false);e.preventDefault()}}
@@ -8060,6 +8076,7 @@ document.addEventListener(&quot;keydown&quot;,e=>{if(document.getElementById(&qu
  else if(m&amp;&amp;!e.altKey&amp;&amp;k==&quot;ArrowDown&quot;){e.preventDefault();zoomBy(1.25)}
  else if(m&amp;&amp;!e.altKey&amp;&amp;!e.shiftKey&amp;&amp;(k==&quot;c&quot;||k==&quot;C&quot;)){if(!String(getSelection())&amp;&amp;DR.copySel()){e.preventDefault();toast(&quot;Copied. Ctrl + V puts it on the chart, also on another coin.&quot;)}}
  else if(m&amp;&amp;!e.altKey&amp;&amp;!e.shiftKey&amp;&amp;(k==&quot;v&quot;||k==&quot;V&quot;)){if(DR.paste())e.preventDefault()}
+ else if(!m&amp;&amp;!e.altKey&amp;&amp;(k==&quot;ArrowUp&quot;||k==&quot;ArrowDown&quot;)&amp;&amp;(rpLast||!DR.st().sel)&amp;&amp;wlStep(k==&quot;ArrowUp&quot;?-1:1,e.repeat)){e.preventDefault()}
  else if(!m&amp;&amp;!e.altKey&amp;&amp;/^Arrow/.test(k)&amp;&amp;DR.nudge(k==&quot;ArrowLeft&quot;?-(e.shiftKey?10:1):k==&quot;ArrowRight&quot;?(e.shiftKey?10:1):0,k==&quot;ArrowUp&quot;?(e.shiftKey?10:1):k==&quot;ArrowDown&quot;?-(e.shiftKey?10:1):0)){e.preventDefault()}
  else if(!m&amp;&amp;!e.altKey&amp;&amp;(k==&quot;ArrowLeft&quot;||k==&quot;ArrowRight&quot;)&amp;&amp;K.length){e.preventDefault();moveBy((k==&quot;ArrowLeft&quot;?-1:1)*(e.shiftKey?.5:.1))}
  else if(!m&amp;&amp;!e.altKey&amp;&amp;k==&quot;Home&quot;&amp;&amp;K.length){e.preventDefault();V.vr=Math.min(V.n*.6,K.length-1);clampView();paint()}
@@ -9878,6 +9895,9 @@ function pz(){S.forEach(k=>{try{const d=fr[k].contentDocument;if(!d||!d.document
  d.documentElement.classList.toggle("tlpz",!fr[k].classList.contains("on"));pza(k);fr[k].contentWindow.postMessage({t:"vis",on:fr[k].classList.contains("on")},"*")}catch(e){}})}
 setInterval(()=>{if(!document.hidden)S.forEach(k=>{if(!fr[k].classList.contains("on"))pza(k)})},2500);   // a hidden page may start a new animation (a progress bar): stop that too
 S.forEach(k=>fr[k].addEventListener("load",pz));
+// the title of the browser tab: on the chart page the coin with its live price, on the other pages the name of the tool
+const baseT=document.title;let chT="";
+function titleShow(){const t=chT&&fr.technical.classList.contains("on")?chT:baseT;if(document.title!==t)document.title=t}
 function show(n){
  if(!fr[n])n="monitor";
  const wasTech=fr.technical.classList.contains("on");
@@ -9893,7 +9913,7 @@ function show(n){
  try{if(ofOn)fr.orderflow.contentWindow.postMessage({t:"vis",on:n=="orderflow"},"*")}catch(e){}
  try{if(n=="technical"&&!wasTech&&techLoaded)fr.technical.contentWindow.postMessage({t:"fav"},"*")}catch(e){}   // phone: the favourite coins come first each time the page is opened
  try{fr[n].contentWindow.focus()}catch(e){}
- pz();place()
+ pz();place();titleShow()
 }
 const ind=$(".ind"),pill=$(".pill");let indFirst=true;
 function place(){const b=$("nav#side button.i.on");if(!ind||!b)return;const h=Math.round(b.offsetHeight*.56);ind.style.height=h+"px";if(pill)pill.style.height=b.offsetHeight+"px";if(indFirst){ind.style.transition="none";if(pill)pill.style.transition="none"}ind.style.transform="translateY("+Math.round(b.offsetTop+(b.offsetHeight-h)/2)+"px)";if(pill)pill.style.transform="translateY("+b.offsetTop+"px)";if(indFirst){indFirst=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{ind.style.transition="";if(pill)pill.style.transition=""}))}}
@@ -9915,6 +9935,7 @@ window.addEventListener("message",e=>{
  const d=e.data;if(!d||!d.t)return;
  if(d.t=="journal"){go("journal");fr.journal.contentWindow.postMessage(d,"*")}
  if(d.t=="goto")go(d.to);
+ if(d.t=="title"&&e.source===fr.technical.contentWindow){chT=String(d.s).slice(0,90);titleShow()}
  if(d.t=="coin"&&typeof d.sym=="string"&&[fr.monitor,fr.futures,fr.bybit].some(f=>f.contentWindow===e.source)){try{sessionStorage["c.deep"]="1"}catch(x){}
   const m={t:"coin",src:d.src,sym:d.sym};loadTech();if(techLoaded)fr.technical.contentWindow.postMessage(m,"*");else fr.technical.addEventListener("load",()=>fr.technical.contentWindow.postMessage(m,"*"),{once:true});go("technical")}
  if(d.t=="side"&&e.source===fr.technical.contentWindow)sbOpen(d.on);
