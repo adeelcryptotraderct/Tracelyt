@@ -1174,7 +1174,6 @@ function toJournal(sym){
  else{try{m.at=Date.now();localStorage["jr.pre"]=JSON.stringify(m)}catch(e){}location.href="journal.html#/new"}
 }
 // a plain click opens the coin as a tab of the chart page that is already here: nothing is loaded again. Ctrl, Shift or middle click still opens a new browser tab
-document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-ch]");if(!a||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||window.parent===window)return;e.preventDefault();window.parent.postMessage({t:"coin",src:FUT?"fut":BY?"bybit:spot":"spot",sym:a.dataset.ch},"*")});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-j]");if(b)toJournal(b.dataset.j)});
 // Category pulse: which Binance categories are moving, and where volume is surging
 let PL={w:"1h",s:"med",th:5,fl:3,mv:200000};if(FUT)PL.mv=1e6;try{Object.assign(PL,JSON.parse(localStorage[KP+"pl"]))}catch(e){}
