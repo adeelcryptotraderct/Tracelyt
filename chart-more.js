@@ -448,8 +448,8 @@ const dsCop=(l,ck,c,ok,o,sk,on)=>row(l,`<span class="cc">${sk?`<input type="chec
 const dsNum=(k,l,v,a,b,st)=>row(l,`<input type="number" data-df="${k}" value="${v}" min="${a}" max="${b}" step="${st||1}">`);
 const opts=(a,v,suf)=>{a=a.slice();if(!a.includes(v))a.push(v);a.sort((x,y)=>x-y);return a.map(n=>[n,n+suf])};
 const WOP=w=>opts([1,2,3,4,5,6],w,w==1?" px":" px"),SZOP=s=>opts([10,11,12,13,14,16,18,20,24,28,32,40,48],s," px");
-const FAD={fib:.12,pos:.2,chan:.1,reg:.1,gbox:.08,disj:.1,drange:.2,prange:.2,xabcd:.15,hs:.15,tri:.12,pitch:.1,schiff:.1,mschiff:.1,flat:.15,rrect:.2,ell:.2,tri3:.2,circ:.2,arc:.15,polyl:.2,tcyc:.08,dpr:.2,proj:.1};
-const LINEK=["tl","ray","arrow","ext"],TXTK=["tl","ray","arrow","ext","info","angle","hl","hray","vl","rect","ell","gbox","tri3","rrect","prange"],LBK=["reg","gfan","xabcd","abcd","tri"];
+const FAD={fib:.12,pos:.2,chan:.1,reg:.15,gbox:.1,disj:.2,drange:.2,prange:.2,xabcd:.15,hs:.15,tri:.12,pitch:.13,schiff:.13,mschiff:.13,flat:.2,rrect:.2,ell:.2,tri3:.2,circ:.2,arc:.15,polyl:.2,tcyc:.08,dpr:.2,proj:.1};
+const LINEK=["tl","ray","arrow","ext"],TXTK=["tl","ray","arrow","ext","info","angle","hl","hray","vl","rect","ell","gbox","tri3","rrect","prange"],LBK=["reg","gfan","xabcd","abcd","tri","cypher","drives","hs","elliott","ellc","elltri","elldc","elltc"];
 const labelable=d=>TXTK.includes(d.k);
 const lineRows=d=>dsCop("Line colour","c",d.c,"lo",lca(d))+dsSel("w","Line width",WOP(d.w),d.w)+dsSel("s","Line style",LSTY,d.s);
 const bgRows=(d,l,def)=>dsCop(l||"Background","fc",HEXC.test(d.fc||"")?d.fc:d.c,"fa",typeof d.fa=="number"?d.fa:def,"fb",d.fb!==false);
@@ -467,12 +467,13 @@ function dsStyle(d){const T=TOOLS[d.k],k=d.k;let h="";
    `<h4>Fill</h4>`+row("Background between the levels",`<span class="cc"><input type="checkbox" data-df="fb" ${d.fb!==false?"checked":""}>${dsRng("fa",typeof d.fa=="number"?d.fa:.12)}</span>`)+
    `<h4>Labels</h4>`+chk2("fvl","Show the level numbers",d.fvl!==false)+chk2("fpr","Show the prices",d.fpr!==false)+dsSel("fbp","Put them on the",[[0,"Left"],[1,"Right"]],d.fbp?1:0)+chk2("rv","Count the levels the other way round",!!d.rv)+
    `<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("erx","Extend to the right",!!(d.er||d.ext))+fvRows(d)}
- else if(k=="reg"){h+=dsSel("w","Line width",WOP(d.w),d.w)+dsCop("Base line","rcb",HEXC.test(d.rcb||"")?d.rcb:d.c,"lo",lca(d),"rbs",d.rbs!==false)+dsCop("Upper line","rcu",HEXC.test(d.rcu||"")?d.rcu:d.c,null,0,"rus",d.rus!==false)+dsCop("Lower line","rcl",HEXC.test(d.rcl||"")?d.rcl:d.c,null,0,"rls",d.rls!==false)+
-   dsNum("dvu","Upper distance (σ)",d.dvu==null?2:d.dvu,.1,10,.1)+dsNum("dvl","Lower distance (σ)",d.dvl==null?2:d.dvl,.1,10,.1)+dsCol("c","Text colour",d.c)+bgRows(d,"Background",.1)+chk2("lb","Show the upper distance",d.lb!==false)+chk2("rr","Show Pearson's R",!!d.rr)+`<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("er","Extend to the right",!!d.er)}
+ else if(k=="reg"){h+=dsSel("w","Line width",WOP(d.w),d.w)+dsCop("Base line","rcb",HEXC.test(d.rcb||"")?d.rcb:"#f23645","lo",lca(d),"rbs",d.rbs!==false)+dsCop("Upper line","rcu",HEXC.test(d.rcu||"")?d.rcu:d.c,null,0,"rus",d.rus!==false)+dsCop("Lower line","rcl",HEXC.test(d.rcl||"")?d.rcl:d.c,null,0,"rls",d.rls!==false)+
+   dsNum("dvu","Upper distance (σ)",d.dvu==null?2:d.dvu,.1,10,.1)+dsNum("dvl","Lower distance (σ)",d.dvl==null?2:d.dvl,.1,10,.1)+dsCol("c","Text colour",d.c)+bgRows(d,"Background",.1)+chk2("lb","Show the upper distance",d.lb===true)+chk2("rr","Show Pearson's R",d.rr!==false)+`<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("er","Extend to the right",!!d.er)}
  else if(k=="pos"){h+=dsCol("pc1","Profit colour",HEXC.test(d.pc1||"")?d.pc1:AP.up)+dsCol("pc2","Loss colour",HEXC.test(d.pc2||"")?d.pc2:AP.dn)+dsCol("lc","Entry line colour",HEXC.test(d.lc||"")?d.lc:"#787b86")+row("Background strength",`<span class="cc">${dsRng("fa",typeof d.fa=="number"?d.fa:.2)}</span>`)+
    `<h4>Position size</h4>`+dsNum("acc","Account size ($)",d.acc==null?1000:d.acc,0,1e9,10)+dsNum("rk","Risk (% of the account)",d.rk==null?1:d.rk,0,100,.1)+`<h4>Show</h4>`+chk2("ash","Always show the numbers",!!d.ash)+chk2("pcm","Short numbers",!!d.pcm)+chk2("lp","Price labels on the scale",d.lp!==false)}
- else if(k=="text"||(T&&T.text&&!T.emo)){h+=row("Text",`<input type="text" data-df="x" maxlength="80" value="${esc(d.x||"")}" style="width:210px">`)+dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:d.c)+dsSel("ts","Text size",SZOP(d.ts||12),d.ts||12)+chk2("tb","Bold",d.tb!==false)+chk2("ti","Italic",!!d.ti)+
-   dsCop("Background","fc",HEXC.test(d.fc||"")?d.fc:"#1c2433","fa",typeof d.fa=="number"?d.fa:1,"fb",d.fb!==false)+dsCop("Border","bc",HEXC.test(d.bc||"")?d.bc:d.c,null,0,"bd",d.bd!==false)}
+ else if(k=="text"||(T&&T.text&&!T.emo)){const ne=T&&T.noed;h+=row("Text",`<textarea data-df="x" maxlength="1000" rows="3" style="width:230px;resize:vertical" placeholder="Add text">${esc(d.x||"")}</textarea>`)+(k=="text"?"":dsCol("c",ne?"Colour":"Main colour",d.c))+(k=="pnote"?dsSel("w","Line width",WOP(d.w),d.w)+dsSel("s","Line style",LSTY,d.s):"")+
+   (k=="text"?dsCol("c","Text colour",txCol(d)):dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:ne?d.c:txCol(d)))+dsSel("ts","Text size",SZOP(txS(d)),txS(d))+chk2("tb","Bold",d.tb===true)+chk2("ti","Italic",!!d.ti)+
+   (ne?"":dsCop("Background","fc",fcol(d),"fa",txFa(d),"fb",txBg(d))+dsCop("Border","bc",HEXC.test(d.bc||"")?d.bc:d.c,null,0,"bd",txBd(d))+chk2("tw","Wrap long lines",!!d.tw)+`<p class="note">You can also pull the square on the right edge of the text to set its width.</p>`)}
  else if(k=="vpfr"||k=="vpa")h+=dsCol("c","Line colour",d.c)+dsNum("rows","Rows (price levels)",d.rows||24,8,60,1);
   else if(k=="plabel")h+=dsCol("c","Colour",d.c)+dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:"#ffffff");
  else if(k=="emoji")h+=row("Emoji",`<select data-df="x">${EMOJIS.map(e=>`<option ${e==d.x?"selected":""}>${e}</option>`).join("")}</select>`)+row("Size (px)",`<input type="number" data-df="ft" min="10" max="64" value="${d.ft||26}">`);
@@ -485,8 +486,8 @@ function dsStyle(d){const T=TOOLS[d.k],k=d.k;let h="";
   if(T&&T.lv)h+=fvRows(d);}
  return h||`<p class="note">This drawing has no style settings.</p>`}
 function dsTextTab(d){return row("Text",`<input type="text" data-df="lt" maxlength="80" value="${esc(d.lt||"")}" style="width:210px" placeholder="Write on the drawing">`)+
- dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:d.c)+dsSel("ts","Size",SZOP(d.ts||12),d.ts||12)+chk2("tb","Bold",d.tb!==false)+chk2("ti","Italic",!!d.ti)+
- dsSel("th","Left / right",[[0,"Left"],[1,"Centre"],[2,"Right"]],d.th==null?1:d.th)+dsSel("tv","Up / down",[[0,"Above"],[1,"On the line"],[2,"Below"]],d.tv==null?0:d.tv)+
+ dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:d.c)+dsSel("ts","Size",SZOP(d.ts||14),d.ts||14)+chk2("tb","Bold",d.tb===true)+chk2("ti","Italic",!!d.ti)+
+ dsSel("th","Left / right",[[0,"Left"],[1,"Centre"],[2,"Right"]],d.th==null?1:d.th)+dsSel("tv","Up / down",LBOX[d.k]?[[0,"Top"],[1,"Middle"],[2,"Bottom"]]:[[0,"Above"],[1,"On the line"],[2,"Below"]],lbTv(d))+
  `<p class="note">On a line the text follows the line. On a box it goes inside the box.</p>`}
 function dsBody(d,t){
  if(t=="st")return dsStyle(d);
@@ -520,7 +521,7 @@ function dsInput(e){const i=e.target,id=DSID;if(!id||!DR.find(id))return;const q
   if(typeof v=="number"&&!isFinite(v))return;if(quiet&&i.tagName=="SELECT")return;
   if(i.type=="range"&&i.nextElementSibling&&i.nextElementSibling.className=="pc")i.nextElementSibling.textContent=Math.round(v*100)+"%";
   if(i.type=="color"&&!HEXC.test(v))return;
-  if(k=="erx")DR.props(id,{er:v,ext:v},quiet);else DR.field(id,k,v,quiet)}
+  if(k=="erx")DR.props(id,{er:v,ext:v},quiet);else if(k=="tw")DR.props(id,{tw:v?200:null},quiet);else DR.field(id,k,v,quiet)}
  else if(i.dataset.fv){const d=DR.find(id),L=fibAll(d),n=+i.dataset.i,k=i.dataset.fv;if(!L[n])return;
   if(k=="on")L[n][1]=i.checked?1:0;else if(k=="c"){if(!HEXC.test(i.value))return;L[n][2]=i.value}else{if(quiet||i.value===""||!isFinite(+i.value))return;L[n][0]=+i.value;L.sort((a,b)=>a[0]-b[0])}
   DR.field(id,"fv",L,quiet);if(k=="v")dsOpen(id)}
