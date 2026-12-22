@@ -6061,16 +6061,18 @@ function lab(c,t,x,y,col){c.font=&quot;600 11.5px system-ui,-apple-system,Segoe 
 // the coloured tag of a position (target, stop, risk to reward): solid colour with white text
 function pill(c,t,x,y,bg,fg){c.font=&quot;600 11.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const w=c.measureText(t).width+14,bx=Math.max(4,Math.min(G.pw-w-4,x-w/2)),by=Math.max(4,Math.min(G.dpb-22,y));
  c.setLineDash([]);c.fillStyle=bg;c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,18,4);else c.rect(bx,by,w,18);c.fill();c.fillStyle=fg;c.textAlign=&quot;left&quot;;c.fillText(t,bx+7,by+13)}
-// what the position would have done on the candles under the box: closed at the target or at the stop (when one candle touches both, the stop comes first),
-// or still open at the last close inside the box. The entry is taken as filled on its own candle, the candles after it are checked.
-function posRun(d){const en=d.a.p,tg=d.b.p,sp=d.sp,lg=tg>=en;
- if(!K.length)return{st:&quot;open&quot;,px:en};
- const i0=Math.floor(tf2i(d.a.t)+1e-6),i1=Math.floor(tf2i(d.b.t)+1e-6),a=Math.min(i0,i1),b=Math.min(K.length-1,Math.max(i0,i1));
- if(a>K.length-1||b<0)return{st:&quot;open&quot;,px:en};
- for(let i=Math.max(0,a)+1;i<=b;i++){const q=K[i];if(!q)continue;
-  if(lg){if(q.l<=sp)return{st:&quot;stop&quot;,px:sp,i};if(q.h>=tg)return{st:&quot;target&quot;,px:tg,i}}
-  else{if(q.h>=sp)return{st:&quot;stop&quot;,px:sp,i};if(q.l<=tg)return{st:&quot;target&quot;,px:tg,i}}}
- const q=K[Math.max(0,b)];return{st:&quot;open&quot;,px:a>=b?en:q.c,i:b}}
+// what the position did on the candles under the box, like TradingView: it opens on the first candle that touches the entry price,
+// and closes at the target or at the stop (when one candle touches both, the stop comes first) or at the right edge of the box. Until then it is open at the live price.
+// st: wait (the entry price was not touched yet), open, target, stop, end (the box ended first); i0 / i: the candle it opened on / the last one it lived on
+function posRun(d){const en=d.a.p,tg=d.b.p,sp=d.sp,lg=tg>=en,no={st:&quot;wait&quot;,px:en};
+ if(!K.length)return no;
+ const p=Math.floor(tf2i(d.a.t)+1e-6),q=Math.floor(tf2i(d.b.t)+1e-6),a=Math.max(0,Math.min(p,q)),r=Math.max(p,q),b=Math.min(K.length-1,r);
+ let i0=-1;for(let i=a;i<=b;i++){const k=K[i],o=i>a?K[i-1].c:k.o;if(Math.min(k.l,o)<=en&amp;&amp;Math.max(k.h,o)>=en){i0=i;break}}
+ if(i0<0)return no;
+ for(let i=i0+1;i<=b;i++){const k=K[i];
+  if(lg){if(k.l<=sp)return{st:&quot;stop&quot;,px:sp,i0,i};if(k.h>=tg)return{st:&quot;target&quot;,px:tg,i0,i}}
+  else{if(k.h>=sp)return{st:&quot;stop&quot;,px:sp,i0,i};if(k.l<=tg)return{st:&quot;target&quot;,px:tg,i0,i}}}
+ return{st:r<K.length-1?&quot;end&quot;:&quot;open&quot;,px:K[b].c,i0,i:b}}
 function drawGen(c,d,s,h){const T=TOOLS[d.k],P=pts(d);c.save();c.lineCap=&quot;round&quot;;c.lineJoin=&quot;round&quot;;c.strokeStyle=T.shape&amp;&amp;d.bd===false?&quot;rgba(0,0,0,0)&quot;:lcol(d);c.lineWidth=d.w+(s||h?.6:0);c.setLineDash(dsh(d.s));
  try{T.draw(c,P,d,{show:s||h});c.setLineDash([]);lbDraw(c,d)}catch(e){}
  if(s||h){c.setLineDash([]);for(const p of P)dot(c,p.x,p.y,d.c)}c.restore()}
@@ -6120,13 +6122,17 @@ function drawOne(c,d,s,h){const k=d.k;if(TOOLS[k])return drawGen(c,d,s,h);c.save
   // like TradingView: two soft coloured boxes without a frame, a line at the target, at the stop and at the entry
   c.fillStyle=rgba(cg,fp);c.fillRect(x1,Math.min(ye,yt),x2-x1,Math.abs(yt-ye));
   c.fillStyle=rgba(cr,fp);c.fillRect(x1,Math.min(ye,ys),x2-x1,Math.abs(ys-ye));
+  // the way the price has gone since the entry: a stronger box from the entry to the live (or closing) price, and a dashed line between the two
+  if(pr.i0!=null){const px=lg?Math.max(sp,Math.min(tg,pr.px)):Math.min(sp,Math.max(tg,pr.px)),xs=Math.max(x1,Math.min(x2,gx(pr.i0))),xe=Math.max(xs,Math.min(x2,gx(pr.i))),yp=gy(px),wn=lg?px>=en:px<=en;
+   c.fillStyle=rgba(wn?cg:cr,Math.min(.6,fp*1.4));c.fillRect(xs,Math.min(ye,yp),xe-xs,Math.abs(yp-ye));
+   c.save();c.setLineDash([5,4]);c.lineWidth=1.2;c.strokeStyle=TH.light?&quot;#5d606b&quot;:&quot;#b2b5be&quot;;ln(c,xs,ye,xe,yp);c.restore()}
   c.lineWidth=1;c.strokeStyle=cg;ln(c,x1,R5(yt),x2,R5(yt));c.strokeStyle=cr;ln(c,x1,R5(ys),x2,R5(ys));
   c.strokeStyle=cl;c.lineWidth=show?1.5:1;ln(c,x1,R5(ye),x2,R5(ye));
   // the target tag sits inside the green box at its far edge, the stop tag inside the red box at its far edge
   pill(c,&quot;Target: &quot;+nf(tg)+&quot; (&quot;+pc(tg-en)+&quot;)&quot;+(qty?&quot;, Amount: &quot;+money(qty*rew):&quot;&quot;),cx,lg?yt+5:yt-23,cg,&quot;#ffffff&quot;);
   pill(c,&quot;Stop: &quot;+nf(sp)+&quot; (&quot;+pc(sp-en)+&quot;)&quot;+(qty?&quot;, Amount: &quot;+money(qty*risk):&quot;&quot;),cx,lg?ys-23:ys+5,cr,&quot;#ffffff&quot;);
   // one box with the numbers of the position, inside the target box next to the entry line
-  {const dir=lg?1:-1,pl=(pr.px-en)*dir,t1=(pr.st==&quot;open&quot;?&quot;Open&quot;:&quot;Closed&quot;)+&quot; P&amp;L: &quot;+(qty?(pl>=0?&quot;+&quot;:&quot;-&quot;)+money(Math.abs(pl*qty)).replace(&quot;-&quot;,&quot;&quot;):(pl>=0?&quot;+&quot;:&quot;-&quot;)+pc(pl))+(qty?&quot;, Qty: &quot;+fq(qty):&quot;&quot;),t2=&quot;Risk/Reward Ratio: &quot;+rr.toFixed(2);
+  {const dir=lg?1:-1,pl=(pr.px-en)*dir,t1=(pr.st==&quot;open&quot;||pr.st==&quot;wait&quot;?&quot;Open&quot;:&quot;Closed&quot;)+&quot; P&amp;L: &quot;+(qty?(pl>=0?&quot;+&quot;:&quot;-&quot;)+money(Math.abs(pl*qty)).replace(&quot;-&quot;,&quot;&quot;):(pl>=0?&quot;+&quot;:&quot;-&quot;)+pc(pl))+(qty?&quot;, Qty: &quot;+fq(qty):&quot;&quot;),t2=&quot;Risk/Reward Ratio: &quot;+rr.toFixed(2);
    c.font=&quot;600 11.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const w=Math.max(c.measureText(t1).width,c.measureText(t2).width)+16,h=36,bx=Math.max(4,Math.min(G.pw-w-4,cx-w/2));
    let by=lg?ye-6-h:ye+6;by=Math.max(4,Math.min(G.dpb-h-4,by));
    c.fillStyle=pr.st==&quot;target&quot;?cg:pr.st==&quot;stop&quot;?cr:cl;c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,h,4);else c.rect(bx,by,w,h);c.fill();
@@ -6150,7 +6156,7 @@ function draw(c){if(hidden||!K.length||!G.pw)return;for(const d of D)if(usable(d
  if(act&amp;&amp;act.type==&quot;zoom&quot;){c.save();c.fillStyle=&quot;rgba(255,138,42,.12)&quot;;c.strokeStyle=&quot;#ff8a2a&quot;;c.lineWidth=1.5;c.setLineDash([5,4]);const l=Math.min(act.x0,act.x1),t=Math.min(act.y0,act.y1);c.fillRect(l,t,Math.abs(act.x1-act.x0),Math.abs(act.y1-act.y0));c.strokeRect(l+.5,t+.5,Math.abs(act.x1-act.x0),Math.abs(act.y1-act.y0));c.restore()}}
 // price tags on the right axis: every horizontal line, and the points of the drawing you have selected or point at
 function tags(c){if(hidden||!K.length||!G.pw)return;c.save();c.font=&quot;700 10.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;c.textAlign=&quot;left&quot;;
- for(const d of D){if(!usable(d))continue;const s=d.id==sel||d.id==hot&amp;&amp;!act,cl=d.k==&quot;meas&quot;?&quot;#8b97b8&quot;:d.c,TG=TOOLS[d.k];let pts=TG?(TG.tag||s?d.q.filter((_,i)=>TG.tag?i==0:true).map(q=>[q.p,cl]):[]):d.k==&quot;hl&quot;?[[d.a.p,cl]]:s&amp;&amp;d.k==&quot;pos&quot;?[[d.a.p,&quot;#8b97b8&quot;],[d.b.p,AP.up],[d.sp,AP.dn]]:s&amp;&amp;TWO[d.k]?[[d.a.p,cl],[d.b.p,cl]]:s&amp;&amp;d.k==&quot;text&quot;?[[d.a.p,cl]]:[];
+ for(const d of D){if(!usable(d))continue;const s=d.id==sel||d.id==hot&amp;&amp;!act,cl=d.k==&quot;meas&quot;?&quot;#8b97b8&quot;:d.c,TG=TOOLS[d.k];let pts=TG?(TG.tag||s?d.q.filter((_,i)=>TG.tag?i==0:true).map(q=>[q.p,cl]):[]):d.k==&quot;hl&quot;?[[d.a.p,cl]]:s&amp;&amp;d.k==&quot;pos&quot;?[[d.a.p,HEX.test(d.lc||&quot;&quot;)?d.lc:&quot;#8b97b8&quot;],[d.b.p,HEX.test(d.pc1||&quot;&quot;)?d.pc1:AP.up],[d.sp,HEX.test(d.pc2||&quot;&quot;)?d.pc2:AP.dn]]:s&amp;&amp;TWO[d.k]?[[d.a.p,cl],[d.b.p,cl]]:s&amp;&amp;d.k==&quot;text&quot;?[[d.a.p,cl]]:[];
   if(d.k==&quot;hl&quot;&amp;&amp;d.lp===false)pts=[];else if(d.lp&amp;&amp;!pts.length)pts=TG?d.q.map(q=>[q.p,cl]):d.b?[[d.a.p,cl],[d.b.p,cl]]:[[d.a.p,cl]];
   for(const q of pts){const y=gy(q[0]);if(y<9||y>G.pp+2)continue;c.fillStyle=q[1];c.fillRect(G.pw+1,y-8,G.padR-2,16);c.fillStyle=&quot;#0a0f1e&quot;;c.fillText(pf(q[0]),G.pw+5,y+4)}}
  c.restore()}
