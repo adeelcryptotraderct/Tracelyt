@@ -36,7 +36,7 @@
 // A link like /?c=SOLUSDT&m=spot#technical (the chart button in the coin tables) opens the Technical Analysis page on that coin.
 var TLS="monitor",TLD=0;(function(){var L=["monitor","futures","bybit","setups","orderflow","technical","journal"],n="";
  try{var q=new URLSearchParams(location.search),c=(q.get("c")||"").toUpperCase(),m=({fut:"fut",by:"bybit:spot"})[q.get("m")]||"spot";
-  if(/^[A-Z0-9]{3,20}$/.test(c)){var o={};try{o=JSON.parse(localStorage["c.sel"])||{}}catch(e){}o.src=m;o.sym=c;try{localStorage["c.sel"]=JSON.stringify(o)}catch(e){}
+  if(/^[A-Z0-9]{3,20}$/.test(c)){var o={};try{o=JSON.parse(localStorage["c.sel"])||{}}catch(e){}o.src=m;o.sym=c;if(/^(15m|1h|4h|1d)$/.test(q.get("tf")||""))o.tf=q.get("tf");if(q.get("su"))window.TLU=c;try{localStorage["c.sel"]=JSON.stringify(o)}catch(e){}
    try{sessionStorage["c.deep"]="1";sessionStorage.tlIntro=1}catch(e){}   // a link to one coin: its chart comes first, not the list and not the logo
    TLD=1;history.replaceState(null,"",location.pathname+"#technical")}}catch(e){}
  try{n=location.hash.slice(1)||sessionStorage["ftm.sec"]||localStorage["ftm.sec"]||""}catch(e){n=location.hash.slice(1)}   // each tab remembers its own page, so a refresh does not open the page of another tab
@@ -55,16 +55,16 @@ html.tsb #stage{left:0!important;top:0!important}
 html.tsb nav#side{display:none}
 html.tsb.sbo nav#side{display:flex;z-index:60;width:208px;box-shadow:12px 0 40px #000a;animation:sbin .22s cubic-bezier(.2,.8,.2,1)}
 html.tsb.sbo nav#side .t{display:inline}html.tsb nav#side #sc{display:none}
-html.tsb.sbo nav#side button.i{padding:10px 12px;justify-content:flex-start}
+html.tsb.sbo nav#side .i{padding:10px 12px;justify-content:flex-start}
 #sbk{position:fixed;inset:0;z-index:55;display:none;background:#050813b3}
 html.tsb.sbo #sbk{display:block;animation:tfi .2s ease}
 @keyframes sbin{from{transform:translateX(-24px);opacity:0}}
 @media(max-width:760px){html.tsb.sbo nav#side{left:0;right:0;width:auto;box-shadow:0 12px 40px #000a}html.tsb.sbo nav#side .t{display:none}}
 nav#side{position:fixed;left:0;top:0;bottom:0;width:var(--sw);z-index:40;padding:16px 12px;background:#0d1328;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;transition:width .3s cubic-bezier(.2,.8,.2,1);overflow:hidden}
 .brand{font-weight:700;font-size:16px;padding:6px 10px 14px;letter-spacing:.04em;color:var(--ac);white-space:nowrap;overflow:hidden}
-nav#side button.i{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--tx);background:none;border:1px solid transparent;font:inherit;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;transition:background .2s,border-color .2s,transform .2s}
-nav#side button.i:hover{background:#ffffff0a;transform:translateX(3px)}
-nav#side button.i.on{color:#ffd2a8}
+nav#side .i{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--tx);text-decoration:none;user-select:none;-webkit-user-drag:none;background:none;border:1px solid transparent;font:inherit;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;transition:background .2s,border-color .2s,transform .2s}
+nav#side .i:hover{background:#ffffff0a;transform:translateX(3px)}
+nav#side .i.on{color:#ffd2a8}
 nav#side .ic{width:22px;text-align:center;flex:none}
 #nwb{margin-top:auto}#hlpb{margin-top:0}
 #sc{margin-top:6px;background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:4px;cursor:pointer}
@@ -73,7 +73,7 @@ html.sc{--sw:64px}html.sc nav#side .t{display:none}
 .fr{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;visibility:hidden;transform:translateX(var(--dx,0px)) scale(.985);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
 #f-monitor{--dx:-40px}#f-futures{--dx:-10px}#f-bybit{--dx:10px}#f-setups{--dx:15px}#f-orderflow{--dx:20px}#f-technical{--dx:30px}#f-journal{--dx:40px}
 .fr.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-@media(max-width:760px){.tag{display:none}nav#side{left:0;right:0;top:0;bottom:auto;width:auto;height:58px;flex-direction:row;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.brand,#sc{display:none}#nwb,#hlpb{margin-top:0}#stage{left:0;top:58px}nav#side{padding-right:56px;gap:4px}nav#side button.i{flex:1 1 0;min-width:0;justify-content:center;gap:6px;padding:8px 6px}nav#side button.i .t{display:none}nav#side button.i .s{display:inline}}
+@media(max-width:760px){.tag{display:none}nav#side{left:0;right:0;top:0;bottom:auto;width:auto;height:58px;flex-direction:row;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.brand,#sc{display:none}#nwb,#hlpb{margin-top:0}#stage{left:0;top:58px}nav#side{padding-right:56px;gap:4px}nav#side .i{flex:1 1 0;min-width:0;justify-content:center;gap:6px;padding:8px 6px}nav#side .i .t{display:none}nav#side .i .s{display:inline}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 nav#side .s{display:none}
 .tag{font-size:11px;color:var(--mut);padding:0 10px 12px;line-height:1.35;width:184px;flex:none}
@@ -87,11 +87,11 @@ html.sc .tag{display:none}
 #pwa button.go{background:var(--ac);border-color:var(--ac);color:#1a1000;font-weight:600}
 @keyframes pwi{from{opacity:0;transform:translate(-50%,12px)}}
 .ind{position:absolute;left:0;top:0;width:3px;height:0;border-radius:0 3px 3px 0;background:var(--ac);box-shadow:0 0 14px var(--ac);transition:transform .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-nav#side button.i{position:relative}
-nav#side button.i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,#ffffff12 50%,transparent 60%);transform:translateX(-110%);pointer-events:none}
-nav#side button.i:hover::after{transform:translateX(110%);transition:transform .7s}
-nav#side button.i:hover .ic{animation:icb .5s ease}
-nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
+nav#side .i{position:relative}
+nav#side .i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,#ffffff12 50%,transparent 60%);transform:translateX(-110%);pointer-events:none}
+nav#side .i:hover::after{transform:translateX(110%);transition:transform .7s}
+nav#side .i:hover .ic{animation:icb .5s ease}
+nav#side .i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
 @keyframes icb{40%{transform:translateY(-2px) scale(1.12)}}
 @keyframes icp{from{transform:scale(.6)}}
 .lg{stroke-dasharray:60;animation:lgd 1.1s .25s ease both,lgp 3.2s 1.6s ease-in-out infinite}
@@ -108,15 +108,15 @@ nav#side button.i.on .ic{animation:icp .5s cubic-bezier(.2,1.4,.3,1)}
 .pill{position:absolute;left:12px;right:12px;top:0;height:0;border-radius:10px;background:#ff8a2a1f;border:1px solid #ff8a2a66;box-shadow:0 0 18px #ff8a2a1a;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.12),height .45s cubic-bezier(.2,.8,.2,1)}
 .pill,.ind{animation:fi .5s .4s ease backwards}html.fv .pill,html.fv .ind{animation-delay:1.2s}
 @keyframes fi{from{opacity:0}}
-nav#side button.i{animation:bin .5s calc(.15s + var(--k,0)*.07s) cubic-bezier(.2,.8,.2,1) backwards}
-html.fv nav#side button.i{animation-delay:calc(1.05s + var(--k,0)*.08s)}
+nav#side .i{animation:bin .5s calc(.15s + var(--k,0)*.07s) cubic-bezier(.2,.8,.2,1) backwards}
+html.fv nav#side .i{animation-delay:calc(1.05s + var(--k,0)*.08s)}
 @keyframes bin{from{opacity:0;transform:translate(var(--bx,-14px),var(--by,0))}}
 nav#side .ic svg{overflow:visible}
 nav#side .ic svg *{transform-box:fill-box}
 .tl{stroke-dasharray:20}
-nav#side button.i:hover .tl,nav#side button.i.on .tl{animation:tdw .8s ease both}
-nav#side button.i:hover .tp,nav#side button.i.on .tp{animation:tpo .4s .6s cubic-bezier(.2,1.4,.3,1) both}
-nav#side button.i.on .tp{animation:tpo .4s .6s cubic-bezier(.2,1.4,.3,1) both,tpl 2.8s 1.5s ease-in-out infinite}
+nav#side .i:hover .tl,nav#side .i.on .tl{animation:tdw .8s ease both}
+nav#side .i:hover .tp,nav#side .i.on .tp{animation:tpo .4s .6s cubic-bezier(.2,1.4,.3,1) both}
+nav#side .i.on .tp{animation:tpo .4s .6s cubic-bezier(.2,1.4,.3,1) both,tpl 2.8s 1.5s ease-in-out infinite}
 @keyframes tdw{from{stroke-dashoffset:20}}
 @keyframes tpo{from{opacity:0;transform:scale(.2)}}
 @keyframes tpl{50%{transform:scale(1.6);opacity:.7}}
@@ -129,30 +129,30 @@ nav#side .ic.w{width:auto}
 nav#side .ic{position:relative}
 .mk{position:absolute;right:-6px;bottom:-5px;width:12px;height:12px;border-radius:50%;background:#0d1328;display:grid;place-items:center;color:var(--ac)}
 .mk svg{width:9px;height:9px}
-nav#side button.i:hover .xb{animation:xh .7s cubic-bezier(.4,0,.2,1)}
-nav#side button.i.on .xb{filter:drop-shadow(0 0 5px #f0b90b66);animation:xs 4.2s 1.4s cubic-bezier(.4,0,.2,1) infinite}
+nav#side .i:hover .xb{animation:xh .7s cubic-bezier(.4,0,.2,1)}
+nav#side .i.on .xb{filter:drop-shadow(0 0 5px #f0b90b66);animation:xs 4.2s 1.4s cubic-bezier(.4,0,.2,1) infinite}
 @keyframes xh{to{transform:rotate(180deg)}}
 @keyframes xs{0%,72%{transform:rotate(0)}100%{transform:rotate(180deg)}}
-nav#side button.i:hover .xy{animation:xz .5s ease}
-nav#side button.i.on .xy{animation:xg 3.4s 1.4s ease-in-out infinite}
+nav#side .i:hover .xy{animation:xz .5s ease}
+nav#side .i.on .xy{animation:xg 3.4s 1.4s ease-in-out infinite}
 @keyframes xz{40%{transform:scale(1.12)}}
 @keyframes xg{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3) drop-shadow(0 0 4px #f7a60088)}}
-html.sc nav#side button.i{padding-left:0;padding-right:0;justify-content:center}
+html.sc nav#side .i{padding-left:0;padding-right:0;justify-content:center}
 .jl{stroke-dasharray:6}
-nav#side button.i:hover .jl,nav#side button.i.on .jl{animation:jdw .45s var(--d,0s) ease both}
-nav#side button.i.on .jc{animation:jbk 4s 1.5s ease-in-out infinite}
+nav#side .i:hover .jl,nav#side .i.on .jl{animation:jdw .45s var(--d,0s) ease both}
+nav#side .i.on .jc{animation:jbk 4s 1.5s ease-in-out infinite}
 @keyframes jdw{from{stroke-dashoffset:6}}
 @keyframes jbk{45%{transform:rotate(-3deg)}55%{transform:rotate(2deg)}}
 .jc{transform-origin:50% 50%}
 #sc{transition:transform .3s cubic-bezier(.2,.8,.2,1),color .2s,border-color .2s}
 #sc:hover{color:var(--ac);border-color:#ff8a2a66}
 html.sc #sc{transform:rotate(180deg)}
-@media(max-width:760px){.pill{display:none}nav#side button.i.on{background:#ff8a2a1f;border-color:#ff8a2a66}nav#side button.i{--bx:0px;--by:-8px}}
+@media(max-width:760px){.pill{display:none}nav#side .i.on{background:#ff8a2a1f;border-color:#ff8a2a66}nav#side .i{--bx:0px;--by:-8px}}
 /* phone: only the open page shows its name, so five or more pages still fit in one row */
-@media(max-width:760px){.xy{width:32px;height:10.5px}nav#side button.i .s{display:none}nav#side button.i.on .s{display:inline}nav#side button.i{transition:flex .4s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s,transform .2s}nav#side button.i.on{flex:2.4 1 0}}
+@media(max-width:760px){.xy{width:32px;height:10.5px}nav#side .i .s{display:none}nav#side .i.on .s{display:inline}nav#side .i{transition:flex .4s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s,transform .2s}nav#side .i.on{flex:2.4 1 0}}
 /* Orderflow icon: the bars grow out from the left when the page is hovered or opened */
 .ob{transform-origin:0 50%}
-nav#side button.i:hover .ob,nav#side button.i.on .ob{animation:obg .5s var(--d,0s) cubic-bezier(.2,1.2,.3,1) both}
+nav#side .i:hover .ob,nav#side .i.on .ob{animation:obg .5s var(--d,0s) cubic-bezier(.2,1.2,.3,1) both}
 @keyframes obg{from{transform:scaleX(.15)}}
 #lrn{position:fixed;top:10px;right:26px;z-index:45;display:flex;align-items:center;gap:7px;height:32px;padding:0 14px 0 8px;border-radius:999px;border:1px solid #ff8a2a66;background:#0d1328ee;color:#ffd2a8;font:600 12.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;transition:transform .2s,background .2s,box-shadow .2s}
 #lrn:hover{background:#ff8a2a22;transform:translateY(-1px);box-shadow:0 4px 18px #ff8a2a33}
@@ -190,7 +190,7 @@ nav#side button.i:hover .ob,nav#side button.i.on .ob{animation:obg .5s var(--d,0
 #tut .tn[disabled]{opacity:.35;cursor:default}
 #tut .tn.pri{background:#ff8a2a;border-color:#ff8a2a;color:#0a0f1e}
 #tut .tn.pri:hover{background:#ffa04f}
-@media(max-width:760px){#lrn{top:11px;right:10px;width:36px;height:36px;padding:0;justify-content:center;border-radius:50%}#lrn span{display:none}#lrn i{width:22px;height:22px;font-size:14px}#tut .tb{padding:18px 16px 8px}#tut h2{font-size:18px}#tut p{font-size:14px}#tut .tc[dir=rtl] p{font-size:15px}#tut .tf{justify-content:space-between}#tut .tn{padding:10px 12px}nav#side{padding-right:54px}nav#side button.i{min-width:0;padding:10px 8px;gap:6px;font-size:12.5px}nav#side .ic{width:20px}nav#side button.i .t{overflow:hidden;text-overflow:ellipsis}#tut .th b{order:1}#tut .tx{order:2}#tut .tl{order:3;width:100%;justify-content:center}}
+@media(max-width:760px){#lrn{top:11px;right:10px;width:36px;height:36px;padding:0;justify-content:center;border-radius:50%}#lrn span{display:none}#lrn i{width:22px;height:22px;font-size:14px}#tut .tb{padding:18px 16px 8px}#tut h2{font-size:18px}#tut p{font-size:14px}#tut .tc[dir=rtl] p{font-size:15px}#tut .tf{justify-content:space-between}#tut .tn{padding:10px 12px}nav#side{padding-right:54px}nav#side .i{min-width:0;padding:10px 8px;gap:6px;font-size:12.5px}nav#side .ic{width:20px}nav#side .i .t{overflow:hidden;text-overflow:ellipsis}#tut .th b{order:1}#tut .tx{order:2}#tut .tl{order:3;width:100%;justify-content:center}}
 #tut .tpg{height:4px;background:#1a2447;flex:none}
 #tut .tpg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6a1a,#ffd24a);transition:width .45s cubic-bezier(.2,.8,.2,1)}
 #tut .tcr{font-size:12px;color:var(--mut);margin-bottom:10px;letter-spacing:.02em}
@@ -331,7 +331,7 @@ html.nwd #nwb .ic::after{content:"";position:absolute;top:7px;left:25px;width:8p
 #nwt .nc span{font-size:13px;color:#cdd5ea;white-space:pre-line;overflow-wrap:anywhere}
 #nwt .nc button{border:0;background:none;color:var(--mut);cursor:pointer;font-size:13px;padding:2px 4px}
 @media(max-width:760px){#nwt{right:10px;bottom:auto;top:66px}#nws .nwr{grid-template-columns:10px 72px 1fr}}
-@media(max-width:400px){nav#side{gap:2px;padding-left:6px}nav#side button.i{padding:8px 3px;gap:4px}.xy{width:25px;height:8.2px}}
+@media(max-width:400px){nav#side{gap:2px;padding-left:6px}nav#side .i{padding:8px 3px;gap:4px}.xy{width:25px;height:8.2px}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}#intro{display:none}}
 </style>
@@ -342,13 +342,13 @@ html.nwd #nwb .ic::after{content:"";position:absolute;top:7px;left:25px;width:8p
 <script>try{var i=document.getElementById("intro");if(sessionStorage.tlIntro){i.remove()}else{sessionStorage.tlIntro=1;document.documentElement.classList.add("fv");setTimeout(function(){i.remove()},1500)}}catch(e){}</script>
 <h1 class="sr">Tracelyt: Binance coin scanner and trade journal</h1>
 <nav id="side"><div class="ind"></div><div class="pill"></div><div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:8px"><defs><linearGradient id="lgS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1a"/><stop offset=".55" stop-color="#ff9a2a"/><stop offset="1" stop-color="#ffd24a"/></linearGradient></defs><path class="lg" d="M2.67 16 L6.59 16 L8.84 11.39 L11.49 15.11 L14.23 8.65 L15.9 10.31 L18.05 6.4" stroke="url(#lgS)" stroke-width="1.86"/><g class="dt"><circle cx="18.05" cy="6.4" r="2.94" fill="#ffd24a" opacity=".16"/><circle cx="18.05" cy="6.4" r="2.06" fill="#ffd24a" opacity=".3"/><circle cx="18.05" cy="6.4" r="1.18" fill="#fff4d6"/></g></svg><span class="t">Tracelyt</span></div><div class="tag">Binance coin scanner and trade journal</div>
-<button class="i on" data-s="monitor" style="--k:0" title="Binance Spot"><span class="ic"><span class="xl xb"></span></span><span class="t">Binance Spot</span><span class="s">Spot</span></button>
-<button class="i" data-s="futures" style="--k:1" title="Binance Futures"><span class="ic"><span class="xl xb"></span><span class="mk"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V2M4 2L2 4M4 2l2 2M8 2v8M8 10L6 8M8 10l2-2"/></svg></span></span><span class="t">Binance Futures</span><span class="s">Futures</span></button>
-<button class="i" data-s="bybit" style="--k:2" title="Bybit Spot"><span class="ic w"><span class="xl xy"></span></span><span class="t"><span class="vh">Bybit </span>Spot</span><span class="s">Spot</span></button>
-<button class="i" data-s="setups" style="--k:3" title="Setups: chart patterns that broke out"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 7.500h9.500" stroke-dasharray="2.500 2.500"/><path class="tl" d="M2.500 15l3-5.500 3 4.500 3.500-6 5-5"/><path d="M13.500 3h3.500v3.500"/></svg></span><span class="t">Setups</span><span class="s">Setups</span></button>
-<button class="i" data-s="orderflow" style="--k:3" title="Orderflow"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="ob" style="--d:.1s" d="M4 3.5h5"/><path class="ob" style="--d:.05s" d="M4 6.5h9"/><path d="M2.5 10h15" stroke-width="1" stroke-dasharray="1.5 2.5"/><path class="ob" style="--d:.05s" d="M4 13.5h9"/><path class="ob" style="--d:.1s" d="M4 16.5h5"/></svg></span><span class="t">Orderflow</span><span class="s">Orderflow</span></button>
-<button class="i" data-s="technical" style="--k:4" title="Technical Analysis"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v14h14"/><path class="tl" d="M5.5 13.5l3.5-4 2.5 2.5 4-6"/><circle class="tp" cx="15.5" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg></span><span class="t">Technical Analysis</span><span class="s">Technical</span></button>
-<button class="i" data-s="journal" style="--k:5" title="Trade Journal"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="jc"><rect x="4.5" y="2.5" width="12" height="15" rx="2"/><path d="M2.5 6.5h3M2.5 10h3M2.5 13.5h3"/><path class="jl" style="--d:.05s" d="M8.5 7h5"/><path class="jl" style="--d:.2s" d="M8.5 10.5h5"/><path class="jl" style="--d:.35s" d="M8.5 14h3"/></g></svg></span><span class="t">Trade Journal</span><span class="s">Journal</span></button>
+<a class="i on" href="/#monitor" data-s="monitor" style="--k:0" title="Binance Spot"><span class="ic"><span class="xl xb"></span></span><span class="t">Binance Spot</span><span class="s">Spot</span></a>
+<a class="i" href="/#futures" data-s="futures" style="--k:1" title="Binance Futures"><span class="ic"><span class="xl xb"></span><span class="mk"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V2M4 2L2 4M4 2l2 2M8 2v8M8 10L6 8M8 10l2-2"/></svg></span></span><span class="t">Binance Futures</span><span class="s">Futures</span></a>
+<a class="i" href="/#bybit" data-s="bybit" style="--k:2" title="Bybit Spot"><span class="ic w"><span class="xl xy"></span></span><span class="t"><span class="vh">Bybit </span>Spot</span><span class="s">Spot</span></a>
+<a class="i" href="/#setups" data-s="setups" style="--k:3" title="Setups: chart patterns that broke out"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 7.500h9.500" stroke-dasharray="2.500 2.500"/><path class="tl" d="M2.500 15l3-5.500 3 4.500 3.500-6 5-5"/><path d="M13.500 3h3.500v3.500"/></svg></span><span class="t">Setups</span><span class="s">Setups</span></a>
+<a class="i" href="/#orderflow" data-s="orderflow" style="--k:3" title="Orderflow"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="ob" style="--d:.1s" d="M4 3.5h5"/><path class="ob" style="--d:.05s" d="M4 6.5h9"/><path d="M2.5 10h15" stroke-width="1" stroke-dasharray="1.5 2.5"/><path class="ob" style="--d:.05s" d="M4 13.5h9"/><path class="ob" style="--d:.1s" d="M4 16.5h5"/></svg></span><span class="t">Orderflow</span><span class="s">Orderflow</span></a>
+<a class="i" href="/#technical" data-s="technical" style="--k:4" title="Technical Analysis"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v14h14"/><path class="tl" d="M5.5 13.5l3.5-4 2.5 2.5 4-6"/><circle class="tp" cx="15.5" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg></span><span class="t">Technical Analysis</span><span class="s">Technical</span></a>
+<a class="i" href="/#journal" data-s="journal" style="--k:5" title="Trade Journal"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="jc"><rect x="4.5" y="2.5" width="12" height="15" rx="2"/><path d="M2.5 6.5h3M2.5 10h3M2.5 13.5h3"/><path class="jl" style="--d:.05s" d="M8.5 7h5"/><path class="jl" style="--d:.2s" d="M8.5 10.5h5"/><path class="jl" style="--d:.35s" d="M8.5 14h3"/></g></svg></span><span class="t">Trade Journal</span><span class="s">Journal</span></a>
 <button class="i" id="nwb" type="button" style="--k:6" title="USD news alerts (Forex Factory)" aria-haspopup="dialog"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.5h13M7 3v3M13 3v3"/><path class="nwc1" d="M10 11v2.4M10 14.9v.1"/></svg></span><span class="t">USD News</span><span class="s">News</span></button>
 <button class="i" id="hlpb" type="button" style="--k:7" title="Help and contact" aria-haspopup="dialog"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h13v9H10l-3.8 3v-3H3.5z"/><path d="M7 8h6M7 10.8h3.5"/></svg></span><span class="t">Help &amp; contact</span><span class="s">Help</span></button><button id="sc" title="Collapse menu" aria-label="Collapse menu">‹</button></nav><div id="sbk"></div>
 <script>document.querySelectorAll("nav#side [data-s]").forEach(function(b){b.classList.toggle("on",b.dataset.s==TLS)})</script>
@@ -8352,7 +8352,10 @@ async function shotDo(how){closePops();if(!K.length){toast(&quot;There is no cha
 $(&quot;sm&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;[data-sh]&quot;);if(b)shotDo(b.dataset.sh)});
 cv.addEventListener(&quot;pointerdown&quot;,closePops,true);
 // ---------- start ----------
-tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&amp;&amp;!PANE)AL.start();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();load();layInit();if(sel.src!=&quot;idx&quot;&amp;&amp;!PANE)EX.list(sel.src).catch(()=>{});
+tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&amp;&amp;!PANE)AL.start();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();load();layInit();
+// opened from the Setups page in a tab of its own: the lines of that pattern are waiting in the browser storage
+if(!PANE)try{if(parent!==window&amp;&amp;parent.TLU===sel.sym){parent.TLU=null;const o=(JSON.parse(localStorage[&quot;su.open&quot;]||&quot;[]&quot;)).filter(x=>x.sym==sel.sym&amp;&amp;x.tf==sel.tf&amp;&amp;Date.now()-x.at<36e5).pop();if(o&amp;&amp;Array.isArray(o.dr))DR.addSetup(o.dr)}}catch(e){console.error(e)}
+if(sel.src!=&quot;idx&quot;&amp;&amp;!PANE)EX.list(sel.src).catch(()=>{});
 </script>
 <script>window.PGG={key:&quot;coach_ch&quot;,btn:&quot;gd&quot;,
 ready:()=>!!document.getElementById(&quot;gd&quot;)&amp;&amp;!!document.getElementById(&quot;tf&quot;)&amp;&amp;document.getElementById(&quot;tf&quot;).children.length>0&amp;&amp;!!document.getElementById(&quot;tools&quot;),
@@ -8618,16 +8621,15 @@ h1{font-size:21px;margin:0}.mut{color:var(--mut)}button,select{font:inherit;colo
 .chip{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}.chip:hover{border-color:var(--line2)}.chip.on{background:#ff8a2a22;border-color:var(--ac);color:#ffd2a8}select.chip{padding:4px 6px}
 #st{font-size:12.5px;color:var(--mut);min-height:19px;margin-bottom:10px}#pg{height:2px;background:var(--ac);width:0;transition:width .3s;border-radius:2px}
 #l{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:7px;content-visibility:auto;contain-intrinsic-size:300px 330px;text-align:left}.c:hover{border-color:var(--ac)}.c:focus-visible{outline:2px solid var(--ac)}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:7px;content-visibility:auto;contain-intrinsic-size:300px 330px;text-align:left;color:inherit;text-decoration:none}.c:hover{border-color:var(--ac)}.c:focus-visible{outline:2px solid var(--ac)}
 .r{display:flex;align-items:center;gap:8px;justify-content:space-between}.r b{font-size:16px}.tf{font-size:11.5px;border:1px solid var(--line2);border-radius:6px;padding:0 6px;color:var(--mut)}
 .nm{font-weight:600}.u .nm{color:var(--up)}.d .nm{color:var(--dn)}canvas{width:100%;height:130px;display:block;border-radius:8px;background:#0b1122}
 .b{font-size:11.5px;border-radius:6px;padding:1px 7px;background:#ffffff10;color:var(--mut);white-space:nowrap}.b.g1{background:#2fd18b22;color:var(--up)}.b.r1{background:#ff5c6c22;color:var(--dn)}.b.o1{background:#ff8a2a22;color:#ffb36b}
 .bs{display:flex;gap:5px;flex-wrap:wrap}dl{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:1px 8px;margin:0;font-size:12.5px}dt{color:var(--mut)}dd{margin:0;font-variant-numeric:tabular-nums}
-.rec{font-size:12px;color:var(--mut);border-top:1px solid var(--line);padding-top:7px}.em{padding:40px 10px;text-align:center;color:var(--mut);grid-column:1/-1}
-details{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card)}summary{cursor:pointer;font-weight:600}table{border-collapse:collapse;font-size:13px;margin-top:8px}td,th{padding:4px 14px 4px 0;text-align:left;font-variant-numeric:tabular-nums}th{color:var(--mut);font-weight:500}.tw{overflow-x:auto}
+.em{padding:40px 10px;text-align:center;color:var(--mut);grid-column:1/-1}
 @media(max-width:760px){body{padding:12px 10px 60px}.big button{flex:1;padding:9px 10px}.big b{font-size:13.5px}.big small{display:none}#l{grid-template-columns:1fr}}
 </style></head><body>
-<div class=&quot;top&quot;><h1>Setups</h1><span class=&quot;mut&quot;>Chart patterns on the most traded Binance spot coins. Click a coin to see the pattern on its chart.</span></div>
+<div class=&quot;top&quot;><h1>Setups</h1><span class=&quot;mut&quot;>Chart patterns on all Binance spot coins (USDT). Click a coin to open its chart, with the pattern drawn on it, in a new tab.</span></div>
 <div class=&quot;big&quot;><button data-v=&quot;done&quot;><i id=&quot;n1&quot;>0</i><b>Broke out</b><small>A candle closed past the line</small></button><button data-v=&quot;near&quot;><i id=&quot;n2&quot;>0</i><b>Close to breaking out</b><small>Still waiting, the line is near</small></button></div>
 <div class=&quot;bar&quot;>
 <div class=&quot;g&quot;><span>Direction</span><button class=&quot;chip&quot; data-d=&quot;up&quot;>Up</button><button class=&quot;chip&quot; data-d=&quot;dn&quot;>Down</button><button class=&quot;chip&quot; data-d=&quot;all&quot;>Both</button></div>
@@ -8637,8 +8639,7 @@ details{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:
 <button class=&quot;chip&quot; id=&quot;fv&quot; title=&quot;Only breakouts whose candle had at least 1.5 times the usual volume&quot;>Strong volume only</button><button class=&quot;chip&quot; id=&quot;ff&quot; title=&quot;Also show breakouts that reached the target, failed, or came back inside the pattern&quot;>Show failed and finished</button>
 </div>
 <div id=&quot;st&quot; role=&quot;status&quot;></div><div id=&quot;pg&quot;></div><div id=&quot;l&quot;></div>
-<details><summary>How often did these patterns work lately?</summary><p class=&quot;mut&quot; style=&quot;margin:6px 0&quot;>Every breakout of the last weeks on these same coins, followed for 60 candles. &quot;Target&quot; is the height of the pattern added to the line; &quot;failed&quot; means the price came to the other side of the pattern first. &quot;Average result&quot; is in units of the risk (1 = as much won as was risked), after 0.2% trading cost. Below zero means that taking every one of them would have lost money.</p><div class=&quot;tw&quot; id=&quot;rt&quot;></div></details>
-<p class=&quot;mut&quot; style=&quot;font-size:12.5px&quot;>These are patterns found by a program, not advice to buy or sell. Many breakouts fail. Look at the chart yourself.</p>
+<p class=&quot;mut&quot; style=&quot;font-size:12.5px;margin-top:22px&quot;>These are patterns found by a program, not advice to buy or sell. Many breakouts fail. Look at the chart yourself.</p>
 <script>
 // Finds chart patterns and the candle that broke out of them. Only closed candles are used, and for a breakout on candle i only what was known before it (a swing counts from the candle that confirmed it).
 // Everything is written for a breakout up. For a breakout down the prices are turned upside down and the same code runs.
@@ -8723,15 +8724,15 @@ if(typeof module!=&quot;undefined&quot;)module.exports=SETUP;
 <script>
 &quot;use strict&quot;;
 const $=s=>document.getElementById(s),esc=s=>String(s).replace(/[&amp;<>&quot;]/g,c=>({&quot;&amp;&quot;:&quot;&amp;amp;&quot;,&quot;<&quot;:&quot;&amp;lt;&quot;,&quot;>&quot;:&quot;&amp;gt;&quot;,'&quot;':&quot;&amp;quot;&quot;}[c]));
-const HO=[&quot;https://data-api.binance.vision&quot;,&quot;https://api.binance.com&quot;],MS={&quot;15m&quot;:9e5,&quot;1h&quot;:36e5,&quot;4h&quot;:144e5,&quot;1d&quot;:864e5},TFN={&quot;15m&quot;:&quot;15m&quot;,&quot;1h&quot;:&quot;1h&quot;,&quot;4h&quot;:&quot;4h&quot;,&quot;1d&quot;:&quot;1D&quot;},TOP=200,FRESH=12;
+const HO=[&quot;https://data-api.binance.vision&quot;,&quot;https://api.binance.com&quot;],MS={&quot;15m&quot;:9e5,&quot;1h&quot;:36e5,&quot;4h&quot;:144e5,&quot;1d&quot;:864e5},TFN={&quot;15m&quot;:&quot;15m&quot;,&quot;1h&quot;:&quot;1h&quot;,&quot;4h&quot;:&quot;4h&quot;,&quot;1d&quot;:&quot;1D&quot;},FRESH=12;
 const F=Object.assign({v:&quot;done&quot;,d:&quot;up&quot;,tf:[&quot;1h&quot;,&quot;4h&quot;],p:&quot;all&quot;,so:&quot;new&quot;,vol:false,fin:false},(()=>{try{return JSON.parse(localStorage[&quot;su.f&quot;])}catch(e){}})()||{});if(!Array.isArray(F.tf)||!F.tf.every(t=>MS[t])||!F.tf.length)F.tf=[&quot;1h&quot;,&quot;4h&quot;];
 const saveF=()=>{try{localStorage[&quot;su.f&quot;]=JSON.stringify(F)}catch(e){}};
-let VIS=true,H=0,R={},PX={},busy=0,why=&quot;&quot;,prog=null;   // R[timeframe]={bar: start of the forming candle, at, done:[],near:[],rec:{}}
+let VIS=true,H=0,R={},PX={},busy=0,why=&quot;&quot;,prog=null;   // R[timeframe]={bar: start of the forming candle, at, done:[],near:[],}
 const nf=p=>{const a=Math.abs(p);return p.toLocaleString(&quot;en-US&quot;,{maximumFractionDigits:a>=1000?2:a>=100?2:a>=1?4:a>=.01?5:8,minimumFractionDigits:a>=1?2:0})};
 async function get(p){let er;for(let i=0;i<HO.length;i++){const h=(H+i)%HO.length;try{const c=new AbortController(),t=setTimeout(()=>c.abort(),120000);const r=await fetch(HO[h]+&quot;/api/v3/&quot;+p,{signal:c.signal});clearTimeout(t);if(r.status==418||r.status==429)throw Object.assign(new Error(&quot;ban&quot;),{ban:1});if(!r.ok)throw new Error(&quot;HTTP &quot;+r.status);const j=await r.json();H=h;return j}catch(e){er=e;if(e.ban)break}}throw er}
 const STB=/^(USDC|FDUSD|TUSD|USD1|USDE|USDP|EUR|AEUR|EURI|DAI|XUSD|BFUSD|RLUSD|USDD|USDS|PYUSD|U|WBTC|WBETH|BNSOL|PAXG|XAUT|GBP|TRY|BRL)USDT$/;
 let UNI=null,UNIat=0;
-async function uni(){if(UNI&amp;&amp;Date.now()-UNIat<36e5)return UNI;const t=await get(&quot;ticker/24hr&quot;);UNI=t.filter(x=>x.symbol.endsWith(&quot;USDT&quot;)&amp;&amp;+x.count>0&amp;&amp;!STB.test(x.symbol)&amp;&amp;/^[A-Z0-9]{5,20}$/.test(x.symbol)&amp;&amp;Date.now()-x.closeTime<36e5).sort((a,b)=>b.quoteVolume-a.quoteVolume).slice(0,TOP).map(x=>x.symbol);UNIat=Date.now();return UNI}
+async function uni(){if(UNI&amp;&amp;Date.now()-UNIat<36e5)return UNI;const t=await get(&quot;ticker/24hr&quot;);UNI=t.filter(x=>x.symbol.endsWith(&quot;USDT&quot;)&amp;&amp;+x.count>0&amp;&amp;!STB.test(x.symbol)&amp;&amp;/^[A-Z0-9]{5,20}$/.test(x.symbol)&amp;&amp;Date.now()-x.closeTime<36e5).sort((a,b)=>b.quoteVolume-a.quoteVolume).map(x=>x.symbol);UNIat=Date.now();return UNI}
 const barOf=(tf,t=Date.now())=>Math.floor(t/MS[tf])*MS[tf];
 // a small part of the candles goes with a setup, for its picture
 function pack(sym,tf,k,s,near){let f=s.i;for(const l of s.L)f=Math.min(f,l[0]);for(const z of s.Z)f=Math.min(f,z[0]);const e=k.length-1;f=Math.max(0,f-Math.max(6,Math.round((e-f)*.12)));
@@ -8741,10 +8742,9 @@ function pack(sym,tf,k,s,near){let f=s.i;for(const l of s.L)f=Math.min(f,l[0]);f
  return{sym,tf,near:!!near,up:s.up,type:s.type,name:s.name,line:s.line,tp:s.tp,sl:s.sl,px:s.px,atr:s.atr,vol:s.vol,time:s.time,st:st2,rsi:g+l>0?100*g/(g+l):50,last:k[e][4],kk,bi:q(s.i),L:s.L.map(x=>[q(x[0]),x[1],q(x[2]),x[3]]),Z:s.Z.map(z=>[q(z[0]),z[1]]),
   dr:s.L.map(x=>[T(x[0]),x[1],T(x[2]),x[3]]),dz:s.Z.map(z=>[T(z[0]),z[1]])}}
 const tick=()=>new Promise(r=>setTimeout(r,0));
-// the record is worked out once a day from 1000 candles; the checks in between need only 300
-async function scanTf(tf){const bar=barOf(tf),U=await uni(),old=R[tf]&amp;&amp;!R[tf].part&amp;&amp;Date.now()-(R[tf].recAt||0)<864e5?R[tf]:null,o={bar,at:Date.now(),done:[],near:[],rec:old?old.rec:{},recAt:old?old.recAt:Date.now(),n:0};let i=0,bad=0,stop=null;prog={tf,i:0,n:U.length};
- const one=async()=>{while(i<U.length&amp;&amp;!stop){const s=U[i++];try{const j=await get(&quot;klines?symbol=&quot;+s+&quot;&amp;interval=&quot;+tf+&quot;&amp;limit=&quot;+(old?300:1000));const k=j.filter(x=>x[6]<Date.now()).map(x=>[x[0],+x[1],+x[2],+x[3],+x[4],+x[7]]);if(k.length>=120){const all=SETUP.scan(k,60),e=k.length-1;let lastUp=-99,lastDn=-99;
-    for(const q of all){if(q.up)lastUp=q.i;else lastDn=q.i;if(q.i>=e-FRESH+1)o.done.push(pack(s,tf,k,q));if(!old&amp;&amp;q.i+60<=e){const a=SETUP.after(k,q,60),g=o.rec[q.name]||(o.rec[q.name]=[0,0,0,0]),rk=Math.abs(q.px-q.sl);g[0]++;if(a.st==&quot;target&quot;)g[1]++;if(a.st==&quot;stop&quot;)g[2]++;g[3]+=Math.max(-3,Math.min(8,a.r))-q.px*.002/rk}}
+async function scanTf(tf){const bar=barOf(tf),U=await uni(),o={bar,at:Date.now(),done:[],near:[],n:0};let i=0,bad=0,stop=null;prog={tf,i:0,n:U.length};
+ const one=async()=>{while(i<U.length&amp;&amp;!stop){const s=U[i++];try{const j=await get(&quot;klines?symbol=&quot;+s+&quot;&amp;interval=&quot;+tf+&quot;&amp;limit=300&quot;);const k=j.filter(x=>x[6]<Date.now()).map(x=>[x[0],+x[1],+x[2],+x[3],+x[4],+x[7]]);if(k.length>=120&amp;&amp;k.reduce((n,x)=>n+(x[5]>0?0:1),0)<k.length*.25){const all=SETUP.scan(k,60),e=k.length-1;let lastUp=-99,lastDn=-99;
+    for(const q of all){if(q.up)lastUp=q.i;else lastDn=q.i;if(q.i>=e-FRESH+1)o.done.push(pack(s,tf,k,q));}
     for(const q of SETUP.near(k))if(e-(q.up?lastUp:lastDn)>FRESH)o.near.push(pack(s,tf,k,q,1));o.n++}
    }catch(e){if(e.ban)stop=e;else if(++bad>25)stop=e}
    prog.i++;if(prog.i%10==0){if(!R[tf]||R[tf].part){o.part=1;R[tf]=o;draw()}else status()}await tick()}};
@@ -8763,10 +8763,9 @@ function state(s){const p=PX[s.sym]||s.last,d=s.up?1:-1,ds=(p/s.line-1)*100*d;le
 function list(v){const o=[];for(const tf of F.tf){const r=R[tf];if(!r)continue;for(const s of r[v==&quot;near&quot;?&quot;near&quot;:&quot;done&quot;]){if(F.d!=&quot;all&quot;&amp;&amp;s.up!=(F.d==&quot;up&quot;))continue;if(F.p!=&quot;all&quot;&amp;&amp;s.type!=F.p)continue;const x=state(s);if(v==&quot;done&quot;){if(F.vol&amp;&amp;s.vol<1.5)continue;if(!F.fin&amp;&amp;x.fin)continue}o.push([s,x])}}
  const by=v==&quot;near&quot;&amp;&amp;F.so==&quot;new&quot;?&quot;dist&quot;:F.so;return o.sort((a,b)=>by==&quot;vol&quot;?b[0].vol-a[0].vol:by==&quot;dist&quot;?Math.abs(a[1].ds)-Math.abs(b[1].ds):b[0].time+MS[b[0].tf]-a[0].time-MS[a[0].tf])}
 const ago=s=>{const m=Math.max(0,Math.round((Date.now()-s.time-MS[s.tf])/6e4));return m<60?m+&quot; min ago&quot;:m<2880?Math.round(m/60)+&quot; h ago&quot;:Math.round(m/1440)+&quot; days ago&quot;};
-function rec(s){const g=R[s.tf]&amp;&amp;R[s.tf].rec[s.name];return g&amp;&amp;g[0]>=20?`Lately on ${TFN[s.tf]}: <b>${Math.round(g[1]/g[0]*100)}%</b> reached the target, <b>${Math.round(g[2]/g[0]*100)}%</b> failed (${g[0]} cases)`:&quot;Too few recent cases to say how often it works&quot;}
 let CUR=[];
 function card(s,x,i){const pc=v=>((v/x.p-1)*100),sg=v=>(v>=0?&quot;+&quot;:&quot;&quot;)+v.toFixed(1)+&quot;%&quot;,hot=s.up?s.rsi>=78:s.rsi<=22,far=!s.near&amp;&amp;(x.p-s.line)*(s.up?1:-1)>s.atr*4;
- return`<button class=&quot;c ${s.up?&quot;u&quot;:&quot;d&quot;}&quot; data-i=&quot;${i}&quot;><span class=&quot;r&quot; style=&quot;width:100%&quot;><span><b>${esc(s.sym.slice(0,-4))}</b> <span class=&quot;tf&quot;>${TFN[s.tf]}</span></span><span class=&quot;px&quot; style=&quot;font-variant-numeric:tabular-nums&quot;>${nf(x.p)}</span></span><span class=&quot;nm&quot;>${s.up?&quot;▲&quot;:&quot;▼&quot;} ${esc(s.name)}</span><canvas></canvas><span class=&quot;bs&quot;><span class=&quot;b s ${x.c}&quot;>${x.t}</span>${s.near?&quot;&quot;:`<span class=&quot;b&quot;>${ago(s)}</span><span class=&quot;b ${s.vol>=1.5?&quot;g1&quot;:&quot;&quot;}&quot;>Volume ${s.vol.toFixed(1)}x</span>`}${hot?`<span class=&quot;b r1&quot;>RSI ${Math.round(s.rsi)}: stretched</span>`:&quot;&quot;}${far?`<span class=&quot;b r1&quot;>Already far from the line</span>`:&quot;&quot;}</span><dl><dt>Line</dt><dd>${nf(s.line)}</dd><dt>Target</dt><dd>${nf(s.tp)} <span class=&quot;mut&quot;>${sg(pc(s.tp))}</span></dd><dt>Fails at</dt><dd>${nf(s.sl)} <span class=&quot;mut&quot;>${sg(pc(s.sl))}</span></dd></dl><span class=&quot;rec&quot;>${rec(s)}</span></button>`}
+ return`<a class=&quot;c ${s.up?&quot;u&quot;:&quot;d&quot;}&quot; data-i=&quot;${i}&quot; href=&quot;/?c=${s.sym}&amp;amp;m=spot&amp;amp;tf=${s.tf}&amp;amp;su=1#technical&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;><span class=&quot;r&quot; style=&quot;width:100%&quot;><span><b>${esc(s.sym.slice(0,-4))}</b> <span class=&quot;tf&quot;>${TFN[s.tf]}</span></span><span class=&quot;px&quot; style=&quot;font-variant-numeric:tabular-nums&quot;>${nf(x.p)}</span></span><span class=&quot;nm&quot;>${s.up?&quot;▲&quot;:&quot;▼&quot;} ${esc(s.name)}</span><canvas></canvas><span class=&quot;bs&quot;><span class=&quot;b s ${x.c}&quot;>${x.t}</span>${s.near?&quot;&quot;:`<span class=&quot;b&quot;>${ago(s)}</span><span class=&quot;b ${s.vol>=1.5?&quot;g1&quot;:&quot;&quot;}&quot;>Volume ${s.vol.toFixed(1)}x</span>`}${hot?`<span class=&quot;b r1&quot;>RSI ${Math.round(s.rsi)}: stretched</span>`:&quot;&quot;}${far?`<span class=&quot;b r1&quot;>Already far from the line</span>`:&quot;&quot;}</span><dl><dt>Line</dt><dd>${nf(s.line)}</dd><dt>Target</dt><dd>${nf(s.tp)} <span class=&quot;mut&quot;>${sg(pc(s.tp))}</span></dd><dt>Fails at</dt><dd>${nf(s.sl)} <span class=&quot;mut&quot;>${sg(pc(s.sl))}</span></dd></dl></a>`}
 function pic(cv,s){const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const r=Math.min(2,devicePixelRatio||1);cv.width=w*r;cv.height=h*r;const c=cv.getContext(&quot;2d&quot;);c.scale(r,r);const K=s.kk,n=K.length+3;let hi=-1/0,lo=1/0;for(const k of K){hi=Math.max(hi,k[1]);lo=Math.min(lo,k[2])}hi=Math.max(hi,s.line);lo=Math.min(lo,s.line);const pd=(hi-lo)*.07||1,X=i=>4+(i+.5)*(w-8)/n,Y=p=>h-(p-lo+pd)/(hi-lo+2*pd)*h,bw=Math.max(1,(w-8)/n*.65);
  for(let i=0;i<K.length;i++){const k=K[i],u=k[3]>=k[0];c.fillStyle=c.strokeStyle=u?&quot;#1f9e6c&quot;:&quot;#c24453&quot;;c.fillRect(X(i)-.5,Y(k[1]),1,Math.max(1,Y(k[2])-Y(k[1])));c.fillRect(X(i)-bw/2,Math.min(Y(k[0]),Y(k[3])),bw,Math.max(1,Math.abs(Y(k[0])-Y(k[3]))))}
  c.lineJoin=&quot;round&quot;;if(s.Z.length>1){c.strokeStyle=&quot;#7aa2ff&quot;;c.lineWidth=1.4;c.beginPath();s.Z.forEach((z,i)=>i?c.lineTo(X(z[0]),Y(z[1])):c.moveTo(X(z[0]),Y(z[1])));c.stroke()}
@@ -8774,15 +8773,17 @@ function pic(cv,s){const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const r
  if(!s.near){const x=X(s.bi),y=Y(s.line)+(s.up?16:-16),d=s.up?1:-1;c.fillStyle=s.up?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;;c.beginPath();c.moveTo(x,y-9*d);c.lineTo(x-5,y);c.lineTo(x+5,y);c.fill()}}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const s=CUR[e.target.closest(&quot;.c&quot;).dataset.i];if(s)pic(e.target,s[0]);io.unobserve(e.target)}}),{rootMargin:&quot;300px&quot;});
 let sig=&quot;&quot;;
-function status(){const t=F.tf.map(x=>R[x]&amp;&amp;!R[x].part?R[x].at:0),old=Math.min(...t);$(&quot;st&quot;).textContent=prog?`Looking through ${prog.n} coins on ${TFN[prog.tf]}: ${prog.i} done`:why||(old?`Checked ${R[F.tf[0]].n} coins. A new check runs by itself when a candle closes.`:&quot;Starting&quot;);$(&quot;pg&quot;).style.width=prog?prog.i/prog.n*100+&quot;%&quot;:&quot;0&quot;}
+function status(){const t=F.tf.map(x=>R[x]&amp;&amp;!R[x].part?R[x].at:0),old=Math.min(...t);$(&quot;st&quot;).textContent=prog?`Looking through all ${prog.n} coins on ${TFN[prog.tf]}: ${prog.i} done`:why||(old?`Checked ${R[F.tf[0]].n} coins. A new check runs by itself when a candle closes.`:&quot;Starting&quot;);$(&quot;pg&quot;).style.width=prog?prog.i/prog.n*100+&quot;%&quot;:&quot;0&quot;}
 function draw(){const A=list(&quot;done&quot;),B=list(&quot;near&quot;);$(&quot;n1&quot;).textContent=A.length;$(&quot;n2&quot;).textContent=B.length;CUR=(F.v==&quot;near&quot;?B:A).slice(0,120);status();
  document.querySelectorAll(&quot;[data-v]&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,b.dataset.v==F.v));document.querySelectorAll(&quot;[data-d]&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,b.dataset.d==F.d));document.querySelectorAll(&quot;[data-tf]&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,F.tf.includes(b.dataset.tf)));$(&quot;fv&quot;).classList.toggle(&quot;on&quot;,F.vol);$(&quot;ff&quot;).classList.toggle(&quot;on&quot;,F.fin);$(&quot;fv&quot;).style.display=$(&quot;ff&quot;).style.display=F.v==&quot;near&quot;?&quot;none&quot;:&quot;&quot;;$(&quot;pt&quot;).value=F.p;$(&quot;so&quot;).value=F.so;
- const g=JSON.stringify([F,CUR.map(q=>q[0].sym+q[0].tf+q[0].time+q[0].name+q[0].st),F.tf.map(t=>R[t]&amp;&amp;!R[t].part&amp;&amp;R[t].at)]);if(g!==sig){sig=g;io.disconnect();$(&quot;l&quot;).innerHTML=CUR.length?CUR.map((q,i)=>card(q[0],q[1],i)).join(&quot;&quot;):`<div class=&quot;em&quot;>${prog||busy?&quot;Looking for patterns…&quot;:F.v==&quot;near&quot;?&quot;No coin is right under its line at the moment with these filters.&quot;:&quot;No fresh breakout with these filters. Try both directions, another timeframe, or turn off Strong volume.&quot;}</div>`;document.querySelectorAll(&quot;#l canvas&quot;).forEach(c=>io.observe(c));table()}else live()}
+ const g=JSON.stringify([F,CUR.map(q=>q[0].sym+q[0].tf+q[0].time+q[0].name+q[0].st),F.tf.map(t=>R[t]&amp;&amp;!R[t].part&amp;&amp;R[t].at)]);if(g!==sig){sig=g;io.disconnect();$(&quot;l&quot;).innerHTML=CUR.length?CUR.map((q,i)=>card(q[0],q[1],i)).join(&quot;&quot;):`<div class=&quot;em&quot;>${prog||busy?&quot;Looking for patterns…&quot;:F.v==&quot;near&quot;?&quot;No coin is right under its line at the moment with these filters.&quot;:&quot;No fresh breakout with these filters. Try both directions, another timeframe, or turn off Strong volume.&quot;}</div>`;document.querySelectorAll(&quot;#l canvas&quot;).forEach(c=>io.observe(c))}else live()}
 function live(){document.querySelectorAll(&quot;#l .c&quot;).forEach(e=>{const q=CUR[e.dataset.i];if(!q)return;const x=state(q[0]);q[1]=x;const p=e.querySelector(&quot;.px&quot;),b=e.querySelector(&quot;.b.s&quot;),t=nf(x.p);if(p.textContent!==t)p.textContent=t;if(b.textContent!==x.t){b.textContent=x.t;b.className=&quot;b s &quot;+x.c}});const n=list(&quot;done&quot;);$(&quot;n1&quot;).textContent=n.length;if(F.v==&quot;done&quot;&amp;&amp;n.length!=CUR.length&amp;&amp;CUR.length<120)draw()}
-function table(){let h=&quot;&quot;;for(const tf of F.tf){const r=R[tf];if(!r)continue;for(const n of Object.keys(r.rec).sort()){const g=r.rec[n];if(g[0]<20)continue;const a=g[3]/g[0];h+=`<tr><td>${esc(n)}</td><td>${TFN[tf]}</td><td>${g[0]}</td><td>${Math.round(g[1]/g[0]*100)}%</td><td>${Math.round(g[2]/g[0]*100)}%</td><td style=&quot;color:var(--${a>=0?&quot;up&quot;:&quot;dn&quot;})&quot;>${a>=0?&quot;+&quot;:&quot;&quot;}${a.toFixed(2)}</td></tr>`}}$(&quot;rt&quot;).innerHTML=h?`<table><tr><th>Pattern</th><th>Timeframe</th><th>Cases</th><th>Target</th><th>Failed</th><th>Average result</th></tr>${h}</table>`:&quot;This fills in after the first check.&quot;}
 $(&quot;pt&quot;).innerHTML=`<option value=&quot;all&quot;>All</option>`+Object.keys(SETUP.NAME).map(k=>`<option value=&quot;${k}&quot;>${SETUP.NAME[k][0]==SETUP.NAME[k][1]?SETUP.NAME[k][0]:SETUP.NAME[k].join(&quot; / &quot;)}</option>`).join(&quot;&quot;);
+// a card is a link that opens the chart in a new browser tab. Just before that (any mouse button, or Enter) its lines are put where the new tab finds them
+const lines=s=>{const dr=s.dr.map(l=>({k:&quot;tl&quot;,c:&quot;#ffb21e&quot;,w:2,s:0,a:{t:l[0],p:l[1]},b:{t:l[2],p:l[3]}}));for(let j=1;j<s.dz.length;j++)dr.push({k:&quot;tl&quot;,c:&quot;#7aa2ff&quot;,w:1,s:0,a:{t:s.dz[j-1][0],p:s.dz[j-1][1]},b:{t:s.dz[j][0],p:s.dz[j][1]}});return dr};
+function keep(e){const a=e.target.closest&amp;&amp;e.target.closest(&quot;.c&quot;),q=a&amp;&amp;CUR[a.dataset.i];if(!q)return;const s=q[0];try{let L=[];try{L=JSON.parse(localStorage[&quot;su.open&quot;]||&quot;[]&quot;)}catch(x){}L=L.filter(x=>x.sym!=s.sym||x.tf!=s.tf).slice(-14);L.push({sym:s.sym,tf:s.tf,at:Date.now(),dr:lines(s)});localStorage[&quot;su.open&quot;]=JSON.stringify(L)}catch(x){}}
+document.addEventListener(&quot;pointerdown&quot;,keep,true);document.addEventListener(&quot;click&quot;,keep,true);
 document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;const d=b.dataset;
- if(d.i!=null){const q=CUR[d.i];if(!q)return;const s=q[0],dr=s.dr.map(l=>({k:&quot;tl&quot;,c:&quot;#ffb21e&quot;,w:2,s:0,a:{t:l[0],p:l[1]},b:{t:l[2],p:l[3]}}));for(let j=1;j<s.dz.length;j++)dr.push({k:&quot;tl&quot;,c:&quot;#7aa2ff&quot;,w:1,s:0,a:{t:s.dz[j-1][0],p:s.dz[j-1][1]},b:{t:s.dz[j][0],p:s.dz[j][1]}});if(parent!==window)parent.postMessage({t:&quot;coin&quot;,src:&quot;spot&quot;,sym:s.sym,tf:s.tf,dr},&quot;*&quot;);return}
  if(d.v)F.v=d.v;else if(d.d)F.d=d.d;else if(d.tf){const i=F.tf.indexOf(d.tf);if(i<0)F.tf.push(d.tf);else if(F.tf.length>1)F.tf.splice(i,1);F.tf.sort((a,b)=>MS[a]-MS[b])}else if(b.id==&quot;fv&quot;)F.vol=!F.vol;else if(b.id==&quot;ff&quot;)F.fin=!F.fin;else return;saveF();draw();run()});
 $(&quot;pt&quot;).onchange=e=>{F.p=e.target.value;saveF();draw()};$(&quot;so&quot;).onchange=e=>{F.so=e.target.value;saveF();draw()};
 addEventListener(&quot;message&quot;,e=>{if(e.source===parent&amp;&amp;e.data&amp;&amp;e.data.t==&quot;vis&quot;){const w=VIS;VIS=!!e.data.on;if(VIS&amp;&amp;!w){run();prices()}}});
@@ -10233,18 +10234,18 @@ function show(n){
  pz();place();titleShow()
 }
 const ind=$(".ind"),pill=$(".pill");let indFirst=true;
-function place(){const b=$("nav#side button.i.on");if(!ind||!b)return;const h=Math.round(b.offsetHeight*.56);ind.style.height=h+"px";if(pill)pill.style.height=b.offsetHeight+"px";if(indFirst){ind.style.transition="none";if(pill)pill.style.transition="none"}ind.style.transform="translateY("+Math.round(b.offsetTop+(b.offsetHeight-h)/2)+"px)";if(pill)pill.style.transform="translateY("+b.offsetTop+"px)";if(indFirst){indFirst=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{ind.style.transition="";if(pill)pill.style.transition=""}))}}
+function place(){const b=$("nav#side .i.on");if(!ind||!b)return;const h=Math.round(b.offsetHeight*.56);ind.style.height=h+"px";if(pill)pill.style.height=b.offsetHeight+"px";if(indFirst){ind.style.transition="none";if(pill)pill.style.transition="none"}ind.style.transform="translateY("+Math.round(b.offsetTop+(b.offsetHeight-h)/2)+"px)";if(pill)pill.style.transform="translateY("+b.offsetTop+"px)";if(indFirst){indFirst=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{ind.style.transition="";if(pill)pill.style.transition=""}))}}
 window.addEventListener("resize",place);$("#side").addEventListener("transitionend",e=>{if(e.propertyName=="width")place()});window.addEventListener("load",()=>{indFirst=true;place()});
 function go(n){try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:"/"+n,title:n})}catch(e){}if(location.hash=="#"+n)show(n);else location.hash="#"+n}
 // both sections stay loaded, so the monitor keeps running (live data and alerts) while you write in the journal
-document.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)go(b.dataset.s);if(e.target.closest("#sc")){document.documentElement.classList.toggle("sc");try{localStorage["ftm.sc"]=document.documentElement.classList.contains("sc")?"1":""}catch(x){}place()}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b&&!(b.tagName=="A"&&(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey))){e.preventDefault();go(b.dataset.s)}if(e.target.closest("#sc")){document.documentElement.classList.toggle("sc");try{localStorage["ftm.sc"]=document.documentElement.classList.contains("sc")?"1":""}catch(x){}place()}});
 // typing a coin name works on the chart even when the keyboard focus is outside it (for example right after clicking the menu)
 document.addEventListener("keydown",e=>{const h=document.documentElement.classList;if(!h.contains("tsb")||h.contains("sbo")||e.ctrlKey||e.metaKey||e.altKey||!e.key||e.key.length!=1||!/[A-Za-z0-9]/.test(e.key))return;
  const t=e.target;if(t&&(t.tagName=="INPUT"||t.tagName=="TEXTAREA"||t.tagName=="SELECT"||t.isContentEditable))return;if($("#hlp.on")||$("#tut.on"))return;
  try{fr.technical.contentWindow.postMessage({t:"key",k:e.key},"*");e.preventDefault()}catch(x){}});
 // the menu on the Technical Analysis page: opened by the button in its top bar, closed by a click outside, Esc, or going to another page
 function sbOpen(on){const h=document.documentElement;if(!h.classList.contains("tsb"))return;if(on==null)on=!h.classList.contains("sbo");h.classList.toggle("sbo",!!on);
- if(on){place();try{const b=$("nav#side button.i.on");b&&b.focus()}catch(e){}}else{try{fr.technical.contentWindow.focus()}catch(e){}}}
+ if(on){place();try{const b=$("nav#side .i.on");b&&b.focus()}catch(e){}}else{try{fr.technical.contentWindow.focus()}catch(e){}}}
 $("#sbk").addEventListener("click",()=>sbOpen(false));
 document.addEventListener("keydown",e=>{if(e.key=="Escape"&&document.documentElement.classList.contains("sbo")&&!$("#hlp.on")&&!$("#nws.on")&&!$("#tut.on")){e.preventDefault();sbOpen(false)}});
 window.addEventListener("hashchange",()=>{if(document.documentElement.classList.contains("zen")){document.documentElement.classList.remove("zen");try{fr.technical.contentWindow.postMessage({t:"zenoff"},"*")}catch(x){}}show(location.hash.slice(1))});

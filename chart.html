@@ -1135,7 +1135,10 @@ async function shotDo(how){closePops();if(!K.length){toast("There is no chart to
 $("sm").addEventListener("click",e=>{const b=e.target.closest("[data-sh]");if(b)shotDo(b.dataset.sh)});
 cv.addEventListener("pointerdown",closePops,true);
 // ---------- start ----------
-tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&&!PANE)AL.start();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();load();layInit();if(sel.src!="idx"&&!PANE)EX.list(sel.src).catch(()=>{});
+tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&&!PANE)AL.start();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();load();layInit();
+// opened from the Setups page in a tab of its own: the lines of that pattern are waiting in the browser storage
+if(!PANE)try{if(parent!==window&&parent.TLU===sel.sym){parent.TLU=null;const o=(JSON.parse(localStorage["su.open"]||"[]")).filter(x=>x.sym==sel.sym&&x.tf==sel.tf&&Date.now()-x.at<36e5).pop();if(o&&Array.isArray(o.dr))DR.addSetup(o.dr)}}catch(e){console.error(e)}
+if(sel.src!="idx"&&!PANE)EX.list(sel.src).catch(()=>{});
 </script>
 <script>window.PGG={key:"coach_ch",btn:"gd",
 ready:()=>!!document.getElementById("gd")&&!!document.getElementById("tf")&&document.getElementById("tf").children.length>0&&!!document.getElementById("tools"),
