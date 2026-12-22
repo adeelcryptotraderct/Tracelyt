@@ -73,6 +73,19 @@ body.zen #zx{display:block}
 #cw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #ohlc{position:absolute;left:10px;top:8px;right:84px;pointer-events:none;font-size:12px;line-height:1.5;text-shadow:0 0 4px #0a0f1e,0 0 4px #0a0f1e}
 #ohlc b{font-weight:700}
+#ils{position:absolute;inset:0;pointer-events:none;font-size:12px;line-height:1.5}
+#ilm{position:absolute;left:10px;top:30px;display:flex;flex-direction:column;gap:1px;max-width:calc(100% - 94px)}
+#ils .ir{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;pointer-events:auto;white-space:nowrap;border-radius:6px;text-shadow:0 0 4px var(--bgc,#0a0f1e),0 0 4px var(--bgc,#0a0f1e);font-variant-numeric:tabular-nums}
+#ils #ilp .ir{position:absolute;left:8px}
+#ils .ir .in{font-weight:600}#ils .ir .iv b{font-weight:700}
+#ils .ir.off .in,#ils .ir.off .iv{opacity:.42}
+#ils .ir .ia{display:none;align-items:center;gap:1px;padding:1px 3px;border-radius:7px;background:var(--pn,#111830);border:1px solid var(--line2,#34447a);box-shadow:0 4px 14px #0006;text-shadow:none}
+#ils .ir:hover .ia{display:inline-flex}
+#ils .ir .ia button{background:none;border:0;color:var(--mut);width:22px;height:20px;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:5px}
+#ils .ir .ia button:hover{background:#ffffff1a;color:var(--tx)}
+#ils .ir .ia button[data-ia=del]:hover{color:#ff8e99}
+#ils .ir .ia svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:none){#ils .ir .ia{display:inline-flex}}
 #jump{position:absolute;right:80px;bottom:34px;display:none;z-index:4}
 /* the bar that appears at the bottom of the chart when the mouse is near it: move left, zoom out, zoom in, move right (like TradingView) */
 #zb{position:absolute;left:calc((100% - var(--pr,72px))/2);bottom:36px;transform:translateX(-50%);display:flex;gap:1px;padding:2px;border-radius:8px;background:rgba(30,34,45,.94);border:1px solid #363a45;box-shadow:0 2px 10px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .15s;z-index:5;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -235,8 +248,27 @@ html.wdg,html.wdg *{cursor:grabbing!important;user-select:none!important}
 .mc .fv input[type=number]{width:96px}
 .mc .fvb{display:flex;gap:6px;flex-wrap:wrap;padding:4px 0 8px}
 .mbx .mf select{max-width:170px}
-#pb input[type=color]{width:26px;height:24px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
-#pb input[type=range]{width:68px;accent-color:#ff8a2a}
+#pb input[type=color],#pb input[type=range],#pb #pbs,#pb #pbw,#pb #pbd{display:none!important}
+input[type=color]{-webkit-appearance:none;appearance:none}input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}input[type=color]::-moz-color-swatch{border:0;border-radius:5px}
+#pb .b.cb{position:relative;width:30px;padding:0}#pb .b.cb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;margin:-3px auto 0}
+#pb .b.cb i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;background:var(--bc,#2962ff)}
+#pb .b.cb.sq i{inset:5px;height:auto;border-radius:5px;border:1px solid #ffffff44}
+#pb .b.dd{display:inline-flex;align-items:center;gap:5px;padding:0 7px 0 6px}#pb .b.dd svg{width:22px;height:12px;display:block}#pb .b.dd::after{content:"";border:3.5px solid transparent;border-top-color:currentColor;margin-top:3px;opacity:.7}
+#cpk{position:fixed;z-index:95;display:none;width:252px;padding:10px;border-radius:12px;background:var(--pn,#111830);border:1px solid var(--line2,#34447a);box-shadow:var(--sh,0 12px 40px #000a);color:var(--tx)}
+#cpk.on{display:block}
+#cpk .cg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+#cpk .cg b,#cpk .cr b{display:block;aspect-ratio:1;border-radius:4px;cursor:pointer;border:1px solid #ffffff1c;box-sizing:border-box}
+#cpk .cg b:hover,#cpk .cr b:hover{outline:2px solid #ffffff88;outline-offset:1px}
+#cpk .cg b.on{outline:2px solid var(--ac);outline-offset:1px}
+#cpk hr{border:0;border-top:1px solid var(--line);margin:9px 0}
+#cpk .cr{display:flex;flex-wrap:wrap;gap:4px;align-items:center}#cpk .cr b{width:21px;height:21px;aspect-ratio:auto}
+#cpk .cp{width:21px;height:21px;border-radius:4px;border:1px dashed var(--mut);background:none;color:var(--mut);cursor:pointer;font-size:15px;line-height:1;padding:0}#cpk .cp:hover{color:var(--tx);border-color:var(--tx)}
+#cpk #cpn{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:10px;bottom:6px;padding:0;border:0}
+#cpk .op{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}#cpk .op input{flex:1;min-width:0;accent-color:#ff8a2a}#cpk .op b{min-width:38px;text-align:right;color:var(--tx);font-weight:500}
+#cpk.dl{width:auto;min-width:132px;padding:5px;display:none}#cpk.dl.on{display:flex;flex-direction:column;gap:2px}
+#cpk.dl button{display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--tx);padding:6px 9px;border-radius:7px;cursor:pointer;font-size:13px;text-align:left;white-space:nowrap}
+#cpk.dl button:hover{background:#ffffff14}#cpk.dl button.on{background:#ff8a2a22;color:#ffd2a8}
+#cpk.dl svg{width:42px;height:12px;flex:none}
 @media(max-width:560px){.mc input[type=range]{width:90px}.mc .fv{gap:6px}.mc .fv input[type=number]{width:80px}.mbx .mb{flex-direction:column}.mbx .mt{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;flex:none}}
 #rpb{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:#111830f2;border:1px solid #34447a;border-radius:12px;padding:6px 10px;z-index:7;box-shadow:0 8px 30px #0008;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px)}
 #rpb.on{display:flex}
@@ -405,11 +437,11 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
   </div>
  </div>
  <div id="cc2">
- <div id="cw"><canvas id="cv"></canvas><div id="ohlc"></div><button id="zx" title="Exit focus mode (Esc)" aria-label="Exit focus mode">✕ Exit</button>
+ <div id="cw"><canvas id="cv"></canvas><div id="ohlc"></div><div id="ils"><div id="ilm"></div><div id="ilp"></div></div><button id="zx" title="Exit focus mode (Esc)" aria-label="Exit focus mode">✕ Exit</button>
   <div id="fvb"><span id="fvg" title="Drag to move this bar (double-click: back to the corner)" aria-label="Move the favourites bar">⋮⋮</span><div id="fvl"></div></div>
   <div id="cm" role="menu"></div>
   <div class="pop" id="tvp"><div class="ph"><b>Table view</b><button class="chip" id="tvx">Close</button></div><p class="mut" id="tvn" style="margin:6px 0 0"></p><div class="tw" id="tvb"></div></div>
-  <div id="pb"><span class="pg" id="pbs"></span><span class="pg" id="pbq"><input type="color" id="pbc" title="Pick any colour" aria-label="Pick any colour"><input type="range" id="pbo" min="10" max="100" title="How strong the colour is" aria-label="Opacity"><input type="color" id="pbf" title="Fill colour" aria-label="Fill colour"><button class="b" id="pbbd" title="Border: on or off" aria-label="Border on or off" style="display:none"><svg viewBox="0 0 20 20" width="14" height="14"><rect x="3.5" y="5" width="13" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button class="b" id="pbfl" title="Background colour inside: on or off" aria-label="Background on or off" style="display:none"><svg viewBox="0 0 20 20" width="14" height="14"><rect x="3.5" y="5" width="13" height="10" rx="1" fill="currentColor" fill-opacity=".45" stroke="none"/></svg></button></span><span class="pg" id="pbw"><button class="b" data-w="1" title="Thin">1</button><button class="b" data-w="2" title="Normal">2</button><button class="b" data-w="3" title="Thick">3</button><button class="b" data-w="4" title="Thickest">4</button></span><span class="pg" id="pbd"><button class="b" data-ds="0" title="Solid">━</button><button class="b" data-ds="1" title="Dashed">╍</button><button class="b" data-ds="2" title="Dotted">┅</button></span><button class="chip" id="pbx" style="display:none" title="Draw the Fib lines on to the right edge">Extend →</button><button class="chip" id="pbe" style="display:none">Edit text</button><button class="chip ic" id="pba" style="display:none" title="Alert on this drawing"><svg viewBox="0 0 20 20"><path d="M5 14.5V9a5 5 0 0110 0v5.5l1.2 1.5H3.8zM8.3 17.5a1.8 1.8 0 003.4 0"/></svg></button><button class="chip ic" id="pbg" title="Settings of this drawing: colours, lines, text, coordinates, which timeframes" aria-label="Drawing settings"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6"/></svg></button><button class="chip ic" id="pbk" title="Make a copy of this drawing" aria-label="Clone"><svg viewBox="0 0 20 20"><rect x="7" y="7" width="9" height="9" rx="1.5"/><path d="M4 12V5a1 1 0 011-1h7"/></svg></button><button class="chip ic" id="pbl" title="Lock this drawing so it cannot be moved by accident" aria-label="Lock"><svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg></button><button class="chip del" id="pbr" title="Delete (Del key)">Delete</button></div>
+  <div id="pb"><span class="pg" id="pbs"></span><span class="pg" id="pbq"><button class="b cb" id="pbcb" title="Colour of the line" aria-label="Colour of the line"><svg viewBox="0 0 20 20"><path d="M3.5 16.5l.8-3.6 8.6-8.6a1.6 1.6 0 012.3 0l.5.5a1.6 1.6 0 010 2.3l-8.6 8.6z"/><path d="M11.3 5.9l2.8 2.8"/></svg><i></i></button><button class="b cb" id="pbfb" title="Colour inside (background)" aria-label="Colour inside"><svg viewBox="0 0 20 20"><path d="M4 10.5l6-6 5.5 5.5-6 6a1.5 1.5 0 01-2.1 0L4 12.6a1.5 1.5 0 010-2.1z"/><path d="M16.5 13.2s1.4 1.7 1.4 2.7a1.4 1.4 0 11-2.8 0c0-1 1.4-2.7 1.4-2.7z"/></svg><i></i></button><button class="b cb sq" id="pbp1" title="Profit colour" aria-label="Profit colour"><i></i></button><button class="b cb sq" id="pbp2" title="Loss colour" aria-label="Loss colour"><i></i></button><button class="b cb sq" id="pbp3" title="Colour of the entry line" aria-label="Colour of the entry line"><i></i></button><input type="color" id="pbc" title="Pick any colour" aria-label="Pick any colour"><input type="range" id="pbo" min="10" max="100" title="How strong the colour is" aria-label="Opacity"><input type="color" id="pbf" title="Fill colour" aria-label="Fill colour"><input type="color" id="pbp1i"><input type="color" id="pbp2i"><input type="color" id="pbp3i"><button class="b" id="pbbd" title="Border: on or off" aria-label="Border on or off" style="display:none"><svg viewBox="0 0 20 20" width="14" height="14"><rect x="3.5" y="5" width="13" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button class="b" id="pbfl" title="Background colour inside: on or off" aria-label="Background on or off" style="display:none"><svg viewBox="0 0 20 20" width="14" height="14"><rect x="3.5" y="5" width="13" height="10" rx="1" fill="currentColor" fill-opacity=".45" stroke="none"/></svg></button></span><span class="pg"><button class="b dd" id="pbwb" title="Line width" aria-label="Line width"><svg viewBox="0 0 22 12"><rect id="pbwr" x="1" y="5" width="20" height="2" rx="1" fill="currentColor"/></svg><span id="pbwt">2px</span></button><button class="b dd" id="pbdb" title="Line style" aria-label="Line style"><svg viewBox="0 0 22 12"><path id="pbdp" d="M1 6h20" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></span><span class="pg" id="pbw"><button class="b" data-w="1" title="Thin">1</button><button class="b" data-w="2" title="Normal">2</button><button class="b" data-w="3" title="Thick">3</button><button class="b" data-w="4" title="Thickest">4</button></span><span class="pg" id="pbd"><button class="b" data-ds="0" title="Solid">━</button><button class="b" data-ds="1" title="Dashed">╍</button><button class="b" data-ds="2" title="Dotted">┅</button></span><button class="chip" id="pbx" style="display:none" title="Draw the Fib lines on to the right edge">Extend →</button><button class="chip" id="pbe" style="display:none">Edit text</button><button class="chip ic" id="pba" style="display:none" title="Alert on this drawing"><svg viewBox="0 0 20 20"><path d="M5 14.5V9a5 5 0 0110 0v5.5l1.2 1.5H3.8zM8.3 17.5a1.8 1.8 0 003.4 0"/></svg></button><button class="chip ic" id="pbg" title="Settings of this drawing: colours, lines, text, coordinates, which timeframes" aria-label="Drawing settings"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6"/></svg></button><button class="chip ic" id="pbk" title="Make a copy of this drawing" aria-label="Clone"><svg viewBox="0 0 20 20"><rect x="7" y="7" width="9" height="9" rx="1.5"/><path d="M4 12V5a1 1 0 011-1h7"/></svg></button><button class="chip ic" id="pbl" title="Lock this drawing so it cannot be moved by accident" aria-label="Lock"><svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg></button><button class="chip del" id="pbr" title="Delete (Del key)">Delete</button></div>
   <button class="chip" id="jump">Latest ▶</button>
   <div id="zb" role="toolbar" aria-label="Move and zoom the chart"><button data-z="l" title="Move left (←)" aria-label="Move left"><svg viewBox="0 0 20 20"><path d="M12 4.5L6.5 10l5.5 5.5"/></svg></button><button data-z="o" title="Zoom out (−)" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4.5 10h11"/></svg></button><button data-z="i" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M4.5 10h11M10 4.5v11"/></svg></button><button data-z="r" title="Move right (→)" aria-label="Move right"><svg viewBox="0 0 20 20"><path d="M8 4.5l5.5 5.5L8 15.5"/></svg></button></div>
   <div id="rpb"></div>
@@ -579,9 +611,23 @@ function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <spa
  if(S.chg)h+=` <span class="${col} pcx">${pc(k.c,k.o)}</span>`;
  if(S.vol&&IND.hasVol()&&!(G.fmt&&G.fmt.novol))h+=` <span class="mut vl">Vol $${VNF.format(Math.round(k.v))}</span>`;
  if(MS.rpOn)h+=' <span class="ac">replay</span>';else if(!k.x)h+=' <span class="ac">forming</span>';
- const t=S.ind&&IND.any()?IND.text(i):"";if(t)h+="<br>"+t;
  h+=cmpText(i);
  if(h!==ohH){ohH=h;$("ohlc").innerHTML=h}}
+// ---------- the list of indicators on the chart, like TradingView: name, numbers, and eye / settings / remove when the pointer is over a row ----------
+const EYEI='<svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/></svg>',XII='<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>',EYEX='<svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/><path d="M3.5 16.5l13-13"/></svg>',GEARI='<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6"/></svg>';
+let ilK="",ilV={};
+function ils(i){const m=$("ilm");if(!m)return;
+ const rs=IND.rows(i),sig=rs.map(r=>[r.id,r.name,r.c,r.on?1:0,r.sub?Math.round(r.ty):"m"].join("~")).join("|");
+ if(sig!==ilK){ilK=sig;ilV={};
+  const mk=r=>`<div class="ir ${r.on?"":"off"}" data-id="${r.id}"${r.sub?` style="top:${Math.round(r.ty)+4}px"`:""}><span class="in" style="color:${r.c}">${esc(r.name)}</span><span class="iv" style="color:${r.c}"></span><span class="ia"><button data-ia="eye" title="${r.on?"Hide":"Show"}" aria-label="${r.on?"Hide":"Show"} ${esc(r.name)}">${r.on?EYEI:EYEX}</button><button data-ia="set" title="Settings" aria-label="Settings of ${esc(r.name)}">${GEARI}</button><button data-ia="del" title="Remove" aria-label="Remove ${esc(r.name)}">${XII}</button></span></div>`;
+  m.innerHTML=rs.filter(r=>!r.sub).map(mk).join("");$("ilp").innerHTML=rs.filter(r=>r.sub).map(mk).join("")}
+ const sv=UI.sl.ind;
+ for(const r of rs){const h=sv?r.v?"<b>"+r.v+"</b>":"":"";if(ilV[r.id]===h)continue;ilV[r.id]=h;const e=$("ils").querySelector('.ir[data-id="'+r.id+'"] .iv');if(e)e.innerHTML=h}}
+function ilPos(){const o=$("ohlc"),m=$("ilm");if(m)m.style.top=Math.max(8,o.offsetTop+o.offsetHeight+(o.offsetHeight?3:0))+"px"}
+if(window.ResizeObserver)new ResizeObserver(ilPos).observe($("ohlc"));
+$("ils").addEventListener("pointerdown",e=>{if(e.target.closest("button"))e.stopPropagation()});
+$("ils").addEventListener("click",e=>{const b=e.target.closest("button[data-ia]");if(!b)return;e.stopPropagation();const r=b.closest(".ir"),id=r&&r.dataset.id,a=b.dataset.ia;if(!id)return;
+ if(a=="eye"){const m=IND.toggle(id);if(m)toast(m)}else if(a=="del")IND.remove(id);else if(a=="set")inOpen(id,"in")});
 // ---------- drawing + input ----------
 const cv=$("cv"),box=$("cw");let hov=-1;
 let zbR=0;
@@ -589,7 +635,7 @@ let zbR=0;
 let pgN=0,pgS=0,pgBad=0;
 function perfG(ms){if(!UI.anim||ANIMLOW)return;pgS+=ms;if(++pgN<40)return;const a=pgS/pgN;pgN=0;pgS=0;pgBad=a>22?pgBad+1:0;
  if(pgBad>=2){UI.anim=false;saveUI();animSync();toast("This device is slow, so animations were switched off to keep the chart smooth. You can switch them back on in Settings > Extras.",7000)}}
-function render(){if(G.padR!==zbR){zbR=G.padR;$("zb").style.setProperty("--pr",zbR+"px")}ohlc(hov>=0&&hov<K.length?hov:K.length-1);{const t0=performance.now();try{draw(cv)}catch(e){console.error(e)}perfG(performance.now()-t0)}jumpBtn();{const a=V.man?"":"none";if(a!==autoV){autoV=a;(auE||(auE=$("auto"))).style.display=a}}scSync();if(needOld())loadOlder()}
+function render(){if(G.padR!==zbR){zbR=G.padR;$("zb").style.setProperty("--pr",zbR+"px")}ohlc(hov>=0&&hov<K.length?hov:K.length-1);{const t0=performance.now();try{draw(cv)}catch(e){console.error(e)}perfG(performance.now()-t0)}try{ils(hov>=0&&hov<K.length?hov:K.length-1)}catch(e){console.error(e)}jumpBtn();{const a=V.man?"":"none";if(a!==autoV){autoV=a;(auE||(auE=$("auto"))).style.display=a}}scSync();if(needOld())loadOlder()}
 let VIS=true,visDirty=false;   // false while the shell shows another page: the chart keeps its data and alerts but does not redraw
 function paint(){if(!VIS){visDirty=true;return}if(need)return;need=requestAnimationFrame(()=>{need=0;render()})}
 function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: resizing a canvas clears it
@@ -683,7 +729,6 @@ function drUI(light){
   $("un").disabled=!s.canUndo;$("re").disabled=!s.canRedo;
   const d=s.sel,show=!!d&&!d.tmp&&!s.busy;$("pb").classList.toggle("on",show);
   if(show){const c=d.c,w=d.w,ds=d.s;
-   $("pbs").innerHTML=DR.PAL.map(p=>`<button class="sw ${p==c?"on":""}" data-c="${p}" style="background:${p}" aria-label="Colour ${p}"></button>`).join("");
    document.querySelectorAll("#pbw .b").forEach(b=>b.classList.toggle("on",+b.dataset.w==w));
    document.querySelectorAll("#pbd .b").forEach(b=>b.classList.toggle("on",+b.dataset.ds==ds));
    const TG=TOOLS[d.k];$("pbw").style.display=$("pbd").style.display=d.k=="fib"||d.k=="text"||d.k=="pos"||d.k=="emoji"||d.k=="plabel"||d.k=="callout"?"none":"";
@@ -691,6 +736,11 @@ function drUI(light){
    const lo=typeof d.lo=="number"?d.lo:d.k=="brush"&&d.hi?.32:1,fl=!!TG&&!!TG.fill&&!TG.text&&!TG.emo&&d.k!="plabel"||d.k=="rect"||d.k=="chan",col=d.k=="pos"||d.k=="emoji";
    const ae=document.activeElement;$("pbc").style.display=col?"none":"";$("pbo").style.display=col||d.k=="text"||d.k=="plabel"||(TG&&TG.text)?"none":"";$("pbf").style.display=fl?"":"none";
    if(ae!==$("pbc"))$("pbc").value=d.c;if(ae!==$("pbo"))$("pbo").value=Math.round(lo*100);if(ae!==$("pbf"))$("pbf").value=HEXC.test(d.fc||"")?d.fc:d.c;
+   $("pbcb").style.display=$("pbc").style.display;$("pbfb").style.display=$("pbf").style.display;$("pbwb").style.display=$("pbdb").style.display=$("pbw").style.display;
+   $("pbcb").style.setProperty("--bc",d.c);$("pbfb").style.setProperty("--bc",HEXC.test(d.fc||"")?d.fc:d.c);
+   $("pbwt").textContent=w+"px";$("pbwr").setAttribute("height",Math.min(w,6));$("pbwr").setAttribute("y",6-Math.min(w,6)/2);$("pbdp").setAttribute("stroke-dasharray",ds==1?"6 4":ds==2?"1.5 4":"");
+   const pp=d.k=="pos",pcs=[["pbp1","pbp1i",HEXC.test(d.pc1||"")?d.pc1:AP.up],["pbp2","pbp2i",HEXC.test(d.pc2||"")?d.pc2:AP.dn],["pbp3","pbp3i",HEXC.test(d.lc||"")?d.lc:"#787b86"]];
+   for(const q of pcs){$(q[0]).style.display=pp?"":"none";$(q[0]).style.setProperty("--bc",q[2]);if(document.activeElement!==$(q[1]))$(q[1]).value=q[2]}
    $("pbbd").style.display=d.k=="rect"||(TG&&TG.shape)?"":"none";$("pbbd").classList.toggle("on",d.bd!==false);$("pbfl").style.display=fl&&d.k!="fib"?"":"none";$("pbfl").classList.toggle("on",d.fb!==false);
    $("pbx").style.display=d.k=="fib"||(TG&&TG.ext)?"":"none";$("pbx").classList.toggle("on",!!d.ext);
    $("pbe").style.display=d.k=="text"||(TG&&TG.text)?"":"none";$("pbl").classList.toggle("on",!!d.lk);
@@ -707,11 +757,14 @@ let clT=0;
 $("un").onclick=()=>DR.undo();$("re").onclick=()=>DR.redo();
 $("pb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.c)DR.prop("c",b.dataset.c);else if(b.dataset.w)DR.prop("w",+b.dataset.w);else if(b.dataset.ds!=null)DR.prop("s",+b.dataset.ds);
+ else if(b.id=="pbcb")CPK.open($("pbc"),b,$("pbo"));else if(b.id=="pbfb")CPK.open($("pbf"),b);else if(b.id=="pbp1")CPK.open($("pbp1i"),b);else if(b.id=="pbp2")CPK.open($("pbp2i"),b);else if(b.id=="pbp3")CPK.open($("pbp3i"),b);
+ else if(b.id=="pbwb"){const d=DR.st().sel;CPK.list(b,[1,2,3,4].map(n=>[n,`<svg viewBox="0 0 42 12"><rect x="0" y="${6-n/2}" width="42" height="${n}" rx="${n/2}" fill="currentColor"/></svg>${n}px`]),d&&d.w,n=>DR.prop("w",+n))}
+ else if(b.id=="pbdb"){const d=DR.st().sel;CPK.list(b,[[0,"Solid",""],[1,"Dashed","7 5"],[2,"Dotted","2 5"]].map(r=>[r[0],`<svg viewBox="0 0 42 12"><path d="M0 6h42" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="${r[2]}"/></svg>${r[1]}`]),d&&d.s,n=>DR.prop("s",+n))}
  else if(b.id=="pbbd"){const d=DR.st().sel;if(d)DR.props(d.id,{bd:d.bd===false})}else if(b.id=="pbfl"){const d=DR.st().sel;if(d)DR.props(d.id,{fb:d.fb===false})}
  else if(b.id=="pbx")DR.prop("ext");else if(b.id=="pbe")DR.editSel();else if(b.id=="pbr")DR.delSel();
  else if(b.id=="pbg"){const d=DR.st().sel;if(d)dsOpen(d.id,"st")}else if(b.id=="pbk"){const d=DR.st().sel;if(d&&!DR.clone(d.id))toast("You can keep up to 300 drawings for one coin.")}else if(b.id=="pbl"){const d=DR.st().sel;if(d)DR.field(d.id,"lk",!d.lk)}});
 const pbSet=(e,quiet)=>{const t=e.target,s=DR.st().sel;if(!s||!t.id)return;
- if(t.id=="pbc")DR.field(s.id,"c",t.value,quiet);else if(t.id=="pbf")DR.props(s.id,{fc:t.value,fb:true},quiet);else if(t.id=="pbo")DR.field(s.id,"lo",+t.value/100,quiet)};
+ if(t.id=="pbc")DR.field(s.id,"c",t.value,quiet);else if(t.id=="pbp1i")DR.field(s.id,"pc1",t.value,quiet);else if(t.id=="pbp2i")DR.field(s.id,"pc2",t.value,quiet);else if(t.id=="pbp3i")DR.field(s.id,"lc",t.value,quiet);else if(t.id=="pbf")DR.props(s.id,{fc:t.value,fb:true},quiet);else if(t.id=="pbo")DR.field(s.id,"lo",+t.value/100,quiet)};
 $("pb").addEventListener("input",e=>pbSet(e,true));$("pb").addEventListener("change",e=>pbSet(e,false));
 // the top bar
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
@@ -769,7 +822,7 @@ function apSync(){
  const lineOnly=AP.ct=="line"||AP.ct=="area";document.querySelectorAll("#apc .crow").forEach(r=>{const k=r.querySelector("input").dataset.ak;r.style.opacity=(lineOnly?/^(up|dn)/.test(k):k=="line")?.45:1})}
 const mixH=(h,t,a)=>{const n=parseInt(h.slice(1),16),m=Math.round,f=(v,i)=>m(v+(i-v)*a);return"#"+[f(n>>16&255,t),f(n>>8&255,t),f(n&255,t)].map(v=>v.toString(16).padStart(2,"0")).join("")};
 function bgDepth(){return TH.light?"linear-gradient(180deg,"+AP.bg+","+mixH(AP.bg,0,.025)+")":"linear-gradient(180deg,"+mixH(AP.bg,255,.035)+","+AP.bg+" 70%)"}   // a little lighter at the top: depth for free (a CSS background, not drawn by the chart)
-function apApply(save){apTheme();box.style.background=UI.bgG?AP.bg:bgDepth();const o=$("ohlc").style;o.setProperty("--bgc",AP.bg);o.setProperty("--up",AP.up);o.setProperty("--dn",AP.dn);o.setProperty("--mut",TH.light?"#5b6785":"#8b97b8");o.color=TH.tx;
+function apApply(save){apTheme();box.style.background=UI.bgG?AP.bg:bgDepth();const o=$("ohlc").style;o.setProperty("--bgc",AP.bg);o.setProperty("--up",AP.up);o.setProperty("--dn",AP.dn);o.setProperty("--mut",TH.light?"#5b6785":"#8b97b8");o.color=TH.tx;{const q=$("ils").style;q.setProperty("--bgc",AP.bg);q.setProperty("--up",AP.up);q.setProperty("--dn",AP.dn);q.setProperty("--mut",TH.light?"#5b6785":"#8b97b8");q.color=TH.tx}
  apSync();if(save)apSave();paint()}
 function closePops(){document.querySelectorAll(".pop.on,#cm.on,#tfd.on,#fly.on").forEach(p=>p.classList.remove("on"))}
 function popTo(id){const p=$(id),was=p.classList.contains("on");closePops();if(!was)p.classList.add("on")}

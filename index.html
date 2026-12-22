@@ -4596,6 +4596,19 @@ body.zen #zx{display:block}
 #cw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #ohlc{position:absolute;left:10px;top:8px;right:84px;pointer-events:none;font-size:12px;line-height:1.5;text-shadow:0 0 4px #0a0f1e,0 0 4px #0a0f1e}
 #ohlc b{font-weight:700}
+#ils{position:absolute;inset:0;pointer-events:none;font-size:12px;line-height:1.5}
+#ilm{position:absolute;left:10px;top:30px;display:flex;flex-direction:column;gap:1px;max-width:calc(100% - 94px)}
+#ils .ir{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;pointer-events:auto;white-space:nowrap;border-radius:6px;text-shadow:0 0 4px var(--bgc,#0a0f1e),0 0 4px var(--bgc,#0a0f1e);font-variant-numeric:tabular-nums}
+#ils #ilp .ir{position:absolute;left:8px}
+#ils .ir .in{font-weight:600}#ils .ir .iv b{font-weight:700}
+#ils .ir.off .in,#ils .ir.off .iv{opacity:.42}
+#ils .ir .ia{display:none;align-items:center;gap:1px;padding:1px 3px;border-radius:7px;background:var(--pn,#111830);border:1px solid var(--line2,#34447a);box-shadow:0 4px 14px #0006;text-shadow:none}
+#ils .ir:hover .ia{display:inline-flex}
+#ils .ir .ia button{background:none;border:0;color:var(--mut);width:22px;height:20px;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:5px}
+#ils .ir .ia button:hover{background:#ffffff1a;color:var(--tx)}
+#ils .ir .ia button[data-ia=del]:hover{color:#ff8e99}
+#ils .ir .ia svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:none){#ils .ir .ia{display:inline-flex}}
 #jump{position:absolute;right:80px;bottom:34px;display:none;z-index:4}
 /* the bar that appears at the bottom of the chart when the mouse is near it: move left, zoom out, zoom in, move right (like TradingView) */
 #zb{position:absolute;left:calc((100% - var(--pr,72px))/2);bottom:36px;transform:translateX(-50%);display:flex;gap:1px;padding:2px;border-radius:8px;background:rgba(30,34,45,.94);border:1px solid #363a45;box-shadow:0 2px 10px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .15s;z-index:5;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -4758,8 +4771,27 @@ html.wdg,html.wdg *{cursor:grabbing!important;user-select:none!important}
 .mc .fv input[type=number]{width:96px}
 .mc .fvb{display:flex;gap:6px;flex-wrap:wrap;padding:4px 0 8px}
 .mbx .mf select{max-width:170px}
-#pb input[type=color]{width:26px;height:24px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
-#pb input[type=range]{width:68px;accent-color:#ff8a2a}
+#pb input[type=color],#pb input[type=range],#pb #pbs,#pb #pbw,#pb #pbd{display:none!important}
+input[type=color]{-webkit-appearance:none;appearance:none}input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}input[type=color]::-moz-color-swatch{border:0;border-radius:5px}
+#pb .b.cb{position:relative;width:30px;padding:0}#pb .b.cb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;margin:-3px auto 0}
+#pb .b.cb i{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;background:var(--bc,#2962ff)}
+#pb .b.cb.sq i{inset:5px;height:auto;border-radius:5px;border:1px solid #ffffff44}
+#pb .b.dd{display:inline-flex;align-items:center;gap:5px;padding:0 7px 0 6px}#pb .b.dd svg{width:22px;height:12px;display:block}#pb .b.dd::after{content:&quot;&quot;;border:3.5px solid transparent;border-top-color:currentColor;margin-top:3px;opacity:.7}
+#cpk{position:fixed;z-index:95;display:none;width:252px;padding:10px;border-radius:12px;background:var(--pn,#111830);border:1px solid var(--line2,#34447a);box-shadow:var(--sh,0 12px 40px #000a);color:var(--tx)}
+#cpk.on{display:block}
+#cpk .cg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+#cpk .cg b,#cpk .cr b{display:block;aspect-ratio:1;border-radius:4px;cursor:pointer;border:1px solid #ffffff1c;box-sizing:border-box}
+#cpk .cg b:hover,#cpk .cr b:hover{outline:2px solid #ffffff88;outline-offset:1px}
+#cpk .cg b.on{outline:2px solid var(--ac);outline-offset:1px}
+#cpk hr{border:0;border-top:1px solid var(--line);margin:9px 0}
+#cpk .cr{display:flex;flex-wrap:wrap;gap:4px;align-items:center}#cpk .cr b{width:21px;height:21px;aspect-ratio:auto}
+#cpk .cp{width:21px;height:21px;border-radius:4px;border:1px dashed var(--mut);background:none;color:var(--mut);cursor:pointer;font-size:15px;line-height:1;padding:0}#cpk .cp:hover{color:var(--tx);border-color:var(--tx)}
+#cpk #cpn{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:10px;bottom:6px;padding:0;border:0}
+#cpk .op{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}#cpk .op input{flex:1;min-width:0;accent-color:#ff8a2a}#cpk .op b{min-width:38px;text-align:right;color:var(--tx);font-weight:500}
+#cpk.dl{width:auto;min-width:132px;padding:5px;display:none}#cpk.dl.on{display:flex;flex-direction:column;gap:2px}
+#cpk.dl button{display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--tx);padding:6px 9px;border-radius:7px;cursor:pointer;font-size:13px;text-align:left;white-space:nowrap}
+#cpk.dl button:hover{background:#ffffff14}#cpk.dl button.on{background:#ff8a2a22;color:#ffd2a8}
+#cpk.dl svg{width:42px;height:12px;flex:none}
 @media(max-width:560px){.mc input[type=range]{width:90px}.mc .fv{gap:6px}.mc .fv input[type=number]{width:80px}.mbx .mb{flex-direction:column}.mbx .mt{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;flex:none}}
 #rpb{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:#111830f2;border:1px solid #34447a;border-radius:12px;padding:6px 10px;z-index:7;box-shadow:0 8px 30px #0008;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px)}
 #rpb.on{display:flex}
@@ -4928,11 +4960,11 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
   </div>
  </div>
  <div id=&quot;cc2&quot;>
- <div id=&quot;cw&quot;><canvas id=&quot;cv&quot;></canvas><div id=&quot;ohlc&quot;></div><button id=&quot;zx&quot; title=&quot;Exit focus mode (Esc)&quot; aria-label=&quot;Exit focus mode&quot;>✕ Exit</button>
+ <div id=&quot;cw&quot;><canvas id=&quot;cv&quot;></canvas><div id=&quot;ohlc&quot;></div><div id=&quot;ils&quot;><div id=&quot;ilm&quot;></div><div id=&quot;ilp&quot;></div></div><button id=&quot;zx&quot; title=&quot;Exit focus mode (Esc)&quot; aria-label=&quot;Exit focus mode&quot;>✕ Exit</button>
   <div id=&quot;fvb&quot;><span id=&quot;fvg&quot; title=&quot;Drag to move this bar (double-click: back to the corner)&quot; aria-label=&quot;Move the favourites bar&quot;>⋮⋮</span><div id=&quot;fvl&quot;></div></div>
   <div id=&quot;cm&quot; role=&quot;menu&quot;></div>
   <div class=&quot;pop&quot; id=&quot;tvp&quot;><div class=&quot;ph&quot;><b>Table view</b><button class=&quot;chip&quot; id=&quot;tvx&quot;>Close</button></div><p class=&quot;mut&quot; id=&quot;tvn&quot; style=&quot;margin:6px 0 0&quot;></p><div class=&quot;tw&quot; id=&quot;tvb&quot;></div></div>
-  <div id=&quot;pb&quot;><span class=&quot;pg&quot; id=&quot;pbs&quot;></span><span class=&quot;pg&quot; id=&quot;pbq&quot;><input type=&quot;color&quot; id=&quot;pbc&quot; title=&quot;Pick any colour&quot; aria-label=&quot;Pick any colour&quot;><input type=&quot;range&quot; id=&quot;pbo&quot; min=&quot;10&quot; max=&quot;100&quot; title=&quot;How strong the colour is&quot; aria-label=&quot;Opacity&quot;><input type=&quot;color&quot; id=&quot;pbf&quot; title=&quot;Fill colour&quot; aria-label=&quot;Fill colour&quot;><button class=&quot;b&quot; id=&quot;pbbd&quot; title=&quot;Border: on or off&quot; aria-label=&quot;Border on or off&quot; style=&quot;display:none&quot;><svg viewBox=&quot;0 0 20 20&quot; width=&quot;14&quot; height=&quot;14&quot;><rect x=&quot;3.5&quot; y=&quot;5&quot; width=&quot;13&quot; height=&quot;10&quot; rx=&quot;1&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;/></svg></button><button class=&quot;b&quot; id=&quot;pbfl&quot; title=&quot;Background colour inside: on or off&quot; aria-label=&quot;Background on or off&quot; style=&quot;display:none&quot;><svg viewBox=&quot;0 0 20 20&quot; width=&quot;14&quot; height=&quot;14&quot;><rect x=&quot;3.5&quot; y=&quot;5&quot; width=&quot;13&quot; height=&quot;10&quot; rx=&quot;1&quot; fill=&quot;currentColor&quot; fill-opacity=&quot;.45&quot; stroke=&quot;none&quot;/></svg></button></span><span class=&quot;pg&quot; id=&quot;pbw&quot;><button class=&quot;b&quot; data-w=&quot;1&quot; title=&quot;Thin&quot;>1</button><button class=&quot;b&quot; data-w=&quot;2&quot; title=&quot;Normal&quot;>2</button><button class=&quot;b&quot; data-w=&quot;3&quot; title=&quot;Thick&quot;>3</button><button class=&quot;b&quot; data-w=&quot;4&quot; title=&quot;Thickest&quot;>4</button></span><span class=&quot;pg&quot; id=&quot;pbd&quot;><button class=&quot;b&quot; data-ds=&quot;0&quot; title=&quot;Solid&quot;>━</button><button class=&quot;b&quot; data-ds=&quot;1&quot; title=&quot;Dashed&quot;>╍</button><button class=&quot;b&quot; data-ds=&quot;2&quot; title=&quot;Dotted&quot;>┅</button></span><button class=&quot;chip&quot; id=&quot;pbx&quot; style=&quot;display:none&quot; title=&quot;Draw the Fib lines on to the right edge&quot;>Extend →</button><button class=&quot;chip&quot; id=&quot;pbe&quot; style=&quot;display:none&quot;>Edit text</button><button class=&quot;chip ic&quot; id=&quot;pba&quot; style=&quot;display:none&quot; title=&quot;Alert on this drawing&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M5 14.5V9a5 5 0 0110 0v5.5l1.2 1.5H3.8zM8.3 17.5a1.8 1.8 0 003.4 0&quot;/></svg></button><button class=&quot;chip ic&quot; id=&quot;pbg&quot; title=&quot;Settings of this drawing: colours, lines, text, coordinates, which timeframes&quot; aria-label=&quot;Drawing settings&quot;><svg viewBox=&quot;0 0 20 20&quot;><circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;2.6&quot;/><path d=&quot;M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6&quot;/></svg></button><button class=&quot;chip ic&quot; id=&quot;pbk&quot; title=&quot;Make a copy of this drawing&quot; aria-label=&quot;Clone&quot;><svg viewBox=&quot;0 0 20 20&quot;><rect x=&quot;7&quot; y=&quot;7&quot; width=&quot;9&quot; height=&quot;9&quot; rx=&quot;1.5&quot;/><path d=&quot;M4 12V5a1 1 0 011-1h7&quot;/></svg></button><button class=&quot;chip ic&quot; id=&quot;pbl&quot; title=&quot;Lock this drawing so it cannot be moved by accident&quot; aria-label=&quot;Lock&quot;><svg viewBox=&quot;0 0 20 20&quot;><rect x=&quot;4.5&quot; y=&quot;9&quot; width=&quot;11&quot; height=&quot;8&quot; rx=&quot;1.5&quot;/><path d=&quot;M7 9V6.5a3 3 0 016 0V9&quot;/></svg></button><button class=&quot;chip del&quot; id=&quot;pbr&quot; title=&quot;Delete (Del key)&quot;>Delete</button></div>
+  <div id=&quot;pb&quot;><span class=&quot;pg&quot; id=&quot;pbs&quot;></span><span class=&quot;pg&quot; id=&quot;pbq&quot;><button class=&quot;b cb&quot; id=&quot;pbcb&quot; title=&quot;Colour of the line&quot; aria-label=&quot;Colour of the line&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M3.5 16.5l.8-3.6 8.6-8.6a1.6 1.6 0 012.3 0l.5.5a1.6 1.6 0 010 2.3l-8.6 8.6z&quot;/><path d=&quot;M11.3 5.9l2.8 2.8&quot;/></svg><i></i></button><button class=&quot;b cb&quot; id=&quot;pbfb&quot; title=&quot;Colour inside (background)&quot; aria-label=&quot;Colour inside&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M4 10.5l6-6 5.5 5.5-6 6a1.5 1.5 0 01-2.1 0L4 12.6a1.5 1.5 0 010-2.1z&quot;/><path d=&quot;M16.5 13.2s1.4 1.7 1.4 2.7a1.4 1.4 0 11-2.8 0c0-1 1.4-2.7 1.4-2.7z&quot;/></svg><i></i></button><button class=&quot;b cb sq&quot; id=&quot;pbp1&quot; title=&quot;Profit colour&quot; aria-label=&quot;Profit colour&quot;><i></i></button><button class=&quot;b cb sq&quot; id=&quot;pbp2&quot; title=&quot;Loss colour&quot; aria-label=&quot;Loss colour&quot;><i></i></button><button class=&quot;b cb sq&quot; id=&quot;pbp3&quot; title=&quot;Colour of the entry line&quot; aria-label=&quot;Colour of the entry line&quot;><i></i></button><input type=&quot;color&quot; id=&quot;pbc&quot; title=&quot;Pick any colour&quot; aria-label=&quot;Pick any colour&quot;><input type=&quot;range&quot; id=&quot;pbo&quot; min=&quot;10&quot; max=&quot;100&quot; title=&quot;How strong the colour is&quot; aria-label=&quot;Opacity&quot;><input type=&quot;color&quot; id=&quot;pbf&quot; title=&quot;Fill colour&quot; aria-label=&quot;Fill colour&quot;><input type=&quot;color&quot; id=&quot;pbp1i&quot;><input type=&quot;color&quot; id=&quot;pbp2i&quot;><input type=&quot;color&quot; id=&quot;pbp3i&quot;><button class=&quot;b&quot; id=&quot;pbbd&quot; title=&quot;Border: on or off&quot; aria-label=&quot;Border on or off&quot; style=&quot;display:none&quot;><svg viewBox=&quot;0 0 20 20&quot; width=&quot;14&quot; height=&quot;14&quot;><rect x=&quot;3.5&quot; y=&quot;5&quot; width=&quot;13&quot; height=&quot;10&quot; rx=&quot;1&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;/></svg></button><button class=&quot;b&quot; id=&quot;pbfl&quot; title=&quot;Background colour inside: on or off&quot; aria-label=&quot;Background on or off&quot; style=&quot;display:none&quot;><svg viewBox=&quot;0 0 20 20&quot; width=&quot;14&quot; height=&quot;14&quot;><rect x=&quot;3.5&quot; y=&quot;5&quot; width=&quot;13&quot; height=&quot;10&quot; rx=&quot;1&quot; fill=&quot;currentColor&quot; fill-opacity=&quot;.45&quot; stroke=&quot;none&quot;/></svg></button></span><span class=&quot;pg&quot;><button class=&quot;b dd&quot; id=&quot;pbwb&quot; title=&quot;Line width&quot; aria-label=&quot;Line width&quot;><svg viewBox=&quot;0 0 22 12&quot;><rect id=&quot;pbwr&quot; x=&quot;1&quot; y=&quot;5&quot; width=&quot;20&quot; height=&quot;2&quot; rx=&quot;1&quot; fill=&quot;currentColor&quot;/></svg><span id=&quot;pbwt&quot;>2px</span></button><button class=&quot;b dd&quot; id=&quot;pbdb&quot; title=&quot;Line style&quot; aria-label=&quot;Line style&quot;><svg viewBox=&quot;0 0 22 12&quot;><path id=&quot;pbdp&quot; d=&quot;M1 6h20&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;/></svg></button></span><span class=&quot;pg&quot; id=&quot;pbw&quot;><button class=&quot;b&quot; data-w=&quot;1&quot; title=&quot;Thin&quot;>1</button><button class=&quot;b&quot; data-w=&quot;2&quot; title=&quot;Normal&quot;>2</button><button class=&quot;b&quot; data-w=&quot;3&quot; title=&quot;Thick&quot;>3</button><button class=&quot;b&quot; data-w=&quot;4&quot; title=&quot;Thickest&quot;>4</button></span><span class=&quot;pg&quot; id=&quot;pbd&quot;><button class=&quot;b&quot; data-ds=&quot;0&quot; title=&quot;Solid&quot;>━</button><button class=&quot;b&quot; data-ds=&quot;1&quot; title=&quot;Dashed&quot;>╍</button><button class=&quot;b&quot; data-ds=&quot;2&quot; title=&quot;Dotted&quot;>┅</button></span><button class=&quot;chip&quot; id=&quot;pbx&quot; style=&quot;display:none&quot; title=&quot;Draw the Fib lines on to the right edge&quot;>Extend →</button><button class=&quot;chip&quot; id=&quot;pbe&quot; style=&quot;display:none&quot;>Edit text</button><button class=&quot;chip ic&quot; id=&quot;pba&quot; style=&quot;display:none&quot; title=&quot;Alert on this drawing&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M5 14.5V9a5 5 0 0110 0v5.5l1.2 1.5H3.8zM8.3 17.5a1.8 1.8 0 003.4 0&quot;/></svg></button><button class=&quot;chip ic&quot; id=&quot;pbg&quot; title=&quot;Settings of this drawing: colours, lines, text, coordinates, which timeframes&quot; aria-label=&quot;Drawing settings&quot;><svg viewBox=&quot;0 0 20 20&quot;><circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;2.6&quot;/><path d=&quot;M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6&quot;/></svg></button><button class=&quot;chip ic&quot; id=&quot;pbk&quot; title=&quot;Make a copy of this drawing&quot; aria-label=&quot;Clone&quot;><svg viewBox=&quot;0 0 20 20&quot;><rect x=&quot;7&quot; y=&quot;7&quot; width=&quot;9&quot; height=&quot;9&quot; rx=&quot;1.5&quot;/><path d=&quot;M4 12V5a1 1 0 011-1h7&quot;/></svg></button><button class=&quot;chip ic&quot; id=&quot;pbl&quot; title=&quot;Lock this drawing so it cannot be moved by accident&quot; aria-label=&quot;Lock&quot;><svg viewBox=&quot;0 0 20 20&quot;><rect x=&quot;4.5&quot; y=&quot;9&quot; width=&quot;11&quot; height=&quot;8&quot; rx=&quot;1.5&quot;/><path d=&quot;M7 9V6.5a3 3 0 016 0V9&quot;/></svg></button><button class=&quot;chip del&quot; id=&quot;pbr&quot; title=&quot;Delete (Del key)&quot;>Delete</button></div>
   <button class=&quot;chip&quot; id=&quot;jump&quot;>Latest ▶</button>
   <div id=&quot;zb&quot; role=&quot;toolbar&quot; aria-label=&quot;Move and zoom the chart&quot;><button data-z=&quot;l&quot; title=&quot;Move left (←)&quot; aria-label=&quot;Move left&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M12 4.5L6.5 10l5.5 5.5&quot;/></svg></button><button data-z=&quot;o&quot; title=&quot;Zoom out (−)&quot; aria-label=&quot;Zoom out&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M4.5 10h11&quot;/></svg></button><button data-z=&quot;i&quot; title=&quot;Zoom in (+)&quot; aria-label=&quot;Zoom in&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M4.5 10h11M10 4.5v11&quot;/></svg></button><button data-z=&quot;r&quot; title=&quot;Move right (→)&quot; aria-label=&quot;Move right&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M8 4.5l5.5 5.5L8 15.5&quot;/></svg></button></div>
   <div id=&quot;rpb&quot;></div>
@@ -5405,7 +5437,6 @@ function drawSub(c,i0,i1,hi){calc();let n=0,acc=G.pe;
    c.strokeStyle=hexA(AP.tx,.35);c.beginPath();c.moveTo(0,map(0));c.lineTo(G.pw,map(0));c.stroke();
    for(let i=Math.max(0,i0);i<=Math.min(K.length-1,i1);i++){const q=r.h[i];if(q!==q)continue;c.fillStyle=hexA(q>=0?AP.up:AP.dn,.55);const y=map(q),y0=map(0);c.fillRect(gx(i)-bw*.3,Math.min(y,y0),Math.max(1,bw*.6),Math.max(1,Math.abs(y-y0)))}
    path(c,r.L[0],i0,i1,d.c[0],1.4,map);path(c,r.L[1],i0,i1,d.c[1],1.4,map);
-   c.fillStyle=TH.mut;const a=v(r.L[0]),b=v(r.L[1]),q=v(r.h);c.fillText(label(d)+(a==null?&quot;&quot;:&quot;   &quot;+nfi(a)+&quot;  &quot;+(b==null?&quot;&quot;:nfi(b))+&quot;  &quot;+(q==null?&quot;&quot;:nfi(q))),8,ty+14);
    c.restore();c.fillStyle=TH.mut;c.textAlign=&quot;left&quot;;c.fillText(&quot;0&quot;,G.pw+6,map(0)+4);continue}
   // the other small charts: a fixed range (RSI 0 to 100) or the range of what is on the screen
   let lo=1/0,hg=-1/0;if(sp.rg){lo=sp.rg[0];hg=sp.rg[1]}else{for(let i=Math.max(0,i0);i<=Math.min(K.length-1,i1);i++)for(const a of r.L){const q=a[i];if(q===q){lo=Math.min(lo,q);hg=Math.max(hg,q)}}for(const g of sp.gl||[]){lo=Math.min(lo,g);hg=Math.max(hg,g)}
@@ -5413,17 +5444,22 @@ function drawSub(c,i0,i1,hi){calc();let n=0,acc=G.pe;
   const map=x=>ty+5+(hg-x)/(hg-lo||1)*(h-10);
   c.setLineDash([3,4]);c.strokeStyle=hexA(AP.tx,.5);for(const g of sp.gl||[]){c.beginPath();c.moveTo(0,map(g));c.lineTo(G.pw,map(g));c.stroke()}c.setLineDash([]);
   r.L.forEach((a,j)=>path(c,a,i0,i1,d.c[Math.min(j,d.c.length-1)],1.5,map));
-  c.fillStyle=TH.mut;const vs=r.L.map(v).filter(x=>x!=null).map(nfi).join(&quot;  &quot;);c.fillText(label(d)+(vs?&quot;   &quot;+vs:&quot;&quot;),8,ty+14);
   c.restore();c.fillStyle=TH.mut;c.textAlign=&quot;left&quot;;for(const g of sp.gl||[])c.fillText(String(g),G.pw+6,map(g)+4)}}
 
-// ---- the numbers of one candle, for the line under the prices at the top left
+// ---- the numbers of one candle (the name of the indicator is in the list at the top left, or over its own small chart)
+function vals(d,i){const r=R[d.id];if(!r)return&quot;&quot;;const g=a=>a&amp;&amp;a[i]===a[i]?a[i]:null;
+ const vs=r.L.slice(0,d.t==&quot;ichi&quot;?2:99).map(g).filter(x=>x!=null);if(!vs.length)return&quot;&quot;;
+ const big=!T[d.t].sub||d.t==&quot;macd&quot;?vs.map(x=>T[d.t].sub?nfi(x):nf(x)):vs.map(x=>x.toFixed(2));
+ if(d.t==&quot;macd&quot;){const q=g(r.h);if(q!=null)big.push(nfi(q))}
+ return big.join(&quot; · &quot;)}
 function text(i){calc();const o=[];
- for(const d of L){if(!d.on)continue;const r=R[d.id];if(!r)continue;const g=a=>a&amp;&amp;a[i]===a[i]?a[i]:null;
-  const vs=r.L.slice(0,d.t==&quot;ichi&quot;?2:99).map(g).filter(x=>x!=null);if(!vs.length)continue;
-  const big=!T[d.t].sub||d.t==&quot;macd&quot;?vs.map(x=>T[d.t].sub?nfi(x):nf(x)):vs.map(x=>x.toFixed(2));
-  if(d.t==&quot;macd&quot;){const q=g(r.h);if(q!=null)big.push(nfi(q))}
-  o.push('<span style=&quot;color:'+d.c[0]+'&quot;>'+esc(label(d))+&quot; <b>&quot;+big.join(&quot; · &quot;)+&quot;</b></span>&quot;)}
+ for(const d of L){if(!d.on)continue;const v=vals(d,i);if(!v)continue;
+  o.push('<span style=&quot;color:'+d.c[0]+'&quot;>'+esc(label(d))+&quot; <b>&quot;+v+&quot;</b></span>&quot;)}
  return o.join('  <span class=&quot;mut&quot;>|</span>  ')}
+// one row for every indicator: its name, colour, whether it is shown, its numbers for candle i, and (for a small chart) where that chart starts
+function rows(i){calc();let n=0,acc=G.pe;const pane={};
+ for(const d of subs()){pane[d.id]=acc;acc+=G.subHs[n]||0;n++}
+ return L.map(d=>({id:d.id,name:label(d),c:d.t==&quot;vol&quot;?volCols()[0]:d.c[0],on:d.on,sub:!!(d.on&amp;&amp;T[d.t].sub&amp;&amp;pane[d.id]!=null),ty:pane[d.id]||0,v:d.on?vals(d,i):&quot;&quot;}))}
 
 // ---- changes made in the panel
 const nOv=()=>L.filter(x=>!T[x.t].sub).length;
@@ -5450,7 +5486,7 @@ function remove(id){const d=get(id);L=L.filter(x=>x.id!=id&amp;&amp;!(d&amp;&amp
 function toggle(id){const d=get(id);if(!d)return&quot;&quot;;if(!d.on&amp;&amp;T[d.t].sub&amp;&amp;subs().length>=MAXSUB)return&quot;You can show up to &quot;+MAXSUB+&quot; small charts at once. Hide or remove one first.&quot;;d.on=!d.on;save();ck=&quot;&quot;;cb();return&quot;&quot;}
 function setP(id,i,v){const d=get(id);if(!d)return;d.p[i]=lim(d.t,i,v);if(d.t==&quot;macd&quot;&amp;&amp;d.p[0]>=d.p[1])d.p[1]=d.p[0]+1;save();ck=&quot;&quot;;cb()}
 function setC(id,i,v){const d=get(id);if(!d||!HEXC.test(v))return;d.c[i]=v;save();cb()}
-return{T,GN,label,list:()=>L,subs,hasVol,volInd,volCols,setH,resetH,persist:save,any:()=>L.some(x=>x.on&amp;&amp;!T[x.t].vol)||L.some(x=>x.on&amp;&amp;T[x.t].vol),drawMain,drawSub,drawVol,text,add,remove,toggle,setP,setC,lim,setAll:a=>{setAll(a);save();cb()},on:f=>{cb=f}}})();
+return{T,GN,label,list:()=>L,subs,hasVol,volInd,volCols,setH,resetH,persist:save,any:()=>L.some(x=>x.on&amp;&amp;!T[x.t].vol)||L.some(x=>x.on&amp;&amp;T[x.t].vol),drawMain,drawSub,drawVol,text,rows,add,remove,toggle,setP,setC,lim,setAll:a=>{setAll(a);save();cb()},on:f=>{cb=f}}})();
 </script>
 <script>// Tracelyt Technical Analysis: more drawing tools. Each tool is a short description: how many points it has, how it is drawn and where a click counts as a hit.
 // chart-draw.js (DR) places the points, keeps them, moves them, saves them and calls draw() here. A point is {t: time, p: price}.
@@ -5933,7 +5969,7 @@ const sync=d=>{const T=TOOLS[d.k];if(T)d.a=d.q[T.ai||0]};
 const MAXD=300,HEX=/^#[0-9a-fA-F]{6}$/;
 // your own default look for each tool (&quot;Save as default&quot; in the settings window of a drawing)
 const TPL=(()=>{const o=ST(&quot;c.dtpl&quot;,{});return o&amp;&amp;typeof o==&quot;object&quot;&amp;&amp;!Array.isArray(o)?o:{}})();
-const TKEYS=[&quot;c&quot;,&quot;w&quot;,&quot;s&quot;,&quot;lo&quot;,&quot;fc&quot;,&quot;fa&quot;,&quot;fb&quot;,&quot;bd&quot;,&quot;bc&quot;,&quot;el&quot;,&quot;er&quot;,&quot;c1&quot;,&quot;c2&quot;,&quot;lp&quot;,&quot;lm&quot;,&quot;st&quot;,&quot;lb&quot;,&quot;tc&quot;,&quot;ts&quot;,&quot;tb&quot;,&quot;ti&quot;,&quot;th&quot;,&quot;tv&quot;,&quot;fv&quot;,&quot;fl&quot;,&quot;fw&quot;,&quot;fs&quot;,&quot;lw&quot;,&quot;ls&quot;,&quot;fvl&quot;,&quot;fpr&quot;,&quot;fbp&quot;,&quot;rv&quot;,&quot;md&quot;,&quot;dvu&quot;,&quot;dvl&quot;,&quot;rbs&quot;,&quot;rus&quot;,&quot;rls&quot;,&quot;rcb&quot;,&quot;rcu&quot;,&quot;rcl&quot;,&quot;rr&quot;,&quot;pc1&quot;,&quot;pc2&quot;,&quot;acc&quot;,&quot;rk&quot;,&quot;pcm&quot;,&quot;ft&quot;,&quot;ext&quot;,&quot;lvOn&quot;,&quot;rows&quot;];
+const TKEYS=[&quot;c&quot;,&quot;w&quot;,&quot;s&quot;,&quot;lo&quot;,&quot;fc&quot;,&quot;fa&quot;,&quot;fb&quot;,&quot;bd&quot;,&quot;bc&quot;,&quot;el&quot;,&quot;er&quot;,&quot;c1&quot;,&quot;c2&quot;,&quot;lp&quot;,&quot;lm&quot;,&quot;st&quot;,&quot;lb&quot;,&quot;tc&quot;,&quot;ts&quot;,&quot;tb&quot;,&quot;ti&quot;,&quot;th&quot;,&quot;tv&quot;,&quot;fv&quot;,&quot;fl&quot;,&quot;fw&quot;,&quot;fs&quot;,&quot;lw&quot;,&quot;ls&quot;,&quot;fvl&quot;,&quot;fpr&quot;,&quot;fbp&quot;,&quot;rv&quot;,&quot;md&quot;,&quot;dvu&quot;,&quot;dvl&quot;,&quot;rbs&quot;,&quot;rus&quot;,&quot;rls&quot;,&quot;rcb&quot;,&quot;rcu&quot;,&quot;rcl&quot;,&quot;rr&quot;,&quot;pc1&quot;,&quot;pc2&quot;,&quot;lc&quot;,&quot;acc&quot;,&quot;rk&quot;,&quot;pcm&quot;,&quot;ft&quot;,&quot;ext&quot;,&quot;lvOn&quot;,&quot;rows&quot;];
 const tplKey=d=>d.k==&quot;brush&quot;&amp;&amp;d.hi?&quot;hilite&quot;:d.k;
 const cp_=v=>JSON.parse(JSON.stringify(v));
 function tplApply(d){const o=TPL[tplKey(d)];if(!o||typeof o!=&quot;object&quot;)return;for(const k of TKEYS)if(o[k]!=null)d[k]=cp_(o[k])}
@@ -5956,7 +5992,7 @@ function ok(d){const f=a=>a&amp;&amp;num(a.t)&amp;&amp;num(a.p);if(!d||!(KINDS[d
  if(TOOLS[d.k])return Array.isArray(d.q)&amp;&amp;(TOOLS[d.k].vn?d.q.length>=2&amp;&amp;d.q.length<=MAXV:d.q.length==TOOLS[d.k].n)&amp;&amp;d.q.every(f);
  if(d.k==&quot;brush&quot;)return Array.isArray(d.pts)&amp;&amp;d.pts.length>1&amp;&amp;d.pts.every(q=>Array.isArray(q)&amp;&amp;num(q[0])&amp;&amp;num(q[1]));
  return f(d.a)&amp;&amp;(!TWO[d.k]||f(d.b))&amp;&amp;(d.k!=&quot;chan&quot;||num(d.o))&amp;&amp;(d.k!=&quot;pos&quot;||num(d.sp))}
-const BOOLK=[&quot;bd&quot;,&quot;fb&quot;,&quot;el&quot;,&quot;er&quot;,&quot;c1&quot;,&quot;c2&quot;,&quot;lp&quot;,&quot;lm&quot;,&quot;st&quot;,&quot;lb&quot;,&quot;tb&quot;,&quot;ti&quot;,&quot;fl&quot;,&quot;fvl&quot;,&quot;fpr&quot;,&quot;rv&quot;,&quot;md&quot;,&quot;rbs&quot;,&quot;rus&quot;,&quot;rls&quot;,&quot;rr&quot;,&quot;pcm&quot;],HEXK=[&quot;fc&quot;,&quot;bc&quot;,&quot;tc&quot;,&quot;pc1&quot;,&quot;pc2&quot;,&quot;rcb&quot;,&quot;rcu&quot;,&quot;rcl&quot;];
+const BOOLK=[&quot;bd&quot;,&quot;fb&quot;,&quot;el&quot;,&quot;er&quot;,&quot;c1&quot;,&quot;c2&quot;,&quot;lp&quot;,&quot;lm&quot;,&quot;st&quot;,&quot;lb&quot;,&quot;tb&quot;,&quot;ti&quot;,&quot;fl&quot;,&quot;fvl&quot;,&quot;fpr&quot;,&quot;rv&quot;,&quot;md&quot;,&quot;rbs&quot;,&quot;rus&quot;,&quot;rls&quot;,&quot;rr&quot;,&quot;pcm&quot;],HEXK=[&quot;fc&quot;,&quot;bc&quot;,&quot;tc&quot;,&quot;pc1&quot;,&quot;pc2&quot;,&quot;lc&quot;,&quot;rcb&quot;,&quot;rcu&quot;,&quot;rcl&quot;];
 const NUMK={lo:[0,1,0],fa:[0,1,0],th:[0,2,1],tv:[0,2,1],ts:[8,60,1],fs:[0,2,1],fw:[1,6,1],lw:[1,6,1],ls:[0,2,1],fbp:[0,1,1],dvu:[.1,10,0],dvl:[.1,10,0],acc:[0,1e9,0],rk:[0,100,0],ft:[10,64,1],pd:[-1,1,1],rows:[8,60,1]};
 function clean(d){d.id=String(d.id||nid());if(!HEX.test(d.c))d.c=PAL[0];d.w=Number.isInteger(d.w)&amp;&amp;d.w>=1&amp;&amp;d.w<=8?d.w:2;d.s=[0,1,2].includes(d.s)?d.s:0;
  for(const k of BOOLK)if(typeof d[k]!=&quot;boolean&quot;)delete d[k];for(const k of HEXK)if(!HEX.test(d[k]||&quot;&quot;))delete d[k];
@@ -5987,7 +6023,7 @@ function hnd(d){if(TOOLS[d.k]){const o={};pts(d).forEach((p,i)=>{o[i]=[p.x,p.y]}
  const x1=X(d.a),y1=Y(d.a);
  if(d.k==&quot;tl&quot;||d.k==&quot;ray&quot;||d.k==&quot;meas&quot;||d.k==&quot;fib&quot;||d.k==&quot;arrow&quot;)return{a:[x1,y1],b:[X(d.b),Y(d.b)]};
  if(d.k==&quot;chan&quot;){const x2=X(d.b),y2=Y(d.b),dy=gy(d.a.p+d.o)-y1;return{a:[x1,y1],b:[x2,y2],c:[(x1+x2)/2,(y1+y2)/2+dy]}}
- if(d.k==&quot;pos&quot;)return{a:[x1,y1],b:[X(d.b),gy(d.b.p)],s:[X(d.b),gy(d.sp)]}
+ if(d.k==&quot;pos&quot;){const x2=X(d.b),cx=(x1+x2)/2;return{a:[x1,y1],b:[cx,gy(d.b.p)],s:[cx,gy(d.sp)],w:[x2,y1]}}   // like TradingView: the target and the stop move up and down from the middle of their edge, the right end of the entry line makes the box wider or narrower
  if(d.k==&quot;rect&quot;){const x2=X(d.b),y2=Y(d.b),o={a:[x1,y1],b:[x2,y2],c:[x1,y2],d:[x2,y1]},l=Math.min(x1,x2),r=Math.max(x1,x2),t=Math.min(y1,y2),b=Math.max(y1,y2);
   // the middle of each side: pull the stretch handle from that side only (kept inside the picture, so it can be reached when the rectangle is wider than the screen)
   const vx=(Math.max(l,0)+Math.min(r,G.pw))/2,vy=(Math.max(t,0)+Math.min(b,G.dpb))/2;
@@ -6025,6 +6061,16 @@ function lab(c,t,x,y,col){c.font=&quot;600 11.5px system-ui,-apple-system,Segoe 
 // the coloured tag of a position (target, stop, risk to reward): solid colour with white text
 function pill(c,t,x,y,bg,fg){c.font=&quot;600 11.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const w=c.measureText(t).width+14,bx=Math.max(4,Math.min(G.pw-w-4,x-w/2)),by=Math.max(4,Math.min(G.dpb-22,y));
  c.setLineDash([]);c.fillStyle=bg;c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,18,4);else c.rect(bx,by,w,18);c.fill();c.fillStyle=fg;c.textAlign=&quot;left&quot;;c.fillText(t,bx+7,by+13)}
+// what the position would have done on the candles under the box: closed at the target or at the stop (when one candle touches both, the stop comes first),
+// or still open at the last close inside the box. The entry is taken as filled on its own candle, the candles after it are checked.
+function posRun(d){const en=d.a.p,tg=d.b.p,sp=d.sp,lg=tg>=en;
+ if(!K.length)return{st:&quot;open&quot;,px:en};
+ const i0=Math.floor(tf2i(d.a.t)+1e-6),i1=Math.floor(tf2i(d.b.t)+1e-6),a=Math.min(i0,i1),b=Math.min(K.length-1,Math.max(i0,i1));
+ if(a>K.length-1||b<0)return{st:&quot;open&quot;,px:en};
+ for(let i=Math.max(0,a)+1;i<=b;i++){const q=K[i];if(!q)continue;
+  if(lg){if(q.l<=sp)return{st:&quot;stop&quot;,px:sp,i};if(q.h>=tg)return{st:&quot;target&quot;,px:tg,i}}
+  else{if(q.h>=sp)return{st:&quot;stop&quot;,px:sp,i};if(q.l<=tg)return{st:&quot;target&quot;,px:tg,i}}}
+ const q=K[Math.max(0,b)];return{st:&quot;open&quot;,px:a>=b?en:q.c,i:b}}
 function drawGen(c,d,s,h){const T=TOOLS[d.k],P=pts(d);c.save();c.lineCap=&quot;round&quot;;c.lineJoin=&quot;round&quot;;c.strokeStyle=T.shape&amp;&amp;d.bd===false?&quot;rgba(0,0,0,0)&quot;:lcol(d);c.lineWidth=d.w+(s||h?.6:0);c.setLineDash(dsh(d.s));
  try{T.draw(c,P,d,{show:s||h});c.setLineDash([]);lbDraw(c,d)}catch(e){}
  if(s||h){c.setLineDash([]);for(const p of P)dot(c,p.x,p.y,d.c)}c.restore()}
@@ -6067,16 +6113,25 @@ function drawOne(c,d,s,h){const k=d.k;if(TOOLS[k])return drawGen(c,d,s,h);c.save
   c.fillStyle=rgba(fcol(d),fa(d,.1));c.beginPath();c.moveTo(g.xl,g.yl);c.lineTo(g.xr,g.yr);c.lineTo(g.xr,g.yr+dy);c.lineTo(g.xl,g.yl+dy);c.closePath();c.fill();
   ln(c,g.xl,g.yl,g.xr,g.yr);ln(c,g.xl,g.yl+dy,g.xr,g.yr+dy);if(dfl(d,&quot;md&quot;)){c.save();c.lineWidth=1;c.setLineDash([5,5]);ln(c,g.xl,g.yl+dy/2,g.xr,g.yr+dy/2);c.restore()}
   if(show){c.setLineDash([]);dot(c,g.x1,g.y1,d.c);dot(c,g.x2,g.y2,d.c);dot(c,(g.x1+g.x2)/2,(g.y1+g.y2)/2+dy,d.c)}}
- else if(k==&quot;pos&quot;){const xa=X(d.a),xb=X(d.b),x1=Math.min(xa,xb),x2=Math.max(xa,xb),ye=Y(d.a),yt=gy(d.b.p),ys=gy(d.sp),en=d.a.p,tg=d.b.p,sp=d.sp,risk=Math.abs(en-sp),rew=Math.abs(tg-en),rr=risk>0?rew/risk:0,cx=(x1+x2)/2,pc=v=>(v>=0?&quot;+&quot;:&quot;-&quot;)+Math.abs(v/en*100).toFixed(2)+&quot;%&quot;;
-  const cg=HEX.test(d.pc1||&quot;&quot;)?d.pc1:AP.up,cr=HEX.test(d.pc2||&quot;&quot;)?d.pc2:AP.dn,fp=fa(d,.2),acc=d.acc==null?1000:d.acc,rk=d.rk==null?1:d.rk,qty=acc>0&amp;&amp;rk>0&amp;&amp;risk>0?acc*rk/100/risk:0;
-  c.setLineDash([]);c.lineWidth=1;
-  c.fillStyle=rgba(cg,fp);c.fillRect(x1,Math.min(ye,yt),x2-x1,Math.abs(yt-ye));c.strokeStyle=cg;c.strokeRect(x1+.5,Math.min(ye,yt)+.5,x2-x1,Math.abs(yt-ye));
-  c.fillStyle=rgba(cr,fp);c.fillRect(x1,Math.min(ye,ys),x2-x1,Math.abs(ys-ye));c.strokeStyle=cr;c.strokeRect(x1+.5,Math.min(ye,ys)+.5,x2-x1,Math.abs(ys-ye));
-  c.strokeStyle=TH.mut;c.lineWidth=1.5;ln(c,x1,ye,x2,ye);
-  pill(c,&quot;Target &quot;+nf(tg)+&quot; (&quot;+pc(tg-en)+&quot;)&quot;+(qty?&quot;  +&quot;+money(qty*rew):&quot;&quot;),cx,tg>=en?yt+4:yt-22,cg,&quot;#ffffff&quot;);pill(c,&quot;Stop &quot;+nf(sp)+&quot; (&quot;+pc(sp-en)+&quot;)&quot;+(qty?&quot;  -&quot;+money(qty*risk):&quot;&quot;),cx,sp<=en?ys-22:ys+4,cr,&quot;#ffffff&quot;);
-  pill(c,(tg>=en?&quot;Long&quot;:&quot;Short&quot;)+&quot; · Risk:Reward 1 : &quot;+rr.toFixed(2),cx,ye-9-(qty&amp;&amp;!d.pcm?20:0),&quot;#5d6678&quot;,&quot;#ffffff&quot;);
-  if(qty&amp;&amp;!d.pcm)pill(c,&quot;Size &quot;+fq(qty)+&quot; · risk &quot;+rk+&quot;% of &quot;+money(acc).replace(&quot;$&quot;,&quot;$&quot;),cx,ye-9,&quot;#434b5c&quot;,&quot;#e6ebf7&quot;);
-  if(show){dot(c,xa,ye,TH.mut);dot(c,xb,yt,cg);dot(c,xb,ys,cr)}}
+ else if(k==&quot;pos&quot;){const xa=X(d.a),xb=X(d.b),x1=Math.min(xa,xb),x2=Math.max(xa,xb),ye=Y(d.a),yt=gy(d.b.p),ys=gy(d.sp),en=d.a.p,tg=d.b.p,sp=d.sp,risk=Math.abs(en-sp),rew=Math.abs(tg-en),rr=risk>0?rew/risk:0,cx=(x1+x2)/2,pc=v=>Math.abs(v/en*100).toFixed(2)+&quot;%&quot;,lg=tg>=en;
+  const cg=HEX.test(d.pc1||&quot;&quot;)?d.pc1:AP.up,cr=HEX.test(d.pc2||&quot;&quot;)?d.pc2:AP.dn,cl=HEX.test(d.lc||&quot;&quot;)?d.lc:&quot;#787b86&quot;,fp=fa(d,.2),acc=d.acc==null?1000:d.acc,rk=d.rk==null?1:d.rk,qty=acc>0&amp;&amp;rk>0&amp;&amp;risk>0?acc*rk/100/risk:0,pr=posRun(d);
+  const R5=v=>Math.round(v)+.5;
+  c.setLineDash([]);
+  // like TradingView: two soft coloured boxes without a frame, a line at the target, at the stop and at the entry
+  c.fillStyle=rgba(cg,fp);c.fillRect(x1,Math.min(ye,yt),x2-x1,Math.abs(yt-ye));
+  c.fillStyle=rgba(cr,fp);c.fillRect(x1,Math.min(ye,ys),x2-x1,Math.abs(ys-ye));
+  c.lineWidth=1;c.strokeStyle=cg;ln(c,x1,R5(yt),x2,R5(yt));c.strokeStyle=cr;ln(c,x1,R5(ys),x2,R5(ys));
+  c.strokeStyle=cl;c.lineWidth=show?1.5:1;ln(c,x1,R5(ye),x2,R5(ye));
+  // the target tag sits inside the green box at its far edge, the stop tag inside the red box at its far edge
+  pill(c,&quot;Target: &quot;+nf(tg)+&quot; (&quot;+pc(tg-en)+&quot;)&quot;+(qty?&quot;, Amount: &quot;+money(qty*rew):&quot;&quot;),cx,lg?yt+5:yt-23,cg,&quot;#ffffff&quot;);
+  pill(c,&quot;Stop: &quot;+nf(sp)+&quot; (&quot;+pc(sp-en)+&quot;)&quot;+(qty?&quot;, Amount: &quot;+money(qty*risk):&quot;&quot;),cx,lg?ys-23:ys+5,cr,&quot;#ffffff&quot;);
+  // one box with the numbers of the position, inside the target box next to the entry line
+  {const dir=lg?1:-1,pl=(pr.px-en)*dir,t1=(pr.st==&quot;open&quot;?&quot;Open&quot;:&quot;Closed&quot;)+&quot; P&amp;L: &quot;+(qty?(pl>=0?&quot;+&quot;:&quot;-&quot;)+money(Math.abs(pl*qty)).replace(&quot;-&quot;,&quot;&quot;):(pl>=0?&quot;+&quot;:&quot;-&quot;)+pc(pl))+(qty?&quot;, Qty: &quot;+fq(qty):&quot;&quot;),t2=&quot;Risk/Reward Ratio: &quot;+rr.toFixed(2);
+   c.font=&quot;600 11.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const w=Math.max(c.measureText(t1).width,c.measureText(t2).width)+16,h=36,bx=Math.max(4,Math.min(G.pw-w-4,cx-w/2));
+   let by=lg?ye-6-h:ye+6;by=Math.max(4,Math.min(G.dpb-h-4,by));
+   c.fillStyle=pr.st==&quot;target&quot;?cg:pr.st==&quot;stop&quot;?cr:cl;c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,h,4);else c.rect(bx,by,w,h);c.fill();
+   c.fillStyle=&quot;#ffffff&quot;;c.textAlign=&quot;left&quot;;c.fillText(t1,bx+8,by+15);c.fillText(t2,bx+8,by+29)}
+  if(show){dot(c,xa,ye,cl);dot(c,cx,yt,cg);dot(c,cx,ys,cr);dot(c,xb,ye,cl)}}
  else if(k==&quot;brush&quot;){const P=d.pts.map(q=>[gx(tf2i(q[0])),gy(q[1])]);if(d.hi)c.strokeStyle=d.c;c.beginPath();c.moveTo(P[0][0],P[0][1]);
   for(let i=1;i<P.length-1;i++)c.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);c.lineTo(P[P.length-1][0],P[P.length-1][1]);if(d.hi){c.globalAlpha=typeof d.lo==&quot;number&quot;?d.lo:.32;c.lineWidth=d.w*6+6}c.stroke();c.globalAlpha=1;
   if(show){let l=1e9,r=-1e9,t=1e9,b=-1e9;for(const q of P){l=Math.min(l,q[0]);r=Math.max(r,q[0]);t=Math.min(t,q[1]);b=Math.max(b,q[1])}c.setLineDash([4,4]);c.lineWidth=1;c.strokeStyle=d.c;c.strokeRect(l-4,t-4,r-l+8,b-t+8)}}
@@ -6121,6 +6176,10 @@ function begin(x,y){
  D.push(d);sel=d.id;act={type:&quot;new&quot;,d,pre,sx:x,sy:y,moved:0,placing:false};cb();return true}
 // a long position has its target above the entry and its stop below it, a short position the other way round
 const posT=(d,p)=>d.pd==1?d.a.p+Math.abs(p-d.a.p):d.pd==-1?d.a.p-Math.abs(p-d.a.p):p;
+const posSp=d=>d.a.p-(d.b.p-d.a.p)/2;   // the stop at half the distance of the target: risk to reward 1 : 2
+// one click puts a whole position on the chart (like TradingView): about a fifth of the screen wide, the stop a tenth of the price range away, the target twice as far
+function posDefault(d){const nb=Math.max(10,Math.round((V.n||60)*.2)),rg=Math.abs(py(0)-py(G.dpb)),en=d.a.p,risk=Math.min(Math.max(rg*.1,en*1e-6),en*.4),lg=d.pd!=-1;
+ d.b={t:Math.round(i2t(tf2i(d.a.t)+nb)),p:lg?en+2*risk:Math.max(en*.01,en-2*risk)};d.sp=lg?en-risk:en+risk}
 const posS=(d,p)=>d.pd==1?Math.min(p,d.a.p):d.pd==-1?Math.max(p,d.a.p):p;
 function chanO(d,x,y){const fa=tf2i(d.a.t),fb=tf2i(d.b.t),f=fx(x),bp=Math.abs(fb-fa)<1e-9?d.a.p:d.a.p+(d.b.p-d.a.p)*(f-fa)/(fb-fa);return py(y)-bp}   // how far the second line of a channel is from the first, in price
 function finish(){const a=act;act=null;const d=a.d;MS.sn=null;const T=TOOLS[d.k];
@@ -6163,7 +6222,7 @@ function down(e,x,y){
    d.q[act.i]={t:a.t,p:a.p};act.i++;d.q[act.i]={t:a.t,p:a.p};sync(d);if(act.i+1>=MAXV)finishVn();else cb();return true}
   if(T){const a=anchor(x,y);d.q[act.i]={t:a.t,p:a.p};act.i++;for(let j=act.i;j<T.n;j++)d.q[j]={t:a.t,p:a.p};sync(d);if(act.i>=T.n)finish();else cb();return true}
   if(d.k==&quot;chan&quot;){if(!act.st3){d.b=anchor(x,y);act.st3=true;return true}d.o=chanO(d,x,y);finish();return true}   // a channel: the first line, then one more click for the second line
-  d.b=anchor(x,y);if(d.k==&quot;pos&quot;){d.b={t:d.b.t,p:posT(d,d.b.p)};d.sp=2*d.a.p-d.b.p}finish();return true}
+  d.b=anchor(x,y);if(d.k==&quot;pos&quot;){d.b={t:d.b.t,p:posT(d,d.b.p)};d.sp=posSp(d)}finish();return true}
  if(tool==&quot;eraser&quot;){act={type:&quot;er&quot;,pre:snap(),n:0,sx:x,sy:y,moved:0};erase(x,y);return true}
  if(tool!=&quot;cur&quot;)return begin(x,y);
  const h=hidden?null:pick(x,y,t);
@@ -6184,7 +6243,7 @@ function move(e,x,y){
    else if(T){const a=anchor(x,y);for(let j=act.i;j<T.n;j++)d.q[j]={t:a.t,p:a.p};sync(d);showSnap(a)}
    else if(d.k==&quot;brush&quot;){const a=anchor(x,y,true),l=d.pts[d.pts.length-1];if(Math.hypot(gx(tf2i(a.t))-gx(tf2i(l[0])),gy(a.p)-gy(l[1]))>3&amp;&amp;d.pts.length<2000)d.pts.push([a.t,a.p])}
    else if(d.k==&quot;chan&quot;&amp;&amp;act.st3)d.o=chanO(d,x,y);
-   else{const a=anchor(x,y);d.b=d.k==&quot;pos&quot;?{t:a.t,p:posT(d,a.p)}:a;if(d.k==&quot;pos&quot;)d.sp=2*d.a.p-d.b.p;showSnap(a)}}
+   else{const a=anchor(x,y);d.b=d.k==&quot;pos&quot;?{t:a.t,p:posT(d,a.p)}:a;if(d.k==&quot;pos&quot;)d.sp=posSp(d);showSnap(a)}}
   else if(act.type==&quot;mv&quot;){const d=act.d,o=act.o;
    if(act.moved>2&amp;&amp;TOOLS[d.k]){const df=fx(x)-act.f0,dp=py(y)-act.p0;d.q.forEach((q,i)=>{q.t=Math.round(i2t(tf2i(o.q[i].t)+df));q.p=o.q[i].p+dp});sync(d);fixd(d)}
    else if(act.moved>2){const df=fx(x)-act.f0,dp=py(y)-act.p0,mv=(a,b)=>{if(d.k!=&quot;hl&quot;)a.t=Math.round(i2t(tf2i(b.t)+df));if(d.k!=&quot;vl&quot;)a.p=b.p+dp};mv(d.a,o.a);if(d.b&amp;&amp;o.b)mv(d.b,o.b);if(d.k==&quot;pos&quot;)d.sp=o.sp+dp;if(d.pts){d.pts=o.pts.map(q=>[Math.round(i2t(tf2i(q[0])+df)),q[1]+dp]);d.a={t:d.pts[0][0],p:d.pts[0][1]}}}}
@@ -6193,7 +6252,7 @@ function move(e,x,y){
    else if(d.k==&quot;rect&quot;&amp;&amp;(h==&quot;mt&quot;||h==&quot;mb&quot;||h==&quot;ml&quot;||h==&quot;mr&quot;)){   // one side of the rectangle: only that side moves
     if(!act.ax){act.ax={top:d.a.p>=d.b.p?&quot;a&quot;:&quot;b&quot;,left:d.a.t<=d.b.t?&quot;a&quot;:&quot;b&quot;}}
     if(h==&quot;mt&quot;)d[act.ax.top].p=n.p;else if(h==&quot;mb&quot;)d[act.ax.top==&quot;a&quot;?&quot;b&quot;:&quot;a&quot;].p=n.p;else if(h==&quot;ml&quot;)d[act.ax.left].t=n.t;else d[act.ax.left==&quot;a&quot;?&quot;b&quot;:&quot;a&quot;].t=n.t}
-   else if(h==&quot;a&quot;){d.a=n;if(d.k==&quot;pos&quot;&amp;&amp;d.pd){d.b.p=posT(d,d.b.p);d.sp=posS(d,d.sp)}}else if(h==&quot;b&quot;)d.b=d.k==&quot;pos&quot;?{t:n.t,p:posT(d,n.p)}:n;else if(h==&quot;s&quot;)d.sp=d.k==&quot;pos&quot;?posS(d,n.p):n.p;else if(h==&quot;c&quot;){if(d.k==&quot;chan&quot;)d.o=chanO(d,x,y);else{d.a.t=n.t;d.b.p=n.p}}else if(h==&quot;d&quot;){d.b.t=n.t;d.a.p=n.p}}
+   else if(h==&quot;a&quot;){d.a=n;if(d.k==&quot;pos&quot;&amp;&amp;d.pd){d.b.p=posT(d,d.b.p);d.sp=posS(d,d.sp)}}else if(h==&quot;b&quot;)d.b=d.k==&quot;pos&quot;?{t:d.b.t,p:posT(d,n.p)}:n;else if(h==&quot;w&quot;&amp;&amp;d.k==&quot;pos&quot;)d.b={t:n.t,p:d.b.p};else if(h==&quot;s&quot;)d.sp=d.k==&quot;pos&quot;?posS(d,n.p):n.p;else if(h==&quot;c&quot;){if(d.k==&quot;chan&quot;)d.o=chanO(d,x,y);else{d.a.t=n.t;d.b.p=n.p}}else if(h==&quot;d&quot;){d.b.t=n.t;d.a.p=n.p}}
   cb(true);return true}
  if(tool!=&quot;cur&quot;&amp;&amp;x<G.pw&amp;&amp;y<G.dpb)showSnap(anchor(x,y));else MS.sn=null;
  const h=hidden||(tool!=&quot;cur&quot;&amp;&amp;tool!=&quot;eraser&quot;)||x>=G.pw||y>=G.dpb?null:pick(x,y,7);hot=h?h.d.id:null;hotH=h?h.h:null;
@@ -6210,6 +6269,7 @@ function up(){
   if(act.moved>6&amp;&amp;TOOLS[act.d.k]&amp;&amp;TOOLS[act.d.k].vn){act.i=2;act.placing=true;const d=act.d,a=d.q[1];d.q[2]={t:a.t,p:a.p};sync(d);cb();return}   // dragged the first segment of a path: the next point follows
   if(act.moved>6&amp;&amp;TOOLS[act.d.k]&amp;&amp;TOOLS[act.d.k].n>2){act.i=2;act.placing=true;const d=act.d,T=TOOLS[d.k],a=d.q[1];for(let j=2;j<T.n;j++)d.q[j]={t:a.t,p:a.p};sync(d)}
   else if(act.moved>6){if(act.d.k==&quot;chan&quot;){act.st3=true;act.placing=true}else finish()}   // dragged: done (a channel still needs its second line)
+  else if(act.d.k==&quot;pos&quot;){posDefault(act.d);finish()}   // one click: the whole position with its usual size
   else act.placing=true;
   cb();return}
  const a=act;act=null;MS.sn=null;
@@ -6218,7 +6278,8 @@ function up(){
 function dbl(x,y){if(hidden||!K.length)return false;const h=pick(x,y,8);if(h&amp;&amp;(h.d.k==&quot;text&quot;||(TOOLS[h.d.k]&amp;&amp;TOOLS[h.d.k].text))){act=null;sel=h.d.id;editText(h.d,false);cb();return true}return false}
 function rcur(d,h){if(h==&quot;mt&quot;||h==&quot;mb&quot;)return&quot;ns-resize&quot;;if(h==&quot;ml&quot;||h==&quot;mr&quot;)return&quot;ew-resize&quot;;if(!d||d.k!=&quot;rect&quot;||!X)return&quot;pointer&quot;;
  const x1=X(d.a),y1=Y(d.a),x2=X(d.b),y2=Y(d.b),same=(x1<x2)==(y1<y2);return(h==&quot;a&quot;||h==&quot;b&quot;?same:!same)?&quot;nwse-resize&quot;:&quot;nesw-resize&quot;}   // the arrow of the mouse shows which way a handle stretches
-function cursor(){if(tool!=&quot;cur&quot;)return&quot;crosshair&quot;;if(act&amp;&amp;act.type==&quot;mv&quot;)return&quot;move&quot;;if(act&amp;&amp;act.type==&quot;hd&quot;&amp;&amp;act.d.k==&quot;rect&quot;)return rcur(act.d,act.h);if(hot&amp;&amp;hotH&amp;&amp;hotH!=&quot;body&quot;){const d=D.find(q=>q.id==hot);return d&amp;&amp;d.k==&quot;rect&quot;?rcur(d,hotH):&quot;pointer&quot;}if(hot)return&quot;move&quot;;return&quot;crosshair&quot;}
+const pcur=(d,h)=>d&amp;&amp;d.k==&quot;pos&quot;?(h==&quot;w&quot;?&quot;ew-resize&quot;:h==&quot;b&quot;||h==&quot;s&quot;?&quot;ns-resize&quot;:&quot;pointer&quot;):null;   // the arrow over the handles of a position
+function cursor(){if(tool!=&quot;cur&quot;)return&quot;crosshair&quot;;if(act&amp;&amp;act.type==&quot;mv&quot;)return&quot;move&quot;;if(act&amp;&amp;act.type==&quot;hd&quot;&amp;&amp;act.d.k==&quot;rect&quot;)return rcur(act.d,act.h);if(act&amp;&amp;act.type==&quot;hd&quot;&amp;&amp;pcur(act.d,act.h))return pcur(act.d,act.h);if(hot&amp;&amp;hotH&amp;&amp;hotH!=&quot;body&quot;){const d=D.find(q=>q.id==hot);return pcur(d,hotH)||(d&amp;&amp;d.k==&quot;rect&quot;?rcur(d,hotH):&quot;pointer&quot;)}if(hot)return&quot;move&quot;;return&quot;crosshair&quot;}
 
 // ---- the buttons
 function setTool(n){if(act&amp;&amp;act.type==&quot;new&quot;)cancel();hideEdit();removeTmp();tool=n==tool?&quot;cur&quot;:n;if(tool!=&quot;cur&quot;)sel=null;MS.sn=null;cb()}
@@ -6268,7 +6329,7 @@ return{
  on:f=>{cb=f},note:f=>{note=f},
  shot:f=>{const a=sel,b=hot;sel=hot=null;try{return f()}finally{sel=a;hot=b}},   // run f (for a picture of the chart) with nothing selected
  st:()=>({tool,sel:D.find(d=>d.id==sel)||null,magnet:S0.magnet,keep:S0.keep,lock:!!S0.lock,hidden,count:saved().length,canUndo:undo.length>0,canRedo:redo.length>0,c:S0.c,w:S0.w,s:S0.s,busy:!!act}),
- list:()=>saved()
+ list:()=>saved(),posRun
 }})();
 </script>
 <script>// Tracelyt Technical Analysis: alerts on your own drawings.
@@ -6840,7 +6901,7 @@ function dsStyle(d){const T=TOOLS[d.k],k=d.k;let h=&quot;&quot;;
    `<h4>Ends</h4>`+chk2(&quot;el&quot;,&quot;Extend to the left&quot;,!!d.el)+chk2(&quot;erx&quot;,&quot;Extend to the right&quot;,!!(d.er||d.ext))+fvRows(d)}
  else if(k==&quot;reg&quot;){h+=dsSel(&quot;w&quot;,&quot;Line width&quot;,WOP(d.w),d.w)+dsCop(&quot;Base line&quot;,&quot;rcb&quot;,HEXC.test(d.rcb||&quot;&quot;)?d.rcb:d.c,&quot;lo&quot;,lca(d),&quot;rbs&quot;,d.rbs!==false)+dsCop(&quot;Upper line&quot;,&quot;rcu&quot;,HEXC.test(d.rcu||&quot;&quot;)?d.rcu:d.c,null,0,&quot;rus&quot;,d.rus!==false)+dsCop(&quot;Lower line&quot;,&quot;rcl&quot;,HEXC.test(d.rcl||&quot;&quot;)?d.rcl:d.c,null,0,&quot;rls&quot;,d.rls!==false)+
    dsNum(&quot;dvu&quot;,&quot;Upper distance (σ)&quot;,d.dvu==null?2:d.dvu,.1,10,.1)+dsNum(&quot;dvl&quot;,&quot;Lower distance (σ)&quot;,d.dvl==null?2:d.dvl,.1,10,.1)+dsCol(&quot;c&quot;,&quot;Text colour&quot;,d.c)+bgRows(d,&quot;Background&quot;,.1)+chk2(&quot;lb&quot;,&quot;Show the upper distance&quot;,d.lb!==false)+chk2(&quot;rr&quot;,&quot;Show Pearson's R&quot;,!!d.rr)+`<h4>Ends</h4>`+chk2(&quot;el&quot;,&quot;Extend to the left&quot;,!!d.el)+chk2(&quot;er&quot;,&quot;Extend to the right&quot;,!!d.er)}
- else if(k==&quot;pos&quot;){h+=dsCol(&quot;pc1&quot;,&quot;Profit colour&quot;,HEXC.test(d.pc1||&quot;&quot;)?d.pc1:AP.up)+dsCol(&quot;pc2&quot;,&quot;Loss colour&quot;,HEXC.test(d.pc2||&quot;&quot;)?d.pc2:AP.dn)+row(&quot;Background strength&quot;,`<span class=&quot;cc&quot;>${dsRng(&quot;fa&quot;,typeof d.fa==&quot;number&quot;?d.fa:.2)}</span>`)+
+ else if(k==&quot;pos&quot;){h+=dsCol(&quot;pc1&quot;,&quot;Profit colour&quot;,HEXC.test(d.pc1||&quot;&quot;)?d.pc1:AP.up)+dsCol(&quot;pc2&quot;,&quot;Loss colour&quot;,HEXC.test(d.pc2||&quot;&quot;)?d.pc2:AP.dn)+dsCol(&quot;lc&quot;,&quot;Entry line colour&quot;,HEXC.test(d.lc||&quot;&quot;)?d.lc:&quot;#787b86&quot;)+row(&quot;Background strength&quot;,`<span class=&quot;cc&quot;>${dsRng(&quot;fa&quot;,typeof d.fa==&quot;number&quot;?d.fa:.2)}</span>`)+
    `<h4>Position size</h4>`+dsNum(&quot;acc&quot;,&quot;Account size ($)&quot;,d.acc==null?1000:d.acc,0,1e9,10)+dsNum(&quot;rk&quot;,&quot;Risk (% of the account)&quot;,d.rk==null?1:d.rk,0,100,.1)+chk2(&quot;pcm&quot;,&quot;Compact (hide the size line)&quot;,!!d.pcm)}
  else if(k==&quot;text&quot;||(T&amp;&amp;T.text&amp;&amp;!T.emo)){h+=row(&quot;Text&quot;,`<input type=&quot;text&quot; data-df=&quot;x&quot; maxlength=&quot;80&quot; value=&quot;${esc(d.x||&quot;&quot;)}&quot; style=&quot;width:210px&quot;>`)+dsCol(&quot;tc&quot;,&quot;Text colour&quot;,HEXC.test(d.tc||&quot;&quot;)?d.tc:d.c)+dsSel(&quot;ts&quot;,&quot;Text size&quot;,SZOP(d.ts||12),d.ts||12)+chk2(&quot;tb&quot;,&quot;Bold&quot;,d.tb!==false)+chk2(&quot;ti&quot;,&quot;Italic&quot;,!!d.ti)+
    dsCop(&quot;Background&quot;,&quot;fc&quot;,HEXC.test(d.fc||&quot;&quot;)?d.fc:&quot;#1c2433&quot;,&quot;fa&quot;,typeof d.fa==&quot;number&quot;?d.fa:1,&quot;fb&quot;,d.fb!==false)+dsCop(&quot;Border&quot;,&quot;bc&quot;,HEXC.test(d.bc||&quot;&quot;)?d.bc:d.c,null,0,&quot;bd&quot;,d.bd!==false)}
@@ -6917,6 +6978,25 @@ function dcmDo(a){const id=DCM;if(!id||!DR.find(id))return;
  else if(a==&quot;d_front&quot;)DR.order(id,&quot;front&quot;);else if(a==&quot;d_back&quot;)DR.order(id,&quot;back&quot;);else if(a==&quot;d_del&quot;)DR.del(id);
  else if(a==&quot;d_alert&quot;){DR.select(id);alRender();showPop(&quot;alp&quot;)}}
 
+// ================= settings window of one indicator (gear in the list on the chart) =================
+let INID=null,INTAB=&quot;in&quot;;
+const ICN={macd:[&quot;MACD line&quot;,&quot;Signal line&quot;],stoch:[&quot;%K line&quot;,&quot;%D line&quot;],adx:[&quot;ADX&quot;,&quot;+DI&quot;,&quot;−DI&quot;],st:[&quot;Up trend&quot;,&quot;Down trend&quot;],ichi:[&quot;Tenkan-sen&quot;,&quot;Kijun-sen&quot;,&quot;Senkou span A&quot;,&quot;Senkou span B&quot;,&quot;Chikou span&quot;],vol:[&quot;Volume on up candles&quot;,&quot;Volume on down candles&quot;]};
+function inBody(d,t){const T=IND.T[d.t];
+ if(t==&quot;in&quot;){if(!T.p.length)return`<p class=&quot;note&quot;>${esc(T.n)} has no numbers to change.</p>`;
+  return d.p.map((v,i)=>{const q=(T.q||[])[i]||[1,500,0];return row(T.pn[i],`<input type=&quot;number&quot; data-ip=&quot;${i}&quot; value=&quot;${v}&quot; min=&quot;${q[0]}&quot; max=&quot;${q[1]}&quot; step=&quot;${q[2]?Math.pow(10,-q[2]):1}&quot;>`)}).join(&quot;&quot;)}
+ const nm=ICN[d.t]||(d.c.length>1?d.c.map((x,i)=>&quot;Line &quot;+(i+1)):[&quot;Line colour&quot;]),cols=d.t==&quot;vol&quot;?IND.volCols():d.c;
+ return nm.slice(0,d.c.length).map((n,i)=>row(n,`<input type=&quot;color&quot; data-ic=&quot;${i}&quot; value=&quot;${cols[i]}&quot;>`)).join(&quot;&quot;)+`<p class=&quot;note&quot;>These are only numbers worked out from the candles. They are not signals.</p>`}
+function inOpen(id,tab){const d=IND.list().find(x=>x.id==id);if(!d)return;INID=id;if(tab)INTAB=tab;
+ const T=IND.T[d.t],tabs=[[&quot;in&quot;,&quot;Inputs&quot;],[&quot;st&quot;,&quot;Style&quot;]];
+ mdlShow(`<div class=&quot;mh&quot;><b>${esc(IND.label(d))}</b><button class=&quot;chip&quot; data-mx=&quot;1&quot;>Close</button></div><div class=&quot;mb&quot;><div class=&quot;mt&quot;>${tabs.map(t=>`<button data-int=&quot;${t[0]}&quot; class=&quot;${t[0]==INTAB?&quot;on&quot;:&quot;&quot;}&quot;>${t[1]}</button>`).join(&quot;&quot;)}</div><div class=&quot;mc&quot;>${inBody(d,INTAB)}</div></div><div class=&quot;mf&quot;><span><button class=&quot;chip&quot; data-inx=&quot;tog&quot;>${d.on?&quot;Hide&quot;:&quot;Show&quot;}</button> <button class=&quot;chip del&quot; data-inx=&quot;del&quot;>Remove</button></span><button class=&quot;chip on&quot; data-mx=&quot;1&quot;>Done</button></div>`,&quot;in&quot;)}
+function inClick(e){const b=e.target.closest(&quot;button&quot;);if(!b||!INID)return;const d=b.dataset;
+ if(d.mx){mdlClose();return}
+ if(d.int){INTAB=d.int;inOpen(INID);return}
+ if(d.inx==&quot;del&quot;){IND.remove(INID);mdlClose()}else if(d.inx==&quot;tog&quot;){const m=IND.toggle(INID);if(m)toast(m);else inOpen(INID)}}
+function inInput(e){const i=e.target,id=INID,d=id&amp;&amp;IND.list().find(x=>x.id==id);if(!d)return;
+ if(i.dataset.ip!=null){if(e.type==&quot;input&quot;||i.value===&quot;&quot;)return;const n=+i.dataset.ip;IND.setP(id,n,i.value);i.value=d.p[n];const h=$(&quot;mbx&quot;).querySelector(&quot;.mh b&quot;);if(h)h.textContent=IND.label(d)}
+ else if(i.dataset.ic!=null){if(HEXC.test(i.value))IND.setC(id,+i.dataset.ic,i.value)}}
+
 // ================= start =================
 function moreInit(){
  WL=ST(&quot;c.wl&quot;,null);WL=(Array.isArray(WL)?WL:DEFWL.map(s=>({src:&quot;spot&quot;,sym:s}))).filter(x=>x&amp;&amp;(typeof x.h==&quot;string&quot;||(SRCOK(x.src)&amp;&amp;(x.src==&quot;idx&quot;?IDX.has(x.sym):okSym(x.sym))))).slice(0,80);
@@ -6930,9 +7010,9 @@ function moreInit(){
  $(&quot;fvg&quot;).addEventListener(&quot;pointerdown&quot;,fvDragStart);$(&quot;fvg&quot;).addEventListener(&quot;dblclick&quot;,()=>{if(ZEN){FVZ=null;SV(&quot;c.fvpz&quot;,null)}else{FVP=null;SV(&quot;c.fvp&quot;,null)}fvPlace()});
  addEventListener(&quot;resize&quot;,fvPlace);$(&quot;zenb&quot;).addEventListener(&quot;click&quot;,()=>zenSet(!ZEN));$(&quot;zx&quot;).addEventListener(&quot;click&quot;,()=>zenSet(false));fvBuild();
  $(&quot;mdl&quot;).addEventListener(&quot;pointerdown&quot;,e=>{if(e.target===$(&quot;mdl&quot;))mdlClose()});
- $(&quot;mbx&quot;).addEventListener(&quot;click&quot;,e=>{if(!MDL)return;if(MDL.k==&quot;st&quot;)stClick(e);else dsClick(e)});
- $(&quot;mbx&quot;).addEventListener(&quot;change&quot;,e=>{if(!MDL)return;if(MDL.k==&quot;st&quot;)stInput(e);else dsInput(e)});
- $(&quot;mbx&quot;).addEventListener(&quot;input&quot;,e=>{if(!MDL)return;const t=e.target;if(MDL.k==&quot;st&quot;){if(t.type==&quot;color&quot;||t.type==&quot;number&quot;)stInput(e)}else if(t.type==&quot;color&quot;||t.type==&quot;range&quot;)dsInput(e)});
+ $(&quot;mbx&quot;).addEventListener(&quot;click&quot;,e=>{if(!MDL)return;if(MDL.k==&quot;st&quot;)stClick(e);else if(MDL.k==&quot;in&quot;)inClick(e);else dsClick(e)});
+ $(&quot;mbx&quot;).addEventListener(&quot;change&quot;,e=>{if(!MDL)return;if(MDL.k==&quot;st&quot;)stInput(e);else if(MDL.k==&quot;in&quot;)inInput(e);else dsInput(e)});
+ $(&quot;mbx&quot;).addEventListener(&quot;input&quot;,e=>{if(!MDL)return;const t=e.target;if(MDL.k==&quot;st&quot;){if(t.type==&quot;color&quot;||t.type==&quot;number&quot;)stInput(e)}else if(MDL.k==&quot;in&quot;){if(t.type==&quot;color&quot;)inInput(e)}else if(t.type==&quot;color&quot;||t.type==&quot;range&quot;)dsInput(e)});
  $(&quot;mbx&quot;).addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Escape&quot;){e.stopPropagation();mdlClose()}else if(e.target.tagName==&quot;INPUT&quot;)e.stopPropagation()});
  $(&quot;rp&quot;).addEventListener(&quot;click&quot;,panelClick);
  $(&quot;rp&quot;).addEventListener(&quot;keydown&quot;,e=>{e.stopPropagation();if(e.key==&quot;Enter&quot;&amp;&amp;e.target.id==&quot;wla&quot;)wlAdd(&quot;coin&quot;)});
@@ -6955,7 +7035,54 @@ function alTags(c){
   const cx=G.pw-12;c.fillStyle=TH.tagBg;c.beginPath();c.arc(cx,y,8,0,6.283);c.fill();c.strokeStyle=TH.tagTx;c.lineWidth=1.4;c.beginPath();c.moveTo(cx-3,y-3);c.lineTo(cx+3,y+3);c.moveTo(cx+3,y-3);c.lineTo(cx-3,y+3);c.stroke();
   c.restore();G.alt.push({id:it.id,y,cx})}}
 function alHit(x,y,touch){const r=touch?13:9;for(const t of G.alt||[]){if(Math.hypot(x-t.cx,y-t.y)<=r)return{id:t.id,rm:true};if(x>=G.pw&amp;&amp;Math.abs(y-t.y)<=9)return{id:t.id,rm:false}}return null}
-Object.assign(window,{wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+
+// ================= colour palette and drop-down lists, like TradingView =================
+const CPK=(()=>{
+ const mix=(h,t,a)=>{const n=parseInt(h.slice(1),16),m=parseInt(t.slice(1),16),f=i=>Math.round(((n>>i)&amp;255)*(1-a)+((m>>i)&amp;255)*a).toString(16).padStart(2,&quot;0&quot;);return&quot;#&quot;+f(16)+f(8)+f(0)};
+ const GR=[&quot;#ffffff&quot;,&quot;#d1d4dc&quot;,&quot;#b2b5be&quot;,&quot;#9598a1&quot;,&quot;#787b86&quot;,&quot;#5d606b&quot;,&quot;#434651&quot;,&quot;#2a2e39&quot;,&quot;#131722&quot;,&quot;#000000&quot;];
+ const BASE=[&quot;#f23645&quot;,&quot;#ff9800&quot;,&quot;#ffeb3b&quot;,&quot;#4caf50&quot;,&quot;#089981&quot;,&quot;#00bcd4&quot;,&quot;#2962ff&quot;,&quot;#673ab7&quot;,&quot;#9c27b0&quot;,&quot;#e91e63&quot;];
+ const PALC=GR.slice();[[.82,&quot;#ffffff&quot;],[.62,&quot;#ffffff&quot;],[.4,&quot;#ffffff&quot;],[0],[.3,&quot;#000000&quot;],[.55,&quot;#000000&quot;]].forEach(r=>BASE.forEach(c=>PALC.push(r[1]?mix(c,r[1],r[0]):c)));
+ let EL=null,S=null;
+ const REC=()=>{try{return JSON.parse(localStorage.getItem(&quot;c.rc&quot;)||&quot;[]&quot;).filter(x=>HEXC.test(x)).slice(0,10)}catch(e){return[]}};
+ const remember=c=>{try{const a=[c.toLowerCase()].concat(REC().filter(x=>x.toLowerCase()!=c.toLowerCase())).slice(0,10);localStorage.setItem(&quot;c.rc&quot;,JSON.stringify(a))}catch(e){}};
+ const fire=(i,t,quiet)=>{if(!i||!document.contains(i)){close();return false}i.dispatchEvent(new Event(&quot;input&quot;,{bubbles:true}));if(!quiet)i.dispatchEvent(new Event(&quot;change&quot;,{bubbles:true}));return true};
+ function el(){if(EL)return EL;EL=document.createElement(&quot;div&quot;);EL.id=&quot;cpk&quot;;document.body.appendChild(EL);
+  EL.addEventListener(&quot;click&quot;,e=>{
+   const b=e.target.closest(&quot;[data-c],[data-more],[data-k]&quot;);if(!b||!S)return;
+   if(b.dataset.more){const n=EL.querySelector(&quot;#cpn&quot;);n.value=HEXC.test(S.inp.value)?S.inp.value:&quot;#2962ff&quot;;n.click();return}
+   if(b.dataset.k!=null){const f=S.pick;close();if(f)f(b.dataset.k);return}
+   if(b.dataset.c){S.inp.value=b.dataset.c;if(fire(S.inp,&quot;c&quot;)){remember(b.dataset.c);mark()}}});
+  EL.addEventListener(&quot;input&quot;,e=>{const t=e.target;if(!S)return;
+   if(t.id==&quot;cpn&quot;){S.inp.value=t.value;fire(S.inp,&quot;n&quot;,true);mark()}
+   else if(t.id==&quot;cpo&quot;&amp;&amp;S.opa){S.opa.value=t.value;EL.querySelector(&quot;.op b&quot;).textContent=t.value+&quot;%&quot;;fire(S.opa,&quot;o&quot;,true)}});
+  EL.addEventListener(&quot;change&quot;,e=>{const t=e.target;if(!S)return;
+   if(t.id==&quot;cpn&quot;){S.inp.value=t.value;if(fire(S.inp,&quot;n&quot;)){remember(t.value);mark()}}
+   else if(t.id==&quot;cpo&quot;&amp;&amp;S.opa){S.opa.value=t.value;fire(S.opa,&quot;o&quot;)}});
+  return EL}
+ function mark(){if(!S||!S.inp||!EL)return;const v=(S.inp.value||&quot;&quot;).toLowerCase();EL.querySelectorAll(&quot;[data-c]&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,b.dataset.c.toLowerCase()==v))}
+ function place(a){const e=el(),r=a.getBoundingClientRect(),w=e.offsetWidth,h=e.offsetHeight,W=innerWidth,H=innerHeight;
+  let x=Math.max(6,Math.min(r.left,W-w-6)),y=r.bottom+6;if(y+h>H-6)y=Math.max(6,r.top-h-6);
+  e.style.left=x+&quot;px&quot;;e.style.top=y+&quot;px&quot;}
+ function show(a){const e=el();e.classList.add(&quot;on&quot;);place(a)}
+ function close(){if(EL)EL.classList.remove(&quot;on&quot;);S=null}
+ function open(inp,anchor,opa){
+  if(S&amp;&amp;S.inp===inp&amp;&amp;EL.classList.contains(&quot;on&quot;)){close();return}
+  const o=opa||(inp.closest&amp;&amp;inp.closest(&quot;.cc&quot;)&amp;&amp;inp.closest(&quot;.cc&quot;).querySelector(&quot;input[type=range]&quot;))||null;
+  S={inp,opa:o,anchor:anchor||inp};const e=el(),cur=(inp.value||&quot;&quot;).toLowerCase(),rec=REC();
+  e.className=&quot;&quot;;e.innerHTML=`<div class=&quot;cg&quot;>${PALC.map(c=>`<b data-c=&quot;${c}&quot; class=&quot;${c==cur?&quot;on&quot;:&quot;&quot;}&quot; style=&quot;background:${c}&quot; title=&quot;${c}&quot;></b>`).join(&quot;&quot;)}</div><hr><div class=&quot;cr&quot;>${rec.map(c=>`<b data-c=&quot;${c}&quot; style=&quot;background:${c}&quot; title=&quot;${c}&quot;></b>`).join(&quot;&quot;)}<button type=&quot;button&quot; class=&quot;cp&quot; data-more=&quot;1&quot; title=&quot;Pick your own colour&quot; aria-label=&quot;Pick your own colour&quot;>+</button><input type=&quot;color&quot; id=&quot;cpn&quot; data-nat=&quot;1&quot; tabindex=&quot;-1&quot; aria-hidden=&quot;true&quot;></div>`+
+   (o?`<hr><div class=&quot;op&quot;><span>Opacity</span><input type=&quot;range&quot; id=&quot;cpo&quot; min=&quot;${o.min||0}&quot; max=&quot;100&quot; value=&quot;${o.value}&quot;><b>${o.value}%</b></div>`:&quot;&quot;);
+  mark();show(S.anchor)}
+ function list(anchor,items,cur,pick){
+  if(S&amp;&amp;S.anchor===anchor&amp;&amp;EL.classList.contains(&quot;on&quot;)){close();return}
+  S={inp:null,opa:null,anchor,pick};const e=el();
+  e.className=&quot;dl&quot;;e.innerHTML=items.map(x=>`<button type=&quot;button&quot; data-k=&quot;${x[0]}&quot; class=&quot;${String(x[0])==String(cur)?&quot;on&quot;:&quot;&quot;}&quot;>${x[1]}</button>`).join(&quot;&quot;);show(anchor)}
+ // every colour box of the page opens the palette instead of the browser's own colour window
+ document.addEventListener(&quot;click&quot;,e=>{const t=e.target;if(t&amp;&amp;t.tagName==&quot;INPUT&quot;&amp;&amp;t.type==&quot;color&quot;&amp;&amp;!t.dataset.nat){e.preventDefault();e.stopPropagation();open(t)}},true);
+ document.addEventListener(&quot;pointerdown&quot;,e=>{if(!S||!EL||!EL.classList.contains(&quot;on&quot;))return;const t=e.target;if(EL.contains(t)||(S.anchor&amp;&amp;S.anchor.contains&amp;&amp;S.anchor.contains(t)))return;close()},true);
+ document.addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Escape&quot;&amp;&amp;S&amp;&amp;EL&amp;&amp;EL.classList.contains(&quot;on&quot;)){close();e.preventDefault();e.stopPropagation()}},true);
+ addEventListener(&quot;resize&quot;,close);
+ return{open,list,close,pal:PALC,isOpen:()=>!!(EL&amp;&amp;EL.classList.contains(&quot;on&quot;))}})();
+Object.assign(window,{CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
 })();
 </script>
 <script>// Tracelyt Technical Analysis: crypto market charts (TOTAL, TOTAL2, TOTAL3, OTHERS and the dominance charts BTC.D, ETH.D, USDT.D ...).
@@ -7482,9 +7609,23 @@ function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <spa
  if(S.chg)h+=` <span class=&quot;${col} pcx&quot;>${pc(k.c,k.o)}</span>`;
  if(S.vol&amp;&amp;IND.hasVol()&amp;&amp;!(G.fmt&amp;&amp;G.fmt.novol))h+=` <span class=&quot;mut vl&quot;>Vol $${VNF.format(Math.round(k.v))}</span>`;
  if(MS.rpOn)h+=' <span class=&quot;ac&quot;>replay</span>';else if(!k.x)h+=' <span class=&quot;ac&quot;>forming</span>';
- const t=S.ind&amp;&amp;IND.any()?IND.text(i):&quot;&quot;;if(t)h+=&quot;<br>&quot;+t;
  h+=cmpText(i);
  if(h!==ohH){ohH=h;$(&quot;ohlc&quot;).innerHTML=h}}
+// ---------- the list of indicators on the chart, like TradingView: name, numbers, and eye / settings / remove when the pointer is over a row ----------
+const EYEI='<svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z&quot;/><circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;2.2&quot;/></svg>',XII='<svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M5 5l10 10M15 5L5 15&quot;/></svg>',EYEX='<svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z&quot;/><circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;2.2&quot;/><path d=&quot;M3.5 16.5l13-13&quot;/></svg>',GEARI='<svg viewBox=&quot;0 0 20 20&quot;><circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;2.6&quot;/><path d=&quot;M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6&quot;/></svg>';
+let ilK=&quot;&quot;,ilV={};
+function ils(i){const m=$(&quot;ilm&quot;);if(!m)return;
+ const rs=IND.rows(i),sig=rs.map(r=>[r.id,r.name,r.c,r.on?1:0,r.sub?Math.round(r.ty):&quot;m&quot;].join(&quot;~&quot;)).join(&quot;|&quot;);
+ if(sig!==ilK){ilK=sig;ilV={};
+  const mk=r=>`<div class=&quot;ir ${r.on?&quot;&quot;:&quot;off&quot;}&quot; data-id=&quot;${r.id}&quot;${r.sub?` style=&quot;top:${Math.round(r.ty)+4}px&quot;`:&quot;&quot;}><span class=&quot;in&quot; style=&quot;color:${r.c}&quot;>${esc(r.name)}</span><span class=&quot;iv&quot; style=&quot;color:${r.c}&quot;></span><span class=&quot;ia&quot;><button data-ia=&quot;eye&quot; title=&quot;${r.on?&quot;Hide&quot;:&quot;Show&quot;}&quot; aria-label=&quot;${r.on?&quot;Hide&quot;:&quot;Show&quot;} ${esc(r.name)}&quot;>${r.on?EYEI:EYEX}</button><button data-ia=&quot;set&quot; title=&quot;Settings&quot; aria-label=&quot;Settings of ${esc(r.name)}&quot;>${GEARI}</button><button data-ia=&quot;del&quot; title=&quot;Remove&quot; aria-label=&quot;Remove ${esc(r.name)}&quot;>${XII}</button></span></div>`;
+  m.innerHTML=rs.filter(r=>!r.sub).map(mk).join(&quot;&quot;);$(&quot;ilp&quot;).innerHTML=rs.filter(r=>r.sub).map(mk).join(&quot;&quot;)}
+ const sv=UI.sl.ind;
+ for(const r of rs){const h=sv?r.v?&quot;<b>&quot;+r.v+&quot;</b>&quot;:&quot;&quot;:&quot;&quot;;if(ilV[r.id]===h)continue;ilV[r.id]=h;const e=$(&quot;ils&quot;).querySelector('.ir[data-id=&quot;'+r.id+'&quot;] .iv');if(e)e.innerHTML=h}}
+function ilPos(){const o=$(&quot;ohlc&quot;),m=$(&quot;ilm&quot;);if(m)m.style.top=Math.max(8,o.offsetTop+o.offsetHeight+(o.offsetHeight?3:0))+&quot;px&quot;}
+if(window.ResizeObserver)new ResizeObserver(ilPos).observe($(&quot;ohlc&quot;));
+$(&quot;ils&quot;).addEventListener(&quot;pointerdown&quot;,e=>{if(e.target.closest(&quot;button&quot;))e.stopPropagation()});
+$(&quot;ils&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-ia]&quot;);if(!b)return;e.stopPropagation();const r=b.closest(&quot;.ir&quot;),id=r&amp;&amp;r.dataset.id,a=b.dataset.ia;if(!id)return;
+ if(a==&quot;eye&quot;){const m=IND.toggle(id);if(m)toast(m)}else if(a==&quot;del&quot;)IND.remove(id);else if(a==&quot;set&quot;)inOpen(id,&quot;in&quot;)});
 // ---------- drawing + input ----------
 const cv=$(&quot;cv&quot;),box=$(&quot;cw&quot;);let hov=-1;
 let zbR=0;
@@ -7492,7 +7633,7 @@ let zbR=0;
 let pgN=0,pgS=0,pgBad=0;
 function perfG(ms){if(!UI.anim||ANIMLOW)return;pgS+=ms;if(++pgN<40)return;const a=pgS/pgN;pgN=0;pgS=0;pgBad=a>22?pgBad+1:0;
  if(pgBad>=2){UI.anim=false;saveUI();animSync();toast(&quot;This device is slow, so animations were switched off to keep the chart smooth. You can switch them back on in Settings > Extras.&quot;,7000)}}
-function render(){if(G.padR!==zbR){zbR=G.padR;$(&quot;zb&quot;).style.setProperty(&quot;--pr&quot;,zbR+&quot;px&quot;)}ohlc(hov>=0&amp;&amp;hov<K.length?hov:K.length-1);{const t0=performance.now();try{draw(cv)}catch(e){console.error(e)}perfG(performance.now()-t0)}jumpBtn();{const a=V.man?&quot;&quot;:&quot;none&quot;;if(a!==autoV){autoV=a;(auE||(auE=$(&quot;auto&quot;))).style.display=a}}scSync();if(needOld())loadOlder()}
+function render(){if(G.padR!==zbR){zbR=G.padR;$(&quot;zb&quot;).style.setProperty(&quot;--pr&quot;,zbR+&quot;px&quot;)}ohlc(hov>=0&amp;&amp;hov<K.length?hov:K.length-1);{const t0=performance.now();try{draw(cv)}catch(e){console.error(e)}perfG(performance.now()-t0)}try{ils(hov>=0&amp;&amp;hov<K.length?hov:K.length-1)}catch(e){console.error(e)}jumpBtn();{const a=V.man?&quot;&quot;:&quot;none&quot;;if(a!==autoV){autoV=a;(auE||(auE=$(&quot;auto&quot;))).style.display=a}}scSync();if(needOld())loadOlder()}
 let VIS=true,visDirty=false;   // false while the shell shows another page: the chart keeps its data and alerts but does not redraw
 function paint(){if(!VIS){visDirty=true;return}if(need)return;need=requestAnimationFrame(()=>{need=0;render()})}
 function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: resizing a canvas clears it
@@ -7586,7 +7727,6 @@ function drUI(light){
   $(&quot;un&quot;).disabled=!s.canUndo;$(&quot;re&quot;).disabled=!s.canRedo;
   const d=s.sel,show=!!d&amp;&amp;!d.tmp&amp;&amp;!s.busy;$(&quot;pb&quot;).classList.toggle(&quot;on&quot;,show);
   if(show){const c=d.c,w=d.w,ds=d.s;
-   $(&quot;pbs&quot;).innerHTML=DR.PAL.map(p=>`<button class=&quot;sw ${p==c?&quot;on&quot;:&quot;&quot;}&quot; data-c=&quot;${p}&quot; style=&quot;background:${p}&quot; aria-label=&quot;Colour ${p}&quot;></button>`).join(&quot;&quot;);
    document.querySelectorAll(&quot;#pbw .b&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,+b.dataset.w==w));
    document.querySelectorAll(&quot;#pbd .b&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,+b.dataset.ds==ds));
    const TG=TOOLS[d.k];$(&quot;pbw&quot;).style.display=$(&quot;pbd&quot;).style.display=d.k==&quot;fib&quot;||d.k==&quot;text&quot;||d.k==&quot;pos&quot;||d.k==&quot;emoji&quot;||d.k==&quot;plabel&quot;||d.k==&quot;callout&quot;?&quot;none&quot;:&quot;&quot;;
@@ -7594,6 +7734,11 @@ function drUI(light){
    const lo=typeof d.lo==&quot;number&quot;?d.lo:d.k==&quot;brush&quot;&amp;&amp;d.hi?.32:1,fl=!!TG&amp;&amp;!!TG.fill&amp;&amp;!TG.text&amp;&amp;!TG.emo&amp;&amp;d.k!=&quot;plabel&quot;||d.k==&quot;rect&quot;||d.k==&quot;chan&quot;,col=d.k==&quot;pos&quot;||d.k==&quot;emoji&quot;;
    const ae=document.activeElement;$(&quot;pbc&quot;).style.display=col?&quot;none&quot;:&quot;&quot;;$(&quot;pbo&quot;).style.display=col||d.k==&quot;text&quot;||d.k==&quot;plabel&quot;||(TG&amp;&amp;TG.text)?&quot;none&quot;:&quot;&quot;;$(&quot;pbf&quot;).style.display=fl?&quot;&quot;:&quot;none&quot;;
    if(ae!==$(&quot;pbc&quot;))$(&quot;pbc&quot;).value=d.c;if(ae!==$(&quot;pbo&quot;))$(&quot;pbo&quot;).value=Math.round(lo*100);if(ae!==$(&quot;pbf&quot;))$(&quot;pbf&quot;).value=HEXC.test(d.fc||&quot;&quot;)?d.fc:d.c;
+   $(&quot;pbcb&quot;).style.display=$(&quot;pbc&quot;).style.display;$(&quot;pbfb&quot;).style.display=$(&quot;pbf&quot;).style.display;$(&quot;pbwb&quot;).style.display=$(&quot;pbdb&quot;).style.display=$(&quot;pbw&quot;).style.display;
+   $(&quot;pbcb&quot;).style.setProperty(&quot;--bc&quot;,d.c);$(&quot;pbfb&quot;).style.setProperty(&quot;--bc&quot;,HEXC.test(d.fc||&quot;&quot;)?d.fc:d.c);
+   $(&quot;pbwt&quot;).textContent=w+&quot;px&quot;;$(&quot;pbwr&quot;).setAttribute(&quot;height&quot;,Math.min(w,6));$(&quot;pbwr&quot;).setAttribute(&quot;y&quot;,6-Math.min(w,6)/2);$(&quot;pbdp&quot;).setAttribute(&quot;stroke-dasharray&quot;,ds==1?&quot;6 4&quot;:ds==2?&quot;1.5 4&quot;:&quot;&quot;);
+   const pp=d.k==&quot;pos&quot;,pcs=[[&quot;pbp1&quot;,&quot;pbp1i&quot;,HEXC.test(d.pc1||&quot;&quot;)?d.pc1:AP.up],[&quot;pbp2&quot;,&quot;pbp2i&quot;,HEXC.test(d.pc2||&quot;&quot;)?d.pc2:AP.dn],[&quot;pbp3&quot;,&quot;pbp3i&quot;,HEXC.test(d.lc||&quot;&quot;)?d.lc:&quot;#787b86&quot;]];
+   for(const q of pcs){$(q[0]).style.display=pp?&quot;&quot;:&quot;none&quot;;$(q[0]).style.setProperty(&quot;--bc&quot;,q[2]);if(document.activeElement!==$(q[1]))$(q[1]).value=q[2]}
    $(&quot;pbbd&quot;).style.display=d.k==&quot;rect&quot;||(TG&amp;&amp;TG.shape)?&quot;&quot;:&quot;none&quot;;$(&quot;pbbd&quot;).classList.toggle(&quot;on&quot;,d.bd!==false);$(&quot;pbfl&quot;).style.display=fl&amp;&amp;d.k!=&quot;fib&quot;?&quot;&quot;:&quot;none&quot;;$(&quot;pbfl&quot;).classList.toggle(&quot;on&quot;,d.fb!==false);
    $(&quot;pbx&quot;).style.display=d.k==&quot;fib&quot;||(TG&amp;&amp;TG.ext)?&quot;&quot;:&quot;none&quot;;$(&quot;pbx&quot;).classList.toggle(&quot;on&quot;,!!d.ext);
    $(&quot;pbe&quot;).style.display=d.k==&quot;text&quot;||(TG&amp;&amp;TG.text)?&quot;&quot;:&quot;none&quot;;$(&quot;pbl&quot;).classList.toggle(&quot;on&quot;,!!d.lk);
@@ -7610,11 +7755,14 @@ let clT=0;
 $(&quot;un&quot;).onclick=()=>DR.undo();$(&quot;re&quot;).onclick=()=>DR.redo();
 $(&quot;pb&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;
  if(b.dataset.c)DR.prop(&quot;c&quot;,b.dataset.c);else if(b.dataset.w)DR.prop(&quot;w&quot;,+b.dataset.w);else if(b.dataset.ds!=null)DR.prop(&quot;s&quot;,+b.dataset.ds);
+ else if(b.id==&quot;pbcb&quot;)CPK.open($(&quot;pbc&quot;),b,$(&quot;pbo&quot;));else if(b.id==&quot;pbfb&quot;)CPK.open($(&quot;pbf&quot;),b);else if(b.id==&quot;pbp1&quot;)CPK.open($(&quot;pbp1i&quot;),b);else if(b.id==&quot;pbp2&quot;)CPK.open($(&quot;pbp2i&quot;),b);else if(b.id==&quot;pbp3&quot;)CPK.open($(&quot;pbp3i&quot;),b);
+ else if(b.id==&quot;pbwb&quot;){const d=DR.st().sel;CPK.list(b,[1,2,3,4].map(n=>[n,`<svg viewBox=&quot;0 0 42 12&quot;><rect x=&quot;0&quot; y=&quot;${6-n/2}&quot; width=&quot;42&quot; height=&quot;${n}&quot; rx=&quot;${n/2}&quot; fill=&quot;currentColor&quot;/></svg>${n}px`]),d&amp;&amp;d.w,n=>DR.prop(&quot;w&quot;,+n))}
+ else if(b.id==&quot;pbdb&quot;){const d=DR.st().sel;CPK.list(b,[[0,&quot;Solid&quot;,&quot;&quot;],[1,&quot;Dashed&quot;,&quot;7 5&quot;],[2,&quot;Dotted&quot;,&quot;2 5&quot;]].map(r=>[r[0],`<svg viewBox=&quot;0 0 42 12&quot;><path d=&quot;M0 6h42&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-dasharray=&quot;${r[2]}&quot;/></svg>${r[1]}`]),d&amp;&amp;d.s,n=>DR.prop(&quot;s&quot;,+n))}
  else if(b.id==&quot;pbbd&quot;){const d=DR.st().sel;if(d)DR.props(d.id,{bd:d.bd===false})}else if(b.id==&quot;pbfl&quot;){const d=DR.st().sel;if(d)DR.props(d.id,{fb:d.fb===false})}
  else if(b.id==&quot;pbx&quot;)DR.prop(&quot;ext&quot;);else if(b.id==&quot;pbe&quot;)DR.editSel();else if(b.id==&quot;pbr&quot;)DR.delSel();
  else if(b.id==&quot;pbg&quot;){const d=DR.st().sel;if(d)dsOpen(d.id,&quot;st&quot;)}else if(b.id==&quot;pbk&quot;){const d=DR.st().sel;if(d&amp;&amp;!DR.clone(d.id))toast(&quot;You can keep up to 300 drawings for one coin.&quot;)}else if(b.id==&quot;pbl&quot;){const d=DR.st().sel;if(d)DR.field(d.id,&quot;lk&quot;,!d.lk)}});
 const pbSet=(e,quiet)=>{const t=e.target,s=DR.st().sel;if(!s||!t.id)return;
- if(t.id==&quot;pbc&quot;)DR.field(s.id,&quot;c&quot;,t.value,quiet);else if(t.id==&quot;pbf&quot;)DR.props(s.id,{fc:t.value,fb:true},quiet);else if(t.id==&quot;pbo&quot;)DR.field(s.id,&quot;lo&quot;,+t.value/100,quiet)};
+ if(t.id==&quot;pbc&quot;)DR.field(s.id,&quot;c&quot;,t.value,quiet);else if(t.id==&quot;pbp1i&quot;)DR.field(s.id,&quot;pc1&quot;,t.value,quiet);else if(t.id==&quot;pbp2i&quot;)DR.field(s.id,&quot;pc2&quot;,t.value,quiet);else if(t.id==&quot;pbp3i&quot;)DR.field(s.id,&quot;lc&quot;,t.value,quiet);else if(t.id==&quot;pbf&quot;)DR.props(s.id,{fc:t.value,fb:true},quiet);else if(t.id==&quot;pbo&quot;)DR.field(s.id,&quot;lo&quot;,+t.value/100,quiet)};
 $(&quot;pb&quot;).addEventListener(&quot;input&quot;,e=>pbSet(e,true));$(&quot;pb&quot;).addEventListener(&quot;change&quot;,e=>pbSet(e,false));
 // the top bar
 document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;
@@ -7672,7 +7820,7 @@ function apSync(){
  const lineOnly=AP.ct==&quot;line&quot;||AP.ct==&quot;area&quot;;document.querySelectorAll(&quot;#apc .crow&quot;).forEach(r=>{const k=r.querySelector(&quot;input&quot;).dataset.ak;r.style.opacity=(lineOnly?/^(up|dn)/.test(k):k==&quot;line&quot;)?.45:1})}
 const mixH=(h,t,a)=>{const n=parseInt(h.slice(1),16),m=Math.round,f=(v,i)=>m(v+(i-v)*a);return&quot;#&quot;+[f(n>>16&amp;255,t),f(n>>8&amp;255,t),f(n&amp;255,t)].map(v=>v.toString(16).padStart(2,&quot;0&quot;)).join(&quot;&quot;)};
 function bgDepth(){return TH.light?&quot;linear-gradient(180deg,&quot;+AP.bg+&quot;,&quot;+mixH(AP.bg,0,.025)+&quot;)&quot;:&quot;linear-gradient(180deg,&quot;+mixH(AP.bg,255,.035)+&quot;,&quot;+AP.bg+&quot; 70%)&quot;}   // a little lighter at the top: depth for free (a CSS background, not drawn by the chart)
-function apApply(save){apTheme();box.style.background=UI.bgG?AP.bg:bgDepth();const o=$(&quot;ohlc&quot;).style;o.setProperty(&quot;--bgc&quot;,AP.bg);o.setProperty(&quot;--up&quot;,AP.up);o.setProperty(&quot;--dn&quot;,AP.dn);o.setProperty(&quot;--mut&quot;,TH.light?&quot;#5b6785&quot;:&quot;#8b97b8&quot;);o.color=TH.tx;
+function apApply(save){apTheme();box.style.background=UI.bgG?AP.bg:bgDepth();const o=$(&quot;ohlc&quot;).style;o.setProperty(&quot;--bgc&quot;,AP.bg);o.setProperty(&quot;--up&quot;,AP.up);o.setProperty(&quot;--dn&quot;,AP.dn);o.setProperty(&quot;--mut&quot;,TH.light?&quot;#5b6785&quot;:&quot;#8b97b8&quot;);o.color=TH.tx;{const q=$(&quot;ils&quot;).style;q.setProperty(&quot;--bgc&quot;,AP.bg);q.setProperty(&quot;--up&quot;,AP.up);q.setProperty(&quot;--dn&quot;,AP.dn);q.setProperty(&quot;--mut&quot;,TH.light?&quot;#5b6785&quot;:&quot;#8b97b8&quot;);q.color=TH.tx}
  apSync();if(save)apSave();paint()}
 function closePops(){document.querySelectorAll(&quot;.pop.on,#cm.on,#tfd.on,#fly.on&quot;).forEach(p=>p.classList.remove(&quot;on&quot;))}
 function popTo(id){const p=$(id),was=p.classList.contains(&quot;on&quot;);closePops();if(!was)p.classList.add(&quot;on&quot;)}

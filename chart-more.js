@@ -464,7 +464,7 @@ function dsStyle(d){const T=TOOLS[d.k],k=d.k;let h="";
    `<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("erx","Extend to the right",!!(d.er||d.ext))+fvRows(d)}
  else if(k=="reg"){h+=dsSel("w","Line width",WOP(d.w),d.w)+dsCop("Base line","rcb",HEXC.test(d.rcb||"")?d.rcb:d.c,"lo",lca(d),"rbs",d.rbs!==false)+dsCop("Upper line","rcu",HEXC.test(d.rcu||"")?d.rcu:d.c,null,0,"rus",d.rus!==false)+dsCop("Lower line","rcl",HEXC.test(d.rcl||"")?d.rcl:d.c,null,0,"rls",d.rls!==false)+
    dsNum("dvu","Upper distance (σ)",d.dvu==null?2:d.dvu,.1,10,.1)+dsNum("dvl","Lower distance (σ)",d.dvl==null?2:d.dvl,.1,10,.1)+dsCol("c","Text colour",d.c)+bgRows(d,"Background",.1)+chk2("lb","Show the upper distance",d.lb!==false)+chk2("rr","Show Pearson's R",!!d.rr)+`<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("er","Extend to the right",!!d.er)}
- else if(k=="pos"){h+=dsCol("pc1","Profit colour",HEXC.test(d.pc1||"")?d.pc1:AP.up)+dsCol("pc2","Loss colour",HEXC.test(d.pc2||"")?d.pc2:AP.dn)+row("Background strength",`<span class="cc">${dsRng("fa",typeof d.fa=="number"?d.fa:.2)}</span>`)+
+ else if(k=="pos"){h+=dsCol("pc1","Profit colour",HEXC.test(d.pc1||"")?d.pc1:AP.up)+dsCol("pc2","Loss colour",HEXC.test(d.pc2||"")?d.pc2:AP.dn)+dsCol("lc","Entry line colour",HEXC.test(d.lc||"")?d.lc:"#787b86")+row("Background strength",`<span class="cc">${dsRng("fa",typeof d.fa=="number"?d.fa:.2)}</span>`)+
    `<h4>Position size</h4>`+dsNum("acc","Account size ($)",d.acc==null?1000:d.acc,0,1e9,10)+dsNum("rk","Risk (% of the account)",d.rk==null?1:d.rk,0,100,.1)+chk2("pcm","Compact (hide the size line)",!!d.pcm)}
  else if(k=="text"||(T&&T.text&&!T.emo)){h+=row("Text",`<input type="text" data-df="x" maxlength="80" value="${esc(d.x||"")}" style="width:210px">`)+dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:d.c)+dsSel("ts","Text size",SZOP(d.ts||12),d.ts||12)+chk2("tb","Bold",d.tb!==false)+chk2("ti","Italic",!!d.ti)+
    dsCop("Background","fc",HEXC.test(d.fc||"")?d.fc:"#1c2433","fa",typeof d.fa=="number"?d.fa:1,"fb",d.fb!==false)+dsCop("Border","bc",HEXC.test(d.bc||"")?d.bc:d.c,null,0,"bd",d.bd!==false)}
@@ -541,6 +541,25 @@ function dcmDo(a){const id=DCM;if(!id||!DR.find(id))return;
  else if(a=="d_front")DR.order(id,"front");else if(a=="d_back")DR.order(id,"back");else if(a=="d_del")DR.del(id);
  else if(a=="d_alert"){DR.select(id);alRender();showPop("alp")}}
 
+// ================= settings window of one indicator (gear in the list on the chart) =================
+let INID=null,INTAB="in";
+const ICN={macd:["MACD line","Signal line"],stoch:["%K line","%D line"],adx:["ADX","+DI","−DI"],st:["Up trend","Down trend"],ichi:["Tenkan-sen","Kijun-sen","Senkou span A","Senkou span B","Chikou span"],vol:["Volume on up candles","Volume on down candles"]};
+function inBody(d,t){const T=IND.T[d.t];
+ if(t=="in"){if(!T.p.length)return`<p class="note">${esc(T.n)} has no numbers to change.</p>`;
+  return d.p.map((v,i)=>{const q=(T.q||[])[i]||[1,500,0];return row(T.pn[i],`<input type="number" data-ip="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`)}).join("")}
+ const nm=ICN[d.t]||(d.c.length>1?d.c.map((x,i)=>"Line "+(i+1)):["Line colour"]),cols=d.t=="vol"?IND.volCols():d.c;
+ return nm.slice(0,d.c.length).map((n,i)=>row(n,`<input type="color" data-ic="${i}" value="${cols[i]}">`)).join("")+`<p class="note">These are only numbers worked out from the candles. They are not signals.</p>`}
+function inOpen(id,tab){const d=IND.list().find(x=>x.id==id);if(!d)return;INID=id;if(tab)INTAB=tab;
+ const T=IND.T[d.t],tabs=[["in","Inputs"],["st","Style"]];
+ mdlShow(`<div class="mh"><b>${esc(IND.label(d))}</b><button class="chip" data-mx="1">Close</button></div><div class="mb"><div class="mt">${tabs.map(t=>`<button data-int="${t[0]}" class="${t[0]==INTAB?"on":""}">${t[1]}</button>`).join("")}</div><div class="mc">${inBody(d,INTAB)}</div></div><div class="mf"><span><button class="chip" data-inx="tog">${d.on?"Hide":"Show"}</button> <button class="chip del" data-inx="del">Remove</button></span><button class="chip on" data-mx="1">Done</button></div>`,"in")}
+function inClick(e){const b=e.target.closest("button");if(!b||!INID)return;const d=b.dataset;
+ if(d.mx){mdlClose();return}
+ if(d.int){INTAB=d.int;inOpen(INID);return}
+ if(d.inx=="del"){IND.remove(INID);mdlClose()}else if(d.inx=="tog"){const m=IND.toggle(INID);if(m)toast(m);else inOpen(INID)}}
+function inInput(e){const i=e.target,id=INID,d=id&&IND.list().find(x=>x.id==id);if(!d)return;
+ if(i.dataset.ip!=null){if(e.type=="input"||i.value==="")return;const n=+i.dataset.ip;IND.setP(id,n,i.value);i.value=d.p[n];const h=$("mbx").querySelector(".mh b");if(h)h.textContent=IND.label(d)}
+ else if(i.dataset.ic!=null){if(HEXC.test(i.value))IND.setC(id,+i.dataset.ic,i.value)}}
+
 // ================= start =================
 function moreInit(){
  WL=ST("c.wl",null);WL=(Array.isArray(WL)?WL:DEFWL.map(s=>({src:"spot",sym:s}))).filter(x=>x&&(typeof x.h=="string"||(SRCOK(x.src)&&(x.src=="idx"?IDX.has(x.sym):okSym(x.sym))))).slice(0,80);
@@ -554,9 +573,9 @@ function moreInit(){
  $("fvg").addEventListener("pointerdown",fvDragStart);$("fvg").addEventListener("dblclick",()=>{if(ZEN){FVZ=null;SV("c.fvpz",null)}else{FVP=null;SV("c.fvp",null)}fvPlace()});
  addEventListener("resize",fvPlace);$("zenb").addEventListener("click",()=>zenSet(!ZEN));$("zx").addEventListener("click",()=>zenSet(false));fvBuild();
  $("mdl").addEventListener("pointerdown",e=>{if(e.target===$("mdl"))mdlClose()});
- $("mbx").addEventListener("click",e=>{if(!MDL)return;if(MDL.k=="st")stClick(e);else dsClick(e)});
- $("mbx").addEventListener("change",e=>{if(!MDL)return;if(MDL.k=="st")stInput(e);else dsInput(e)});
- $("mbx").addEventListener("input",e=>{if(!MDL)return;const t=e.target;if(MDL.k=="st"){if(t.type=="color"||t.type=="number")stInput(e)}else if(t.type=="color"||t.type=="range")dsInput(e)});
+ $("mbx").addEventListener("click",e=>{if(!MDL)return;if(MDL.k=="st")stClick(e);else if(MDL.k=="in")inClick(e);else dsClick(e)});
+ $("mbx").addEventListener("change",e=>{if(!MDL)return;if(MDL.k=="st")stInput(e);else if(MDL.k=="in")inInput(e);else dsInput(e)});
+ $("mbx").addEventListener("input",e=>{if(!MDL)return;const t=e.target;if(MDL.k=="st"){if(t.type=="color"||t.type=="number")stInput(e)}else if(MDL.k=="in"){if(t.type=="color")inInput(e)}else if(t.type=="color"||t.type=="range")dsInput(e)});
  $("mbx").addEventListener("keydown",e=>{if(e.key=="Escape"){e.stopPropagation();mdlClose()}else if(e.target.tagName=="INPUT")e.stopPropagation()});
  $("rp").addEventListener("click",panelClick);
  $("rp").addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Enter"&&e.target.id=="wla")wlAdd("coin")});
@@ -579,5 +598,52 @@ function alTags(c){
   const cx=G.pw-12;c.fillStyle=TH.tagBg;c.beginPath();c.arc(cx,y,8,0,6.283);c.fill();c.strokeStyle=TH.tagTx;c.lineWidth=1.4;c.beginPath();c.moveTo(cx-3,y-3);c.lineTo(cx+3,y+3);c.moveTo(cx+3,y-3);c.lineTo(cx-3,y+3);c.stroke();
   c.restore();G.alt.push({id:it.id,y,cx})}}
 function alHit(x,y,touch){const r=touch?13:9;for(const t of G.alt||[]){if(Math.hypot(x-t.cx,y-t.y)<=r)return{id:t.id,rm:true};if(x>=G.pw&&Math.abs(y-t.y)<=9)return{id:t.id,rm:false}}return null}
-Object.assign(window,{wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+
+// ================= colour palette and drop-down lists, like TradingView =================
+const CPK=(()=>{
+ const mix=(h,t,a)=>{const n=parseInt(h.slice(1),16),m=parseInt(t.slice(1),16),f=i=>Math.round(((n>>i)&255)*(1-a)+((m>>i)&255)*a).toString(16).padStart(2,"0");return"#"+f(16)+f(8)+f(0)};
+ const GR=["#ffffff","#d1d4dc","#b2b5be","#9598a1","#787b86","#5d606b","#434651","#2a2e39","#131722","#000000"];
+ const BASE=["#f23645","#ff9800","#ffeb3b","#4caf50","#089981","#00bcd4","#2962ff","#673ab7","#9c27b0","#e91e63"];
+ const PALC=GR.slice();[[.82,"#ffffff"],[.62,"#ffffff"],[.4,"#ffffff"],[0],[.3,"#000000"],[.55,"#000000"]].forEach(r=>BASE.forEach(c=>PALC.push(r[1]?mix(c,r[1],r[0]):c)));
+ let EL=null,S=null;
+ const REC=()=>{try{return JSON.parse(localStorage.getItem("c.rc")||"[]").filter(x=>HEXC.test(x)).slice(0,10)}catch(e){return[]}};
+ const remember=c=>{try{const a=[c.toLowerCase()].concat(REC().filter(x=>x.toLowerCase()!=c.toLowerCase())).slice(0,10);localStorage.setItem("c.rc",JSON.stringify(a))}catch(e){}};
+ const fire=(i,t,quiet)=>{if(!i||!document.contains(i)){close();return false}i.dispatchEvent(new Event("input",{bubbles:true}));if(!quiet)i.dispatchEvent(new Event("change",{bubbles:true}));return true};
+ function el(){if(EL)return EL;EL=document.createElement("div");EL.id="cpk";document.body.appendChild(EL);
+  EL.addEventListener("click",e=>{
+   const b=e.target.closest("[data-c],[data-more],[data-k]");if(!b||!S)return;
+   if(b.dataset.more){const n=EL.querySelector("#cpn");n.value=HEXC.test(S.inp.value)?S.inp.value:"#2962ff";n.click();return}
+   if(b.dataset.k!=null){const f=S.pick;close();if(f)f(b.dataset.k);return}
+   if(b.dataset.c){S.inp.value=b.dataset.c;if(fire(S.inp,"c")){remember(b.dataset.c);mark()}}});
+  EL.addEventListener("input",e=>{const t=e.target;if(!S)return;
+   if(t.id=="cpn"){S.inp.value=t.value;fire(S.inp,"n",true);mark()}
+   else if(t.id=="cpo"&&S.opa){S.opa.value=t.value;EL.querySelector(".op b").textContent=t.value+"%";fire(S.opa,"o",true)}});
+  EL.addEventListener("change",e=>{const t=e.target;if(!S)return;
+   if(t.id=="cpn"){S.inp.value=t.value;if(fire(S.inp,"n")){remember(t.value);mark()}}
+   else if(t.id=="cpo"&&S.opa){S.opa.value=t.value;fire(S.opa,"o")}});
+  return EL}
+ function mark(){if(!S||!S.inp||!EL)return;const v=(S.inp.value||"").toLowerCase();EL.querySelectorAll("[data-c]").forEach(b=>b.classList.toggle("on",b.dataset.c.toLowerCase()==v))}
+ function place(a){const e=el(),r=a.getBoundingClientRect(),w=e.offsetWidth,h=e.offsetHeight,W=innerWidth,H=innerHeight;
+  let x=Math.max(6,Math.min(r.left,W-w-6)),y=r.bottom+6;if(y+h>H-6)y=Math.max(6,r.top-h-6);
+  e.style.left=x+"px";e.style.top=y+"px"}
+ function show(a){const e=el();e.classList.add("on");place(a)}
+ function close(){if(EL)EL.classList.remove("on");S=null}
+ function open(inp,anchor,opa){
+  if(S&&S.inp===inp&&EL.classList.contains("on")){close();return}
+  const o=opa||(inp.closest&&inp.closest(".cc")&&inp.closest(".cc").querySelector("input[type=range]"))||null;
+  S={inp,opa:o,anchor:anchor||inp};const e=el(),cur=(inp.value||"").toLowerCase(),rec=REC();
+  e.className="";e.innerHTML=`<div class="cg">${PALC.map(c=>`<b data-c="${c}" class="${c==cur?"on":""}" style="background:${c}" title="${c}"></b>`).join("")}</div><hr><div class="cr">${rec.map(c=>`<b data-c="${c}" style="background:${c}" title="${c}"></b>`).join("")}<button type="button" class="cp" data-more="1" title="Pick your own colour" aria-label="Pick your own colour">+</button><input type="color" id="cpn" data-nat="1" tabindex="-1" aria-hidden="true"></div>`+
+   (o?`<hr><div class="op"><span>Opacity</span><input type="range" id="cpo" min="${o.min||0}" max="100" value="${o.value}"><b>${o.value}%</b></div>`:"");
+  mark();show(S.anchor)}
+ function list(anchor,items,cur,pick){
+  if(S&&S.anchor===anchor&&EL.classList.contains("on")){close();return}
+  S={inp:null,opa:null,anchor,pick};const e=el();
+  e.className="dl";e.innerHTML=items.map(x=>`<button type="button" data-k="${x[0]}" class="${String(x[0])==String(cur)?"on":""}">${x[1]}</button>`).join("");show(anchor)}
+ // every colour box of the page opens the palette instead of the browser's own colour window
+ document.addEventListener("click",e=>{const t=e.target;if(t&&t.tagName=="INPUT"&&t.type=="color"&&!t.dataset.nat){e.preventDefault();e.stopPropagation();open(t)}},true);
+ document.addEventListener("pointerdown",e=>{if(!S||!EL||!EL.classList.contains("on"))return;const t=e.target;if(EL.contains(t)||(S.anchor&&S.anchor.contains&&S.anchor.contains(t)))return;close()},true);
+ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&S&&EL&&EL.classList.contains("on")){close();e.preventDefault();e.stopPropagation()}},true);
+ addEventListener("resize",close);
+ return{open,list,close,pal:PALC,isOpen:()=>!!(EL&&EL.classList.contains("on"))}})();
+Object.assign(window,{CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
 })();
