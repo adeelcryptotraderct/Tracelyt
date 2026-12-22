@@ -153,7 +153,7 @@ function stInput(e){
  else if(i.dataset.ap&&HEXC.test(i.value)){AP[i.dataset.ap]=i.value;apApply(1)}}
 
 // ================= side panel =================
-let RPS=ST("c.rps",{open:false,tab:"wl"});if(!RPS||typeof RPS!="object")RPS={open:false,tab:"wl"};if(!["wl","ob","dt"].includes(RPS.tab))RPS.tab="wl";
+let RPS=ST("c.rps",{open:false,tab:"wl"});if(!RPS||typeof RPS!="object")RPS={open:false,tab:"wl"};if(!["wl","ob","dt"].includes(RPS.tab))RPS.tab="wl";if(PANE)RPS.open=false;
 const DEFWL=["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","DOGEUSDT"];
 let WL=[];
 const saveWL=()=>SV("c.wl",WL);
@@ -602,7 +602,7 @@ function alTags(c){
   c.font="700 11px system-ui";c.textAlign="left";c.fillText(pf(it.pv),G.pw+23,y+4);
   const cx=G.pw-12;c.fillStyle=TH.tagBg;c.beginPath();c.arc(cx,y,8,0,6.283);c.fill();c.strokeStyle=TH.tagTx;c.lineWidth=1.4;c.beginPath();c.moveTo(cx-3,y-3);c.lineTo(cx+3,y+3);c.moveTo(cx+3,y-3);c.lineTo(cx-3,y+3);c.stroke();
   c.restore();G.alt.push({id:it.id,y,cx})}}
-function alHit(x,y,touch){const r=touch?13:9;for(const t of G.alt||[]){if(Math.hypot(x-t.cx,y-t.y)<=r)return{id:t.id,rm:true};if(x>=G.pw&&Math.abs(y-t.y)<=9)return{id:t.id,rm:false}}return null}
+function alHit(x,y,touch){if(PANE)return null;const r=touch?13:9;for(const t of G.alt||[]){if(Math.hypot(x-t.cx,y-t.y)<=r)return{id:t.id,rm:true};if(x>=G.pw&&Math.abs(y-t.y)<=9)return{id:t.id,rm:false}}return null}
 
 // ================= colour palette and drop-down lists, like TradingView =================
 const CPK=(()=>{

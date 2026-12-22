@@ -73,6 +73,13 @@ body.zen #zx{display:block}
 #cw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #ohlc{position:absolute;left:10px;top:8px;right:84px;pointer-events:none;font-size:12px;line-height:1.5;text-shadow:0 0 4px #0a0f1e,0 0 4px #0a0f1e}
 #pbh{width:10px;height:18px;flex:none;cursor:grab;opacity:.55;touch-action:none;background:radial-gradient(circle,var(--mut) 1.2px,transparent 1.400px) 0 0/5px 6px}#pbh:active{cursor:grabbing}#pb #pbr:hover{color:#ff5c6c}
+#gw{flex:1;min-width:0;min-height:0;display:grid;position:relative;background:var(--line2)}#gw.multi{gap:3px}#gw>iframe{border:0;width:100%;height:100%;min-width:0;min-height:0;display:block;background:var(--bg)}#gw.multi #cw{overflow:hidden}
+#gw.multi #cw::after{content:"";position:absolute;inset:0;border:1px solid var(--ac);pointer-events:none;z-index:5}#gw.drag>iframe{pointer-events:none}
+.gsp{position:absolute;z-index:20;display:none}.gsp:hover,.gsp.on{background:#ff8a2a88}#gsx{width:7px;cursor:col-resize}#gsy{height:7px;cursor:row-resize}
+body.pane #bar,body.pane #tabs,body.pane #tools,body.pane #rp,body.pane #rg,body.pane #fvb,body.pane #pb,body.pane #zb,body.pane #ils .ia,body.pane .toast{display:none!important}
+#layp .lys{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}#layp .ly{width:46px;height:36px;padding:5px;border-radius:8px;border:1px solid var(--line2);background:none;color:var(--mut);cursor:pointer}#layp .ly svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6}#layp .ly:hover{color:var(--tx);background:#ffffff10}#layp .ly.on{color:#ffb36b;border-color:var(--ac);background:#ff8a2a1c}
+#layp label{display:flex;align-items:center;gap:9px;padding:6px 2px;cursor:pointer;font-size:13px}
+@media(max-width:760px){#layb{display:none}}
 #ov{position:absolute;left:0;top:0;pointer-events:none}
 /* the coin tabs above the chart */
 #tabs{display:none;align-items:stretch;gap:2px;height:32px;flex:none;padding:3px 6px 0;background:#0b1122;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
@@ -425,6 +432,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
   <button class="chip" id="auto" title="Let the price scale fit the candles again" style="display:none">Auto scale</button>
   <button class="chip" id="alb" title="Alerts: a message on your phone when price reaches a line or zone you drew">Alerts</button>
   <button class="chip" id="ib" title="Indicators: moving averages, bands, Ichimoku, RSI, MACD and more. Nothing is added unless you add it">Indicators</button>
+  <button class="chip ic" id="layb" title="Layout: 2, 3 or 4 charts on one screen" aria-label="Layout"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M10 4v12M10 10h7"/></svg></button>
   <button class="chip" id="cmpb" title="Compare: draw other coins on the same chart, in percent">Compare</button>
   <button class="chip" id="rpy" title="Replay: go back in time and watch the candles come one by one">Replay</button>
   <button class="chip ic" id="shotb" title="Save or copy a picture of the chart" aria-label="Picture of the chart"><svg viewBox="0 0 20 20"><path d="M3 6.5h3l1.3-2h5.4l1.3 2h3v9H3z"/><circle cx="10" cy="11" r="2.8"/></svg></button>
@@ -459,6 +467,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
   <div id="zb" role="toolbar" aria-label="Move and zoom the chart"><button data-z="l" title="Move left (←)" aria-label="Move left"><svg viewBox="0 0 20 20"><path d="M12 4.5L6.5 10l5.5 5.5"/></svg></button><button data-z="o" title="Zoom out (−)" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4.5 10h11"/></svg></button><button data-z="i" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M4.5 10h11M10 4.5v11"/></svg></button><button data-z="r" title="Move right (→)" aria-label="Move right"><svg viewBox="0 0 20 20"><path d="M8 4.5l5.5 5.5L8 15.5"/></svg></button></div>
   <div id="rpb"></div>
   <div class="pop" id="cmp"></div>
+  <div class="pop" id="layp"></div>
   <div class="pop" id="alp">
    <div class="ph"><b>Alerts</b><button class="chip" id="alx">Close</button></div>
    <div class="sec">This drawing</div><div id="al_sel"></div>
@@ -509,7 +518,7 @@ const WSU={spot:"wss://stream.binance.com:9443/stream",fut:"wss://fstream.binanc
 const LISTU={spot:["https://api.binance.com/api/v3/ticker/price?symbolStatus=TRADING","https://api.binance.com/api/v3/ticker/price","https://data-api.binance.vision/api/v3/ticker/price"],fut:["https://fapi.binance.com/fapi/v1/ticker/price"]};
 const BASIC=["BTC","ETH","BNB","SOL","XRP","DOGE","ADA","LINK","AVAX","TON","TRX","DOT","SUI","PEPE","NEAR","LTC"].map(s=>s+"USDT");
 const okSym=s=>/^[A-Z0-9]{3,20}$/.test(s);
-let sel=Object.assign({src:"spot",sym:"BTCUSDT",tf:"15m"},ST("c.sel",{}));
+let sel=Object.assign({src:"spot",sym:"BTCUSDT",tf:"15m"},ST("c.sel",{}));if(PANE)try{Object.assign(sel,parent.LAYH.init(window.frameElement))}catch(e){}
 // coming from the old Technical page: Gold (XAUUSDT) lived on Futures
 if(!localStorage["c.sel"]){const o=ST("t.sel",null);if(o&&okSym(o.sym)){sel.sym=o.sym;sel.src=o.sym=="XAUUSDT"?"fut":"spot";if(TFS.includes(o.tf))sel.tf=o.tf}}
 try{localStorage.removeItem("c.oanda")}catch(e){}
@@ -590,14 +599,14 @@ let need=0;
 // It is written when a price comes in (at most once a second), not with the drawing of the chart, because a browser does not draw hidden tabs.
 let ttAt=0,ttL="",ttT=0;
 function dayPct(){const L=K.length,D=864e5;if(!L||!((TFMS[sel.tf]||9e9)<=D))return null;const d=Math.floor(K[L-1].t/D)*D;if(K[0].t>d)return null;let i=L-1;while(i>0&&K[i-1].t>=d)i--;return K[i].o>0?(K[L-1].c/K[i].o-1)*100:null}
-function titleSet(now){const n=Date.now();if(!now&&n-ttAt<1000){if(!ttT)ttT=setTimeout(()=>{ttT=0;titleSet(1)},1000-(n-ttAt));return}ttAt=n;
+function titleSet(now){if(PANE)return;const n=Date.now();if(!now&&n-ttAt<1000){if(!ttT)ttT=setTimeout(()=>{ttT=0;titleSet(1)},1000-(n-ttAt));return}ttAt=n;
  const L=K.length,p=L?dayPct():null,t=nm(sel.sym)+(L?" "+nf(K[L-1].c)+(p==null?"":" "+(p>=0?"▲":"▼")+Math.abs(p).toFixed(2)+"%"):"")+" | Tracelyt";if(t===ttL)return;ttL=t;
  try{if(parent!==window)parent.postMessage({t:"title",s:t},"*");else document.title=t}catch(e){}}
 function feed(k){const L=K.length;if(!L||MS.rpOn)return;const last=K[L-1];
  if(k.t==last.t){K[L-1]=k;titleSet()}
  else if(k.t>last.t){last.x=true;K.push(k);titleSet();if(V.vr>=L-1&&V.vr<=L+Math.round(V.n*.3)+1)V.vr+=1}
  else{for(let i=L-2;i>=Math.max(0,L-4);i--)if(K[i].t==k.t){K[i]=k;break}if(sel.src!="idx"){paint();return}}   // an older candle (the one that just closed) gets its final numbers
- if(AL.armed()&&sel.src!="idx")AL.tick(sel.src,sel.sym,k.c);
+ if(!PANE&&AL.armed()&&sel.src!="idx")AL.tick(sel.src,sel.sym,k.c);
  paintL()}
 // a new price from an exchange's live stream: move the close of the forming candle (and open the next candle when the time has come)
 function livePrice(p,ts,pxo){const L=K.length;if(!L||MS.rpOn||!(p>0))return;const last=K[L-1];if(Math.abs(p/last.c-1)>.2)return;lpAt=Date.now();lpP=p;
@@ -618,16 +627,84 @@ function pickSym(src,sym){if(!EX.ok(src)||(src=="idx"?!IDX.has(sym):!okSym(sym))
  pend=null;const was=sel.src+sel.sym;sel.src=src;sel.sym=sym;
  if(src!="idx"&&!EX.tfOk(src,sel.tf)){const t=EX.nearTf(src,sel.tf);toast(EX.srcName(src)+" has no "+TFN[sel.tf]+" candles. Showing "+TFN[t]+" instead.");sel.tf=t}
  if(src=="idx")LASTC.idx=sym;else LASTC.coin={src,sym};SV("c.lastc",LASTC);REC=REC.filter(r=>!(r.src==src&&r.sym==sym));REC.unshift({src,sym});REC=REC.slice(0,6);SV("c.rec",REC);saveSel();if(was==src+sym&&K.length&&!TAB.fresh){ui();return}TAB.fresh=0;ui();load();if(src!="idx")EX.list(src).catch(()=>{})}
+// ---------- layout: 2, 3 or 4 charts on one screen ----------
+// The chart you work on is always this page itself, with all its tools. The others are small copies of it in frames that only show their coin (they move, zoom and run live).
+// A click on one of them changes places: this page takes over that coin at that spot, and the frame shows the coin that was here. So every tool works on the chart with the orange edge.
+const LT={"2v":{n:2,c:1,sx:1,a:["1/1","1/2"],i:"M10 3v14"},"2h":{n:2,r:1,sy:1,a:["1/1","2/1"],i:"M2.500 10h15"},"3l":{n:3,c:1,r:1,sx:1,sy:2,a:["1/1/3/2","1/2","2/2"],i:"M10 3v14M10 10h7.500"},"3v":{n:3,c3:1,a:["1/1","1/2","1/3"],i:"M7.500 3v14M12.500 3v14"},"4":{n:4,c:1,r:1,sx:1,sy:1,a:["1/1","1/2","2/1","2/2"],i:"M10 3v14M2.500 10h15"}};
+function layOk(o){if(!o||!LT[o.t]||!Array.isArray(o.s))return undefined;const n=LT[o.t].n,s=o.s.filter(tabOk).slice(0,n).map(t=>({src:t.src,sym:t.sym,tf:t.tf}));if(s.length!=n)return undefined;const f=v=>v>=.15&&v<=.85?v:.5;return{t:o.t,s,a:Math.max(0,Math.min(n-1,o.a|0)),fx:f(o.fx),fy:f(o.fy)}}
+const LX=Object.assign({x:true,s:false,t:false},PANE?{}:ST("c.layx",{})),FR=[];let gw=null,gsx=null,gsy=null;
+const layCur=()=>{const t=TAB.L[TAB.c];return !PANE&&gw&&innerWidth>760&&window.frameElement&&window.frameElement.srcdoc&&t&&t.lay||null};
+function layEach(f){for(const e of FR){if(!e._on)continue;try{const P=e.contentWindow.LAYP;if(P)f(P,e)}catch(x){}}}
+// a new coin or time frame on the active chart, passed on to the others when they are linked
+function layLink(t){const l=t.lay;if(!l)return;l.s[l.a]={src:sel.src,sym:sel.sym,tf:sel.tf};
+ if(LX.t&&t.tf!=sel.tf)for(const q of l.s)if(q.src=="idx"||EX.tfOk(q.src,sel.tf))q.tf=sel.tf;
+ if(LX.s&&(t.sym!=sel.sym||t.src!=sel.src))for(const q of l.s){q.src=sel.src;q.sym=sel.sym;if(sel.src!="idx"&&!EX.tfOk(q.src,q.tf))q.tf=sel.tf}}
+function layShow(){if(PANE||!gw)return;const l=layCur(),T=l&&LT[l.t];
+ gw.classList.toggle("multi",!!l);
+ if(!l){if(gw._m){gw._m=0;gw.style.gridTemplate="1fr/1fr";$("cw").style.gridArea="1/1";for(const f of FR){f._on=0;f.remove()}FR.length=0;gsx.style.display=gsy.style.display="none"}return}
+ gw._m=1;layGrid(l);$("cw").style.gridArea=T.a[l.a];
+ const need=T.a.map((x,i)=>i).filter(i=>i!=l.a);while(FR.length>need.length){const f=FR.pop();f._on=0;f.remove()}
+ const free=FR.filter(f=>!need.includes(f._c)),miss=need.filter(i=>!FR.some(f=>f._c==i));
+ for(const i of miss){let f=free.shift();if(f)f._c=i;else{f=document.createElement("iframe");f.name="tlpane"+Date.now().toString(36)+i;f.title="Chart "+(i+1);f._c=i;f._on=1;FR.push(f);f.srcdoc=window.frameElement.srcdoc;gw.append(f)}}
+ for(const f of FR){f.style.gridArea=T.a[f._c];const s=l.s[f._c];try{const P=f.contentWindow.LAYP;if(P)P.show(s)}catch(e){}}}
+function layGrid(l){const T=LT[l.t],p=v=>v.toFixed(4)+"fr";gw.style.gridTemplateColumns=T.c3?"1fr 1fr 1fr":T.c?`minmax(0,${p(l.fx)}) minmax(0,${p(1-l.fx)})`:"minmax(0,1fr)";gw.style.gridTemplateRows=T.r?`minmax(0,${p(l.fy)}) minmax(0,${p(1-l.fy)})`:"minmax(0,1fr)";
+ gsx.style.display=T.sx?"block":"none";gsx.style.cssText+=`;left:calc(${l.fx*100}% - 3px);top:0;bottom:0`;
+ gsy.style.display=T.sy?"block":"none";gsy.style.cssText+=`;top:calc(${l.fy*100}% - 3px);right:0;left:${T.sy==2?l.fx*100+"%":"0"}`}
+function laySet(t){const b=TAB.L[TAB.c];if(!b)return;if(!LT[t])delete b.lay;else{const old=b.lay?b.lay.s.slice():[],n=LT[t].n,s=[];s.push({src:sel.src,sym:sel.sym,tf:sel.tf});
+   const pool=old.filter((q,i)=>i!=b.lay.a).concat(ST("c.wl",[]).filter(x=>x&&x.sym&&x.src!="idx"&&x.sym!=sel.sym).map(x=>({src:x.src,sym:x.sym,tf:EX.tfOk(x.src,sel.tf)?sel.tf:"1h"})),["BTCUSDT","ETHUSDT","SOLUSDT","BNBUSDT"].filter(x=>x!=sel.sym).map(x=>({src:"spot",sym:x,tf:sel.tf})));
+   for(const q of pool){if(s.length>=n)break;if(tabOk(q)&&(old.includes(q)||!s.some(z=>z.src==q.src&&z.sym==q.sym)))s.push(q)}
+   b.lay={t,s,a:0,fx:.5,fy:.5}}
+ tabSave();layShow();layMenu()}
+// change places with a frame
+function layAct(f,o){const l=layCur();if(!l||DR.st().busy||!f._on||MS.rp=="pick")return false;let P=null;try{P=f.contentWindow.LAYP}catch(e){}if(!P)return false;const j=f._c,a=l.a,B=P.get(),t=TAB.L[TAB.c];
+ const A={src:sel.src,sym:sel.sym,tf:sel.tf,K:sel.src!="idx"&&K.length&&!MS.msg&&!MS.rpOn?K.slice(-3000):null,n:V.n,off:V.vr-(K.length-1),man:V.man};
+ closePops();DR.select(null);l.s[a]={src:A.src,sym:A.sym,tf:A.tf};l.s[j]={src:B.src,sym:B.sym,tf:B.tf};l.a=j;f._c=a;
+ if(B.K)TABC.set(tabK(B),{K:B.K,n:B.n,off:B.off,man:B.man,at:Date.now()});
+ pend=null;sel.src=t.src=B.src;sel.sym=t.sym=B.sym;sel.tf=t.tf=B.tf;MS.x=null;MS.ext=null;hov=-1;
+ $("cw").style.gridArea=LT[l.t].a[j];f.style.gridArea=LT[l.t].a[a];P.set(A);size();load(true);saveSel();if(o&&o.sel)DR.select(o.sel);try{window.focus()}catch(e){}return true}
+let layDT=0;function layDrw(){if(layDT||!gw||!gw._m)return;layDT=setTimeout(()=>{layDT=0;const k=dkey();layEach(P=>P.drw(k))},120)}
+let layST=0;window.onSV=k=>{if(!gw||!gw._m||!/^c\.(ap|ui|ind)$/.test(k)||layST)return;layST=setTimeout(()=>{layST=0;layEach(P=>P.style())},80)};
+// the crosshair of the chart under the pointer is shown on the others too, at the same moment in time
+let layXo=false;function layXh(){if(!PANE&&!(gw&&gw._m))return;const on=K.length&&MS.x!=null&&MS.x<G.pw&&MS.y<G.ph;if(!on&&!layXo)return;layXo=!!on;
+ const o=on?{t:i2t(Math.max(0,idxAt(MS.x))),p:MS.y<G.pp?py(MS.y):null,k:sel.src+sel.sym}:null;try{PANE?parent.LAYH.xh(window.frameElement,o):layXs(null,o)}catch(e){}}
+function layXs(from,o){if(!LX.x)o=null;layEach((P,f)=>{if(f!==from)P.xh(o)});if(from)xhExt(o)}
+function xhExt(o){MS.ext=o?Object.assign({me:sel.src+sel.sym},o):null;paintX()}
+function layMenu(){const l=layCur(),c=l?l.t:"1",b=(k,d,t)=>`<button class="ly ${c==k?"on":""}" data-ly="${k}" title="${t}" aria-label="${t}"><svg viewBox="0 0 20 20"><rect x="2.500" y="3" width="15" height="14" rx="1.500"/><path d="${d}"/></svg></button>`;
+ $("layp").innerHTML=`<div class="ph"><b>Layout</b><button class="chip" id="layx">Close</button></div><div class="lys">${b("1","","One chart")}${b("2v",LT["2v"].i,"2 charts side by side")}${b("2h",LT["2h"].i,"2 charts, one above the other")}${b("3l",LT["3l"].i,"3 charts, a big one on the left")}${b("3v",LT["3v"].i,"3 charts side by side")}${b("4",LT["4"].i,"4 charts")}</div><div class="sec">Same on all charts</div>`+
+ [["s","Coin"],["t","Timeframe"],["x","Crosshair"]].map(r=>`<label><input type="checkbox" data-lx="${r[0]}" ${LX[r[0]]?"checked":""}>${r[1]}</label>`).join("")+`<p class="mut" style="margin:8px 0 0;font-size:12px">Click a chart to work on it (orange edge). Then pick its coin and timeframe at the top. Drag the line between the charts to change their size.</p>`}
+function layInit(){
+ if(PANE){document.body.classList.add("pane");
+  const go=o=>{let r=false;try{r=parent.LAYH.act(window.frameElement,o)}catch(e){}return r};
+  window.LAYP={get:()=>({src:sel.src,sym:sel.sym,tf:sel.tf,K:sel.src!="idx"&&K.length&&!MS.msg?K.slice(-3000):null,n:V.n,off:V.vr-(K.length-1),man:V.man}),
+   set(o){if(o.K)TABC.set(tabK(o),{K:o.K,n:o.n,off:o.off,man:o.man,at:Date.now()});sel.src=o.src;sel.sym=o.sym;sel.tf=o.tf;MS.x=null;MS.ext=null;hov=-1;DR.select(null);load(true)},
+   show(s){if(s.src!=sel.src||s.sym!=sel.sym||s.tf!=sel.tf)this.set(s)},
+   drw(k){if(k==dkey()&&!DR.st().busy){DR.setSym(k);paint()}},style(){apLoad();uiSet(ST("c.ui",{}));IND.setAll(ST("c.ind",[]));apApply();animSync();paint()},
+   vis(v){VIS=v;if(v&&visDirty){visDirty=false;paint()}},xh:xhExt};
+  cv.addEventListener("pointerup",e=>{if(e.button)return;const s=DR.st().sel;setTimeout(()=>go({sel:s&&s.id}),0)});
+  cv.addEventListener("pointerenter",e=>{try{if(e.pointerType=="mouse"&&!e.buttons&&parent.LAYH.drawing())go()}catch(x){}});
+  addEventListener("contextmenu",e=>{e.preventDefault();e.stopImmediatePropagation();const x=e.clientX,y=e.clientY;if(go())try{parent.LAYH.menu(x,y)}catch(x){}},true);
+  try{VIS=parent.LAYH.vis();const s=parent.LAYH.init(window.frameElement);if(s.sym)LAYP.show(s)}catch(e){}return}
+ gw=document.createElement("div");gw.id="gw";const w=$("cw");w.before(gw);gw.append(w);gsx=document.createElement("div");gsy=document.createElement("div");gsx.id="gsx";gsy.id="gsy";gsx.className=gsy.className="gsp";gw.append(gsx,gsy);
+ window.LAYH={init:f=>{const l=layCur();return l&&l.s[f._c]||{}},act:layAct,xh:layXs,drawing:()=>DR.st().tool!="cur"&&!DR.st().busy,menu:(x,y)=>{const h=DR.selectAt(x,y);h?dcmOpen(x,y,h):cmOpen(x,y)},vis:()=>VIS};
+ for(const h of[gsx,gsy])h.addEventListener("pointerdown",e=>{const l=layCur();if(!l||e.button)return;e.preventDefault();h.setPointerCapture(e.pointerId);h.classList.add("on");gw.classList.add("drag");
+  const mv=v=>{const r=gw.getBoundingClientRect(),q=h==gsx?(v.clientX-r.left)/r.width:(v.clientY-r.top)/r.height;l[h==gsx?"fx":"fy"]=Math.max(.15,Math.min(.85,q));layGrid(l)},up=()=>{h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up);h.removeEventListener("pointercancel",up);h.classList.remove("on");gw.classList.remove("drag");tabSave()};
+  h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up)});
+ for(const h of[gsx,gsy])h.addEventListener("dblclick",()=>{const l=layCur();if(l){l[h==gsx?"fx":"fy"]=.5;layGrid(l);tabSave()}});
+ if(!(window.frameElement&&window.frameElement.srcdoc))$("layb").style.display="none";
+ $("layb").addEventListener("click",e=>{e.stopPropagation();layMenu();popTo("layp")});
+ $("layp").addEventListener("click",e=>{const b=e.target.closest("[data-ly]");if(b)laySet(b.dataset.ly);else if(e.target.id=="layx")closePops()});
+ $("layp").addEventListener("change",e=>{const k=e.target.dataset.lx;if(!k)return;LX[k]=e.target.checked;SV("c.layx",LX);const l=layCur();if(l&&LX[k]&&k!="x"){for(const q of l.s){if(k=="s"){q.src=sel.src;q.sym=sel.sym}if(sel.src=="idx"||EX.tfOk(q.src,sel.tf)){if(k=="t")q.tf=sel.tf}}tabSave();layShow()}if(k=="x"&&!LX.x)layXs(null,null)});
+ let rz=0;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(layShow,150)});layShow()}
 // ---------- tabs: several coins open in this page. Only the tab you look at loads and streams, so ten tabs cost Binance no more than one ----------
 const TAB={L:[],c:0,nw:0,fresh:0},TABC=new Map(),TABMAX=15,tabK=t=>t.src+"|"+t.sym+"|"+t.tf;let TDEEP=false;try{TDEEP=!!parent.TLD}catch(e){}
 const tabOk=t=>t&&typeof t.sym=="string"&&EX.ok(t.src)&&(t.src=="idx"?IDX.has(t.sym):okSym(t.sym))&&TFS.includes(t.tf);
-(function(){let o=null;try{o=JSON.parse(sessionStorage["c.tabs"]||"null")}catch(e){}if(!o&&!TDEEP)o=ST("c.tabs",null);
- const L=o&&Array.isArray(o.L)?o.L.filter(tabOk).slice(0,TABMAX).map(t=>({src:t.src,sym:t.sym,tf:t.tf})):[];let c=o?Math.max(0,Math.min(L.length-1,o.c|0)):0;
+(function(){if(PANE){TAB.L=[{src:sel.src,sym:sel.sym,tf:sel.tf}];return}let o=null;try{o=JSON.parse(sessionStorage["c.tabs"]||"null")}catch(e){}if(!o&&!TDEEP)o=ST("c.tabs",null);
+ const L=o&&Array.isArray(o.L)?o.L.filter(tabOk).slice(0,TABMAX).map(t=>({src:t.src,sym:t.sym,tf:t.tf,lay:layOk(t.lay)})):[];let c=o?Math.max(0,Math.min(L.length-1,o.c|0)):0;
  const i=L.findIndex(t=>t.src==sel.src&&t.sym==sel.sym);
  if(TDEEP){if(i>=0)c=i;else{L.push({src:sel.src,sym:sel.sym,tf:sel.tf});c=L.length-1}}else if(!L.length)L.push({src:sel.src,sym:sel.sym,tf:sel.tf});else if(L.length>1||i>=0)Object.assign(sel,L[c]);else Object.assign(L[0],{src:sel.src,sym:sel.sym,tf:sel.tf});
  TAB.L=L;TAB.c=c;if(TDEEP)sel.tf=L[c].tf})();
-function tabSave(){const o={L:TAB.L,c:TAB.c};try{sessionStorage["c.tabs"]=JSON.stringify(o)}catch(e){}if(!TDEEP)SV("c.tabs",o)}
-function tabSync(){const t=TAB.L[TAB.c];if(!t)return;t.src=sel.src;t.sym=sel.sym;t.tf=sel.tf;tabSave();tabDraw()}
+function tabSave(){if(PANE)return;const o={L:TAB.L,c:TAB.c};try{sessionStorage["c.tabs"]=JSON.stringify(o)}catch(e){}if(!TDEEP)SV("c.tabs",o)}
+function tabSync(){const t=TAB.L[TAB.c];if(!t)return;if(!PANE)layLink(t);t.src=sel.src;t.sym=sel.sym;t.tf=sel.tf;tabSave();tabDraw();layShow()}
 function tabKeep(){const t=TAB.L[TAB.c];if(!t||!K.length||MS.rpOn||MS.msg||sel.src=="idx")return;const k=K.length>3000?K.slice(-3000):K;TABC.set(tabK(t),{K:k,n:V.n,off:V.vr-(K.length-1),man:V.man,at:Date.now()});if(TABC.size>TABMAX)TABC.delete(TABC.keys().next().value)}
 function tabCache(){const o=TABC.get(tabK(sel));return o&&Date.now()-o.at<6*36e5?o:null}
 function tabGo(i){const t=TAB.L[i];if(!t||i==TAB.c)return;tabKeep();rpClose();pend=null;TAB.c=i;sel.src=t.src;sel.sym=t.sym;sel.tf=t.tf;saveSel();load(true)}
@@ -638,7 +715,7 @@ function tabClose(i){if(TAB.L.length<2)return;const cur=i==TAB.c;TABC.delete(tab
  const n=Math.min(i,TAB.L.length-1),t=TAB.L[n];TAB.c=n;pend=null;sel.src=t.src;sel.sym=t.sym;sel.tf=t.tf;saveSel();load(true)}
 window.tabNwOff=()=>{if(TAB.nw)setTimeout(()=>{TAB.nw=0},0)};
 let tabH="";
-function tabDraw(){const e=$("tabs"),on=TAB.L.length>1;e.classList.toggle("on",on);const h=!on?"":TAB.L.map((t,i)=>`<div class="tab ${i==TAB.c?"on":""}" data-i="${i}" title="${esc(EX.srcName(t.src))}: ${esc(t.sym)}, ${TFN[t.tf]}"><b>${esc(nm(t.sym))}${EX.isFut(t.src)?" P":""}</b><small>${TFN[t.tf]}${t.src!="idx"&&EX.exOf(t.src)!="binance"?" · "+esc(EX.EXN[EX.exOf(t.src)]):""}</small><button data-x="${i}" title="Close this tab" aria-label="Close ${esc(t.sym)}">×</button></div>`).join("")+`<button class="tadd" title="Open one more coin in a new tab" aria-label="New tab">+</button>`;
+function tabDraw(){if(PANE)return;const e=$("tabs"),on=TAB.L.length>1;e.classList.toggle("on",on);const h=!on?"":TAB.L.map((t,i)=>`<div class="tab ${i==TAB.c?"on":""}" data-i="${i}" title="${esc(EX.srcName(t.src))}: ${esc(t.sym)}, ${TFN[t.tf]}"><b>${esc(nm(t.sym))}${EX.isFut(t.src)?" P":""}</b><small>${TFN[t.tf]}${t.src!="idx"&&EX.exOf(t.src)!="binance"?" · "+esc(EX.EXN[EX.exOf(t.src)]):""}</small><button data-x="${i}" title="Close this tab" aria-label="Close ${esc(t.sym)}">×</button></div>`).join("")+`<button class="tadd" title="Open one more coin in a new tab" aria-label="New tab">+</button>`;
  if(h===tabH)return;tabH=h;e.innerHTML=h;const a=e.querySelector(".tab.on");if(a&&a.scrollIntoView)a.scrollIntoView({block:"nearest",inline:"nearest"})}
 const tabAdd=()=>{TAB.nw=0;EX.openSearch("");TAB.nw=1};$("tabp").addEventListener("click",e=>{e.stopPropagation();tabAdd()});
 {const T=$("tabs");let dg=null,moved=false;
@@ -696,7 +773,7 @@ let pgN=0,pgS=0,pgBad=0;
 function perfG(ms){if(!UI.anim||ANIMLOW)return;pgS+=ms;if(++pgN<40)return;const a=pgS/pgN;pgN=0;pgS=0;pgBad=a>22?pgBad+1:0;
  if(pgBad>=2){UI.anim=false;saveUI();animSync();toast("This device is slow, so animations were switched off to keep the chart smooth. You can switch them back on in Settings > Extras.",7000)}}
 const ovc=$("ov");let needX=0;
-function over(){try{drawOver(ovc);ovc.style.width=cv.style.width;ovc.style.height=cv.style.height;const i=hov>=0&&hov<K.length?hov:K.length-1;ohlc(i);ils(i)}catch(e){console.error(e)}}
+function over(){try{drawOver(ovc);ovc.style.width=cv.style.width;ovc.style.height=cv.style.height;let i=hov>=0&&hov<K.length?hov:K.length-1;if(MS.x==null&&MS.ext&&K.length)i=Math.max(0,Math.min(K.length-1,extIdx(MS.ext)));ohlc(i);ils(i);layXh()}catch(e){console.error(e)}}
 // only the pointer moved: draw the crosshair picture, leave the chart alone
 function paintX(){if(!VIS||need||needX)return;needX=requestAnimationFrame(()=>{needX=0;if(!need)over()})}
 // prices that come in on their own: at most about 8 pictures a second, so a busy coin leaves room for your hand
@@ -792,7 +869,7 @@ cv.addEventListener("dblclick",e=>{const r=cv.getBoundingClientRect(),x=e.client
  if(x>=G.pw){V.man=null;paint();return}
  if(DR.dbl(x,y)||DR.st().tool!="cur")return;if(DR.hit(x,y)){const d=DR.selectAt(x,y);if(d&&!d.tmp)dsOpen(d.id,"st");return}fitView();paint()});
 // the buttons on the left
-function drUI(light){
+function drUI(light){if(!light&&!PANE)layDrw();
  if(!light){
   const s=DR.st();
   tgSync(s.tool);
@@ -884,7 +961,7 @@ window.addEventListener("resize",padSoon);padBar();
 // the Learn button: opens the course of the Tracelyt page around this one (it is hidden on this page at the top right, so it lives here)
 if(parent!==window){const lb=$("lrnb");lb.style.display="";lb.addEventListener("click",()=>{try{parent.document.getElementById("lrn").click()}catch(e){}})}
 if(parent!==window){$("mnb").style.display="";$("mnb").addEventListener("click",()=>{try{parent.postMessage({t:"side"},"*")}catch(e){}})}   // inside the Tracelyt page: the button opens its menu (which is hidden here)
-window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="vis"&&e.source===parent){const v=!!d.on;if(v!==VIS){VIS=v;if(window.wlVis)wlVis(v);if(v&&visDirty){visDirty=false;paint()}}}else if(d&&d.t=="zenoff"&&zenIs())zenSet(false);else if(d&&d.t=="coin"&&e.source===parent&&typeof d.sym=="string"){tabOpen(String(d.src),d.sym.toUpperCase())}else if(d&&d.t=="fav"){rpFav()}else if(d&&d.t=="key"&&typeof d.k=="string"&&d.k.length==1)EX.typed(d.k)});
+window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="vis"&&e.source===parent){const v=!!d.on;if(v!==VIS){VIS=v;layEach(P=>P.vis(v));if(window.wlVis)wlVis(v);if(v&&visDirty){visDirty=false;paint()}}}else if(d&&d.t=="zenoff"&&zenIs())zenSet(false);else if(d&&d.t=="coin"&&e.source===parent&&typeof d.sym=="string"){tabOpen(String(d.src),d.sym.toUpperCase())}else if(d&&d.t=="fav"){rpFav()}else if(d&&d.t=="key"&&typeof d.k=="string"&&d.k.length==1)EX.typed(d.k)});
    // the page around the chart asked for the normal view back
 // ---------- chart look: chart type and colours ----------
 const PRESETS=[
@@ -1058,7 +1135,7 @@ async function shotDo(how){closePops();if(!K.length){toast("There is no chart to
 $("sm").addEventListener("click",e=>{const b=e.target.closest("[data-sh]");if(b)shotDo(b.dataset.sh)});
 cv.addEventListener("pointerdown",closePops,true);
 // ---------- start ----------
-tgBuild();apBuild();ipBuild();alBadge();if(AL.armed())AL.start();moreInit();rpFav();ui();tabDraw();tabSave();drUI();apApply();size();load();if(sel.src!="idx")EX.list(sel.src).catch(()=>{});
+tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&&!PANE)AL.start();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();load();layInit();if(sel.src!="idx"&&!PANE)EX.list(sel.src).catch(()=>{});
 </script>
 <script>window.PGG={key:"coach_ch",btn:"gd",
 ready:()=>!!document.getElementById("gd")&&!!document.getElementById("tf")&&document.getElementById("tf").children.length>0&&!!document.getElementById("tools"),
