@@ -474,7 +474,7 @@ const banLeft=()=>{try{return Math.max(0,(+localStorage.getItem("tl.ban")||0)-Da
 const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
 const netWhy=()=>navigator.onLine===false?"no internet connection":"the browser could not connect to Binance, check the internet, VPN or ad-blocker";
 const banMsg=()=>{const b=banLeft();return b>0?"Binance has told this IP to stop sending requests for a while (too many requests, error 418 or 429). It opens again at about "+hhmm(Date.now()+b)+". Tracelyt waits until then and tries again by itself.":""};
-async function banSet(r){let u=Date.now()+(r.status==418?3e5:6e4);try{const m=/banned until (\d{12,14})/.exec(await r.clone().text());if(m&&+m[1]>Date.now()&&+m[1]-Date.now()<3*864e5)u=+m[1]+1500}catch(e){}try{if(u>Date.now()+banLeft())localStorage.setItem("tl.ban",String(u))}catch(e){}}
+async function banSet(r){if(r.headers&&r.headers.get("x-tl"))return;let u=Date.now()+(r.status==418?3e5:6e4);try{const m=/banned until (\d{12,14})/.exec(await r.clone().text());if(m&&+m[1]>Date.now()&&+m[1]-Date.now()<3*864e5)u=+m[1]+1500}catch(e){}try{if(u>Date.now()+banLeft())localStorage.setItem("tl.ban",String(u))}catch(e){}}
 const banErr=()=>{const e=new Error("ban");e.ban=1;return e};
 const sw=p=>/^\/klines/.test(p)?2:/^\/ticker\/price/.test(p)?4:/^\/ticker\/24hr/.test(p)?80:/^\/ticker\?/.test(p)?200:10;   // Binance spot request weights
 async function sgate(w){for(;;){const n=Date.now();while(swq.length&&n-swq[0][0]>=6e4)swq.shift();if(banLeft()>0)return;if(n<sHold){await sleep(Math.min(sHold-n,5e3));continue}if(swq.reduce((t,x)=>t+x[1],0)+w<=3000){swq.push([n,w]);return}await sleep(Math.max(120,swq[0][0]+6e4-n))}}   // this page uses at most 3000 of the 6000 weight Binance gives an IP each minute, the rest is for the other pages and devices
@@ -635,7 +635,7 @@ async function o1Sweep(){
  else{o1Back=1;if(fail>20&&fail>good)o1Pause=Date.now()+12e4}
  if(!document.hidden)render();
 }
-setInterval(()=>{if(o1Go())o1Sweep()},3000);
+setInterval(()=>{if(o1Go()&&scanOk())o1Sweep()},3000);
 function oiChg(c,N){
  if(N==1)return oi1(c);
  const h=c.oh;if(!h||h.length<2||N<5)return null;
@@ -664,7 +664,7 @@ async function oiSweep(){
  if(bad){oHold=Date.now()+3e5*oBack;oBack=Math.min(oBack*2,8)}else oBack=1;
  oBusy=0;render();
 }
-setInterval(()=>{if(FUT&&!oBusy&&all.length&&wantOI()&&Date.now()>=oHold&&act().some(oiDue))oiSweep()},3000);
+setInterval(()=>{if(FUT&&scanOk()&&!oBusy&&all.length&&wantOI()&&Date.now()>=oHold&&act().some(oiDue))oiSweep()},3000);
 function setTags(j){
  const d={};for(const x of j.data||j){const s=x.s||x.symbol||"";if(s.endsWith("USDT")&&x.tags)d[s.slice(0,-4)]=x.tags}
  if(!Object.keys(d).length)return false;
@@ -855,7 +855,7 @@ async function depthSweep(){
  dBack=bad?Math.min(dBack*2,8):1;   // back off if Binance says slow down
  dNext=Date.now()+Math.max(6e4,A.length*(BY?1:5)/(FUT?900:3000)*6e4)*dBack;dBusy=0;render();
 }
-setInterval(()=>{if(!dBusy&&all.length&&wantDepth()&&Date.now()>=dNext)depthSweep()},3000);
+setInterval(()=>{if(!dBusy&&all.length&&scanOk()&&wantDepth()&&Date.now()>=dNext)depthSweep()},3000);
 
 function statsAll(c,Ns){
  const k=c.k,L=k.length,out={};if(!L)return out;
@@ -1091,7 +1091,18 @@ function wsOpen(){
 $("wr").addEventListener("scroll",()=>{if(!sc){sc=1;requestAnimationFrame(()=>{sc=0;paint(0)})}},{passive:true});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)flush()});
 
+// Only one scanner per browser: a tab that shows this table always scans, but a hidden table (behind the chart in another tab) stays asleep while another tab is already scanning.
+// It takes over by itself when that tab is closed, so alerts go on.
+let scHeld=!(navigator.locks&&navigator.locks.request),scAsk=0,scT=0;
+const scVis=()=>{try{const f=window.frameElement;return !f||f.classList.contains("on")}catch(e){return true}};
+function scReq(steal){if(scHeld||scAsk&&!steal)return;scAsk=1;navigator.locks.request("tl-scan-"+MODE,steal?{steal:true}:{},()=>{scHeld=true;scAsk=0;scT=Date.now();setTimeout(()=>{if(!running&&scHeld&&!lastEnd)cycle()},scVis()?0:8000);return new Promise(()=>{})}).catch(()=>{scHeld=false;scAsk=0;scT=0;setTimeout(()=>scReq(),2000)})}
+const scanOk=()=>scHeld||scVis();
+addEventListener("message",e=>{if(e.source===parent&&e.data&&e.data.t=="vis"&&e.data.on)setTimeout(()=>{if(!running&&!all.length)cycle()},0)});
 async function cycle(){
+ if(!scHeld)scReq(!scAsk&&scVis()&&!lastEnd);
+ if(!scanOk()){clearTimeout(tm);tm=setTimeout(cycle,5000);return}
+ if(!scVis()&&!scT){scT=Date.now()}
+ if(!scVis()&&Date.now()-scT<8000){clearTimeout(tm);tm=setTimeout(cycle,8200);return}   // a hidden table waits a little: the other tab may only be refreshing
  if(running)return;running=1;lastWhy="";
  if(!FUT&&!BY&&banLeft()>0){status(banMsg(),1);bar(wsLive()?"live":"run");running=0;clearTimeout(tm);tm=setTimeout(cycle,banLeft()+1500);return}   // Binance has blocked this IP: send nothing until it opens again
  bar("load");wake();
@@ -1104,7 +1115,7 @@ async function cycle(){
  }
   const A=act();status(`Loading ${A.length} coins…`);
   const cg=loadCG(A),pm=FUT?prem():0;let ok=0;
-  await pool(A,12,async c=>{await load(c);ok++;if(ok%25==0){status(`Loading candles ${ok}/${A.length}`);if(FUT&&!document.hidden)render()}});
+  await pool(A,12,async c=>{if(!scanOk())return;await load(c);ok++;if(ok%25==0){status(`Loading candles ${ok}/${A.length}`);if(FUT&&!document.hidden)render()}});
   if(A.length&&!ok)throw 0;
   await cg;await pm;{const key=A.map(c=>c.sym).join();if(key!==wsKey){wsKey=key;wsOpen()}}
   if(!document.hidden){render();tick(A)}
@@ -1116,7 +1127,7 @@ async function cycle(){
 const kids=[...document.body.children].filter(e=>e.tagName!="SCRIPT"&&e.id!="bar"&&e.id!="toasts");
 kids.forEach((e,i)=>e.style.animationDelay=i*70+"ms");setTimeout(()=>kids.forEach(e=>e.style.animationDelay=""),1600);
 // Backup heartbeat: a worker timer keeps ticking in background tabs; it only starts a check if the normal timer has stalled
-try{new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),15000)"]))).onmessage=()=>{if(!running&&Date.now()-lastEnd>(wsLive()?90000:25000))cycle()}}catch(e){}
+try{new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),15000)"]))).onmessage=()=>{if(!running&&scanOk()&&Date.now()-lastEnd>(wsLive()?90000:25000))cycle()}}catch(e){}
 // Effects switch: manual chip, plus an automatic switch-off if the frame rate stays low
 const root=document.documentElement;let litePref=null;try{litePref=localStorage.lite}catch(e){}
 const lite=()=>root.classList.contains("lite");

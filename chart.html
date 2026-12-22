@@ -73,6 +73,7 @@ body.zen #zx{display:block}
 #cw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #ohlc{position:absolute;left:10px;top:8px;right:84px;pointer-events:none;font-size:12px;line-height:1.5;text-shadow:0 0 4px #0a0f1e,0 0 4px #0a0f1e}
 #ohlc b{font-weight:700}
+#altb{position:absolute;left:14px;top:44px;display:none;gap:8px;align-items:center;flex-wrap:wrap;z-index:3;font-size:13px;color:var(--mut)}
 #ils{position:absolute;inset:0;pointer-events:none;font-size:12px;line-height:1.5}
 #ilm{position:absolute;left:10px;top:30px;display:flex;flex-direction:column;gap:1px;max-width:calc(100% - 94px)}
 #ils .ir{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;pointer-events:auto;white-space:nowrap;border-radius:6px;text-shadow:0 0 4px var(--bgc,#0a0f1e),0 0 4px var(--bgc,#0a0f1e);font-variant-numeric:tabular-nums}
@@ -437,7 +438,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
   </div>
  </div>
  <div id="cc2">
- <div id="cw"><canvas id="cv"></canvas><div id="ohlc"></div><div id="ils"><div id="ilm"></div><div id="ilp"></div></div><button id="zx" title="Exit focus mode (Esc)" aria-label="Exit focus mode">✕ Exit</button>
+ <div id="cw"><canvas id="cv"></canvas><div id="ohlc"></div><div id="altb"><span>Open it from another exchange meanwhile:</span><button class="chip" data-alt="bybit:spot">Bybit</button><button class="chip" data-alt="okx:spot">OKX</button></div><div id="ils"><div id="ilm"></div><div id="ilp"></div></div><button id="zx" title="Exit focus mode (Esc)" aria-label="Exit focus mode">✕ Exit</button>
   <div id="fvb"><span id="fvg" title="Drag to move this bar (double-click: back to the corner)" aria-label="Move the favourites bar">⋮⋮</span><div id="fvl"></div></div>
   <div id="cm" role="menu"></div>
   <div class="pop" id="tvp"><div class="ph"><b>Table view</b><button class="chip" id="tvx">Close</button></div><p class="mut" id="tvn" style="margin:6px 0 0"></p><div class="tw" id="tvb"></div></div>
@@ -516,7 +517,7 @@ const nm=s=>NAMES[s]||(IDX.has(s)?IDX.name(s):s.replace(/USDT$/,""));
 const banLeft=()=>{try{return Math.max(0,(+localStorage.getItem("tl.ban")||0)-Date.now())}catch(e){return 0}};
 const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
 const banMsg=()=>"Binance has temporarily blocked this IP for too many requests";
-async function banSet(r){let u=Date.now()+(r.status==418?3e5:6e4);try{const m=/banned until (\d{12,14})/.exec(await r.clone().text());if(m&&+m[1]>Date.now()&&+m[1]-Date.now()<3*864e5)u=+m[1]+1500}catch(e){}try{if(u>Date.now()+banLeft())localStorage.setItem("tl.ban",String(u))}catch(e){}}
+async function banSet(r){if(r.headers&&r.headers.get("x-tl"))return;let u=Date.now()+(r.status==418?3e5:6e4);try{const m=/banned until (\d{12,14})/.exec(await r.clone().text());if(m&&+m[1]>Date.now()&&+m[1]-Date.now()<3*864e5)u=+m[1]+1500}catch(e){}try{if(u>Date.now()+banLeft())localStorage.setItem("tl.ban",String(u))}catch(e){}}
 async function getKB(src,sym,tf,limit,end){
  let err=null;
  for(const h of HOSTS[src]){try{
@@ -616,7 +617,9 @@ function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <spa
 // ---------- the list of indicators on the chart, like TradingView: name, numbers, and eye / settings / remove when the pointer is over a row ----------
 const EYEI='<svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/></svg>',XII='<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>',EYEX='<svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/><path d="M3.5 16.5l13-13"/></svg>',GEARI='<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6"/></svg>';
 let ilK="",ilV={};
-function ils(i){const m=$("ilm");if(!m)return;
+ // while the candles could not be loaded the list is hidden (it would lie over the message)
+function altB(){const e=$("altb"),on=!K.length&&sel.src=="spot"&&banLeft()>0&&!!MS.msg;if(!e||e._on===on)return;e._on=on;e.style.display=on?"flex":"none"}
+function ils(i){const m=$("ilm");if(!m)return;altB();const hd=!K.length;if(m._h!==hd){m._h=hd;$("ils").style.visibility=hd?"hidden":""}
  const rs=IND.rows(i),sig=rs.map(r=>[r.id,r.name,r.c,r.on?1:0,r.sub?Math.round(r.ty):"m"].join("~")).join("|");
  if(sig!==ilK){ilK=sig;ilV={};
   const mk=r=>`<div class="ir ${r.on?"":"off"}" data-id="${r.id}"${r.sub?` style="top:${Math.round(r.ty)+4}px"`:""}><span class="in" style="color:${r.c}">${esc(r.name)}</span><span class="iv" style="color:${r.c}"></span><span class="ia"><button data-ia="eye" title="${r.on?"Hide":"Show"}" aria-label="${r.on?"Hide":"Show"} ${esc(r.name)}">${r.on?EYEI:EYEX}</button><button data-ia="set" title="Settings" aria-label="Settings of ${esc(r.name)}">${GEARI}</button><button data-ia="del" title="Remove" aria-label="Remove ${esc(r.name)}">${XII}</button></span></div>`;
@@ -625,6 +628,7 @@ function ils(i){const m=$("ilm");if(!m)return;
  for(const r of rs){const h=sv?r.v?"<b>"+r.v+"</b>":"":"";if(ilV[r.id]===h)continue;ilV[r.id]=h;const e=$("ils").querySelector('.ir[data-id="'+r.id+'"] .iv');if(e)e.innerHTML=h}}
 function ilPos(){const o=$("ohlc"),m=$("ilm");if(m)m.style.top=Math.max(8,o.offsetTop+o.offsetHeight+(o.offsetHeight?3:0))+"px"}
 if(window.ResizeObserver)new ResizeObserver(ilPos).observe($("ohlc"));
+$("altb").addEventListener("click",e=>{const b=e.target.closest("[data-alt]");if(!b)return;pend=null;sel.src=b.dataset.alt;saveSel();load()});
 $("ils").addEventListener("pointerdown",e=>{if(e.target.closest("button"))e.stopPropagation()});
 $("ils").addEventListener("click",e=>{const b=e.target.closest("button[data-ia]");if(!b)return;e.stopPropagation();const r=b.closest(".ir"),id=r&&r.dataset.id,a=b.dataset.ia;if(!id)return;
  if(a=="eye"){const m=IND.toggle(id);if(m)toast(m)}else if(a=="del")IND.remove(id);else if(a=="set")inOpen(id,"in")});

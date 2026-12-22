@@ -39,7 +39,7 @@ var TLS="monitor",TLD=0;(function(){var L=["monitor","futures","bybit","orderflo
   if(/^[A-Z0-9]{3,20}$/.test(c)){var o={};try{o=JSON.parse(localStorage["c.sel"])||{}}catch(e){}o.src=m;o.sym=c;try{localStorage["c.sel"]=JSON.stringify(o)}catch(e){}
    try{sessionStorage["c.deep"]="1";sessionStorage.tlIntro=1}catch(e){}   // a link to one coin: its chart comes first, not the list and not the logo
    TLD=1;history.replaceState(null,"",location.pathname+"#technical")}}catch(e){}
- try{n=location.hash.slice(1)||localStorage["ftm.sec"]||""}catch(e){n=location.hash.slice(1)}
+ try{n=location.hash.slice(1)||sessionStorage["ftm.sec"]||localStorage["ftm.sec"]||""}catch(e){n=location.hash.slice(1)}   // each tab remembers its own page, so a refresh does not open the page of another tab
  if(L.indexOf(n)>=0)TLS=n;if(TLS=="technical")document.documentElement.className+=" tsb"})();
 </script>
 <style>
@@ -356,7 +356,50 @@ html.nwd #nwb .ic::after{content:"";position:absolute;top:7px;left:25px;width:8p
 <div id="stage"><div id="ld"><i></i><span>Loading…</span></div>
 <iframe id="f-monitor" class="fr" title="Binance Spot" allow="screen-wake-lock" data-src="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
-<head>
+<head><script>window.TLBG=1;// One meter for everything Tracelyt asks Binance, shared by all its pages and all open tabs (browser storage tl.wt). Binance blocks an IP that goes over its limit
+// (spot 6000 and futures 2400 &quot;weight&quot; a minute, all tabs together), so every request first takes its weight from this meter and waits when there is no room.
+// The chart goes first: the scanners (bg) may only fill part of the room. Because the meter is in the storage, a refresh or a new tab does not start from zero.
+(function(){
+if(window.__tlnet||!window.fetch)return;
+const of=window.fetch.bind(window),LIM={s:[4500,2600,70],f:[1800,1200,70],d:[800,700,310]};   // family: [room for the chart, room for the scanners, seconds]. s spot, f futures, d futures statistics (1000 requests in 5 minutes)
+const BK={s:&quot;tl.ban&quot;,f:&quot;tl.banf&quot;,d:&quot;tl.band&quot;},HK=&quot;tl.wt&quot;,sleep=t=>new Promise(r=>setTimeout(r,t));
+const get=(u,k)=>{const m=new RegExp(&quot;[?&amp;]&quot;+k+&quot;=([^&amp;]*)&quot;).exec(u);return m?decodeURIComponent(m[1]):&quot;&quot;};
+function cls(u){let m=/^https:\/\/(?:api\d*\.binance\.com|api-gcp\.binance\.com|data-api\.binance\.vision)\/api\/v3\/([^?]*)/.exec(u);
+ const one=!!get(u,&quot;symbol&quot;),n=+get(u,&quot;limit&quot;)||0;let many=0;if(!one){const s=get(u,&quot;symbols&quot;);if(s)many=s.split(&quot;,&quot;).length}
+ if(m){const p=m[1];let w=2;
+  if(p==&quot;depth&quot;)w=n<=100?5:n<=500?25:n<=1000?50:250;else if(p==&quot;ticker/24hr&quot;)w=one?2:many?(many<=20?2:many<=100?40:80):80;
+  else if(p==&quot;ticker/tradingDay&quot;||p==&quot;ticker&quot;)w=one?4:Math.min(200,4*(many||50));else if(p==&quot;ticker/price&quot;||p==&quot;ticker/bookTicker&quot;)w=one?2:4;
+  else if(p==&quot;exchangeInfo&quot;)w=20;else if(p==&quot;trades&quot;||p==&quot;historicalTrades&quot;)w=25;else if(p==&quot;aggTrades&quot;)w=4;
+  return{f:&quot;s&quot;,w,bg:!!window.TLBG||p==&quot;depth&quot;&amp;&amp;n==500}}
+ if(/^https:\/\/fapi\.binance\.com\/futures\/data\//.test(u))return{f:&quot;d&quot;,w:1,bg:!!window.TLBG};
+ m=/^https:\/\/fapi\.binance\.com\/fapi\/v\d\/([^?]*)/.exec(u);if(!m)return null;const p=m[1];let w=1;
+ if(p==&quot;klines&quot;||p==&quot;continuousKlines&quot;)w=n&amp;&amp;n<100?1:n&amp;&amp;n<500||!n?2:n<=1000?5:10;else if(p==&quot;depth&quot;)w=n&amp;&amp;n<=50?2:n&amp;&amp;n<=100?5:n<=500?10:20;
+ else if(p==&quot;ticker/24hr&quot;)w=one?1:40;else if(p==&quot;ticker/price&quot;||p==&quot;ticker/bookTicker&quot;)w=one?1:5;else if(p==&quot;premiumIndex&quot;)w=one?1:10;else if(p==&quot;aggTrades&quot;)w=20;
+ return{f:&quot;f&quot;,w,bg:!!window.TLBG}}
+const ban=f=>{try{return Math.max(0,(+localStorage.getItem(BK[f])||0)-Date.now())}catch(e){return 0}};
+const setBan=(f,t)=>{try{if(t>Date.now()+ban(f))localStorage.setItem(BK[f],String(Math.round(t)))}catch(e){}};
+let mem={};
+const rd=()=>{try{return JSON.parse(localStorage.getItem(HK))||{}}catch(e){return mem}},wr=o=>{mem=o;try{localStorage.setItem(HK,JSON.stringify(o))}catch(e){}};
+function take(q){const L=LIM[q.f],o=rd(),b=o[q.f]||(o[q.f]={}),t=Math.floor(Date.now()/1e4),old=t-Math.ceil(L[2]/10);let sum=0;for(const k in b){if(+k<=old||+k>t+1)delete b[k];else sum+=b[k]}
+ if(Date.now()<(o[&quot;h&quot;+q.f]||0)&amp;&amp;(q.bg||o[&quot;h&quot;+q.f+&quot;2&quot;]))return false;   // Binance itself says this IP is nearly full (other devices on the same internet count too)
+ if(sum+q.w>L[q.bg?1:0])return false;b[t]=(b[t]||0)+q.w;wr(o);return true}
+const locked=fn=>navigator.locks&amp;&amp;navigator.locks.request?navigator.locks.request(&quot;tl-wt&quot;,fn):Promise.resolve(fn());
+const deny=f=>{const b=ban(f),u=Date.now()+b;return new Response(JSON.stringify({code:-1003,msg:&quot;Way too much request weight used; IP banned until &quot;+Math.round(u)+&quot;.&quot;}),{status:418,headers:{&quot;content-type&quot;:&quot;application/json&quot;,&quot;retry-after&quot;:String(Math.ceil(b/1000)),&quot;x-tl&quot;:&quot;1&quot;}})};
+async function go(q,u,o){const sg=o&amp;&amp;o.signal;let tail=Promise.resolve();
+ for(;;){if(sg&amp;&amp;sg.aborted)throw new DOMException(&quot;Aborted&quot;,&quot;AbortError&quot;);if(ban(q.f)>0)return deny(q.f);
+  let ok=true;try{ok=await locked(()=>take(q))}catch(e){ok=take(q)}if(ok)break;await sleep(q.bg?700+Math.random()*900:250)}
+ const r=await of(u,o);
+ try{
+  if(r.status==418||r.status==429){let t=0;const ra=+r.headers.get(&quot;retry-after&quot;);if(ra>0)t=Date.now()+ra*1000+1500;
+   const m=/banned until (\d{12,14})/.exec(await r.clone().text());if(m&amp;&amp;+m[1]>Date.now()&amp;&amp;+m[1]-Date.now()<3*864e5)t=Math.max(t,+m[1]+1500);
+   setBan(q.f,t||Date.now()+(r.status==418?3e5:9e4))}
+  else if(q.f!=&quot;d&quot;){const x=+r.headers.get(&quot;x-mbx-used-weight-1m&quot;),F=q.f==&quot;s&quot;?6000:2400;if(x>=F*.7){const o2=rd();o2[&quot;h&quot;+q.f]=Date.now()+61e3-Date.now()%6e4;o2[&quot;h&quot;+q.f+&quot;2&quot;]=x>=F*.92?1:0;wr(o2)}}
+ }catch(e){}
+ return r}
+window.fetch=function(u,o){let q=null;try{q=cls(typeof u==&quot;string&quot;?u:u&amp;&amp;(u.url||u.href)||&quot;&quot;)}catch(e){}return q?go(q,u,o):of(u,o)};
+window.__tlnet={cls,ban,used:f=>{const b=rd()[f]||{},t=Math.floor(Date.now()/1e4);let s=0;for(const k in b)if(+k>t-7)s+=b[k];return s},LIM};
+})();
+</script>
 <meta charset=&quot;utf-8&quot;>
 <meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;>
 <title>Tracelyt</title>
@@ -830,7 +873,7 @@ const banLeft=()=>{try{return Math.max(0,(+localStorage.getItem(&quot;tl.ban&quo
 const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:&quot;numeric&quot;,minute:&quot;2-digit&quot;});
 const netWhy=()=>navigator.onLine===false?&quot;no internet connection&quot;:&quot;the browser could not connect to Binance, check the internet, VPN or ad-blocker&quot;;
 const banMsg=()=>{const b=banLeft();return b>0?&quot;Binance has told this IP to stop sending requests for a while (too many requests, error 418 or 429). It opens again at about &quot;+hhmm(Date.now()+b)+&quot;. Tracelyt waits until then and tries again by itself.&quot;:&quot;&quot;};
-async function banSet(r){let u=Date.now()+(r.status==418?3e5:6e4);try{const m=/banned until (\d{12,14})/.exec(await r.clone().text());if(m&amp;&amp;+m[1]>Date.now()&amp;&amp;+m[1]-Date.now()<3*864e5)u=+m[1]+1500}catch(e){}try{if(u>Date.now()+banLeft())localStorage.setItem(&quot;tl.ban&quot;,String(u))}catch(e){}}
+async function banSet(r){if(r.headers&amp;&amp;r.headers.get(&quot;x-tl&quot;))return;let u=Date.now()+(r.status==418?3e5:6e4);try{const m=/banned until (\d{12,14})/.exec(await r.clone().text());if(m&amp;&amp;+m[1]>Date.now()&amp;&amp;+m[1]-Date.now()<3*864e5)u=+m[1]+1500}catch(e){}try{if(u>Date.now()+banLeft())localStorage.setItem(&quot;tl.ban&quot;,String(u))}catch(e){}}
 const banErr=()=>{const e=new Error(&quot;ban&quot;);e.ban=1;return e};
 const sw=p=>/^\/klines/.test(p)?2:/^\/ticker\/price/.test(p)?4:/^\/ticker\/24hr/.test(p)?80:/^\/ticker\?/.test(p)?200:10;   // Binance spot request weights
 async function sgate(w){for(;;){const n=Date.now();while(swq.length&amp;&amp;n-swq[0][0]>=6e4)swq.shift();if(banLeft()>0)return;if(n<sHold){await sleep(Math.min(sHold-n,5e3));continue}if(swq.reduce((t,x)=>t+x[1],0)+w<=3000){swq.push([n,w]);return}await sleep(Math.max(120,swq[0][0]+6e4-n))}}   // this page uses at most 3000 of the 6000 weight Binance gives an IP each minute, the rest is for the other pages and devices
@@ -991,7 +1034,7 @@ async function o1Sweep(){
  else{o1Back=1;if(fail>20&amp;&amp;fail>good)o1Pause=Date.now()+12e4}
  if(!document.hidden)render();
 }
-setInterval(()=>{if(o1Go())o1Sweep()},3000);
+setInterval(()=>{if(o1Go()&amp;&amp;scanOk())o1Sweep()},3000);
 function oiChg(c,N){
  if(N==1)return oi1(c);
  const h=c.oh;if(!h||h.length<2||N<5)return null;
@@ -1020,7 +1063,7 @@ async function oiSweep(){
  if(bad){oHold=Date.now()+3e5*oBack;oBack=Math.min(oBack*2,8)}else oBack=1;
  oBusy=0;render();
 }
-setInterval(()=>{if(FUT&amp;&amp;!oBusy&amp;&amp;all.length&amp;&amp;wantOI()&amp;&amp;Date.now()>=oHold&amp;&amp;act().some(oiDue))oiSweep()},3000);
+setInterval(()=>{if(FUT&amp;&amp;scanOk()&amp;&amp;!oBusy&amp;&amp;all.length&amp;&amp;wantOI()&amp;&amp;Date.now()>=oHold&amp;&amp;act().some(oiDue))oiSweep()},3000);
 function setTags(j){
  const d={};for(const x of j.data||j){const s=x.s||x.symbol||&quot;&quot;;if(s.endsWith(&quot;USDT&quot;)&amp;&amp;x.tags)d[s.slice(0,-4)]=x.tags}
  if(!Object.keys(d).length)return false;
@@ -1211,7 +1254,7 @@ async function depthSweep(){
  dBack=bad?Math.min(dBack*2,8):1;   // back off if Binance says slow down
  dNext=Date.now()+Math.max(6e4,A.length*(BY?1:5)/(FUT?900:3000)*6e4)*dBack;dBusy=0;render();
 }
-setInterval(()=>{if(!dBusy&amp;&amp;all.length&amp;&amp;wantDepth()&amp;&amp;Date.now()>=dNext)depthSweep()},3000);
+setInterval(()=>{if(!dBusy&amp;&amp;all.length&amp;&amp;scanOk()&amp;&amp;wantDepth()&amp;&amp;Date.now()>=dNext)depthSweep()},3000);
 
 function statsAll(c,Ns){
  const k=c.k,L=k.length,out={};if(!L)return out;
@@ -1447,7 +1490,18 @@ function wsOpen(){
 $(&quot;wr&quot;).addEventListener(&quot;scroll&quot;,()=>{if(!sc){sc=1;requestAnimationFrame(()=>{sc=0;paint(0)})}},{passive:true});
 document.addEventListener(&quot;visibilitychange&quot;,()=>{if(!document.hidden)flush()});
 
+// Only one scanner per browser: a tab that shows this table always scans, but a hidden table (behind the chart in another tab) stays asleep while another tab is already scanning.
+// It takes over by itself when that tab is closed, so alerts go on.
+let scHeld=!(navigator.locks&amp;&amp;navigator.locks.request),scAsk=0,scT=0;
+const scVis=()=>{try{const f=window.frameElement;return !f||f.classList.contains(&quot;on&quot;)}catch(e){return true}};
+function scReq(steal){if(scHeld||scAsk&amp;&amp;!steal)return;scAsk=1;navigator.locks.request(&quot;tl-scan-&quot;+MODE,steal?{steal:true}:{},()=>{scHeld=true;scAsk=0;scT=Date.now();setTimeout(()=>{if(!running&amp;&amp;scHeld&amp;&amp;!lastEnd)cycle()},scVis()?0:8000);return new Promise(()=>{})}).catch(()=>{scHeld=false;scAsk=0;scT=0;setTimeout(()=>scReq(),2000)})}
+const scanOk=()=>scHeld||scVis();
+addEventListener(&quot;message&quot;,e=>{if(e.source===parent&amp;&amp;e.data&amp;&amp;e.data.t==&quot;vis&quot;&amp;&amp;e.data.on)setTimeout(()=>{if(!running&amp;&amp;!all.length)cycle()},0)});
 async function cycle(){
+ if(!scHeld)scReq(!scAsk&amp;&amp;scVis()&amp;&amp;!lastEnd);
+ if(!scanOk()){clearTimeout(tm);tm=setTimeout(cycle,5000);return}
+ if(!scVis()&amp;&amp;!scT){scT=Date.now()}
+ if(!scVis()&amp;&amp;Date.now()-scT<8000){clearTimeout(tm);tm=setTimeout(cycle,8200);return}   // a hidden table waits a little: the other tab may only be refreshing
  if(running)return;running=1;lastWhy=&quot;&quot;;
  if(!FUT&amp;&amp;!BY&amp;&amp;banLeft()>0){status(banMsg(),1);bar(wsLive()?&quot;live&quot;:&quot;run&quot;);running=0;clearTimeout(tm);tm=setTimeout(cycle,banLeft()+1500);return}   // Binance has blocked this IP: send nothing until it opens again
  bar(&quot;load&quot;);wake();
@@ -1460,7 +1514,7 @@ async function cycle(){
  }
   const A=act();status(`Loading ${A.length} coins…`);
   const cg=loadCG(A),pm=FUT?prem():0;let ok=0;
-  await pool(A,12,async c=>{await load(c);ok++;if(ok%25==0){status(`Loading candles ${ok}/${A.length}`);if(FUT&amp;&amp;!document.hidden)render()}});
+  await pool(A,12,async c=>{if(!scanOk())return;await load(c);ok++;if(ok%25==0){status(`Loading candles ${ok}/${A.length}`);if(FUT&amp;&amp;!document.hidden)render()}});
   if(A.length&amp;&amp;!ok)throw 0;
   await cg;await pm;{const key=A.map(c=>c.sym).join();if(key!==wsKey){wsKey=key;wsOpen()}}
   if(!document.hidden){render();tick(A)}
@@ -1472,7 +1526,7 @@ async function cycle(){
 const kids=[...document.body.children].filter(e=>e.tagName!=&quot;SCRIPT&quot;&amp;&amp;e.id!=&quot;bar&quot;&amp;&amp;e.id!=&quot;toasts&quot;);
 kids.forEach((e,i)=>e.style.animationDelay=i*70+&quot;ms&quot;);setTimeout(()=>kids.forEach(e=>e.style.animationDelay=&quot;&quot;),1600);
 // Backup heartbeat: a worker timer keeps ticking in background tabs; it only starts a check if the normal timer has stalled
-try{new Worker(URL.createObjectURL(new Blob([&quot;setInterval(()=>postMessage(0),15000)&quot;]))).onmessage=()=>{if(!running&amp;&amp;Date.now()-lastEnd>(wsLive()?90000:25000))cycle()}}catch(e){}
+try{new Worker(URL.createObjectURL(new Blob([&quot;setInterval(()=>postMessage(0),15000)&quot;]))).onmessage=()=>{if(!running&amp;&amp;scanOk()&amp;&amp;Date.now()-lastEnd>(wsLive()?90000:25000))cycle()}}catch(e){}
 // Effects switch: manual chip, plus an automatic switch-off if the frame rate stays low
 const root=document.documentElement;let litePref=null;try{litePref=localStorage.lite}catch(e){}
 const lite=()=>root.classList.contains(&quot;lite&quot;);
@@ -2052,7 +2106,50 @@ chips();render();cycle();
 <iframe id="f-bybit" class="fr" title="Bybit Spot" allow="screen-wake-lock"></iframe>
 <iframe id="f-orderflow" class="fr" title="Orderflow" allow="screen-wake-lock" data-src="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
-<head>
+<head><script>// One meter for everything Tracelyt asks Binance, shared by all its pages and all open tabs (browser storage tl.wt). Binance blocks an IP that goes over its limit
+// (spot 6000 and futures 2400 &quot;weight&quot; a minute, all tabs together), so every request first takes its weight from this meter and waits when there is no room.
+// The chart goes first: the scanners (bg) may only fill part of the room. Because the meter is in the storage, a refresh or a new tab does not start from zero.
+(function(){
+if(window.__tlnet||!window.fetch)return;
+const of=window.fetch.bind(window),LIM={s:[4500,2600,70],f:[1800,1200,70],d:[800,700,310]};   // family: [room for the chart, room for the scanners, seconds]. s spot, f futures, d futures statistics (1000 requests in 5 minutes)
+const BK={s:&quot;tl.ban&quot;,f:&quot;tl.banf&quot;,d:&quot;tl.band&quot;},HK=&quot;tl.wt&quot;,sleep=t=>new Promise(r=>setTimeout(r,t));
+const get=(u,k)=>{const m=new RegExp(&quot;[?&amp;]&quot;+k+&quot;=([^&amp;]*)&quot;).exec(u);return m?decodeURIComponent(m[1]):&quot;&quot;};
+function cls(u){let m=/^https:\/\/(?:api\d*\.binance\.com|api-gcp\.binance\.com|data-api\.binance\.vision)\/api\/v3\/([^?]*)/.exec(u);
+ const one=!!get(u,&quot;symbol&quot;),n=+get(u,&quot;limit&quot;)||0;let many=0;if(!one){const s=get(u,&quot;symbols&quot;);if(s)many=s.split(&quot;,&quot;).length}
+ if(m){const p=m[1];let w=2;
+  if(p==&quot;depth&quot;)w=n<=100?5:n<=500?25:n<=1000?50:250;else if(p==&quot;ticker/24hr&quot;)w=one?2:many?(many<=20?2:many<=100?40:80):80;
+  else if(p==&quot;ticker/tradingDay&quot;||p==&quot;ticker&quot;)w=one?4:Math.min(200,4*(many||50));else if(p==&quot;ticker/price&quot;||p==&quot;ticker/bookTicker&quot;)w=one?2:4;
+  else if(p==&quot;exchangeInfo&quot;)w=20;else if(p==&quot;trades&quot;||p==&quot;historicalTrades&quot;)w=25;else if(p==&quot;aggTrades&quot;)w=4;
+  return{f:&quot;s&quot;,w,bg:!!window.TLBG||p==&quot;depth&quot;&amp;&amp;n==500}}
+ if(/^https:\/\/fapi\.binance\.com\/futures\/data\//.test(u))return{f:&quot;d&quot;,w:1,bg:!!window.TLBG};
+ m=/^https:\/\/fapi\.binance\.com\/fapi\/v\d\/([^?]*)/.exec(u);if(!m)return null;const p=m[1];let w=1;
+ if(p==&quot;klines&quot;||p==&quot;continuousKlines&quot;)w=n&amp;&amp;n<100?1:n&amp;&amp;n<500||!n?2:n<=1000?5:10;else if(p==&quot;depth&quot;)w=n&amp;&amp;n<=50?2:n&amp;&amp;n<=100?5:n<=500?10:20;
+ else if(p==&quot;ticker/24hr&quot;)w=one?1:40;else if(p==&quot;ticker/price&quot;||p==&quot;ticker/bookTicker&quot;)w=one?1:5;else if(p==&quot;premiumIndex&quot;)w=one?1:10;else if(p==&quot;aggTrades&quot;)w=20;
+ return{f:&quot;f&quot;,w,bg:!!window.TLBG}}
+const ban=f=>{try{return Math.max(0,(+localStorage.getItem(BK[f])||0)-Date.now())}catch(e){return 0}};
+const setBan=(f,t)=>{try{if(t>Date.now()+ban(f))localStorage.setItem(BK[f],String(Math.round(t)))}catch(e){}};
+let mem={};
+const rd=()=>{try{return JSON.parse(localStorage.getItem(HK))||{}}catch(e){return mem}},wr=o=>{mem=o;try{localStorage.setItem(HK,JSON.stringify(o))}catch(e){}};
+function take(q){const L=LIM[q.f],o=rd(),b=o[q.f]||(o[q.f]={}),t=Math.floor(Date.now()/1e4),old=t-Math.ceil(L[2]/10);let sum=0;for(const k in b){if(+k<=old||+k>t+1)delete b[k];else sum+=b[k]}
+ if(Date.now()<(o[&quot;h&quot;+q.f]||0)&amp;&amp;(q.bg||o[&quot;h&quot;+q.f+&quot;2&quot;]))return false;   // Binance itself says this IP is nearly full (other devices on the same internet count too)
+ if(sum+q.w>L[q.bg?1:0])return false;b[t]=(b[t]||0)+q.w;wr(o);return true}
+const locked=fn=>navigator.locks&amp;&amp;navigator.locks.request?navigator.locks.request(&quot;tl-wt&quot;,fn):Promise.resolve(fn());
+const deny=f=>{const b=ban(f),u=Date.now()+b;return new Response(JSON.stringify({code:-1003,msg:&quot;Way too much request weight used; IP banned until &quot;+Math.round(u)+&quot;.&quot;}),{status:418,headers:{&quot;content-type&quot;:&quot;application/json&quot;,&quot;retry-after&quot;:String(Math.ceil(b/1000)),&quot;x-tl&quot;:&quot;1&quot;}})};
+async function go(q,u,o){const sg=o&amp;&amp;o.signal;let tail=Promise.resolve();
+ for(;;){if(sg&amp;&amp;sg.aborted)throw new DOMException(&quot;Aborted&quot;,&quot;AbortError&quot;);if(ban(q.f)>0)return deny(q.f);
+  let ok=true;try{ok=await locked(()=>take(q))}catch(e){ok=take(q)}if(ok)break;await sleep(q.bg?700+Math.random()*900:250)}
+ const r=await of(u,o);
+ try{
+  if(r.status==418||r.status==429){let t=0;const ra=+r.headers.get(&quot;retry-after&quot;);if(ra>0)t=Date.now()+ra*1000+1500;
+   const m=/banned until (\d{12,14})/.exec(await r.clone().text());if(m&amp;&amp;+m[1]>Date.now()&amp;&amp;+m[1]-Date.now()<3*864e5)t=Math.max(t,+m[1]+1500);
+   setBan(q.f,t||Date.now()+(r.status==418?3e5:9e4))}
+  else if(q.f!=&quot;d&quot;){const x=+r.headers.get(&quot;x-mbx-used-weight-1m&quot;),F=q.f==&quot;s&quot;?6000:2400;if(x>=F*.7){const o2=rd();o2[&quot;h&quot;+q.f]=Date.now()+61e3-Date.now()%6e4;o2[&quot;h&quot;+q.f+&quot;2&quot;]=x>=F*.92?1:0;wr(o2)}}
+ }catch(e){}
+ return r}
+window.fetch=function(u,o){let q=null;try{q=cls(typeof u==&quot;string&quot;?u:u&amp;&amp;(u.url||u.href)||&quot;&quot;)}catch(e){}return q?go(q,u,o):of(u,o)};
+window.__tlnet={cls,ban,used:f=>{const b=rd()[f]||{},t=Math.floor(Date.now()/1e4);let s=0;for(const k in b)if(+k>t-7)s+=b[k];return s},LIM};
+})();
+</script>
 <meta charset=&quot;utf-8&quot;>
 <meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;>
 <title>Tracelyt Orderflow</title>
@@ -4537,7 +4634,50 @@ try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window
 "></iframe>
 <iframe id="f-technical" class="fr" title="Technical Analysis" allow="screen-wake-lock" data-src="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
-<head>
+<head><script>// One meter for everything Tracelyt asks Binance, shared by all its pages and all open tabs (browser storage tl.wt). Binance blocks an IP that goes over its limit
+// (spot 6000 and futures 2400 &quot;weight&quot; a minute, all tabs together), so every request first takes its weight from this meter and waits when there is no room.
+// The chart goes first: the scanners (bg) may only fill part of the room. Because the meter is in the storage, a refresh or a new tab does not start from zero.
+(function(){
+if(window.__tlnet||!window.fetch)return;
+const of=window.fetch.bind(window),LIM={s:[4500,2600,70],f:[1800,1200,70],d:[800,700,310]};   // family: [room for the chart, room for the scanners, seconds]. s spot, f futures, d futures statistics (1000 requests in 5 minutes)
+const BK={s:&quot;tl.ban&quot;,f:&quot;tl.banf&quot;,d:&quot;tl.band&quot;},HK=&quot;tl.wt&quot;,sleep=t=>new Promise(r=>setTimeout(r,t));
+const get=(u,k)=>{const m=new RegExp(&quot;[?&amp;]&quot;+k+&quot;=([^&amp;]*)&quot;).exec(u);return m?decodeURIComponent(m[1]):&quot;&quot;};
+function cls(u){let m=/^https:\/\/(?:api\d*\.binance\.com|api-gcp\.binance\.com|data-api\.binance\.vision)\/api\/v3\/([^?]*)/.exec(u);
+ const one=!!get(u,&quot;symbol&quot;),n=+get(u,&quot;limit&quot;)||0;let many=0;if(!one){const s=get(u,&quot;symbols&quot;);if(s)many=s.split(&quot;,&quot;).length}
+ if(m){const p=m[1];let w=2;
+  if(p==&quot;depth&quot;)w=n<=100?5:n<=500?25:n<=1000?50:250;else if(p==&quot;ticker/24hr&quot;)w=one?2:many?(many<=20?2:many<=100?40:80):80;
+  else if(p==&quot;ticker/tradingDay&quot;||p==&quot;ticker&quot;)w=one?4:Math.min(200,4*(many||50));else if(p==&quot;ticker/price&quot;||p==&quot;ticker/bookTicker&quot;)w=one?2:4;
+  else if(p==&quot;exchangeInfo&quot;)w=20;else if(p==&quot;trades&quot;||p==&quot;historicalTrades&quot;)w=25;else if(p==&quot;aggTrades&quot;)w=4;
+  return{f:&quot;s&quot;,w,bg:!!window.TLBG||p==&quot;depth&quot;&amp;&amp;n==500}}
+ if(/^https:\/\/fapi\.binance\.com\/futures\/data\//.test(u))return{f:&quot;d&quot;,w:1,bg:!!window.TLBG};
+ m=/^https:\/\/fapi\.binance\.com\/fapi\/v\d\/([^?]*)/.exec(u);if(!m)return null;const p=m[1];let w=1;
+ if(p==&quot;klines&quot;||p==&quot;continuousKlines&quot;)w=n&amp;&amp;n<100?1:n&amp;&amp;n<500||!n?2:n<=1000?5:10;else if(p==&quot;depth&quot;)w=n&amp;&amp;n<=50?2:n&amp;&amp;n<=100?5:n<=500?10:20;
+ else if(p==&quot;ticker/24hr&quot;)w=one?1:40;else if(p==&quot;ticker/price&quot;||p==&quot;ticker/bookTicker&quot;)w=one?1:5;else if(p==&quot;premiumIndex&quot;)w=one?1:10;else if(p==&quot;aggTrades&quot;)w=20;
+ return{f:&quot;f&quot;,w,bg:!!window.TLBG}}
+const ban=f=>{try{return Math.max(0,(+localStorage.getItem(BK[f])||0)-Date.now())}catch(e){return 0}};
+const setBan=(f,t)=>{try{if(t>Date.now()+ban(f))localStorage.setItem(BK[f],String(Math.round(t)))}catch(e){}};
+let mem={};
+const rd=()=>{try{return JSON.parse(localStorage.getItem(HK))||{}}catch(e){return mem}},wr=o=>{mem=o;try{localStorage.setItem(HK,JSON.stringify(o))}catch(e){}};
+function take(q){const L=LIM[q.f],o=rd(),b=o[q.f]||(o[q.f]={}),t=Math.floor(Date.now()/1e4),old=t-Math.ceil(L[2]/10);let sum=0;for(const k in b){if(+k<=old||+k>t+1)delete b[k];else sum+=b[k]}
+ if(Date.now()<(o[&quot;h&quot;+q.f]||0)&amp;&amp;(q.bg||o[&quot;h&quot;+q.f+&quot;2&quot;]))return false;   // Binance itself says this IP is nearly full (other devices on the same internet count too)
+ if(sum+q.w>L[q.bg?1:0])return false;b[t]=(b[t]||0)+q.w;wr(o);return true}
+const locked=fn=>navigator.locks&amp;&amp;navigator.locks.request?navigator.locks.request(&quot;tl-wt&quot;,fn):Promise.resolve(fn());
+const deny=f=>{const b=ban(f),u=Date.now()+b;return new Response(JSON.stringify({code:-1003,msg:&quot;Way too much request weight used; IP banned until &quot;+Math.round(u)+&quot;.&quot;}),{status:418,headers:{&quot;content-type&quot;:&quot;application/json&quot;,&quot;retry-after&quot;:String(Math.ceil(b/1000)),&quot;x-tl&quot;:&quot;1&quot;}})};
+async function go(q,u,o){const sg=o&amp;&amp;o.signal;let tail=Promise.resolve();
+ for(;;){if(sg&amp;&amp;sg.aborted)throw new DOMException(&quot;Aborted&quot;,&quot;AbortError&quot;);if(ban(q.f)>0)return deny(q.f);
+  let ok=true;try{ok=await locked(()=>take(q))}catch(e){ok=take(q)}if(ok)break;await sleep(q.bg?700+Math.random()*900:250)}
+ const r=await of(u,o);
+ try{
+  if(r.status==418||r.status==429){let t=0;const ra=+r.headers.get(&quot;retry-after&quot;);if(ra>0)t=Date.now()+ra*1000+1500;
+   const m=/banned until (\d{12,14})/.exec(await r.clone().text());if(m&amp;&amp;+m[1]>Date.now()&amp;&amp;+m[1]-Date.now()<3*864e5)t=Math.max(t,+m[1]+1500);
+   setBan(q.f,t||Date.now()+(r.status==418?3e5:9e4))}
+  else if(q.f!=&quot;d&quot;){const x=+r.headers.get(&quot;x-mbx-used-weight-1m&quot;),F=q.f==&quot;s&quot;?6000:2400;if(x>=F*.7){const o2=rd();o2[&quot;h&quot;+q.f]=Date.now()+61e3-Date.now()%6e4;o2[&quot;h&quot;+q.f+&quot;2&quot;]=x>=F*.92?1:0;wr(o2)}}
+ }catch(e){}
+ return r}
+window.fetch=function(u,o){let q=null;try{q=cls(typeof u==&quot;string&quot;?u:u&amp;&amp;(u.url||u.href)||&quot;&quot;)}catch(e){}return q?go(q,u,o):of(u,o)};
+window.__tlnet={cls,ban,used:f=>{const b=rd()[f]||{},t=Math.floor(Date.now()/1e4);let s=0;for(const k in b)if(+k>t-7)s+=b[k];return s},LIM};
+})();
+</script>
 <meta charset=&quot;utf-8&quot;>
 <meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;>
 <title>Tracelyt Technical Analysis</title>
@@ -4610,6 +4750,7 @@ body.zen #zx{display:block}
 #cw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #ohlc{position:absolute;left:10px;top:8px;right:84px;pointer-events:none;font-size:12px;line-height:1.5;text-shadow:0 0 4px #0a0f1e,0 0 4px #0a0f1e}
 #ohlc b{font-weight:700}
+#altb{position:absolute;left:14px;top:44px;display:none;gap:8px;align-items:center;flex-wrap:wrap;z-index:3;font-size:13px;color:var(--mut)}
 #ils{position:absolute;inset:0;pointer-events:none;font-size:12px;line-height:1.5}
 #ilm{position:absolute;left:10px;top:30px;display:flex;flex-direction:column;gap:1px;max-width:calc(100% - 94px)}
 #ils .ir{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;pointer-events:auto;white-space:nowrap;border-radius:6px;text-shadow:0 0 4px var(--bgc,#0a0f1e),0 0 4px var(--bgc,#0a0f1e);font-variant-numeric:tabular-nums}
@@ -4974,7 +5115,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
   </div>
  </div>
  <div id=&quot;cc2&quot;>
- <div id=&quot;cw&quot;><canvas id=&quot;cv&quot;></canvas><div id=&quot;ohlc&quot;></div><div id=&quot;ils&quot;><div id=&quot;ilm&quot;></div><div id=&quot;ilp&quot;></div></div><button id=&quot;zx&quot; title=&quot;Exit focus mode (Esc)&quot; aria-label=&quot;Exit focus mode&quot;>✕ Exit</button>
+ <div id=&quot;cw&quot;><canvas id=&quot;cv&quot;></canvas><div id=&quot;ohlc&quot;></div><div id=&quot;altb&quot;><span>Open it from another exchange meanwhile:</span><button class=&quot;chip&quot; data-alt=&quot;bybit:spot&quot;>Bybit</button><button class=&quot;chip&quot; data-alt=&quot;okx:spot&quot;>OKX</button></div><div id=&quot;ils&quot;><div id=&quot;ilm&quot;></div><div id=&quot;ilp&quot;></div></div><button id=&quot;zx&quot; title=&quot;Exit focus mode (Esc)&quot; aria-label=&quot;Exit focus mode&quot;>✕ Exit</button>
   <div id=&quot;fvb&quot;><span id=&quot;fvg&quot; title=&quot;Drag to move this bar (double-click: back to the corner)&quot; aria-label=&quot;Move the favourites bar&quot;>⋮⋮</span><div id=&quot;fvl&quot;></div></div>
   <div id=&quot;cm&quot; role=&quot;menu&quot;></div>
   <div class=&quot;pop&quot; id=&quot;tvp&quot;><div class=&quot;ph&quot;><b>Table view</b><button class=&quot;chip&quot; id=&quot;tvx&quot;>Close</button></div><p class=&quot;mut&quot; id=&quot;tvn&quot; style=&quot;margin:6px 0 0&quot;></p><div class=&quot;tw&quot; id=&quot;tvb&quot;></div></div>
@@ -7551,7 +7692,7 @@ const nm=s=>NAMES[s]||(IDX.has(s)?IDX.name(s):s.replace(/USDT$/,&quot;&quot;));
 const banLeft=()=>{try{return Math.max(0,(+localStorage.getItem(&quot;tl.ban&quot;)||0)-Date.now())}catch(e){return 0}};
 const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:&quot;numeric&quot;,minute:&quot;2-digit&quot;});
 const banMsg=()=>&quot;Binance has temporarily blocked this IP for too many requests&quot;;
-async function banSet(r){let u=Date.now()+(r.status==418?3e5:6e4);try{const m=/banned until (\d{12,14})/.exec(await r.clone().text());if(m&amp;&amp;+m[1]>Date.now()&amp;&amp;+m[1]-Date.now()<3*864e5)u=+m[1]+1500}catch(e){}try{if(u>Date.now()+banLeft())localStorage.setItem(&quot;tl.ban&quot;,String(u))}catch(e){}}
+async function banSet(r){if(r.headers&amp;&amp;r.headers.get(&quot;x-tl&quot;))return;let u=Date.now()+(r.status==418?3e5:6e4);try{const m=/banned until (\d{12,14})/.exec(await r.clone().text());if(m&amp;&amp;+m[1]>Date.now()&amp;&amp;+m[1]-Date.now()<3*864e5)u=+m[1]+1500}catch(e){}try{if(u>Date.now()+banLeft())localStorage.setItem(&quot;tl.ban&quot;,String(u))}catch(e){}}
 async function getKB(src,sym,tf,limit,end){
  let err=null;
  for(const h of HOSTS[src]){try{
@@ -7651,7 +7792,9 @@ function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <spa
 // ---------- the list of indicators on the chart, like TradingView: name, numbers, and eye / settings / remove when the pointer is over a row ----------
 const EYEI='<svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z&quot;/><circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;2.2&quot;/></svg>',XII='<svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M5 5l10 10M15 5L5 15&quot;/></svg>',EYEX='<svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z&quot;/><circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;2.2&quot;/><path d=&quot;M3.5 16.5l13-13&quot;/></svg>',GEARI='<svg viewBox=&quot;0 0 20 20&quot;><circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;2.6&quot;/><path d=&quot;M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6&quot;/></svg>';
 let ilK=&quot;&quot;,ilV={};
-function ils(i){const m=$(&quot;ilm&quot;);if(!m)return;
+ // while the candles could not be loaded the list is hidden (it would lie over the message)
+function altB(){const e=$(&quot;altb&quot;),on=!K.length&amp;&amp;sel.src==&quot;spot&quot;&amp;&amp;banLeft()>0&amp;&amp;!!MS.msg;if(!e||e._on===on)return;e._on=on;e.style.display=on?&quot;flex&quot;:&quot;none&quot;}
+function ils(i){const m=$(&quot;ilm&quot;);if(!m)return;altB();const hd=!K.length;if(m._h!==hd){m._h=hd;$(&quot;ils&quot;).style.visibility=hd?&quot;hidden&quot;:&quot;&quot;}
  const rs=IND.rows(i),sig=rs.map(r=>[r.id,r.name,r.c,r.on?1:0,r.sub?Math.round(r.ty):&quot;m&quot;].join(&quot;~&quot;)).join(&quot;|&quot;);
  if(sig!==ilK){ilK=sig;ilV={};
   const mk=r=>`<div class=&quot;ir ${r.on?&quot;&quot;:&quot;off&quot;}&quot; data-id=&quot;${r.id}&quot;${r.sub?` style=&quot;top:${Math.round(r.ty)+4}px&quot;`:&quot;&quot;}><span class=&quot;in&quot; style=&quot;color:${r.c}&quot;>${esc(r.name)}</span><span class=&quot;iv&quot; style=&quot;color:${r.c}&quot;></span><span class=&quot;ia&quot;><button data-ia=&quot;eye&quot; title=&quot;${r.on?&quot;Hide&quot;:&quot;Show&quot;}&quot; aria-label=&quot;${r.on?&quot;Hide&quot;:&quot;Show&quot;} ${esc(r.name)}&quot;>${r.on?EYEI:EYEX}</button><button data-ia=&quot;set&quot; title=&quot;Settings&quot; aria-label=&quot;Settings of ${esc(r.name)}&quot;>${GEARI}</button><button data-ia=&quot;del&quot; title=&quot;Remove&quot; aria-label=&quot;Remove ${esc(r.name)}&quot;>${XII}</button></span></div>`;
@@ -7660,6 +7803,7 @@ function ils(i){const m=$(&quot;ilm&quot;);if(!m)return;
  for(const r of rs){const h=sv?r.v?&quot;<b>&quot;+r.v+&quot;</b>&quot;:&quot;&quot;:&quot;&quot;;if(ilV[r.id]===h)continue;ilV[r.id]=h;const e=$(&quot;ils&quot;).querySelector('.ir[data-id=&quot;'+r.id+'&quot;] .iv');if(e)e.innerHTML=h}}
 function ilPos(){const o=$(&quot;ohlc&quot;),m=$(&quot;ilm&quot;);if(m)m.style.top=Math.max(8,o.offsetTop+o.offsetHeight+(o.offsetHeight?3:0))+&quot;px&quot;}
 if(window.ResizeObserver)new ResizeObserver(ilPos).observe($(&quot;ohlc&quot;));
+$(&quot;altb&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;[data-alt]&quot;);if(!b)return;pend=null;sel.src=b.dataset.alt;saveSel();load()});
 $(&quot;ils&quot;).addEventListener(&quot;pointerdown&quot;,e=>{if(e.target.closest(&quot;button&quot;))e.stopPropagation()});
 $(&quot;ils&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-ia]&quot;);if(!b)return;e.stopPropagation();const r=b.closest(&quot;.ir&quot;),id=r&amp;&amp;r.dataset.id,a=b.dataset.ia;if(!id)return;
  if(a==&quot;eye&quot;){const m=IND.toggle(id);if(m)toast(m)}else if(a==&quot;del&quot;)IND.remove(id);else if(a==&quot;set&quot;)inOpen(id,&quot;in&quot;)});
@@ -9646,7 +9790,7 @@ function show(n){
  if(n=="orderflow")loadOf();
  S.forEach(k=>{fr[k].classList.toggle("on",k==n);$('[data-s="'+k+'"]').classList.toggle("on",k==n)});
  document.documentElement.classList.toggle("tsb",n=="technical");document.documentElement.classList.remove("sbo");
- try{localStorage["ftm.sec"]=n}catch(e){}
+ try{sessionStorage["ftm.sec"]=n;if(!TLD)localStorage["ftm.sec"]=n}catch(e){}
  try{if(ofOn)fr.orderflow.contentWindow.postMessage({t:"vis",on:n=="orderflow"},"*")}catch(e){}
  try{if(n=="technical"&&!wasTech&&techLoaded)fr.technical.contentWindow.postMessage({t:"fav"},"*")}catch(e){}   // phone: the favourite coins come first each time the page is opened
  try{fr[n].contentWindow.focus()}catch(e){}
