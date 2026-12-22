@@ -34,7 +34,7 @@
 <script>
 // which page to open is worked out before anything is drawn, so another page (the Binance table) never flashes first.
 // A link like /?c=SOLUSDT&m=spot#technical (the chart button in the coin tables) opens the Technical Analysis page on that coin.
-var TLS="monitor",TLD=0;(function(){var L=["monitor","futures","bybit","orderflow","technical","journal"],n="";
+var TLS="monitor",TLD=0;(function(){var L=["monitor","futures","bybit","setups","orderflow","technical","journal"],n="";
  try{var q=new URLSearchParams(location.search),c=(q.get("c")||"").toUpperCase(),m=({fut:"fut",by:"bybit:spot"})[q.get("m")]||"spot";
   if(/^[A-Z0-9]{3,20}$/.test(c)){var o={};try{o=JSON.parse(localStorage["c.sel"])||{}}catch(e){}o.src=m;o.sym=c;try{localStorage["c.sel"]=JSON.stringify(o)}catch(e){}
    try{sessionStorage["c.deep"]="1";sessionStorage.tlIntro=1}catch(e){}   // a link to one coin: its chart comes first, not the list and not the logo
@@ -71,7 +71,7 @@ nav#side .ic{width:22px;text-align:center;flex:none}
 html.sc{--sw:64px}html.sc nav#side .t{display:none}
 #stage{position:fixed;left:var(--sw);top:0;right:0;bottom:0;transition:left .3s cubic-bezier(.2,.8,.2,1)}
 .fr{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;visibility:hidden;transform:translateX(var(--dx,0px)) scale(.985);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
-#f-monitor{--dx:-40px}#f-futures{--dx:-10px}#f-bybit{--dx:10px}#f-orderflow{--dx:20px}#f-technical{--dx:30px}#f-journal{--dx:40px}
+#f-monitor{--dx:-40px}#f-futures{--dx:-10px}#f-bybit{--dx:10px}#f-setups{--dx:15px}#f-orderflow{--dx:20px}#f-technical{--dx:30px}#f-journal{--dx:40px}
 .fr.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 @media(max-width:760px){.tag{display:none}nav#side{left:0;right:0;top:0;bottom:auto;width:auto;height:58px;flex-direction:row;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.brand,#sc{display:none}#nwb,#hlpb{margin-top:0}#stage{left:0;top:58px}nav#side{padding-right:56px;gap:4px}nav#side button.i{flex:1 1 0;min-width:0;justify-content:center;gap:6px;padding:8px 6px}nav#side button.i .t{display:none}nav#side button.i .s{display:inline}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -345,6 +345,7 @@ html.nwd #nwb .ic::after{content:"";position:absolute;top:7px;left:25px;width:8p
 <button class="i on" data-s="monitor" style="--k:0" title="Binance Spot"><span class="ic"><span class="xl xb"></span></span><span class="t">Binance Spot</span><span class="s">Spot</span></button>
 <button class="i" data-s="futures" style="--k:1" title="Binance Futures"><span class="ic"><span class="xl xb"></span><span class="mk"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V2M4 2L2 4M4 2l2 2M8 2v8M8 10L6 8M8 10l2-2"/></svg></span></span><span class="t">Binance Futures</span><span class="s">Futures</span></button>
 <button class="i" data-s="bybit" style="--k:2" title="Bybit Spot"><span class="ic w"><span class="xl xy"></span></span><span class="t"><span class="vh">Bybit </span>Spot</span><span class="s">Spot</span></button>
+<button class="i" data-s="setups" style="--k:3" title="Setups: chart patterns that broke out"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 7.500h9.500" stroke-dasharray="2.500 2.500"/><path class="tl" d="M2.500 15l3-5.500 3 4.500 3.500-6 5-5"/><path d="M13.500 3h3.500v3.500"/></svg></span><span class="t">Setups</span><span class="s">Setups</span></button>
 <button class="i" data-s="orderflow" style="--k:3" title="Orderflow"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="ob" style="--d:.1s" d="M4 3.5h5"/><path class="ob" style="--d:.05s" d="M4 6.5h9"/><path d="M2.5 10h15" stroke-width="1" stroke-dasharray="1.5 2.5"/><path class="ob" style="--d:.05s" d="M4 13.5h9"/><path class="ob" style="--d:.1s" d="M4 16.5h5"/></svg></span><span class="t">Orderflow</span><span class="s">Orderflow</span></button>
 <button class="i" data-s="technical" style="--k:4" title="Technical Analysis"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v14h14"/><path class="tl" d="M5.5 13.5l3.5-4 2.5 2.5 4-6"/><circle class="tp" cx="15.5" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg></span><span class="t">Technical Analysis</span><span class="s">Technical</span></button>
 <button class="i" data-s="journal" style="--k:5" title="Trade Journal"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="jc"><rect x="4.5" y="2.5" width="12" height="15" rx="2"/><path d="M2.5 6.5h3M2.5 10h3M2.5 13.5h3"/><path class="jl" style="--d:.05s" d="M8.5 7h5"/><path class="jl" style="--d:.2s" d="M8.5 10.5h5"/><path class="jl" style="--d:.35s" d="M8.5 14h3"/></g></svg></span><span class="t">Trade Journal</span><span class="s">Journal</span></button>
@@ -6514,6 +6515,8 @@ function editSel(){const d=D.find(q=>q.id==sel);if(d&amp;&amp;(d.k==&quot;text&q
 // a horizontal line at a price, added by the menu, the + on the price scale or a key (returns the drawing, or null when you have too many)
 function addHL(p){if(!(p>0)||!K.length)return null;if(hidden)hidden=false;if(saved().length>=MAXD){note(&quot;You can keep up to &quot;+MAXD+&quot; drawings for one coin. Delete some first.&quot;);return null}
  removeTmp();const d={id:nid(),k:&quot;hl&quot;,a:{t:K[K.length-1].t,p}},pre=snap();look(d);D.push(d);pushUndo(pre);sel=d.id;save();cb();return d}
+// the lines of a pattern from the Setups page. They replace the lines that an earlier visit left on this coin; what you drew yourself stays
+function addSetup(L){const pre=snap();D=D.filter(d=>!/^su_/.test(d.id));let n=0;for(const o of L.slice(0,8)){const d=Object.assign({},o,{id:&quot;su_&quot;+Date.now().toString(36)+n++});if(ok(d)&amp;&amp;saved().length<MAXD)D.push(clean(d))}hidden=false;sel=null;pushUndo(pre);save();cb()}
 // the arrow keys move the selected drawing: one candle sideways, a small step of price up or down (Shift: ten times as far)
 function nudge(dx,dy){const d=D.find(q=>q.id==sel);if(!d||d.tmp||d.lk||S0.lock||hidden||!K.length)return false;const pre=snap(),st=Math.abs(py(100)-py(101)),mv=q=>{if(d.k!=&quot;hl&quot;)q.t=Math.round(i2t(tf2i(q.t)+dx));if(d.k!=&quot;vl&quot;&amp;&amp;q.p+dy*st>0)q.p+=dy*st};
  if(d.q){d.q.forEach(mv);sync(d);fixd(d)}else if(d.pts){d.pts=d.pts.map(q=>{const o={t:q[0],p:q[1]};mv(o);return[o.t,o.p]});d.a={t:d.pts[0][0],p:d.pts[0][1]}}else{mv(d.a);if(d.b)mv(d.b);if(d.sp!=null)d.sp+=dy*st}
@@ -6559,7 +6562,7 @@ return{
  on:f=>{cb=f},note:f=>{note=f},
  shot:f=>{const a=sel,b=hot;sel=hot=null;try{return f()}finally{sel=a;hot=b}},   // run f (for a picture of the chart) with nothing selected
  st:()=>({tool,sel:D.find(d=>d.id==sel)||null,magnet:S0.magnet,keep:S0.keep,lock:!!S0.lock,hidden,count:saved().length,canUndo:undo.length>0,canRedo:redo.length>0,c:S0.c,w:S0.w,s:S0.s,busy:!!act}),
- list:()=>saved(),posRun,hk:()=>hot+&quot;|&quot;+tool,cm:()=>S0.cm,nudge,copySel,paste
+ list:()=>saved(),posRun,hk:()=>hot+&quot;|&quot;+tool,cm:()=>S0.cm,nudge,copySel,paste,addSetup
 }})();
 </script>
 <script>// Tracelyt Technical Analysis: alerts on your own drawings.
@@ -7920,7 +7923,7 @@ function tabKeep(){const t=TAB.L[TAB.c];if(!t||!K.length||MS.rpOn||MS.msg||sel.s
 function tabCache(){const o=TABC.get(tabK(sel));return o&amp;&amp;Date.now()-o.at<6*36e5?o:null}
 function tabGo(i){const t=TAB.L[i];if(!t||i==TAB.c)return;tabKeep();rpClose();pend=null;TAB.c=i;sel.src=t.src;sel.sym=t.sym;sel.tf=t.tf;saveSel();load(true)}
 function tabNew(){if(TAB.L.length>=TABMAX){toast(&quot;You can keep up to &quot;+TABMAX+&quot; tabs. The coin opens in this one.&quot;);return}tabKeep();TAB.L.splice(TAB.c+1,0,{src:sel.src,sym:sel.sym,tf:sel.tf});TAB.c++;TAB.fresh=1}
-function tabOpen(src,sym){if(!EX.ok(src)||!okSym(sym))return;rpClose();const i=TAB.L.findIndex(t=>t.src==src&amp;&amp;t.sym==sym);if(i==TAB.c)return;if(i>=0){tabGo(i);return}tabNew();pickSym(src,sym)}
+function tabOpen(src,sym,tf){if(!EX.ok(src)||!okSym(sym))return;tf=TFS.includes(tf)?tf:null;rpClose();const i=TAB.L.findIndex(t=>t.src==src&amp;&amp;t.sym==sym);if(i==TAB.c){if(tf&amp;&amp;sel.tf!=tf){pend=null;sel.tf=tf;saveSel();load()}return}if(i>=0){if(tf){TAB.L[i].tf=tf;const l=TAB.L[i].lay;if(l)l.s[l.a].tf=tf}tabGo(i);return}tabNew();if(tf)sel.tf=tf;pickSym(src,sym)}
 function tabClose(i){if(TAB.L.length<2)return;const cur=i==TAB.c;TABC.delete(tabK(TAB.L[i]));TAB.L.splice(i,1);
  if(!cur){if(i<TAB.c)TAB.c--;tabSave();tabDraw();return}
  const n=Math.min(i,TAB.L.length-1),t=TAB.L[n];TAB.c=n;pend=null;sel.src=t.src;sel.sym=t.sym;sel.tf=t.tf;saveSel();load(true)}
@@ -8172,7 +8175,7 @@ window.addEventListener(&quot;resize&quot;,padSoon);padBar();
 // the Learn button: opens the course of the Tracelyt page around this one (it is hidden on this page at the top right, so it lives here)
 if(parent!==window){const lb=$(&quot;lrnb&quot;);lb.style.display=&quot;&quot;;lb.addEventListener(&quot;click&quot;,()=>{try{parent.document.getElementById(&quot;lrn&quot;).click()}catch(e){}})}
 if(parent!==window){$(&quot;mnb&quot;).style.display=&quot;&quot;;$(&quot;mnb&quot;).addEventListener(&quot;click&quot;,()=>{try{parent.postMessage({t:&quot;side&quot;},&quot;*&quot;)}catch(e){}})}   // inside the Tracelyt page: the button opens its menu (which is hidden here)
-window.addEventListener(&quot;message&quot;,e=>{const d=e.data;if(d&amp;&amp;d.t==&quot;vis&quot;&amp;&amp;e.source===parent){const v=!!d.on;if(v!==VIS){VIS=v;layEach(P=>P.vis(v));if(window.wlVis)wlVis(v);if(v&amp;&amp;visDirty){visDirty=false;paint()}}}else if(d&amp;&amp;d.t==&quot;zenoff&quot;&amp;&amp;zenIs())zenSet(false);else if(d&amp;&amp;d.t==&quot;coin&quot;&amp;&amp;e.source===parent&amp;&amp;typeof d.sym==&quot;string&quot;){tabOpen(String(d.src),d.sym.toUpperCase())}else if(d&amp;&amp;d.t==&quot;fav&quot;){rpFav()}else if(d&amp;&amp;d.t==&quot;key&quot;&amp;&amp;typeof d.k==&quot;string&quot;&amp;&amp;d.k.length==1)EX.typed(d.k)});
+window.addEventListener(&quot;message&quot;,e=>{const d=e.data;if(d&amp;&amp;d.t==&quot;vis&quot;&amp;&amp;e.source===parent){const v=!!d.on;if(v!==VIS){VIS=v;layEach(P=>P.vis(v));if(window.wlVis)wlVis(v);if(v&amp;&amp;visDirty){visDirty=false;paint()}}}else if(d&amp;&amp;d.t==&quot;zenoff&quot;&amp;&amp;zenIs())zenSet(false);else if(d&amp;&amp;d.t==&quot;coin&quot;&amp;&amp;e.source===parent&amp;&amp;typeof d.sym==&quot;string&quot;){tabOpen(String(d.src),d.sym.toUpperCase(),d.tf);if(Array.isArray(d.dr)&amp;&amp;sel.sym==d.sym.toUpperCase()&amp;&amp;sel.src==d.src)try{DR.addSetup(d.dr)}catch(x){console.error(x)}}else if(d&amp;&amp;d.t==&quot;fav&quot;){rpFav()}else if(d&amp;&amp;d.t==&quot;key&quot;&amp;&amp;typeof d.k==&quot;string&quot;&amp;&amp;d.k.length==1)EX.typed(d.k)});
    // the page around the chart asked for the normal view back
 // ---------- chart look: chart type and colours ----------
 const PRESETS=[
@@ -8555,6 +8558,233 @@ try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window
 </html>
 "></iframe>
 <script>if(TLS=="technical")(function(f){window.TECON=1;f.addEventListener("load",function(){window.TECL=1},{once:true});f.className="fr on";document.getElementById("ld").remove();f.srcdoc=f.dataset.src})(document.getElementById("f-technical"))</script>
+<iframe id="f-setups" class="fr" title="Setups" allow="screen-wake-lock" data-src="<!DOCTYPE html>
+<html lang=&quot;en&quot;><head><script>window.TLBG=1;// One meter for everything Tracelyt asks Binance, shared by all its pages and all open tabs (browser storage tl.wt). Binance blocks an IP that goes over its limit
+// (spot 6000 and futures 2400 &quot;weight&quot; a minute, all tabs together), so every request first takes its weight from this meter and waits when there is no room.
+// The chart goes first: the scanners (bg) may only fill part of the room. Because the meter is in the storage, a refresh or a new tab does not start from zero.
+(function(){
+if(window.__tlnet||!window.fetch)return;
+const of=window.fetch.bind(window),LIM={s:[4500,2600,70],f:[1800,1200,70],d:[800,700,310]};   // family: [room for the chart, room for the scanners, seconds]. s spot, f futures, d futures statistics (1000 requests in 5 minutes)
+const BK={s:&quot;tl.ban&quot;,f:&quot;tl.banf&quot;,d:&quot;tl.band&quot;},HK=&quot;tl.wt&quot;,sleep=t=>new Promise(r=>setTimeout(r,t));
+const get=(u,k)=>{const m=new RegExp(&quot;[?&amp;]&quot;+k+&quot;=([^&amp;]*)&quot;).exec(u);return m?decodeURIComponent(m[1]):&quot;&quot;};
+function cls(u){let m=/^https:\/\/(?:api\d*\.binance\.com|api-gcp\.binance\.com|data-api\.binance\.vision)\/api\/v3\/([^?]*)/.exec(u);
+ const one=!!get(u,&quot;symbol&quot;),n=+get(u,&quot;limit&quot;)||0;let many=0;if(!one){const s=get(u,&quot;symbols&quot;);if(s)many=s.split(&quot;,&quot;).length}
+ if(m){const p=m[1];let w=2;
+  if(p==&quot;depth&quot;)w=n<=100?5:n<=500?25:n<=1000?50:250;else if(p==&quot;ticker/24hr&quot;)w=one?2:many?(many<=20?2:many<=100?40:80):80;
+  else if(p==&quot;ticker/tradingDay&quot;||p==&quot;ticker&quot;)w=one?4:Math.min(200,4*(many||50));else if(p==&quot;ticker/price&quot;||p==&quot;ticker/bookTicker&quot;)w=one?2:4;
+  else if(p==&quot;exchangeInfo&quot;)w=20;else if(p==&quot;trades&quot;||p==&quot;historicalTrades&quot;)w=25;else if(p==&quot;aggTrades&quot;)w=4;
+  return{f:&quot;s&quot;,w,bg:!!window.TLBG||p==&quot;depth&quot;&amp;&amp;n==500}}
+ if(/^https:\/\/fapi\.binance\.com\/futures\/data\//.test(u))return{f:&quot;d&quot;,w:1,bg:!!window.TLBG};
+ m=/^https:\/\/fapi\.binance\.com\/fapi\/v\d\/([^?]*)/.exec(u);if(!m)return null;const p=m[1];let w=1;
+ if(p==&quot;klines&quot;||p==&quot;continuousKlines&quot;)w=n&amp;&amp;n<100?1:n&amp;&amp;n<500||!n?2:n<=1000?5:10;else if(p==&quot;depth&quot;)w=n&amp;&amp;n<=50?2:n&amp;&amp;n<=100?5:n<=500?10:20;
+ else if(p==&quot;ticker/24hr&quot;)w=one?1:40;else if(p==&quot;ticker/price&quot;||p==&quot;ticker/bookTicker&quot;)w=one?1:5;else if(p==&quot;premiumIndex&quot;)w=one?1:10;else if(p==&quot;aggTrades&quot;)w=20;
+ return{f:&quot;f&quot;,w,bg:!!window.TLBG}}
+const ban=f=>{try{return Math.max(0,(+localStorage.getItem(BK[f])||0)-Date.now())}catch(e){return 0}};
+const setBan=(f,t)=>{try{if(t>Date.now()+ban(f))localStorage.setItem(BK[f],String(Math.round(t)))}catch(e){}};
+let mem={};
+const rd=()=>{try{return JSON.parse(localStorage.getItem(HK))||{}}catch(e){return mem}},wr=o=>{mem=o;try{localStorage.setItem(HK,JSON.stringify(o))}catch(e){}};
+function take(q){const L=LIM[q.f],o=rd(),b=o[q.f]||(o[q.f]={}),t=Math.floor(Date.now()/1e4),old=t-Math.ceil(L[2]/10);let sum=0;for(const k in b){if(+k<=old||+k>t+1)delete b[k];else sum+=b[k]}
+ if(Date.now()<(o[&quot;h&quot;+q.f]||0)&amp;&amp;(q.bg||o[&quot;h&quot;+q.f+&quot;2&quot;]))return false;   // Binance itself says this IP is nearly full (other devices on the same internet count too)
+ if(sum+q.w>L[q.bg?1:0])return false;b[t]=(b[t]||0)+q.w;wr(o);return true}
+const locked=fn=>navigator.locks&amp;&amp;navigator.locks.request?navigator.locks.request(&quot;tl-wt&quot;,fn):Promise.resolve(fn());
+const deny=f=>{const b=ban(f),u=Date.now()+b;return new Response(JSON.stringify({code:-1003,msg:&quot;Way too much request weight used; IP banned until &quot;+Math.round(u)+&quot;.&quot;}),{status:418,headers:{&quot;content-type&quot;:&quot;application/json&quot;,&quot;retry-after&quot;:String(Math.ceil(b/1000)),&quot;x-tl&quot;:&quot;1&quot;}})};
+async function go(q,u,o){const sg=o&amp;&amp;o.signal;let tail=Promise.resolve();
+ for(;;){if(sg&amp;&amp;sg.aborted)throw new DOMException(&quot;Aborted&quot;,&quot;AbortError&quot;);if(ban(q.f)>0)return deny(q.f);
+  let ok=true;try{ok=await locked(()=>take(q))}catch(e){ok=take(q)}if(ok)break;await sleep(q.bg?700+Math.random()*900:250)}
+ const r=await of(u,o);
+ try{
+  if(r.status==418||r.status==429){let t=0;const ra=+r.headers.get(&quot;retry-after&quot;);if(ra>0)t=Date.now()+ra*1000+1500;
+   const m=/banned until (\d{12,14})/.exec(await r.clone().text());if(m&amp;&amp;+m[1]>Date.now()&amp;&amp;+m[1]-Date.now()<3*864e5)t=Math.max(t,+m[1]+1500);
+   setBan(q.f,t||Date.now()+(r.status==418?3e5:9e4))}
+  else if(q.f!=&quot;d&quot;){const x=+r.headers.get(&quot;x-mbx-used-weight-1m&quot;),F=q.f==&quot;s&quot;?6000:2400;if(x>=F*.7){const o2=rd();o2[&quot;h&quot;+q.f]=Date.now()+61e3-Date.now()%6e4;o2[&quot;h&quot;+q.f+&quot;2&quot;]=x>=F*.92?1:0;wr(o2)}}
+ }catch(e){}
+ return r}
+window.fetch=function(u,o){let q=null;try{q=cls(typeof u==&quot;string&quot;?u:u&amp;&amp;(u.url||u.href)||&quot;&quot;)}catch(e){}return q?go(q,u,o):of(u,o)};
+window.__tlnet={cls,ban,used:f=>{const b=rd()[f]||{},t=Math.floor(Date.now()/1e4);let s=0;for(const k in b)if(+k>t-7)s+=b[k];return s},LIM};
+})();
+</script><meta charset=&quot;utf-8&quot;><meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;><title>Tracelyt Setups</title>
+<style>
+:root{--bg:#0a0f1e;--card:#101831;--line:#1f2a4a;--line2:#34447a;--tx:#e6ebf7;--mut:#8b97b8;--ac:#ff8a2a;--up:#2fd18b;--dn:#ff5c6c;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif;padding:16px 18px 60px;min-height:100vh}
+h1{font-size:21px;margin:0}.mut{color:var(--mut)}button,select{font:inherit;color:inherit}
+.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}.top .mut{font-size:13px}
+.big{display:flex;gap:8px;margin:14px 0 10px}.big button{flex:0 1 250px;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}.big b{display:block;font-size:15px}.big small{color:var(--mut)}.big i{font-style:normal;float:right;font-size:20px;font-weight:700;color:var(--mut)}
+.big .on{border-color:var(--ac);background:#ff8a2a17}.big .on i{color:var(--ac)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}.g{display:flex;gap:4px;align-items:center}.g>span{color:var(--mut);font-size:12.5px;margin-right:2px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}.chip:hover{border-color:var(--line2)}.chip.on{background:#ff8a2a22;border-color:var(--ac);color:#ffd2a8}select.chip{padding:4px 6px}
+#st{font-size:12.5px;color:var(--mut);min-height:19px;margin-bottom:10px}#pg{height:2px;background:var(--ac);width:0;transition:width .3s;border-radius:2px}
+#l{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:7px;content-visibility:auto;contain-intrinsic-size:300px 330px;text-align:left}.c:hover{border-color:var(--ac)}.c:focus-visible{outline:2px solid var(--ac)}
+.r{display:flex;align-items:center;gap:8px;justify-content:space-between}.r b{font-size:16px}.tf{font-size:11.5px;border:1px solid var(--line2);border-radius:6px;padding:0 6px;color:var(--mut)}
+.nm{font-weight:600}.u .nm{color:var(--up)}.d .nm{color:var(--dn)}canvas{width:100%;height:130px;display:block;border-radius:8px;background:#0b1122}
+.b{font-size:11.5px;border-radius:6px;padding:1px 7px;background:#ffffff10;color:var(--mut);white-space:nowrap}.b.g1{background:#2fd18b22;color:var(--up)}.b.r1{background:#ff5c6c22;color:var(--dn)}.b.o1{background:#ff8a2a22;color:#ffb36b}
+.bs{display:flex;gap:5px;flex-wrap:wrap}dl{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:1px 8px;margin:0;font-size:12.5px}dt{color:var(--mut)}dd{margin:0;font-variant-numeric:tabular-nums}
+.rec{font-size:12px;color:var(--mut);border-top:1px solid var(--line);padding-top:7px}.em{padding:40px 10px;text-align:center;color:var(--mut);grid-column:1/-1}
+details{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card)}summary{cursor:pointer;font-weight:600}table{border-collapse:collapse;font-size:13px;margin-top:8px}td,th{padding:4px 14px 4px 0;text-align:left;font-variant-numeric:tabular-nums}th{color:var(--mut);font-weight:500}.tw{overflow-x:auto}
+@media(max-width:760px){body{padding:12px 10px 60px}.big button{flex:1;padding:9px 10px}.big b{font-size:13.5px}.big small{display:none}#l{grid-template-columns:1fr}}
+</style></head><body>
+<div class=&quot;top&quot;><h1>Setups</h1><span class=&quot;mut&quot;>Chart patterns on the most traded Binance spot coins. Click a coin to see the pattern on its chart.</span></div>
+<div class=&quot;big&quot;><button data-v=&quot;done&quot;><i id=&quot;n1&quot;>0</i><b>Broke out</b><small>A candle closed past the line</small></button><button data-v=&quot;near&quot;><i id=&quot;n2&quot;>0</i><b>Close to breaking out</b><small>Still waiting, the line is near</small></button></div>
+<div class=&quot;bar&quot;>
+<div class=&quot;g&quot;><span>Direction</span><button class=&quot;chip&quot; data-d=&quot;up&quot;>Up</button><button class=&quot;chip&quot; data-d=&quot;dn&quot;>Down</button><button class=&quot;chip&quot; data-d=&quot;all&quot;>Both</button></div>
+<div class=&quot;g&quot;><span>Timeframe</span><button class=&quot;chip&quot; data-tf=&quot;15m&quot;>15m</button><button class=&quot;chip&quot; data-tf=&quot;1h&quot;>1h</button><button class=&quot;chip&quot; data-tf=&quot;4h&quot;>4h</button><button class=&quot;chip&quot; data-tf=&quot;1d&quot;>1D</button></div>
+<div class=&quot;g&quot;><span>Pattern</span><select class=&quot;chip&quot; id=&quot;pt&quot; aria-label=&quot;Pattern&quot;></select></div>
+<div class=&quot;g&quot;><span>Sort</span><select class=&quot;chip&quot; id=&quot;so&quot; aria-label=&quot;Sort&quot;><option value=&quot;new&quot;>Newest</option><option value=&quot;vol&quot;>Volume</option><option value=&quot;dist&quot;>Nearest to the line</option></select></div>
+<button class=&quot;chip&quot; id=&quot;fv&quot; title=&quot;Only breakouts whose candle had at least 1.5 times the usual volume&quot;>Strong volume only</button><button class=&quot;chip&quot; id=&quot;ff&quot; title=&quot;Also show breakouts that already reached the target or failed&quot;>Show finished</button>
+</div>
+<div id=&quot;st&quot; role=&quot;status&quot;></div><div id=&quot;pg&quot;></div><div id=&quot;l&quot;></div>
+<details><summary>How often did these patterns work lately?</summary><p class=&quot;mut&quot; style=&quot;margin:6px 0&quot;>Every breakout of the last weeks on these same coins, followed for 60 candles. &quot;Target&quot; is the height of the pattern added to the line; &quot;failed&quot; means the price came to the other side of the pattern first. &quot;Average result&quot; is in units of the risk (1 = as much won as was risked), after 0.2% trading cost. Below zero means that taking every one of them would have lost money.</p><div class=&quot;tw&quot; id=&quot;rt&quot;></div></details>
+<p class=&quot;mut&quot; style=&quot;font-size:12.5px&quot;>These are patterns found by a program, not advice to buy or sell. Many breakouts fail. Look at the chart yourself.</p>
+<script>
+// Finds chart patterns and the candle that broke out of them. Only closed candles are used, and for a breakout on candle i only what was known before it (a swing counts from the candle that confirmed it).
+// Everything is written for a breakout up. For a breakout down the prices are turned upside down and the same code runs.
+// candle: [time, open, high, low, close, dollar volume]
+const SETUP=(()=>{
+const NAME={ihs:[&quot;Inverse head &amp; shoulders&quot;,&quot;Head &amp; shoulders&quot;],dbl:[&quot;Double bottom&quot;,&quot;Double top&quot;],tpl:[&quot;Triple bottom&quot;,&quot;Triple top&quot;],asc:[&quot;Ascending triangle&quot;,&quot;Descending triangle&quot;],sym:[&quot;Symmetrical triangle&quot;,&quot;Symmetrical triangle&quot;],wedge:[&quot;Falling wedge&quot;,&quot;Rising wedge&quot;],rect:[&quot;Range breakout&quot;,&quot;Range breakdown&quot;],cup:[&quot;Cup &amp; handle&quot;,&quot;Inverse cup &amp; handle&quot;],flag:[&quot;Bull flag&quot;,&quot;Bear flag&quot;]};
+function atr(k,n){const o=[];let a=0;for(let i=0;i<k.length;i++){const p=i?k[i-1][4]:k[i][1],t=Math.max(k[i][2],p)-Math.min(k[i][3],p);a=i<n?(a*i+t)/(i+1):(a*(n-1)+t)/n;o.push(a)}return o}
+// swings: a high (or low) counts once price has come back from it by m ATR. c is the candle on which that was known
+function swings(H,L,A,m){const P=[];let d=0,hi=0,lo=0;for(let i=1;i<H.length;i++){const t=A[i]*m;
+  if(d>=0&amp;&amp;H[i]>H[hi])hi=i;if(d<=0&amp;&amp;L[i]<L[lo])lo=i;
+  if(d>=0&amp;&amp;H[hi]-L[i]>=t&amp;&amp;hi<i){P.push({i:hi,p:H[hi],h:1,c:i});d=-1;lo=i}else if(d<=0&amp;&amp;H[i]-L[lo]>=t&amp;&amp;lo<i){P.push({i:lo,p:L[lo],h:0,c:i});d=1;hi=i}}return P}
+let NEAR=false;   // looking for coins that are still under the line, less than one ATR away
+const brk=(c,pr,y,a)=>NEAR?c<=y+a*.1&amp;&amp;y-c<=a:c>y+a*.1&amp;&amp;pr<=y+a*.1&amp;&amp;c-y<a*3;
+const at=(a,b,x)=>a.p+(b.p-a.p)*(x-a.i)/(b.i-a.i);
+// one direction. returns [{i,t:type,ln:price of the broken line on candle i,tp,sl,L:[lines as [i,p,i,p]],from}]
+function side(H,L,C,A,from){
+ const P=swings(H,L,A,2.2),out=[];let n=0,last=-99;
+ for(let i=Math.max(40,from);i<C.length;i++){while(n<P.length&amp;&amp;P[n].c<i)n++;if(i-last<8)continue;
+  const s=find(P,n,i,H,L,C,A);if(s){s.i=i;out.push(s);last=i}}
+ return out}
+function find(P,n,i,H,L,C,A){
+ if(n<4)return flag(P,n,i,H,L,C,A);
+ const a=A[i-1],c=C[i],q=P.slice(Math.max(0,n-7),n);if(q[q.length-1].h)q.pop();   // the last known swing is a low: price is now leaving it
+ const m=q.length;let r=null;if(m<4)return flag(P,n,i,H,L,C,A);
+ const crossed=y=>brk(c,C[i-1],y,a),L3=q[m-1],H2=q[m-2],L2=q[m-3],H1=q[m-4],L1=m>4?q[m-5]:null,H0=m>5?q[m-6]:null;
+ if(i-L3.i<=60&amp;&amp;i-L3.i<=(L3.i-(L1||H1).i)*1.2+6){
+  // three lows, two highs between them
+  if(L1){const nk=at(H1,H2,i),w=L3.i-L1.i,hd=at(H1,H2,L2.i)-L2.p,sh=Math.min(L1.p,L3.p);
+   if(w>=14&amp;&amp;w<=170&amp;&amp;crossed(nk)&amp;&amp;noClose(C,H1.i+1,i-1,H1,H2,a*.6)){
+    if(hd>=a*4&amp;&amp;sh-L2.p>=hd*.2&amp;&amp;Math.abs(L1.p-L3.p)<=hd*.3&amp;&amp;Math.abs(H1.p-H2.p)<=hd*.35&amp;&amp;bal(L1,L2,L3)&amp;&amp;(!H0||H0.p-L2.p>=hd*1.1))r={t:&quot;ihs&quot;,ln:nk,tp:nk+hd,sl:L3.p,L:[[H1.i,H1.p,i,nk]],Z:[L1,H1,L2,H2,L3]};
+    else{const top=Math.max(H1.p,H2.p),bt=Math.min(L1.p,L2.p,L3.p),h=top-bt;
+     if(h>=a*4&amp;&amp;Math.max(L1.p,L2.p,L3.p)-bt<=h*.18&amp;&amp;Math.abs(H1.p-H2.p)<=h*.25&amp;&amp;H0&amp;&amp;H0.p-bt>=h*1.4&amp;&amp;crossed(top))r={t:&quot;tpl&quot;,ln:top,tp:top+h,sl:bt,L:[[H1.i,top,i,top]],Z:[L1,H1,L2,H2,L3]}}}
+   if(r)return r}
+  // cup and handle: two equal highs, a round low between them, a small dip after the second
+  {const top=Math.max(H1.p,H2.p),seg=low(L,H1.i,H2.i),dp=top-seg.p,w=H2.i-H1.i;
+   if(dp>=a*5&amp;&amp;w>=28&amp;&amp;w<=200&amp;&amp;Math.abs(H1.p-H2.p)<=dp*.15&amp;&amp;top-L3.p<=dp*.42&amp;&amp;top-L3.p>=a*1.2&amp;&amp;i-H2.i<=w*.55&amp;&amp;crossed(top)&amp;&amp;seg.i-H1.i>w*.25&amp;&amp;H2.i-seg.i>w*.25&amp;&amp;round(C,H1.i,H2.i,seg.p,dp)>=.3)return{t:&quot;cup&quot;,ln:top,tp:top+dp,sl:L3.p,L:[[H1.i,top,i,top]],Z:[H1,seg,H2,L3]}}
+  // double bottom
+  {const h=H2.p-Math.min(L2.p,L3.p),w=L3.i-L2.i;
+   if(h>=a*4&amp;&amp;w>=9&amp;&amp;w<=130&amp;&amp;Math.abs(L2.p-L3.p)<=h*.16&amp;&amp;H1.p-L2.p>=h*1.35&amp;&amp;crossed(H2.p))return{t:&quot;dbl&quot;,ln:H2.p,tp:H2.p+h,sl:Math.min(L2.p,L3.p),L:[[H2.i,H2.p,i,H2.p]],Z:L2.i-H1.i<=w*1.2?[H1,L2,H2,L3]:[L2,H2,L3]}}
+  // triangles, wedge, range: a line over two or three highs and one under two or three lows
+  for(const F of [H0&amp;&amp;L1?[[H0,H1,H2],[L1,L2,L3]]:null,L1?[[H1,H2],[L1,L2,L3]]:null,[[H1,H2],[L2,L3]]]){if(!F)continue;const u=F[0],b=F[1],U0=u[0],U1=u[u.length-1],B0=b[0],B1=b[b.length-1];
+   if(u.length==3&amp;&amp;Math.abs(at(U0,U1,u[1].i)-u[1].p)>a*.7||b.length==3&amp;&amp;Math.abs(at(B0,B1,b[1].i)-b[1].p)>a*.7)continue;
+   const s=Math.min(U0.i,B0.i),w=i-s;if(w<18||w>170||U1.i-U0.i<7||B1.i-B0.i<7)continue;
+   const y=at(U0,U1,i),x0=at(U0,U1,s),z0=at(B0,B1,s),z=at(B0,B1,i),h=x0-z0;if(!crossed(y)||h<a*3.5||y-z<=h*.08)continue;
+   if(!noClose(C,U0.i+1,i-1,U0,U1,a*.5)||!noUnder(C,B0.i+1,i-1,B0,B1,a*.5))continue;
+   const su=(y-x0)/h,sb=(z-z0)/h,fl=.18;let t=null;   // how far each line moved, as a part of the height at the start
+   if(Math.abs(su)<=fl&amp;&amp;sb>=.3)t=&quot;asc&quot;;else if(su<-fl&amp;&amp;sb>fl)t=&quot;sym&quot;;else if(su<=-.35&amp;&amp;sb<-.05&amp;&amp;su<sb-.25)t=&quot;wedge&quot;;else if(Math.abs(su)<=fl&amp;&amp;Math.abs(sb)<=fl&amp;&amp;u.length+b.length>=5)t=&quot;rect&quot;;
+   if(t)return{t,ln:y,tp:y+h,sl:Math.min(B1.p,z),L:[[U0.i,U0.p,i,y],[B0.i,B0.p,i,z]],Z:[]}}
+ }
+ return flag(P,n,i,H,L,C,A)}
+function bal(x,y,z){const a=y.i-x.i,b=z.i-y.i;return a>=5&amp;&amp;b>=5&amp;&amp;a/b<3&amp;&amp;b/a<3}
+function noClose(C,f,t,a,b,tol){for(let j=f;j<=t;j++)if(C[j]>at(a,b,j)+tol)return false;return true}
+function noUnder(C,f,t,a,b,tol){for(let j=f;j<=t;j++)if(C[j]<at(a,b,j)-tol)return false;return true}
+function low(L,f,t){let j=f;for(let k=f;k<=t;k++)if(L[k]<L[j])j=k;return{i:j,p:L[j],h:0}}
+function round(C,f,t,lo,dp){let n=0;for(let j=f;j<=t;j++)if(C[j]<lo+dp*.4)n++;return n/(t-f+1)}
+// a sharp move up, then 5 to 28 quiet candles that slope down or sideways and give back less than half
+function flag(P,n,i,H,L,C,A){const a=A[i-1];let pk=i-5;for(let j=i-5;j>=Math.max(1,i-28);j--)if(H[j]>H[pk])pk=j;const m=i-pk;if(m<5)return null;
+ for(let j=pk;j<i;j++)if(H[j]>H[pk])return null;
+ let b=pk;for(let j=pk;j>=Math.max(0,pk-18);j--)if(L[j]<L[b])b=j;const pole=H[pk]-L[b],a0=A[b]||a;if(pk-b<2||pole<a0*7)return null;
+ let lo=1e99,x=0,y=0,xx=0,xy=0,yl=0,xyl=0;for(let j=pk;j<i;j++){const u=j-pk;lo=Math.min(lo,L[j]);x+=u;xx+=u*u;y+=H[j];xy+=u*H[j];yl+=L[j];xyl+=u*L[j]}
+ if(H[pk]-lo>pole*.5)return null;const D=m*xx-x*x,su=(m*xy-x*y)/D,sl=(m*xyl-x*yl)/D;if(su>0)return null;
+ let ou=-1e99,ol=1e99;for(let j=pk;j<i;j++){ou=Math.max(ou,C[j]-su*(j-pk),j==pk?-1e99:H[j]-su*(j-pk)-a*.35);ol=Math.min(ol,L[j]-sl*(j-pk))}
+ const l=ou+su*m,z=ol+sl*m;if(!brk(C[i],C[i-1],l,a)||C[i]>H[pk]+pole*.3)return null;
+ const w0=ou-ol,w1=l-z,t=w1<w0*.6?&quot;penn&quot;:&quot;flag&quot;;if(w1<=0||w0>pole*.6||t==&quot;penn&quot;)return null;   // pennants: on real data they reached the target far less often than the others, so they are left out
+ return{t,ln:l,tp:l+pole,sl:lo,L:[[pk,ou,i,l],[pk,ol,i,z]],Z:[{i:b,p:L[b]},{i:pk,p:H[pk]}]}}
+// all breakouts of one coin; from: the first candle to look at
+function scan(k,from=0){const A=atr(k,14),V=k.map(x=>x[5]),C=k.map(x=>x[4]),H=k.map(x=>x[2]),L=k.map(x=>x[3]),neg=a=>a.map(x=>-x),out=[];
+ for(const up of [1,0]){const r=up?side(H,L,C,A,from):side(neg(L),neg(H),neg(C),A,from),f=up?1:-1;
+  for(const s of r){let v=0,c=0;for(let j=Math.max(0,s.i-20);j<s.i;j++){v+=V[j];c++}
+   out.push({i:s.i,time:k[s.i][0],up:!!up,type:s.t,name:NAME[s.t][up?0:1],line:s.ln*f,tp:s.tp*f,sl:s.sl*f,px:C[s.i],atr:A[s.i],vol:v>0?V[s.i]/(v/c):0,L:s.L.map(l=>[l[0],l[1]*f,l[2],l[3]*f]),Z:s.Z.map(z=>[z.i,z.p*f])})}}
+ return out.sort((a,b)=>a.i-b.i)}
+// the last closed candle only: patterns whose line is just ahead
+function near(k){NEAR=true;try{return scan(k,k.length-1)}finally{NEAR=false}}
+// what happened after a breakout: the target or the stop first, within n candles (both in one candle counts as the stop). r: result in units of the risk
+function after(k,s,n){const d=s.up?1:-1,rk=(s.px-s.sl)*d;let st=&quot;open&quot;,r=0,j=s.i;for(j=s.i+1;j<k.length&amp;&amp;j<=s.i+n;j++){
+  if(s.up?k[j][3]<=s.sl:k[j][2]>=s.sl){st=&quot;stop&quot;;r=-1;break}if(s.up?k[j][2]>=s.tp:k[j][3]<=s.tp){st=&quot;target&quot;;r=(s.tp-s.px)*d/rk;break}}
+ if(st==&quot;open&quot;){const e=Math.min(k.length-1,s.i+n);r=(k[e][4]-s.px)*d/rk;if(s.i+n<=k.length-1)st=&quot;time&quot;;j=e}return{st,r,j}}
+return{scan,near,after,NAME,atr,swings}})();
+if(typeof module!=&quot;undefined&quot;)module.exports=SETUP;
+
+</script>
+<script>
+&quot;use strict&quot;;
+const $=s=>document.getElementById(s),esc=s=>String(s).replace(/[&amp;<>&quot;]/g,c=>({&quot;&amp;&quot;:&quot;&amp;amp;&quot;,&quot;<&quot;:&quot;&amp;lt;&quot;,&quot;>&quot;:&quot;&amp;gt;&quot;,'&quot;':&quot;&amp;quot;&quot;}[c]));
+const HO=[&quot;https://data-api.binance.vision&quot;,&quot;https://api.binance.com&quot;],MS={&quot;15m&quot;:9e5,&quot;1h&quot;:36e5,&quot;4h&quot;:144e5,&quot;1d&quot;:864e5},TFN={&quot;15m&quot;:&quot;15m&quot;,&quot;1h&quot;:&quot;1h&quot;,&quot;4h&quot;:&quot;4h&quot;,&quot;1d&quot;:&quot;1D&quot;},TOP=200,FRESH=12;
+const F=Object.assign({v:&quot;done&quot;,d:&quot;up&quot;,tf:[&quot;1h&quot;,&quot;4h&quot;],p:&quot;all&quot;,so:&quot;new&quot;,vol:false,fin:false},(()=>{try{return JSON.parse(localStorage[&quot;su.f&quot;])}catch(e){}})()||{});if(!Array.isArray(F.tf)||!F.tf.every(t=>MS[t])||!F.tf.length)F.tf=[&quot;1h&quot;,&quot;4h&quot;];
+const saveF=()=>{try{localStorage[&quot;su.f&quot;]=JSON.stringify(F)}catch(e){}};
+let VIS=true,H=0,R={},PX={},busy=0,why=&quot;&quot;,prog=null;   // R[timeframe]={bar: start of the forming candle, at, done:[],near:[],rec:{}}
+const nf=p=>{const a=Math.abs(p);return p.toLocaleString(&quot;en-US&quot;,{maximumFractionDigits:a>=1000?2:a>=100?2:a>=1?4:a>=.01?5:8,minimumFractionDigits:a>=1?2:0})};
+async function get(p){let er;for(let i=0;i<HO.length;i++){const h=(H+i)%HO.length;try{const c=new AbortController(),t=setTimeout(()=>c.abort(),120000);const r=await fetch(HO[h]+&quot;/api/v3/&quot;+p,{signal:c.signal});clearTimeout(t);if(r.status==418||r.status==429)throw Object.assign(new Error(&quot;ban&quot;),{ban:1});if(!r.ok)throw new Error(&quot;HTTP &quot;+r.status);const j=await r.json();H=h;return j}catch(e){er=e;if(e.ban)break}}throw er}
+const STB=/^(USDC|FDUSD|TUSD|USD1|USDE|USDP|EUR|AEUR|EURI|DAI|XUSD|BFUSD|RLUSD|USDD|USDS|PYUSD|U|WBTC|WBETH|BNSOL|PAXG|XAUT|GBP|TRY|BRL)USDT$/;
+let UNI=null,UNIat=0;
+async function uni(){if(UNI&amp;&amp;Date.now()-UNIat<36e5)return UNI;const t=await get(&quot;ticker/24hr&quot;);UNI=t.filter(x=>x.symbol.endsWith(&quot;USDT&quot;)&amp;&amp;+x.count>0&amp;&amp;!STB.test(x.symbol)&amp;&amp;/^[A-Z0-9]{5,20}$/.test(x.symbol)&amp;&amp;Date.now()-x.closeTime<36e5).sort((a,b)=>b.quoteVolume-a.quoteVolume).slice(0,TOP).map(x=>x.symbol);UNIat=Date.now();return UNI}
+const barOf=(tf,t=Date.now())=>Math.floor(t/MS[tf])*MS[tf];
+// a small part of the candles goes with a setup, for its picture
+function pack(sym,tf,k,s,near){let f=s.i;for(const l of s.L)f=Math.min(f,l[0]);for(const z of s.Z)f=Math.min(f,z[0]);const e=k.length-1;f=Math.max(0,f-Math.max(6,Math.round((e-f)*.12)));
+ const st=Math.max(1,Math.ceil((e-f)/110)),kk=[];for(let i=f;i<=e;i+=st){const g=k.slice(i,Math.min(e+1,i+st));kk.push([g[0][1],Math.max(...g.map(x=>x[2])),Math.min(...g.map(x=>x[3])),g[g.length-1][4]].map(x=>+x.toPrecision(7)))}
+ const q=i=>(i-f)/st,T=i=>k[i][0];let st2=&quot;open&quot;,hi=s.px;if(!near){const a=SETUP.after(k,s,999);st2=a.st}
+ let g=0,l=0;for(let i=e-13;i<=e;i++){const d=k[i][4]-k[i-1][4];d>0?g+=d:l-=d}
+ return{sym,tf,near:!!near,up:s.up,type:s.type,name:s.name,line:s.line,tp:s.tp,sl:s.sl,px:s.px,atr:s.atr,vol:s.vol,time:s.time,st:st2,rsi:g+l>0?100*g/(g+l):50,last:k[e][4],kk,bi:q(s.i),L:s.L.map(x=>[q(x[0]),x[1],q(x[2]),x[3]]),Z:s.Z.map(z=>[q(z[0]),z[1]]),
+  dr:s.L.map(x=>[T(x[0]),x[1],T(x[2]),x[3]]),dz:s.Z.map(z=>[T(z[0]),z[1]])}}
+const tick=()=>new Promise(r=>setTimeout(r,0));
+async function scanTf(tf){const bar=barOf(tf),U=await uni(),o={bar,at:Date.now(),done:[],near:[],rec:{},n:0};let i=0,bad=0,stop=null;prog={tf,i:0,n:U.length};
+ const one=async()=>{while(i<U.length&amp;&amp;!stop){const s=U[i++];try{const j=await get(&quot;klines?symbol=&quot;+s+&quot;&amp;interval=&quot;+tf+&quot;&amp;limit=1000&quot;);const k=j.filter(x=>x[6]<Date.now()).map(x=>[x[0],+x[1],+x[2],+x[3],+x[4],+x[7]]);if(k.length>=120){const all=SETUP.scan(k,60),e=k.length-1;let lastUp=-99,lastDn=-99;
+    for(const q of all){if(q.up)lastUp=q.i;else lastDn=q.i;if(q.i>=e-FRESH+1)o.done.push(pack(s,tf,k,q));if(q.i+60<=e){const a=SETUP.after(k,q,60),g=o.rec[q.name]||(o.rec[q.name]=[0,0,0,0]),rk=Math.abs(q.px-q.sl);g[0]++;if(a.st==&quot;target&quot;)g[1]++;if(a.st==&quot;stop&quot;)g[2]++;g[3]+=Math.max(-3,Math.min(8,a.r))-q.px*.002/rk}}
+    for(const q of SETUP.near(k))if(e-(q.up?lastUp:lastDn)>FRESH)o.near.push(pack(s,tf,k,q,1));o.n++}
+   }catch(e){if(e.ban)stop=e;else if(++bad>25)stop=e}
+   prog.i++;if(prog.i%10==0){if(!R[tf]||R[tf].part){o.part=1;R[tf]=o;draw()}else status()}await tick()}};
+ await Promise.all([1,2,3,4].map(one));prog=null;if(stop)throw stop;delete o.part;R[tf]=o;try{localStorage[&quot;su.&quot;+tf]=JSON.stringify(o)}catch(e){try{localStorage.removeItem(&quot;su.&quot;+tf)}catch(x){}}}
+async function run(){if(busy||!VIS||document.hidden)return;busy=1;
+ try{for(const tf of[&quot;15m&quot;,&quot;1h&quot;,&quot;4h&quot;,&quot;1d&quot;]){if(!F.tf.includes(tf)||!VIS)continue;const r=R[tf];if(r&amp;&amp;!r.part&amp;&amp;r.bar>=barOf(tf,Date.now()-4000))continue;why=&quot;&quot;;await scanTf(tf);draw()}}
+ catch(e){why=e.ban?&quot;Binance is taking a short break from our requests. Trying again by itself.&quot;:&quot;Binance could not be reached. Trying again by itself.&quot;;prog=null}
+ busy=0;draw()}
+for(const tf in MS)try{const o=JSON.parse(localStorage[&quot;su.&quot;+tf]||&quot;null&quot;);if(o&amp;&amp;o.done&amp;&amp;Date.now()-o.bar<MS[tf]*3)R[tf]=o}catch(e){}
+async function prices(){if(!VIS||document.hidden||!Object.keys(R).length)return;try{const t=await get(&quot;ticker/price&quot;);for(const x of t)PX[x.symbol]=+x.price;live()}catch(e){}}
+// where a setup stands with the live price
+function state(s){const p=PX[s.sym]||s.last,d=s.up?1:-1,ds=(p/s.line-1)*100*d;let st=s.st;if(!s.near&amp;&amp;(st==&quot;open&quot;||st==&quot;time&quot;)){if((p-s.tp)*d>=0)st=&quot;target&quot;;else if((p-s.sl)*d<=0)st=&quot;stop&quot;}
+ let t,c;if(s.near){if(ds>0){t=&quot;Crossing the line now, candle not closed&quot;;c=&quot;o1&quot;}else{t=Math.abs(ds).toFixed(2)+&quot;% to the line&quot;;c=&quot;o1&quot;}}
+ else if(st==&quot;target&quot;){t=&quot;Target reached&quot;;c=&quot;g1&quot;}else if(st==&quot;stop&quot;){t=&quot;Failed&quot;;c=&quot;r1&quot;}else if(ds<0){t=&quot;Back inside the pattern&quot;;c=&quot;r1&quot;}else if((p-s.line)*d<=s.atr*.6){t=&quot;At the line again&quot;;c=&quot;o1&quot;}else{t=&quot;Holding, &quot;+ds.toFixed(2)+&quot;% past the line&quot;;c=&quot;g1&quot;}
+ return{p,ds,st,t,c,fin:!s.near&amp;&amp;(st==&quot;target&quot;||st==&quot;stop&quot;)}}
+function list(v){const o=[];for(const tf of F.tf){const r=R[tf];if(!r)continue;for(const s of r[v==&quot;near&quot;?&quot;near&quot;:&quot;done&quot;]){if(F.d!=&quot;all&quot;&amp;&amp;s.up!=(F.d==&quot;up&quot;))continue;if(F.p!=&quot;all&quot;&amp;&amp;s.type!=F.p)continue;const x=state(s);if(v==&quot;done&quot;){if(F.vol&amp;&amp;s.vol<1.5)continue;if(!F.fin&amp;&amp;x.fin)continue}o.push([s,x])}}
+ const by=v==&quot;near&quot;&amp;&amp;F.so==&quot;new&quot;?&quot;dist&quot;:F.so;return o.sort((a,b)=>by==&quot;vol&quot;?b[0].vol-a[0].vol:by==&quot;dist&quot;?Math.abs(a[1].ds)-Math.abs(b[1].ds):b[0].time+MS[b[0].tf]-a[0].time-MS[a[0].tf])}
+const ago=s=>{const m=Math.max(0,Math.round((Date.now()-s.time-MS[s.tf])/6e4));return m<60?m+&quot; min ago&quot;:m<2880?Math.round(m/60)+&quot; h ago&quot;:Math.round(m/1440)+&quot; days ago&quot;};
+function rec(s){const g=R[s.tf]&amp;&amp;R[s.tf].rec[s.name];return g&amp;&amp;g[0]>=20?`Lately on ${TFN[s.tf]}: <b>${Math.round(g[1]/g[0]*100)}%</b> reached the target, <b>${Math.round(g[2]/g[0]*100)}%</b> failed (${g[0]} cases)`:&quot;Too few recent cases to say how often it works&quot;}
+let CUR=[];
+function card(s,x,i){const pc=v=>((v/x.p-1)*100),sg=v=>(v>=0?&quot;+&quot;:&quot;&quot;)+v.toFixed(1)+&quot;%&quot;,hot=s.up?s.rsi>=78:s.rsi<=22,far=!s.near&amp;&amp;(x.p-s.line)*(s.up?1:-1)>s.atr*4;
+ return`<button class=&quot;c ${s.up?&quot;u&quot;:&quot;d&quot;}&quot; data-i=&quot;${i}&quot;><span class=&quot;r&quot; style=&quot;width:100%&quot;><span><b>${esc(s.sym.slice(0,-4))}</b> <span class=&quot;tf&quot;>${TFN[s.tf]}</span></span><span class=&quot;px&quot; style=&quot;font-variant-numeric:tabular-nums&quot;>${nf(x.p)}</span></span><span class=&quot;nm&quot;>${s.up?&quot;▲&quot;:&quot;▼&quot;} ${esc(s.name)}</span><canvas></canvas><span class=&quot;bs&quot;><span class=&quot;b s ${x.c}&quot;>${x.t}</span>${s.near?&quot;&quot;:`<span class=&quot;b&quot;>${ago(s)}</span><span class=&quot;b ${s.vol>=1.5?&quot;g1&quot;:&quot;&quot;}&quot;>Volume ${s.vol.toFixed(1)}x</span>`}${hot?`<span class=&quot;b r1&quot;>RSI ${Math.round(s.rsi)}: stretched</span>`:&quot;&quot;}${far?`<span class=&quot;b r1&quot;>Already far from the line</span>`:&quot;&quot;}</span><dl><dt>Line</dt><dd>${nf(s.line)}</dd><dt>Target</dt><dd>${nf(s.tp)} <span class=&quot;mut&quot;>${sg(pc(s.tp))}</span></dd><dt>Fails at</dt><dd>${nf(s.sl)} <span class=&quot;mut&quot;>${sg(pc(s.sl))}</span></dd></dl><span class=&quot;rec&quot;>${rec(s)}</span></button>`}
+function pic(cv,s){const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const r=Math.min(2,devicePixelRatio||1);cv.width=w*r;cv.height=h*r;const c=cv.getContext(&quot;2d&quot;);c.scale(r,r);const K=s.kk,n=K.length+3;let hi=-1/0,lo=1/0;for(const k of K){hi=Math.max(hi,k[1]);lo=Math.min(lo,k[2])}hi=Math.max(hi,s.line);lo=Math.min(lo,s.line);const pd=(hi-lo)*.07||1,X=i=>4+(i+.5)*(w-8)/n,Y=p=>h-(p-lo+pd)/(hi-lo+2*pd)*h,bw=Math.max(1,(w-8)/n*.65);
+ for(let i=0;i<K.length;i++){const k=K[i],u=k[3]>=k[0];c.fillStyle=c.strokeStyle=u?&quot;#1f9e6c&quot;:&quot;#c24453&quot;;c.fillRect(X(i)-.5,Y(k[1]),1,Math.max(1,Y(k[2])-Y(k[1])));c.fillRect(X(i)-bw/2,Math.min(Y(k[0]),Y(k[3])),bw,Math.max(1,Math.abs(Y(k[0])-Y(k[3]))))}
+ c.lineJoin=&quot;round&quot;;if(s.Z.length>1){c.strokeStyle=&quot;#7aa2ff&quot;;c.lineWidth=1.4;c.beginPath();s.Z.forEach((z,i)=>i?c.lineTo(X(z[0]),Y(z[1])):c.moveTo(X(z[0]),Y(z[1])));c.stroke()}
+ c.strokeStyle=&quot;#ffb21e&quot;;c.lineWidth=1.8;for(const l of s.L){c.beginPath();c.moveTo(X(l[0]),Y(l[1]));const e=s.near?K.length+1:l[2];c.lineTo(X(e),Y(l[1]+(l[3]-l[1])*(e-l[0])/((l[2]-l[0])||1)));c.stroke()}
+ if(!s.near){const x=X(s.bi),y=Y(s.line)+(s.up?16:-16),d=s.up?1:-1;c.fillStyle=s.up?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;;c.beginPath();c.moveTo(x,y-9*d);c.lineTo(x-5,y);c.lineTo(x+5,y);c.fill()}}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const s=CUR[e.target.closest(&quot;.c&quot;).dataset.i];if(s)pic(e.target,s[0]);io.unobserve(e.target)}}),{rootMargin:&quot;300px&quot;});
+let sig=&quot;&quot;;
+function status(){const t=F.tf.map(x=>R[x]&amp;&amp;!R[x].part?R[x].at:0),old=Math.min(...t);$(&quot;st&quot;).textContent=prog?`Looking through ${prog.n} coins on ${TFN[prog.tf]}: ${prog.i} done`:why||(old?`Checked ${R[F.tf[0]].n} coins. A new check runs by itself when a candle closes.`:&quot;Starting&quot;);$(&quot;pg&quot;).style.width=prog?prog.i/prog.n*100+&quot;%&quot;:&quot;0&quot;}
+function draw(){const A=list(&quot;done&quot;),B=list(&quot;near&quot;);$(&quot;n1&quot;).textContent=A.length;$(&quot;n2&quot;).textContent=B.length;CUR=(F.v==&quot;near&quot;?B:A).slice(0,120);status();
+ document.querySelectorAll(&quot;[data-v]&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,b.dataset.v==F.v));document.querySelectorAll(&quot;[data-d]&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,b.dataset.d==F.d));document.querySelectorAll(&quot;[data-tf]&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,F.tf.includes(b.dataset.tf)));$(&quot;fv&quot;).classList.toggle(&quot;on&quot;,F.vol);$(&quot;ff&quot;).classList.toggle(&quot;on&quot;,F.fin);$(&quot;fv&quot;).style.display=$(&quot;ff&quot;).style.display=F.v==&quot;near&quot;?&quot;none&quot;:&quot;&quot;;$(&quot;pt&quot;).value=F.p;$(&quot;so&quot;).value=F.so;
+ const g=JSON.stringify([F,CUR.map(q=>q[0].sym+q[0].tf+q[0].time+q[0].name+q[0].st),F.tf.map(t=>R[t]&amp;&amp;!R[t].part&amp;&amp;R[t].at)]);if(g!==sig){sig=g;io.disconnect();$(&quot;l&quot;).innerHTML=CUR.length?CUR.map((q,i)=>card(q[0],q[1],i)).join(&quot;&quot;):`<div class=&quot;em&quot;>${prog||busy?&quot;Looking for patterns…&quot;:F.v==&quot;near&quot;?&quot;No coin is right under its line at the moment with these filters.&quot;:&quot;No fresh breakout with these filters. Try both directions, another timeframe, or turn off Strong volume.&quot;}</div>`;document.querySelectorAll(&quot;#l canvas&quot;).forEach(c=>io.observe(c));table()}else live()}
+function live(){document.querySelectorAll(&quot;#l .c&quot;).forEach(e=>{const q=CUR[e.dataset.i];if(!q)return;const x=state(q[0]);q[1]=x;const p=e.querySelector(&quot;.px&quot;),b=e.querySelector(&quot;.b.s&quot;),t=nf(x.p);if(p.textContent!==t)p.textContent=t;if(b.textContent!==x.t){b.textContent=x.t;b.className=&quot;b s &quot;+x.c}});$(&quot;n1&quot;).textContent=list(&quot;done&quot;).length}
+function table(){let h=&quot;&quot;;for(const tf of F.tf){const r=R[tf];if(!r)continue;for(const n of Object.keys(r.rec).sort()){const g=r.rec[n];if(g[0]<20)continue;const a=g[3]/g[0];h+=`<tr><td>${esc(n)}</td><td>${TFN[tf]}</td><td>${g[0]}</td><td>${Math.round(g[1]/g[0]*100)}%</td><td>${Math.round(g[2]/g[0]*100)}%</td><td style=&quot;color:var(--${a>=0?&quot;up&quot;:&quot;dn&quot;})&quot;>${a>=0?&quot;+&quot;:&quot;&quot;}${a.toFixed(2)}</td></tr>`}}$(&quot;rt&quot;).innerHTML=h?`<table><tr><th>Pattern</th><th>Timeframe</th><th>Cases</th><th>Target</th><th>Failed</th><th>Average result</th></tr>${h}</table>`:&quot;This fills in after the first check.&quot;}
+$(&quot;pt&quot;).innerHTML=`<option value=&quot;all&quot;>All</option>`+Object.keys(SETUP.NAME).map(k=>`<option value=&quot;${k}&quot;>${SETUP.NAME[k][0]==SETUP.NAME[k][1]?SETUP.NAME[k][0]:SETUP.NAME[k].join(&quot; / &quot;)}</option>`).join(&quot;&quot;);
+document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;const d=b.dataset;
+ if(d.i!=null){const q=CUR[d.i];if(!q)return;const s=q[0],dr=s.dr.map(l=>({k:&quot;tl&quot;,c:&quot;#ffb21e&quot;,w:2,s:0,a:{t:l[0],p:l[1]},b:{t:l[2],p:l[3]}}));for(let j=1;j<s.dz.length;j++)dr.push({k:&quot;tl&quot;,c:&quot;#7aa2ff&quot;,w:1,s:0,a:{t:s.dz[j-1][0],p:s.dz[j-1][1]},b:{t:s.dz[j][0],p:s.dz[j][1]}});if(parent!==window)parent.postMessage({t:&quot;coin&quot;,src:&quot;spot&quot;,sym:s.sym,tf:s.tf,dr},&quot;*&quot;);return}
+ if(d.v)F.v=d.v;else if(d.d)F.d=d.d;else if(d.tf){const i=F.tf.indexOf(d.tf);if(i<0)F.tf.push(d.tf);else if(F.tf.length>1)F.tf.splice(i,1);F.tf.sort((a,b)=>MS[a]-MS[b])}else if(b.id==&quot;fv&quot;)F.vol=!F.vol;else if(b.id==&quot;ff&quot;)F.fin=!F.fin;else return;saveF();draw();run()});
+$(&quot;pt&quot;).onchange=e=>{F.p=e.target.value;saveF();draw()};$(&quot;so&quot;).onchange=e=>{F.so=e.target.value;saveF();draw()};
+addEventListener(&quot;message&quot;,e=>{if(e.source===parent&amp;&amp;e.data&amp;&amp;e.data.t==&quot;vis&quot;){const w=VIS;VIS=!!e.data.on;if(VIS&amp;&amp;!w){run();prices()}}});
+document.addEventListener(&quot;visibilitychange&quot;,()=>{if(!document.hidden){run();prices()}});let rz=0;addEventListener(&quot;resize&quot;,()=>{clearTimeout(rz);rz=setTimeout(()=>{sig=&quot;&quot;;draw()},200)});
+draw();run();prices();setInterval(prices,10000);setInterval(run,8000);
+</script></body></html>
+"></iframe>
 <iframe id="f-journal" class="fr" title="Trade Journal" allow="screen-wake-lock" srcdoc="<!DOCTYPE html>
 <html lang=&quot;en&quot;>
 <head>
@@ -9945,7 +10175,7 @@ try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window
 </div>
 <script>
 "use strict";
-const $=s=>document.querySelector(s),S=["monitor","futures","bybit","orderflow","technical","journal"],fr={monitor:$("#f-monitor"),futures:$("#f-futures"),bybit:$("#f-bybit"),orderflow:$("#f-orderflow"),technical:$("#f-technical"),journal:$("#f-journal")};
+const $=s=>document.querySelector(s),S=["monitor","futures","bybit","setups","orderflow","technical","journal"],fr={setups:$("#f-setups"),monitor:$("#f-monitor"),futures:$("#f-futures"),bybit:$("#f-bybit"),orderflow:$("#f-orderflow"),technical:$("#f-technical"),journal:$("#f-journal")};
 // The Futures page is the same scanner switched to Binance perpetuals. It is created from the scanner page on first use,
 // so Binance is not asked for two sets of data at start-up (it loads at start-up only if Futures alerts are switched on)
 const MONS=fr.monitor.dataset.src;
@@ -9986,6 +10216,7 @@ function show(n){
  if(n=="monitor")loadMon();
  if(n=="futures")loadFut();
  if(n=="bybit")loadBy();
+ if(n=="setups"&&!fr.setups.srcdoc)fr.setups.srcdoc=fr.setups.dataset.src;
  if(n=="technical")loadTech();
  if(n=="orderflow")loadOf();
  S.forEach(k=>{fr[k].classList.toggle("on",k==n);$('[data-s="'+k+'"]').classList.toggle("on",k==n)});
@@ -10017,8 +10248,8 @@ window.addEventListener("message",e=>{
  if(d.t=="journal"){go("journal");fr.journal.contentWindow.postMessage(d,"*")}
  if(d.t=="goto")go(d.to);
  if(d.t=="title"&&e.source===fr.technical.contentWindow){chT=String(d.s).slice(0,90);titleShow()}
- if(d.t=="coin"&&typeof d.sym=="string"&&[fr.monitor,fr.futures,fr.bybit].some(f=>f.contentWindow===e.source)){try{sessionStorage["c.deep"]="1"}catch(x){}
-  const m={t:"coin",src:d.src,sym:d.sym};loadTech();if(techLoaded)fr.technical.contentWindow.postMessage(m,"*");else fr.technical.addEventListener("load",()=>fr.technical.contentWindow.postMessage(m,"*"),{once:true});go("technical")}
+ if(d.t=="coin"&&typeof d.sym=="string"&&[fr.monitor,fr.futures,fr.bybit,fr.setups].some(f=>f.contentWindow===e.source)){try{sessionStorage["c.deep"]="1"}catch(x){}
+  const m={t:"coin",src:d.src,sym:d.sym,tf:d.tf,dr:d.dr};loadTech();if(techLoaded)fr.technical.contentWindow.postMessage(m,"*");else fr.technical.addEventListener("load",()=>fr.technical.contentWindow.postMessage(m,"*"),{once:true});go("technical")}
  if(d.t=="side"&&e.source===fr.technical.contentWindow)sbOpen(d.on);
  if(d.t=="zen"&&e.source===fr.technical.contentWindow)document.documentElement.classList.toggle("zen",!!d.on);
 });

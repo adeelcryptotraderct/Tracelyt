@@ -709,7 +709,7 @@ function tabKeep(){const t=TAB.L[TAB.c];if(!t||!K.length||MS.rpOn||MS.msg||sel.s
 function tabCache(){const o=TABC.get(tabK(sel));return o&&Date.now()-o.at<6*36e5?o:null}
 function tabGo(i){const t=TAB.L[i];if(!t||i==TAB.c)return;tabKeep();rpClose();pend=null;TAB.c=i;sel.src=t.src;sel.sym=t.sym;sel.tf=t.tf;saveSel();load(true)}
 function tabNew(){if(TAB.L.length>=TABMAX){toast("You can keep up to "+TABMAX+" tabs. The coin opens in this one.");return}tabKeep();TAB.L.splice(TAB.c+1,0,{src:sel.src,sym:sel.sym,tf:sel.tf});TAB.c++;TAB.fresh=1}
-function tabOpen(src,sym){if(!EX.ok(src)||!okSym(sym))return;rpClose();const i=TAB.L.findIndex(t=>t.src==src&&t.sym==sym);if(i==TAB.c)return;if(i>=0){tabGo(i);return}tabNew();pickSym(src,sym)}
+function tabOpen(src,sym,tf){if(!EX.ok(src)||!okSym(sym))return;tf=TFS.includes(tf)?tf:null;rpClose();const i=TAB.L.findIndex(t=>t.src==src&&t.sym==sym);if(i==TAB.c){if(tf&&sel.tf!=tf){pend=null;sel.tf=tf;saveSel();load()}return}if(i>=0){if(tf){TAB.L[i].tf=tf;const l=TAB.L[i].lay;if(l)l.s[l.a].tf=tf}tabGo(i);return}tabNew();if(tf)sel.tf=tf;pickSym(src,sym)}
 function tabClose(i){if(TAB.L.length<2)return;const cur=i==TAB.c;TABC.delete(tabK(TAB.L[i]));TAB.L.splice(i,1);
  if(!cur){if(i<TAB.c)TAB.c--;tabSave();tabDraw();return}
  const n=Math.min(i,TAB.L.length-1),t=TAB.L[n];TAB.c=n;pend=null;sel.src=t.src;sel.sym=t.sym;sel.tf=t.tf;saveSel();load(true)}
@@ -961,7 +961,7 @@ window.addEventListener("resize",padSoon);padBar();
 // the Learn button: opens the course of the Tracelyt page around this one (it is hidden on this page at the top right, so it lives here)
 if(parent!==window){const lb=$("lrnb");lb.style.display="";lb.addEventListener("click",()=>{try{parent.document.getElementById("lrn").click()}catch(e){}})}
 if(parent!==window){$("mnb").style.display="";$("mnb").addEventListener("click",()=>{try{parent.postMessage({t:"side"},"*")}catch(e){}})}   // inside the Tracelyt page: the button opens its menu (which is hidden here)
-window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="vis"&&e.source===parent){const v=!!d.on;if(v!==VIS){VIS=v;layEach(P=>P.vis(v));if(window.wlVis)wlVis(v);if(v&&visDirty){visDirty=false;paint()}}}else if(d&&d.t=="zenoff"&&zenIs())zenSet(false);else if(d&&d.t=="coin"&&e.source===parent&&typeof d.sym=="string"){tabOpen(String(d.src),d.sym.toUpperCase())}else if(d&&d.t=="fav"){rpFav()}else if(d&&d.t=="key"&&typeof d.k=="string"&&d.k.length==1)EX.typed(d.k)});
+window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="vis"&&e.source===parent){const v=!!d.on;if(v!==VIS){VIS=v;layEach(P=>P.vis(v));if(window.wlVis)wlVis(v);if(v&&visDirty){visDirty=false;paint()}}}else if(d&&d.t=="zenoff"&&zenIs())zenSet(false);else if(d&&d.t=="coin"&&e.source===parent&&typeof d.sym=="string"){tabOpen(String(d.src),d.sym.toUpperCase(),d.tf);if(Array.isArray(d.dr)&&sel.sym==d.sym.toUpperCase()&&sel.src==d.src)try{DR.addSetup(d.dr)}catch(x){console.error(x)}}else if(d&&d.t=="fav"){rpFav()}else if(d&&d.t=="key"&&typeof d.k=="string"&&d.k.length==1)EX.typed(d.k)});
    // the page around the chart asked for the normal view back
 // ---------- chart look: chart type and colours ----------
 const PRESETS=[
