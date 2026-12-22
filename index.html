@@ -5569,6 +5569,13 @@ const far=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,k=6000/Math.max(Math.abs(dx),Math.
 const FONT=&quot;600 11.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;
 function box(c,lines,x,y,col){c.font=FONT;const w=Math.max(...lines.map(t=>c.measureText(t).width))+14,h=lines.length*16+6,bx=Math.max(4,Math.min(G.pw-w-4,x)),by=Math.max(4,Math.min(G.dpb-h-4,y));
  c.setLineDash([]);c.fillStyle=TH.panel;c.fillRect(bx,by,w,h);c.strokeStyle=col;c.lineWidth=1;c.strokeRect(bx+.5,by+.5,w-1,h-1);c.fillStyle=TH.tx;c.textAlign=&quot;left&quot;;lines.forEach((t,i)=>c.fillText(t,bx+7,by+16+i*16))}
+// the numbers of a range tool, like TradingView: a soft box without a frame, just outside the end of the range
+function rbox(c,lines,cx,yT,yB,up){c.font=&quot;500 12px &quot;+TFONT;const w=Math.max(...lines.map(t=>c.measureText(t).width))+18,h=lines.length*17+8,bx=Math.max(4,Math.min(G.pw-w-4,cx-w/2)),by=Math.max(4,Math.min(G.dpb-h-4,up?yT-h-7:yB+7));
+ c.save();c.setLineDash([]);c.shadowColor=&quot;rgba(0,0,0,.35)&quot;;c.shadowBlur=6;c.fillStyle=TH.panel;c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,h,5);else c.rect(bx,by,w,h);c.fill();c.restore();c.fillStyle=TH.tx;c.textAlign=&quot;center&quot;;lines.forEach((t,i)=>c.fillText(t,bx+w/2,by+17+i*17));c.textAlign=&quot;left&quot;}
+const rP=(a,b)=>{const dp=b.p-a.p,m=dp<0?&quot;\u2212&quot;:&quot;&quot;;return m+nf(Math.abs(dp))+&quot; (&quot;+m+(a.p?Math.abs(dp/a.p*100):0).toFixed(2)+&quot;%)&quot;};
+const rT=(a,b)=>{const n=Math.round(tf2i(b.t)-tf2i(a.t));return[(n<0?&quot;\u2212&quot;:&quot;&quot;)+Math.abs(n)+&quot; bars, &quot;+dur(Math.abs(b.t-a.t))].concat(rV(a,b))};
+const rV=(a,b)=>{if(G.fmt&amp;&amp;G.fmt.novol)return[];const i0=Math.max(0,Math.ceil(Math.min(tf2i(a.t),tf2i(b.t))-1e-6)),i1=Math.min(K.length-1,Math.floor(Math.max(tf2i(a.t),tf2i(b.t))+1e-6));let v=0;for(let i=i0;i<=i1;i++)v+=K[i].v||0;return v>0?[&quot;Vol $&quot;+(v>=1e12?(v/1e12).toFixed(2)+&quot;T&quot;:v>=1e9?(v/1e9).toFixed(2)+&quot;B&quot;:v>=1e6?(v/1e6).toFixed(2)+&quot;M&quot;:v>=1e3?(v/1e3).toFixed(2)+&quot;K&quot;:v.toFixed(0))]:[]};
+const aV=(c,x,y0,y)=>{ln(c,x,y0,x,y);const w=y<y0?7:-7;ln(c,x-6,y+w,x,y);ln(c,x+6,y+w,x,y)},aH=(c,y,x0,x)=>{ln(c,x0,y,x,y);const w=x<x0?7:-7;ln(c,x+w,y-6,x,y);ln(c,x+w,y+6,x,y)};
 function tx(c,t,x,y,col,al){c.font=FONT;c.fillStyle=col;c.textAlign=al||&quot;left&quot;;c.fillText(t,x,y);c.textAlign=&quot;left&quot;}
 function poly(c,pts,fill,col,close){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));if(close)c.closePath();if(fill){c.fillStyle=fill;c.fill()}c.stroke()}
 const segsOf=pts=>{const o=[];for(let i=1;i<pts.length;i++)o.push([pts[i-1].x,pts[i-1].y,pts[i].x,pts[i].y]);return o};
@@ -5661,14 +5668,12 @@ def(&quot;elliott&quot;,{n:6,nm:&quot;Elliott impulse wave&quot;,draw(c,P,d){pol
 def(&quot;ellc&quot;,{n:4,nm:&quot;Elliott correction wave&quot;,draw(c,P,d){poly(c,P,null,d.c,false);const nm=[&quot;0&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;];c.font=&quot;700 11px system-ui&quot;;P.forEach((p,i)=>{c.fillStyle=TH.panel;c.strokeStyle=d.c;c.lineWidth=1;c.beginPath();c.arc(p.x,p.y+(i&amp;&amp;P[i-1].y>p.y?-15:15),9,0,6.283);c.fill();c.stroke();c.fillStyle=d.c;c.textAlign=&quot;center&quot;;c.fillText(nm[i],p.x,p.y+(i&amp;&amp;P[i-1].y>p.y?-11:19));c.textAlign=&quot;left&quot;})},segs:P=>segsOf(P)});
 
 // ---------------- measuring ----------------
-def(&quot;prange&quot;,{n:2,nm:&quot;Price range&quot;,draw(c,P,d){const a=P[0],b=P[1],l=Math.min(a.x,b.x),r=Math.max(a.x,b.x),up=b.p>=a.p,cc=up?AP.up:AP.dn,cx=(a.x+b.x)/2;c.fillStyle=rg(cc,fa(d,.15));c.fillRect(l,Math.min(a.y,b.y),Math.max(1,r-l),Math.abs(b.y-a.y));
-   c.strokeStyle=cc;c.lineWidth=1;ln(c,l,a.y,r+1,a.y);ln(c,l,b.y,r+1,b.y);ln(c,cx,a.y,cx,b.y);const w=b.y<a.y?6:-6;ln(c,cx-5,b.y+w,cx,b.y);ln(c,cx+5,b.y+w,cx,b.y);
-   const dp=b.p-a.p,pc=a.p?dp/a.p*100:0,sg=dp>=0?&quot;+&quot;:&quot;-&quot;;box(c,[sg+nf(Math.abs(dp))+&quot; (&quot;+sg+Math.abs(pc).toFixed(2)+&quot;%)&quot;],cx-50,(up?Math.min(a.y,b.y)-26:Math.max(a.y,b.y)+6),cc)},
-  segs(P){const l=Math.min(P[0].x,P[1].x),r=Math.max(P[0].x,P[1].x);return[[l,P[0].y,r,P[0].y],[l,P[1].y,r,P[1].y],[(l+r)/2,P[0].y,(l+r)/2,P[1].y]]},poly:P=>[P[0],{x:P[1].x,y:P[0].y},P[1],{x:P[0].x,y:P[1].y}],fill:1});
-def(&quot;drange&quot;,{n:2,nm:&quot;Date range&quot;,draw(c,P,d){const a=P[0],b=P[1],t=Math.min(a.y,b.y),bt=t+Math.max(40,Math.abs(b.y-a.y)),cy=(t+bt)/2;c.fillStyle=rg(fcol(d),fa(d,.15));c.fillRect(Math.min(a.x,b.x),0,Math.abs(b.x-a.x),G.dpb);
-   c.strokeStyle=d.c;c.lineWidth=1;ln(c,a.x,0,a.x,G.dpb);ln(c,b.x,0,b.x,G.dpb);ln(c,a.x,cy,b.x,cy);const s=b.x>=a.x?-1:1;ln(c,b.x+6*s,cy-5,b.x,cy);ln(c,b.x+6*s,cy+5,b.x,cy);
-   const bars=Math.round(tf2i(b.t)-tf2i(a.t));box(c,[Math.abs(bars)+&quot; bars&quot;,dur(Math.abs(b.t-a.t))],(a.x+b.x)/2-34,cy-40,d.c)},
-  segs:P=>[[P[0].x,0,P[0].x,G.dpb],[P[1].x,0,P[1].x,G.dpb],[P[0].x,(P[0].y+P[1].y)/2,P[1].x,(P[0].y+P[1].y)/2]],poly:P=>[{x:P[0].x,y:0},{x:P[1].x,y:0},{x:P[1].x,y:G.dpb},{x:P[0].x,y:G.dpb}],fill:1,inf:1});
+const rgG=P=>({l:Math.min(P[0].x,P[1].x),r:Math.max(P[0].x,P[1].x),t:Math.min(P[0].y,P[1].y),b:Math.max(P[0].y,P[1].y)}),rgP=P=>[P[0],{x:P[1].x,y:P[0].y},P[1],{x:P[0].x,y:P[1].y}];
+const rgF=(c,d,g)=>{c.setLineDash([]);c.fillStyle=rg(fcol(d),fa(d,.2));c.fillRect(g.l,g.t,Math.max(1,g.r-g.l),Math.max(1,g.b-g.t))};
+def(&quot;prange&quot;,{n:2,nm:&quot;Price range&quot;,draw(c,P,d){const a=P[0],b=P[1],g=rgG(P);rgF(c,d,g);ln(c,g.l,a.y,g.r,a.y);ln(c,g.l,b.y,g.r,b.y);aV(c,(g.l+g.r)/2,a.y,b.y);rbox(c,[rP(a,b)],(g.l+g.r)/2,g.t,g.b,b.y<a.y)},
+  segs(P){const l=Math.min(P[0].x,P[1].x),r=Math.max(P[0].x,P[1].x);return[[l,P[0].y,r,P[0].y],[l,P[1].y,r,P[1].y],[(l+r)/2,P[0].y,(l+r)/2,P[1].y]]},poly:rgP,fill:1});
+def(&quot;drange&quot;,{n:2,nm:&quot;Date range&quot;,draw(c,P,d){const a=P[0],b=P[1],g=rgG(P);rgF(c,d,g);ln(c,a.x,g.t,a.x,g.b);ln(c,b.x,g.t,b.x,g.b);aH(c,(g.t+g.b)/2,a.x,b.x);rbox(c,rT(a,b),(g.l+g.r)/2,g.t,g.b,b.y<a.y)},
+  segs(P){const m=(P[0].y+P[1].y)/2;return[[P[0].x,P[0].y,P[0].x,P[1].y],[P[1].x,P[0].y,P[1].x,P[1].y],[P[0].x,m,P[1].x,m]]},poly:rgP,fill:1});
 
 // ---------------- shapes ----------------
 function rrectPts(P){const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=(P[2].x-a.x)*nx+(P[2].y-a.y)*ny;return[a,b,{x:b.x+nx*w,y:b.y+ny*w},{x:a.x+nx*w,y:a.y+ny*w}]}
@@ -5760,11 +5765,8 @@ def(&quot;sine&quot;,{n:2,nm:&quot;Sine line&quot;,draw(c,P,d){if(Math.abs(P[1].
   segs(P){if(Math.abs(P[1].x-P[0].x)<2)return segsOf(P);const o=[];for(let x=-5;x<G.pw+5;x+=6)o.push([x,sineY(P,x),x+6,sineY(P,x+6)]);return o},inf:1});
 
 // ---------------- measuring: date and price range ----------------
-def(&quot;dpr&quot;,{n:2,nm:&quot;Date and price range&quot;,shape:1,draw(c,P,d){const a=P[0],b=P[1],l=Math.min(a.x,b.x),r=Math.max(a.x,b.x),t=Math.min(a.y,b.y),bt=Math.max(a.y,b.y),up=b.p>=a.p,cc=up?AP.up:AP.dn,cx=(l+r)/2,cy=(t+bt)/2;
-   c.fillStyle=rg(cc,fa(d,.15));c.fillRect(l,t,Math.max(1,r-l),Math.max(1,bt-t));c.strokeStyle=cc;c.lineWidth=1;c.strokeRect(l+.5,t+.5,Math.max(1,r-l)-1,Math.max(1,bt-t)-1);ln(c,cx,a.y,cx,b.y);ln(c,a.x,cy,b.x,cy);
-   const w=b.y<a.y?6:-6,s=b.x>=a.x?-6:6;ln(c,cx-5,b.y+w,cx,b.y);ln(c,cx+5,b.y+w,cx,b.y);ln(c,b.x+s,cy-5,b.x,cy);ln(c,b.x+s,cy+5,b.x,cy);
-   const dp=b.p-a.p,pc=a.p?dp/a.p*100:0,sg=dp>=0?&quot;+&quot;:&quot;-&quot;,bars=Math.round(tf2i(b.t)-tf2i(a.t));box(c,[sg+nf(Math.abs(dp))+&quot; (&quot;+sg+Math.abs(pc).toFixed(2)+&quot;%)&quot;,Math.abs(bars)+&quot; bars · &quot;+dur(Math.abs(b.t-a.t))],cx-62,up?t-44:bt+6,cc)},
-  segs(P){const l=Math.min(P[0].x,P[1].x),r=Math.max(P[0].x,P[1].x),t=Math.min(P[0].y,P[1].y),b=Math.max(P[0].y,P[1].y);return[[l,t,r,t],[r,t,r,b],[r,b,l,b],[l,b,l,t]]},poly:P=>[P[0],{x:P[1].x,y:P[0].y},P[1],{x:P[0].x,y:P[1].y}],fill:1});
+def(&quot;dpr&quot;,{n:2,nm:&quot;Date and price range&quot;,draw(c,P,d){const a=P[0],b=P[1],g=rgG(P);rgF(c,d,g);aV(c,(g.l+g.r)/2,a.y,b.y);aH(c,(g.t+g.b)/2,a.x,b.x);rbox(c,[rP(a,b)].concat(rT(a,b)),(g.l+g.r)/2,g.t,g.b,b.y<a.y)},
+  segs(P){const g=rgG(P);return[[g.l,g.t,g.r,g.t],[g.r,g.t,g.r,g.b],[g.r,g.b,g.l,g.b],[g.l,g.b,g.l,g.t]]},poly:rgP,fill:1});
 
 // ---------------- forecasting and volume ----------------
 def(&quot;fcast&quot;,{n:2,nm:&quot;Forecast&quot;,draw(c,P,d){const a=P[0],b=P[1],an=Math.atan2(b.y-a.y,b.x-a.x),up=b.p>=a.p,cc=up?AP.up:AP.dn;c.setLineDash([6,4]);ln(c,a.x,a.y,b.x,b.y);c.setLineDash([]);c.fillStyle=lcol(d);capAt(c,b.x,b.y,an,10);
@@ -5969,10 +5971,15 @@ const sync=d=>{const T=TOOLS[d.k];if(T)d.a=d.q[T.ai||0]};
 const MAXD=300,HEX=/^#[0-9a-fA-F]{6}$/;
 // your own default look for each tool (&quot;Save as default&quot; in the settings window of a drawing)
 const TPL=(()=>{const o=ST(&quot;c.dtpl&quot;,{});return o&amp;&amp;typeof o==&quot;object&quot;&amp;&amp;!Array.isArray(o)?o:{}})();
-const TKEYS=[&quot;c&quot;,&quot;w&quot;,&quot;s&quot;,&quot;lo&quot;,&quot;fc&quot;,&quot;fa&quot;,&quot;fb&quot;,&quot;bd&quot;,&quot;bc&quot;,&quot;el&quot;,&quot;er&quot;,&quot;c1&quot;,&quot;c2&quot;,&quot;lp&quot;,&quot;lm&quot;,&quot;st&quot;,&quot;lb&quot;,&quot;tc&quot;,&quot;ts&quot;,&quot;tb&quot;,&quot;ti&quot;,&quot;th&quot;,&quot;tv&quot;,&quot;fv&quot;,&quot;fl&quot;,&quot;fw&quot;,&quot;fs&quot;,&quot;lw&quot;,&quot;ls&quot;,&quot;fvl&quot;,&quot;fpr&quot;,&quot;fbp&quot;,&quot;rv&quot;,&quot;md&quot;,&quot;dvu&quot;,&quot;dvl&quot;,&quot;rbs&quot;,&quot;rus&quot;,&quot;rls&quot;,&quot;rcb&quot;,&quot;rcu&quot;,&quot;rcl&quot;,&quot;rr&quot;,&quot;pc1&quot;,&quot;pc2&quot;,&quot;lc&quot;,&quot;acc&quot;,&quot;rk&quot;,&quot;pcm&quot;,&quot;ft&quot;,&quot;ext&quot;,&quot;lvOn&quot;,&quot;rows&quot;];
+const TKEYS=[&quot;c&quot;,&quot;w&quot;,&quot;s&quot;,&quot;lo&quot;,&quot;fc&quot;,&quot;fa&quot;,&quot;fb&quot;,&quot;bd&quot;,&quot;bc&quot;,&quot;el&quot;,&quot;er&quot;,&quot;c1&quot;,&quot;c2&quot;,&quot;lp&quot;,&quot;lm&quot;,&quot;st&quot;,&quot;lb&quot;,&quot;tc&quot;,&quot;ts&quot;,&quot;tb&quot;,&quot;ti&quot;,&quot;th&quot;,&quot;tv&quot;,&quot;fv&quot;,&quot;fl&quot;,&quot;fw&quot;,&quot;fs&quot;,&quot;lw&quot;,&quot;ls&quot;,&quot;fvl&quot;,&quot;fpr&quot;,&quot;fbp&quot;,&quot;rv&quot;,&quot;md&quot;,&quot;dvu&quot;,&quot;dvl&quot;,&quot;rbs&quot;,&quot;rus&quot;,&quot;rls&quot;,&quot;rcb&quot;,&quot;rcu&quot;,&quot;rcl&quot;,&quot;rr&quot;,&quot;pc1&quot;,&quot;pc2&quot;,&quot;lc&quot;,&quot;acc&quot;,&quot;rk&quot;,&quot;pcm&quot;,&quot;ash&quot;,&quot;ft&quot;,&quot;ext&quot;,&quot;lvOn&quot;,&quot;rows&quot;];
 const tplKey=d=>d.k==&quot;brush&quot;&amp;&amp;d.hi?&quot;hilite&quot;:d.k;
 const cp_=v=>JSON.parse(JSON.stringify(v));
 function tplApply(d){const o=TPL[tplKey(d)];if(!o||typeof o!=&quot;object&quot;)return;for(const k of TKEYS)if(o[k]!=null)d[k]=cp_(o[k])}
+// the first look of a tool, like TradingView (blue lines, purple rectangle ...). After that every tool remembers its own last look, so a red rectangle does not turn the next trendline red
+const DEF={rect:{c:&quot;#9c27b0&quot;,w:1},ell:{c:&quot;#f23645&quot;},circ:{c:&quot;#ff9800&quot;},tri3:{c:&quot;#ff9800&quot;},rrect:{c:&quot;#4caf50&quot;},arc:{c:&quot;#e91e63&quot;},polyl:{c:&quot;#00bcd4&quot;},fib:{c:&quot;#787b86&quot;}};
+const LAST=(()=>{const o=ST(&quot;c.dlast&quot;,{});return o&amp;&amp;typeof o==&quot;object&quot;&amp;&amp;!Array.isArray(o)?o:{}})();
+function look(d){Object.assign(d,{c:PAL[0],w:2,s:0},DEF[d.k]||{});const o=LAST[tplKey(d)];if(o&amp;&amp;typeof o==&quot;object&quot;)for(const k of TKEYS)if(o[k]!=null)d[k]=cp_(o[k])}
+function remember(d,ks){if(d.tmp)return;const t=tplKey(d),o=LAST[t]&amp;&amp;typeof LAST[t]==&quot;object&quot;?LAST[t]:{};let n=0;for(const k of ks)if(TKEYS.includes(k)){if(d[k]==null)delete o[k];else o[k]=cp_(d[k]);n++}if(n){LAST[t]=o;SV(&quot;c.dlast&quot;,LAST)}}
 const S0=Object.assign({magnet:true,keep:false,lock:false,c:PAL[0],w:2,s:0,emo:&quot;⭐&quot;},ST(&quot;c.set&quot;,{}));
 if(typeof S0.emo!=&quot;string&quot;||!S0.emo||S0.emo.length>8)S0.emo=&quot;⭐&quot;;
 if(!HEX.test(S0.c)||S0.c==&quot;#4cc9f0&quot;)S0.c=PAL[0];   // the old default cyan is replaced by the new default blue
@@ -5992,7 +5999,7 @@ function ok(d){const f=a=>a&amp;&amp;num(a.t)&amp;&amp;num(a.p);if(!d||!(KINDS[d
  if(TOOLS[d.k])return Array.isArray(d.q)&amp;&amp;(TOOLS[d.k].vn?d.q.length>=2&amp;&amp;d.q.length<=MAXV:d.q.length==TOOLS[d.k].n)&amp;&amp;d.q.every(f);
  if(d.k==&quot;brush&quot;)return Array.isArray(d.pts)&amp;&amp;d.pts.length>1&amp;&amp;d.pts.every(q=>Array.isArray(q)&amp;&amp;num(q[0])&amp;&amp;num(q[1]));
  return f(d.a)&amp;&amp;(!TWO[d.k]||f(d.b))&amp;&amp;(d.k!=&quot;chan&quot;||num(d.o))&amp;&amp;(d.k!=&quot;pos&quot;||num(d.sp))}
-const BOOLK=[&quot;bd&quot;,&quot;fb&quot;,&quot;el&quot;,&quot;er&quot;,&quot;c1&quot;,&quot;c2&quot;,&quot;lp&quot;,&quot;lm&quot;,&quot;st&quot;,&quot;lb&quot;,&quot;tb&quot;,&quot;ti&quot;,&quot;fl&quot;,&quot;fvl&quot;,&quot;fpr&quot;,&quot;rv&quot;,&quot;md&quot;,&quot;rbs&quot;,&quot;rus&quot;,&quot;rls&quot;,&quot;rr&quot;,&quot;pcm&quot;],HEXK=[&quot;fc&quot;,&quot;bc&quot;,&quot;tc&quot;,&quot;pc1&quot;,&quot;pc2&quot;,&quot;lc&quot;,&quot;rcb&quot;,&quot;rcu&quot;,&quot;rcl&quot;];
+const BOOLK=[&quot;bd&quot;,&quot;fb&quot;,&quot;el&quot;,&quot;er&quot;,&quot;c1&quot;,&quot;c2&quot;,&quot;lp&quot;,&quot;lm&quot;,&quot;st&quot;,&quot;lb&quot;,&quot;tb&quot;,&quot;ti&quot;,&quot;fl&quot;,&quot;fvl&quot;,&quot;fpr&quot;,&quot;rv&quot;,&quot;md&quot;,&quot;rbs&quot;,&quot;rus&quot;,&quot;rls&quot;,&quot;rr&quot;,&quot;pcm&quot;,&quot;ash&quot;],HEXK=[&quot;fc&quot;,&quot;bc&quot;,&quot;tc&quot;,&quot;pc1&quot;,&quot;pc2&quot;,&quot;lc&quot;,&quot;rcb&quot;,&quot;rcu&quot;,&quot;rcl&quot;];
 const NUMK={lo:[0,1,0],fa:[0,1,0],th:[0,2,1],tv:[0,2,1],ts:[8,60,1],fs:[0,2,1],fw:[1,6,1],lw:[1,6,1],ls:[0,2,1],fbp:[0,1,1],dvu:[.1,10,0],dvl:[.1,10,0],acc:[0,1e9,0],rk:[0,100,0],ft:[10,64,1],pd:[-1,1,1],rows:[8,60,1]};
 function clean(d){d.id=String(d.id||nid());if(!HEX.test(d.c))d.c=PAL[0];d.w=Number.isInteger(d.w)&amp;&amp;d.w>=1&amp;&amp;d.w<=8?d.w:2;d.s=[0,1,2].includes(d.s)?d.s:0;
  for(const k of BOOLK)if(typeof d[k]!=&quot;boolean&quot;)delete d[k];for(const k of HEXK)if(!HEX.test(d[k]||&quot;&quot;))delete d[k];
@@ -6023,7 +6030,7 @@ function hnd(d){if(TOOLS[d.k]){const o={};pts(d).forEach((p,i)=>{o[i]=[p.x,p.y]}
  const x1=X(d.a),y1=Y(d.a);
  if(d.k==&quot;tl&quot;||d.k==&quot;ray&quot;||d.k==&quot;meas&quot;||d.k==&quot;fib&quot;||d.k==&quot;arrow&quot;)return{a:[x1,y1],b:[X(d.b),Y(d.b)]};
  if(d.k==&quot;chan&quot;){const x2=X(d.b),y2=Y(d.b),dy=gy(d.a.p+d.o)-y1;return{a:[x1,y1],b:[x2,y2],c:[(x1+x2)/2,(y1+y2)/2+dy]}}
- if(d.k==&quot;pos&quot;){const x2=X(d.b),cx=(x1+x2)/2;return{a:[x1,y1],b:[cx,gy(d.b.p)],s:[cx,gy(d.sp)],w:[x2,y1]}}   // like TradingView: the target and the stop move up and down from the middle of their edge, the right end of the entry line makes the box wider or narrower
+ if(d.k==&quot;pos&quot;){return{a:[x1,y1],b:[x1,gy(d.b.p)],s:[x1,gy(d.sp)],w:[X(d.b),y1]}}   // like TradingView: the target and the stop move up and down from the left corners, the right end of the entry line makes the box wider or narrower
  if(d.k==&quot;rect&quot;){const x2=X(d.b),y2=Y(d.b),o={a:[x1,y1],b:[x2,y2],c:[x1,y2],d:[x2,y1]},l=Math.min(x1,x2),r=Math.max(x1,x2),t=Math.min(y1,y2),b=Math.max(y1,y2);
   // the middle of each side: pull the stretch handle from that side only (kept inside the picture, so it can be reached when the rectangle is wider than the screen)
   const vx=(Math.max(l,0)+Math.min(r,G.pw))/2,vy=(Math.max(t,0)+Math.min(b,G.dpb))/2;
@@ -6054,26 +6061,29 @@ function pick(x,y,t){const s=D.find(d=>d.id==sel);
 
 // ---- drawing
 function ln(c,x1,y1,x2,y2){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
-function dot(c,x,y,col){c.setLineDash([]);c.fillStyle=TH.bg;c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.arc(x,y,4.5,0,6.283);c.fill();c.stroke()}
+// the handles of a selected drawing, like TradingView: always blue with the chart colour inside. A round one moves a point, a square one (sq) moves only up and down or only sideways
+function dot(c,x,y,col,q){c.setLineDash([]);c.fillStyle=TH.bg;c.strokeStyle=&quot;#2962ff&quot;;c.lineWidth=1.8;c.beginPath();if(q&amp;&amp;c.roundRect)c.roundRect(x-5,y-5,10,10,2.5);else c.arc(x,y,5,0,6.283);c.fill();c.stroke()}
+const sq=(c,x,y)=>dot(c,x,y,0,1);
 function dur(ms){const m=Math.round(ms/6e4);if(m<60)return m+&quot;m&quot;;const h=Math.floor(m/60);if(h<48)return h+&quot;h &quot;+(m%60)+&quot;m&quot;;return Math.floor(h/24)+&quot;d &quot;+(h%24)+&quot;h&quot;}
 function lab(c,t,x,y,col){c.font=&quot;600 11.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const w=c.measureText(t).width+12,bx=Math.max(4,Math.min(G.pw-w-4,x-w/2)),by=Math.max(4,Math.min(G.dpb-22,y));
  c.fillStyle=TH.panel;c.fillRect(bx,by,w,18);c.strokeStyle=col;c.lineWidth=1;c.setLineDash([]);c.strokeRect(bx+.5,by+.5,w-1,17);c.fillStyle=col;c.textAlign=&quot;left&quot;;c.fillText(t,bx+6,by+13)}
 // the coloured tag of a position (target, stop, risk to reward): solid colour with white text
-function pill(c,t,x,y,bg,fg){c.font=&quot;600 11.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const w=c.measureText(t).width+14,bx=Math.max(4,Math.min(G.pw-w-4,x-w/2)),by=Math.max(4,Math.min(G.dpb-22,y));
+function pill(c,t,x,y,bg,fg){c.font=&quot;500 12px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const w=c.measureText(t).width+14,bx=Math.max(4,Math.min(G.pw-w-4,x-w/2)),by=Math.max(4,Math.min(G.dpb-22,y));
  c.setLineDash([]);c.fillStyle=bg;c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,18,4);else c.rect(bx,by,w,18);c.fill();c.fillStyle=fg;c.textAlign=&quot;left&quot;;c.fillText(t,bx+7,by+13)}
 // what the position did on the candles under the box, like TradingView: it opens on the first candle that touches the entry price,
 // and closes at the target or at the stop (when one candle touches both, the stop comes first) or at the right edge of the box. Until then it is open at the live price.
 // st: wait (the entry price was not touched yet), open, target, stop, end (the box ended first); i0 / i: the candle it opened on / the last one it lived on
-function posRun(d){const en=d.a.p,tg=d.b.p,sp=d.sp,lg=tg>=en,no={st:&quot;wait&quot;,px:en};
+function posRun(d){const en=d.a.p,tg=d.b.p,sp=d.sp,lg=tg>=en,no={st:&quot;wait&quot;,px:en};   // entry not touched: like TradingView it still counts from the entry to the last close in the box
  if(!K.length)return no;
  const p=Math.floor(tf2i(d.a.t)+1e-6),q=Math.floor(tf2i(d.b.t)+1e-6),a=Math.max(0,Math.min(p,q)),r=Math.max(p,q),b=Math.min(K.length-1,r);
  let i0=-1;for(let i=a;i<=b;i++){const k=K[i],o=i>a?K[i-1].c:k.o;if(Math.min(k.l,o)<=en&amp;&amp;Math.max(k.h,o)>=en){i0=i;break}}
+ if(b>=a)no.px=K[b].c;
  if(i0<0)return no;
  for(let i=i0+1;i<=b;i++){const k=K[i];
   if(lg){if(k.l<=sp)return{st:&quot;stop&quot;,px:sp,i0,i};if(k.h>=tg)return{st:&quot;target&quot;,px:tg,i0,i}}
   else{if(k.h>=sp)return{st:&quot;stop&quot;,px:sp,i0,i};if(k.l<=tg)return{st:&quot;target&quot;,px:tg,i0,i}}}
  return{st:r<K.length-1?&quot;end&quot;:&quot;open&quot;,px:K[b].c,i0,i:b}}
-function drawGen(c,d,s,h){const T=TOOLS[d.k],P=pts(d);c.save();c.lineCap=&quot;round&quot;;c.lineJoin=&quot;round&quot;;c.strokeStyle=T.shape&amp;&amp;d.bd===false?&quot;rgba(0,0,0,0)&quot;:lcol(d);c.lineWidth=d.w+(s||h?.6:0);c.setLineDash(dsh(d.s));
+function drawGen(c,d,s,h){const T=TOOLS[d.k],P=pts(d);c.save();c.lineCap=&quot;round&quot;;c.lineJoin=&quot;round&quot;;c.strokeStyle=T.shape&amp;&amp;d.bd===false?&quot;rgba(0,0,0,0)&quot;:lcol(d);c.lineWidth=d.w;c.setLineDash(dsh(d.s));
  try{T.draw(c,P,d,{show:s||h});c.setLineDash([]);lbDraw(c,d)}catch(e){}
  if(s||h){c.setLineDash([]);for(const p of P)dot(c,p.x,p.y,d.c)}c.restore()}
 // the Fib retracement: where it starts and ends along the time axis
@@ -6085,7 +6095,7 @@ function chanG(d){const x1=X(d.a),y1=Y(d.a),x2=X(d.b),y2=Y(d.b),dy=gy(d.a.p+d.o)
  return{x1,y1,x2,y2,dy,xl,yl,xr,yr}}
 const fq=q=>q>=100?q.toFixed(0):q>=1?q.toFixed(2):q.toFixed(4);
 const money=v=>(v<0?&quot;-&quot;:&quot;&quot;)+&quot;$&quot;+Math.abs(v).toFixed(2);
-function drawOne(c,d,s,h){const k=d.k;if(TOOLS[k])return drawGen(c,d,s,h);c.save();c.lineCap=&quot;round&quot;;c.lineJoin=&quot;round&quot;;c.strokeStyle=lcol(d);c.lineWidth=d.w+(s||h?.6:0);c.setLineDash(dsh(d.s));
+function drawOne(c,d,s,h){const k=d.k;if(TOOLS[k])return drawGen(c,d,s,h);c.save();c.lineCap=&quot;round&quot;;c.lineJoin=&quot;round&quot;;c.strokeStyle=lcol(d);c.lineWidth=d.w;c.setLineDash(dsh(d.s));
  const show=s||h;
  if(k==&quot;hl&quot;){const y=Y(d.a);ln(c,0,y,G.pw,y);if(s)dot(c,G.pw*.5,y,d.c)}
  else if(k==&quot;vl&quot;){const x=X(d.a);ln(c,x,0,x,G.dpb);if(s)dot(c,x,G.dpb*.5,d.c)}
@@ -6093,12 +6103,12 @@ function drawOne(c,d,s,h){const k=d.k;if(TOOLS[k])return drawGen(c,d,s,h);c.save
  else if(k==&quot;rect&quot;){const x1=X(d.a),y1=Y(d.a),x2=X(d.b),y2=Y(d.b),l=d.el?-400:Math.min(x1,x2),r=d.er?G.pw+400:Math.max(x1,x2),t=Math.min(y1,y2),hh=Math.abs(y2-y1);
   c.fillStyle=rgba(fcol(d),fa(d,.2));c.fillRect(l,t,r-l,hh);if(d.bd!==false)c.strokeRect(l,t,r-l,hh);
   if(show){if(d.bd===false){c.save();c.strokeStyle=rgba(d.c,.55);c.lineWidth=1;c.setLineDash([4,4]);c.strokeRect(l+.5,t+.5,r-l-1,hh-1);c.restore()}   // the border is switched off: a thin dotted outline shows where the rectangle is while you work on it
-   c.setLineDash([]);const H=hnd(d);for(const q in H)dot(c,H[q][0],H[q][1],d.c)}}
+   c.setLineDash([]);const H=hnd(d);for(const q in H)dot(c,H[q][0],H[q][1],0,q.length>1)}}
  else if(k==&quot;fib&quot;){const FIB=fibLv(d),x1=X(d.a),y1=Y(d.a),x2=X(d.b),y2=Y(d.b),xe=fibX(d),xl=xe[0],xr=xe[1],ys=FIB.map(l=>gy(fibP(d,l[0])));
   if(d.fb!==false)for(let i=0;i<FIB.length-1;i++){c.fillStyle=rgba(FIB[i][1],fa(d,.12));c.fillRect(xl,Math.min(ys[i],ys[i+1]),xr-xl,Math.abs(ys[i+1]-ys[i]))}
   c.setLineDash(dsh(d.ls||0));c.font=&quot;600 10.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;
-  FIB.forEach((l,i)=>{c.strokeStyle=hexRgba(l[1],lca(d));c.lineWidth=(d.lw||1)+(show?.5:0);ln(c,xl,ys[i],xr,ys[i]);const tx=flab(d,l[0],fibP(d,l[0]));
-   if(tx){c.fillStyle=l[1];if(d.fbp==1){c.textAlign=&quot;right&quot;;c.fillText(tx,Math.min(xr,G.pw)-4,ys[i]-3)}else{c.textAlign=&quot;left&quot;;c.fillText(tx,Math.max(xl,0)+4,ys[i]-3)}}});
+  FIB.forEach((l,i)=>{c.strokeStyle=hexRgba(l[1],lca(d));c.lineWidth=d.lw||1;ln(c,xl,ys[i],xr,ys[i]);const tx=flab(d,l[0],fibP(d,l[0]));
+   if(tx){c.fillStyle=l[1];if(d.fbp==1){const o=xr+7+c.measureText(tx).width;c.textAlign=&quot;right&quot;;if(o<=G.pw-2)c.fillText(tx,o,ys[i]+4);else c.fillText(tx,Math.min(xr,G.pw)-4,ys[i]-3)}else{const o=xl-c.measureText(tx).width-7;c.textAlign=&quot;left&quot;;if(o>=2)c.fillText(tx,o,ys[i]+4);else c.fillText(tx,Math.max(xl,0)+4,ys[i]-3)}}});
   c.textAlign=&quot;left&quot;;
   if(d.fl!==false){c.strokeStyle=d.c;c.lineWidth=d.fw||1;c.setLineDash(dsh(d.fs==null?1:d.fs));ln(c,x1,y1,x2,y2)}c.setLineDash([]);
   if(show){dot(c,x1,y1,d.c);dot(c,x2,y2,d.c)}}
@@ -6114,30 +6124,28 @@ function drawOne(c,d,s,h){const k=d.k;if(TOOLS[k])return drawGen(c,d,s,h);c.save
  else if(k==&quot;chan&quot;){const g=chanG(d),dy=g.dy;
   c.fillStyle=rgba(fcol(d),fa(d,.1));c.beginPath();c.moveTo(g.xl,g.yl);c.lineTo(g.xr,g.yr);c.lineTo(g.xr,g.yr+dy);c.lineTo(g.xl,g.yl+dy);c.closePath();c.fill();
   ln(c,g.xl,g.yl,g.xr,g.yr);ln(c,g.xl,g.yl+dy,g.xr,g.yr+dy);if(dfl(d,&quot;md&quot;)){c.save();c.lineWidth=1;c.setLineDash([5,5]);ln(c,g.xl,g.yl+dy/2,g.xr,g.yr+dy/2);c.restore()}
-  if(show){c.setLineDash([]);dot(c,g.x1,g.y1,d.c);dot(c,g.x2,g.y2,d.c);dot(c,(g.x1+g.x2)/2,(g.y1+g.y2)/2+dy,d.c)}}
+  if(show){c.setLineDash([]);dot(c,g.x1,g.y1,d.c);dot(c,g.x2,g.y2,d.c);sq(c,(g.x1+g.x2)/2,(g.y1+g.y2)/2+dy)}}
  else if(k==&quot;pos&quot;){const xa=X(d.a),xb=X(d.b),x1=Math.min(xa,xb),x2=Math.max(xa,xb),ye=Y(d.a),yt=gy(d.b.p),ys=gy(d.sp),en=d.a.p,tg=d.b.p,sp=d.sp,risk=Math.abs(en-sp),rew=Math.abs(tg-en),rr=risk>0?rew/risk:0,cx=(x1+x2)/2,pc=v=>Math.abs(v/en*100).toFixed(2)+&quot;%&quot;,lg=tg>=en;
   const cg=HEX.test(d.pc1||&quot;&quot;)?d.pc1:AP.up,cr=HEX.test(d.pc2||&quot;&quot;)?d.pc2:AP.dn,cl=HEX.test(d.lc||&quot;&quot;)?d.lc:&quot;#787b86&quot;,fp=fa(d,.2),acc=d.acc==null?1000:d.acc,rk=d.rk==null?1:d.rk,qty=acc>0&amp;&amp;rk>0&amp;&amp;risk>0?acc*rk/100/risk:0,pr=posRun(d);
-  const R5=v=>Math.round(v)+.5;
   c.setLineDash([]);
-  // like TradingView: two soft coloured boxes without a frame, a line at the target, at the stop and at the entry
+  // like TradingView: two soft coloured boxes without a frame, and only the entry has a line
   c.fillStyle=rgba(cg,fp);c.fillRect(x1,Math.min(ye,yt),x2-x1,Math.abs(yt-ye));
   c.fillStyle=rgba(cr,fp);c.fillRect(x1,Math.min(ye,ys),x2-x1,Math.abs(ys-ye));
   // the way the price has gone since the entry: a stronger box from the entry to the live (or closing) price, and a dashed line between the two
   if(pr.i0!=null){const px=lg?Math.max(sp,Math.min(tg,pr.px)):Math.min(sp,Math.max(tg,pr.px)),xs=Math.max(x1,Math.min(x2,gx(pr.i0))),xe=Math.max(xs,Math.min(x2,gx(pr.i))),yp=gy(px),wn=lg?px>=en:px<=en;
-   c.fillStyle=rgba(wn?cg:cr,Math.min(.6,fp*1.4));c.fillRect(xs,Math.min(ye,yp),xe-xs,Math.abs(yp-ye));
-   c.save();c.setLineDash([5,4]);c.lineWidth=1.2;c.strokeStyle=TH.light?&quot;#5d606b&quot;:&quot;#b2b5be&quot;;ln(c,xs,ye,xe,yp);c.restore()}
-  c.lineWidth=1;c.strokeStyle=cg;ln(c,x1,R5(yt),x2,R5(yt));c.strokeStyle=cr;ln(c,x1,R5(ys),x2,R5(ys));
-  c.strokeStyle=cl;c.lineWidth=show?1.5:1;ln(c,x1,R5(ye),x2,R5(ye));
-  // the target tag sits inside the green box at its far edge, the stop tag inside the red box at its far edge
-  pill(c,&quot;Target: &quot;+nf(tg)+&quot; (&quot;+pc(tg-en)+&quot;)&quot;+(qty?&quot;, Amount: &quot;+money(qty*rew):&quot;&quot;),cx,lg?yt+5:yt-23,cg,&quot;#ffffff&quot;);
-  pill(c,&quot;Stop: &quot;+nf(sp)+&quot; (&quot;+pc(sp-en)+&quot;)&quot;+(qty?&quot;, Amount: &quot;+money(qty*risk):&quot;&quot;),cx,lg?ys-23:ys+5,cr,&quot;#ffffff&quot;);
-  // one box with the numbers of the position, inside the target box next to the entry line
-  {const dir=lg?1:-1,pl=(pr.px-en)*dir,t1=(pr.st==&quot;open&quot;||pr.st==&quot;wait&quot;?&quot;Open&quot;:&quot;Closed&quot;)+&quot; P&amp;L: &quot;+(qty?(pl>=0?&quot;+&quot;:&quot;-&quot;)+money(Math.abs(pl*qty)).replace(&quot;-&quot;,&quot;&quot;):(pl>=0?&quot;+&quot;:&quot;-&quot;)+pc(pl))+(qty?&quot;, Qty: &quot;+fq(qty):&quot;&quot;),t2=&quot;Risk/Reward Ratio: &quot;+rr.toFixed(2);
-   c.font=&quot;600 11.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const w=Math.max(c.measureText(t1).width,c.measureText(t2).width)+16,h=36,bx=Math.max(4,Math.min(G.pw-w-4,cx-w/2));
-   let by=lg?ye-6-h:ye+6;by=Math.max(4,Math.min(G.dpb-h-4,by));
-   c.fillStyle=pr.st==&quot;target&quot;?cg:pr.st==&quot;stop&quot;?cr:cl;c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,h,4);else c.rect(bx,by,w,h);c.fill();
-   c.fillStyle=&quot;#ffffff&quot;;c.textAlign=&quot;left&quot;;c.fillText(t1,bx+8,by+15);c.fillText(t2,bx+8,by+29)}
-  if(show){dot(c,xa,ye,cl);dot(c,cx,yt,cg);dot(c,cx,ys,cr);dot(c,xb,ye,cl)}}
+   c.fillStyle=rgba(wn?cg:cr,Math.min(.6,fp*1.2));c.fillRect(xs,Math.min(ye,yp),xe-xs,Math.abs(yp-ye));
+   c.save();c.setLineDash([5,4]);c.lineWidth=1;c.strokeStyle=TH.light?&quot;#787b86&quot;:&quot;#b2b5be&quot;;ln(c,xs,ye,xe,yp);c.restore()}
+  c.strokeStyle=cl;c.lineWidth=1;ln(c,x1,Math.round(ye)+.5,x2,Math.round(ye)+.5);
+  // the numbers: only while the pointer is over the position or it is selected (or always, when that is switched on in its settings), so the candles stay readable
+  if(show||d.ash){const pl=(pr.px-en)*(lg?1:-1),am=v=>money(v).replace(&quot;$&quot;,&quot;&quot;),up=y=>y-20,dn=y=>y+2,cp=!!d.pcm;
+   const lab2=(n,v,a)=>cp?nf(v)+&quot; (&quot;+pc(v)+&quot;)&quot;+(qty?&quot; &quot;+am(a):&quot;&quot;):n+&quot;: &quot;+nf(v)+&quot; (&quot;+pc(v)+&quot;)&quot;+(qty?&quot;, Amount: &quot;+am(a):&quot;&quot;);
+   pill(c,lab2(&quot;Target&quot;,rew,acc+qty*rew),cx,lg?up(yt):dn(yt),cg,&quot;#ffffff&quot;);
+   pill(c,lab2(&quot;Stop&quot;,risk,acc-qty*risk),cx,lg?dn(ys):up(ys),cr,&quot;#ffffff&quot;);
+   const cls=pr.st==&quot;target&quot;||pr.st==&quot;stop&quot;,sg=pl<0?&quot;\u2212&quot;:&quot;&quot;,t1=cp?sg+nf(Math.abs(pl))+(qty?&quot; ~ &quot;+fq(qty):&quot;&quot;):(cls?&quot;Closed&quot;:&quot;Open&quot;)+&quot; P&amp;L: &quot;+sg+nf(Math.abs(pl))+(qty?&quot;, Qty: &quot;+fq(qty):&quot;&quot;),t2=(cp?&quot;&quot;:&quot;Risk/reward ratio: &quot;)+String(+rr.toFixed(2));
+   c.font=&quot;500 12px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const w=Math.max(c.measureText(t1).width,c.measureText(t2).width)+14,h=34,bx=Math.max(4,Math.min(G.pw-w-4,cx-w/2)),by=Math.max(4,Math.min(G.dpb-h-4,ye-h/2));
+   c.fillStyle=pl>=0?cg:cr;c.strokeStyle=&quot;#ffffff&quot;;c.lineWidth=1;c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,h,4);else c.rect(bx,by,w,h);c.fill();c.stroke();
+   c.fillStyle=&quot;#ffffff&quot;;c.textAlign=&quot;center&quot;;c.fillText(t1,bx+w/2,by+14);c.fillText(t2,bx+w/2,by+28);c.textAlign=&quot;left&quot;}
+  if(show){dot(c,xa,ye);sq(c,xa,yt);sq(c,xa,ys);sq(c,xb,ye)}}
  else if(k==&quot;brush&quot;){const P=d.pts.map(q=>[gx(tf2i(q[0])),gy(q[1])]);if(d.hi)c.strokeStyle=d.c;c.beginPath();c.moveTo(P[0][0],P[0][1]);
   for(let i=1;i<P.length-1;i++)c.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);c.lineTo(P[P.length-1][0],P[P.length-1][1]);if(d.hi){c.globalAlpha=typeof d.lo==&quot;number&quot;?d.lo:.32;c.lineWidth=d.w*6+6}c.stroke();c.globalAlpha=1;
   if(show){let l=1e9,r=-1e9,t=1e9,b=-1e9;for(const q of P){l=Math.min(l,q[0]);r=Math.max(r,q[0]);t=Math.min(t,q[1]);b=Math.max(b,q[1])}c.setLineDash([4,4]);c.lineWidth=1;c.strokeStyle=d.c;c.strokeRect(l-4,t-4,r-l+8,b-t+8)}}
@@ -6154,11 +6162,19 @@ function vis(d){const k=d.k,TG=TOOLS[k];if((k==&quot;tl&quot;||k==&quot;arrow&qu
  return!(Math.max(y1,y2,y1+dy,y2+dy)<-10||Math.min(y1,y2,y1+dy,y2+dy)>G.ph+10)}
 function draw(c){if(hidden||!K.length||!G.pw)return;for(const d of D)if(usable(d)&amp;&amp;(d.id==sel||vis(d)))drawOne(c,d,d.id==sel,d.id==hot&amp;&amp;!act);
  if(act&amp;&amp;act.type==&quot;zoom&quot;){c.save();c.fillStyle=&quot;rgba(255,138,42,.12)&quot;;c.strokeStyle=&quot;#ff8a2a&quot;;c.lineWidth=1.5;c.setLineDash([5,4]);const l=Math.min(act.x0,act.x1),t=Math.min(act.y0,act.y1);c.fillRect(l,t,Math.abs(act.x1-act.x0),Math.abs(act.y1-act.y0));c.strokeRect(l+.5,t+.5,Math.abs(act.x1-act.x0),Math.abs(act.y1-act.y0));c.restore()}}
-// price tags on the right axis: every horizontal line, and the points of the drawing you have selected or point at
-function tags(c){if(hidden||!K.length||!G.pw)return;c.save();c.font=&quot;700 10.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;c.textAlign=&quot;left&quot;;
- for(const d of D){if(!usable(d))continue;const s=d.id==sel||d.id==hot&amp;&amp;!act,cl=d.k==&quot;meas&quot;?&quot;#8b97b8&quot;:d.c,TG=TOOLS[d.k];let pts=TG?(TG.tag||s?d.q.filter((_,i)=>TG.tag?i==0:true).map(q=>[q.p,cl]):[]):d.k==&quot;hl&quot;?[[d.a.p,cl]]:s&amp;&amp;d.k==&quot;pos&quot;?[[d.a.p,HEX.test(d.lc||&quot;&quot;)?d.lc:&quot;#8b97b8&quot;],[d.b.p,HEX.test(d.pc1||&quot;&quot;)?d.pc1:AP.up],[d.sp,HEX.test(d.pc2||&quot;&quot;)?d.pc2:AP.dn]]:s&amp;&amp;TWO[d.k]?[[d.a.p,cl],[d.b.p,cl]]:s&amp;&amp;d.k==&quot;text&quot;?[[d.a.p,cl]]:[];
-  if(d.k==&quot;hl&quot;&amp;&amp;d.lp===false)pts=[];else if(d.lp&amp;&amp;!pts.length)pts=TG?d.q.map(q=>[q.p,cl]):d.b?[[d.a.p,cl],[d.b.p,cl]]:[[d.a.p,cl]];
-  for(const q of pts){const y=gy(q[0]);if(y<9||y>G.pp+2)continue;c.fillStyle=q[1];c.fillRect(G.pw+1,y-8,G.padR-2,16);c.fillStyle=&quot;#0a0f1e&quot;;c.fillText(pf(q[0]),G.pw+5,y+4)}}
+// tags on the price scale: every horizontal line and position, and the points of the drawing you have selected. The selected one also gets its times on the time scale and a soft band between its points, like TradingView
+function tags(c){if(hidden||!K.length||!G.pw)return;c.save();c.textAlign=&quot;left&quot;;const BL=&quot;#2962ff&quot;;
+ const tg=(p,col)=>{const y=gy(p);if(y<9||y>G.pp+2)return;c.fillStyle=col;c.beginPath();if(c.roundRect)c.roundRect(G.pw+1,y-9,G.padR-2,18,3);else c.rect(G.pw+1,y-9,G.padR-2,18);c.fill();c.fillStyle=lum(col)>.6?&quot;#0a0f1e&quot;:&quot;#ffffff&quot;;c.font=&quot;600 11px system-ui,-apple-system,Segoe UI,sans-serif&quot;;c.fillText(pf(p),G.pw+5,y+4)};
+ for(const d of D){if(!usable(d))continue;const s=d.id==sel,TG=TOOLS[d.k];let P=[];
+  if(d.k==&quot;pos&quot;)P=d.lp===false?[]:[[d.a.p,HEX.test(d.lc||&quot;&quot;)?d.lc:&quot;#787b86&quot;],[d.b.p,HEX.test(d.pc1||&quot;&quot;)?d.pc1:AP.up],[d.sp,HEX.test(d.pc2||&quot;&quot;)?d.pc2:AP.dn]];
+  else if(d.k==&quot;hl&quot;)P=d.lp===false?[]:[[d.a.p,d.c]];
+  else if(TG&amp;&amp;TG.tag)P=[[d.q[0].p,d.c]];
+  else if(s||d.lp){const q=TG?d.q:d.k==&quot;vl&quot;||d.k==&quot;brush&quot;?[]:d.b?[d.a,d.b]:[d.a];P=q.map(a=>[a.p,s?BL:d.c])}
+  if(s){const pp=(d.k==&quot;pos&quot;?[d.a.p,d.b.p,d.sp]:P.map(q=>q[0])),ts=TG?d.q.map(q=>q.t):d.k==&quot;hl&quot;||d.k==&quot;brush&quot;?[]:d.b?[d.a.t,d.b.t]:[d.a.t];
+   if(pp.length>1){const a=Math.max(0,gy(Math.max(...pp))),b=Math.min(G.pp,gy(Math.min(...pp)));if(b>a){c.fillStyle=rgba(BL,.22);c.fillRect(G.pw+1,a,G.padR-1,b-a)}}
+   if(ts.length){const xs=ts.map(t=>gx(tf2i(t)));if(xs.length>1){const a=Math.max(0,Math.min(...xs)),b=Math.min(G.pw,Math.max(...xs));if(b>a){c.fillStyle=rgba(BL,.22);c.fillRect(a,G.ph+3,b-a,18)}}
+    c.font=&quot;600 11px system-ui,-apple-system,Segoe UI,sans-serif&quot;;xs.forEach((x,i)=>{if(x<0||x>G.pw)return;const t=ttag(ts[i],MS.tf),w=c.measureText(t).width+12,l=Math.max(0,Math.min(G.pw-w,x-w/2));c.fillStyle=BL;c.beginPath();if(c.roundRect)c.roundRect(l,G.ph+3,w,18,3);else c.rect(l,G.ph+3,w,18);c.fill();c.fillStyle=&quot;#ffffff&quot;;c.fillText(t,l+6,G.ph+16)})}}
+  for(const q of P)tg(q[0],q[1])}
  c.restore()}
 
 // ---- state changes
@@ -6170,15 +6186,16 @@ function begin(x,y){
  const kk=tool==&quot;hilite&quot;?&quot;brush&quot;:tool==&quot;long&quot;||tool==&quot;short&quot;?&quot;pos&quot;:tool;
  if(kk==&quot;brush&quot;&amp;&amp;saved().filter(q=>q.k==&quot;brush&quot;).length>=MAXB){note(&quot;You can keep up to &quot;+MAXB+&quot; brush strokes for one coin. Delete some first.&quot;);return true}
  removeTmp();
- const a=anchor(x,y,kk==&quot;brush&quot;),d={id:nid(),k:kk,a,c:S0.c,w:S0.w,s:S0.s},pre=snap(),T=TOOLS[kk];
+ const a=anchor(x,y,kk==&quot;brush&quot;),d={id:nid(),k:kk,a},pre=snap(),T=TOOLS[kk];
  if(tool==&quot;hilite&quot;)d.hi=1;
+ look(d);
  if(tool!=&quot;meas&quot;)tplApply(d);
  if(T){d.q=[];for(let i=0;i<T.n;i++)d.q.push({t:a.t,p:a.p});sync(d);if(T.emo)d.x=S0.emo;
   if(T.n==1){fixd(d);D.push(d);if(T.text){d.x=&quot;&quot;;sel=d.id;editText(d,true,pre);return true}commit(pre,d);return true}
   D.push(d);sel=d.id;act={type:&quot;new&quot;,d,pre,sx:x,sy:y,moved:0,placing:false,i:1};cb();return true}
  if(tool==&quot;hl&quot;||tool==&quot;vl&quot;){D.push(d);commit(pre,d);return true}
  if(tool==&quot;text&quot;){d.x=&quot;&quot;;D.push(d);sel=d.id;editText(d,true,pre);return true}
- if(kk==&quot;brush&quot;)d.pts=[[a.t,a.p]];else d.b=Object.assign({},a);if(tool==&quot;meas&quot;){d.tmp=1;d.c=&quot;#8b97b8&quot;}if(tool==&quot;fib&quot;){d.ext=0;d.c=&quot;#787b86&quot;}if(tool==&quot;chan&quot;)d.o=0;if(kk==&quot;pos&quot;){d.sp=a.p;if(tool==&quot;long&quot;)d.pd=1;if(tool==&quot;short&quot;)d.pd=-1}
+ if(kk==&quot;brush&quot;)d.pts=[[a.t,a.p]];else d.b=Object.assign({},a);if(tool==&quot;meas&quot;){d.tmp=1;d.c=&quot;#8b97b8&quot;}if(tool==&quot;fib&quot;)d.ext=d.ext||0;if(tool==&quot;chan&quot;)d.o=0;if(kk==&quot;pos&quot;){d.sp=a.p;if(tool==&quot;long&quot;)d.pd=1;if(tool==&quot;short&quot;)d.pd=-1}
  D.push(d);sel=d.id;act={type:&quot;new&quot;,d,pre,sx:x,sy:y,moved:0,placing:false};cb();return true}
 // a long position has its target above the entry and its stop below it, a short position the other way round
 const posT=(d,p)=>d.pd==1?d.a.p+Math.abs(p-d.a.p):d.pd==-1?d.a.p-Math.abs(p-d.a.p):p;
@@ -6297,11 +6314,11 @@ function redoDo(){if(!redo.length)return;undo.push(snap());try{D=JSON.parse(redo
 function prop(k,v){const d=D.find(q=>q.id==sel);
  if(k==&quot;c&quot;||k==&quot;w&quot;||k==&quot;s&quot;){if(k==&quot;c&quot;&amp;&amp;!HEX.test(v))return;S0[k]=v;saveSet()}
  if(!d)return cb();
- const pre=snap();if(k==&quot;ext&quot;)d.ext=d.ext?0:1;else d[k]=v;if(!d.tmp)pushUndo(pre);save();cb()}
+ const pre=snap();if(k==&quot;ext&quot;)d.ext=d.ext?0:1;else d[k]=v;remember(d,[k]);if(!d.tmp)pushUndo(pre);save();cb()}
 function editSel(){const d=D.find(q=>q.id==sel);if(d&amp;&amp;(d.k==&quot;text&quot;||(TOOLS[d.k]&amp;&amp;TOOLS[d.k].text)))editText(d,false)}
 // a horizontal line at a price, added by the menu, the + on the price scale or a key (returns the drawing, or null when you have too many)
 function addHL(p){if(!(p>0)||!K.length)return null;if(hidden)hidden=false;if(saved().length>=MAXD){note(&quot;You can keep up to &quot;+MAXD+&quot; drawings for one coin. Delete some first.&quot;);return null}
- removeTmp();const d={id:nid(),k:&quot;hl&quot;,a:{t:K[K.length-1].t,p},c:S0.c,w:S0.w,s:S0.s},pre=snap();D.push(d);pushUndo(pre);sel=d.id;save();cb();return d}
+ removeTmp();const d={id:nid(),k:&quot;hl&quot;,a:{t:K[K.length-1].t,p}},pre=snap();look(d);D.push(d);pushUndo(pre);sel=d.id;save();cb();return d}
 // ---- for the settings dialog, the object tree and the right-click menu of a drawing
 const find=id=>D.find(d=>d.id==id)||null;
 function nameOf(d){return d.k==&quot;brush&quot;&amp;&amp;d.hi?&quot;Highlighter&quot;:d.k==&quot;pos&quot;&amp;&amp;d.pd?(d.pd==1?&quot;Long position&quot;:&quot;Short position&quot;):TOOLS[d.k]?TOOLS[d.k].nm:KN[d.k]||d.k}
@@ -6318,13 +6335,13 @@ function clone(id){const d=find(id);if(!d||saved().length>=MAXD)return null;cons
  if(c.k==&quot;brush&quot;)c.a={t:c.pts[0][0],p:c.pts[0][1]};sync(c);D.push(c);pushUndo(pre);sel=c.id;save();cb();return c}
 function order(id,dir){const i=D.findIndex(d=>d.id==id);if(i<0)return false;const pre=snap(),d=D.splice(i,1)[0],j=dir==&quot;front&quot;?D.length:dir==&quot;back&quot;?0:dir==&quot;up&quot;?Math.min(D.length,i+1):Math.max(0,i-1);D.splice(j,0,d);pushUndo(pre);save();cb();return true}
 function setPoint(id,i,t,p){return change(id,d=>{if(!(isFinite(t)&amp;&amp;isFinite(p)&amp;&amp;p>0))return;if(d.q){d.q[i].t=Math.round(t);d.q[i].p=p;sync(d);fixd(d)}else if(d.k==&quot;brush&quot;){}else if(i==0){d.a.t=Math.round(t);d.a.p=p}else if(d.b){d.b.t=Math.round(t);d.b.p=p}})}
-function field(id,k,v,quiet){return change(id,d=>{if(k==&quot;hid&quot;||k==&quot;lk&quot;){if(v)d[k]=true;else delete d[k]}else if(k==&quot;tfs&quot;){if(v&amp;&amp;v.length)d.tfs=v;else delete d.tfs}else if(k==&quot;sp&quot;){if(d.k==&quot;pos&quot;&amp;&amp;v>0)d.sp=v}else if(v===null)delete d[k];else if(k==&quot;x&quot;||k==&quot;lt&quot;||TKEYS.includes(k))d[k]=v},quiet)}
-function props(id,o,quiet){return change(id,d=>{for(const k in o)if(k==&quot;x&quot;||k==&quot;lt&quot;||TKEYS.includes(k)){if(o[k]===null)delete d[k];else d[k]=o[k]}},quiet)}
+function field(id,k,v,quiet){const z=change(id,d=>{if(k==&quot;hid&quot;||k==&quot;lk&quot;){if(v)d[k]=true;else delete d[k]}else if(k==&quot;tfs&quot;){if(v&amp;&amp;v.length)d.tfs=v;else delete d.tfs}else if(k==&quot;sp&quot;){if(d.k==&quot;pos&quot;&amp;&amp;v>0)d.sp=v}else if(v===null)delete d[k];else if(k==&quot;x&quot;||k==&quot;lt&quot;||TKEYS.includes(k))d[k]=v},quiet);if(z&amp;&amp;!quiet)remember(find(id),[k]);return z}
+function props(id,o,quiet){const z=change(id,d=>{for(const k in o)if(k==&quot;x&quot;||k==&quot;lt&quot;||TKEYS.includes(k)){if(o[k]===null)delete d[k];else d[k]=o[k]}},quiet);if(z&amp;&amp;!quiet)remember(find(id),Object.keys(o));return z}
 function tplSave(id){const d=find(id);if(!d)return false;const o={};for(const k of TKEYS)if(d[k]!=null)o[k]=cp_(d[k]);TPL[tplKey(d)]=o;SV(&quot;c.dtpl&quot;,TPL);return true}
 function tplUse(id){return change(id,d=>{const o=TPL[tplKey(d)];if(o)for(const k of TKEYS){if(o[k]!=null)d[k]=cp_(o[k]);else delete d[k]}})}
 const tplHas=id=>{const d=find(id);return!!d&amp;&amp;!!TPL[tplKey(d)]};
-function tplClear(id){const d=find(id);if(!d)return false;delete TPL[tplKey(d)];SV(&quot;c.dtpl&quot;,TPL);return true}
-function resetStyle(id){return change(id,d=>{for(const k of TKEYS)delete d[k];d.c=PAL[0];d.w=2;d.s=0;if(d.k==&quot;emoji&quot;||d.k==&quot;text&quot;&amp;&amp;false)d.ft=26})}
+function tplClear(id){const d=find(id);if(!d)return false;delete TPL[tplKey(d)];SV(&quot;c.dtpl&quot;,TPL);delete LAST[tplKey(d)];SV(&quot;c.dlast&quot;,LAST);return true}
+function resetStyle(id){return change(id,d=>{for(const k of TKEYS)delete d[k];delete LAST[tplKey(d)];SV(&quot;c.dlast&quot;,LAST);look(d);if(d.k==&quot;emoji&quot;||d.k==&quot;text&quot;&amp;&amp;false)d.ft=26})}
 const items=()=>saved().map(d=>({id:d.id,k:d.k,name:nameOf(d),hid:!!d.hid,lk:!!d.lk,sel:d.id==sel,c:d.c,x:d.x||&quot;&quot;}));
 return{
  find,nameOf,selectAt,select,del:delId,clone,order,setPoint,field,props,tplSave,tplUse,tplHas,tplClear,resetStyle,items,emoji:g=>{S0.emo=String(g).slice(0,8);saveSet();cb()},emo:()=>S0.emo,
@@ -6886,7 +6903,7 @@ const dsCop=(l,ck,c,ok,o,sk,on)=>row(l,`<span class=&quot;cc&quot;>${sk?`<input 
 const dsNum=(k,l,v,a,b,st)=>row(l,`<input type=&quot;number&quot; data-df=&quot;${k}&quot; value=&quot;${v}&quot; min=&quot;${a}&quot; max=&quot;${b}&quot; step=&quot;${st||1}&quot;>`);
 const opts=(a,v,suf)=>{a=a.slice();if(!a.includes(v))a.push(v);a.sort((x,y)=>x-y);return a.map(n=>[n,n+suf])};
 const WOP=w=>opts([1,2,3,4,5,6],w,w==1?&quot; px&quot;:&quot; px&quot;),SZOP=s=>opts([10,11,12,13,14,16,18,20,24,28,32,40,48],s,&quot; px&quot;);
-const FAD={fib:.12,pos:.2,chan:.1,reg:.1,gbox:.08,disj:.1,drange:.15,prange:.15,xabcd:.15,hs:.15,tri:.12,pitch:.1,schiff:.1,mschiff:.1,flat:.15,rrect:.2,ell:.2,tri3:.2,circ:.2,arc:.15,polyl:.2,tcyc:.08,dpr:.15,proj:.1};
+const FAD={fib:.12,pos:.2,chan:.1,reg:.1,gbox:.08,disj:.1,drange:.2,prange:.2,xabcd:.15,hs:.15,tri:.12,pitch:.1,schiff:.1,mschiff:.1,flat:.15,rrect:.2,ell:.2,tri3:.2,circ:.2,arc:.15,polyl:.2,tcyc:.08,dpr:.2,proj:.1};
 const LINEK=[&quot;tl&quot;,&quot;ray&quot;,&quot;arrow&quot;,&quot;ext&quot;],TXTK=[&quot;tl&quot;,&quot;ray&quot;,&quot;arrow&quot;,&quot;ext&quot;,&quot;info&quot;,&quot;angle&quot;,&quot;hl&quot;,&quot;hray&quot;,&quot;vl&quot;,&quot;rect&quot;,&quot;ell&quot;,&quot;gbox&quot;,&quot;tri3&quot;,&quot;rrect&quot;,&quot;prange&quot;],LBK=[&quot;reg&quot;,&quot;gfan&quot;,&quot;xabcd&quot;,&quot;abcd&quot;,&quot;tri&quot;];
 const labelable=d=>TXTK.includes(d.k);
 const lineRows=d=>dsCop(&quot;Line colour&quot;,&quot;c&quot;,d.c,&quot;lo&quot;,lca(d))+dsSel(&quot;w&quot;,&quot;Line width&quot;,WOP(d.w),d.w)+dsSel(&quot;s&quot;,&quot;Line style&quot;,LSTY,d.s);
@@ -6908,7 +6925,7 @@ function dsStyle(d){const T=TOOLS[d.k],k=d.k;let h=&quot;&quot;;
  else if(k==&quot;reg&quot;){h+=dsSel(&quot;w&quot;,&quot;Line width&quot;,WOP(d.w),d.w)+dsCop(&quot;Base line&quot;,&quot;rcb&quot;,HEXC.test(d.rcb||&quot;&quot;)?d.rcb:d.c,&quot;lo&quot;,lca(d),&quot;rbs&quot;,d.rbs!==false)+dsCop(&quot;Upper line&quot;,&quot;rcu&quot;,HEXC.test(d.rcu||&quot;&quot;)?d.rcu:d.c,null,0,&quot;rus&quot;,d.rus!==false)+dsCop(&quot;Lower line&quot;,&quot;rcl&quot;,HEXC.test(d.rcl||&quot;&quot;)?d.rcl:d.c,null,0,&quot;rls&quot;,d.rls!==false)+
    dsNum(&quot;dvu&quot;,&quot;Upper distance (σ)&quot;,d.dvu==null?2:d.dvu,.1,10,.1)+dsNum(&quot;dvl&quot;,&quot;Lower distance (σ)&quot;,d.dvl==null?2:d.dvl,.1,10,.1)+dsCol(&quot;c&quot;,&quot;Text colour&quot;,d.c)+bgRows(d,&quot;Background&quot;,.1)+chk2(&quot;lb&quot;,&quot;Show the upper distance&quot;,d.lb!==false)+chk2(&quot;rr&quot;,&quot;Show Pearson's R&quot;,!!d.rr)+`<h4>Ends</h4>`+chk2(&quot;el&quot;,&quot;Extend to the left&quot;,!!d.el)+chk2(&quot;er&quot;,&quot;Extend to the right&quot;,!!d.er)}
  else if(k==&quot;pos&quot;){h+=dsCol(&quot;pc1&quot;,&quot;Profit colour&quot;,HEXC.test(d.pc1||&quot;&quot;)?d.pc1:AP.up)+dsCol(&quot;pc2&quot;,&quot;Loss colour&quot;,HEXC.test(d.pc2||&quot;&quot;)?d.pc2:AP.dn)+dsCol(&quot;lc&quot;,&quot;Entry line colour&quot;,HEXC.test(d.lc||&quot;&quot;)?d.lc:&quot;#787b86&quot;)+row(&quot;Background strength&quot;,`<span class=&quot;cc&quot;>${dsRng(&quot;fa&quot;,typeof d.fa==&quot;number&quot;?d.fa:.2)}</span>`)+
-   `<h4>Position size</h4>`+dsNum(&quot;acc&quot;,&quot;Account size ($)&quot;,d.acc==null?1000:d.acc,0,1e9,10)+dsNum(&quot;rk&quot;,&quot;Risk (% of the account)&quot;,d.rk==null?1:d.rk,0,100,.1)+chk2(&quot;pcm&quot;,&quot;Compact (hide the size line)&quot;,!!d.pcm)}
+   `<h4>Position size</h4>`+dsNum(&quot;acc&quot;,&quot;Account size ($)&quot;,d.acc==null?1000:d.acc,0,1e9,10)+dsNum(&quot;rk&quot;,&quot;Risk (% of the account)&quot;,d.rk==null?1:d.rk,0,100,.1)+`<h4>Show</h4>`+chk2(&quot;ash&quot;,&quot;Always show the numbers&quot;,!!d.ash)+chk2(&quot;pcm&quot;,&quot;Short numbers&quot;,!!d.pcm)+chk2(&quot;lp&quot;,&quot;Price labels on the scale&quot;,d.lp!==false)}
  else if(k==&quot;text&quot;||(T&amp;&amp;T.text&amp;&amp;!T.emo)){h+=row(&quot;Text&quot;,`<input type=&quot;text&quot; data-df=&quot;x&quot; maxlength=&quot;80&quot; value=&quot;${esc(d.x||&quot;&quot;)}&quot; style=&quot;width:210px&quot;>`)+dsCol(&quot;tc&quot;,&quot;Text colour&quot;,HEXC.test(d.tc||&quot;&quot;)?d.tc:d.c)+dsSel(&quot;ts&quot;,&quot;Text size&quot;,SZOP(d.ts||12),d.ts||12)+chk2(&quot;tb&quot;,&quot;Bold&quot;,d.tb!==false)+chk2(&quot;ti&quot;,&quot;Italic&quot;,!!d.ti)+
    dsCop(&quot;Background&quot;,&quot;fc&quot;,HEXC.test(d.fc||&quot;&quot;)?d.fc:&quot;#1c2433&quot;,&quot;fa&quot;,typeof d.fa==&quot;number&quot;?d.fa:1,&quot;fb&quot;,d.fb!==false)+dsCop(&quot;Border&quot;,&quot;bc&quot;,HEXC.test(d.bc||&quot;&quot;)?d.bc:d.c,null,0,&quot;bd&quot;,d.bd!==false)}
  else if(k==&quot;vpfr&quot;||k==&quot;vpa&quot;)h+=dsCol(&quot;c&quot;,&quot;Line colour&quot;,d.c)+dsNum(&quot;rows&quot;,&quot;Rows (price levels)&quot;,d.rows||24,8,60,1);

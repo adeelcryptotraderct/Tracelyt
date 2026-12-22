@@ -443,7 +443,7 @@ const dsCop=(l,ck,c,ok,o,sk,on)=>row(l,`<span class="cc">${sk?`<input type="chec
 const dsNum=(k,l,v,a,b,st)=>row(l,`<input type="number" data-df="${k}" value="${v}" min="${a}" max="${b}" step="${st||1}">`);
 const opts=(a,v,suf)=>{a=a.slice();if(!a.includes(v))a.push(v);a.sort((x,y)=>x-y);return a.map(n=>[n,n+suf])};
 const WOP=w=>opts([1,2,3,4,5,6],w,w==1?" px":" px"),SZOP=s=>opts([10,11,12,13,14,16,18,20,24,28,32,40,48],s," px");
-const FAD={fib:.12,pos:.2,chan:.1,reg:.1,gbox:.08,disj:.1,drange:.15,prange:.15,xabcd:.15,hs:.15,tri:.12,pitch:.1,schiff:.1,mschiff:.1,flat:.15,rrect:.2,ell:.2,tri3:.2,circ:.2,arc:.15,polyl:.2,tcyc:.08,dpr:.15,proj:.1};
+const FAD={fib:.12,pos:.2,chan:.1,reg:.1,gbox:.08,disj:.1,drange:.2,prange:.2,xabcd:.15,hs:.15,tri:.12,pitch:.1,schiff:.1,mschiff:.1,flat:.15,rrect:.2,ell:.2,tri3:.2,circ:.2,arc:.15,polyl:.2,tcyc:.08,dpr:.2,proj:.1};
 const LINEK=["tl","ray","arrow","ext"],TXTK=["tl","ray","arrow","ext","info","angle","hl","hray","vl","rect","ell","gbox","tri3","rrect","prange"],LBK=["reg","gfan","xabcd","abcd","tri"];
 const labelable=d=>TXTK.includes(d.k);
 const lineRows=d=>dsCop("Line colour","c",d.c,"lo",lca(d))+dsSel("w","Line width",WOP(d.w),d.w)+dsSel("s","Line style",LSTY,d.s);
@@ -465,7 +465,7 @@ function dsStyle(d){const T=TOOLS[d.k],k=d.k;let h="";
  else if(k=="reg"){h+=dsSel("w","Line width",WOP(d.w),d.w)+dsCop("Base line","rcb",HEXC.test(d.rcb||"")?d.rcb:d.c,"lo",lca(d),"rbs",d.rbs!==false)+dsCop("Upper line","rcu",HEXC.test(d.rcu||"")?d.rcu:d.c,null,0,"rus",d.rus!==false)+dsCop("Lower line","rcl",HEXC.test(d.rcl||"")?d.rcl:d.c,null,0,"rls",d.rls!==false)+
    dsNum("dvu","Upper distance (σ)",d.dvu==null?2:d.dvu,.1,10,.1)+dsNum("dvl","Lower distance (σ)",d.dvl==null?2:d.dvl,.1,10,.1)+dsCol("c","Text colour",d.c)+bgRows(d,"Background",.1)+chk2("lb","Show the upper distance",d.lb!==false)+chk2("rr","Show Pearson's R",!!d.rr)+`<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("er","Extend to the right",!!d.er)}
  else if(k=="pos"){h+=dsCol("pc1","Profit colour",HEXC.test(d.pc1||"")?d.pc1:AP.up)+dsCol("pc2","Loss colour",HEXC.test(d.pc2||"")?d.pc2:AP.dn)+dsCol("lc","Entry line colour",HEXC.test(d.lc||"")?d.lc:"#787b86")+row("Background strength",`<span class="cc">${dsRng("fa",typeof d.fa=="number"?d.fa:.2)}</span>`)+
-   `<h4>Position size</h4>`+dsNum("acc","Account size ($)",d.acc==null?1000:d.acc,0,1e9,10)+dsNum("rk","Risk (% of the account)",d.rk==null?1:d.rk,0,100,.1)+chk2("pcm","Compact (hide the size line)",!!d.pcm)}
+   `<h4>Position size</h4>`+dsNum("acc","Account size ($)",d.acc==null?1000:d.acc,0,1e9,10)+dsNum("rk","Risk (% of the account)",d.rk==null?1:d.rk,0,100,.1)+`<h4>Show</h4>`+chk2("ash","Always show the numbers",!!d.ash)+chk2("pcm","Short numbers",!!d.pcm)+chk2("lp","Price labels on the scale",d.lp!==false)}
  else if(k=="text"||(T&&T.text&&!T.emo)){h+=row("Text",`<input type="text" data-df="x" maxlength="80" value="${esc(d.x||"")}" style="width:210px">`)+dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:d.c)+dsSel("ts","Text size",SZOP(d.ts||12),d.ts||12)+chk2("tb","Bold",d.tb!==false)+chk2("ti","Italic",!!d.ti)+
    dsCop("Background","fc",HEXC.test(d.fc||"")?d.fc:"#1c2433","fa",typeof d.fa=="number"?d.fa:1,"fb",d.fb!==false)+dsCop("Border","bc",HEXC.test(d.bc||"")?d.bc:d.c,null,0,"bd",d.bd!==false)}
  else if(k=="vpfr"||k=="vpa")h+=dsCol("c","Line colour",d.c)+dsNum("rows","Rows (price levels)",d.rows||24,8,60,1);
