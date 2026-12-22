@@ -31,7 +31,7 @@ function flyOpen(gid,anchor){
  const g=TGROUPS.find(x=>x.id==gid),f=$("fly");if(!g)return;
  if(f.classList.contains("on")&&f.dataset.g==gid){closePops();return}
  closePops();const cur=DR.st().tool;f.dataset.g=gid;
- f.innerHTML=(g.h?"":`<div class="gh">${esc(g.n)}</div>`)+g.t.map(k=>(g.h&&g.h[k]?`<div class="gh">${esc(g.h[k])}</div>`:"")+`<button class="fli ${k==cur?"on":""}" data-ft="${k}" title="${esc(TINFO[k][0])}">${svgI(k)}<span>${esc(tName(k))}</span>${HK[k]?`<kbd>${HK[k]}</kbd>`:""}${fvStar(k)}</button>`).join("")+
+ f.innerHTML=(g.h?"":`<div class="gh">${esc(g.n)}</div>`)+g.t.map(k=>(g.h&&g.h[k]?`<div class="gh">${esc(g.h[k])}</div>`:"")+`<button class="fli ${k==cur&&(k!="cur"||DR.cm()=="cross")||cur=="cur"&&(k=="dotc"&&DR.cm()=="dot"||k=="arrc"&&DR.cm()=="arrow")?"on":""}" data-ft="${k}" title="${esc(TINFO[k][0])}">${svgI(k)}<span>${esc(tName(k))}</span>${HK[k]?`<kbd>${HK[k]}</kbd>`:""}${fvStar(k)}</button>`).join("")+
   (g.t.includes("emoji")?`<div class="emo">${EMOJIS.map(e=>`<button data-emo="${e}" class="${e==DR.emo()?"on":""}" title="Use this emoji">${e}</button>`).join("")}</div>`:"");
  f.classList.add("on");
  const r=anchor.getBoundingClientRect(),w=f.offsetWidth,h=f.offsetHeight,phone=innerWidth<=760;
@@ -91,7 +91,7 @@ function fvDragStart(e){
 // ================= a window in the middle of the page =================
 let MDL=null;
 function mdlShow(html,k){const b=$("mbx");b.className="mbx";b.dataset.k=k||"";b.innerHTML=html;$("mdl").classList.add("on");MDL={k}}
-function mdlClose(){$("mdl").classList.remove("on");$("mbx").innerHTML="";$("mbx").dataset.k="";MDL=null}
+function mdlClose(){if(window.tabNwOff)tabNwOff();$("mdl").classList.remove("on");$("mbx").innerHTML="";$("mbx").dataset.k="";MDL=null}
 
 // ================= Settings =================
 const ST_TABS=[["sym","Symbol"],["sl","Status line"],["sc","Scales and lines"],["cv","Canvas"],["tp","Templates"]];
@@ -529,15 +529,15 @@ function dsInput(e){const i=e.target,id=DSID;if(!id||!DR.find(id))return;const q
 // ================= right-click menu of a drawing =================
 let DCM=null;
 function dcmOpen(x,y,d){DCM=d.id;const T=AL.MODES[d.k];
- const a=[["d_set","Settings…"],["d_clone","Clone"],["d_lock",(d.lk?"Unlock":"Lock")],["d_hide","Hide"],"-",["d_front","Bring to front"],["d_back","Send to back"]];
+ const a=[["d_set","Settings…"],["d_clone","Clone","Ctrl+drag"],["d_copy","Copy","Ctrl+C"],["d_lock",(d.lk?"Unlock":"Lock")],["d_hide","Hide"],"-",["d_front","Bring to front"],["d_back","Send to back"]];
  if(T&&!d.tmp)a.push("-",["d_alert","Alert on this drawing…"]);
- a.push("-",["d_del","Delete","Del"]);
- cm.innerHTML=a.map(r=>r=="-"?"<hr>":`<button data-cm="${r[0]}"><span>${esc(r[1])}</span>${r[2]?`<kbd>${r[2]}</kbd>`:""}</button>`).join("");
+ a.push("-",["d_del","Remove","Del"]);
+ delete cm.dataset.rm;cm.innerHTML=a.map(r=>r=="-"?"<hr>":`<button data-cm="${r[0]}"><span>${esc(r[1])}</span>${r[2]?`<kbd>${r[2]}</kbd>`:""}</button>`).join("");
  closePops();cm.classList.add("on");
  cm.style.left=Math.max(4,Math.min(x,box.clientWidth-cm.offsetWidth-4))+"px";cm.style.top=Math.max(4,Math.min(y,box.clientHeight-cm.offsetHeight-4))+"px"}
 function dcmDo(a){const id=DCM;if(!id||!DR.find(id))return;
  if(a=="d_set")dsOpen(id,"st");else if(a=="d_clone"){if(!DR.clone(id))toast("You can keep up to 300 drawings for one coin.")}
- else if(a=="d_lock"){const d=DR.find(id);DR.field(id,"lk",!d.lk)}else if(a=="d_hide")DR.field(id,"hid",true);
+ else if(a=="d_lock"){const d=DR.find(id);DR.field(id,"lk",!d.lk)}else if(a=="d_copy"){DR.select(id);DR.copySel()}else if(a=="d_hide")DR.field(id,"hid",true);
  else if(a=="d_front")DR.order(id,"front");else if(a=="d_back")DR.order(id,"back");else if(a=="d_del")DR.del(id);
  else if(a=="d_alert"){DR.select(id);alRender();showPop("alp")}}
 

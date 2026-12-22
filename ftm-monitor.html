@@ -777,7 +777,7 @@ function fill(r,vis,sp,tds){
 }
 function mk(r,sp){
  const tr=document.createElement("tr");
- tr.innerHTML=`<td class="l n"></td><td class="l pair" data-i="${esc(r.c.s.charAt(0))}" style="--ah:${[...r.c.s].reduce((a,ch)=>(a*31+ch.charCodeAt(0))%360,11)}">${r.c.s}${r.c.f&&!FUT?"<span class=f>F</span>":""}${FUT&&r.c.m>1?`<span class=f title="${esc(r.c.sym)} is priced per ${r.c.m} coins. This table shows the price of one coin.">×${r.c.m>=1e6?"1M":r.c.m}</span>`:""}<button class="jb pb${pins.includes(r.c.s)?" on":""}" data-pin="${r.c.s}" title="${pins.includes(r.c.s)?"Unpin":"Pin to top"}">${pins.includes(r.c.s)?"★":"☆"}</button><a class="jb" href="${chartHref(r.c)}" target="_blank" rel="noopener" title="Open this coin in the Tracelyt chart (a new tab)">📈</a><button class="jb" data-j="${r.c.s}" title="Journal this coin">📓</button></td>`+sp.map(s=>`<td class="${s.cls}${s.m=="to"?" tc":""}">${s.m=="to"?"<i class=hb></i>":""}<span class="num">—</span></td>`).join("");
+ tr.innerHTML=`<td class="l n"></td><td class="l pair" data-i="${esc(r.c.s.charAt(0))}" style="--ah:${[...r.c.s].reduce((a,ch)=>(a*31+ch.charCodeAt(0))%360,11)}">${r.c.s}${r.c.f&&!FUT?"<span class=f>F</span>":""}${FUT&&r.c.m>1?`<span class=f title="${esc(r.c.sym)} is priced per ${r.c.m} coins. This table shows the price of one coin.">×${r.c.m>=1e6?"1M":r.c.m}</span>`:""}<button class="jb pb${pins.includes(r.c.s)?" on":""}" data-pin="${r.c.s}" title="${pins.includes(r.c.s)?"Unpin":"Pin to top"}">${pins.includes(r.c.s)?"★":"☆"}</button><a class="jb" href="${chartHref(r.c)}" target="_blank" rel="noopener" data-ch="${esc(r.c.sym)}" title="Open this coin in the chart (Ctrl + click: in a new browser tab)">📈</a><button class="jb" data-j="${r.c.s}" title="Journal this coin">📓</button></td>`+sp.map(s=>`<td class="${s.cls}${s.m=="to"?" tc":""}">${s.m=="to"?"<i class=hb></i>":""}<span class="num">—</span></td>`).join("");
  tr._n=tr.children[0];tr._t=[...tr.children].slice(2);return tr;
 }
 // Only the rows on screen (plus a small buffer) exist in the DOM; spacer rows keep the scrollbar honest
@@ -1173,6 +1173,8 @@ function toJournal(sym){
  if(window.parent!==window)window.parent.postMessage(m,"*");
  else{try{m.at=Date.now();localStorage["jr.pre"]=JSON.stringify(m)}catch(e){}location.href="journal.html#/new"}
 }
+// a plain click opens the coin as a tab of the chart page that is already here: nothing is loaded again. Ctrl, Shift or middle click still opens a new browser tab
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-ch]");if(!a||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||window.parent===window)return;e.preventDefault();window.parent.postMessage({t:"coin",src:FUT?"fut":BY?"bybit:spot":"spot",sym:a.dataset.ch},"*")});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-j]");if(b)toJournal(b.dataset.j)});
 // Category pulse: which Binance categories are moving, and where volume is surging
 let PL={w:"1h",s:"med",th:5,fl:3,mv:200000};if(FUT)PL.mv=1e6;try{Object.assign(PL,JSON.parse(localStorage[KP+"pl"]))}catch(e){}

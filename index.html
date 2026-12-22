@@ -1176,7 +1176,7 @@ function fill(r,vis,sp,tds){
 }
 function mk(r,sp){
  const tr=document.createElement(&quot;tr&quot;);
- tr.innerHTML=`<td class=&quot;l n&quot;></td><td class=&quot;l pair&quot; data-i=&quot;${esc(r.c.s.charAt(0))}&quot; style=&quot;--ah:${[...r.c.s].reduce((a,ch)=>(a*31+ch.charCodeAt(0))%360,11)}&quot;>${r.c.s}${r.c.f&amp;&amp;!FUT?&quot;<span class=f>F</span>&quot;:&quot;&quot;}${FUT&amp;&amp;r.c.m>1?`<span class=f title=&quot;${esc(r.c.sym)} is priced per ${r.c.m} coins. This table shows the price of one coin.&quot;>×${r.c.m>=1e6?&quot;1M&quot;:r.c.m}</span>`:&quot;&quot;}<button class=&quot;jb pb${pins.includes(r.c.s)?&quot; on&quot;:&quot;&quot;}&quot; data-pin=&quot;${r.c.s}&quot; title=&quot;${pins.includes(r.c.s)?&quot;Unpin&quot;:&quot;Pin to top&quot;}&quot;>${pins.includes(r.c.s)?&quot;★&quot;:&quot;☆&quot;}</button><a class=&quot;jb&quot; href=&quot;${chartHref(r.c)}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; title=&quot;Open this coin in the Tracelyt chart (a new tab)&quot;>📈</a><button class=&quot;jb&quot; data-j=&quot;${r.c.s}&quot; title=&quot;Journal this coin&quot;>📓</button></td>`+sp.map(s=>`<td class=&quot;${s.cls}${s.m==&quot;to&quot;?&quot; tc&quot;:&quot;&quot;}&quot;>${s.m==&quot;to&quot;?&quot;<i class=hb></i>&quot;:&quot;&quot;}<span class=&quot;num&quot;>—</span></td>`).join(&quot;&quot;);
+ tr.innerHTML=`<td class=&quot;l n&quot;></td><td class=&quot;l pair&quot; data-i=&quot;${esc(r.c.s.charAt(0))}&quot; style=&quot;--ah:${[...r.c.s].reduce((a,ch)=>(a*31+ch.charCodeAt(0))%360,11)}&quot;>${r.c.s}${r.c.f&amp;&amp;!FUT?&quot;<span class=f>F</span>&quot;:&quot;&quot;}${FUT&amp;&amp;r.c.m>1?`<span class=f title=&quot;${esc(r.c.sym)} is priced per ${r.c.m} coins. This table shows the price of one coin.&quot;>×${r.c.m>=1e6?&quot;1M&quot;:r.c.m}</span>`:&quot;&quot;}<button class=&quot;jb pb${pins.includes(r.c.s)?&quot; on&quot;:&quot;&quot;}&quot; data-pin=&quot;${r.c.s}&quot; title=&quot;${pins.includes(r.c.s)?&quot;Unpin&quot;:&quot;Pin to top&quot;}&quot;>${pins.includes(r.c.s)?&quot;★&quot;:&quot;☆&quot;}</button><a class=&quot;jb&quot; href=&quot;${chartHref(r.c)}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; data-ch=&quot;${esc(r.c.sym)}&quot; title=&quot;Open this coin in the chart (Ctrl + click: in a new browser tab)&quot;>📈</a><button class=&quot;jb&quot; data-j=&quot;${r.c.s}&quot; title=&quot;Journal this coin&quot;>📓</button></td>`+sp.map(s=>`<td class=&quot;${s.cls}${s.m==&quot;to&quot;?&quot; tc&quot;:&quot;&quot;}&quot;>${s.m==&quot;to&quot;?&quot;<i class=hb></i>&quot;:&quot;&quot;}<span class=&quot;num&quot;>—</span></td>`).join(&quot;&quot;);
  tr._n=tr.children[0];tr._t=[...tr.children].slice(2);return tr;
 }
 // Only the rows on screen (plus a small buffer) exist in the DOM; spacer rows keep the scrollbar honest
@@ -1572,6 +1572,8 @@ function toJournal(sym){
  if(window.parent!==window)window.parent.postMessage(m,&quot;*&quot;);
  else{try{m.at=Date.now();localStorage[&quot;jr.pre&quot;]=JSON.stringify(m)}catch(e){}location.href=&quot;journal.html#/new&quot;}
 }
+// a plain click opens the coin as a tab of the chart page that is already here: nothing is loaded again. Ctrl, Shift or middle click still opens a new browser tab
+document.addEventListener(&quot;click&quot;,e=>{const a=e.target.closest&amp;&amp;e.target.closest(&quot;a[data-ch]&quot;);if(!a||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||window.parent===window)return;e.preventDefault();window.parent.postMessage({t:&quot;coin&quot;,src:FUT?&quot;fut&quot;:BY?&quot;bybit:spot&quot;:&quot;spot&quot;,sym:a.dataset.ch},&quot;*&quot;)});
 document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest&amp;&amp;e.target.closest(&quot;[data-j]&quot;);if(b)toJournal(b.dataset.j)});
 // Category pulse: which Binance categories are moving, and where volume is surging
 let PL={w:&quot;1h&quot;,s:&quot;med&quot;,th:5,fl:3,mv:200000};if(FUT)PL.mv=1e6;try{Object.assign(PL,JSON.parse(localStorage[KP+&quot;pl&quot;]))}catch(e){}
@@ -4749,6 +4751,16 @@ body.zen #zx{display:block}
 #cv{position:absolute;left:0;top:0;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #cw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #ohlc{position:absolute;left:10px;top:8px;right:84px;pointer-events:none;font-size:12px;line-height:1.5;text-shadow:0 0 4px #0a0f1e,0 0 4px #0a0f1e}
+#pbh{width:10px;height:18px;flex:none;cursor:grab;opacity:.55;touch-action:none;background:radial-gradient(circle,var(--mut) 1.2px,transparent 1.400px) 0 0/5px 6px}#pbh:active{cursor:grabbing}#pb #pbr:hover{color:#ff5c6c}
+#ov{position:absolute;left:0;top:0;pointer-events:none}
+/* the coin tabs above the chart */
+#tabs{display:none;align-items:stretch;gap:2px;height:32px;flex:none;padding:3px 6px 0;background:#0b1122;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}#tabs.on{display:flex}body.zen #tabs{display:none}
+#tabs .tab{display:flex;align-items:center;gap:7px;flex:none;max-width:210px;padding:0 4px 0 11px;border-radius:8px 8px 0 0;border:1px solid transparent;border-bottom:0;color:var(--mut);cursor:pointer;font-size:12.5px;white-space:nowrap;user-select:none;touch-action:pan-x}
+#tabs .tab:hover{background:#ffffff0c;color:var(--tx)}#tabs .tab.on{background:#18224a;border-color:var(--line2);color:var(--tx);box-shadow:inset 0 2px 0 var(--ac)}
+#tabs .tab b{font-weight:600}#tabs .tab small{font-size:10.5px;opacity:.75}#tabs .tab.drag{opacity:.5}
+#tabs button{background:none;border:0;color:inherit;cursor:pointer;width:20px;height:20px;border-radius:5px;padding:0;font-size:14px;line-height:1;opacity:.6}#tabs button:hover{background:#ffffff1c;opacity:1}
+#tabs .tadd{align-self:center;width:26px;height:24px;font-size:17px;color:var(--mut);flex:none}
 #ohlc b{font-weight:700}
 #altb{position:absolute;left:14px;top:44px;display:none;gap:8px;align-items:center;flex-wrap:wrap;z-index:3;font-size:13px;color:var(--mut)}
 #ils{position:absolute;inset:0;pointer-events:none;font-size:12px;line-height:1.5}
@@ -5078,7 +5090,8 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 <div id=&quot;bar&quot;>
  <button class=&quot;chip ic&quot; id=&quot;mnb&quot; type=&quot;button&quot; style=&quot;display:none&quot; title=&quot;Menu: Binance Spot, Futures, Bybit, Orderflow, Journal and Help&quot; aria-label=&quot;Open the menu&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M3.5 5.5h13M3.5 10h13M3.5 14.5h13&quot;/></svg></button>
  <div class=&quot;grp&quot; id=&quot;sy&quot;>
-  <div id=&quot;sw&quot;><input id=&quot;sq&quot; type=&quot;text&quot; readonly autocomplete=&quot;off&quot; spellcheck=&quot;false&quot; placeholder=&quot;Search&quot; title=&quot;Search any coin on any exchange (or just start typing on the chart)&quot; aria-label=&quot;Symbol search&quot;><span id=&quot;sxl&quot;></span></div>
+  <div id=&quot;sw&quot; style=&quot;gap:0&quot;><input id=&quot;sq&quot; type=&quot;text&quot; readonly autocomplete=&quot;off&quot; spellcheck=&quot;false&quot; placeholder=&quot;Search&quot; title=&quot;Search any coin on any exchange (or just start typing on the chart)&quot; aria-label=&quot;Symbol search&quot;><span id=&quot;sxl&quot;></span></div>
+  <button class=&quot;chip ic&quot; id=&quot;tabp&quot; type=&quot;button&quot; title=&quot;Open one more coin in a new tab&quot; aria-label=&quot;New tab&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M10 4.5v11M4.5 10h11&quot;/></svg></button>
  </div>
  <button class=&quot;chip&quot; id=&quot;tfq&quot; type=&quot;button&quot; title=&quot;Timeframe&quot; aria-label=&quot;Timeframe&quot;></button><div class=&quot;grp seg&quot; id=&quot;tf&quot;></div><div id=&quot;tfd&quot;></div>
  <button class=&quot;chip ic&quot; id=&quot;mib&quot; type=&quot;button&quot; title=&quot;Indicators&quot; aria-label=&quot;Indicators&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M2.5 13.5l4-5 3.5 3 4-6 3.5 4&quot;/><path d=&quot;M2.5 17h15&quot;/></svg></button>
@@ -5101,6 +5114,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
   <button class=&quot;chip&quot; id=&quot;lrnb&quot; type=&quot;button&quot; title=&quot;Learn Tracelyt: the full course, step by step&quot; style=&quot;display:none&quot;><svg viewBox=&quot;0 0 20 20&quot; style=&quot;display:inline-block;vertical-align:-3px;margin-right:5px&quot;><path d=&quot;M2 7.5L10 4l8 3.5-8 3.5z&quot;/><path d=&quot;M5.5 9.3v3.7c0 1 2 2.2 4.5 2.2s4.5-1.2 4.5-2.2V9.3&quot;/><path d=&quot;M18 7.5V12&quot;/></svg>Learn</button>
  </div>
 </div>
+<div id=&quot;tabs&quot; role=&quot;tablist&quot; aria-label=&quot;Open coins&quot;></div>
 <div id=&quot;main&quot;>
  <div id=&quot;tools&quot;>
   <div id=&quot;tg&quot; style=&quot;display:contents&quot;></div>
@@ -5111,15 +5125,15 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
   <button class=&quot;tb&quot; id=&quot;kp&quot; title=&quot;Stay in drawing mode: keep the same tool after each drawing&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M4 16l1-3.8L13.2 4l2.8 2.8L7.8 15z&quot;/><path d=&quot;M11.6 5.6l2.8 2.8M3 18h5&quot;/></svg></button>
   <button class=&quot;tb&quot; id=&quot;lk&quot; title=&quot;Lock all drawings: they cannot be moved by mistake&quot;><svg viewBox=&quot;0 0 20 20&quot;><rect x=&quot;4.5&quot; y=&quot;9&quot; width=&quot;11&quot; height=&quot;8&quot; rx=&quot;1.5&quot;/><path d=&quot;M7 9V6.5a3 3 0 016 0V9&quot;/></svg></button>
   <button class=&quot;tb&quot; id=&quot;hd&quot; title=&quot;Hide or show all drawings&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z&quot;/><circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;2.2&quot;/></svg></button>
-  <button class=&quot;tb&quot; id=&quot;cl&quot; title=&quot;Delete all drawings of this coin (click twice)&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6M8.5 9v5M11.5 9v5&quot;/></svg></button>
+  <button class=&quot;tb&quot; id=&quot;cl&quot; title=&quot;Remove drawings or indicators&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6M8.5 9v5M11.5 9v5&quot;/></svg></button>
   </div>
  </div>
  <div id=&quot;cc2&quot;>
- <div id=&quot;cw&quot;><canvas id=&quot;cv&quot;></canvas><div id=&quot;ohlc&quot;></div><div id=&quot;altb&quot;><span>Open it from another exchange meanwhile:</span><button class=&quot;chip&quot; data-alt=&quot;bybit:spot&quot;>Bybit</button><button class=&quot;chip&quot; data-alt=&quot;okx:spot&quot;>OKX</button></div><div id=&quot;ils&quot;><div id=&quot;ilm&quot;></div><div id=&quot;ilp&quot;></div></div><button id=&quot;zx&quot; title=&quot;Exit focus mode (Esc)&quot; aria-label=&quot;Exit focus mode&quot;>✕ Exit</button>
+ <div id=&quot;cw&quot;><canvas id=&quot;cv&quot;></canvas><canvas id=&quot;ov&quot;></canvas><div id=&quot;ohlc&quot;></div><div id=&quot;altb&quot;><span>Open it from another exchange meanwhile:</span><button class=&quot;chip&quot; data-alt=&quot;bybit:spot&quot;>Bybit</button><button class=&quot;chip&quot; data-alt=&quot;okx:spot&quot;>OKX</button></div><div id=&quot;ils&quot;><div id=&quot;ilm&quot;></div><div id=&quot;ilp&quot;></div></div><button id=&quot;zx&quot; title=&quot;Exit focus mode (Esc)&quot; aria-label=&quot;Exit focus mode&quot;>✕ Exit</button>
   <div id=&quot;fvb&quot;><span id=&quot;fvg&quot; title=&quot;Drag to move this bar (double-click: back to the corner)&quot; aria-label=&quot;Move the favourites bar&quot;>⋮⋮</span><div id=&quot;fvl&quot;></div></div>
   <div id=&quot;cm&quot; role=&quot;menu&quot;></div>
   <div class=&quot;pop&quot; id=&quot;tvp&quot;><div class=&quot;ph&quot;><b>Table view</b><button class=&quot;chip&quot; id=&quot;tvx&quot;>Close</button></div><p class=&quot;mut&quot; id=&quot;tvn&quot; style=&quot;margin:6px 0 0&quot;></p><div class=&quot;tw&quot; id=&quot;tvb&quot;></div></div>
-  <div id=&quot;pb&quot;><span class=&quot;pg&quot; id=&quot;pbs&quot;></span><span class=&quot;pg&quot; id=&quot;pbq&quot;><button class=&quot;b cb&quot; id=&quot;pbcb&quot; title=&quot;Colour of the line&quot; aria-label=&quot;Colour of the line&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M3.5 16.5l.8-3.6 8.6-8.6a1.6 1.6 0 012.3 0l.5.5a1.6 1.6 0 010 2.3l-8.6 8.6z&quot;/><path d=&quot;M11.3 5.9l2.8 2.8&quot;/></svg><i></i></button><button class=&quot;b cb&quot; id=&quot;pbfb&quot; title=&quot;Colour inside (background)&quot; aria-label=&quot;Colour inside&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M4 10.5l6-6 5.5 5.5-6 6a1.5 1.5 0 01-2.1 0L4 12.6a1.5 1.5 0 010-2.1z&quot;/><path d=&quot;M16.5 13.2s1.4 1.7 1.4 2.7a1.4 1.4 0 11-2.8 0c0-1 1.4-2.7 1.4-2.7z&quot;/></svg><i></i></button><button class=&quot;b cb sq&quot; id=&quot;pbp1&quot; title=&quot;Profit colour&quot; aria-label=&quot;Profit colour&quot;><i></i></button><button class=&quot;b cb sq&quot; id=&quot;pbp2&quot; title=&quot;Loss colour&quot; aria-label=&quot;Loss colour&quot;><i></i></button><button class=&quot;b cb sq&quot; id=&quot;pbp3&quot; title=&quot;Colour of the entry line&quot; aria-label=&quot;Colour of the entry line&quot;><i></i></button><input type=&quot;color&quot; id=&quot;pbc&quot; title=&quot;Pick any colour&quot; aria-label=&quot;Pick any colour&quot;><input type=&quot;range&quot; id=&quot;pbo&quot; min=&quot;10&quot; max=&quot;100&quot; title=&quot;How strong the colour is&quot; aria-label=&quot;Opacity&quot;><input type=&quot;color&quot; id=&quot;pbf&quot; title=&quot;Fill colour&quot; aria-label=&quot;Fill colour&quot;><input type=&quot;color&quot; id=&quot;pbp1i&quot;><input type=&quot;color&quot; id=&quot;pbp2i&quot;><input type=&quot;color&quot; id=&quot;pbp3i&quot;><button class=&quot;b&quot; id=&quot;pbbd&quot; title=&quot;Border: on or off&quot; aria-label=&quot;Border on or off&quot; style=&quot;display:none&quot;><svg viewBox=&quot;0 0 20 20&quot; width=&quot;14&quot; height=&quot;14&quot;><rect x=&quot;3.5&quot; y=&quot;5&quot; width=&quot;13&quot; height=&quot;10&quot; rx=&quot;1&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;/></svg></button><button class=&quot;b&quot; id=&quot;pbfl&quot; title=&quot;Background colour inside: on or off&quot; aria-label=&quot;Background on or off&quot; style=&quot;display:none&quot;><svg viewBox=&quot;0 0 20 20&quot; width=&quot;14&quot; height=&quot;14&quot;><rect x=&quot;3.5&quot; y=&quot;5&quot; width=&quot;13&quot; height=&quot;10&quot; rx=&quot;1&quot; fill=&quot;currentColor&quot; fill-opacity=&quot;.45&quot; stroke=&quot;none&quot;/></svg></button></span><span class=&quot;pg&quot;><button class=&quot;b dd&quot; id=&quot;pbwb&quot; title=&quot;Line width&quot; aria-label=&quot;Line width&quot;><svg viewBox=&quot;0 0 22 12&quot;><rect id=&quot;pbwr&quot; x=&quot;1&quot; y=&quot;5&quot; width=&quot;20&quot; height=&quot;2&quot; rx=&quot;1&quot; fill=&quot;currentColor&quot;/></svg><span id=&quot;pbwt&quot;>2px</span></button><button class=&quot;b dd&quot; id=&quot;pbdb&quot; title=&quot;Line style&quot; aria-label=&quot;Line style&quot;><svg viewBox=&quot;0 0 22 12&quot;><path id=&quot;pbdp&quot; d=&quot;M1 6h20&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;/></svg></button></span><span class=&quot;pg&quot; id=&quot;pbw&quot;><button class=&quot;b&quot; data-w=&quot;1&quot; title=&quot;Thin&quot;>1</button><button class=&quot;b&quot; data-w=&quot;2&quot; title=&quot;Normal&quot;>2</button><button class=&quot;b&quot; data-w=&quot;3&quot; title=&quot;Thick&quot;>3</button><button class=&quot;b&quot; data-w=&quot;4&quot; title=&quot;Thickest&quot;>4</button></span><span class=&quot;pg&quot; id=&quot;pbd&quot;><button class=&quot;b&quot; data-ds=&quot;0&quot; title=&quot;Solid&quot;>━</button><button class=&quot;b&quot; data-ds=&quot;1&quot; title=&quot;Dashed&quot;>╍</button><button class=&quot;b&quot; data-ds=&quot;2&quot; title=&quot;Dotted&quot;>┅</button></span><button class=&quot;chip&quot; id=&quot;pbx&quot; style=&quot;display:none&quot; title=&quot;Draw the Fib lines on to the right edge&quot;>Extend →</button><button class=&quot;chip&quot; id=&quot;pbe&quot; style=&quot;display:none&quot;>Edit text</button><button class=&quot;chip ic&quot; id=&quot;pba&quot; style=&quot;display:none&quot; title=&quot;Alert on this drawing&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M5 14.5V9a5 5 0 0110 0v5.5l1.2 1.5H3.8zM8.3 17.5a1.8 1.8 0 003.4 0&quot;/></svg></button><button class=&quot;chip ic&quot; id=&quot;pbg&quot; title=&quot;Settings of this drawing: colours, lines, text, coordinates, which timeframes&quot; aria-label=&quot;Drawing settings&quot;><svg viewBox=&quot;0 0 20 20&quot;><circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;2.6&quot;/><path d=&quot;M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6&quot;/></svg></button><button class=&quot;chip ic&quot; id=&quot;pbk&quot; title=&quot;Make a copy of this drawing&quot; aria-label=&quot;Clone&quot;><svg viewBox=&quot;0 0 20 20&quot;><rect x=&quot;7&quot; y=&quot;7&quot; width=&quot;9&quot; height=&quot;9&quot; rx=&quot;1.5&quot;/><path d=&quot;M4 12V5a1 1 0 011-1h7&quot;/></svg></button><button class=&quot;chip ic&quot; id=&quot;pbl&quot; title=&quot;Lock this drawing so it cannot be moved by accident&quot; aria-label=&quot;Lock&quot;><svg viewBox=&quot;0 0 20 20&quot;><rect x=&quot;4.5&quot; y=&quot;9&quot; width=&quot;11&quot; height=&quot;8&quot; rx=&quot;1.5&quot;/><path d=&quot;M7 9V6.5a3 3 0 016 0V9&quot;/></svg></button><button class=&quot;chip del&quot; id=&quot;pbr&quot; title=&quot;Delete (Del key)&quot;>Delete</button></div>
+  <div id=&quot;pb&quot;><i id=&quot;pbh&quot; title=&quot;Drag to move this bar&quot;></i><span class=&quot;pg&quot; id=&quot;pbs&quot;></span><span class=&quot;pg&quot; id=&quot;pbq&quot;><button class=&quot;b cb&quot; id=&quot;pbcb&quot; title=&quot;Colour of the line&quot; aria-label=&quot;Colour of the line&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M3.5 16.5l.8-3.6 8.6-8.6a1.6 1.6 0 012.3 0l.5.5a1.6 1.6 0 010 2.3l-8.6 8.6z&quot;/><path d=&quot;M11.3 5.9l2.8 2.8&quot;/></svg><i></i></button><button class=&quot;b cb&quot; id=&quot;pbfb&quot; title=&quot;Colour inside (background)&quot; aria-label=&quot;Colour inside&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M4 10.5l6-6 5.5 5.5-6 6a1.5 1.5 0 01-2.1 0L4 12.6a1.5 1.5 0 010-2.1z&quot;/><path d=&quot;M16.5 13.2s1.4 1.7 1.4 2.7a1.4 1.4 0 11-2.8 0c0-1 1.4-2.7 1.4-2.7z&quot;/></svg><i></i></button><button class=&quot;b cb sq&quot; id=&quot;pbp1&quot; title=&quot;Profit colour&quot; aria-label=&quot;Profit colour&quot;><i></i></button><button class=&quot;b cb sq&quot; id=&quot;pbp2&quot; title=&quot;Loss colour&quot; aria-label=&quot;Loss colour&quot;><i></i></button><button class=&quot;b cb sq&quot; id=&quot;pbp3&quot; title=&quot;Colour of the entry line&quot; aria-label=&quot;Colour of the entry line&quot;><i></i></button><input type=&quot;color&quot; id=&quot;pbc&quot; title=&quot;Pick any colour&quot; aria-label=&quot;Pick any colour&quot;><input type=&quot;range&quot; id=&quot;pbo&quot; min=&quot;10&quot; max=&quot;100&quot; title=&quot;How strong the colour is&quot; aria-label=&quot;Opacity&quot;><input type=&quot;color&quot; id=&quot;pbf&quot; title=&quot;Fill colour&quot; aria-label=&quot;Fill colour&quot;><input type=&quot;color&quot; id=&quot;pbp1i&quot;><input type=&quot;color&quot; id=&quot;pbp2i&quot;><input type=&quot;color&quot; id=&quot;pbp3i&quot;><button class=&quot;b&quot; id=&quot;pbbd&quot; title=&quot;Border: on or off&quot; aria-label=&quot;Border on or off&quot; style=&quot;display:none&quot;><svg viewBox=&quot;0 0 20 20&quot; width=&quot;14&quot; height=&quot;14&quot;><rect x=&quot;3.5&quot; y=&quot;5&quot; width=&quot;13&quot; height=&quot;10&quot; rx=&quot;1&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;/></svg></button><button class=&quot;b&quot; id=&quot;pbfl&quot; title=&quot;Background colour inside: on or off&quot; aria-label=&quot;Background on or off&quot; style=&quot;display:none&quot;><svg viewBox=&quot;0 0 20 20&quot; width=&quot;14&quot; height=&quot;14&quot;><rect x=&quot;3.5&quot; y=&quot;5&quot; width=&quot;13&quot; height=&quot;10&quot; rx=&quot;1&quot; fill=&quot;currentColor&quot; fill-opacity=&quot;.45&quot; stroke=&quot;none&quot;/></svg></button></span><span class=&quot;pg&quot;><button class=&quot;b dd&quot; id=&quot;pbwb&quot; title=&quot;Line width&quot; aria-label=&quot;Line width&quot;><svg viewBox=&quot;0 0 22 12&quot;><rect id=&quot;pbwr&quot; x=&quot;1&quot; y=&quot;5&quot; width=&quot;20&quot; height=&quot;2&quot; rx=&quot;1&quot; fill=&quot;currentColor&quot;/></svg><span id=&quot;pbwt&quot;>2px</span></button><button class=&quot;b dd&quot; id=&quot;pbdb&quot; title=&quot;Line style&quot; aria-label=&quot;Line style&quot;><svg viewBox=&quot;0 0 22 12&quot;><path id=&quot;pbdp&quot; d=&quot;M1 6h20&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;/></svg></button></span><span class=&quot;pg&quot; id=&quot;pbw&quot;><button class=&quot;b&quot; data-w=&quot;1&quot; title=&quot;Thin&quot;>1</button><button class=&quot;b&quot; data-w=&quot;2&quot; title=&quot;Normal&quot;>2</button><button class=&quot;b&quot; data-w=&quot;3&quot; title=&quot;Thick&quot;>3</button><button class=&quot;b&quot; data-w=&quot;4&quot; title=&quot;Thickest&quot;>4</button></span><span class=&quot;pg&quot; id=&quot;pbd&quot;><button class=&quot;b&quot; data-ds=&quot;0&quot; title=&quot;Solid&quot;>━</button><button class=&quot;b&quot; data-ds=&quot;1&quot; title=&quot;Dashed&quot;>╍</button><button class=&quot;b&quot; data-ds=&quot;2&quot; title=&quot;Dotted&quot;>┅</button></span><button class=&quot;chip&quot; id=&quot;pbx&quot; style=&quot;display:none&quot; title=&quot;Draw the Fib lines on to the right edge&quot;>Extend →</button><button class=&quot;chip&quot; id=&quot;pbe&quot; style=&quot;display:none&quot;>Edit text</button><button class=&quot;chip ic&quot; id=&quot;pbg&quot; title=&quot;Settings of this drawing: colours, lines, text, coordinates, which timeframes&quot; aria-label=&quot;Drawing settings&quot;><svg viewBox=&quot;0 0 20 20&quot;><circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;2.6&quot;/><path d=&quot;M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6&quot;/></svg></button><button class=&quot;chip ic&quot; id=&quot;pba&quot; style=&quot;display:none&quot; title=&quot;Alert on this drawing&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M5 14.5V9a5 5 0 0110 0v5.5l1.2 1.5H3.8zM8.3 17.5a1.8 1.8 0 003.4 0&quot;/></svg></button><button class=&quot;chip ic&quot; id=&quot;pbk&quot; title=&quot;Make a copy of this drawing&quot; aria-label=&quot;Clone&quot;><svg viewBox=&quot;0 0 20 20&quot;><rect x=&quot;7&quot; y=&quot;7&quot; width=&quot;9&quot; height=&quot;9&quot; rx=&quot;1.5&quot;/><path d=&quot;M4 12V5a1 1 0 011-1h7&quot;/></svg></button><button class=&quot;chip ic&quot; id=&quot;pbl&quot; title=&quot;Lock this drawing so it cannot be moved by accident&quot; aria-label=&quot;Lock&quot;><svg viewBox=&quot;0 0 20 20&quot;><rect x=&quot;4.5&quot; y=&quot;9&quot; width=&quot;11&quot; height=&quot;8&quot; rx=&quot;1.5&quot;/><path d=&quot;M7 9V6.5a3 3 0 016 0V9&quot;/></svg></button><button class=&quot;chip ic&quot; id=&quot;pbr&quot; title=&quot;Remove (Del key)&quot; aria-label=&quot;Remove&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6M8.500 9v4.500M11.500 9v4.500&quot;/></svg></button></div>
   <button class=&quot;chip&quot; id=&quot;jump&quot;>Latest ▶</button>
   <div id=&quot;zb&quot; role=&quot;toolbar&quot; aria-label=&quot;Move and zoom the chart&quot;><button data-z=&quot;l&quot; title=&quot;Move left (←)&quot; aria-label=&quot;Move left&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M12 4.5L6.5 10l5.5 5.5&quot;/></svg></button><button data-z=&quot;o&quot; title=&quot;Zoom out (−)&quot; aria-label=&quot;Zoom out&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M4.5 10h11&quot;/></svg></button><button data-z=&quot;i&quot; title=&quot;Zoom in (+)&quot; aria-label=&quot;Zoom in&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M4.5 10h11M10 4.5v11&quot;/></svg></button><button data-z=&quot;r&quot; title=&quot;Move right (→)&quot; aria-label=&quot;Move right&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M8 4.5l5.5 5.5L8 15.5&quot;/></svg></button></div>
   <div id=&quot;rpb&quot;></div>
@@ -5199,7 +5213,8 @@ const saveUI=()=>SV(&quot;c.ui&quot;,UI);
 // numbers: the number of decimals follows the size of the price unless you chose a fixed number in the settings
 // number formatters are made once and kept (making one for every number on every frame was the slowest thing the chart did)
 const NFC=new Map();function nfmt(a,b){const k=a*100+b;let f=NFC.get(k);if(!f){f=new Intl.NumberFormat(&quot;en&quot;,{minimumFractionDigits:a,maximumFractionDigits:b});NFC.set(k,f)}return f}
-const nfc=p=>{const f=UI.prec;return(f>=0?nfmt(f,f):nfmt(2,p>=100?2:p>=1?4:p>=.01?6:8)).format(p)};   // a coin price, whatever chart is open
+const NFM=new Map();let NFP=null;   // texts made before are kept: the same prices are written again on every frame
+const nfc=p=>{const f=UI.prec;if(f!==NFP||NFM.size>4000){NFM.clear();NFP=f}let t=NFM.get(p);if(t===undefined){t=(f>=0?nfmt(f,f):nfmt(2,p>=100?2:p>=1?4:p>=.01?6:8)).format(p);NFM.set(p,t)}return t};   // a coin price, whatever chart is open
 const nf=p=>G.fmt?G.fmt.tag(p):nfc(p);   // the number on the chart that is open (on TOTAL, BTC.D ... it is written as a size or a %)
 const TFS=[&quot;1m&quot;,&quot;3m&quot;,&quot;5m&quot;,&quot;15m&quot;,&quot;30m&quot;,&quot;1h&quot;,&quot;2h&quot;,&quot;4h&quot;,&quot;6h&quot;,&quot;8h&quot;,&quot;12h&quot;,&quot;1d&quot;,&quot;3d&quot;,&quot;1w&quot;,&quot;1M&quot;],TFN={&quot;1m&quot;:&quot;1m&quot;,&quot;3m&quot;:&quot;3m&quot;,&quot;5m&quot;:&quot;5m&quot;,&quot;15m&quot;:&quot;15m&quot;,&quot;30m&quot;:&quot;30m&quot;,&quot;1h&quot;:&quot;1h&quot;,&quot;2h&quot;:&quot;2h&quot;,&quot;4h&quot;:&quot;4h&quot;,&quot;6h&quot;:&quot;6h&quot;,&quot;8h&quot;:&quot;8h&quot;,&quot;12h&quot;:&quot;12h&quot;,&quot;1d&quot;:&quot;1D&quot;,&quot;3d&quot;:&quot;3D&quot;,&quot;1w&quot;:&quot;1W&quot;,&quot;1M&quot;:&quot;1M&quot;};
 const TFMAIN=[&quot;1m&quot;,&quot;5m&quot;,&quot;15m&quot;,&quot;30m&quot;,&quot;1h&quot;,&quot;4h&quot;,&quot;1d&quot;,&quot;1w&quot;],DAILY=t=>t==&quot;1d&quot;||t==&quot;3d&quot;||t==&quot;1w&quot;||t==&quot;1M&quot;;
@@ -5426,11 +5441,15 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
  const lk=K[L-1],lp=lk.c,ly=gy(lp),lc=upOf(K,L-1)?AP.up:AP.dn;if(ly>0&amp;&amp;ly<G.pp){
   if(UI.lastLine){c.strokeStyle=lc;c.lineWidth=U;c.setLineDash(dsh([2,3]));c.beginPath();c.moveTo(0,lny(ly));c.lineTo(G.pw,lny(ly));c.stroke();c.setLineDash([])}
   if(UI.lastLbl){const cd=UI.cd&amp;&amp;!lk.x&amp;&amp;!MS.rpOn?cdTxt(lk):&quot;&quot;,tc=lum(lc)>.6?&quot;#0a0f1e&quot;:&quot;#ffffff&quot;;c.fillStyle=lc;const ty=sny(ly-9);frr(c,G.pw+1,ty,G.padR-2,cd?30:18,4);c.fillStyle=tc;c.font=&quot;700 11px system-ui&quot;;c.textAlign=&quot;left&quot;;c.fillText(pf(lp),snx(G.pw+5),ty+13);if(cd){c.font=&quot;10px system-ui&quot;;c.fillText(cd,snx(G.pw+5),ty+28)}}}
+}
+// what follows the pointer (crosshair, its price and time, the replay line) has a picture of its own on top of the chart. Moving the pointer then never draws the candles again.
+function drawOver(ov){if(ov.width!==G.dw||ov.height!==G.dh){ov.width=G.dw;ov.height=G.dh}const L=K.length,c=ov.getContext(&quot;2d&quot;),U=1/(G.sx||1);
+ const on=L&amp;&amp;MS.x!=null;if(ov._h!==!on){ov._h=!on;ov.style.display=on?&quot;&quot;:&quot;none&quot;}if(!on&amp;&amp;ov._e){G.plus=null;return}c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,ov.width,ov.height);ov._e=!on;if(!on){G.plus=null;return}c.setTransform(G.sx,0,0,G.sy,0,0);c.setLineDash([]);
  // replay: the bar you point at is where it will start, everything after it is dimmed
  if(MS.rp==&quot;pick&quot;&amp;&amp;MS.x!=null&amp;&amp;MS.x<G.pw){const cx=Math.round(gx(Math.max(0,Math.min(L-1,idxAt(MS.x)))))+.5;c.fillStyle=hexA(AP.bg,.62);c.fillRect(cx,0,G.pw-cx,G.ph);c.strokeStyle=&quot;#ff8a2a&quot;;c.lineWidth=1.5;c.setLineDash([5,4]);c.beginPath();c.moveTo(cx,0);c.lineTo(cx,G.ph);c.stroke();c.setLineDash([]);
   c.font=&quot;600 12px system-ui&quot;;const t=&quot;Click to start the replay from here&quot;,w=c.measureText(t).width+16,x=Math.max(4,Math.min(G.pw-w-4,cx-w/2));c.fillStyle=&quot;#ff8a2a&quot;;c.fillRect(x,10,w,22);c.fillStyle=&quot;#0a0f1e&quot;;c.textAlign=&quot;left&quot;;c.fillText(t,x+8,25)}
  // crosshair, with the price and the time of the pointer
- G.plus=null;if(MS.x!=null&amp;&amp;MS.x<G.pw&amp;&amp;MS.y<G.ph&amp;&amp;MS.rp!=&quot;pick&quot;){const cx=UI.snapX?lnx(gx(Math.max(0,Math.min(L-1,idxAt(MS.x))))):lnx(MS.x);c.strokeStyle=UI.cc||TH.cross;c.lineWidth=U;c.setLineDash(DSH(UI.cs));c.beginPath();c.moveTo(cx,0);c.lineTo(cx,G.ph);c.moveTo(0,lny(MS.y));c.lineTo(G.pw,lny(MS.y));c.stroke();c.setLineDash([]);
+ G.plus=null;if(MS.x!=null&amp;&amp;MS.x<G.pw&amp;&amp;MS.y<G.ph&amp;&amp;MS.rp!=&quot;pick&quot;){const cx=UI.snapX?lnx(gx(Math.max(0,Math.min(L-1,idxAt(MS.x))))):lnx(MS.x);if(DR.cm()==&quot;cross&quot;||DR.st().tool!=&quot;cur&quot;){c.strokeStyle=UI.cc||&quot;#9598a1&quot;;c.lineWidth=U;c.setLineDash(UI.cs==1?dsh([5,5]):DSH(UI.cs));c.beginPath();c.moveTo(cx,0);c.lineTo(cx,G.ph);c.moveTo(0,lny(MS.y));c.lineTo(G.pw,lny(MS.y));c.stroke();c.setLineDash([])}
   if(MS.y<G.pp){const p=py(MS.y);const ty=sny(MS.y-9);c.fillStyle=TH.tagBg;frr(c,G.pw+1,ty,G.padR-2,18,4);c.fillStyle=TH.tagTx;c.font=&quot;11px system-ui&quot;;c.textAlign=&quot;left&quot;;c.fillText(pf(p),snx(G.pw+5),ty+13);
    if(MS.mouse||MS.tch){const px=G.pw-12;G.plus={x:px,y:MS.y};c.fillStyle=TH.tagBg;c.beginPath();c.arc(px,MS.y,8,0,6.283);c.fill();c.strokeStyle=TH.tagTx;c.lineWidth=1.4;c.beginPath();c.moveTo(px-4,MS.y);c.lineTo(px+4,MS.y);c.moveTo(px,MS.y-4);c.lineTo(px,MS.y+4);c.stroke()}}
   const tx0=UI.snapX?cx:MS.x,tt=ttag(i2t(UI.snapX?Math.max(0,Math.min(L-1,idxAt(MS.x))):fx(MS.x)),MS.tf);c.font=&quot;11px system-ui&quot;;const tw=c.measureText(tt).width+14,tx=Math.max(0,Math.min(G.pw-tw,tx0-tw/2));c.fillStyle=TH.tagBg;frr(c,tx,G.ph+3,tw,18,4);c.fillStyle=TH.tagTx;c.textAlign=&quot;left&quot;;c.fillText(tt,snx(tx+7),sny(G.ph+16));
@@ -6013,7 +6032,7 @@ return T})();
 
 // ---- the toolbar: groups of tools (the first tool of a group is the one on the button until you pick another)
 const TGROUPS=[
- {id:&quot;cur&quot;,n:&quot;Cursors&quot;,t:[&quot;cur&quot;,&quot;eraser&quot;],h:{cur:&quot;Cursors&quot;,eraser:&quot;Remove&quot;}},
+ {id:&quot;cur&quot;,n:&quot;Cursors&quot;,t:[&quot;cur&quot;,&quot;dotc&quot;,&quot;arrc&quot;,&quot;eraser&quot;],h:{cur:&quot;Cursors&quot;,eraser:&quot;Remove&quot;}},
  {id:&quot;lines&quot;,n:&quot;Trend line tools&quot;,t:[&quot;tl&quot;,&quot;ray&quot;,&quot;info&quot;,&quot;ext&quot;,&quot;angle&quot;,&quot;hl&quot;,&quot;hray&quot;,&quot;vl&quot;,&quot;cross&quot;,&quot;chan&quot;,&quot;reg&quot;,&quot;flat&quot;,&quot;disj&quot;,&quot;pitch&quot;,&quot;schiff&quot;,&quot;mschiff&quot;],h:{tl:&quot;Lines&quot;,chan:&quot;Channels&quot;,pitch:&quot;Pitchforks&quot;}},
  {id:&quot;fib&quot;,n:&quot;Fib and Gann tools&quot;,t:[&quot;fib&quot;,&quot;fibx&quot;,&quot;fibch&quot;,&quot;fibtz&quot;,&quot;fibfan&quot;,&quot;fibtt&quot;,&quot;fibcirc&quot;,&quot;fibspiral&quot;,&quot;fibarc&quot;,&quot;fibwedge&quot;,&quot;pitchfan&quot;,&quot;gbox&quot;,&quot;gfan&quot;],h:{fib:&quot;Fibonacci&quot;,gbox:&quot;Gann&quot;}},
  {id:&quot;pat&quot;,n:&quot;Patterns&quot;,t:[&quot;xabcd&quot;,&quot;cypher&quot;,&quot;abcd&quot;,&quot;drives&quot;,&quot;hs&quot;,&quot;tri&quot;,&quot;elliott&quot;,&quot;ellc&quot;,&quot;elltri&quot;,&quot;elldc&quot;,&quot;elltc&quot;,&quot;cyc&quot;,&quot;tcyc&quot;,&quot;sine&quot;],h:{xabcd:&quot;Chart patterns&quot;,elliott:&quot;Elliott waves&quot;,cyc:&quot;Cycles&quot;}},
@@ -6024,7 +6043,7 @@ const TGROUPS=[
  {id:&quot;zoom&quot;,n:&quot;Zoom&quot;,t:[&quot;zoom&quot;]}];
 const EMOJIS=[&quot;🚀&quot;,&quot;⭐&quot;,&quot;🔥&quot;,&quot;💰&quot;,&quot;📈&quot;,&quot;📉&quot;,&quot;✅&quot;,&quot;❌&quot;,&quot;⚠️&quot;,&quot;👍&quot;,&quot;👎&quot;,&quot;💎&quot;,&quot;🎯&quot;,&quot;🐂&quot;,&quot;🐻&quot;,&quot;👀&quot;];
 const TINFO={
- cur:[&quot;Cursor: select, move and change your drawings (Esc)&quot;,&quot;<path d=\&quot;M5 3l10 6.5-4.6 1.3L8.6 16z\&quot;/>&quot;],
+ cur:[&quot;Cross: select, move and change your drawings (Esc)&quot;,&quot;<path d=\&quot;M5 3l10 6.5-4.6 1.3L8.6 16z\&quot;/>&quot;],
  hl:[&quot;Horizontal line: one click&quot;,&quot;<path d=\&quot;M2.5 10h15\&quot;/><circle cx=\&quot;10\&quot; cy=\&quot;10\&quot; r=\&quot;1.8\&quot;/>&quot;],
  vl:[&quot;Vertical line: one click&quot;,&quot;<path d=\&quot;M10 2.5v15\&quot;/><circle cx=\&quot;10\&quot; cy=\&quot;10\&quot; r=\&quot;1.8\&quot;/>&quot;],
  tl:[&quot;Trendline: two points&quot;,&quot;<path d=\&quot;M5.7 14.3L14.3 5.7\&quot;/><circle cx=\&quot;4.5\&quot; cy=\&quot;15.5\&quot; r=\&quot;1.8\&quot;/><circle cx=\&quot;15.5\&quot; cy=\&quot;4.5\&quot; r=\&quot;1.8\&quot;/>&quot;],
@@ -6107,6 +6126,8 @@ const TINFO={
  pin:[&quot;Pin: a pin on the chart with your text above it&quot;,'<path d=&quot;M10 17c-4-4-5-6-5-8a5 5 0 0110 0c0 2-1 4-5 8z&quot;/><circle cx=&quot;10&quot; cy=&quot;9&quot; r=&quot;1.8&quot;/>'],
  sign:[&quot;Signpost: a pole with a sign that carries your text&quot;,'<path d=&quot;M6 17V3M6 4h10v5H6&quot;/>'],
  cmt:[&quot;Comment: a speech bubble with your text&quot;,'<path d=&quot;M4 4h12v9H9l-3 3v-3H4z&quot;/><path d=&quot;M7 7.5h6M7 10h4&quot;/>'],
+ dotc:[&quot;Dot: a dot instead of the cross&quot;,'<circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;2.6&quot; fill=&quot;currentColor&quot;/>'],
+ arrc:[&quot;Arrow: the normal mouse arrow, without the cross lines&quot;,'<path d=&quot;M5 3l10 7.2-4.6.8L7.8 15.500z&quot; fill=&quot;currentColor&quot;/>'],
  eraser:[&quot;Eraser: click a drawing, or drag over drawings, to remove them. Esc to stop&quot;,'<path d=&quot;M4 13l7-8 5 4-6 7H6zM9 17h8&quot;/>'],
  zoom:[&quot;Zoom in: drag a box around the part you want to see&quot;,'<circle cx=&quot;9&quot; cy=&quot;9&quot; r=&quot;5.5&quot;/><path d=&quot;M13 13l4 4M9 6.5v5M6.5 9h5&quot;/>']};
 </script>
@@ -6135,11 +6156,11 @@ const DEF={rect:{c:&quot;#9c27b0&quot;,w:1},ell:{c:&quot;#f23645&quot;},circ:{c:
 const LAST=(()=>{const o=ST(&quot;c.dlast&quot;,{});return o&amp;&amp;typeof o==&quot;object&quot;&amp;&amp;!Array.isArray(o)?o:{}})();
 function look(d){Object.assign(d,{c:PAL[0],w:2,s:0},DEF[d.k]||{});const o=LAST[tplKey(d)];if(o&amp;&amp;typeof o==&quot;object&quot;)for(const k of TKEYS)if(o[k]!=null)d[k]=cp_(o[k])}
 function remember(d,ks){if(d.tmp)return;const t=tplKey(d),o=LAST[t]&amp;&amp;typeof LAST[t]==&quot;object&quot;?LAST[t]:{};let n=0;for(const k of ks)if(TKEYS.includes(k)){if(d[k]==null)delete o[k];else o[k]=cp_(d[k]);n++}if(n){LAST[t]=o;SV(&quot;c.dlast&quot;,LAST)}}
-const S0=Object.assign({magnet:true,keep:false,lock:false,c:PAL[0],w:2,s:0,emo:&quot;⭐&quot;},ST(&quot;c.set&quot;,{}));
+const S0=Object.assign({magnet:true,keep:false,lock:false,c:PAL[0],w:2,s:0,emo:&quot;⭐&quot;,cm:&quot;cross&quot;},ST(&quot;c.set&quot;,{}));
 if(typeof S0.emo!=&quot;string&quot;||!S0.emo||S0.emo.length>8)S0.emo=&quot;⭐&quot;;
 if(!HEX.test(S0.c)||S0.c==&quot;#4cc9f0&quot;)S0.c=PAL[0];   // the old default cyan is replaced by the new default blue
 let D=[],sel=null,hot=null,hotH=null,tool=&quot;cur&quot;,hidden=false,act=null,key=&quot;&quot;,undo=[],redo=[],cb=()=>{},note=()=>{},seq=0;
-const saveSet=()=>SV(&quot;c.set&quot;,{magnet:S0.magnet,keep:S0.keep,lock:S0.lock,c:S0.c,w:S0.w,s:S0.s,emo:S0.emo});
+const saveSet=()=>SV(&quot;c.set&quot;,{magnet:S0.magnet,keep:S0.keep,lock:S0.lock,c:S0.c,w:S0.w,s:S0.s,emo:S0.emo,cm:S0.cm});
 const nid=()=>Date.now().toString(36)+(++seq).toString(36);
 const X=a=>gx(tf2i(a.t)),Y=a=>gy(a.p);
 const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return&quot;rgba(&quot;+(n>>16&amp;255)+&quot;,&quot;+(n>>8&amp;255)+&quot;,&quot;+(n&amp;255)+&quot;,&quot;+a+&quot;)&quot;};
@@ -6404,9 +6425,11 @@ function down(e,x,y){
  if(tool==&quot;eraser&quot;){act={type:&quot;er&quot;,pre:snap(),n:0,sx:x,sy:y,moved:0};erase(x,y);return true}
  if(tool!=&quot;cur&quot;)return begin(x,y);
  const h=hidden?null:pick(x,y,t);
- if(h){const d=h.d;if(sel!==d.id){removeTmp(d.id);sel=d.id}
-  const pre=snap();
-  act=d.lk||S0.lock?null:h.h==&quot;body&quot;?{type:&quot;mv&quot;,d,pre,sx:x,sy:y,moved:0,f0:fx(x),p0:py(y),o:{a:Object.assign({},d.a),b:d.b&amp;&amp;Object.assign({},d.b),sp:d.sp,pts:d.pts&amp;&amp;d.pts.map(q=>q.slice()),q:d.q&amp;&amp;d.q.map(q=>({t:q.t,p:q.p}))}}:{type:&quot;hd&quot;,d,h:h.h,pre,sx:x,sy:y,moved:0};
+ if(h){let d=h.d;const pre=snap();
+  // Ctrl + drag pulls a copy off the drawing, like TradingView (a plain Ctrl + click leaves everything as it was)
+  let cpy=null;if((e.ctrlKey||e.metaKey)&amp;&amp;h.h==&quot;body&quot;&amp;&amp;!d.tmp&amp;&amp;!S0.lock&amp;&amp;saved().length<MAXD){cpy=JSON.parse(JSON.stringify(d));cpy.id=nid();delete cpy.lk;if(cpy.q)sync(cpy);D.push(cpy);d=cpy}
+  if(sel!==d.id){removeTmp(d.id);sel=d.id}
+  act=d.lk||S0.lock?null:h.h==&quot;body&quot;?{type:&quot;mv&quot;,cpy:cpy&amp;&amp;h.d.id,d,pre,sx:x,sy:y,moved:0,f0:fx(x),p0:py(y),o:{a:Object.assign({},d.a),b:d.b&amp;&amp;Object.assign({},d.b),sp:d.sp,pts:d.pts&amp;&amp;d.pts.map(q=>q.slice()),q:d.q&amp;&amp;d.q.map(q=>({t:q.t,p:q.p}))}}:{type:&quot;hd&quot;,d,h:h.h,pre,sx:x,sy:y,moved:0};
   cb();return true}
  if(sel||D.some(d=>d.tmp)){sel=null;removeTmp();cb()}
  return false}
@@ -6451,16 +6474,20 @@ function up(){
   else act.placing=true;
   cb();return}
  const a=act;act=null;MS.sn=null;
+ if(a.cpy&amp;&amp;a.moved<=2){D=D.filter(d=>d!==a.d);sel=a.cpy;cb();return}
  if(a.moved>2&amp;&amp;snap()!=a.pre){pushUndo(a.pre);save()}
  cb()}
 function dbl(x,y){if(hidden||!K.length)return false;const h=pick(x,y,8);if(h&amp;&amp;(h.d.k==&quot;text&quot;||(TOOLS[h.d.k]&amp;&amp;TOOLS[h.d.k].text))){act=null;sel=h.d.id;editText(h.d,false);cb();return true}return false}
 function rcur(d,h){if(h==&quot;mt&quot;||h==&quot;mb&quot;)return&quot;ns-resize&quot;;if(h==&quot;ml&quot;||h==&quot;mr&quot;)return&quot;ew-resize&quot;;if(!d||d.k!=&quot;rect&quot;||!X)return&quot;pointer&quot;;
  const x1=X(d.a),y1=Y(d.a),x2=X(d.b),y2=Y(d.b),same=(x1<x2)==(y1<y2);return(h==&quot;a&quot;||h==&quot;b&quot;?same:!same)?&quot;nwse-resize&quot;:&quot;nesw-resize&quot;}   // the arrow of the mouse shows which way a handle stretches
-const pcur=(d,h)=>d&amp;&amp;d.k==&quot;pos&quot;?(h==&quot;w&quot;?&quot;ew-resize&quot;:h==&quot;b&quot;||h==&quot;s&quot;?&quot;ns-resize&quot;:&quot;pointer&quot;):null;   // the arrow over the handles of a position
-function cursor(){if(tool!=&quot;cur&quot;)return&quot;crosshair&quot;;if(act&amp;&amp;act.type==&quot;mv&quot;)return&quot;move&quot;;if(act&amp;&amp;act.type==&quot;hd&quot;&amp;&amp;act.d.k==&quot;rect&quot;)return rcur(act.d,act.h);if(act&amp;&amp;act.type==&quot;hd&quot;&amp;&amp;pcur(act.d,act.h))return pcur(act.d,act.h);if(hot&amp;&amp;hotH&amp;&amp;hotH!=&quot;body&quot;){const d=D.find(q=>q.id==hot);return pcur(d,hotH)||(d&amp;&amp;d.k==&quot;rect&quot;?rcur(d,hotH):&quot;pointer&quot;)}if(hot)return&quot;move&quot;;return&quot;crosshair&quot;}
+const pcur=(d,h)=>d&amp;&amp;d.k==&quot;pos&quot;?(h==&quot;w&quot;?&quot;ew-resize&quot;:h==&quot;b&quot;||h==&quot;s&quot;?&quot;ns-resize&quot;:&quot;default&quot;):null;   // the arrow over the handles of a position
+// the pointer looks like on TradingView: a hand over a drawing, a closed hand while it is moved, the plain arrow on a point, stretch arrows on the square handles, and the cross, dot or arrow you chose on the empty chart
+const svgC=(b,x,y,f)=>&quot;url(\&quot;data:image/svg+xml,&quot;+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;24&quot; height=&quot;24&quot; viewBox=&quot;0 0 24 24&quot;>'+b+&quot;</svg>&quot;)+&quot;\&quot;) &quot;+x+&quot; &quot;+y+&quot;, &quot;+f;
+const CUR={cross:&quot;crosshair&quot;,arrow:&quot;default&quot;,dot:svgC('<circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;4&quot; fill=&quot;#2962ff&quot; stroke=&quot;#fff&quot; stroke-width=&quot;1.5&quot;/>',12,12,&quot;crosshair&quot;),er:svgC('<path d=&quot;M4 15.500L13.500 5l6 5.400L11.500 19.500H7.500z&quot; fill=&quot;#fff&quot; stroke=&quot;#131722&quot; stroke-width=&quot;1.6&quot; stroke-linejoin=&quot;round&quot;/><path d=&quot;M8.600 10.600l6 5.300&quot; stroke=&quot;#131722&quot; stroke-width=&quot;1.6&quot;/>',6,18,&quot;pointer&quot;)};
+function cursor(){if(tool==&quot;eraser&quot;)return CUR.er;if(tool!=&quot;cur&quot;)return&quot;crosshair&quot;;if(act&amp;&amp;act.type==&quot;mv&quot;)return act.moved>2?&quot;grabbing&quot;:&quot;pointer&quot;;if(act&amp;&amp;act.type==&quot;hd&quot;&amp;&amp;act.d.k==&quot;rect&quot;)return rcur(act.d,act.h);if(act&amp;&amp;act.type==&quot;hd&quot;&amp;&amp;pcur(act.d,act.h))return pcur(act.d,act.h);if(hot&amp;&amp;hotH&amp;&amp;hotH!=&quot;body&quot;){const d=D.find(q=>q.id==hot);return pcur(d,hotH)||(d&amp;&amp;d.k==&quot;rect&quot;?rcur(d,hotH):&quot;default&quot;)}if(hot)return&quot;pointer&quot;;return CUR[S0.cm]||&quot;crosshair&quot;}
 
 // ---- the buttons
-function setTool(n){if(act&amp;&amp;act.type==&quot;new&quot;)cancel();hideEdit();removeTmp();tool=n==tool?&quot;cur&quot;:n;if(tool!=&quot;cur&quot;)sel=null;MS.sn=null;cb()}
+function setTool(n){if(n==&quot;cur&quot;||n==&quot;dotc&quot;||n==&quot;arrc&quot;){S0.cm=n==&quot;dotc&quot;?&quot;dot&quot;:n==&quot;arrc&quot;?&quot;arrow&quot;:&quot;cross&quot;;saveSet();if(n!=&quot;cur&quot;||tool==&quot;cur&quot;){if(act&amp;&amp;act.type==&quot;new&quot;)cancel();tool=&quot;cur&quot;;MS.sn=null;cb();return}}if(act&amp;&amp;act.type==&quot;new&quot;)cancel();hideEdit();removeTmp();tool=n==tool?&quot;cur&quot;:n;if(tool!=&quot;cur&quot;)sel=null;MS.sn=null;cb()}
 function esc_(){if(act){if(act.type==&quot;new&quot;&amp;&amp;act.placing&amp;&amp;TOOLS[act.d.k]&amp;&amp;TOOLS[act.d.k].vn&amp;&amp;finishVn())return true;cancel();return true}if(tool!=&quot;cur&quot;){tool=&quot;cur&quot;;MS.sn=null;cb();return true}if(sel||D.some(d=>d.tmp)){sel=null;removeTmp();cb();return true}return false}
 function delSel(){const d=D.find(q=>q.id==sel);if(!d)return false;const pre=snap();D=D.filter(q=>q!==d);sel=null;if(!d.tmp)pushUndo(pre);save();cb();return true}
 function clearAll(){if(!saved().length)return;const pre=snap();D=[];sel=null;act=null;pushUndo(pre);save();cb()}
@@ -6474,6 +6501,18 @@ function editSel(){const d=D.find(q=>q.id==sel);if(d&amp;&amp;(d.k==&quot;text&q
 // a horizontal line at a price, added by the menu, the + on the price scale or a key (returns the drawing, or null when you have too many)
 function addHL(p){if(!(p>0)||!K.length)return null;if(hidden)hidden=false;if(saved().length>=MAXD){note(&quot;You can keep up to &quot;+MAXD+&quot; drawings for one coin. Delete some first.&quot;);return null}
  removeTmp();const d={id:nid(),k:&quot;hl&quot;,a:{t:K[K.length-1].t,p}},pre=snap();look(d);D.push(d);pushUndo(pre);sel=d.id;save();cb();return d}
+// the arrow keys move the selected drawing: one candle sideways, a small step of price up or down (Shift: ten times as far)
+function nudge(dx,dy){const d=D.find(q=>q.id==sel);if(!d||d.tmp||d.lk||S0.lock||hidden||!K.length)return false;const pre=snap(),st=Math.abs(py(100)-py(101)),mv=q=>{if(d.k!=&quot;hl&quot;)q.t=Math.round(i2t(tf2i(q.t)+dx));if(d.k!=&quot;vl&quot;&amp;&amp;q.p+dy*st>0)q.p+=dy*st};
+ if(d.q){d.q.forEach(mv);sync(d);fixd(d)}else if(d.pts){d.pts=d.pts.map(q=>{const o={t:q[0],p:q[1]};mv(o);return[o.t,o.p]});d.a={t:d.pts[0][0],p:d.pts[0][1]}}else{mv(d.a);if(d.b)mv(d.b);if(d.sp!=null)d.sp+=dy*st}
+ pushUndo(pre);save();cb();return true}
+// Ctrl + C and Ctrl + V: the copy also fits another coin or tab
+function copySel(){const d=D.find(q=>q.id==sel);if(!d||d.tmp)return false;try{sessionStorage[&quot;c.clip&quot;]=JSON.stringify({s:key,d});return true}catch(e){return false}}
+function paste(){let o=null;try{o=JSON.parse(sessionStorage[&quot;c.clip&quot;]||&quot;null&quot;)}catch(e){}if(!o||!ok(o.d)||!K.length)return false;if(saved().length>=MAXD){note(&quot;You can keep up to &quot;+MAXD+&quot; drawings for one coin. Delete some first.&quot;);return true}
+ const pre=snap(),d=clean(o.d);d.id=nid();delete d.lk;delete d.hid;D.push(d);sel=d.id;tool=&quot;cur&quot;;
+ const P=d.q||(d.pts?[]:[d.a].concat(d.b?[d.b]:[])),y=P.length?gy(P[0].p):0,st=Math.abs(py(100)-py(124));   // a little beside the first one; on another coin (or when it would be off the screen) it comes to the middle
+ if(P.length){const far=o.s!==key||y<0||y>G.dpb,dp=far?py(G.dpb/2)-P[0].p:-st,di=far?fx(G.pw*.4)-tf2i(P[0].t):2,r=far&amp;&amp;o.s!==key?py(G.dpb/2)/P[0].p:0,p0=P[0].p;
+  const f=p=>r?p*r:p+dp;for(const q of P){q.t=Math.round(i2t(tf2i(q.t)+di));q.p=Math.max(1e-12,f(q.p))}if(d.sp!=null)d.sp=Math.max(1e-12,f(d.sp));sync(d)}
+ pushUndo(pre);save();cb();return true}
 // ---- for the settings dialog, the object tree and the right-click menu of a drawing
 const find=id=>D.find(d=>d.id==id)||null;
 function nameOf(d){return d.k==&quot;brush&quot;&amp;&amp;d.hi?&quot;Highlighter&quot;:d.k==&quot;pos&quot;&amp;&amp;d.pd?(d.pd==1?&quot;Long position&quot;:&quot;Short position&quot;):TOOLS[d.k]?TOOLS[d.k].nm:KN[d.k]||d.k}
@@ -6507,7 +6546,7 @@ return{
  on:f=>{cb=f},note:f=>{note=f},
  shot:f=>{const a=sel,b=hot;sel=hot=null;try{return f()}finally{sel=a;hot=b}},   // run f (for a picture of the chart) with nothing selected
  st:()=>({tool,sel:D.find(d=>d.id==sel)||null,magnet:S0.magnet,keep:S0.keep,lock:!!S0.lock,hidden,count:saved().length,canUndo:undo.length>0,canRedo:redo.length>0,c:S0.c,w:S0.w,s:S0.s,busy:!!act}),
- list:()=>saved(),posRun
+ list:()=>saved(),posRun,hk:()=>hot+&quot;|&quot;+tool,cm:()=>S0.cm,nudge,copySel,paste
 }})();
 </script>
 <script>// Tracelyt Technical Analysis: alerts on your own drawings.
@@ -6646,7 +6685,7 @@ function flyOpen(gid,anchor){
  const g=TGROUPS.find(x=>x.id==gid),f=$(&quot;fly&quot;);if(!g)return;
  if(f.classList.contains(&quot;on&quot;)&amp;&amp;f.dataset.g==gid){closePops();return}
  closePops();const cur=DR.st().tool;f.dataset.g=gid;
- f.innerHTML=(g.h?&quot;&quot;:`<div class=&quot;gh&quot;>${esc(g.n)}</div>`)+g.t.map(k=>(g.h&amp;&amp;g.h[k]?`<div class=&quot;gh&quot;>${esc(g.h[k])}</div>`:&quot;&quot;)+`<button class=&quot;fli ${k==cur?&quot;on&quot;:&quot;&quot;}&quot; data-ft=&quot;${k}&quot; title=&quot;${esc(TINFO[k][0])}&quot;>${svgI(k)}<span>${esc(tName(k))}</span>${HK[k]?`<kbd>${HK[k]}</kbd>`:&quot;&quot;}${fvStar(k)}</button>`).join(&quot;&quot;)+
+ f.innerHTML=(g.h?&quot;&quot;:`<div class=&quot;gh&quot;>${esc(g.n)}</div>`)+g.t.map(k=>(g.h&amp;&amp;g.h[k]?`<div class=&quot;gh&quot;>${esc(g.h[k])}</div>`:&quot;&quot;)+`<button class=&quot;fli ${k==cur&amp;&amp;(k!=&quot;cur&quot;||DR.cm()==&quot;cross&quot;)||cur==&quot;cur&quot;&amp;&amp;(k==&quot;dotc&quot;&amp;&amp;DR.cm()==&quot;dot&quot;||k==&quot;arrc&quot;&amp;&amp;DR.cm()==&quot;arrow&quot;)?&quot;on&quot;:&quot;&quot;}&quot; data-ft=&quot;${k}&quot; title=&quot;${esc(TINFO[k][0])}&quot;>${svgI(k)}<span>${esc(tName(k))}</span>${HK[k]?`<kbd>${HK[k]}</kbd>`:&quot;&quot;}${fvStar(k)}</button>`).join(&quot;&quot;)+
   (g.t.includes(&quot;emoji&quot;)?`<div class=&quot;emo&quot;>${EMOJIS.map(e=>`<button data-emo=&quot;${e}&quot; class=&quot;${e==DR.emo()?&quot;on&quot;:&quot;&quot;}&quot; title=&quot;Use this emoji&quot;>${e}</button>`).join(&quot;&quot;)}</div>`:&quot;&quot;);
  f.classList.add(&quot;on&quot;);
  const r=anchor.getBoundingClientRect(),w=f.offsetWidth,h=f.offsetHeight,phone=innerWidth<=760;
@@ -6706,7 +6745,7 @@ function fvDragStart(e){
 // ================= a window in the middle of the page =================
 let MDL=null;
 function mdlShow(html,k){const b=$(&quot;mbx&quot;);b.className=&quot;mbx&quot;;b.dataset.k=k||&quot;&quot;;b.innerHTML=html;$(&quot;mdl&quot;).classList.add(&quot;on&quot;);MDL={k}}
-function mdlClose(){$(&quot;mdl&quot;).classList.remove(&quot;on&quot;);$(&quot;mbx&quot;).innerHTML=&quot;&quot;;$(&quot;mbx&quot;).dataset.k=&quot;&quot;;MDL=null}
+function mdlClose(){if(window.tabNwOff)tabNwOff();$(&quot;mdl&quot;).classList.remove(&quot;on&quot;);$(&quot;mbx&quot;).innerHTML=&quot;&quot;;$(&quot;mbx&quot;).dataset.k=&quot;&quot;;MDL=null}
 
 // ================= Settings =================
 const ST_TABS=[[&quot;sym&quot;,&quot;Symbol&quot;],[&quot;sl&quot;,&quot;Status line&quot;],[&quot;sc&quot;,&quot;Scales and lines&quot;],[&quot;cv&quot;,&quot;Canvas&quot;],[&quot;tp&quot;,&quot;Templates&quot;]];
@@ -7144,15 +7183,15 @@ function dsInput(e){const i=e.target,id=DSID;if(!id||!DR.find(id))return;const q
 // ================= right-click menu of a drawing =================
 let DCM=null;
 function dcmOpen(x,y,d){DCM=d.id;const T=AL.MODES[d.k];
- const a=[[&quot;d_set&quot;,&quot;Settings…&quot;],[&quot;d_clone&quot;,&quot;Clone&quot;],[&quot;d_lock&quot;,(d.lk?&quot;Unlock&quot;:&quot;Lock&quot;)],[&quot;d_hide&quot;,&quot;Hide&quot;],&quot;-&quot;,[&quot;d_front&quot;,&quot;Bring to front&quot;],[&quot;d_back&quot;,&quot;Send to back&quot;]];
+ const a=[[&quot;d_set&quot;,&quot;Settings…&quot;],[&quot;d_clone&quot;,&quot;Clone&quot;,&quot;Ctrl+drag&quot;],[&quot;d_copy&quot;,&quot;Copy&quot;,&quot;Ctrl+C&quot;],[&quot;d_lock&quot;,(d.lk?&quot;Unlock&quot;:&quot;Lock&quot;)],[&quot;d_hide&quot;,&quot;Hide&quot;],&quot;-&quot;,[&quot;d_front&quot;,&quot;Bring to front&quot;],[&quot;d_back&quot;,&quot;Send to back&quot;]];
  if(T&amp;&amp;!d.tmp)a.push(&quot;-&quot;,[&quot;d_alert&quot;,&quot;Alert on this drawing…&quot;]);
- a.push(&quot;-&quot;,[&quot;d_del&quot;,&quot;Delete&quot;,&quot;Del&quot;]);
- cm.innerHTML=a.map(r=>r==&quot;-&quot;?&quot;<hr>&quot;:`<button data-cm=&quot;${r[0]}&quot;><span>${esc(r[1])}</span>${r[2]?`<kbd>${r[2]}</kbd>`:&quot;&quot;}</button>`).join(&quot;&quot;);
+ a.push(&quot;-&quot;,[&quot;d_del&quot;,&quot;Remove&quot;,&quot;Del&quot;]);
+ delete cm.dataset.rm;cm.innerHTML=a.map(r=>r==&quot;-&quot;?&quot;<hr>&quot;:`<button data-cm=&quot;${r[0]}&quot;><span>${esc(r[1])}</span>${r[2]?`<kbd>${r[2]}</kbd>`:&quot;&quot;}</button>`).join(&quot;&quot;);
  closePops();cm.classList.add(&quot;on&quot;);
  cm.style.left=Math.max(4,Math.min(x,box.clientWidth-cm.offsetWidth-4))+&quot;px&quot;;cm.style.top=Math.max(4,Math.min(y,box.clientHeight-cm.offsetHeight-4))+&quot;px&quot;}
 function dcmDo(a){const id=DCM;if(!id||!DR.find(id))return;
  if(a==&quot;d_set&quot;)dsOpen(id,&quot;st&quot;);else if(a==&quot;d_clone&quot;){if(!DR.clone(id))toast(&quot;You can keep up to 300 drawings for one coin.&quot;)}
- else if(a==&quot;d_lock&quot;){const d=DR.find(id);DR.field(id,&quot;lk&quot;,!d.lk)}else if(a==&quot;d_hide&quot;)DR.field(id,&quot;hid&quot;,true);
+ else if(a==&quot;d_lock&quot;){const d=DR.find(id);DR.field(id,&quot;lk&quot;,!d.lk)}else if(a==&quot;d_copy&quot;){DR.select(id);DR.copySel()}else if(a==&quot;d_hide&quot;)DR.field(id,&quot;hid&quot;,true);
  else if(a==&quot;d_front&quot;)DR.order(id,&quot;front&quot;);else if(a==&quot;d_back&quot;)DR.order(id,&quot;back&quot;);else if(a==&quot;d_del&quot;)DR.del(id);
  else if(a==&quot;d_alert&quot;){DR.select(id);alRender();showPop(&quot;alp&quot;)}}
 
@@ -7683,7 +7722,7 @@ const LASTC=Object.assign({coin:{src:&quot;spot&quot;,sym:&quot;BTCUSDT&quot;},i
 if(sel.src!=&quot;idx&quot;)LASTC.coin={src:sel.src,sym:sel.sym};else LASTC.idx=sel.sym;
 let REC=ST(&quot;c.rec&quot;,[{src:&quot;spot&quot;,sym:&quot;BTCUSDT&quot;},{src:&quot;spot&quot;,sym:&quot;ETHUSDT&quot;},{src:&quot;fut&quot;,sym:&quot;XAUUSDT&quot;}]);
 REC=(Array.isArray(REC)?REC:[]).filter(r=>r&amp;&amp;(r.src==&quot;idx&quot;?IDX.has(r.sym):EX.ok(r.src)&amp;&amp;okSym(r.sym))).slice(0,6);
-const saveSel=()=>SV(&quot;c.sel&quot;,sel);
+const saveSel=()=>{SV(&quot;c.sel&quot;,sel);tabSync()};
 let pend=null;   // a range button waits here for the candles to load
 const dkey=()=>&quot;c.dr.&quot;+sel.src+&quot;:&quot;+sel.sym;
 const nm=s=>NAMES[s]||(IDX.has(s)?IDX.name(s):s.replace(/USDT$/,&quot;&quot;));
@@ -7707,9 +7746,12 @@ let loadId=0,ws=null,wsT=0,pollT=0,liveKey=&quot;&quot;,oldBusy=0,oldDone=false,
 function setLive(c,t){const e=$(&quot;live&quot;);e.className=c;$(&quot;lt&quot;).textContent=t}
 // a coin or time frame has just arrived: the chart fades in for a moment (only its opacity changes, the candles are not drawn again). Not when animations are off.
 function fadeIn(){try{if(document.documentElement.classList.contains(&quot;noanim&quot;)||!cv.animate)return;cv.animate([{opacity:.3},{opacity:1}],{duration:200,easing:&quot;ease-out&quot;})}catch(e){}}
-async function load(){
- const id=++loadId;rpStop(1);stopLive();K=[];V.man=null;MS.msg=&quot;Loading candles…&quot;;MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src==&quot;idx&quot;?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();
- try{const a=sel.src==&quot;idx&quot;?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;K=a;MS.msg=&quot;&quot;;if(sel.src==&quot;idx&quot;)G.pd=0;else calcPD();fitView();applyPend();startLive();cmpReload();paint();fadeIn()}
+async function load(back){
+ const id=++loadId;rpStop(1);stopLive();kinStop();zAcc=0;const old=back===true?tabCache():null;K=[];V.man=null;MS.msg=&quot;Loading candles…&quot;;MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src==&quot;idx&quot;?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();
+ if(old){K=old.K;G.pd=0;calcPD();V.n=old.n;V.vr=K.length-1+old.off;V.man=old.man;clampView();MS.msg=&quot;&quot;;cmpReload();paint()}   // a tab you were on before: its candles are shown at once, the newest ones are added below
+ try{const a=sel.src==&quot;idx&quot;?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;
+  if(old&amp;&amp;K.length&amp;&amp;a.length){const f=a[0].t,o=K.filter(k=>k.t<f),off=V.vr-(K.length-1),man=V.man,n=V.n;if(!o.length||K[K.length-1].t>=f){K=o.concat(a);calcPD();V.n=n;V.vr=K.length-1+off;V.man=man;clampView();startLive();paint();return}}
+  K=a;MS.msg=&quot;&quot;;if(sel.src==&quot;idx&quot;)G.pd=0;else calcPD();fitView();applyPend();startLive();cmpReload();paint();fadeIn()}
  catch(e){if(id!==loadId)return;
   if(sel.src==&quot;idx&quot;){MS.msg=&quot;Could not work out &quot;+IDX.name(sel.sym)+&quot;: &quot;+(e&amp;&amp;e.message||e)+&quot;. Trying again in 20 seconds…&quot;;setLive(&quot;&quot;,&quot;offline&quot;);paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},20000);return}
   if(e&amp;&amp;e.tf){MS.msg=e.message+&quot;. Pick another time frame.&quot;;setLive(&quot;&quot;,&quot;no candles&quot;);paint();return}
@@ -7751,7 +7793,7 @@ function feed(k){const L=K.length;if(!L||MS.rpOn)return;const last=K[L-1];
  else if(k.t>last.t){last.x=true;K.push(k);if(V.vr>=L-1&amp;&amp;V.vr<=L+Math.round(V.n*.3)+1)V.vr+=1}
  else{for(let i=L-2;i>=Math.max(0,L-4);i--)if(K[i].t==k.t){K[i]=k;break}if(sel.src!=&quot;idx&quot;){paint();return}}   // an older candle (the one that just closed) gets its final numbers
  if(AL.armed()&amp;&amp;sel.src!=&quot;idx&quot;)AL.tick(sel.src,sel.sym,k.c);
- paint()}
+ paintL()}
 // a new price from an exchange's live stream: move the close of the forming candle (and open the next candle when the time has come)
 function livePrice(p,ts,pxo){const L=K.length;if(!L||MS.rpOn||!(p>0))return;const last=K[L-1];if(Math.abs(p/last.c-1)>.2)return;lpAt=Date.now();lpP=p;
  const P=TFMS[sel.tf],dl=pxo?0:2500;   // an exchange with candle messages opens the next candle itself: wait a moment for that first
@@ -7767,10 +7809,41 @@ async function loadList(src){if(src==&quot;idx&quot;||EX.exOf(src)!=&quot;binanc
  if(!LIST[src].length)throw new Error(&quot;coin list not reachable&quot;)}
 // the symbol box opens the search window (chart-ex.js); you can also just start typing anywhere on the chart
 const sq=$(&quot;sq&quot;);
-function pickSym(src,sym){if(!EX.ok(src)||(src==&quot;idx&quot;?!IDX.has(sym):!okSym(sym)))return;rpClose();   // on a phone the list covers the chart: close it whenever a coin is picked, from the search window too
+function pickSym(src,sym){if(!EX.ok(src)||(src==&quot;idx&quot;?!IDX.has(sym):!okSym(sym)))return;rpClose();if(TAB.nw){TAB.nw=0;tabNew()}   // on a phone the list covers the chart: close it whenever a coin is picked, from the search window too
  pend=null;const was=sel.src+sel.sym;sel.src=src;sel.sym=sym;
  if(src!=&quot;idx&quot;&amp;&amp;!EX.tfOk(src,sel.tf)){const t=EX.nearTf(src,sel.tf);toast(EX.srcName(src)+&quot; has no &quot;+TFN[sel.tf]+&quot; candles. Showing &quot;+TFN[t]+&quot; instead.&quot;);sel.tf=t}
- if(src==&quot;idx&quot;)LASTC.idx=sym;else LASTC.coin={src,sym};SV(&quot;c.lastc&quot;,LASTC);REC=REC.filter(r=>!(r.src==src&amp;&amp;r.sym==sym));REC.unshift({src,sym});REC=REC.slice(0,6);SV(&quot;c.rec&quot;,REC);saveSel();if(was==src+sym){ui();return}ui();load();if(src!=&quot;idx&quot;)EX.list(src).catch(()=>{})}
+ if(src==&quot;idx&quot;)LASTC.idx=sym;else LASTC.coin={src,sym};SV(&quot;c.lastc&quot;,LASTC);REC=REC.filter(r=>!(r.src==src&amp;&amp;r.sym==sym));REC.unshift({src,sym});REC=REC.slice(0,6);SV(&quot;c.rec&quot;,REC);saveSel();if(was==src+sym&amp;&amp;K.length&amp;&amp;!TAB.fresh){ui();return}TAB.fresh=0;ui();load();if(src!=&quot;idx&quot;)EX.list(src).catch(()=>{})}
+// ---------- tabs: several coins open in this page. Only the tab you look at loads and streams, so ten tabs cost Binance no more than one ----------
+const TAB={L:[],c:0,nw:0,fresh:0},TABC=new Map(),TABMAX=15,tabK=t=>t.src+&quot;|&quot;+t.sym+&quot;|&quot;+t.tf;let TDEEP=false;try{TDEEP=!!parent.TLD}catch(e){}
+const tabOk=t=>t&amp;&amp;typeof t.sym==&quot;string&quot;&amp;&amp;EX.ok(t.src)&amp;&amp;(t.src==&quot;idx&quot;?IDX.has(t.sym):okSym(t.sym))&amp;&amp;TFS.includes(t.tf);
+(function(){let o=null;try{o=JSON.parse(sessionStorage[&quot;c.tabs&quot;]||&quot;null&quot;)}catch(e){}if(!o&amp;&amp;!TDEEP)o=ST(&quot;c.tabs&quot;,null);
+ const L=o&amp;&amp;Array.isArray(o.L)?o.L.filter(tabOk).slice(0,TABMAX).map(t=>({src:t.src,sym:t.sym,tf:t.tf})):[];let c=o?Math.max(0,Math.min(L.length-1,o.c|0)):0;
+ const i=L.findIndex(t=>t.src==sel.src&amp;&amp;t.sym==sel.sym);
+ if(TDEEP){if(i>=0)c=i;else{L.push({src:sel.src,sym:sel.sym,tf:sel.tf});c=L.length-1}}else if(!L.length)L.push({src:sel.src,sym:sel.sym,tf:sel.tf});else if(L.length>1||i>=0)Object.assign(sel,L[c]);else Object.assign(L[0],{src:sel.src,sym:sel.sym,tf:sel.tf});
+ TAB.L=L;TAB.c=c;if(TDEEP)sel.tf=L[c].tf})();
+function tabSave(){const o={L:TAB.L,c:TAB.c};try{sessionStorage[&quot;c.tabs&quot;]=JSON.stringify(o)}catch(e){}if(!TDEEP)SV(&quot;c.tabs&quot;,o)}
+function tabSync(){const t=TAB.L[TAB.c];if(!t)return;t.src=sel.src;t.sym=sel.sym;t.tf=sel.tf;tabSave();tabDraw()}
+function tabKeep(){const t=TAB.L[TAB.c];if(!t||!K.length||MS.rpOn||MS.msg||sel.src==&quot;idx&quot;)return;const k=K.length>3000?K.slice(-3000):K;TABC.set(tabK(t),{K:k,n:V.n,off:V.vr-(K.length-1),man:V.man,at:Date.now()});if(TABC.size>TABMAX)TABC.delete(TABC.keys().next().value)}
+function tabCache(){const o=TABC.get(tabK(sel));return o&amp;&amp;Date.now()-o.at<6*36e5?o:null}
+function tabGo(i){const t=TAB.L[i];if(!t||i==TAB.c)return;tabKeep();rpClose();pend=null;TAB.c=i;sel.src=t.src;sel.sym=t.sym;sel.tf=t.tf;saveSel();load(true)}
+function tabNew(){if(TAB.L.length>=TABMAX){toast(&quot;You can keep up to &quot;+TABMAX+&quot; tabs. The coin opens in this one.&quot;);return}tabKeep();TAB.L.splice(TAB.c+1,0,{src:sel.src,sym:sel.sym,tf:sel.tf});TAB.c++;TAB.fresh=1}
+function tabOpen(src,sym){if(!EX.ok(src)||!okSym(sym))return;rpClose();const i=TAB.L.findIndex(t=>t.src==src&amp;&amp;t.sym==sym);if(i==TAB.c)return;if(i>=0){tabGo(i);return}tabNew();pickSym(src,sym)}
+function tabClose(i){if(TAB.L.length<2)return;const cur=i==TAB.c;TABC.delete(tabK(TAB.L[i]));TAB.L.splice(i,1);
+ if(!cur){if(i<TAB.c)TAB.c--;tabSave();tabDraw();return}
+ const n=Math.min(i,TAB.L.length-1),t=TAB.L[n];TAB.c=n;pend=null;sel.src=t.src;sel.sym=t.sym;sel.tf=t.tf;saveSel();load(true)}
+window.tabNwOff=()=>{if(TAB.nw)setTimeout(()=>{TAB.nw=0},0)};
+let tabH=&quot;&quot;;
+function tabDraw(){const e=$(&quot;tabs&quot;),on=TAB.L.length>1;e.classList.toggle(&quot;on&quot;,on);const h=!on?&quot;&quot;:TAB.L.map((t,i)=>`<div class=&quot;tab ${i==TAB.c?&quot;on&quot;:&quot;&quot;}&quot; data-i=&quot;${i}&quot; title=&quot;${esc(EX.srcName(t.src))}: ${esc(t.sym)}, ${TFN[t.tf]}&quot;><b>${esc(nm(t.sym))}${EX.isFut(t.src)?&quot; P&quot;:&quot;&quot;}</b><small>${TFN[t.tf]}${t.src!=&quot;idx&quot;&amp;&amp;EX.exOf(t.src)!=&quot;binance&quot;?&quot; · &quot;+esc(EX.EXN[EX.exOf(t.src)]):&quot;&quot;}</small><button data-x=&quot;${i}&quot; title=&quot;Close this tab&quot; aria-label=&quot;Close ${esc(t.sym)}&quot;>×</button></div>`).join(&quot;&quot;)+`<button class=&quot;tadd&quot; title=&quot;Open one more coin in a new tab&quot; aria-label=&quot;New tab&quot;>+</button>`;
+ if(h===tabH)return;tabH=h;e.innerHTML=h;const a=e.querySelector(&quot;.tab.on&quot;);if(a&amp;&amp;a.scrollIntoView)a.scrollIntoView({block:&quot;nearest&quot;,inline:&quot;nearest&quot;})}
+const tabAdd=()=>{TAB.nw=0;EX.openSearch(&quot;&quot;);TAB.nw=1};$(&quot;tabp&quot;).addEventListener(&quot;click&quot;,e=>{e.stopPropagation();tabAdd()});
+{const T=$(&quot;tabs&quot;);let dg=null,moved=false;
+ T.addEventListener(&quot;click&quot;,e=>{if(moved){moved=false;return}if(e.target.closest(&quot;.tadd&quot;)){e.stopPropagation();tabAdd();return}const x=e.target.closest(&quot;[data-x]&quot;);if(x){tabClose(+x.dataset.x);return}const t=e.target.closest(&quot;.tab&quot;);if(t)tabGo(+t.dataset.i)});
+ T.addEventListener(&quot;mousedown&quot;,e=>{if(e.button==1)e.preventDefault()});T.addEventListener(&quot;auxclick&quot;,e=>{const t=e.target.closest(&quot;.tab&quot;);if(t&amp;&amp;e.button==1){e.preventDefault();tabClose(+t.dataset.i)}});
+ T.addEventListener(&quot;wheel&quot;,e=>{if(e.deltaY){T.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+ T.addEventListener(&quot;pointerdown&quot;,e=>{const t=e.target.closest(&quot;.tab&quot;);moved=false;if(!t||e.button||e.pointerType!=&quot;mouse&quot;||e.target.closest(&quot;button&quot;))return;dg={i:+t.dataset.i,x:e.clientX}});
+ addEventListener(&quot;pointermove&quot;,e=>{if(!dg)return;if(!moved&amp;&amp;Math.abs(e.clientX-dg.x)<7)return;moved=true;const els=[...T.querySelectorAll(&quot;.tab&quot;)];let j=dg.i;els.forEach((q,k)=>{const r=q.getBoundingClientRect();if(e.clientX>r.left&amp;&amp;e.clientX<r.right)j=k});
+  if(j!=dg.i){const q=els[j].getBoundingClientRect(),w=els[dg.i].offsetWidth;if(j>dg.i?e.clientX<q.right-w:e.clientX>q.left+w)return;const a=TAB.L[TAB.c],m=TAB.L.splice(dg.i,1)[0];TAB.L.splice(j,0,m);TAB.c=TAB.L.indexOf(a);dg.i=j;tabSave();tabDraw()}});
+ addEventListener(&quot;pointerup&quot;,()=>{dg=null;if(moved)setTimeout(()=>{moved=false},0)})}
 sq.addEventListener(&quot;mousedown&quot;,e=>{e.preventDefault();EX.openSearch(&quot;&quot;)});
 sq.addEventListener(&quot;keydown&quot;,e=>{e.stopPropagation();if(e.key==&quot;Enter&quot;||e.key==&quot; &quot;||e.key==&quot;ArrowDown&quot;){e.preventDefault();EX.openSearch(&quot;&quot;)}else if(!e.ctrlKey&amp;&amp;!e.metaKey&amp;&amp;!e.altKey&amp;&amp;/^[A-Za-z0-9]$/.test(e.key)){e.preventDefault();EX.typed(e.key)}});
 // ---------- the top bar ----------
@@ -7814,7 +7887,19 @@ let zbR=0;
 let pgN=0,pgS=0,pgBad=0;
 function perfG(ms){if(!UI.anim||ANIMLOW)return;pgS+=ms;if(++pgN<40)return;const a=pgS/pgN;pgN=0;pgS=0;pgBad=a>22?pgBad+1:0;
  if(pgBad>=2){UI.anim=false;saveUI();animSync();toast(&quot;This device is slow, so animations were switched off to keep the chart smooth. You can switch them back on in Settings > Extras.&quot;,7000)}}
-function render(){if(G.padR!==zbR){zbR=G.padR;$(&quot;zb&quot;).style.setProperty(&quot;--pr&quot;,zbR+&quot;px&quot;)}ohlc(hov>=0&amp;&amp;hov<K.length?hov:K.length-1);{const t0=performance.now();try{draw(cv)}catch(e){console.error(e)}perfG(performance.now()-t0)}try{ils(hov>=0&amp;&amp;hov<K.length?hov:K.length-1)}catch(e){console.error(e)}jumpBtn();{const a=V.man?&quot;&quot;:&quot;none&quot;;if(a!==autoV){autoV=a;(auE||(auE=$(&quot;auto&quot;))).style.display=a}}scSync();if(needOld())loadOlder()}
+const ovc=$(&quot;ov&quot;);let needX=0;
+function over(){try{drawOver(ovc);ovc.style.width=cv.style.width;ovc.style.height=cv.style.height;const i=hov>=0&amp;&amp;hov<K.length?hov:K.length-1;ohlc(i);ils(i)}catch(e){console.error(e)}}
+// only the pointer moved: draw the crosshair picture, leave the chart alone
+function paintX(){if(!VIS||need||needX)return;needX=requestAnimationFrame(()=>{needX=0;if(!need)over()})}
+// prices that come in on their own: at most about 8 pictures a second, so a busy coin leaves room for your hand
+let lvT=0,lvAt=0;function paintL(){if(lvT)return;const w=120-(performance.now()-lvAt);if(w<=0){lvAt=performance.now();paint()}else lvT=setTimeout(()=>{lvT=0;lvAt=performance.now();paint()},w)}
+// the wheel zooms in small steps that follow each other, and a flick with the finger lets the chart run out softly (not when animations are off)
+const soft=()=>UI.anim&amp;&amp;!ANIMLOW;let zAcc=0,zXf=0,zR=0,kinR=0;
+function zApply(l,xf){const idx=V.vr-V.n+xf*V.n;V.n*=Math.exp(l);const n=V.n;clampView();V.vr=idx-xf*V.n+V.n;if(n!==V.n)zAcc=0;clampView();paint()}
+function zStep(){zR=0;if(!zAcc)return;const s=Math.abs(zAcc)<.004?zAcc:zAcc*.34;zAcc-=s;zApply(s,zXf);if(zAcc)zR=requestAnimationFrame(zStep)}
+function kinStop(){if(kinR){cancelAnimationFrame(kinR);kinR=0}}
+function kinGo(v){kinStop();let l=performance.now();const f=()=>{kinR=0;const n=performance.now(),dt=Math.min(40,n-l);l=n;const a=V.vr;V.vr-=v*dt/G.pw*V.n;clampView();v*=Math.pow(.9955,dt);paint();if(Math.abs(v)>.02&amp;&amp;Math.abs(V.vr-a)>1e-6)kinR=requestAnimationFrame(f)};kinR=requestAnimationFrame(f)}
+function render(){if(G.padR!==zbR){zbR=G.padR;$(&quot;zb&quot;).style.setProperty(&quot;--pr&quot;,zbR+&quot;px&quot;)}{const t0=performance.now();try{draw(cv)}catch(e){console.error(e)}perfG(performance.now()-t0)}over();jumpBtn();{const a=V.man?&quot;&quot;:&quot;none&quot;;if(a!==autoV){autoV=a;(auE||(auE=$(&quot;auto&quot;))).style.display=a}}scSync();if(needOld())loadOlder()}
 let VIS=true,visDirty=false;   // false while the shell shows another page: the chart keeps its data and alerts but does not redraw
 function paint(){if(!VIS){visDirty=true;return}if(need)return;need=requestAnimationFrame(()=>{need=0;render()})}
 function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: resizing a canvas clears it
@@ -7833,7 +7918,7 @@ if(window.ResizeObserver){const ro=new ResizeObserver(es=>{const e=es[es.length-
  try{ro.observe(box,{box:&quot;device-pixel-content-box&quot;})}catch(e){ro.observe(box)}}else window.addEventListener(&quot;resize&quot;,size);
 cv.addEventListener(&quot;wheel&quot;,e=>{e.preventDefault();if(!K.length||!G.pw)return;const r=cv.getBoundingClientRect(),xf=Math.max(0,Math.min(1,(e.clientX-r.left)/G.pw));
  if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){V.vr+=(e.deltaX||e.deltaY)/G.pw*V.n}
- else{const idx=V.vr-V.n+xf*V.n,f=Math.pow(1.0016,e.deltaY);V.n*=f;V.vr=idx-xf*V.n+V.n}clampView();paint()},{passive:false});
+ else{kinStop();const l=Math.log(1.0016)*e.deltaY*(e.deltaMode==1?33:1);if(soft()&amp;&amp;Math.abs(e.deltaY)>=40||zAcc){zAcc+=l;zXf=xf;if(!zR)zR=requestAnimationFrame(zStep);return}zApply(l,xf);return}clampView();paint()},{passive:false});
 // ---- zoom and move buttons, and the keys (like TradingView): + and - zoom, the arrow keys move the chart, Home and End jump to the oldest and the newest candle
 let zT=0,tax=null;
 function zoomBy(f){if(!K.length||!G.pw)return;const L=K.length,n0=V.n,n1=Math.max(20,Math.min(n0*f,Math.max(40,L+60),6000));if(Math.abs(n1-n0)<1e-6)return;
@@ -7864,7 +7949,7 @@ function dvMove(cy){const D=DVD;if(!D)return;const dy=cy-D.y0,sb=IND.subs();if(M
  const q=Math.max(lo,Math.min(hi,dy));if(i==0)IND.setH(sb[0].id,(h[0]-q)/G.ph);else{IND.setH(sb[i-1].id,(h[i-1]+q)/G.ph);IND.setH(sb[i].id,(h[i]-q)/G.ph)}}
 function dvEnd(){if(DVD&amp;&amp;DVD.moved)IND.persist();DVD=null;G.dvd=null;paint()}
 cv.addEventListener(&quot;pointerdown&quot;,e=>{if(e.button>0)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
- cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,cx:x,cy:y,mode:&quot;pan&quot;});
+ kinStop();zAcc=0;cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,cx:x,cy:y,mode:&quot;pan&quot;});
  if(e.pointerType!=&quot;mouse&quot;)lastTouch=Date.now();
  if(P.size==2){clearTimeout(LP);LPon=false;xhOff();DR.cancel();for(const o of P.values())o.mode=&quot;pinch&quot;;const [a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y);return}
  if(!K.length||!G.pw)return;
@@ -7881,23 +7966,23 @@ cv.addEventListener(&quot;pointerdown&quot;,e=>{if(e.button>0)return;const r=cv.
  paint()});
 cv.addEventListener(&quot;pointermove&quot;,e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,o=P.get(e.pointerId);
  if(o){
-  if(o.mode==&quot;dr&quot;){DR.move(e,x,y);MS.x=x;MS.y=y;paint();return}
+  if(o.mode==&quot;dr&quot;){DR.move(e,x,y);MS.x=x;MS.y=y;if(e.pointerType==&quot;mouse&quot;)cv.style.cursor=DR.cursor();paint();return}
   if(o.mode==&quot;dv&quot;){dvMove(e.clientY);MS.x=null;paint();return}
-  if(o.mode==&quot;xh&quot;){lastTouch=Date.now();xhAt(x,y);paint();return}
+  if(o.mode==&quot;xh&quot;){lastTouch=Date.now();xhAt(x,y);paintX();return}
   if(o.mode==&quot;tax&quot;){const d0=Math.max(24,G.pw-tax.x),d1=Math.max(24,G.pw-x);V.n=tax.n*d0/d1;clampView();MS.x=null;paint();return}
   if(o.mode==&quot;axis&quot;){const f=Math.exp((e.clientY-ax.y)/250),c=(ax.lo+ax.hi)/2,h=(ax.hi-ax.lo)/2*f;V.man={lo:c-h,hi:c+h};paint();return}
   if(o.mode==&quot;pan&quot;&amp;&amp;P.size==1&amp;&amp;LPon){if(Math.hypot(e.clientX-o.sx,e.clientY-o.sy)<=9){lastTouch=Date.now();return}LPon=false;clearTimeout(LP)}   // a small shake of the finger is not a drag while the press is still being timed
-  if(o.mode==&quot;pan&quot;&amp;&amp;P.size==1){V.vr-=(e.clientX-o.x)/G.pw*V.n;if(V.man){const dp=(e.clientY-o.y)/(G.pp-6)*(G.hi-G.lo);V.man={lo:V.man.lo+dp,hi:V.man.hi+dp}}o.x=e.clientX;o.y=e.clientY;clampView();MS.x=null;paint();return}
+  if(o.mode==&quot;pan&quot;&amp;&amp;P.size==1){{const n=performance.now(),dt=Math.max(1,n-(o.vt||n-16));o.v=(o.v||0)*.6+(e.clientX-o.x)/dt*.4;o.vt=n}V.vr-=(e.clientX-o.x)/G.pw*V.n;if(V.man){const dp=(e.clientY-o.y)/(G.pp-6)*(G.hi-G.lo);V.man={lo:V.man.lo+dp,hi:V.man.hi+dp}}o.x=e.clientX;o.y=e.clientY;clampView();if(e.pointerType==&quot;mouse&quot;)cv.style.cursor=&quot;grabbing&quot;;MS.x=null;paint();return}
   P.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:&quot;pinch&quot;});if(P.size==2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0&amp;&amp;d>0){V.n*=pd/d;pd=d;clampView();paint()}}return}
- MS.x=x;MS.y=y;MS.mouse=e.pointerType==&quot;mouse&quot;;hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;DR.move(e,x,y);G.dvh=dvAt(x,y,e.pointerType);
- cv.style.cursor=G.dvh>=0?&quot;ns-resize&quot;:alHit(x,y,e.pointerType!=&quot;mouse&quot;)?&quot;pointer&quot;:x>=G.pw?&quot;ns-resize&quot;:(y>=G.ph&amp;&amp;y<=G.H&amp;&amp;!DR.st().busy)?&quot;ew-resize&quot;:(G.plus&amp;&amp;Math.hypot(x-G.plus.x,y-G.plus.y)<=10?&quot;pointer&quot;:DR.cursor());paint()});
-const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;clearTimeout(LP);LPon=false;if(e.pointerType!=&quot;mouse&quot;)lastTouch=Date.now();if(o&amp;&amp;o.mode==&quot;dv&quot;)dvEnd();if(o&amp;&amp;o.mode==&quot;dr&quot;)DR.up(e);if(P.size==1)for(const q of P.values())q.mode=&quot;pinch&quot;};
+ MS.x=x;MS.y=y;MS.mouse=e.pointerType==&quot;mouse&quot;;hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;const hk0=DR.hk(),dv0=G.dvh,busy=DR.move(e,x,y);G.dvh=dvAt(x,y,e.pointerType);
+ cv.style.cursor=G.dvh>=0?&quot;ns-resize&quot;:alHit(x,y,e.pointerType!=&quot;mouse&quot;)?&quot;pointer&quot;:x>=G.pw?&quot;ns-resize&quot;:(y>=G.ph&amp;&amp;y<=G.H&amp;&amp;!DR.st().busy)?&quot;ew-resize&quot;:(G.plus&amp;&amp;Math.hypot(x-G.plus.x,y-G.plus.y)<=10?&quot;pointer&quot;:DR.cursor());if(busy||DR.hk()!==hk0||G.dvh!==dv0)paint();else paintX()});
+const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;clearTimeout(LP);LPon=false;if(e.pointerType!=&quot;mouse&quot;)lastTouch=Date.now();if(e.pointerType==&quot;mouse&quot;)cv.style.cursor=DR.cursor();if(o&amp;&amp;o.mode==&quot;dv&quot;)dvEnd();if(o&amp;&amp;o.mode==&quot;pan&quot;&amp;&amp;e.type==&quot;pointerup&quot;&amp;&amp;e.pointerType!=&quot;mouse&quot;&amp;&amp;soft()&amp;&amp;!P.size&amp;&amp;performance.now()-(o.vt||0)<60&amp;&amp;Math.abs(o.v||0)>.25)kinGo(Math.max(-4,Math.min(4,o.v)));if(o&amp;&amp;o.mode==&quot;dr&quot;)DR.up(e);if(P.size==1)for(const q of P.values())q.mode=&quot;pinch&quot;};
 cv.addEventListener(&quot;pointerup&quot;,upf);cv.addEventListener(&quot;pointercancel&quot;,upf);
-cv.addEventListener(&quot;pointerleave&quot;,e=>{if(e.pointerType==&quot;mouse&quot;&amp;&amp;!P.size){MS.x=null;hov=-1;G.dvh=-1;paint()}});
+cv.addEventListener(&quot;pointerleave&quot;,e=>{if(e.pointerType==&quot;mouse&quot;&amp;&amp;!P.size){MS.x=null;hov=-1;if(G.dvh>=0){G.dvh=-1;paint()}else paintX()}});
 cv.addEventListener(&quot;dblclick&quot;,e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  if(dvAt(x,y,&quot;mouse&quot;)>=0){if(IND.resetH())toast(&quot;The charts are back to their normal height.&quot;);paint();return}
  if(x>=G.pw){V.man=null;paint();return}
- if(DR.dbl(x,y)||DR.hit(x,y)||DR.st().tool!=&quot;cur&quot;)return;fitView();paint()});
+ if(DR.dbl(x,y)||DR.st().tool!=&quot;cur&quot;)return;if(DR.hit(x,y)){const d=DR.selectAt(x,y);if(d&amp;&amp;!d.tmp)dsOpen(d.id,&quot;st&quot;);return}fitView();paint()});
 // the buttons on the left
 function drUI(light){
  if(!light){
@@ -7924,6 +8009,7 @@ function drUI(light){
    $(&quot;pbx&quot;).style.display=d.k==&quot;fib&quot;||(TG&amp;&amp;TG.ext)?&quot;&quot;:&quot;none&quot;;$(&quot;pbx&quot;).classList.toggle(&quot;on&quot;,!!d.ext);
    $(&quot;pbe&quot;).style.display=d.k==&quot;text&quot;||(TG&amp;&amp;TG.text)?&quot;&quot;:&quot;none&quot;;$(&quot;pbl&quot;).classList.toggle(&quot;on&quot;,!!d.lk);
    $(&quot;pba&quot;).style.display=AL.MODES[d.k]?&quot;&quot;:&quot;none&quot;;$(&quot;pba&quot;).classList.toggle(&quot;on&quot;,!!AL.find(d.id,sel.src,sel.sym))}}
+ if(!light&amp;&amp;window.pbPlace)pbPlace();
  if($(&quot;alp&quot;).classList.contains(&quot;on&quot;))alRender();
  if(!light)moreSync();
  paint()}
@@ -7931,8 +8017,11 @@ DR.on(drUI);DR.note(m=>toast(m));
 $(&quot;tools&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;
  if(b.dataset.tool)tgClick(b);
  else if(b.id==&quot;fv&quot;)fvBar();else if(b.id==&quot;mg&quot;)DR.magnet();else if(b.id==&quot;kp&quot;)DR.keep();else if(b.id==&quot;lk&quot;)DR.lockAll();else if(b.id==&quot;hd&quot;)DR.hide();
- else if(b.id==&quot;cl&quot;){const n=DR.st().count;if(!n)return;if(clT){clearTimeout(clT);clT=0;b.classList.remove(&quot;warn&quot;);DR.clearAll()}else{b.classList.add(&quot;warn&quot;);clT=setTimeout(()=>{clT=0;b.classList.remove(&quot;warn&quot;)},3000)}}});
-let clT=0;
+ else if(b.id==&quot;cl&quot;){const n=DR.st().count,q=IND.list().length,on=cm.classList.contains(&quot;on&quot;)&amp;&amp;cm.dataset.rm;closePops();if(on)return;
+  if(!n&amp;&amp;!q){toast(&quot;Nothing to remove: no drawings and no indicators.&quot;);return}
+  cm.dataset.rm=&quot;1&quot;;cm.innerHTML=[n&amp;&amp;[&quot;d&quot;,&quot;Remove &quot;+n+(n==1?&quot; drawing&quot;:&quot; drawings&quot;)],q&amp;&amp;[&quot;i&quot;,&quot;Remove &quot;+q+(q==1?&quot; indicator&quot;:&quot; indicators&quot;)],n&amp;&amp;q&amp;&amp;[&quot;b&quot;,&quot;Remove drawings and indicators&quot;]].filter(Boolean).map(r=>`<button data-rmv=&quot;${r[0]}&quot;><span>${r[1]}</span></button>`).join(&quot;&quot;);
+  cm.classList.add(&quot;on&quot;);const r=b.getBoundingClientRect(),w=box.getBoundingClientRect();cm.style.left=&quot;6px&quot;;cm.style.top=Math.max(4,Math.min(r.top-w.top,box.clientHeight-cm.offsetHeight-6))+&quot;px&quot;;e.stopPropagation()}});
+document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest&amp;&amp;e.target.closest(&quot;[data-rmv]&quot;);if(!b)return;const a=b.dataset.rmv;closePops();if(a!=&quot;i&quot;)DR.clearAll();if(a!=&quot;d&quot;)IND.setAll([]);if(a!=&quot;i&quot;)toast(&quot;Drawings removed. Ctrl + Z brings them back.&quot;)});
 $(&quot;un&quot;).onclick=()=>DR.undo();$(&quot;re&quot;).onclick=()=>DR.redo();
 $(&quot;pb&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;
  if(b.dataset.c)DR.prop(&quot;c&quot;,b.dataset.c);else if(b.dataset.w)DR.prop(&quot;w&quot;,+b.dataset.w);else if(b.dataset.ds!=null)DR.prop(&quot;s&quot;,+b.dataset.ds);
@@ -7944,6 +8033,13 @@ $(&quot;pb&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closes
  else if(b.id==&quot;pbg&quot;){const d=DR.st().sel;if(d)dsOpen(d.id,&quot;st&quot;)}else if(b.id==&quot;pbk&quot;){const d=DR.st().sel;if(d&amp;&amp;!DR.clone(d.id))toast(&quot;You can keep up to 300 drawings for one coin.&quot;)}else if(b.id==&quot;pbl&quot;){const d=DR.st().sel;if(d)DR.field(d.id,&quot;lk&quot;,!d.lk)}});
 const pbSet=(e,quiet)=>{const t=e.target,s=DR.st().sel;if(!s||!t.id)return;
  if(t.id==&quot;pbc&quot;)DR.field(s.id,&quot;c&quot;,t.value,quiet);else if(t.id==&quot;pbp1i&quot;)DR.field(s.id,&quot;pc1&quot;,t.value,quiet);else if(t.id==&quot;pbp2i&quot;)DR.field(s.id,&quot;pc2&quot;,t.value,quiet);else if(t.id==&quot;pbp3i&quot;)DR.field(s.id,&quot;lc&quot;,t.value,quiet);else if(t.id==&quot;pbf&quot;)DR.props(s.id,{fc:t.value,fb:true},quiet);else if(t.id==&quot;pbo&quot;)DR.field(s.id,&quot;lo&quot;,+t.value/100,quiet)};
+// the bar of a drawing can be dragged by its dots, and stays there
+{let P0=ST(&quot;c.pbp&quot;,null);const pb=$(&quot;pb&quot;),h=$(&quot;pbh&quot;),pl=()=>{if(!P0)return;const W=box.clientWidth-pb.offsetWidth,H=box.clientHeight-pb.offsetHeight;pb.style.transform=&quot;none&quot;;pb.style.bottom=&quot;auto&quot;;pb.style.left=Math.max(0,Math.min(1,P0.x))*Math.max(0,W)+&quot;px&quot;;pb.style.top=Math.max(0,Math.min(1,P0.y))*Math.max(0,H)+&quot;px&quot;};
+ if(P0&amp;&amp;!(P0.x>=0&amp;&amp;P0.y>=0))P0=null;window.pbPlace=pl;addEventListener(&quot;resize&quot;,pl);
+ h.addEventListener(&quot;pointerdown&quot;,e=>{if(e.button)return;e.preventDefault();h.setPointerCapture(e.pointerId);const r=pb.getBoundingClientRect(),c=box.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;
+  const mv=v=>{P0={x:(v.clientX-c.left-dx)/Math.max(1,c.width-r.width),y:(v.clientY-c.top-dy)/Math.max(1,c.height-r.height)};P0.x=Math.max(0,Math.min(1,P0.x));P0.y=Math.max(0,Math.min(1,P0.y));pl()},up=()=>{h.removeEventListener(&quot;pointermove&quot;,mv);h.removeEventListener(&quot;pointerup&quot;,up);h.removeEventListener(&quot;pointercancel&quot;,up);if(P0)SV(&quot;c.pbp&quot;,P0)};
+  h.addEventListener(&quot;pointermove&quot;,mv);h.addEventListener(&quot;pointerup&quot;,up);h.addEventListener(&quot;pointercancel&quot;,up)});
+ h.addEventListener(&quot;dblclick&quot;,()=>{P0=null;SV(&quot;c.pbp&quot;,null);pb.style.transform=pb.style.bottom=pb.style.left=pb.style.top=&quot;&quot;})}
 $(&quot;pb&quot;).addEventListener(&quot;input&quot;,e=>pbSet(e,true));$(&quot;pb&quot;).addEventListener(&quot;change&quot;,e=>pbSet(e,false));
 // the top bar
 document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;
@@ -7962,6 +8058,9 @@ document.addEventListener(&quot;keydown&quot;,e=>{if(document.getElementById(&qu
  else if(!m&amp;&amp;!e.altKey&amp;&amp;(k==&quot;-&quot;||k==&quot;_&quot;)){e.preventDefault();zoomBy(1.25)}
  else if(m&amp;&amp;!e.altKey&amp;&amp;k==&quot;ArrowUp&quot;){e.preventDefault();zoomBy(.8)}
  else if(m&amp;&amp;!e.altKey&amp;&amp;k==&quot;ArrowDown&quot;){e.preventDefault();zoomBy(1.25)}
+ else if(m&amp;&amp;!e.altKey&amp;&amp;!e.shiftKey&amp;&amp;(k==&quot;c&quot;||k==&quot;C&quot;)){if(!String(getSelection())&amp;&amp;DR.copySel()){e.preventDefault();toast(&quot;Copied. Ctrl + V puts it on the chart, also on another coin.&quot;)}}
+ else if(m&amp;&amp;!e.altKey&amp;&amp;!e.shiftKey&amp;&amp;(k==&quot;v&quot;||k==&quot;V&quot;)){if(DR.paste())e.preventDefault()}
+ else if(!m&amp;&amp;!e.altKey&amp;&amp;/^Arrow/.test(k)&amp;&amp;DR.nudge(k==&quot;ArrowLeft&quot;?-(e.shiftKey?10:1):k==&quot;ArrowRight&quot;?(e.shiftKey?10:1):0,k==&quot;ArrowUp&quot;?(e.shiftKey?10:1):k==&quot;ArrowDown&quot;?-(e.shiftKey?10:1):0)){e.preventDefault()}
  else if(!m&amp;&amp;!e.altKey&amp;&amp;(k==&quot;ArrowLeft&quot;||k==&quot;ArrowRight&quot;)&amp;&amp;K.length){e.preventDefault();moveBy((k==&quot;ArrowLeft&quot;?-1:1)*(e.shiftKey?.5:.1))}
  else if(!m&amp;&amp;!e.altKey&amp;&amp;k==&quot;Home&quot;&amp;&amp;K.length){e.preventDefault();V.vr=Math.min(V.n*.6,K.length-1);clampView();paint()}
  else if(!m&amp;&amp;!e.altKey&amp;&amp;k==&quot;End&quot;&amp;&amp;K.length){e.preventDefault();V.vr=K.length-1+UI.rb;clampView();paint()}
@@ -7975,7 +8074,7 @@ window.addEventListener(&quot;resize&quot;,padSoon);padBar();
 // the Learn button: opens the course of the Tracelyt page around this one (it is hidden on this page at the top right, so it lives here)
 if(parent!==window){const lb=$(&quot;lrnb&quot;);lb.style.display=&quot;&quot;;lb.addEventListener(&quot;click&quot;,()=>{try{parent.document.getElementById(&quot;lrn&quot;).click()}catch(e){}})}
 if(parent!==window){$(&quot;mnb&quot;).style.display=&quot;&quot;;$(&quot;mnb&quot;).addEventListener(&quot;click&quot;,()=>{try{parent.postMessage({t:&quot;side&quot;},&quot;*&quot;)}catch(e){}})}   // inside the Tracelyt page: the button opens its menu (which is hidden here)
-window.addEventListener(&quot;message&quot;,e=>{const d=e.data;if(d&amp;&amp;d.t==&quot;vis&quot;&amp;&amp;e.source===parent){const v=!!d.on;if(v!==VIS){VIS=v;if(window.wlVis)wlVis(v);if(v&amp;&amp;visDirty){visDirty=false;paint()}}}else if(d&amp;&amp;d.t==&quot;zenoff&quot;&amp;&amp;zenIs())zenSet(false);else if(d&amp;&amp;d.t==&quot;fav&quot;){rpFav()}else if(d&amp;&amp;d.t==&quot;key&quot;&amp;&amp;typeof d.k==&quot;string&quot;&amp;&amp;d.k.length==1)EX.typed(d.k)});
+window.addEventListener(&quot;message&quot;,e=>{const d=e.data;if(d&amp;&amp;d.t==&quot;vis&quot;&amp;&amp;e.source===parent){const v=!!d.on;if(v!==VIS){VIS=v;if(window.wlVis)wlVis(v);if(v&amp;&amp;visDirty){visDirty=false;paint()}}}else if(d&amp;&amp;d.t==&quot;zenoff&quot;&amp;&amp;zenIs())zenSet(false);else if(d&amp;&amp;d.t==&quot;coin&quot;&amp;&amp;e.source===parent&amp;&amp;typeof d.sym==&quot;string&quot;){tabOpen(String(d.src),d.sym.toUpperCase())}else if(d&amp;&amp;d.t==&quot;fav&quot;){rpFav()}else if(d&amp;&amp;d.t==&quot;key&quot;&amp;&amp;typeof d.k==&quot;string&quot;&amp;&amp;d.k.length==1)EX.typed(d.k)});
    // the page around the chart asked for the normal view back
 // ---------- chart look: chart type and colours ----------
 const PRESETS=[
@@ -8149,7 +8248,7 @@ async function shotDo(how){closePops();if(!K.length){toast(&quot;There is no cha
 $(&quot;sm&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;[data-sh]&quot;);if(b)shotDo(b.dataset.sh)});
 cv.addEventListener(&quot;pointerdown&quot;,closePops,true);
 // ---------- start ----------
-tgBuild();apBuild();ipBuild();alBadge();if(AL.armed())AL.start();moreInit();rpFav();ui();drUI();apApply();size();load();if(sel.src!=&quot;idx&quot;)EX.list(sel.src).catch(()=>{});
+tgBuild();apBuild();ipBuild();alBadge();if(AL.armed())AL.start();moreInit();rpFav();ui();tabDraw();tabSave();drUI();apApply();size();load();if(sel.src!=&quot;idx&quot;)EX.list(sel.src).catch(()=>{});
 </script>
 <script>window.PGG={key:&quot;coach_ch&quot;,btn:&quot;gd&quot;,
 ready:()=>!!document.getElementById(&quot;gd&quot;)&amp;&amp;!!document.getElementById(&quot;tf&quot;)&amp;&amp;document.getElementById(&quot;tf&quot;).children.length>0&amp;&amp;!!document.getElementById(&quot;tools&quot;),
@@ -9816,6 +9915,8 @@ window.addEventListener("message",e=>{
  const d=e.data;if(!d||!d.t)return;
  if(d.t=="journal"){go("journal");fr.journal.contentWindow.postMessage(d,"*")}
  if(d.t=="goto")go(d.to);
+ if(d.t=="coin"&&typeof d.sym=="string"&&[fr.monitor,fr.futures,fr.bybit].some(f=>f.contentWindow===e.source)){try{sessionStorage["c.deep"]="1"}catch(x){}
+  const m={t:"coin",src:d.src,sym:d.sym};loadTech();if(techLoaded)fr.technical.contentWindow.postMessage(m,"*");else fr.technical.addEventListener("load",()=>fr.technical.contentWindow.postMessage(m,"*"),{once:true});go("technical")}
  if(d.t=="side"&&e.source===fr.technical.contentWindow)sbOpen(d.on);
  if(d.t=="zen"&&e.source===fr.technical.contentWindow)document.documentElement.classList.toggle("zen",!!d.on);
 });
