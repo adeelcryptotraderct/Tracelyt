@@ -383,7 +383,8 @@ let mem={};
 const rd=()=>{try{return JSON.parse(localStorage.getItem(HK))||{}}catch(e){return mem}},wr=o=>{mem=o;try{localStorage.setItem(HK,JSON.stringify(o))}catch(e){}};
 function take(q){const L=LIM[q.f],o=rd(),b=o[q.f]||(o[q.f]={}),t=Math.floor(Date.now()/1e4),old=t-Math.ceil(L[2]/10);let sum=0;for(const k in b){if(+k<=old||+k>t+1)delete b[k];else sum+=b[k]}
  if(Date.now()<(o[&quot;h&quot;+q.f]||0)&amp;&amp;(q.bg||o[&quot;h&quot;+q.f+&quot;2&quot;]))return false;   // Binance itself says this IP is nearly full (other devices on the same internet count too)
- if(sum+q.w>L[q.bg?1:0])return false;b[t]=(b[t]||0)+q.w;wr(o);return true}
+ if(sum+q.w>(q.bg?window.TLBG==2?L[0]*.8:L[1]:L[0]))return false;   // TLBG 2: the Setups page, only at work while you look at it, goes before the scanners and after the chart
+ b[t]=(b[t]||0)+q.w;wr(o);return true}
 const locked=fn=>navigator.locks&amp;&amp;navigator.locks.request?navigator.locks.request(&quot;tl-wt&quot;,fn):Promise.resolve(fn());
 const deny=f=>{const b=ban(f),u=Date.now()+b;return new Response(JSON.stringify({code:-1003,msg:&quot;Way too much request weight used; IP banned until &quot;+Math.round(u)+&quot;.&quot;}),{status:418,headers:{&quot;content-type&quot;:&quot;application/json&quot;,&quot;retry-after&quot;:String(Math.ceil(b/1000)),&quot;x-tl&quot;:&quot;1&quot;}})};
 async function go(q,u,o){const sg=o&amp;&amp;o.signal;let tail=Promise.resolve();
@@ -2135,7 +2136,8 @@ let mem={};
 const rd=()=>{try{return JSON.parse(localStorage.getItem(HK))||{}}catch(e){return mem}},wr=o=>{mem=o;try{localStorage.setItem(HK,JSON.stringify(o))}catch(e){}};
 function take(q){const L=LIM[q.f],o=rd(),b=o[q.f]||(o[q.f]={}),t=Math.floor(Date.now()/1e4),old=t-Math.ceil(L[2]/10);let sum=0;for(const k in b){if(+k<=old||+k>t+1)delete b[k];else sum+=b[k]}
  if(Date.now()<(o[&quot;h&quot;+q.f]||0)&amp;&amp;(q.bg||o[&quot;h&quot;+q.f+&quot;2&quot;]))return false;   // Binance itself says this IP is nearly full (other devices on the same internet count too)
- if(sum+q.w>L[q.bg?1:0])return false;b[t]=(b[t]||0)+q.w;wr(o);return true}
+ if(sum+q.w>(q.bg?window.TLBG==2?L[0]*.8:L[1]:L[0]))return false;   // TLBG 2: the Setups page, only at work while you look at it, goes before the scanners and after the chart
+ b[t]=(b[t]||0)+q.w;wr(o);return true}
 const locked=fn=>navigator.locks&amp;&amp;navigator.locks.request?navigator.locks.request(&quot;tl-wt&quot;,fn):Promise.resolve(fn());
 const deny=f=>{const b=ban(f),u=Date.now()+b;return new Response(JSON.stringify({code:-1003,msg:&quot;Way too much request weight used; IP banned until &quot;+Math.round(u)+&quot;.&quot;}),{status:418,headers:{&quot;content-type&quot;:&quot;application/json&quot;,&quot;retry-after&quot;:String(Math.ceil(b/1000)),&quot;x-tl&quot;:&quot;1&quot;}})};
 async function go(q,u,o){const sg=o&amp;&amp;o.signal;let tail=Promise.resolve();
@@ -4663,7 +4665,8 @@ let mem={};
 const rd=()=>{try{return JSON.parse(localStorage.getItem(HK))||{}}catch(e){return mem}},wr=o=>{mem=o;try{localStorage.setItem(HK,JSON.stringify(o))}catch(e){}};
 function take(q){const L=LIM[q.f],o=rd(),b=o[q.f]||(o[q.f]={}),t=Math.floor(Date.now()/1e4),old=t-Math.ceil(L[2]/10);let sum=0;for(const k in b){if(+k<=old||+k>t+1)delete b[k];else sum+=b[k]}
  if(Date.now()<(o[&quot;h&quot;+q.f]||0)&amp;&amp;(q.bg||o[&quot;h&quot;+q.f+&quot;2&quot;]))return false;   // Binance itself says this IP is nearly full (other devices on the same internet count too)
- if(sum+q.w>L[q.bg?1:0])return false;b[t]=(b[t]||0)+q.w;wr(o);return true}
+ if(sum+q.w>(q.bg?window.TLBG==2?L[0]*.8:L[1]:L[0]))return false;   // TLBG 2: the Setups page, only at work while you look at it, goes before the scanners and after the chart
+ b[t]=(b[t]||0)+q.w;wr(o);return true}
 const locked=fn=>navigator.locks&amp;&amp;navigator.locks.request?navigator.locks.request(&quot;tl-wt&quot;,fn):Promise.resolve(fn());
 const deny=f=>{const b=ban(f),u=Date.now()+b;return new Response(JSON.stringify({code:-1003,msg:&quot;Way too much request weight used; IP banned until &quot;+Math.round(u)+&quot;.&quot;}),{status:418,headers:{&quot;content-type&quot;:&quot;application/json&quot;,&quot;retry-after&quot;:String(Math.ceil(b/1000)),&quot;x-tl&quot;:&quot;1&quot;}})};
 async function go(q,u,o){const sg=o&amp;&amp;o.signal;let tail=Promise.resolve();
@@ -8559,7 +8562,7 @@ try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window
 "></iframe>
 <script>if(TLS=="technical")(function(f){window.TECON=1;f.addEventListener("load",function(){window.TECL=1},{once:true});f.className="fr on";document.getElementById("ld").remove();f.srcdoc=f.dataset.src})(document.getElementById("f-technical"))</script>
 <iframe id="f-setups" class="fr" title="Setups" allow="screen-wake-lock" data-src="<!DOCTYPE html>
-<html lang=&quot;en&quot;><head><script>window.TLBG=1;// One meter for everything Tracelyt asks Binance, shared by all its pages and all open tabs (browser storage tl.wt). Binance blocks an IP that goes over its limit
+<html lang=&quot;en&quot;><head><script>window.TLBG=2;// One meter for everything Tracelyt asks Binance, shared by all its pages and all open tabs (browser storage tl.wt). Binance blocks an IP that goes over its limit
 // (spot 6000 and futures 2400 &quot;weight&quot; a minute, all tabs together), so every request first takes its weight from this meter and waits when there is no room.
 // The chart goes first: the scanners (bg) may only fill part of the room. Because the meter is in the storage, a refresh or a new tab does not start from zero.
 (function(){
@@ -8585,7 +8588,8 @@ let mem={};
 const rd=()=>{try{return JSON.parse(localStorage.getItem(HK))||{}}catch(e){return mem}},wr=o=>{mem=o;try{localStorage.setItem(HK,JSON.stringify(o))}catch(e){}};
 function take(q){const L=LIM[q.f],o=rd(),b=o[q.f]||(o[q.f]={}),t=Math.floor(Date.now()/1e4),old=t-Math.ceil(L[2]/10);let sum=0;for(const k in b){if(+k<=old||+k>t+1)delete b[k];else sum+=b[k]}
  if(Date.now()<(o[&quot;h&quot;+q.f]||0)&amp;&amp;(q.bg||o[&quot;h&quot;+q.f+&quot;2&quot;]))return false;   // Binance itself says this IP is nearly full (other devices on the same internet count too)
- if(sum+q.w>L[q.bg?1:0])return false;b[t]=(b[t]||0)+q.w;wr(o);return true}
+ if(sum+q.w>(q.bg?window.TLBG==2?L[0]*.8:L[1]:L[0]))return false;   // TLBG 2: the Setups page, only at work while you look at it, goes before the scanners and after the chart
+ b[t]=(b[t]||0)+q.w;wr(o);return true}
 const locked=fn=>navigator.locks&amp;&amp;navigator.locks.request?navigator.locks.request(&quot;tl-wt&quot;,fn):Promise.resolve(fn());
 const deny=f=>{const b=ban(f),u=Date.now()+b;return new Response(JSON.stringify({code:-1003,msg:&quot;Way too much request weight used; IP banned until &quot;+Math.round(u)+&quot;.&quot;}),{status:418,headers:{&quot;content-type&quot;:&quot;application/json&quot;,&quot;retry-after&quot;:String(Math.ceil(b/1000)),&quot;x-tl&quot;:&quot;1&quot;}})};
 async function go(q,u,o){const sg=o&amp;&amp;o.signal;let tail=Promise.resolve();
@@ -8630,7 +8634,7 @@ details{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:
 <div class=&quot;g&quot;><span>Timeframe</span><button class=&quot;chip&quot; data-tf=&quot;15m&quot;>15m</button><button class=&quot;chip&quot; data-tf=&quot;1h&quot;>1h</button><button class=&quot;chip&quot; data-tf=&quot;4h&quot;>4h</button><button class=&quot;chip&quot; data-tf=&quot;1d&quot;>1D</button></div>
 <div class=&quot;g&quot;><span>Pattern</span><select class=&quot;chip&quot; id=&quot;pt&quot; aria-label=&quot;Pattern&quot;></select></div>
 <div class=&quot;g&quot;><span>Sort</span><select class=&quot;chip&quot; id=&quot;so&quot; aria-label=&quot;Sort&quot;><option value=&quot;new&quot;>Newest</option><option value=&quot;vol&quot;>Volume</option><option value=&quot;dist&quot;>Nearest to the line</option></select></div>
-<button class=&quot;chip&quot; id=&quot;fv&quot; title=&quot;Only breakouts whose candle had at least 1.5 times the usual volume&quot;>Strong volume only</button><button class=&quot;chip&quot; id=&quot;ff&quot; title=&quot;Also show breakouts that already reached the target or failed&quot;>Show finished</button>
+<button class=&quot;chip&quot; id=&quot;fv&quot; title=&quot;Only breakouts whose candle had at least 1.5 times the usual volume&quot;>Strong volume only</button><button class=&quot;chip&quot; id=&quot;ff&quot; title=&quot;Also show breakouts that reached the target, failed, or came back inside the pattern&quot;>Show failed and finished</button>
 </div>
 <div id=&quot;st&quot; role=&quot;status&quot;></div><div id=&quot;pg&quot;></div><div id=&quot;l&quot;></div>
 <details><summary>How often did these patterns work lately?</summary><p class=&quot;mut&quot; style=&quot;margin:6px 0&quot;>Every breakout of the last weeks on these same coins, followed for 60 candles. &quot;Target&quot; is the height of the pattern added to the line; &quot;failed&quot; means the price came to the other side of the pattern first. &quot;Average result&quot; is in units of the risk (1 = as much won as was risked), after 0.2% trading cost. Below zero means that taking every one of them would have lost money.</p><div class=&quot;tw&quot; id=&quot;rt&quot;></div></details>
@@ -8753,8 +8757,8 @@ async function prices(){if(!VIS||document.hidden||!Object.keys(R).length)return;
 // where a setup stands with the live price
 function state(s){const p=PX[s.sym]||s.last,d=s.up?1:-1,ds=(p/s.line-1)*100*d;let st=s.st;if(!s.near&amp;&amp;(st==&quot;open&quot;||st==&quot;time&quot;)){if((p-s.tp)*d>=0)st=&quot;target&quot;;else if((p-s.sl)*d<=0)st=&quot;stop&quot;}
  let t,c;if(s.near){if(ds>0){t=&quot;Crossing the line now, candle not closed&quot;;c=&quot;o1&quot;}else{t=Math.abs(ds).toFixed(2)+&quot;% to the line&quot;;c=&quot;o1&quot;}}
- else if(st==&quot;target&quot;){t=&quot;Target reached&quot;;c=&quot;g1&quot;}else if(st==&quot;stop&quot;){t=&quot;Failed&quot;;c=&quot;r1&quot;}else if(ds<0){t=&quot;Back inside the pattern&quot;;c=&quot;r1&quot;}else if((p-s.line)*d<=s.atr*.6){t=&quot;At the line again&quot;;c=&quot;o1&quot;}else{t=&quot;Holding, &quot;+ds.toFixed(2)+&quot;% past the line&quot;;c=&quot;g1&quot;}
- return{p,ds,st,t,c,fin:!s.near&amp;&amp;(st==&quot;target&quot;||st==&quot;stop&quot;)}}
+ else if(st==&quot;target&quot;){t=&quot;Target reached&quot;;c=&quot;g1&quot;}else if(st==&quot;stop&quot;){t=&quot;Failed&quot;;c=&quot;r1&quot;}else if(ds<0){t=&quot;Back inside the pattern&quot;;c=&quot;r1&quot;;st=&quot;back&quot;}else if((p-s.line)*d<=s.atr*.6){t=&quot;At the line again&quot;;c=&quot;o1&quot;}else{t=&quot;Holding, &quot;+ds.toFixed(2)+&quot;% past the line&quot;;c=&quot;g1&quot;}
+ return{p,ds,st,t,c,fin:!s.near&amp;&amp;(st==&quot;target&quot;||st==&quot;stop&quot;||st==&quot;back&quot;)}}
 function list(v){const o=[];for(const tf of F.tf){const r=R[tf];if(!r)continue;for(const s of r[v==&quot;near&quot;?&quot;near&quot;:&quot;done&quot;]){if(F.d!=&quot;all&quot;&amp;&amp;s.up!=(F.d==&quot;up&quot;))continue;if(F.p!=&quot;all&quot;&amp;&amp;s.type!=F.p)continue;const x=state(s);if(v==&quot;done&quot;){if(F.vol&amp;&amp;s.vol<1.5)continue;if(!F.fin&amp;&amp;x.fin)continue}o.push([s,x])}}
  const by=v==&quot;near&quot;&amp;&amp;F.so==&quot;new&quot;?&quot;dist&quot;:F.so;return o.sort((a,b)=>by==&quot;vol&quot;?b[0].vol-a[0].vol:by==&quot;dist&quot;?Math.abs(a[1].ds)-Math.abs(b[1].ds):b[0].time+MS[b[0].tf]-a[0].time-MS[a[0].tf])}
 const ago=s=>{const m=Math.max(0,Math.round((Date.now()-s.time-MS[s.tf])/6e4));return m<60?m+&quot; min ago&quot;:m<2880?Math.round(m/60)+&quot; h ago&quot;:Math.round(m/1440)+&quot; days ago&quot;};
@@ -8773,7 +8777,7 @@ function status(){const t=F.tf.map(x=>R[x]&amp;&amp;!R[x].part?R[x].at:0),old=Ma
 function draw(){const A=list(&quot;done&quot;),B=list(&quot;near&quot;);$(&quot;n1&quot;).textContent=A.length;$(&quot;n2&quot;).textContent=B.length;CUR=(F.v==&quot;near&quot;?B:A).slice(0,120);status();
  document.querySelectorAll(&quot;[data-v]&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,b.dataset.v==F.v));document.querySelectorAll(&quot;[data-d]&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,b.dataset.d==F.d));document.querySelectorAll(&quot;[data-tf]&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,F.tf.includes(b.dataset.tf)));$(&quot;fv&quot;).classList.toggle(&quot;on&quot;,F.vol);$(&quot;ff&quot;).classList.toggle(&quot;on&quot;,F.fin);$(&quot;fv&quot;).style.display=$(&quot;ff&quot;).style.display=F.v==&quot;near&quot;?&quot;none&quot;:&quot;&quot;;$(&quot;pt&quot;).value=F.p;$(&quot;so&quot;).value=F.so;
  const g=JSON.stringify([F,CUR.map(q=>q[0].sym+q[0].tf+q[0].time+q[0].name+q[0].st),F.tf.map(t=>R[t]&amp;&amp;!R[t].part&amp;&amp;R[t].at)]);if(g!==sig){sig=g;io.disconnect();$(&quot;l&quot;).innerHTML=CUR.length?CUR.map((q,i)=>card(q[0],q[1],i)).join(&quot;&quot;):`<div class=&quot;em&quot;>${prog||busy?&quot;Looking for patterns…&quot;:F.v==&quot;near&quot;?&quot;No coin is right under its line at the moment with these filters.&quot;:&quot;No fresh breakout with these filters. Try both directions, another timeframe, or turn off Strong volume.&quot;}</div>`;document.querySelectorAll(&quot;#l canvas&quot;).forEach(c=>io.observe(c));table()}else live()}
-function live(){document.querySelectorAll(&quot;#l .c&quot;).forEach(e=>{const q=CUR[e.dataset.i];if(!q)return;const x=state(q[0]);q[1]=x;const p=e.querySelector(&quot;.px&quot;),b=e.querySelector(&quot;.b.s&quot;),t=nf(x.p);if(p.textContent!==t)p.textContent=t;if(b.textContent!==x.t){b.textContent=x.t;b.className=&quot;b s &quot;+x.c}});$(&quot;n1&quot;).textContent=list(&quot;done&quot;).length}
+function live(){document.querySelectorAll(&quot;#l .c&quot;).forEach(e=>{const q=CUR[e.dataset.i];if(!q)return;const x=state(q[0]);q[1]=x;const p=e.querySelector(&quot;.px&quot;),b=e.querySelector(&quot;.b.s&quot;),t=nf(x.p);if(p.textContent!==t)p.textContent=t;if(b.textContent!==x.t){b.textContent=x.t;b.className=&quot;b s &quot;+x.c}});const n=list(&quot;done&quot;);$(&quot;n1&quot;).textContent=n.length;if(F.v==&quot;done&quot;&amp;&amp;n.length!=CUR.length&amp;&amp;CUR.length<120)draw()}
 function table(){let h=&quot;&quot;;for(const tf of F.tf){const r=R[tf];if(!r)continue;for(const n of Object.keys(r.rec).sort()){const g=r.rec[n];if(g[0]<20)continue;const a=g[3]/g[0];h+=`<tr><td>${esc(n)}</td><td>${TFN[tf]}</td><td>${g[0]}</td><td>${Math.round(g[1]/g[0]*100)}%</td><td>${Math.round(g[2]/g[0]*100)}%</td><td style=&quot;color:var(--${a>=0?&quot;up&quot;:&quot;dn&quot;})&quot;>${a>=0?&quot;+&quot;:&quot;&quot;}${a.toFixed(2)}</td></tr>`}}$(&quot;rt&quot;).innerHTML=h?`<table><tr><th>Pattern</th><th>Timeframe</th><th>Cases</th><th>Target</th><th>Failed</th><th>Average result</th></tr>${h}</table>`:&quot;This fills in after the first check.&quot;}
 $(&quot;pt&quot;).innerHTML=`<option value=&quot;all&quot;>All</option>`+Object.keys(SETUP.NAME).map(k=>`<option value=&quot;${k}&quot;>${SETUP.NAME[k][0]==SETUP.NAME[k][1]?SETUP.NAME[k][0]:SETUP.NAME[k].join(&quot; / &quot;)}</option>`).join(&quot;&quot;);
 document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;const d=b.dataset;
