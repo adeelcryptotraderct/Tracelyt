@@ -441,7 +441,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
   <button class="chip ic" id="stb" title="Settings: chart, scales, status line, grid, time zone, templates" aria-label="Settings"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6"/></svg></button>
   <button class="chip ic" id="zenb" title="Focus mode: show only the chart and your favourite tools (Alt+Z). Esc brings everything back" aria-label="Focus mode"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
   <button class="chip pgq" id="gd" title="Quick guide: a short tour of this page" aria-label="Quick guide">?</button>
-  <button class="chip" id="lrnb" type="button" title="Learn Tracelyt: the full course, step by step" style="display:none"><svg viewBox="0 0 20 20" style="display:inline-block;vertical-align:-3px;margin-right:5px"><path d="M2 7.5L10 4l8 3.5-8 3.5z"/><path d="M5.5 9.3v3.7c0 1 2 2.2 4.5 2.2s4.5-1.2 4.5-2.2V9.3"/><path d="M18 7.5V12"/></svg>Learn</button>
+  <button class="chip" id="lrnb" type="button" title="Watch the video about this page" style="display:none"><svg viewBox="0 0 12 12" style="display:inline-block;vertical-align:-2px;margin-right:6px;width:12px;height:12px;color:#ff8a2a;fill:currentColor;stroke:none"><path d="M2.5 1.2v9.6a.6.6 0 0 0 .9.5l7.600-4.800a.6.6 0 0 0 0-1L3.400.700a.6.6 0 0 0-.9.500z"/></svg>Video</button>
  </div>
 </div>
 <div id="tabs" role="tablist" aria-label="Open coins"></div>
@@ -962,7 +962,7 @@ function padBar(){let w=true;try{w=parent.innerWidth>760}catch(e){}
  $("bar").style.paddingRight=w?"56px":"8px"}
 let pbT=0;const padSoon=()=>{if(pbT)return;pbT=requestAnimationFrame(()=>{pbT=0;padBar()})};   // at most once per frame, so dragging the window edge stays smooth
 window.addEventListener("resize",padSoon);padBar();
-// the Learn button: opens the course of the Tracelyt page around this one (it is hidden on this page at the top right, so it lives here)
+// the Video button: opens the video window of the Tracelyt page around this one (it is hidden on this page at the top right, so it lives here)
 if(parent!==window){const lb=$("lrnb");lb.style.display="";lb.addEventListener("click",()=>{try{parent.document.getElementById("lrn").click()}catch(e){}})}
 if(parent!==window){$("mnb").style.display="";$("mnb").addEventListener("click",()=>{try{parent.postMessage({t:"side"},"*")}catch(e){}})}   // inside the Tracelyt page: the button opens its menu (which is hidden here)
 window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="vis"&&e.source===parent){const v=!!d.on;if(v!==VIS){VIS=v;layEach(P=>P.vis(v));if(window.wlVis)wlVis(v);if(v&&visDirty){visDirty=false;paint()}}}else if(d&&d.t=="zenoff"&&zenIs())zenSet(false);else if(d&&d.t=="coin"&&e.source===parent&&typeof d.sym=="string"){tabOpen(String(d.src),d.sym.toUpperCase(),d.tf);if(Array.isArray(d.dr)&&sel.sym==d.sym.toUpperCase()&&sel.src==d.src)try{DR.addSetup(d.dr)}catch(x){console.error(x)}}else if(d&&d.t=="fav"){rpFav()}else if(d&&d.t=="key"&&typeof d.k=="string"&&d.k.length==1)EX.typed(d.k)});
@@ -1212,9 +1212,9 @@ steps:[
  rm:["Apni lines par alerts","Line, ray, trendline, rectangle ya position chunein, chhote bar mein ghanti dabayein aur chunein ke kab chalna chahiye. Message aap ke phone par ntfy se aata hai. Price taqreeban har 5 second baad check hota hai, sirf jab Tracelyt browser ke tab mein khula ho."],
  ur:["اپنی لائنوں پر الرٹس","لائن، ray، ٹرینڈ لائن، rectangle یا position چنیں، چھوٹے بار میں گھنٹی دبائیں اور چنیں کہ کب چلنا چاہیے۔ پیغام آپ کے فون پر ntfy سے آتا ہے۔ قیمت تقریباً ہر 5 سیکنڈ بعد چیک ہوتی ہے، صرف جب Tracelyt براؤزر کے ٹیب میں کھلا ہو۔"]}},
 {hole:()=>[document.getElementById("gd")],t:{
- en:["That is it","Press the ? button any time to see this guide again. The Learn button next to it has the full course."],
- rm:["Bas, ho gaya","Yeh guide dobara dekhni ho to ? button dabayein. Poora course uske saath wale Learn button mein hai."],
- ur:["بس، ہو گیا","یہ گائیڈ دوبارہ دیکھنی ہو تو ؟ بٹن دبائیں۔ پورا کورس اس کے ساتھ والے Learn بٹن میں ہے۔"]}}
+ en:["That is it","Press the ? button any time to see this guide again. The Video button next to it has the video of this page and the full course."],
+ rm:["Bas, ho gaya","Yeh guide dobara dekhni ho to ? button dabayein. Is page ki video aur poora course uske saath wale Video button mein hai."],
+ ur:["بس، ہو گیا","یہ گائیڈ دوبارہ دیکھنی ہو تو ؟ بٹن دبائیں۔ اس صفحے کی ویڈیو اور پورا کورس اس کے ساتھ والے Video بٹن میں ہے۔"]}}
 ]};
 </script>
 <script>@@PGGUIDE@@</script>
