@@ -6315,6 +6315,9 @@ function body(d,x,y,t,fill){const k=d.k,TG=TOOLS[k];
  return false}
 function pick(x,y,t){const s=D.find(d=>d.id==sel);
  if(s&amp;&amp;usable(s)&amp;&amp;!s.lk&amp;&amp;!S0.lock){const h=hnd(s);for(const k in h)if(Math.hypot(x-h[k][0],y-h[k][1])<=t+2)return{d:s,h:k};if(lbHit(s,x,y))return{d:s,h:&quot;txt&quot;}}
+ // the points of the other drawings work at once too, like TradingView: no click to select first. The newest drawing comes first, of one drawing the nearest point.
+ // Left out: the width handle of a text (it is shown only when selected) and drawings of one single point (there the point is the drawing)
+ if(!S0.lock)for(let i=D.length-1;i>=0;i--){const d=D[i],T=TOOLS[d.k];if(d===s||d.lk||d.k==&quot;text&quot;||T&amp;&amp;!(d.q&amp;&amp;d.q.length>1)||!usable(d))continue;const h=hnd(d);let b=null,m=t+2;for(const k in h){if(T&amp;&amp;k==&quot;w&quot;)continue;const q=Math.hypot(x-h[k][0],y-h[k][1]);if(q<=m){m=q;b=k}}if(b!=null)return{d,h:b}}
  for(const fill of[false,true])for(let i=D.length-1;i>=0;i--)if(usable(D[i])&amp;&amp;body(D[i],x,y,t,fill))return{d:D[i],h:&quot;body&quot;};   // first the lines and edges, then the inside of rectangles
  return null}
 
@@ -6518,7 +6521,7 @@ function down(e,x,y){
  if(tool==&quot;eraser&quot;){act={type:&quot;er&quot;,pre:snap(),n:0,sx:x,sy:y,moved:0};erase(x,y);return true}
  if(tool!=&quot;cur&quot;)return begin(x,y);
  const h=hidden?null:pick(x,y,t);
- if(h){let d=h.d;const pre=snap();
+ if(h){let d=h.d;const pre=snap();if((e.ctrlKey||e.metaKey)&amp;&amp;sel!==d.id&amp;&amp;h.h!=&quot;txt&quot;)h.h=&quot;body&quot;;   // Ctrl + drag of a drawing that is not selected copies it, also from its points
   // Ctrl + drag pulls a copy off the drawing, like TradingView (a plain Ctrl + click leaves everything as it was)
   let cpy=null;const tx=h.h==&quot;txt&quot;;if(tx)h.h=&quot;body&quot;;if((e.ctrlKey||e.metaKey)&amp;&amp;h.h==&quot;body&quot;&amp;&amp;!d.tmp&amp;&amp;!S0.lock&amp;&amp;saved().length<MAXD){cpy=JSON.parse(JSON.stringify(d));cpy.id=nid();delete cpy.lk;if(cpy.q)sync(cpy);D.push(cpy);d=cpy}
   if(sel!==d.id){removeTmp(d.id);sel=d.id}
