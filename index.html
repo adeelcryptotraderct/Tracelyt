@@ -6493,6 +6493,8 @@ function finishVn(){if(!act||act.type!=&quot;new&quot;)return false;const d=act.
  sync(d);finish();return true}
 function erase(x,y){if(!act||act.type!=&quot;er&quot;||hidden)return;const h=pick(x,y,7);if(h&amp;&amp;!h.d.lk&amp;&amp;!S0.lock){D=D.filter(q=>q!==h.d);act.n++;hot=null;cb()}}
 function cancel(){if(!act)return false;const a=act;act=null;MS.sn=null;if(a.type==&quot;zoom&quot;){cb();return true}if(a.type==&quot;new&quot;)D=D.filter(d=>d!==a.d);else{try{D=JSON.parse(a.pre)}catch(e){}}sel=null;cb();return true}
+// the right mouse button, like TradingView: throws away the drawing that is not finished yet (or takes back a move that is still going on) and gives the normal pointer back. With only a tool chosen it puts the tool away
+function drop(){cancel();if(tool!=&quot;cur&quot;){tool=&quot;cur&quot;;MS.sn=null;cb()}}
 // typing on the chart itself, like TradingView: a see-through field lies exactly over the text (same font, colour, angle), and the box around it grows while you type.
 // key: &quot;x&quot; the text of a text tool (Enter starts a new line), &quot;lt&quot; the text on a line or a box (one line, Enter ends it). A click outside or Esc ends it.
 function editText(d,isNew,pre,key){const box=document.getElementById(&quot;cw&quot;);if(!box)return;hideEdit();key=key||&quot;x&quot;;const one=key==&quot;lt&quot;||d.k==&quot;pnote&quot;,before=d[key]||&quot;&quot;,p0=pre||snap(),max=key==&quot;lt&quot;?80:MAXT;
@@ -6650,7 +6652,7 @@ return{
  find,nameOf,selectAt,select,del:delId,clone,order,setPoint,field,props,tplSave,tplUse,tplHas,tplClear,resetStyle,items,emoji:g=>{S0.emo=String(g).slice(0,8);saveSet();cb()},emo:()=>S0.emo,
  editing:()=>ED?ED.d.id:null,refocus:()=>{if(ED)ED.focus()},draw,tags,down,move,up,dbl,cursor,cancel,delSel,clearAll,prop,editSel,addHL,PAL,
  hit:(x,y)=>!hidden&amp;&amp;!!pick(x,y,8),
- undo:undoDo,redo:redoDo,esc:esc_,finishVn:()=>finishVn(),setSym:load,
+ undo:undoDo,redo:redoDo,esc:esc_,drop,finishVn:()=>finishVn(),setSym:load,
  tool:setTool,magnet:v=>{S0.magnet=v==null?!S0.magnet:!!v;saveSet();MS.sn=null;cb()},keep:v=>{S0.keep=v==null?!S0.keep:!!v;saveSet();cb()},lockAll:v=>{S0.lock=v==null?!S0.lock:!!v;saveSet();cb()},hide:v=>{hidden=v==null?!hidden:!!v;if(hidden){sel=null;hot=null}cb()},
  on:f=>{cb=f},note:f=>{note=f},
  shot:f=>{const a=sel,b=hot;sel=hot=null;try{return f()}finally{sel=a;hot=b}},   // run f (for a picture of the chart) with nothing selected
@@ -8372,7 +8374,7 @@ function cmOpen(x,y){
  cm.innerHTML=a.map(r=>r==&quot;-&quot;?&quot;<hr>&quot;:`<button data-cm=&quot;${r[0]}&quot;><span>${esc(r[1])}</span>${r[2]?`<kbd>${r[2]}</kbd>`:&quot;&quot;}</button>`).join(&quot;&quot;);
  closePops();cm.classList.add(&quot;on&quot;);
  cm.style.left=Math.max(4,Math.min(x,box.clientWidth-cm.offsetWidth-4))+&quot;px&quot;;cm.style.top=Math.max(4,Math.min(y,box.clientHeight-cm.offsetHeight-4))+&quot;px&quot;}
-cv.addEventListener(&quot;contextmenu&quot;,e=>{e.preventDefault();if(e.pointerType==&quot;touch&quot;||e.pointerType==&quot;pen&quot;||Date.now()-lastTouch<1500)return;if(DR.st().busy)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,d=x<G.pw&amp;&amp;y<G.dpb?DR.selectAt(x,y):null;if(d)dcmOpen(x,y,d);else cmOpen(x,y)});
+cv.addEventListener(&quot;contextmenu&quot;,e=>{e.preventDefault();if(e.pointerType==&quot;touch&quot;||e.pointerType==&quot;pen&quot;||Date.now()-lastTouch<1500)return;if(DR.st().busy||DR.st().tool!=&quot;cur&quot;){DR.drop();cv.style.cursor=DR.cursor();paint();return}const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,d=x<G.pw&amp;&amp;y<G.dpb?DR.selectAt(x,y):null;if(d)dcmOpen(x,y,d);else cmOpen(x,y)});
 document.addEventListener(&quot;pointerdown&quot;,e=>{if(!e.target.closest(&quot;#cm&quot;))cmClose();if(!e.target.closest(&quot;#tfw,#tfd,#tfq&quot;))$(&quot;tfd&quot;).classList.remove(&quot;on&quot;)},true);
 cm.addEventListener(&quot;click&quot;,async e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;const a=b.dataset.cm,p=cmP;cmClose();if(a&amp;&amp;a.slice(0,2)==&quot;d_&quot;){dcmDo(a);return}
  if(a==&quot;reset&quot;){fitView();paint()}
