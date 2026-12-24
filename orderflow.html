@@ -1233,7 +1233,7 @@ function side(){
 // All the Binance stable pairs of a coin (USDT, USDC, FDUSD) are read and added together, like All stables in the Ladder.
 // A depth request (500 levels) costs 25 of the 6000 request points a minute, so the pairs are read one after another, a little more than one a second,
 // the one that has waited longest first (the coins on screen count three times as long). Every row is the books as they were when they were last read.
-const STB=new Set(["USDC","FDUSD","TUSD","USDP","DAI","BUSD","AEUR","EUR","EURI","USDE","USD1","XUSD","PYUSD","RLUSD","UST"]);
+const STB=new Set(["USDC","RWUSD","FDUSD","TUSD","USDP","DAI","BUSD","AEUR","EUR","EURI","USDE","USD1","XUSD","PYUSD","RLUSD","UST"]);
 const QB=["USDT","USDC","FDUSD"],MINP=2e5;   // a USDC or FDUSD pair is only read when it trades at least this much a day
 const SCN={uni:[],groups:[],books:new Map(),skip:new Map(),ext:new Set(),uniAt:0,busy:0,nextAt:0,hold:0,uw:0,uwT:0,err:"",fails:0,pace:800,over:0,press:0,wait:0};
 const scanOn=()=>shellOn&&tabOn&&sel.view!="lad";
