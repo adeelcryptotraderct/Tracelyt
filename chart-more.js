@@ -174,7 +174,7 @@ function rpShow(){const p=$("rp");p.classList.toggle("on",!!RPS.open);$("rpt").c
  wlLiveSync();setTimeout(size,30)}
 function rpRender(){if(!RPS.open)return;if(RPS.tab=="wl")rpWlFrame();else if(RPS.tab=="ob")rpOb();else rpDt()}
 function rpWlFrame(){const c=$("rpc");
- if(!$("wll")){c.innerHTML=`<div id="wll"></div><div class="wa"><input type="text" id="wla" maxlength="24" placeholder="Coin or section name" autocomplete="off" spellcheck="false"></div><div class="wa" style="padding-top:0"><button class="chip" data-wla="coin">Add coin</button><button class="chip" data-wla="sec">Add section</button></div><div class="wa" style="padding-top:0"><button class="chip" data-wla="find">Search coins</button><button class="chip" data-wla="cur">Add this coin</button></div><div class="wn">The coin is added on the exchange and market you are on (for example Binance Spot or OKX Perpetual). Click a coin to open it, and drag it up or down to move it. Prices are refreshed every few seconds while this panel is open.</div>`;wlDragInit($("wll"))}
+ if(!$("wll")){c.innerHTML=`<div class="wt"><span id="wtn">My list</span><button type="button" data-wla="find" title="Add a coin to the list" aria-label="Add a coin to the list"><svg viewBox="0 0 18 18"><path d="M9 3.500v11M3.500 9h11"/></svg></button><button type="button" id="wtm" data-wla="menu" title="More" aria-label="More" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.300"/><circle cx="9" cy="9" r="1.300"/><circle cx="14" cy="9" r="1.300"/></svg></button><div id="wtp" role="menu"></div></div><div class="wa" id="wsb" style="display:none"><input type="text" id="wla" maxlength="24" placeholder="Section name" aria-label="Section name" autocomplete="off" spellcheck="false"><button class="chip" data-wla="sec">Add</button></div><div id="wll"></div>`;wlDragInit($("wll"))}
  rpWl()}
 // ---- move a coin (or a section title) up or down by dragging it, like in TradingView. A mouse drags the whole row; on a phone the small grip on the left does, so the rest of the row still scrolls the list.
 // The other rows slide aside while you drag, and the list is only changed when you let go.
@@ -220,7 +220,7 @@ function rpWl(){const L=$("wll");if(!L||WD.s&&WD.s.go)return;
  L.innerHTML=WL.length?WL.map((x,i)=>{
   if(x.h!==undefined)return`<div class="wh" data-wi="${i}"><span class="wg" title="Drag to move" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg></span><span>${esc(x.h)}</span><button class="x" data-wlx="${i}" title="Remove this section" aria-label="Remove">✕</button></div>`;
   const q=WP[x.src+x.sym],on=x.src==sel.src&&x.sym==sel.sym;
-  return`<div class="wl ${on?"on":""}" data-wls="${i}" data-wi="${i}"><span class="wg" title="Drag to move" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg></span><span class="n">${esc(nm(x.sym))}${EX.isFut(x.src)?"<sup>P</sup>":""}${x.src!="idx"&&EX.exOf(x.src)!="binance"?`<small class="mut" style="margin-left:4px;font-size:10px">${esc(EX.EXN[EX.exOf(x.src)])}</small>`:""}</span><span class="p">${q?wlN(x.src,x.sym,q.p):"…"}</span><span class="d ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${wlD(q,x)}</span><span class="c ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${q&&isFinite(q.c)?(q.c>=0?"+":"")+q.c.toFixed(2)+"%":""}</span><button class="x" data-wlx="${i}" title="Remove" aria-label="Remove">✕</button></div>`}).join(""):`<div class="wn">Your watchlist is empty. Add a coin below.</div>`}
+  return`<div class="wl ${on?"on":""}" data-wls="${i}" data-wi="${i}"><span class="wg" title="Drag to move" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg></span><span class="n">${esc(nm(x.sym))}${EX.isFut(x.src)?"<sup>P</sup>":""}${x.src!="idx"&&EX.exOf(x.src)!="binance"?`<small class="mut" style="margin-left:4px;font-size:10px">${esc(EX.EXN[EX.exOf(x.src)])}</small>`:""}</span><span class="p">${q?wlN(x.src,x.sym,q.p):"…"}</span><span class="d ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${wlD(q,x)}</span><span class="c ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${q&&isFinite(q.c)?(q.c>=0?"+":"")+q.c.toFixed(2)+"%":""}</span><button class="x" data-wlx="${i}" title="Remove" aria-label="Remove">✕</button></div>`}).join(""):`<div class="wn">Your list is empty. Press + to add a coin.</div>`}
 // ---- live prices for the favourites list, like a TradingView watchlist: one websocket per Binance market (spot, perpetual) for all the coins in the list.
 // The other exchanges and any coin the stream has not covered are asked over the normal way every few seconds, with a time limit so one slow answer can never freeze the list.
 let WSEQ=0;
@@ -311,14 +311,11 @@ async function wlFetch(){
   if(ix.length&&!gate&&!WLV.ixb&&now-(WLV.ix||0)>(miss?1500:12000)){WLV.ix=now;WLV.ixb=1;jobs.push(IDX.quote(ix).then(o=>{for(const k of ix){const v=o[k];if(v)wlSet("idx",k,v.p,v.o>0?(v.p-v.o)/v.o*100:NaN,v.o,true)}}).catch(()=>{WLV.ix=Date.now()-6000}).finally(()=>{WLV.ixb=0}))}}
  for(const src of[...new Set(it.map(x=>x.src).filter(s=>s!="idx"&&EX.exOf(s)!="binance"&&EX.ok(s)))])jobs.push((async()=>{await EX.ticks(src);for(const x of it)if(x.src==src){const t=EX.tick(src,x.sym);if(t&&t.p>0)wlSet(src,x.sym,t.p,t.c)}})());   // the other exchanges: the numbers that came with their coin list
  await Promise.all(jobs);wlPaint()}
-function wlAdd(kind){const i=$("wla"),v=(i.value||"").trim();if(!v)return;const ws=sel.src=="idx"?"spot":sel.src;
- const u=v.toUpperCase().replace(/[^A-Z0-9]/g,""),ix=kind=="sec"?null:IDX.syms.find(k=>k==u||IDX.name(k).replace(/[^A-Z0-9]/g,"")==u);   // TOTAL, TOTAL2, BTC.D, USDT.D ...
- if(ix&&!(LIST[ws]&&LIST[ws].includes(u+"USDT"))){if(wlHas("idx",ix)){toast(IDX.name(ix)+" is already in the list.");return}if(WL.filter(x=>x.sym).length>=60){toast("You can keep up to 60 coins.");return}WL.push({src:"idx",sym:ix});i.value="";saveWL();rpWl();wlFetch();wlLiveSync();return}
- if(kind=="sec"){WL.push({h:v.slice(0,24)})}
- else{let s=v.toUpperCase().replace(/\.P$/,"").replace(/[^A-Z0-9]/g,"");if(!EX.split(s)[1])s+="USDT";if(!okSym(s)){toast("That is not a coin name.");return}
-  if(LIST[ws].length&&!LIST[ws].includes(s)){toast(EX.srcName(ws)+" has no coin called "+s+".");return}
-  if(WL.some(x=>x.src==ws&&x.sym==s)){toast(nm(s)+" is already in the list.");return}if(WL.filter(x=>x.sym).length>=60){toast("You can keep up to 60 coins.");return}WL.push({src:ws,sym:s})}
- i.value="";saveWL();rpWl();wlFetch();wlLiveSync()}
+// the top line of the list, like TradingView: + opens the search window (a coin you press there goes to the list), the three dots open a small menu
+function wlMenu(on){const p=$("wtp"),m=$("wtm");if(!p||!m)return;if(on)p.innerHTML=`<button type="button" role="menuitem" data-wla="cur">Add ${esc(nm(sel.sym))} (this chart)</button><button type="button" role="menuitem" data-wla="secq">Add section</button><p>Drag a coin up or down to move it.</p>`;p.classList.toggle("on",!!on);m.setAttribute("aria-expanded",on?"true":"false")}
+function wlSecBox(on){const b=$("wsb");if(!b)return;b.style.display=on?"":"none";$("wla").value="";if(on)$("wla").focus()}
+function wlAddSec(){const v=($("wla").value||"").trim();if(!v){wlSecBox(false);return}WL.push({h:v.slice(0,24)});saveWL();wlSecBox(false);rpWl();const l=$("wll").lastElementChild;if(l)l.scrollIntoView({block:"nearest"})}
+document.addEventListener("pointerdown",e=>{const p=$("wtp");if(p&&p.classList.contains("on")&&!e.target.closest("#wtp,#wtm"))wlMenu(false)},true);
 // objects: drawings and indicators on this chart
 function rpOb(){const c=$("rpc"),dr=DR.items().reverse(),ind=IND.list();let h="";
  h+=`<div class="wh"><span>Drawings (${dr.length})</span></div>`;
@@ -346,9 +343,12 @@ function panelClick(e){
  if(e.target.closest(".wg"))return;
  const b=e.target.closest("button,.wl,.ob");if(!b)return;const d=b.dataset;
  if(d.rt){RPS.tab=d.rt;SV("c.rps",RPS);rpShow();return}
- if(d.wla=="find"){EX.openSearch("");return}
+ if(d.wla=="menu"){wlMenu(!$("wtp").classList.contains("on"));return}
+ if(d.wla)wlMenu(false);
+ if(d.wla=="find"){EX.openSearch("",true);return}
  if(d.wla=="cur"){wlAddCur();return}
- if(d.wla){wlAdd(d.wla);return}
+ if(d.wla=="secq"){wlSecBox(true);return}
+ if(d.wla=="sec"){wlAddSec();return}
  if(d.wlx!=null){e.stopPropagation();WL.splice(+d.wlx,1);saveWL();rpWl();wlLiveSync();return}
  if(d.wls!=null){const x=WL[+d.wls];if(x&&x.sym){if(innerWidth<=760){RPS.open=false;rpShow()}pickSym(x.src,x.sym)}return}
  if(d.obh){e.stopPropagation();const x=DR.find(d.obh);if(x)DR.field(x.id,"hid",!x.hid);return}
@@ -584,7 +584,7 @@ function moreInit(){
  $("mbx").addEventListener("input",e=>{if(!MDL)return;const t=e.target;if(MDL.k=="st"){if(t.type=="color"||t.type=="number")stInput(e)}else if(MDL.k=="in"){if(t.type=="color")inInput(e)}else if(t.type=="color"||t.type=="range")dsInput(e)});
  $("mbx").addEventListener("keydown",e=>{if(e.key=="Escape"){e.stopPropagation();mdlClose()}else if(e.target.tagName=="INPUT")e.stopPropagation()});
  $("rp").addEventListener("click",panelClick);
- $("rp").addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Enter"&&e.target.id=="wla")wlAdd("coin")});
+ $("rp").addEventListener("keydown",e=>{e.stopPropagation();if(e.target.id=="wla"){if(e.key=="Enter")wlAddSec();else if(e.key=="Escape")wlSecBox(false)}else if(e.key=="Escape")wlMenu(false)});
  $("cmp").addEventListener("click",cmpClick);$("cmp").addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Enter"&&e.target.id=="cmi")$("cma").click()});
  $("rpb").addEventListener("click",rbClick);$("rpb").addEventListener("change",e=>{if(e.target.id=="rps"){RP.sp=+e.target.value;if(RP.tm){clearInterval(RP.tm);RP.tm=setInterval(()=>rpStep(1),RP.sp)}}});
  $("rg").style.display=UI.rg?"":"none";rpShow();

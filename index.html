@@ -4938,6 +4938,15 @@ html.wdg,html.wdg *{cursor:grabbing!important;user-select:none!important}
 @media(pointer:coarse){.wg{opacity:.5;width:14px}}
 .wa{display:flex;gap:6px;padding:6px 10px}.wa input{flex:1;text-transform:uppercase}
 .wn{padding:8px 12px;color:var(--mut);font-size:12px}
+.wt{position:sticky;top:-4px;z-index:7;display:flex;align-items:center;gap:2px;padding:4px 8px 4px 14px;margin-top:-4px;background:var(--pn);border-bottom:1px solid var(--line);color:var(--mut);font-size:12px}
+.wt span{flex:1}.wt>button{width:28px;height:26px;display:grid;place-items:center;background:none;border:0;border-radius:7px;color:var(--mut);cursor:pointer;padding:0}
+.wt>button:hover,.wt>button[aria-expanded=true]{background:#ffffff14;color:var(--tx)}
+.wt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.500;stroke-linecap:round}.wt svg circle{fill:currentColor;stroke:none}
+#wtp{display:none;position:absolute;right:8px;top:100%;min-width:190px;padding:5px;background:var(--pn);border:1px solid var(--line2);border-radius:10px;box-shadow:var(--sh)}#wtp.on{display:block}
+#wtp button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:8px 10px;color:var(--tx);font-size:13px;cursor:pointer}#wtp button:hover{background:#ff8a2a1f}
+#wtp p{margin:4px 0 0;padding:7px 10px 4px;border-top:1px solid var(--line);font-size:11.500px;color:var(--mut)}
+#wsb input{text-transform:none}
+@media(max-width:760px){.wt{padding:4px 8px 4px 18px;font-size:13px}.wt>button{width:42px;height:38px}#wtp button{padding:12px;font-size:15px}}
 .ob{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 10px;cursor:pointer;border-left:2px solid transparent}.ob:hover{background:#ffffff08}.ob.on{background:#ff8a2a14;border-left-color:var(--ac)}.ob.off .n{opacity:.45}
 .ob .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ob i{width:10px;height:10px;border-radius:50%;flex:none}
@@ -6928,7 +6937,7 @@ function rpShow(){const p=$(&quot;rp&quot;);p.classList.toggle(&quot;on&quot;,!!
  wlLiveSync();setTimeout(size,30)}
 function rpRender(){if(!RPS.open)return;if(RPS.tab==&quot;wl&quot;)rpWlFrame();else if(RPS.tab==&quot;ob&quot;)rpOb();else rpDt()}
 function rpWlFrame(){const c=$(&quot;rpc&quot;);
- if(!$(&quot;wll&quot;)){c.innerHTML=`<div id=&quot;wll&quot;></div><div class=&quot;wa&quot;><input type=&quot;text&quot; id=&quot;wla&quot; maxlength=&quot;24&quot; placeholder=&quot;Coin or section name&quot; autocomplete=&quot;off&quot; spellcheck=&quot;false&quot;></div><div class=&quot;wa&quot; style=&quot;padding-top:0&quot;><button class=&quot;chip&quot; data-wla=&quot;coin&quot;>Add coin</button><button class=&quot;chip&quot; data-wla=&quot;sec&quot;>Add section</button></div><div class=&quot;wa&quot; style=&quot;padding-top:0&quot;><button class=&quot;chip&quot; data-wla=&quot;find&quot;>Search coins</button><button class=&quot;chip&quot; data-wla=&quot;cur&quot;>Add this coin</button></div><div class=&quot;wn&quot;>The coin is added on the exchange and market you are on (for example Binance Spot or OKX Perpetual). Click a coin to open it, and drag it up or down to move it. Prices are refreshed every few seconds while this panel is open.</div>`;wlDragInit($(&quot;wll&quot;))}
+ if(!$(&quot;wll&quot;)){c.innerHTML=`<div class=&quot;wt&quot;><span id=&quot;wtn&quot;>My list</span><button type=&quot;button&quot; data-wla=&quot;find&quot; title=&quot;Add a coin to the list&quot; aria-label=&quot;Add a coin to the list&quot;><svg viewBox=&quot;0 0 18 18&quot;><path d=&quot;M9 3.500v11M3.500 9h11&quot;/></svg></button><button type=&quot;button&quot; id=&quot;wtm&quot; data-wla=&quot;menu&quot; title=&quot;More&quot; aria-label=&quot;More&quot; aria-haspopup=&quot;menu&quot; aria-expanded=&quot;false&quot;><svg viewBox=&quot;0 0 18 18&quot;><circle cx=&quot;4&quot; cy=&quot;9&quot; r=&quot;1.300&quot;/><circle cx=&quot;9&quot; cy=&quot;9&quot; r=&quot;1.300&quot;/><circle cx=&quot;14&quot; cy=&quot;9&quot; r=&quot;1.300&quot;/></svg></button><div id=&quot;wtp&quot; role=&quot;menu&quot;></div></div><div class=&quot;wa&quot; id=&quot;wsb&quot; style=&quot;display:none&quot;><input type=&quot;text&quot; id=&quot;wla&quot; maxlength=&quot;24&quot; placeholder=&quot;Section name&quot; aria-label=&quot;Section name&quot; autocomplete=&quot;off&quot; spellcheck=&quot;false&quot;><button class=&quot;chip&quot; data-wla=&quot;sec&quot;>Add</button></div><div id=&quot;wll&quot;></div>`;wlDragInit($(&quot;wll&quot;))}
  rpWl()}
 // ---- move a coin (or a section title) up or down by dragging it, like in TradingView. A mouse drags the whole row; on a phone the small grip on the left does, so the rest of the row still scrolls the list.
 // The other rows slide aside while you drag, and the list is only changed when you let go.
@@ -6974,7 +6983,7 @@ function rpWl(){const L=$(&quot;wll&quot;);if(!L||WD.s&amp;&amp;WD.s.go)return;
  L.innerHTML=WL.length?WL.map((x,i)=>{
   if(x.h!==undefined)return`<div class=&quot;wh&quot; data-wi=&quot;${i}&quot;><span class=&quot;wg&quot; title=&quot;Drag to move&quot; aria-hidden=&quot;true&quot;><svg width=&quot;8&quot; height=&quot;12&quot; viewBox=&quot;0 0 8 12&quot; fill=&quot;currentColor&quot;><circle cx=&quot;2&quot; cy=&quot;2&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;2&quot; r=&quot;1.1&quot;/><circle cx=&quot;2&quot; cy=&quot;6&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;6&quot; r=&quot;1.1&quot;/><circle cx=&quot;2&quot; cy=&quot;10&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;10&quot; r=&quot;1.1&quot;/></svg></span><span>${esc(x.h)}</span><button class=&quot;x&quot; data-wlx=&quot;${i}&quot; title=&quot;Remove this section&quot; aria-label=&quot;Remove&quot;>✕</button></div>`;
   const q=WP[x.src+x.sym],on=x.src==sel.src&amp;&amp;x.sym==sel.sym;
-  return`<div class=&quot;wl ${on?&quot;on&quot;:&quot;&quot;}&quot; data-wls=&quot;${i}&quot; data-wi=&quot;${i}&quot;><span class=&quot;wg&quot; title=&quot;Drag to move&quot; aria-hidden=&quot;true&quot;><svg width=&quot;8&quot; height=&quot;12&quot; viewBox=&quot;0 0 8 12&quot; fill=&quot;currentColor&quot;><circle cx=&quot;2&quot; cy=&quot;2&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;2&quot; r=&quot;1.1&quot;/><circle cx=&quot;2&quot; cy=&quot;6&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;6&quot; r=&quot;1.1&quot;/><circle cx=&quot;2&quot; cy=&quot;10&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;10&quot; r=&quot;1.1&quot;/></svg></span><span class=&quot;n&quot;>${esc(nm(x.sym))}${EX.isFut(x.src)?&quot;<sup>P</sup>&quot;:&quot;&quot;}${x.src!=&quot;idx&quot;&amp;&amp;EX.exOf(x.src)!=&quot;binance&quot;?`<small class=&quot;mut&quot; style=&quot;margin-left:4px;font-size:10px&quot;>${esc(EX.EXN[EX.exOf(x.src)])}</small>`:&quot;&quot;}</span><span class=&quot;p&quot;>${q?wlN(x.src,x.sym,q.p):&quot;…&quot;}</span><span class=&quot;d ${q&amp;&amp;isFinite(q.c)?pcol(q.c):&quot;mut&quot;}&quot;>${wlD(q,x)}</span><span class=&quot;c ${q&amp;&amp;isFinite(q.c)?pcol(q.c):&quot;mut&quot;}&quot;>${q&amp;&amp;isFinite(q.c)?(q.c>=0?&quot;+&quot;:&quot;&quot;)+q.c.toFixed(2)+&quot;%&quot;:&quot;&quot;}</span><button class=&quot;x&quot; data-wlx=&quot;${i}&quot; title=&quot;Remove&quot; aria-label=&quot;Remove&quot;>✕</button></div>`}).join(&quot;&quot;):`<div class=&quot;wn&quot;>Your watchlist is empty. Add a coin below.</div>`}
+  return`<div class=&quot;wl ${on?&quot;on&quot;:&quot;&quot;}&quot; data-wls=&quot;${i}&quot; data-wi=&quot;${i}&quot;><span class=&quot;wg&quot; title=&quot;Drag to move&quot; aria-hidden=&quot;true&quot;><svg width=&quot;8&quot; height=&quot;12&quot; viewBox=&quot;0 0 8 12&quot; fill=&quot;currentColor&quot;><circle cx=&quot;2&quot; cy=&quot;2&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;2&quot; r=&quot;1.1&quot;/><circle cx=&quot;2&quot; cy=&quot;6&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;6&quot; r=&quot;1.1&quot;/><circle cx=&quot;2&quot; cy=&quot;10&quot; r=&quot;1.1&quot;/><circle cx=&quot;6&quot; cy=&quot;10&quot; r=&quot;1.1&quot;/></svg></span><span class=&quot;n&quot;>${esc(nm(x.sym))}${EX.isFut(x.src)?&quot;<sup>P</sup>&quot;:&quot;&quot;}${x.src!=&quot;idx&quot;&amp;&amp;EX.exOf(x.src)!=&quot;binance&quot;?`<small class=&quot;mut&quot; style=&quot;margin-left:4px;font-size:10px&quot;>${esc(EX.EXN[EX.exOf(x.src)])}</small>`:&quot;&quot;}</span><span class=&quot;p&quot;>${q?wlN(x.src,x.sym,q.p):&quot;…&quot;}</span><span class=&quot;d ${q&amp;&amp;isFinite(q.c)?pcol(q.c):&quot;mut&quot;}&quot;>${wlD(q,x)}</span><span class=&quot;c ${q&amp;&amp;isFinite(q.c)?pcol(q.c):&quot;mut&quot;}&quot;>${q&amp;&amp;isFinite(q.c)?(q.c>=0?&quot;+&quot;:&quot;&quot;)+q.c.toFixed(2)+&quot;%&quot;:&quot;&quot;}</span><button class=&quot;x&quot; data-wlx=&quot;${i}&quot; title=&quot;Remove&quot; aria-label=&quot;Remove&quot;>✕</button></div>`}).join(&quot;&quot;):`<div class=&quot;wn&quot;>Your list is empty. Press + to add a coin.</div>`}
 // ---- live prices for the favourites list, like a TradingView watchlist: one websocket per Binance market (spot, perpetual) for all the coins in the list.
 // The other exchanges and any coin the stream has not covered are asked over the normal way every few seconds, with a time limit so one slow answer can never freeze the list.
 let WSEQ=0;
@@ -7065,14 +7074,11 @@ async function wlFetch(){
   if(ix.length&amp;&amp;!gate&amp;&amp;!WLV.ixb&amp;&amp;now-(WLV.ix||0)>(miss?1500:12000)){WLV.ix=now;WLV.ixb=1;jobs.push(IDX.quote(ix).then(o=>{for(const k of ix){const v=o[k];if(v)wlSet(&quot;idx&quot;,k,v.p,v.o>0?(v.p-v.o)/v.o*100:NaN,v.o,true)}}).catch(()=>{WLV.ix=Date.now()-6000}).finally(()=>{WLV.ixb=0}))}}
  for(const src of[...new Set(it.map(x=>x.src).filter(s=>s!=&quot;idx&quot;&amp;&amp;EX.exOf(s)!=&quot;binance&quot;&amp;&amp;EX.ok(s)))])jobs.push((async()=>{await EX.ticks(src);for(const x of it)if(x.src==src){const t=EX.tick(src,x.sym);if(t&amp;&amp;t.p>0)wlSet(src,x.sym,t.p,t.c)}})());   // the other exchanges: the numbers that came with their coin list
  await Promise.all(jobs);wlPaint()}
-function wlAdd(kind){const i=$(&quot;wla&quot;),v=(i.value||&quot;&quot;).trim();if(!v)return;const ws=sel.src==&quot;idx&quot;?&quot;spot&quot;:sel.src;
- const u=v.toUpperCase().replace(/[^A-Z0-9]/g,&quot;&quot;),ix=kind==&quot;sec&quot;?null:IDX.syms.find(k=>k==u||IDX.name(k).replace(/[^A-Z0-9]/g,&quot;&quot;)==u);   // TOTAL, TOTAL2, BTC.D, USDT.D ...
- if(ix&amp;&amp;!(LIST[ws]&amp;&amp;LIST[ws].includes(u+&quot;USDT&quot;))){if(wlHas(&quot;idx&quot;,ix)){toast(IDX.name(ix)+&quot; is already in the list.&quot;);return}if(WL.filter(x=>x.sym).length>=60){toast(&quot;You can keep up to 60 coins.&quot;);return}WL.push({src:&quot;idx&quot;,sym:ix});i.value=&quot;&quot;;saveWL();rpWl();wlFetch();wlLiveSync();return}
- if(kind==&quot;sec&quot;){WL.push({h:v.slice(0,24)})}
- else{let s=v.toUpperCase().replace(/\.P$/,&quot;&quot;).replace(/[^A-Z0-9]/g,&quot;&quot;);if(!EX.split(s)[1])s+=&quot;USDT&quot;;if(!okSym(s)){toast(&quot;That is not a coin name.&quot;);return}
-  if(LIST[ws].length&amp;&amp;!LIST[ws].includes(s)){toast(EX.srcName(ws)+&quot; has no coin called &quot;+s+&quot;.&quot;);return}
-  if(WL.some(x=>x.src==ws&amp;&amp;x.sym==s)){toast(nm(s)+&quot; is already in the list.&quot;);return}if(WL.filter(x=>x.sym).length>=60){toast(&quot;You can keep up to 60 coins.&quot;);return}WL.push({src:ws,sym:s})}
- i.value=&quot;&quot;;saveWL();rpWl();wlFetch();wlLiveSync()}
+// the top line of the list, like TradingView: + opens the search window (a coin you press there goes to the list), the three dots open a small menu
+function wlMenu(on){const p=$(&quot;wtp&quot;),m=$(&quot;wtm&quot;);if(!p||!m)return;if(on)p.innerHTML=`<button type=&quot;button&quot; role=&quot;menuitem&quot; data-wla=&quot;cur&quot;>Add ${esc(nm(sel.sym))} (this chart)</button><button type=&quot;button&quot; role=&quot;menuitem&quot; data-wla=&quot;secq&quot;>Add section</button><p>Drag a coin up or down to move it.</p>`;p.classList.toggle(&quot;on&quot;,!!on);m.setAttribute(&quot;aria-expanded&quot;,on?&quot;true&quot;:&quot;false&quot;)}
+function wlSecBox(on){const b=$(&quot;wsb&quot;);if(!b)return;b.style.display=on?&quot;&quot;:&quot;none&quot;;$(&quot;wla&quot;).value=&quot;&quot;;if(on)$(&quot;wla&quot;).focus()}
+function wlAddSec(){const v=($(&quot;wla&quot;).value||&quot;&quot;).trim();if(!v){wlSecBox(false);return}WL.push({h:v.slice(0,24)});saveWL();wlSecBox(false);rpWl();const l=$(&quot;wll&quot;).lastElementChild;if(l)l.scrollIntoView({block:&quot;nearest&quot;})}
+document.addEventListener(&quot;pointerdown&quot;,e=>{const p=$(&quot;wtp&quot;);if(p&amp;&amp;p.classList.contains(&quot;on&quot;)&amp;&amp;!e.target.closest(&quot;#wtp,#wtm&quot;))wlMenu(false)},true);
 // objects: drawings and indicators on this chart
 function rpOb(){const c=$(&quot;rpc&quot;),dr=DR.items().reverse(),ind=IND.list();let h=&quot;&quot;;
  h+=`<div class=&quot;wh&quot;><span>Drawings (${dr.length})</span></div>`;
@@ -7100,9 +7106,12 @@ function panelClick(e){
  if(e.target.closest(&quot;.wg&quot;))return;
  const b=e.target.closest(&quot;button,.wl,.ob&quot;);if(!b)return;const d=b.dataset;
  if(d.rt){RPS.tab=d.rt;SV(&quot;c.rps&quot;,RPS);rpShow();return}
- if(d.wla==&quot;find&quot;){EX.openSearch(&quot;&quot;);return}
+ if(d.wla==&quot;menu&quot;){wlMenu(!$(&quot;wtp&quot;).classList.contains(&quot;on&quot;));return}
+ if(d.wla)wlMenu(false);
+ if(d.wla==&quot;find&quot;){EX.openSearch(&quot;&quot;,true);return}
  if(d.wla==&quot;cur&quot;){wlAddCur();return}
- if(d.wla){wlAdd(d.wla);return}
+ if(d.wla==&quot;secq&quot;){wlSecBox(true);return}
+ if(d.wla==&quot;sec&quot;){wlAddSec();return}
  if(d.wlx!=null){e.stopPropagation();WL.splice(+d.wlx,1);saveWL();rpWl();wlLiveSync();return}
  if(d.wls!=null){const x=WL[+d.wls];if(x&amp;&amp;x.sym){if(innerWidth<=760){RPS.open=false;rpShow()}pickSym(x.src,x.sym)}return}
  if(d.obh){e.stopPropagation();const x=DR.find(d.obh);if(x)DR.field(x.id,&quot;hid&quot;,!x.hid);return}
@@ -7338,7 +7347,7 @@ function moreInit(){
  $(&quot;mbx&quot;).addEventListener(&quot;input&quot;,e=>{if(!MDL)return;const t=e.target;if(MDL.k==&quot;st&quot;){if(t.type==&quot;color&quot;||t.type==&quot;number&quot;)stInput(e)}else if(MDL.k==&quot;in&quot;){if(t.type==&quot;color&quot;)inInput(e)}else if(t.type==&quot;color&quot;||t.type==&quot;range&quot;)dsInput(e)});
  $(&quot;mbx&quot;).addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Escape&quot;){e.stopPropagation();mdlClose()}else if(e.target.tagName==&quot;INPUT&quot;)e.stopPropagation()});
  $(&quot;rp&quot;).addEventListener(&quot;click&quot;,panelClick);
- $(&quot;rp&quot;).addEventListener(&quot;keydown&quot;,e=>{e.stopPropagation();if(e.key==&quot;Enter&quot;&amp;&amp;e.target.id==&quot;wla&quot;)wlAdd(&quot;coin&quot;)});
+ $(&quot;rp&quot;).addEventListener(&quot;keydown&quot;,e=>{e.stopPropagation();if(e.target.id==&quot;wla&quot;){if(e.key==&quot;Enter&quot;)wlAddSec();else if(e.key==&quot;Escape&quot;)wlSecBox(false)}else if(e.key==&quot;Escape&quot;)wlMenu(false)});
  $(&quot;cmp&quot;).addEventListener(&quot;click&quot;,cmpClick);$(&quot;cmp&quot;).addEventListener(&quot;keydown&quot;,e=>{e.stopPropagation();if(e.key==&quot;Enter&quot;&amp;&amp;e.target.id==&quot;cmi&quot;)$(&quot;cma&quot;).click()});
  $(&quot;rpb&quot;).addEventListener(&quot;click&quot;,rbClick);$(&quot;rpb&quot;).addEventListener(&quot;change&quot;,e=>{if(e.target.id==&quot;rps&quot;){RP.sp=+e.target.value;if(RP.tm){clearInterval(RP.tm);RP.tm=setInterval(()=>rpStep(1),RP.sp)}}});
  $(&quot;rg&quot;).style.display=UI.rg?&quot;&quot;:&quot;none&quot;;rpShow();
@@ -7749,23 +7758,25 @@ function sdRow(r,i,hi){const idx=r.src==&quot;idx&quot;,fut=!idx&amp;&amp;isFut(
 function sdDraw(keepScroll){const S=SDS,l=$(&quot;sdl&quot;);if(!l)return;const top=keepScroll?l.scrollTop:0,n=Math.min(S.res.length,S.n);
  l.innerHTML=n?S.res.slice(0,n).map((r,i)=>sdRow(r,i,S.hi)).join(&quot;&quot;):`<div class=&quot;sdz&quot;>${S.ld?&quot;Loading the coin lists ...&quot;:&quot;No symbol found. Check the name, or pick another exchange.&quot;}</div>`;l.scrollTop=top;
  const io=S.ty==&quot;idx&quot;||S.ex==&quot;idx&quot;,miss=S.fail.length&amp;&amp;!io?&quot; Could not load: &quot;+S.fail.map(srcName).join(&quot;, &quot;)+&quot;.&quot;:&quot;&quot;;   // market charts do not need the exchange lists, so no exchange news there
- $(&quot;sdn&quot;).textContent=(S.q.trim()?S.res.length+&quot; found.&quot;:io?&quot;All &quot;+S.res.length+&quot; market charts. Tracelyt works them out from the whole market.&quot;:&quot;Recent and popular. Type to search.&quot;)+(S.ld&amp;&amp;!io?&quot; Loading lists (&quot;+(SRCS.length-S.ld)+&quot; of &quot;+SRCS.length+&quot;) ...&quot;:&quot;&quot;)+miss}
+ $(&quot;sdn&quot;).textContent=(S.q.trim()?S.res.length+&quot; found.&quot;:io?&quot;All &quot;+S.res.length+&quot; market charts. Tracelyt works them out from the whole market.&quot;:S.add?&quot;Press a coin to add it to your list. Type to search.&quot;:&quot;Recent and popular. Type to search.&quot;)+(S.ld&amp;&amp;!io?&quot; Loading lists (&quot;+(SRCS.length-S.ld)+&quot; of &quot;+SRCS.length+&quot;) ...&quot;:&quot;&quot;)+miss}
 function sdRun(reset){const S=SDS;if(!S)return;S.res=sdFind(S);S.hi=reset?0:Math.min(S.hi,Math.max(0,S.res.length-1));if(reset)S.n=120;sdDraw(!reset)}
 function sdLoad(){const S=SDS;let done=0,tm=0;S.ld=SRCS.length;
  const upd=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(SDS===S&amp;&amp;alive())sdRun(false)},150)};
  for(const src of SRCS)list(src).then(()=>{},()=>{S.fail.push(src)}).then(()=>{done++;S.ld=SRCS.length-done;upd()})}
-function sdOpen(first){
+// add: opened with the + of the list. A coin that is pressed goes to the list, the window stays open for the next one and the chart does not change
+function sdAdd(src,sym){if(wlHas(src,sym))toast(nm(sym)+&quot; is already in your list.&quot;);else if(wlToggle(src,sym)==&quot;in&quot;)toast(nm(sym)+&quot; added to your list.&quot;);if($(&quot;sdl&quot;))sdDraw(true)}
+function sdOpen(first,add){
  SDS=null;if(typeof closePops==&quot;function&quot;)closePops();
- SDS={q:first||&quot;&quot;,ty:&quot;all&quot;,ex:&quot;all&quot;,hi:0,n:120,res:[],ld:0,fail:[]};
- mdlShow(sdHtml(),&quot;sd&quot;);$(&quot;mbx&quot;).classList.add(&quot;sd&quot;);const q=$(&quot;sdq&quot;);q.value=SDS.q;q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}
+ SDS={add:add===true,q:first||&quot;&quot;,ty:&quot;all&quot;,ex:&quot;all&quot;,hi:0,n:120,res:[],ld:0,fail:[]};
+ mdlShow(sdHtml(),&quot;sd&quot;);$(&quot;mbx&quot;).classList.add(&quot;sd&quot;);const q=$(&quot;sdq&quot;);q.value=SDS.q;if(SDS.add){q.placeholder=&quot;Add to your list: BTCUSDT, ETHUSDT.P, TOTAL ...&quot;;$(&quot;sdx&quot;).textContent=&quot;Done&quot;;$(&quot;sdx&quot;).classList.remove(&quot;ic&quot;)}q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}
  sdRun(true);sdLoad()}
-function sdPick(i){const S=SDS,r=S&amp;&amp;S.res[i];if(!r)return;mdlClose();SDS=null;pickSym(r.src,r.sym)}
+function sdPick(i){const S=SDS,r=S&amp;&amp;S.res[i];if(!r)return;if(S.add){sdAdd(r.src,r.sym);return}mdlClose();SDS=null;pickSym(r.src,r.sym)}
 function sdEnter(){const S=SDS;if(!S)return;if(S.res[S.hi]){sdPick(S.hi);return}
  let raw=S.q.toUpperCase().replace(/\s+/g,&quot;&quot;),fut=false;if(/\.P$/.test(raw)){fut=true;raw=raw.slice(0,-2)}const s=raw.replace(/[^A-Z0-9]/g,&quot;&quot;);
  if(!s||!okSym(s)){toast(&quot;Type a coin name, for example BTCUSDT.&quot;);return}
  const cur=exOf(sel.src)==&quot;idx&quot;?&quot;binance&quot;:exOf(sel.src),src=mk(cur,fut?&quot;fut&quot;:&quot;spot&quot;);   // the lists may not have loaded: try the name as it is on the exchange you are on
  if(!ok(src)){toast(EXN[cur]+&quot; has no perpetual contracts here.&quot;);return}
- mdlClose();SDS=null;pickSym(src,QS.some(q=>s.endsWith(q))?s:s+&quot;USDT&quot;)}
+ const sy=QS.some(q=>s.endsWith(q))?s:s+&quot;USDT&quot;;if(S.add){sdAdd(src,sy);return}mdlClose();SDS=null;pickSym(src,sy)}
 function sdEvents(){const mb=$(&quot;mbx&quot;);
  mb.addEventListener(&quot;input&quot;,e=>{if(!alive()||e.target.id!=&quot;sdq&quot;)return;SDS.q=e.target.value;sdRun(true)});
  mb.addEventListener(&quot;change&quot;,e=>{if(!alive()||e.target.id!=&quot;sde&quot;)return;SDS.ex=e.target.value;sdRun(true)});

@@ -185,23 +185,25 @@ function sdRow(r,i,hi){const idx=r.src=="idx",fut=!idx&&isFut(r.src),name=idx?ID
 function sdDraw(keepScroll){const S=SDS,l=$("sdl");if(!l)return;const top=keepScroll?l.scrollTop:0,n=Math.min(S.res.length,S.n);
  l.innerHTML=n?S.res.slice(0,n).map((r,i)=>sdRow(r,i,S.hi)).join(""):`<div class="sdz">${S.ld?"Loading the coin lists ...":"No symbol found. Check the name, or pick another exchange."}</div>`;l.scrollTop=top;
  const io=S.ty=="idx"||S.ex=="idx",miss=S.fail.length&&!io?" Could not load: "+S.fail.map(srcName).join(", ")+".":"";   // market charts do not need the exchange lists, so no exchange news there
- $("sdn").textContent=(S.q.trim()?S.res.length+" found.":io?"All "+S.res.length+" market charts. Tracelyt works them out from the whole market.":"Recent and popular. Type to search.")+(S.ld&&!io?" Loading lists ("+(SRCS.length-S.ld)+" of "+SRCS.length+") ...":"")+miss}
+ $("sdn").textContent=(S.q.trim()?S.res.length+" found.":io?"All "+S.res.length+" market charts. Tracelyt works them out from the whole market.":S.add?"Press a coin to add it to your list. Type to search.":"Recent and popular. Type to search.")+(S.ld&&!io?" Loading lists ("+(SRCS.length-S.ld)+" of "+SRCS.length+") ...":"")+miss}
 function sdRun(reset){const S=SDS;if(!S)return;S.res=sdFind(S);S.hi=reset?0:Math.min(S.hi,Math.max(0,S.res.length-1));if(reset)S.n=120;sdDraw(!reset)}
 function sdLoad(){const S=SDS;let done=0,tm=0;S.ld=SRCS.length;
  const upd=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(SDS===S&&alive())sdRun(false)},150)};
  for(const src of SRCS)list(src).then(()=>{},()=>{S.fail.push(src)}).then(()=>{done++;S.ld=SRCS.length-done;upd()})}
-function sdOpen(first){
+// add: opened with the + of the list. A coin that is pressed goes to the list, the window stays open for the next one and the chart does not change
+function sdAdd(src,sym){if(wlHas(src,sym))toast(nm(sym)+" is already in your list.");else if(wlToggle(src,sym)=="in")toast(nm(sym)+" added to your list.");if($("sdl"))sdDraw(true)}
+function sdOpen(first,add){
  SDS=null;if(typeof closePops=="function")closePops();
- SDS={q:first||"",ty:"all",ex:"all",hi:0,n:120,res:[],ld:0,fail:[]};
- mdlShow(sdHtml(),"sd");$("mbx").classList.add("sd");const q=$("sdq");q.value=SDS.q;q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}
+ SDS={add:add===true,q:first||"",ty:"all",ex:"all",hi:0,n:120,res:[],ld:0,fail:[]};
+ mdlShow(sdHtml(),"sd");$("mbx").classList.add("sd");const q=$("sdq");q.value=SDS.q;if(SDS.add){q.placeholder="Add to your list: BTCUSDT, ETHUSDT.P, TOTAL ...";$("sdx").textContent="Done";$("sdx").classList.remove("ic")}q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}
  sdRun(true);sdLoad()}
-function sdPick(i){const S=SDS,r=S&&S.res[i];if(!r)return;mdlClose();SDS=null;pickSym(r.src,r.sym)}
+function sdPick(i){const S=SDS,r=S&&S.res[i];if(!r)return;if(S.add){sdAdd(r.src,r.sym);return}mdlClose();SDS=null;pickSym(r.src,r.sym)}
 function sdEnter(){const S=SDS;if(!S)return;if(S.res[S.hi]){sdPick(S.hi);return}
  let raw=S.q.toUpperCase().replace(/\s+/g,""),fut=false;if(/\.P$/.test(raw)){fut=true;raw=raw.slice(0,-2)}const s=raw.replace(/[^A-Z0-9]/g,"");
  if(!s||!okSym(s)){toast("Type a coin name, for example BTCUSDT.");return}
  const cur=exOf(sel.src)=="idx"?"binance":exOf(sel.src),src=mk(cur,fut?"fut":"spot");   // the lists may not have loaded: try the name as it is on the exchange you are on
  if(!ok(src)){toast(EXN[cur]+" has no perpetual contracts here.");return}
- mdlClose();SDS=null;pickSym(src,QS.some(q=>s.endsWith(q))?s:s+"USDT")}
+ const sy=QS.some(q=>s.endsWith(q))?s:s+"USDT";if(S.add){sdAdd(src,sy);return}mdlClose();SDS=null;pickSym(src,sy)}
 function sdEvents(){const mb=$("mbx");
  mb.addEventListener("input",e=>{if(!alive()||e.target.id!="sdq")return;SDS.q=e.target.value;sdRun(true)});
  mb.addEventListener("change",e=>{if(!alive()||e.target.id!="sde")return;SDS.ex=e.target.value;sdRun(true)});
