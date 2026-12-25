@@ -1602,6 +1602,10 @@ function toJournal(sym){
 }
 // a plain click opens the coin as a tab of the chart page that is already here: nothing is loaded again. Ctrl, Shift or middle click still opens a new browser tab
 document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest&amp;&amp;e.target.closest(&quot;[data-j]&quot;);if(b)toJournal(b.dataset.j)});
+// phone, tablet and the installed app: a new browser tab does not work well there (or not at all), so a tap on the coin opens its chart right here on the Technical Analysis page. The back button comes back to the list
+const inApp=()=>{try{if(parent.matchMedia(&quot;(display-mode: standalone)&quot;).matches||parent.navigator.standalone===true)return true}catch(e){}return innerWidth<=760||matchMedia(&quot;(hover:none) and (pointer:coarse)&quot;).matches};
+document.addEventListener(&quot;click&quot;,e=>{const t=e.target.closest&amp;&amp;e.target.closest(&quot;td.pair&quot;);if(!t||e.target.closest(&quot;button&quot;)||e.ctrlKey||e.metaKey||e.shiftKey||parent===window||!inApp())return;
+ const a=t.querySelector(&quot;[data-ch]&quot;);if(!a)return;e.preventDefault();parent.postMessage({t:&quot;coin&quot;,src:FUT?&quot;fut&quot;:BY?&quot;bybit:spot&quot;:&quot;spot&quot;,sym:a.dataset.ch},&quot;*&quot;)});
 // Category pulse: which Binance categories are moving, and where volume is surging
 let PL={w:&quot;1h&quot;,s:&quot;med&quot;,th:5,fl:3,mv:200000};if(FUT)PL.mv=1e6;try{Object.assign(PL,JSON.parse(localStorage[KP+&quot;pl&quot;]))}catch(e){}
 const plSave=()=>{try{localStorage[KP+&quot;pl&quot;]=JSON.stringify(PL)}catch(e){}};
@@ -5014,21 +5018,25 @@ input[type=color]{-webkit-appearance:none;appearance:none}input[type=color]::-we
 .tpr{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--line)}.tpr .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ---- phone layout: one small top line, the whole screen for the chart; the rest opens with the dots button ---- */
-#tfq,#mib,#mmb{display:none}
+#tfq,#mib,#mmb,#dwb{display:none}
 .sdr .sdp{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);color:var(--mut);font-size:18px;line-height:1;margin-left:4px}
 .sdr .sdp:hover{color:var(--tx);border-color:#ff8a2a88;background:#ff8a2a1f}.sdr .sdp.on{color:#0a0f1e;background:var(--up);border-color:var(--up);font-size:15px;font-weight:700}
 @media(max-width:760px){
  #bar{flex-wrap:wrap;gap:6px;padding:6px 8px;align-items:center}
  #sy{order:1;flex:1;min-width:0;gap:0}#sw{flex:1;min-width:0}#sq{width:100%;padding:5px 8px;font-size:14px}#sxl{display:none}
  #tf{display:none}
- #mnb{order:0}#tfq{display:inline-block;order:2;padding:5px 9px}#mib{display:inline-block;order:3}#mmb{display:inline-block;order:4}
+ #mnb{order:0}#tfq{display:inline-block;order:2;padding:5px 9px}#mib{display:inline-block;order:3}#dwb{display:inline-block;order:4}#mmb{display:inline-block;order:5}
  #rpt{order:6;position:static}
  #acts{order:9;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;display:none;gap:5px;padding:2px 0 1px;-webkit-overflow-scrolling:touch}
  html.mm #acts{display:flex}
  #acts .chip{flex:none;padding:5px 9px;font-size:12px}
- #tools{display:none}html.mm #tools{display:flex}
+ #tools{display:none}html.mm #tools,html.md #tools{display:flex}
+ .tga{pointer-events:none}.tb{width:42px;height:42px}.tb svg{width:23px;height:23px}
+ #fly{left:0;right:0;bottom:0;top:auto;width:auto;min-width:0;max-width:none;max-height:62vh;max-height:62dvh;border-radius:16px 16px 0 0!important;padding:8px 8px calc(12px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+ #fly button.fli{padding:12px 10px;font-size:15.500px;gap:14px}#fly svg{width:23px;height:23px}#fly kbd{display:none}#fly .fst{font-size:21px;padding:4px 10px}#fly .gh{font-size:12px;padding:8px 10px 4px}
+ #fly .emo button{width:44px;height:44px;font-size:26px}
  #rg{display:none}html.mm #rg{display:flex}
- #mmb.on{background:#ff8a2a1f;border-color:#ff8a2a77;color:#ffd2a8}
+ #mmb.on,#dwb.on{background:#ff8a2a1f;border-color:#ff8a2a77;color:#ffd2a8}
  #tfd{max-height:70vh;overflow-y:auto;padding:6px}#tfd button{padding:9px 18px;font-size:15px}
  #rp{left:0;right:0;width:auto;box-shadow:none}
  #rp .tabs button{padding:12px 0;font-size:14px}
@@ -5036,6 +5044,7 @@ input[type=color]{-webkit-appearance:none;appearance:none}input[type=color]::-we
  .wl .x,.wh .x{opacity:.55;padding:6px 8px;font-size:14px}
  .wa input{font-size:16px}
 }
+@media(max-width:400px){#mib{display:none!important}} /* a narrow phone: Indicators is behind the dots, so the coin name has room */
 
 /* ---- compact bars (like TradingView): smaller buttons and text, so everything fits on a small laptop. Settings > Extras turns it off (class &quot;big&quot;). Phones keep their own layout. ---- */
 @media(min-width:761px){
@@ -5141,6 +5150,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
  </div>
  <button class=&quot;chip&quot; id=&quot;tfq&quot; type=&quot;button&quot; title=&quot;Timeframe&quot; aria-label=&quot;Timeframe&quot;></button><div class=&quot;grp seg&quot; id=&quot;tf&quot;></div><div id=&quot;tfd&quot;></div>
  <button class=&quot;chip ic&quot; id=&quot;mib&quot; type=&quot;button&quot; title=&quot;Indicators&quot; aria-label=&quot;Indicators&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M2.5 13.5l4-5 3.5 3 4-6 3.5 4&quot;/><path d=&quot;M2.5 17h15&quot;/></svg></button>
+ <button class=&quot;chip ic&quot; id=&quot;dwb&quot; type=&quot;button&quot; title=&quot;Drawing tools&quot; aria-label=&quot;Drawing tools&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M3.500 16.500l.9-3.900 8.700-8.700a1.700 1.700 0 012.400 0l.6.6a1.700 1.700 0 010 2.400l-8.700 8.700z&quot;/><path d=&quot;M11.400 5.600l3 3&quot;/></svg></button>
  <button class=&quot;chip ic&quot; id=&quot;mmb&quot; type=&quot;button&quot; title=&quot;More: tools, alerts, compare, replay, picture, settings and the range bar&quot; aria-label=&quot;More&quot;><svg viewBox=&quot;0 0 20 20&quot;><circle cx=&quot;4.5&quot; cy=&quot;10&quot; r=&quot;1.3&quot;/><circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;1.3&quot;/><circle cx=&quot;15.5&quot; cy=&quot;10&quot; r=&quot;1.3&quot;/></svg></button>
  <button class=&quot;chip ic&quot; id=&quot;rpt&quot; title=&quot;Favourites and side panel: your watchlist, the objects on the chart and coin details&quot; aria-label=&quot;Favourites and side panel&quot;><svg viewBox=&quot;0 0 20 20&quot;><rect x=&quot;3&quot; y=&quot;4&quot; width=&quot;14&quot; height=&quot;12&quot; rx=&quot;1.5&quot;/><path d=&quot;M12.5 4v12&quot;/></svg></button>
  <div class=&quot;grp&quot; id=&quot;acts&quot;>
@@ -6792,16 +6802,23 @@ function tgSync(tool){
   b.classList.toggle(&quot;on&quot;,has)}
  if(ch)SV(&quot;c.gt&quot;,GT);
  fvSync(tool)}
-function tgClick(b){closePops();DR.tool(b.dataset.tool)}
+// on a phone or tablet the small arrow of a group is too small for a finger: a tap on the button opens the whole list of the group, and a tap on the tool in use puts it away
+const touchUI=()=>innerWidth<=760||matchMedia(&quot;(hover:none) and (pointer:coarse)&quot;).matches;
+function tgClick(b){const g=TGROUPS.find(x=>x.id==b.dataset.g),t=DR.st().tool;
+ if(touchUI()&amp;&amp;g&amp;&amp;(t==&quot;cur&quot;||!g.t.includes(t))&amp;&amp;g.t.length>1&amp;&amp;!(g.id==&quot;cur&quot;&amp;&amp;t!=&quot;cur&quot;)){flyOpen(g.id,b.parentNode);return}
+ closePops();DR.tool(b.dataset.tool);toolHint()}
+// phone: after a tool is chosen the menus go away, so the whole chart is free, and one line says what to do
+function toolHint(){if(!touchUI())return;const k=DR.st().tool;if(k==&quot;cur&quot;||k==&quot;dotc&quot;||k==&quot;arrc&quot;)return;phMenu(&quot;&quot;);const T=TOOLS[k],n=T?T.n:0;
+ toast(tName(k)+&quot;: &quot;+(k==&quot;eraser&quot;?&quot;tap a drawing to remove it&quot;:k==&quot;zoom&quot;?&quot;draw a box over the part you want to see&quot;:k==&quot;brush&quot;||k==&quot;hilite&quot;?&quot;draw with your finger&quot;:k==&quot;long&quot;||k==&quot;short&quot;||k==&quot;pos&quot;?&quot;tap the entry price&quot;:T&amp;&amp;T.vn?&quot;tap every point, tap the last one again to finish&quot;:k==&quot;hl&quot;||k==&quot;vl&quot;||k==&quot;text&quot;||n==1?&quot;tap the chart&quot;:n>2?&quot;tap &quot;+n+&quot; points, one after the other&quot;:k==&quot;chan&quot;?&quot;tap two points, then a third for the second line&quot;:&quot;tap the first point, then the second&quot;),3200)}
 function flyOpen(gid,anchor){
  const g=TGROUPS.find(x=>x.id==gid),f=$(&quot;fly&quot;);if(!g)return;
  if(f.classList.contains(&quot;on&quot;)&amp;&amp;f.dataset.g==gid){closePops();return}
  closePops();const cur=DR.st().tool;f.dataset.g=gid;
  f.innerHTML=(g.h?&quot;&quot;:`<div class=&quot;gh&quot;>${esc(g.n)}</div>`)+g.t.map(k=>(g.h&amp;&amp;g.h[k]?`<div class=&quot;gh&quot;>${esc(g.h[k])}</div>`:&quot;&quot;)+`<button class=&quot;fli ${k==cur&amp;&amp;(k!=&quot;cur&quot;||DR.cm()==&quot;cross&quot;)||cur==&quot;cur&quot;&amp;&amp;(k==&quot;dotc&quot;&amp;&amp;DR.cm()==&quot;dot&quot;||k==&quot;arrc&quot;&amp;&amp;DR.cm()==&quot;arrow&quot;)?&quot;on&quot;:&quot;&quot;}&quot; data-ft=&quot;${k}&quot; title=&quot;${esc(TINFO[k][0])}&quot;>${svgI(k)}<span>${esc(tName(k))}</span>${HK[k]?`<kbd>${HK[k]}</kbd>`:&quot;&quot;}${fvStar(k)}</button>`).join(&quot;&quot;)+
   (g.t.includes(&quot;emoji&quot;)?`<div class=&quot;emo&quot;>${EMOJIS.map(e=>`<button data-emo=&quot;${e}&quot; class=&quot;${e==DR.emo()?&quot;on&quot;:&quot;&quot;}&quot; title=&quot;Use this emoji&quot;>${e}</button>`).join(&quot;&quot;)}</div>`:&quot;&quot;);
- f.classList.add(&quot;on&quot;);
+ f.classList.add(&quot;on&quot;);f.scrollTop=0;
  const r=anchor.getBoundingClientRect(),w=f.offsetWidth,h=f.offsetHeight,phone=innerWidth<=760;
- if(phone){f.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+&quot;px&quot;;f.style.top=Math.min(r.bottom+6,innerHeight-h-8)+&quot;px&quot;}
+ if(phone){f.style.left=&quot;0px&quot;;f.style.top=&quot;auto&quot;}   // a sheet at the bottom, see #fly in the phone styles
  else{f.style.left=(r.right+6)+&quot;px&quot;;f.style.top=Math.max(8,Math.min(r.top,innerHeight-h-8))+&quot;px&quot;}}
 
 // ================= favourites: a small bar on the chart with the drawing tools you use most =================
@@ -7339,8 +7356,8 @@ function moreInit(){
  $(&quot;tools&quot;).addEventListener(&quot;click&quot;,e=>{const a=e.target.closest(&quot;.tga&quot;);if(a){e.stopPropagation();flyOpen(a.dataset.fly,a.parentNode)}});
  $(&quot;fly&quot;).addEventListener(&quot;click&quot;,e=>{const st=e.target.closest(&quot;[data-fav]&quot;);if(st){e.stopPropagation();e.preventDefault();fvStarClick(st);return}
   const b=e.target.closest(&quot;button&quot;);if(!b)return;
-  if(b.dataset.ft){const k=b.dataset.ft;closePops();if(DR.st().tool!==k)DR.tool(k)}
-  else if(b.dataset.emo){DR.emoji(b.dataset.emo);closePops();if(DR.st().tool!==&quot;emoji&quot;)DR.tool(&quot;emoji&quot;)}});
+  if(b.dataset.ft){const k=b.dataset.ft;closePops();if(DR.st().tool!==k)DR.tool(k);toolHint()}
+  else if(b.dataset.emo){DR.emoji(b.dataset.emo);closePops();if(DR.st().tool!==&quot;emoji&quot;)DR.tool(&quot;emoji&quot;);toolHint()}});
  $(&quot;fvl&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;[data-fvt]&quot;);if(b){closePops();DR.tool(b.dataset.fvt)}});
  $(&quot;fvg&quot;).addEventListener(&quot;pointerdown&quot;,fvDragStart);$(&quot;fvg&quot;).addEventListener(&quot;dblclick&quot;,()=>{if(ZEN){FVZ=null;SV(&quot;c.fvpz&quot;,null)}else{FVP=null;SV(&quot;c.fvp&quot;,null)}fvPlace()});
  addEventListener(&quot;resize&quot;,fvPlace);$(&quot;zenb&quot;).addEventListener(&quot;click&quot;,()=>zenSet(!ZEN));$(&quot;zx&quot;).addEventListener(&quot;click&quot;,()=>zenSet(false));fvBuild();
@@ -8209,7 +8226,7 @@ function drUI(light){if(!light&amp;&amp;!PANE)layDrw();
    $(&quot;pba&quot;).style.display=AL.MODES[d.k]?&quot;&quot;:&quot;none&quot;;$(&quot;pba&quot;).classList.toggle(&quot;on&quot;,!!AL.find(d.id,sel.src,sel.sym))}}
  if(!light&amp;&amp;window.pbPlace)pbPlace();
  if($(&quot;alp&quot;).classList.contains(&quot;on&quot;))alRender();
- if(!light)moreSync();
+ if(!light){moreSync();dwSync()}
  paint()}
 DR.on(drUI);DR.note(m=>toast(m));
 $(&quot;tools&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;
@@ -8325,7 +8342,11 @@ function ipList(){const T=IND.T,a=IND.list();
   <button class=&quot;chip ic&quot; data-del=&quot;1&quot; title=&quot;Remove&quot;>${XI}</button></div>`).join(&quot;&quot;):`<div class=&quot;mut&quot; style=&quot;padding:6px 0&quot;>No indicators yet. The chart is clean.</div>`}
 IND.on(()=>{ipList();paint()});
 $(&quot;ib&quot;).onclick=e=>{e.stopPropagation();popTo(&quot;ip&quot;)};$(&quot;mib&quot;).onclick=e=>{e.stopPropagation();popTo(&quot;ip&quot;)};
-$(&quot;mmb&quot;).onclick=e=>{e.stopPropagation();closePops();const h=document.documentElement;h.classList.toggle(&quot;mm&quot;);$(&quot;mmb&quot;).classList.toggle(&quot;on&quot;,h.classList.contains(&quot;mm&quot;));setTimeout(size,60)};
+// phone: the pencil shows only the drawing tools, the dots show everything
+function phMenu(m){const h=document.documentElement.classList;if((h.contains(&quot;mm&quot;)?&quot;mm&quot;:h.contains(&quot;md&quot;)?&quot;md&quot;:&quot;&quot;)==m)return;h.toggle(&quot;mm&quot;,m==&quot;mm&quot;);h.toggle(&quot;md&quot;,m==&quot;md&quot;);$(&quot;mmb&quot;).classList.toggle(&quot;on&quot;,m==&quot;mm&quot;);dwSync();size()}
+function dwSync(){$(&quot;dwb&quot;).classList.toggle(&quot;on&quot;,document.documentElement.classList.contains(&quot;md&quot;)||DR.st().tool!=&quot;cur&quot;)}
+$(&quot;mmb&quot;).onclick=e=>{e.stopPropagation();closePops();phMenu(document.documentElement.classList.contains(&quot;mm&quot;)?&quot;&quot;:&quot;mm&quot;)};
+$(&quot;dwb&quot;).onclick=e=>{e.stopPropagation();closePops();if(DR.st().tool!=&quot;cur&quot;){DR.drop();return}phMenu(document.documentElement.classList.contains(&quot;md&quot;)?&quot;&quot;:&quot;md&quot;)};   // with a tool in use the pencil puts it away
 (matchMedia(&quot;(max-width:760px)&quot;).addEventListener||(()=>{})).call(matchMedia(&quot;(max-width:760px)&quot;),&quot;change&quot;,()=>{ui();setTimeout(size,60)});$(&quot;ipx&quot;).onclick=closePops;
 $(&quot;ip&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;const r=b.closest(&quot;.irow&quot;),id=r&amp;&amp;r.dataset.id;let m=&quot;&quot;;
  if(b.dataset.add)m=IND.add(b.dataset.add);else if(b.dataset.tog)m=IND.toggle(id);else if(b.dataset.del)IND.remove(id);if(m)toast(m)});
@@ -8901,6 +8922,9 @@ $(&quot;pt&quot;).innerHTML=`<option value=&quot;all&quot;>All</option>`+Object.
 const lines=s=>{const dr=s.dr.map(l=>({k:&quot;tl&quot;,c:&quot;#ffb21e&quot;,w:2,s:0,a:{t:l[0],p:l[1]},b:{t:l[2],p:l[3]}}));for(let j=1;j<s.dz.length;j++)dr.push({k:&quot;tl&quot;,c:&quot;#7aa2ff&quot;,w:1,s:0,a:{t:s.dz[j-1][0],p:s.dz[j-1][1]},b:{t:s.dz[j][0],p:s.dz[j][1]}});return dr};
 function keep(e){const a=e.target.closest&amp;&amp;e.target.closest(&quot;.c&quot;),q=a&amp;&amp;CUR[a.dataset.i];if(!q)return;const s=q[0];try{let L=[];try{L=JSON.parse(localStorage[&quot;su.open&quot;]||&quot;[]&quot;)}catch(x){}L=L.filter(x=>x.sym!=s.sym||x.tf!=s.tf).slice(-14);L.push({sym:s.sym,tf:s.tf,at:Date.now(),dr:lines(s)});localStorage[&quot;su.open&quot;]=JSON.stringify(L)}catch(x){}}
 document.addEventListener(&quot;pointerdown&quot;,keep,true);document.addEventListener(&quot;click&quot;,keep,true);
+// phone, tablet and the installed app: no new tab, the chart opens right here with the same lines
+const inApp=()=>{try{if(parent.matchMedia(&quot;(display-mode: standalone)&quot;).matches||parent.navigator.standalone===true)return true}catch(e){}return innerWidth<=760||matchMedia(&quot;(hover:none) and (pointer:coarse)&quot;).matches};
+document.addEventListener(&quot;click&quot;,e=>{const a=e.target.closest&amp;&amp;e.target.closest(&quot;.c&quot;),q=a&amp;&amp;CUR[a.dataset.i];if(!q||e.ctrlKey||e.metaKey||e.shiftKey||parent===window||!inApp())return;e.preventDefault();const s=q[0];parent.postMessage({t:&quot;coin&quot;,src:&quot;spot&quot;,sym:s.sym,tf:s.tf,dr:lines(s)},&quot;*&quot;)});
 document.addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;const d=b.dataset;
  if(d.v)F.v=d.v;else if(d.d)F.d=d.d;else if(d.tf){const i=F.tf.indexOf(d.tf);if(i<0)F.tf.push(d.tf);else if(F.tf.length>1)F.tf.splice(i,1);F.tf.sort((a,b)=>MS[a]-MS[b])}else if(b.id==&quot;fv&quot;)F.vol=!F.vol;else if(b.id==&quot;ff&quot;)F.fin=!F.fin;else return;saveF();draw();run()});
 $(&quot;pt&quot;).onchange=e=>{F.p=e.target.value;saveF();draw()};$(&quot;so&quot;).onchange=e=>{F.so=e.target.value;saveF();draw()};

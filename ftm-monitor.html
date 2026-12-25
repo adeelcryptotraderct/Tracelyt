@@ -1175,6 +1175,10 @@ function toJournal(sym){
 }
 // a plain click opens the coin as a tab of the chart page that is already here: nothing is loaded again. Ctrl, Shift or middle click still opens a new browser tab
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-j]");if(b)toJournal(b.dataset.j)});
+// phone, tablet and the installed app: a new browser tab does not work well there (or not at all), so a tap on the coin opens its chart right here on the Technical Analysis page. The back button comes back to the list
+const inApp=()=>{try{if(parent.matchMedia("(display-mode: standalone)").matches||parent.navigator.standalone===true)return true}catch(e){}return innerWidth<=760||matchMedia("(hover:none) and (pointer:coarse)").matches};
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("td.pair");if(!t||e.target.closest("button")||e.ctrlKey||e.metaKey||e.shiftKey||parent===window||!inApp())return;
+ const a=t.querySelector("[data-ch]");if(!a)return;e.preventDefault();parent.postMessage({t:"coin",src:FUT?"fut":BY?"bybit:spot":"spot",sym:a.dataset.ch},"*")});
 // Category pulse: which Binance categories are moving, and where volume is surging
 let PL={w:"1h",s:"med",th:5,fl:3,mv:200000};if(FUT)PL.mv=1e6;try{Object.assign(PL,JSON.parse(localStorage[KP+"pl"]))}catch(e){}
 const plSave=()=>{try{localStorage[KP+"pl"]=JSON.stringify(PL)}catch(e){}};

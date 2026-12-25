@@ -26,16 +26,23 @@ function tgSync(tool){
   b.classList.toggle("on",has)}
  if(ch)SV("c.gt",GT);
  fvSync(tool)}
-function tgClick(b){closePops();DR.tool(b.dataset.tool)}
+// on a phone or tablet the small arrow of a group is too small for a finger: a tap on the button opens the whole list of the group, and a tap on the tool in use puts it away
+const touchUI=()=>innerWidth<=760||matchMedia("(hover:none) and (pointer:coarse)").matches;
+function tgClick(b){const g=TGROUPS.find(x=>x.id==b.dataset.g),t=DR.st().tool;
+ if(touchUI()&&g&&(t=="cur"||!g.t.includes(t))&&g.t.length>1&&!(g.id=="cur"&&t!="cur")){flyOpen(g.id,b.parentNode);return}
+ closePops();DR.tool(b.dataset.tool);toolHint()}
+// phone: after a tool is chosen the menus go away, so the whole chart is free, and one line says what to do
+function toolHint(){if(!touchUI())return;const k=DR.st().tool;if(k=="cur"||k=="dotc"||k=="arrc")return;phMenu("");const T=TOOLS[k],n=T?T.n:0;
+ toast(tName(k)+": "+(k=="eraser"?"tap a drawing to remove it":k=="zoom"?"draw a box over the part you want to see":k=="brush"||k=="hilite"?"draw with your finger":k=="long"||k=="short"||k=="pos"?"tap the entry price":T&&T.vn?"tap every point, tap the last one again to finish":k=="hl"||k=="vl"||k=="text"||n==1?"tap the chart":n>2?"tap "+n+" points, one after the other":k=="chan"?"tap two points, then a third for the second line":"tap the first point, then the second"),3200)}
 function flyOpen(gid,anchor){
  const g=TGROUPS.find(x=>x.id==gid),f=$("fly");if(!g)return;
  if(f.classList.contains("on")&&f.dataset.g==gid){closePops();return}
  closePops();const cur=DR.st().tool;f.dataset.g=gid;
  f.innerHTML=(g.h?"":`<div class="gh">${esc(g.n)}</div>`)+g.t.map(k=>(g.h&&g.h[k]?`<div class="gh">${esc(g.h[k])}</div>`:"")+`<button class="fli ${k==cur&&(k!="cur"||DR.cm()=="cross")||cur=="cur"&&(k=="dotc"&&DR.cm()=="dot"||k=="arrc"&&DR.cm()=="arrow")?"on":""}" data-ft="${k}" title="${esc(TINFO[k][0])}">${svgI(k)}<span>${esc(tName(k))}</span>${HK[k]?`<kbd>${HK[k]}</kbd>`:""}${fvStar(k)}</button>`).join("")+
   (g.t.includes("emoji")?`<div class="emo">${EMOJIS.map(e=>`<button data-emo="${e}" class="${e==DR.emo()?"on":""}" title="Use this emoji">${e}</button>`).join("")}</div>`:"");
- f.classList.add("on");
+ f.classList.add("on");f.scrollTop=0;
  const r=anchor.getBoundingClientRect(),w=f.offsetWidth,h=f.offsetHeight,phone=innerWidth<=760;
- if(phone){f.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px";f.style.top=Math.min(r.bottom+6,innerHeight-h-8)+"px"}
+ if(phone){f.style.left="0px";f.style.top="auto"}   // a sheet at the bottom, see #fly in the phone styles
  else{f.style.left=(r.right+6)+"px";f.style.top=Math.max(8,Math.min(r.top,innerHeight-h-8))+"px"}}
 
 // ================= favourites: a small bar on the chart with the drawing tools you use most =================
@@ -573,8 +580,8 @@ function moreInit(){
  $("tools").addEventListener("click",e=>{const a=e.target.closest(".tga");if(a){e.stopPropagation();flyOpen(a.dataset.fly,a.parentNode)}});
  $("fly").addEventListener("click",e=>{const st=e.target.closest("[data-fav]");if(st){e.stopPropagation();e.preventDefault();fvStarClick(st);return}
   const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.ft){const k=b.dataset.ft;closePops();if(DR.st().tool!==k)DR.tool(k)}
-  else if(b.dataset.emo){DR.emoji(b.dataset.emo);closePops();if(DR.st().tool!=="emoji")DR.tool("emoji")}});
+  if(b.dataset.ft){const k=b.dataset.ft;closePops();if(DR.st().tool!==k)DR.tool(k);toolHint()}
+  else if(b.dataset.emo){DR.emoji(b.dataset.emo);closePops();if(DR.st().tool!=="emoji")DR.tool("emoji");toolHint()}});
  $("fvl").addEventListener("click",e=>{const b=e.target.closest("[data-fvt]");if(b){closePops();DR.tool(b.dataset.fvt)}});
  $("fvg").addEventListener("pointerdown",fvDragStart);$("fvg").addEventListener("dblclick",()=>{if(ZEN){FVZ=null;SV("c.fvpz",null)}else{FVP=null;SV("c.fvp",null)}fvPlace()});
  addEventListener("resize",fvPlace);$("zenb").addEventListener("click",()=>zenSet(!ZEN));$("zx").addEventListener("click",()=>zenSet(false));fvBuild();
