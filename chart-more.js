@@ -6,7 +6,7 @@
 const SHORT={KeyT:"tl",KeyH:"hl",KeyV:"vl",KeyC:"cross",KeyF:"fib",KeyJ:"info"};
 const svgI=k=>`<svg viewBox="0 0 20 20">${TINFO[k]?TINFO[k][1]:""}</svg>`;
 const tName=k=>(TINFO[k]?TINFO[k][0]:k).split(":")[0];
-const HK={};for(const c in SHORT)HK[SHORT[c]]="Alt+"+c.slice(3);   // the shortcut shown beside a tool
+const HK={};for(const c in SHORT)HK[SHORT[c]]="Alt+"+c.slice(3);HK.meas="Shift + click";   // the shortcut shown beside a tool
 const LOCK='<svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg>';
 const TRASH='<svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6"/></svg>';
 const pcol=v=>v>=0?"pos":"neg";
