@@ -286,7 +286,7 @@ body.nodd #bxdd,body.noex #bxex{display:none}body.nosd #side{display:none!import
    <p>The two dashed lines are the depth rulers. They always sit at the same distance from the price. Drag either one towards the price to look at nearby orders only, or away to see more: the other follows, and both stay at that distance (for example 1%) while the price moves, until you change it. You can also pick a distance in the Rulers box. Each label shows the total inside the ruler, how far it is from the price, and the depth delta. Rows outside a ruler fade away. Off or Reset puts them back at the outer rows.</p>
    <p>Depth curve: the line is the running total away from the price, and the shading under it is the same thing as an area.</p>
    <p>An amber corner on a size cell means some exchange does not reach that price (its feed is too short), so the row only holds what the others know. Switch an exchange off if you do not want that. Binance and Bybit only send the nearest orders; Kraken sends the nearest 1000 levels per side; OKX sends up to a few thousand levels; Coinbase, Bitget and Bitstamp send their whole book, which is what lets a wide step show far prices.</p>
-   <p>Quote chooses the pair that every spot exchange loads, for example BTC/USDC. <b>All stables</b> loads every stable pair each exchange has (USDT, USDC, FDUSD and USD where they exist) and adds the books of one exchange together, so you see the whole liquidity of the coin. Binance adds USDT, USDC and FDUSD; Kraken and Bitstamp add USD, USDT and USDC; Coinbase adds USD and USDC; Bybit, OKX and Bitget add USDT and USDC. A pair an exchange does not have for that coin is skipped, and the Exchanges box shows which pairs are loaded. Coinbase has few USDT pairs, so while Quote is USDT it shows its USD pair. USDT, USDC and USD books can trade a little apart, so small steps next to the price can show "Venues differ"; wide steps hide it. An exchange that does not list the pair is marked "not listed for this pair" in the Exchanges box. The perpetual books always use USDT.</p>
+   <p>Quote chooses the pair that every spot exchange loads, for example BTC/USDC. <b>All stables</b> loads every stable pair each exchange has (USDT, USDC, FDUSD and USD where they exist) and adds the books of one exchange together, so you see the whole liquidity of the coin. One USDC or FDUSD is not always worth exactly one USDT, so their prices are turned into USDT first; that way all books stand at the same price. Binance adds USDT, USDC and FDUSD; Kraken and Bitstamp add USD, USDT and USDC; Coinbase adds USD and USDC; Bybit, OKX and Bitget add USDT and USDC. A pair an exchange does not have for that coin is skipped, and the Exchanges box shows which pairs are loaded. Coinbase has few USDT pairs, so while Quote is USDT it shows its USD pair. USDT, USDC and USD books can trade a little apart, so small steps next to the price can show "Venues differ"; wide steps hide it. An exchange that does not list the pair is marked "not listed for this pair" in the Exchanges box. The perpetual books always use USDT.</p>
    <p>All the totals (top bar, ruler labels, Depth delta card) are counted around each book's own price, one stable pair at a time, so a book that trades a little apart (USD against USDT) is not cut off on one side. Fixed range (Depth delta card, and the small box next to the Δ) counts bids and asks within ±1% of each book's own price (you can pick ±0.25% to ±5%), in dollars. It does not depend on how many rows fit your screen, so it is the number to put next to other sites' depth tables. Spot and futures are shown apart, and every exchange has its own line. A feed that stops short of the range is counted only as far as it reaches, the same distance on both sides, so a feed that reaches further on one side cannot tilt the result.</p>
    <p>Click the title row to switch between added together and side by side. Perp books are never added to spot books.</p>
    <p>This is the live book only. The page keeps no history, so close it and it starts again.</p>
@@ -780,16 +780,35 @@ function stopVenue(id){stopT(id);MG[id]=null;for(const F of VX[id])F.stop()}
 // what an exchange shows as one: its best state, its latest trade, and its books added together
 const SP=["live","limit","conn","retry","blocked","nopair","off"];
 function VS(id){let b="off",bi=SP.length;for(const F of vfs(id)){const i=SP.indexOf(F.st);if(i>=0&&i<bi){bi=i;b=F.st}}return b}
-function VT(id){let t=null;for(const F of vfs(id))if(F.tr&&(!t||F.tr.t>t.t))t=F.tr;return t}
+function VT(id){let t=null;for(const F of vfs(id))if(F.tr&&(!t||F.tr.t>t.t)){const x=fxOf(F.qq);t=x==1?F.tr:{p:Math.round(F.tr.p*x*OF.SC/OF.tickKey())*OF.tickKey()/OF.SC,t:F.tr.t,s:F.tr.s}}return t}
+// A USDC or FDUSD is not worth exactly one USDT (FDUSD was 0.998 on 25 Dec 2026, so BTC/FDUSD stood about 100 dollars above BTC/USDT). Added together as they are, the middle of the ladder
+// sat between the pairs and not at the price. So with All stables every USDC and FDUSD price is turned into USDT first. The rate comes from the books themselves (the middle of the USDT book
+// divided by the middle of the other one, on the same exchange, both with a small spread, smoothed), and before that from the USDC/USDT and FDUSD/USDT pairs. USD is left as it is.
+const FXR={USDC:1,FDUSD:1},FXS={USDC:0,FDUSD:0};let fxAt=0;
+try{const o=JSON.parse(localStorage["o.fx"]);if(o&&Date.now()-o.t<864e5)for(const q in FXR)if(o[q]>.97&&o[q]<1.03)FXR[q]=o[q]}catch(e){}
+const fxOf=q=>sel.q=="ALL"&&FXR[q]||1;
+function fxMid(F){if(!F||F.st!="live"||!OF.live({on:true,book:F.book}))return 0;const b=OF.best(F.book);return b.bb>0&&b.ba<Infinity&&b.ba>b.bb&&(b.ba-b.bb)/b.bb<8e-4?(b.bb+b.ba)/2:0}
+function fxTick(){
+ if(!active()||sel.q!="ALL")return;const now=Date.now();
+ for(const q in FXR){for(const id in VX){if(spPerp(id)||!sel.on[id])continue;const o=vfs(id).find(F=>F.qq==q);if(!o)continue;const u=vfs(id).find(F=>F.qq=="USDT"),a=fxMid(u),b=a&&fxMid(o);if(!b)continue;
+   const r=a/b;if(!(r>.97&&r<1.03))continue;const j=!FXS[q]||now-FXS[q]>3e4;FXR[q]=j?r:FXR[q]+(r-FXR[q])*.25;FXS[q]=now;break}}
+ if(now-fxAt>6e4){fxAt=now;try{localStorage["o.fx"]=JSON.stringify({t:now,USDC:FXR.USDC,FDUSD:FXR.FDUSD})}catch(e){}
+  if(!FXS.USDC||now-FXS.USDC>1e4||!FXS.FDUSD||now-FXS.FDUSD>1e4)fetch(RB[1]+'/ticker/bookTicker?symbols='+encodeURIComponent('["USDCUSDT","FDUSDUSDT"]')).then(r=>r.ok?r.json():[]).then(l=>{for(const x of l){const q=String(x.symbol).slice(0,-4),r=(+x.bidPrice+ +x.askPrice)/2;if(q in FXR&&r>.97&&r<1.03&&Date.now()-FXS[q]>1e4)FXR[q]=r}bump()}).catch(()=>{})}}
+setInterval(()=>{try{fxTick()}catch(e){}},1000);
 // Added together: the same price from two pairs is summed. The sum is only complete as far as the shortest feed that is cut off reaches
 function VB(id){
  const fs=vfs(id);if(fs.length==1)return fs[0].book;
  const m=MG[id];if(m&&m.tk===tkN)return m.book;
  const b={bids:new Map(),asks:new Map(),live:false,lo:null,hi:null,cover(){return{lo:this.lo,hi:this.hi}}};
  for(const F of fs){if(F.st!="live"||!OF.live({on:true,book:F.book}))continue;const s=F.book;
-  for(const[k,q]of s.bids)b.bids.set(k,(b.bids.get(k)||0)+q);
-  for(const[k,q]of s.asks)b.asks.set(k,(b.asks.get(k)||0)+q);
-  const c=s.cover();if(c.lo!=null)b.lo=b.lo==null?c.lo:Math.max(b.lo,c.lo);if(c.hi!=null)b.hi=b.hi==null?c.hi:Math.min(b.hi,c.hi);b.live=true}
+  const fx=fxOf(F.qq),c=Object.assign({},s.cover());
+  if(fx==1){for(const[k,q]of s.bids)b.bids.set(k,(b.bids.get(k)||0)+q);
+   for(const[k,q]of s.asks)b.asks.set(k,(b.asks.get(k)||0)+q)}
+  else{const tk=OF.tickKey();   // back on the price step of the coin: a bid down, an ask up
+   for(const[k,q]of s.bids){const z=Math.floor(k*fx/tk)*tk;b.bids.set(z,(b.bids.get(z)||0)+q)}
+   for(const[k,q]of s.asks){const z=Math.ceil(k*fx/tk)*tk;b.asks.set(z,(b.asks.get(z)||0)+q)}
+   if(c.lo!=null)c.lo=Math.ceil(c.lo*fx);if(c.hi!=null)c.hi=Math.floor(c.hi*fx)}
+  if(c.lo!=null)b.lo=b.lo==null?c.lo:Math.max(b.lo,c.lo);if(c.hi!=null)b.hi=b.hi==null?c.hi:Math.min(b.hi,c.hi);b.live=true}
  MG[id]={tk:tkN,book:b};return b}
 function startFeeds(){if(!active())return;for(const e of EXS)if(sel.on[e.id])startVenue(e.id)}
 function stopFeeds(){for(const e of EXS)stopVenue(e.id)}
@@ -1054,7 +1073,7 @@ function paint(){
      if(bv>0){const multi=c.xi==-1&&c.R.live.length>1;
       if(multi)segBar(c,y,c0,c.R.live.map(l=>cumM?row.cq[l]:(row.u[l]?0:row.q[l])),bm);
       else{ctx.fillStyle=col(c0,.7);ctx.fillRect(c.bx,y+pad,Math.max(1,c.bwid*Math.min(1,bv/bm)),RH-2*pad)}}}
-    if(spE.length&&(c.xi==-1||EXS[c.xi].id=="bn")){const sk=c.R.sk;let ev=null;for(const e of spE)if(e.ask==isAsk&&(isAsk?Math.ceil(e.k/sk)*sk:Math.floor(e.k/sk)*sk)==row.k){ev=e;break}
+    if(spE.length&&(c.xi==-1||EXS[c.xi].id=="bn")){const sk=c.R.sk;let ev=null;for(const e of spE)if(e.ask==isAsk&&(isAsk?Math.ceil(e.k*fxOf(e.q)/sk)*sk:Math.floor(e.k*fxOf(e.q)/sk)*sk)==row.k){ev=e;break}
      if(ev){const al=Math.max(0,1-(Date.now()-ev.t)/8e3)*.75;if(al>0){spDrawn++;const cy=y+RH/2+.5;ctx.save();ctx.globalAlpha=al;ctx.strokeStyle="#ffb703";ctx.fillStyle="#ffb703";ctx.lineWidth=1.2;ctx.setLineDash([2,5]);ctx.beginPath();ctx.moveTo(c.sx,cy);ctx.lineTo(c.bx+c.bwid,cy);ctx.stroke();ctx.setLineDash([]);
       ctx.beginPath();ctx.moveTo(c.sx-8,cy-4);ctx.lineTo(c.sx-2,cy);ctx.lineTo(c.sx-8,cy+4);ctx.closePath();ctx.fill();ctx.restore()}}}}
    ctx.globalAlpha=1;
@@ -1630,8 +1649,8 @@ function hmFxDraw(now){
 function lnWatch(){
  const out=[];
  for(const f of spFeeds()){const s=f.sp;if(!s||!s.mid)continue;const qt=spQ(f);
-  for(const[,e]of s.ep){if(Math.abs(e.k-s.mid)/s.mid>.03)continue;out.push({id:"w:"+e.id,ask:e.ask,k:e.k,usd:e.cur,since:e.ts,qt,judging:0})}
-  for(const x of s.pend){if(x.ep&&Math.abs(x.k-s.mid)/s.mid<=.03)out.push({id:"w:"+x.ep.id,ask:x.side==1,k:x.k,usd:x.pk*x.p,since:x.t0,qt,judging:1})}}
+  for(const[,e]of s.ep){if(Math.abs(e.k-s.mid)/s.mid>.03)continue;out.push({id:"w:"+e.id,ask:e.ask,k:e.k,usd:e.cur,since:e.ts,qt,judging:0,fx:fxOf(qt)})}
+  for(const x of s.pend){if(x.ep&&Math.abs(x.k-s.mid)/s.mid<=.03)out.push({id:"w:"+x.ep.id,ask:x.side==1,k:x.k,usd:x.pk*x.p,since:x.t0,qt,judging:1,fx:fxOf(qt)})}}
  out.sort((a,b)=>b.judging-a.judging||b.usd-a.usd);return out.slice(0,3)}
 const lnDur=ms=>{const x=Math.max(0,Math.round(ms/1e3));return x<90?x+" s":Math.round(x/60)+" min"};
 function lnRender(){
@@ -1640,10 +1659,10 @@ function lnRender(){
  const rec=SPE.filter(e=>e.type=="pull"&&spMine(e)&&now-e.t<SP_AGE).sort((x,y)=>y.t-x.t),watch=lnWatch();
  $("lcnt").textContent=rec.length+" pulled";$("lall").hidden=!rec.length;
  const want=[];
- watch.forEach(w=>want.push({id:w.id,kind:"w",ask:w.ask,k:w.k,judging:w.judging,
+ watch.forEach(w=>want.push({id:w.id,kind:"w",ask:w.ask,k:w.k*w.fx,judging:w.judging,
   html:'<div class="l1"><span class="pill">'+(w.ask?"ASK":"BID")+'</span><span class="px">'+OF.fmtP(w.k,dec)+'</span>'+(quote?'<span class="qt">'+w.qt+'</span>':'')+'<span class="r">'+(w.judging?"<b>checking trades</b>":"on book "+lnDur(now-w.since))+'</span></div><div class="amt">'+hmAmt(w.usd,w.k)+'</div>'}));
  rec.slice(0,LN_MAXS).forEach(e=>{const ago=(now-e.t)/1e3;
-  want.push({id:"p:"+e.id,kind:"p",ask:e.ask,k:e.k,
+  want.push({id:"p:"+e.id,kind:"p",ask:e.ask,k:e.k*fxOf(e.q),
    html:'<div class="l1"><span class="pill">'+(e.ask?"ASK":"BID")+'</span><span class="px">'+OF.fmtP(e.k,dec)+'</span>'+(e.n>1?'<span class="mut">×'+e.n+'</span>':'')+(quote?'<span class="qt">'+e.q+'</span>':'')+'<span class="r">'+(ago<1.5?"just now":lnDur(ago*1e3)+" ago")+'</span></div><div class="big">'+hmAmt(e.gone,e.k)+'<small>pulled</small></div>'})});
  const keep=new Set(want.map(x=>x.id));
  for(const[id,c]of LN.cards)if(!keep.has(id)){c.el.remove();LN.cards.delete(id)}
@@ -1719,7 +1738,7 @@ const znWhen=t=>{const d=new Date(t),tm=d.toLocaleTimeString([],{hour:"numeric",
 function znRoll(z,now){while(now-z.g>ZN_GEN){z.p=z.c;z.pt0=z.t0;z.c=new Map();z.t0=0;z.g+=ZN_GEN;ZN.ver++;ZN.dirty=1}}
 // a bucket is one fine step of the price: [bids $, asks $, bids n, asks n, last time, bids coins, asks coins]
 function znAdd(e){
- const p=e.k/1e8;if(!(p>0)||!(e.gone>0))return;
+ const p=e.k/1e8*fxOf(e.q);if(!(p>0)||!(e.gone>0))return;
  const zk=znKey(e.b,e.x);let z=ZN.d.get(zk);if(!z){z={fs:fsOf(e.b,p),g:e.t,t0:0,pt0:0,c:new Map(),p:new Map(),lw:0};ZN.d.set(zk,z)}   // the exchanges of one coin share the size of a bucket, so they can be added up
  znRoll(z,e.t);
  const i=Math.floor(p/z.fs+1e-7);let r=z.c.get(i);if(!r){r=[0,0,0,0,0,0,0];z.c.set(i,r)}
@@ -1764,6 +1783,7 @@ const TS={d:new Map(),ver:0,dirty:0,sv:0,aggK:"",agg:null,last:null},TS_KEY="o.t
 function tsZone(F,p,t){const zk=znKey(sel.base,F.id);let z=TS.d.get(zk);if(!z){z={fs:fsOf(sel.base,p),g:t,t0:0,pt0:0,c:new Map(),p:new Map(),lw:0};TS.d.set(zk,z)}return z}
 function tsRoll(z,now){while(now-z.g>ZN_GEN){z.p=z.c;z.pt0=z.t0;z.c=new Map();z.t0=0;z.g+=ZN_GEN;TS.ver++;TS.dirty=1}}
 function tsPut(F,p,a,v,c){
+ p*=fxOf(F.qq);   // USDC and FDUSD prices go to the same zones as the ladder shows
  const t=Date.now(),z=tsZone(F,p,t);tsRoll(z,t);const i=Math.floor(p/z.fs+1e-7);let r=z.c.get(i);if(!r){r=new Array(TB).fill(0);z.c.set(i,r)}
  r[a]+=v;r[8+a]+=c;r[16]=t;if(!z.t0)z.t0=t;z.lw=t;TS.ver++;TS.dirty=1;if(a<6)TS.last={b:znKey(sel.base,F.id),i,t}}
 function tsMk(F,p,q,sd){if(!sd||!(p>0)||!(q>0))return;try{tsPut(F,p,sd>0?6:7,p*q,q)}catch(z){}}
@@ -1809,7 +1829,7 @@ function icCheck(F,s,I,now){
  if(I.n<4||usd<Math.max(SP_FLOOR,s.T)||exc<3*I.vmax||I.sz.length<4)return;
  const z=I.sz.slice().sort((a,b)=>a-b),med=z[z.length>>1],ok=z.filter(v=>v>=med*.65&&v<=med*1.5).length;if(ok<z.length*.7)return;
  let r=I.ev;
- if(!r){r={id:++IC.id,b:sel.base,x:F.id,q:spQ(F),k:I.k,ask:I.side==1,p,t0:I.f0,t:now,ex:usd,exc,rf:I.n,vs:med*p,vc:med,act:1};I.ev=r;ICE.unshift(r);if(ICE.length>600)ICE.pop()}
+ if(!r){r={id:++IC.id,b:sel.base,x:F.id,q:spQ(F),k:I.k,ask:I.side==1,p:p*fxOf(F.qq),t0:I.f0,t:now,ex:usd,exc,rf:I.n,vs:med*p,vc:med,act:1};I.ev=r;ICE.unshift(r);if(ICE.length>600)ICE.pop()}
  else{r.t=now;r.ex=usd;r.exc=exc;r.rf=I.n;r.vs=med*p;r.vc=med;r.act=1}
  IC.ver++;IC.dirty=1;IC.last={id:r.id,t:now}}
 // every 5 s: an iceberg with no sign for 45 s has ended; a price with no trade for 90 s is forgotten
