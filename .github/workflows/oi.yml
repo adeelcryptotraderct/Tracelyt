@@ -1,0 +1,30 @@
+# Reads the open interest of more exchanges once an hour for the liquidation maps (public market data).
+# The files go to their own branch (oi-data), so the site's code is never touched.
+name: Open interest of more exchanges
+on:
+  schedule:
+    - cron: "11 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/oi.yml", "tools/oi.mjs"]
+permissions:
+  contents: write
+concurrency: oi-data
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone -q --depth 1 -b oi-data "https://github.com/${GITHUB_REPOSITORY}.git" old || mkdir old
+      - run: node tools/oi.mjs out old
+      - name: Save the files on their own branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          git init -q -b oi-data
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Open interest $(date -u +%FT%H:%M)"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" oi-data
