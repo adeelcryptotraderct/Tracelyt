@@ -6257,6 +6257,56 @@ const TINFO={
  eraser:[&quot;Eraser: click a drawing, or drag over drawings, to remove them. Esc to stop&quot;,'<path d=&quot;M4 13l7-8 5 4-6 7H6zM9 17h8&quot;/>'],
  zoom:[&quot;Zoom in: drag a box around the part you want to see&quot;,'<circle cx=&quot;9&quot; cy=&quot;9&quot; r=&quot;5.5&quot;/><path d=&quot;M13 13l4 4M9 6.5v5M6.5 9h5&quot;/>']};
 </script>
+<script>// Tracelyt Technical Analysis: Undo and Redo of the whole chart, like TradingView. One list of steps for each tab: drawings, coin, timeframe, chart type, colours, settings, indicators and Compare, in the order you did them.
+// A step on drawings only remembers the drawings that changed ([id, before, after]), so it never takes back something that was drawn in another tab.
+const HIST=(()=>{
+ const MAX=100,KEYS=[&quot;c.ap&quot;,&quot;c.ui&quot;,&quot;c.ind&quot;,&quot;c.cmp&quot;],W=new WeakMap(),SN={};let busy=0,grp=null,gid=0,HS=null;
+ const raw=k=>{try{return localStorage.getItem(k)}catch(e){return null}},js=(t,d)=>{try{return JSON.parse(t)||d}catch(e){return d}};
+ const me=()=>{const t=TAB.L[TAB.c]||TAB;let h=W.get(t);if(!h){h={u:[],r:[]};W.set(t,h)}return h};
+ // everything that one click changes is one step
+ const group=()=>{const e=window.event;if(!e||e!==grp)gid++;grp=e||null;return gid};
+ function push(e){if(busy||PANE)return;const h=me();e.g=group();h.u.push(e);if(h.u.length>MAX)h.u.shift();h.r=[];sync()}
+ const la=()=>{const l=layCur();return l?l.a:-1},now=()=>({src:sel.src,sym:sel.sym,tf:sel.tf}),same=(a,b)=>a.src==b.src&amp;&amp;a.sym==b.sym&amp;&amp;a.tf==b.tf;
+ function init(){if(PANE)return;for(const k of KEYS)SN[k]=raw(k);HS={t:TAB.L[TAB.c],s:now(),a:la()};sync()}
+ // ---- drawings (called by chart-draw.js after every change)
+ function draw(key,pre,post,name){const A=js(pre,[]),B=js(post,[]),m=new Map(),ch=[];for(const d of A)m.set(d.id,[d,null]);for(const d of B){const x=m.get(d.id);if(x)x[1]=d;else m.set(d.id,[null,d])}
+  for(const [id,x] of m)if(JSON.stringify(x[0])!==JSON.stringify(x[1]))ch.push([id,x[0],x[1]]);
+  const oa=A.map(d=>d.id),ob=B.map(d=>d.id);if(!ch.length&amp;&amp;oa.join()==ob.join())return;
+  const one=ch.length==1?ch[0]:null,n=one?name(one[2]||one[1]):&quot;drawings&quot;;
+  push({k:&quot;d&quot;,key,ch,oa,ob,l:!ch.length?&quot;order of the drawings&quot;:(one?(!one[1]?&quot;draw &quot;:!one[2]?&quot;remove &quot;:&quot;change &quot;):ch.every(c=>!c[2])?&quot;remove &quot;:ch.every(c=>!c[1])?&quot;add &quot;:&quot;change &quot;)+n})}
+ // ---- coin and timeframe (called before they are saved). Changing the tab or the active chart of a layout is not a step
+ function coin(){if(!HS)return;const t=TAB.L[TAB.c],s=now(),a=la();if(HS.t===t&amp;&amp;HS.a===a&amp;&amp;!busy&amp;&amp;!same(HS.s,s)){
+   if(HS.s.src!=&quot;idx&quot;)tabKeep();   // the candles stay ready, so going back is instant
+   push({k:&quot;s&quot;,a:HS.s,b:s,i:a,l:HS.s.sym!=s.sym||HS.s.src!=s.src?&quot;change to &quot;+nm(s.sym):&quot;timeframe &quot;+TFN[s.tf]})}
+  HS={t,s,a}}
+ // ---- chart look, settings, indicators, Compare (called after they are saved). A slider or a colour that is being dragged is one step
+ function set(k){if(!KEYS.includes(k)||!HS)return;const b=raw(k),a=SN[k];SN[k]=b;const ev=window.event;if(busy||!ev)return;
+  const h=me(),z=h.u[h.u.length-1],drag=ev.type==&quot;input&quot;||ev.type==&quot;pointermove&quot;||ev.type==&quot;mousemove&quot;;if(a===b){if(!drag&amp;&amp;z&amp;&amp;z.key==k)z.o=0;return}
+  if(z&amp;&amp;z.k==&quot;p&quot;&amp;&amp;z.key==k&amp;&amp;z.o){z.b=b;if(!drag)z.o=0;if(z.a===z.b)h.u.pop();sync();return}
+  let l=&quot;chart settings&quot;;
+  if(k==&quot;c.ind&quot;){const A=js(a,[]),B=js(b,[]),x=B.find(q=>!A.some(w=>w.id==q.id)),y=A.find(q=>!B.some(w=>w.id==q.id)),c=x||y||B.find(q=>{const w=A.find(e=>e.id==q.id);return JSON.stringify(w)!=JSON.stringify(q)}),t=c?IND.T[c.t].n:&quot;indicators&quot;;l=x&amp;&amp;y||Math.abs(A.length-B.length)>1?&quot;indicators&quot;:(x?&quot;add &quot;:y?&quot;remove &quot;:&quot;change &quot;)+t}
+  else if(k==&quot;c.cmp&quot;)l=&quot;Compare&quot;;else if(k==&quot;c.ap&quot;){const A=js(a,{}),B=js(b,{});l=(A.ct||&quot;candles&quot;)!=(B.ct||&quot;candles&quot;)?&quot;chart type&quot;:&quot;chart colours&quot;}
+  push({k:&quot;p&quot;,key:k,a,b,l,o:drag?1:0})}
+ // ---- do it
+ function put(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}SN[k]=v}
+ function apply(e,back,todo){
+  if(e.k==&quot;d&quot;)DR.apply(e.key,e.ch.map(c=>[c[0],back?c[1]:c[2]]),back?e.oa:e.ob);
+  else if(e.k==&quot;s&quot;){const s=back?e.a:e.b;if(!(s.src==&quot;idx&quot;||EX.ok(s.src)))return;
+   const l=layCur();if(l&amp;&amp;e.i>=0&amp;&amp;l.a!=e.i&amp;&amp;e.i<l.s.length){const f=FR.find(q=>q._c==e.i);if(f)layAct(f)}
+   if(sel.src!=&quot;idx&quot;)tabKeep();rpClose();pend=null;sel.src=s.src;sel.sym=s.sym;sel.tf=s.tf;if(s.src==&quot;idx&quot;)LASTC.idx=s.sym;else LASTC.coin={src:s.src,sym:s.sym};saveSel();ui();load(true)}
+  else{put(e.key,back?e.a:e.b);todo.add(e.key)}}
+ function finish(todo){if(!todo.size)return;
+  if(todo.has(&quot;c.ap&quot;))apLoad();if(todo.has(&quot;c.ui&quot;))uiSet(ST(&quot;c.ui&quot;,{}));if(todo.has(&quot;c.ind&quot;))IND.setAll(ST(&quot;c.ind&quot;,[]));if(todo.has(&quot;c.cmp&quot;))cmpSet(ST(&quot;c.cmp&quot;,[]));
+  if(todo.has(&quot;c.ap&quot;)||todo.has(&quot;c.ui&quot;)){apApply();uiApply()}paint();for(const k of KEYS)SN[k]=raw(k)}
+ function go(back){if(PANE)return false;DR.endEdit();if(DR.st().busy){DR.drop();return true}
+  const h=me(),F=back?h.u:h.r,T=back?h.r:h.u;if(!F.length)return false;const g=F[F.length-1].g,todo=new Set();busy=1;
+  try{while(F.length&amp;&amp;F[F.length-1].g===g){const e=F.pop();e.o=0;T.push(e);apply(e,back,todo)}finish(todo)}finally{busy=0}
+  sync();return true}
+ const top=b=>{const h=me(),F=b?h.u:h.r;return F.length?F[F.length-1]:null};
+ function word(b){const z=top(b);if(!z)return&quot;&quot;;const F=b?me().u:me().r,a=F.filter(e=>e.g===z.g);return a.length>1&amp;&amp;new Set(a.map(e=>e.l)).size>1?&quot;last change&quot;:z.l}
+ function sync(){const f=(id,b,n,k)=>{const e=$(id);if(!e)return;const t=word(b);e.disabled=!t;e.title=n+(t?&quot;: &quot;+t:&quot;&quot;)+&quot; (&quot;+k+&quot;)&quot;};f(&quot;un&quot;,true,&quot;Undo&quot;,&quot;Ctrl+Z&quot;);f(&quot;re&quot;,false,&quot;Redo&quot;,&quot;Ctrl+Y&quot;)}
+ return{init,draw,coin,set,sync,undo:()=>go(true),redo:()=>go(false),can:b=>!!top(b)}})();
+</script>
 <script>// Tracelyt Technical Analysis: the drawing tools (horizontal line, vertical line, trendline, ray, arrow, parallel channel, rectangle, Fib retracement, long/short position, measure, brush, text).
 // A drawing keeps a time and a price for each of its points, so it stays in the right place when you change the timeframe.
 // Drawings are saved in this browser, one list for each coin (spot and futures are kept apart).
@@ -6285,7 +6335,7 @@ function remember(d,ks){if(d.tmp)return;const t=tplKey(d),o=LAST[t]&amp;&amp;typ
 const S0=Object.assign({magnet:true,keep:false,lock:false,c:PAL[0],w:2,s:0,emo:&quot;⭐&quot;,cm:&quot;cross&quot;},ST(&quot;c.set&quot;,{}));
 if(typeof S0.emo!=&quot;string&quot;||!S0.emo||S0.emo.length>8)S0.emo=&quot;⭐&quot;;
 if(!HEX.test(S0.c)||S0.c==&quot;#4cc9f0&quot;)S0.c=PAL[0];   // the old default cyan is replaced by the new default blue
-let D=[],sel=null,hot=null,hotH=null,tool=&quot;cur&quot;,hidden=false,act=null,key=&quot;&quot;,undo=[],redo=[],cb=()=>{},note=()=>{},seq=0;
+let D=[],sel=null,hot=null,hotH=null,tool=&quot;cur&quot;,hidden=false,act=null,key=&quot;&quot;,cb=()=>{},note=()=>{},seq=0;
 const saveSet=()=>SV(&quot;c.set&quot;,{magnet:S0.magnet,keep:S0.keep,lock:S0.lock,c:S0.c,w:S0.w,s:S0.s,emo:S0.emo,cm:S0.cm});
 const nid=()=>Date.now().toString(36)+(++seq).toString(36);
 const X=a=>gx(tf2i(a.t)),Y=a=>gy(a.p);
@@ -6294,7 +6344,7 @@ const dsh=s=>s==1?[7,5]:s==2?[2,4]:[];
 const snap=()=>JSON.stringify(D.filter(d=>!d.tmp));
 const saved=()=>D.filter(d=>!d.tmp);
 function save(){if(!key)return;const a=saved();try{if(a.length)localStorage[key]=JSON.stringify({v:1,d:a});else localStorage.removeItem(key)}catch(e){}}
-function pushUndo(pre){undo.push(pre);if(undo.length>60)undo.shift();redo=[]}
+function pushUndo(pre){HIST.draw(key,pre,snap(),nameOf)}   // the steps are kept in chart-hist.js, together with those of the coin, the indicators and the settings
 const num=v=>typeof v==&quot;number&quot;&amp;&amp;isFinite(v);
 const MAXV=60;   // most points of a path or a polyline
 function ok(d){const f=a=>a&amp;&amp;num(a.t)&amp;&amp;num(a.p);if(!d||!(KINDS[d.k]||TOOLS[d.k]))return false;
@@ -6314,7 +6364,7 @@ function clean(d){d.id=String(d.id||nid());if(!HEX.test(d.c))d.c=PAL[0];d.w=Numb
  if(!d.hid)delete d.hid;else d.hid=true;if(!d.lk)delete d.lk;else d.lk=true;if(!d.hi)delete d.hi;else d.hi=1;
  return d}
 function load(k){hideEdit();key=k;let a=[];try{const o=JSON.parse(localStorage[k]);if(o&amp;&amp;Array.isArray(o.d))a=o.d.filter(ok).map(clean).slice(0,MAXD)}catch(e){}
- D=a;sel=hot=hotH=null;act=null;undo=[];redo=[];hideEdit();cb()}
+ D=a;sel=hot=hotH=null;act=null;hideEdit();cb()}
 let ED=null;   // the text field on the chart while you type
 function hideEdit(){if(ED)ED.end()}
 function removeTmp(keepId){const n=D.length;D=D.filter(d=>!d.tmp||d.id==keepId);return D.length!=n}
@@ -6631,8 +6681,11 @@ function setTool(n){if(n==&quot;cur&quot;||n==&quot;dotc&quot;||n==&quot;arrc&qu
 function esc_(){if(act){if(act.type==&quot;new&quot;&amp;&amp;act.placing&amp;&amp;TOOLS[act.d.k]&amp;&amp;TOOLS[act.d.k].vn&amp;&amp;finishVn())return true;cancel();return true}if(tool!=&quot;cur&quot;){tool=&quot;cur&quot;;MS.sn=null;cb();return true}if(sel||D.some(d=>d.tmp)){sel=null;removeTmp();cb();return true}return false}
 function delSel(){if(ED)ED.end();const d=D.find(q=>q.id==sel);if(!d)return false;const pre=snap();D=D.filter(q=>q!==d);sel=null;if(!d.tmp)pushUndo(pre);save();cb();return true}
 function clearAll(){hideEdit();if(!saved().length)return;const pre=snap();D=[];sel=null;act=null;pushUndo(pre);save();cb()}
-function undoDo(){hideEdit();if(!undo.length)return;redo.push(snap());try{D=JSON.parse(undo.pop()).filter(ok).map(clean)}catch(e){D=[]}sel=null;act=null;save();cb()}
-function redoDo(){hideEdit();if(!redo.length)return;undo.push(snap());try{D=JSON.parse(redo.pop()).filter(ok).map(clean)}catch(e){D=[]}sel=null;act=null;save();cb()}
+// Undo and Redo (chart-hist.js): put these drawings back as they were. ch: [[id, the drawing or null]], ids: their order
+function apply(k,ch,ids){hideEdit();if(k!=key){let a=[];try{const o=JSON.parse(localStorage[k]);if(o&amp;&amp;Array.isArray(o.d))a=o.d}catch(e){}a=patch(a,ch,ids);try{if(a.length)localStorage[k]=JSON.stringify({v:1,d:a});else localStorage.removeItem(k)}catch(e){}return}
+ D=patch(D,ch,ids);act=null;hot=hotH=null;if(!D.some(d=>d.id==sel))sel=null;saveNow();cb()}
+function patch(a,ch,ids){a=a.slice();for(const [id,d] of ch){const i=a.findIndex(q=>q.id==id),n=d&amp;&amp;ok(d)?clean(JSON.parse(JSON.stringify(d))):null;if(i>=0){if(n)a[i]=n;else a.splice(i,1)}else if(n)a.push(n)}
+ const p=new Map(ids.map((id,i)=>[id,i]));if(a.every(d=>p.has(d.id)))a.sort((x,y)=>p.get(x.id)-p.get(y.id));return a}
 function prop(k,v){const d=D.find(q=>q.id==sel);
  if(k==&quot;c&quot;||k==&quot;w&quot;||k==&quot;s&quot;){if(k==&quot;c&quot;&amp;&amp;!HEX.test(v))return;S0[k]=v;saveSet()}
  if(!d)return cb();
@@ -6683,11 +6736,11 @@ return{
  find,nameOf,selectAt,select,del:delId,clone,order,setPoint,field,props,tplSave,tplUse,tplHas,tplClear,resetStyle,items,emoji:g=>{S0.emo=String(g).slice(0,8);saveSet();cb()},emo:()=>S0.emo,
  editing:()=>ED?ED.d.id:null,refocus:()=>{if(ED)ED.focus()},draw,tags,down,move,up,dbl,cursor,cancel,delSel,clearAll,prop,editSel,addHL,PAL,
  hit:(x,y)=>!hidden&amp;&amp;!!pick(x,y,8),
- undo:undoDo,redo:redoDo,esc:esc_,drop,finishVn:()=>finishVn(),setSym:load,
+ undo:()=>HIST.undo(),redo:()=>HIST.redo(),apply,endEdit:hideEdit,esc:esc_,drop,finishVn:()=>finishVn(),setSym:load,
  tool:setTool,magnet:v=>{S0.magnet=v==null?!S0.magnet:!!v;saveSet();MS.sn=null;cb()},keep:v=>{S0.keep=v==null?!S0.keep:!!v;saveSet();cb()},lockAll:v=>{S0.lock=v==null?!S0.lock:!!v;saveSet();cb()},hide:v=>{hidden=v==null?!hidden:!!v;if(hidden){sel=null;hot=null}cb()},
  on:f=>{cb=f},note:f=>{note=f},
  shot:f=>{const a=sel,b=hot;sel=hot=null;try{return f()}finally{sel=a;hot=b}},   // run f (for a picture of the chart) with nothing selected
- st:()=>({tool,sel:D.find(d=>d.id==sel)||null,magnet:S0.magnet,keep:S0.keep,lock:!!S0.lock,hidden,count:saved().length,canUndo:undo.length>0,canRedo:redo.length>0,c:S0.c,w:S0.w,s:S0.s,busy:!!act}),
+ st:()=>({tool,sel:D.find(d=>d.id==sel)||null,magnet:S0.magnet,keep:S0.keep,lock:!!S0.lock,hidden,count:saved().length,canUndo:HIST.can(true),canRedo:HIST.can(false),c:S0.c,w:S0.w,s:S0.s,busy:!!act}),
  list:()=>saved(),posRun,hk:()=>hot+&quot;|&quot;+tool,cm:()=>S0.cm,nudge,copySel,paste,addSetup
 }})();
 </script>
@@ -7187,6 +7240,10 @@ function cmpReload(){   // the main coin or timeframe changed: fetch the compare
  if(CP&amp;&amp;CP.length&amp;&amp;!CMP.length){for(const x of CP)CMP.push({id:&quot;c&quot;+(++cmpId),src:x.src,sym:x.sym,col:HEXC.test(x.col)?x.col:CCOL[CMP.length%3],map:new Map(),cb:null});CP=null}
  cmpGen++;for(let i=CMP.length-1;i>=0;i--)if(CMP[i].src==sel.src&amp;&amp;CMP[i].sym==sel.sym)CMP.splice(i,1);
  for(const m of CMP){m.map=new Map();m.cb=null;cmpFill(m,cmpGen)}saveCP();if(RPS.open)moreSync()}
+// Undo and Redo: this list of compared coins
+function cmpSet(a){a=(Array.isArray(a)?a:[]).filter(x=>x&amp;&amp;EX.ok(x.src)&amp;&amp;okSym(x.sym)&amp;&amp;!(x.src==sel.src&amp;&amp;x.sym==sel.sym)).slice(0,3);const old=CMP.slice();CMP.length=0;
+ for(const x of a){const o=old.find(m=>m.src==x.src&amp;&amp;m.sym==x.sym),m=o||{id:&quot;c&quot;+(++cmpId),src:x.src,sym:x.sym,col:HEXC.test(x.col)?x.col:CCOL[CMP.length%3],map:new Map(),cb:null};CMP.push(m);if(!o&amp;&amp;K.length)cmpFill(m,cmpGen)}
+ saveCP();cmpRender();paint();if(RPS.open)moreSync()}
 function cmpMore(){const gen=cmpGen;for(const m of CMP)cmpFill(m,gen)}   // older candles were loaded: fetch the same for the compared coins
 async function cmpPoll(){if(!CMP.length||!K.length||document.hidden||MS.rpOn)return;const gen=cmpGen;
  for(const m of CMP){try{const a=await getK(m.src,m.sym,sel.tf,2);if(gen!==cmpGen)return;for(const k of a)m.map.set(k.t,k.c)}catch(e){}}paint()}
@@ -7476,7 +7533,7 @@ const CPK=(()=>{
  document.addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Escape&quot;&amp;&amp;S&amp;&amp;EL&amp;&amp;EL.classList.contains(&quot;on&quot;)){close();e.preventDefault();e.stopPropagation()}},true);
  addEventListener(&quot;resize&quot;,close);
  return{open,list,close,pal:PALC,isOpen:()=>!!(EL&amp;&amp;EL.classList.contains(&quot;on&quot;))}})();
-Object.assign(window,{wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+Object.assign(window,{wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpSet,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
 })();
 </script>
 <script>// Tracelyt Technical Analysis: crypto market charts (TOTAL, TOTAL2, TOTAL3, OTHERS and the dominance charts BTC.D, ETH.D, USDT.D ...).
@@ -7901,7 +7958,7 @@ const LASTC=Object.assign({coin:{src:&quot;spot&quot;,sym:&quot;BTCUSDT&quot;},i
 if(sel.src!=&quot;idx&quot;)LASTC.coin={src:sel.src,sym:sel.sym};else LASTC.idx=sel.sym;
 let REC=ST(&quot;c.rec&quot;,[{src:&quot;spot&quot;,sym:&quot;BTCUSDT&quot;},{src:&quot;spot&quot;,sym:&quot;ETHUSDT&quot;},{src:&quot;fut&quot;,sym:&quot;XAUUSDT&quot;}]);
 REC=(Array.isArray(REC)?REC:[]).filter(r=>r&amp;&amp;(r.src==&quot;idx&quot;?IDX.has(r.sym):EX.ok(r.src)&amp;&amp;okSym(r.sym))).slice(0,6);
-const saveSel=()=>{SV(&quot;c.sel&quot;,sel);tabSync()};
+const saveSel=()=>{HIST.coin();SV(&quot;c.sel&quot;,sel);tabSync()};
 let pend=null;   // a range button waits here for the candles to load
 const dkey=()=>&quot;c.dr.&quot;+sel.src+&quot;:&quot;+sel.sym;
 const nm=s=>NAMES[s]||(IDX.has(s)?IDX.name(s):s.replace(/USDT$/,&quot;&quot;));
@@ -8035,7 +8092,7 @@ function layAct(f,o){const l=layCur();if(!l||DR.st().busy||!f._on||MS.rp==&quot;
  pend=null;sel.src=t.src=B.src;sel.sym=t.sym=B.sym;sel.tf=t.tf=B.tf;MS.x=null;MS.ext=null;hov=-1;
  $(&quot;cw&quot;).style.gridArea=LT[l.t].a[j];f.style.gridArea=LT[l.t].a[a];P.set(A);size();load(true);saveSel();if(o&amp;&amp;o.sel)DR.select(o.sel);try{window.focus()}catch(e){}return true}
 let layDT=0;function layDrw(){if(layDT||!gw||!gw._m)return;layDT=setTimeout(()=>{layDT=0;const k=dkey();layEach(P=>P.drw(k))},120)}
-let layST=0;window.onSV=k=>{if(!gw||!gw._m||!/^c\.(ap|ui|ind)$/.test(k)||layST)return;layST=setTimeout(()=>{layST=0;layEach(P=>P.style())},80)};
+let layST=0;window.onSV=k=>{HIST.set(k);if(!gw||!gw._m||!/^c\.(ap|ui|ind)$/.test(k)||layST)return;layST=setTimeout(()=>{layST=0;layEach(P=>P.style())},80)};
 // the crosshair of the chart under the pointer is shown on the others too, at the same moment in time
 let layXo=false;function layXh(){if(!PANE&amp;&amp;!(gw&amp;&amp;gw._m))return;const on=K.length&amp;&amp;MS.x!=null&amp;&amp;MS.x<G.pw&amp;&amp;MS.y<G.ph;if(!on&amp;&amp;!layXo)return;layXo=!!on;
  const o=on?{t:i2t(Math.max(0,idxAt(MS.x))),p:MS.y<G.pp?py(MS.y):null,k:sel.src+sel.sym}:null;try{PANE?parent.LAYH.xh(window.frameElement,o):layXs(null,o)}catch(e){}}
@@ -8247,7 +8304,7 @@ function drUI(light){if(!light&amp;&amp;!PANE)layDrw();
   tgSync(s.tool);
   $(&quot;mg&quot;).classList.toggle(&quot;on&quot;,s.magnet);$(&quot;kp&quot;).classList.toggle(&quot;on&quot;,s.keep);$(&quot;lk&quot;).classList.toggle(&quot;on&quot;,s.lock);$(&quot;lk&quot;).title=s.lock?&quot;Unlock all drawings&quot;:&quot;Lock all drawings: they cannot be moved by mistake&quot;;$(&quot;hd&quot;).classList.toggle(&quot;on&quot;,s.hidden);
   $(&quot;hd&quot;).title=s.hidden?&quot;Show all drawings&quot;:&quot;Hide all drawings&quot;;
-  $(&quot;un&quot;).disabled=!s.canUndo;$(&quot;re&quot;).disabled=!s.canRedo;
+  HIST.sync();
   const d=s.sel,show=!!d&amp;&amp;!d.tmp&amp;&amp;!s.busy;$(&quot;pb&quot;).classList.toggle(&quot;on&quot;,show);
   if(show){const c=d.c,w=d.w,ds=d.s;
    document.querySelectorAll(&quot;#pbw .b&quot;).forEach(b=>b.classList.toggle(&quot;on&quot;,+b.dataset.w==w));
@@ -8256,7 +8313,7 @@ function drUI(light){if(!light&amp;&amp;!PANE)layDrw();
    $(&quot;pbs&quot;).style.display=d.k==&quot;fib&quot;||d.k==&quot;pos&quot;||d.k==&quot;emoji&quot;?&quot;none&quot;:&quot;&quot;;
    const lo=typeof d.lo==&quot;number&quot;?d.lo:d.k==&quot;brush&quot;&amp;&amp;d.hi?.32:1,fl=!!TG&amp;&amp;!!TG.fill&amp;&amp;!TG.text&amp;&amp;!TG.emo&amp;&amp;d.k!=&quot;plabel&quot;&amp;&amp;!TG.nobg||d.k==&quot;rect&quot;||d.k==&quot;chan&quot;||TB,col=d.k==&quot;pos&quot;||d.k==&quot;emoji&quot;;
    const ae=document.activeElement;$(&quot;pbc&quot;).style.display=col?&quot;none&quot;:&quot;&quot;;$(&quot;pbo&quot;).style.display=col||d.k==&quot;text&quot;||d.k==&quot;plabel&quot;||(TG&amp;&amp;TG.text)?&quot;none&quot;:&quot;&quot;;$(&quot;pbf&quot;).style.display=fl?&quot;&quot;:&quot;none&quot;;
-   if(ae!==$(&quot;pbc&quot;))$(&quot;pbc&quot;).value=d.c;if(ae!==$(&quot;pbo&quot;))$(&quot;pbo&quot;).value=Math.round(lo*100);if(ae!==$(&quot;pbfo&quot;))$(&quot;pbfo&quot;).value=Math.round((TB?txFa(d):faOf(d))*100);if(ae!==$(&quot;pbf&quot;))$(&quot;pbf&quot;).value=HEXC.test(d.fc||&quot;&quot;)?d.fc:d.c;
+   if(ae!==$(&quot;pbc&quot;))$(&quot;pbc&quot;).value=d.c;if(ae!==$(&quot;pbo&quot;))$(&quot;pbo&quot;).value=Math.round(lo*100);if(ae!==$(&quot;pbfo&quot;))$(&quot;pbfo&quot;).value=Math.round((TB?txFa(d):window.faOf?faOf(d):.2)*100);if(ae!==$(&quot;pbf&quot;))$(&quot;pbf&quot;).value=HEXC.test(d.fc||&quot;&quot;)?d.fc:d.c;
    $(&quot;pbcb&quot;).style.display=$(&quot;pbc&quot;).style.display;$(&quot;pbfb&quot;).style.display=$(&quot;pbf&quot;).style.display;$(&quot;pbwb&quot;).style.display=$(&quot;pbdb&quot;).style.display=$(&quot;pbw&quot;).style.display;
    $(&quot;pbcb&quot;).style.setProperty(&quot;--bc&quot;,d.c);$(&quot;pbfb&quot;).style.setProperty(&quot;--bc&quot;,HEXC.test(d.fc||&quot;&quot;)?d.fc:d.c);
    $(&quot;pbwt&quot;).textContent=w+&quot;px&quot;;$(&quot;pbwr&quot;).setAttribute(&quot;height&quot;,Math.min(w,6));$(&quot;pbwr&quot;).setAttribute(&quot;y&quot;,6-Math.min(w,6)/2);$(&quot;pbdp&quot;).setAttribute(&quot;stroke-dasharray&quot;,ds==1?&quot;6 4&quot;:ds==2?&quot;1.5 4&quot;:&quot;&quot;);
@@ -8514,7 +8571,7 @@ async function shotDo(how){closePops();if(!K.length){toast(&quot;There is no cha
 $(&quot;sm&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;[data-sh]&quot;);if(b)shotDo(b.dataset.sh)});
 cv.addEventListener(&quot;pointerdown&quot;,closePops,true);
 // ---------- start ----------
-tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&amp;&amp;!PANE)AL.start();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();load();layInit();
+tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&amp;&amp;!PANE)AL.start();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();load();layInit();HIST.init();
 // opened from the Setups page in a tab of its own: the lines of that pattern are waiting in the browser storage
 if(!PANE)try{if(parent!==window&amp;&amp;parent.TLU===sel.sym){parent.TLU=null;const o=(JSON.parse(localStorage[&quot;su.open&quot;]||&quot;[]&quot;)).filter(x=>x.sym==sel.sym&amp;&amp;x.tf==sel.tf&amp;&amp;Date.now()-x.at<36e5).pop();if(o&amp;&amp;Array.isArray(o.dr))DR.addSetup(o.dr)}}catch(e){console.error(e)}
 if(sel.src!=&quot;idx&quot;&amp;&amp;!PANE)EX.list(sel.src).catch(()=>{});
@@ -8555,9 +8612,9 @@ steps:[
  rm:[&quot;Focus mode aur pictures&quot;,&quot;Corner-arrows wala button (ya Alt+Z) chart aur favourites bar ke ilawa sab kuch chhupa deta hai, bade charting sites ke full-screen view ki tarah. Bar ke grip ko drag karke hilayein. Esc ya Exit button (neeche right mein) sab wapas le aata hai. Camera button se save ya copy ki hui picture ke corner mein chhota Tracelyt logo hota hai. Isay Settings, Canvas mein band kar sakte hain.&quot;],
  ur:[&quot;فوکس موڈ اور تصویریں&quot;,&quot;کونوں والے تیروں کا بٹن (یا Alt+Z) چارٹ اور favourites bar کے سوا سب کچھ چھپا دیتا ہے، بڑی چارٹنگ سائٹس کے فل اسکرین ویو کی طرح۔ بار کے grip کو ڈریگ کر کے ہلائیں۔ Esc یا Exit بٹن (نیچے دائیں) سب واپس لے آتا ہے۔ کیمرہ بٹن سے محفوظ یا کاپی کی ہوئی تصویر کے کونے میں چھوٹا Tracelyt لوگو ہوتا ہے۔ اسے Settings، Canvas میں بند کیا جا سکتا ہے۔&quot;]}},
 {hole:()=>[document.getElementById(&quot;acts&quot;)],t:{
- en:[&quot;Undo and reset&quot;,&quot;Undo and Redo (Ctrl+Z and Ctrl+Y) go back or forward through your drawing steps. Reset view brings the latest candles back. Your drawings are saved in this browser for each coin, so they are still there tomorrow.&quot;],
- rm:[&quot;Undo aur reset&quot;,&quot;Undo aur Redo (Ctrl+Z aur Ctrl+Y) aap ke drawing ke qadmon mein peeche ya aagay jate hain. Reset view taaza candles wapas le aata hai. Aap ki drawings is browser mein har coin ke hisaab se save hoti hain, is liye kal bhi wahin milengi.&quot;],
- ur:[&quot;Undo اور reset&quot;,&quot;Undo اور Redo (Ctrl+Z اور Ctrl+Y) آپ کی ڈرائنگ کے قدموں میں پیچھے یا آگے جاتے ہیں۔ Reset view تازہ کینڈلز واپس لے آتا ہے۔ آپ کی ڈرائنگز اس براؤزر میں ہر کوائن کے حساب سے محفوظ ہوتی ہیں، اس لیے کل بھی وہیں ملیں گی۔&quot;]}},
+ en:[&quot;Undo and reset&quot;,&quot;Undo and Redo (Ctrl+Z and Ctrl+Y) go back or forward through everything you did in this tab, step by step: drawings, coin, timeframe, chart type, colours, settings, indicators and Compare. Hold the mouse over a button to see which step is next. Reset view brings the latest candles back. Your drawings are saved in this browser for each coin, so they are still there tomorrow.&quot;],
+ rm:[&quot;Undo aur reset&quot;,&quot;Undo aur Redo (Ctrl+Z aur Ctrl+Y) is tab mein aap ke har kaam mein aik aik qadam peeche ya aagay jate hain: drawings, coin, timeframe, chart type, rang, settings, indicators aur Compare. Button par mouse rakhein to agla qadam nazar aata hai. Reset view taaza candles wapas le aata hai. Aap ki drawings is browser mein har coin ke hisaab se save hoti hain, is liye kal bhi wahin milengi.&quot;],
+ ur:[&quot;Undo اور reset&quot;,&quot;Undo اور Redo (Ctrl+Z اور Ctrl+Y) اس ٹیب میں آپ کے ہر کام میں ایک ایک قدم پیچھے یا آگے جاتے ہیں: ڈرائنگز، کوائن، ٹائم فریم، چارٹ ٹائپ، رنگ، سیٹنگز، indicators اور Compare۔ بٹن پر ماؤس رکھیں تو اگلا قدم نظر آتا ہے۔ Reset view تازہ کینڈلز واپس لے آتا ہے۔ آپ کی ڈرائنگز اس براؤزر میں ہر کوائن کے حساب سے محفوظ ہوتی ہیں، اس لیے کل بھی وہیں ملیں گی۔&quot;]}},
 {hole:()=>[document.getElementById(&quot;apb&quot;)],t:{
  en:[&quot;Chart look&quot;,&quot;Change the chart type (11 to pick from: candles, hollow candles, Heikin Ashi, bars, high-low, columns, line, line with markers, step line, area and baseline) and choose your own colours for the background, grid and candles. You can also hide the grid or the volume. Back to default undoes it all.&quot;],
  rm:[&quot;Chart look&quot;,&quot;Chart type badlein (11 mein se: candles, hollow candles, Heikin Ashi, bars, high-low, columns, line, line with markers, step line, area aur baseline) aur background, grid aur candles ke liye apne rang chunein. Grid ya volume chhupa bhi sakte hain. Back to default sab wapas kar deta hai.&quot;],

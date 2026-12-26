@@ -391,6 +391,10 @@ function cmpReload(){   // the main coin or timeframe changed: fetch the compare
  if(CP&&CP.length&&!CMP.length){for(const x of CP)CMP.push({id:"c"+(++cmpId),src:x.src,sym:x.sym,col:HEXC.test(x.col)?x.col:CCOL[CMP.length%3],map:new Map(),cb:null});CP=null}
  cmpGen++;for(let i=CMP.length-1;i>=0;i--)if(CMP[i].src==sel.src&&CMP[i].sym==sel.sym)CMP.splice(i,1);
  for(const m of CMP){m.map=new Map();m.cb=null;cmpFill(m,cmpGen)}saveCP();if(RPS.open)moreSync()}
+// Undo and Redo: this list of compared coins
+function cmpSet(a){a=(Array.isArray(a)?a:[]).filter(x=>x&&EX.ok(x.src)&&okSym(x.sym)&&!(x.src==sel.src&&x.sym==sel.sym)).slice(0,3);const old=CMP.slice();CMP.length=0;
+ for(const x of a){const o=old.find(m=>m.src==x.src&&m.sym==x.sym),m=o||{id:"c"+(++cmpId),src:x.src,sym:x.sym,col:HEXC.test(x.col)?x.col:CCOL[CMP.length%3],map:new Map(),cb:null};CMP.push(m);if(!o&&K.length)cmpFill(m,cmpGen)}
+ saveCP();cmpRender();paint();if(RPS.open)moreSync()}
 function cmpMore(){const gen=cmpGen;for(const m of CMP)cmpFill(m,gen)}   // older candles were loaded: fetch the same for the compared coins
 async function cmpPoll(){if(!CMP.length||!K.length||document.hidden||MS.rpOn)return;const gen=cmpGen;
  for(const m of CMP){try{const a=await getK(m.src,m.sym,sel.tf,2);if(gen!==cmpGen)return;for(const k of a)m.map.set(k.t,k.c)}catch(e){}}paint()}
@@ -680,5 +684,5 @@ const CPK=(()=>{
  document.addEventListener("keydown",e=>{if(e.key=="Escape"&&S&&EL&&EL.classList.contains("on")){close();e.preventDefault();e.stopPropagation()}},true);
  addEventListener("resize",close);
  return{open,list,close,pal:PALC,isOpen:()=>!!(EL&&EL.classList.contains("on"))}})();
-Object.assign(window,{wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+Object.assign(window,{wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpSet,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
 })();

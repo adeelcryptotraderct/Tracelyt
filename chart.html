@@ -519,6 +519,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 <script>@@CORE@@</script>
 <script>@@IND@@</script>
 <script>@@TOOLS@@</script>
+<script>@@HIST@@</script>
 <script>@@DRAW@@</script>
 <script>@@ALERT@@</script>
 <script>@@MORE@@</script>
@@ -545,7 +546,7 @@ const LASTC=Object.assign({coin:{src:"spot",sym:"BTCUSDT"},idx:"TOTAL"},ST("c.la
 if(sel.src!="idx")LASTC.coin={src:sel.src,sym:sel.sym};else LASTC.idx=sel.sym;
 let REC=ST("c.rec",[{src:"spot",sym:"BTCUSDT"},{src:"spot",sym:"ETHUSDT"},{src:"fut",sym:"XAUUSDT"}]);
 REC=(Array.isArray(REC)?REC:[]).filter(r=>r&&(r.src=="idx"?IDX.has(r.sym):EX.ok(r.src)&&okSym(r.sym))).slice(0,6);
-const saveSel=()=>{SV("c.sel",sel);tabSync()};
+const saveSel=()=>{HIST.coin();SV("c.sel",sel);tabSync()};
 let pend=null;   // a range button waits here for the candles to load
 const dkey=()=>"c.dr."+sel.src+":"+sel.sym;
 const nm=s=>NAMES[s]||(IDX.has(s)?IDX.name(s):s.replace(/USDT$/,""));
@@ -679,7 +680,7 @@ function layAct(f,o){const l=layCur();if(!l||DR.st().busy||!f._on||MS.rp=="pick"
  pend=null;sel.src=t.src=B.src;sel.sym=t.sym=B.sym;sel.tf=t.tf=B.tf;MS.x=null;MS.ext=null;hov=-1;
  $("cw").style.gridArea=LT[l.t].a[j];f.style.gridArea=LT[l.t].a[a];P.set(A);size();load(true);saveSel();if(o&&o.sel)DR.select(o.sel);try{window.focus()}catch(e){}return true}
 let layDT=0;function layDrw(){if(layDT||!gw||!gw._m)return;layDT=setTimeout(()=>{layDT=0;const k=dkey();layEach(P=>P.drw(k))},120)}
-let layST=0;window.onSV=k=>{if(!gw||!gw._m||!/^c\.(ap|ui|ind)$/.test(k)||layST)return;layST=setTimeout(()=>{layST=0;layEach(P=>P.style())},80)};
+let layST=0;window.onSV=k=>{HIST.set(k);if(!gw||!gw._m||!/^c\.(ap|ui|ind)$/.test(k)||layST)return;layST=setTimeout(()=>{layST=0;layEach(P=>P.style())},80)};
 // the crosshair of the chart under the pointer is shown on the others too, at the same moment in time
 let layXo=false;function layXh(){if(!PANE&&!(gw&&gw._m))return;const on=K.length&&MS.x!=null&&MS.x<G.pw&&MS.y<G.ph;if(!on&&!layXo)return;layXo=!!on;
  const o=on?{t:i2t(Math.max(0,idxAt(MS.x))),p:MS.y<G.pp?py(MS.y):null,k:sel.src+sel.sym}:null;try{PANE?parent.LAYH.xh(window.frameElement,o):layXs(null,o)}catch(e){}}
@@ -891,7 +892,7 @@ function drUI(light){if(!light&&!PANE)layDrw();
   tgSync(s.tool);
   $("mg").classList.toggle("on",s.magnet);$("kp").classList.toggle("on",s.keep);$("lk").classList.toggle("on",s.lock);$("lk").title=s.lock?"Unlock all drawings":"Lock all drawings: they cannot be moved by mistake";$("hd").classList.toggle("on",s.hidden);
   $("hd").title=s.hidden?"Show all drawings":"Hide all drawings";
-  $("un").disabled=!s.canUndo;$("re").disabled=!s.canRedo;
+  HIST.sync();
   const d=s.sel,show=!!d&&!d.tmp&&!s.busy;$("pb").classList.toggle("on",show);
   if(show){const c=d.c,w=d.w,ds=d.s;
    document.querySelectorAll("#pbw .b").forEach(b=>b.classList.toggle("on",+b.dataset.w==w));
@@ -900,7 +901,7 @@ function drUI(light){if(!light&&!PANE)layDrw();
    $("pbs").style.display=d.k=="fib"||d.k=="pos"||d.k=="emoji"?"none":"";
    const lo=typeof d.lo=="number"?d.lo:d.k=="brush"&&d.hi?.32:1,fl=!!TG&&!!TG.fill&&!TG.text&&!TG.emo&&d.k!="plabel"&&!TG.nobg||d.k=="rect"||d.k=="chan"||TB,col=d.k=="pos"||d.k=="emoji";
    const ae=document.activeElement;$("pbc").style.display=col?"none":"";$("pbo").style.display=col||d.k=="text"||d.k=="plabel"||(TG&&TG.text)?"none":"";$("pbf").style.display=fl?"":"none";
-   if(ae!==$("pbc"))$("pbc").value=d.c;if(ae!==$("pbo"))$("pbo").value=Math.round(lo*100);if(ae!==$("pbfo"))$("pbfo").value=Math.round((TB?txFa(d):faOf(d))*100);if(ae!==$("pbf"))$("pbf").value=HEXC.test(d.fc||"")?d.fc:d.c;
+   if(ae!==$("pbc"))$("pbc").value=d.c;if(ae!==$("pbo"))$("pbo").value=Math.round(lo*100);if(ae!==$("pbfo"))$("pbfo").value=Math.round((TB?txFa(d):window.faOf?faOf(d):.2)*100);if(ae!==$("pbf"))$("pbf").value=HEXC.test(d.fc||"")?d.fc:d.c;
    $("pbcb").style.display=$("pbc").style.display;$("pbfb").style.display=$("pbf").style.display;$("pbwb").style.display=$("pbdb").style.display=$("pbw").style.display;
    $("pbcb").style.setProperty("--bc",d.c);$("pbfb").style.setProperty("--bc",HEXC.test(d.fc||"")?d.fc:d.c);
    $("pbwt").textContent=w+"px";$("pbwr").setAttribute("height",Math.min(w,6));$("pbwr").setAttribute("y",6-Math.min(w,6)/2);$("pbdp").setAttribute("stroke-dasharray",ds==1?"6 4":ds==2?"1.5 4":"");
@@ -1158,7 +1159,7 @@ async function shotDo(how){closePops();if(!K.length){toast("There is no chart to
 $("sm").addEventListener("click",e=>{const b=e.target.closest("[data-sh]");if(b)shotDo(b.dataset.sh)});
 cv.addEventListener("pointerdown",closePops,true);
 // ---------- start ----------
-tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&&!PANE)AL.start();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();load();layInit();
+tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&&!PANE)AL.start();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();load();layInit();HIST.init();
 // opened from the Setups page in a tab of its own: the lines of that pattern are waiting in the browser storage
 if(!PANE)try{if(parent!==window&&parent.TLU===sel.sym){parent.TLU=null;const o=(JSON.parse(localStorage["su.open"]||"[]")).filter(x=>x.sym==sel.sym&&x.tf==sel.tf&&Date.now()-x.at<36e5).pop();if(o&&Array.isArray(o.dr))DR.addSetup(o.dr)}}catch(e){console.error(e)}
 if(sel.src!="idx"&&!PANE)EX.list(sel.src).catch(()=>{});
@@ -1199,9 +1200,9 @@ steps:[
  rm:["Focus mode aur pictures","Corner-arrows wala button (ya Alt+Z) chart aur favourites bar ke ilawa sab kuch chhupa deta hai, bade charting sites ke full-screen view ki tarah. Bar ke grip ko drag karke hilayein. Esc ya Exit button (neeche right mein) sab wapas le aata hai. Camera button se save ya copy ki hui picture ke corner mein chhota Tracelyt logo hota hai. Isay Settings, Canvas mein band kar sakte hain."],
  ur:["فوکس موڈ اور تصویریں","کونوں والے تیروں کا بٹن (یا Alt+Z) چارٹ اور favourites bar کے سوا سب کچھ چھپا دیتا ہے، بڑی چارٹنگ سائٹس کے فل اسکرین ویو کی طرح۔ بار کے grip کو ڈریگ کر کے ہلائیں۔ Esc یا Exit بٹن (نیچے دائیں) سب واپس لے آتا ہے۔ کیمرہ بٹن سے محفوظ یا کاپی کی ہوئی تصویر کے کونے میں چھوٹا Tracelyt لوگو ہوتا ہے۔ اسے Settings، Canvas میں بند کیا جا سکتا ہے۔"]}},
 {hole:()=>[document.getElementById("acts")],t:{
- en:["Undo and reset","Undo and Redo (Ctrl+Z and Ctrl+Y) go back or forward through your drawing steps. Reset view brings the latest candles back. Your drawings are saved in this browser for each coin, so they are still there tomorrow."],
- rm:["Undo aur reset","Undo aur Redo (Ctrl+Z aur Ctrl+Y) aap ke drawing ke qadmon mein peeche ya aagay jate hain. Reset view taaza candles wapas le aata hai. Aap ki drawings is browser mein har coin ke hisaab se save hoti hain, is liye kal bhi wahin milengi."],
- ur:["Undo اور reset","Undo اور Redo (Ctrl+Z اور Ctrl+Y) آپ کی ڈرائنگ کے قدموں میں پیچھے یا آگے جاتے ہیں۔ Reset view تازہ کینڈلز واپس لے آتا ہے۔ آپ کی ڈرائنگز اس براؤزر میں ہر کوائن کے حساب سے محفوظ ہوتی ہیں، اس لیے کل بھی وہیں ملیں گی۔"]}},
+ en:["Undo and reset","Undo and Redo (Ctrl+Z and Ctrl+Y) go back or forward through everything you did in this tab, step by step: drawings, coin, timeframe, chart type, colours, settings, indicators and Compare. Hold the mouse over a button to see which step is next. Reset view brings the latest candles back. Your drawings are saved in this browser for each coin, so they are still there tomorrow."],
+ rm:["Undo aur reset","Undo aur Redo (Ctrl+Z aur Ctrl+Y) is tab mein aap ke har kaam mein aik aik qadam peeche ya aagay jate hain: drawings, coin, timeframe, chart type, rang, settings, indicators aur Compare. Button par mouse rakhein to agla qadam nazar aata hai. Reset view taaza candles wapas le aata hai. Aap ki drawings is browser mein har coin ke hisaab se save hoti hain, is liye kal bhi wahin milengi."],
+ ur:["Undo اور reset","Undo اور Redo (Ctrl+Z اور Ctrl+Y) اس ٹیب میں آپ کے ہر کام میں ایک ایک قدم پیچھے یا آگے جاتے ہیں: ڈرائنگز، کوائن، ٹائم فریم، چارٹ ٹائپ، رنگ، سیٹنگز، indicators اور Compare۔ بٹن پر ماؤس رکھیں تو اگلا قدم نظر آتا ہے۔ Reset view تازہ کینڈلز واپس لے آتا ہے۔ آپ کی ڈرائنگز اس براؤزر میں ہر کوائن کے حساب سے محفوظ ہوتی ہیں، اس لیے کل بھی وہیں ملیں گی۔"]}},
 {hole:()=>[document.getElementById("apb")],t:{
  en:["Chart look","Change the chart type (11 to pick from: candles, hollow candles, Heikin Ashi, bars, high-low, columns, line, line with markers, step line, area and baseline) and choose your own colours for the background, grid and candles. You can also hide the grid or the volume. Back to default undoes it all."],
  rm:["Chart look","Chart type badlein (11 mein se: candles, hollow candles, Heikin Ashi, bars, high-low, columns, line, line with markers, step line, area aur baseline) aur background, grid aur candles ke liye apne rang chunein. Grid ya volume chhupa bhi sakte hain. Back to default sab wapas kar deta hai."],
