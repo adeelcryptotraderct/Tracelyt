@@ -474,6 +474,7 @@ const dsNum=(k,l,v,a,b,st)=>row(l,`<input type="number" data-df="${k}" value="${
 const opts=(a,v,suf)=>{a=a.slice();if(!a.includes(v))a.push(v);a.sort((x,y)=>x-y);return a.map(n=>[n,n+suf])};
 const WOP=w=>opts([1,2,3,4,5,6],w,w==1?" px":" px"),SZOP=s=>opts([10,11,12,13,14,16,18,20,24,28,32,40,48],s," px");
 const FAD={fib:.12,pos:.2,chan:.1,reg:.15,gbox:.1,disj:.2,drange:.2,prange:.2,xabcd:.15,hs:.15,tri:.12,pitch:.13,schiff:.13,mschiff:.13,flat:.2,rrect:.2,ell:.2,tri3:.2,circ:.2,arc:.15,polyl:.2,tcyc:.08,dpr:.2,proj:.1};
+window.faOf=d=>typeof d.fa=="number"?d.fa:d.k=="rect"?.2:FAD[d.k]||.12;   // how strong the colour inside a drawing is
 const LINEK=["tl","ray","arrow","ext"],TXTK=["tl","ray","arrow","ext","info","angle","hl","hray","vl","rect","ell","gbox","tri3","rrect","prange"],LBK=["reg","gfan","xabcd","abcd","tri","cypher","drives","hs","elliott","ellc","elltri","elldc","elltc"];
 const labelable=d=>TXTK.includes(d.k);
 const lineRows=d=>dsCop("Line colour","c",d.c,"lo",lca(d))+dsSel("w","Line width",WOP(d.w),d.w)+dsSel("s","Line style",LSTY,d.s);
@@ -494,7 +495,7 @@ function dsStyle(d){const T=TOOLS[d.k],k=d.k;let h="";
    `<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("erx","Extend to the right",!!(d.er||d.ext))+fvRows(d)}
  else if(k=="reg"){h+=dsSel("w","Line width",WOP(d.w),d.w)+dsCop("Base line","rcb",HEXC.test(d.rcb||"")?d.rcb:"#f23645","lo",lca(d),"rbs",d.rbs!==false)+dsCop("Upper line","rcu",HEXC.test(d.rcu||"")?d.rcu:d.c,null,0,"rus",d.rus!==false)+dsCop("Lower line","rcl",HEXC.test(d.rcl||"")?d.rcl:d.c,null,0,"rls",d.rls!==false)+
    dsNum("dvu","Upper distance (σ)",d.dvu==null?2:d.dvu,.1,10,.1)+dsNum("dvl","Lower distance (σ)",d.dvl==null?2:d.dvl,.1,10,.1)+dsCol("c","Text colour",d.c)+bgRows(d,"Background",.1)+chk2("lb","Show the upper distance",d.lb===true)+chk2("rr","Show Pearson's R",d.rr!==false)+`<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("er","Extend to the right",!!d.er)}
- else if(k=="pos"){h+=dsCol("pc1","Profit colour",HEXC.test(d.pc1||"")?d.pc1:AP.up)+dsCol("pc2","Loss colour",HEXC.test(d.pc2||"")?d.pc2:AP.dn)+dsCol("lc","Entry line colour",HEXC.test(d.lc||"")?d.lc:"#787b86")+row("Background strength",`<span class="cc">${dsRng("fa",typeof d.fa=="number"?d.fa:.2)}</span>`)+
+ else if(k=="pos"){h+=dsCol("pc1","Profit colour",HEXC.test(d.pc1||"")?d.pc1:AP.up)+dsCol("pc2","Loss colour",HEXC.test(d.pc2||"")?d.pc2:AP.dn)+dsCol("lc","Entry line colour",HEXC.test(d.lc||"")?d.lc:"#787b86")+row("Opacity of the colours",`<span class="cc">${dsRng("fa",typeof d.fa=="number"?d.fa:.2)}</span>`)+
    `<h4>Position size</h4>`+dsNum("acc","Account size ($)",d.acc==null?1000:d.acc,0,1e9,10)+dsNum("rk","Risk (% of the account)",d.rk==null?1:d.rk,0,100,.1)+`<h4>Show</h4>`+chk2("ash","Always show the numbers",!!d.ash)+chk2("pcm","Short numbers",!!d.pcm)+chk2("lp","Price labels on the scale",d.lp!==false)}
  else if(k=="text"||(T&&T.text&&!T.emo)){const ne=T&&T.noed;h+=row("Text",`<textarea data-df="x" maxlength="1000" rows="3" style="width:230px;resize:vertical" placeholder="Add text">${esc(d.x||"")}</textarea>`)+(k=="text"?"":dsCol("c",ne?"Colour":"Main colour",d.c))+(k=="pnote"?dsSel("w","Line width",WOP(d.w),d.w)+dsSel("s","Line style",LSTY,d.s):"")+
    (k=="text"?dsCol("c","Text colour",txCol(d)):dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:ne?d.c:txCol(d)))+dsSel("ts","Text size",SZOP(txS(d)),txS(d))+chk2("tb","Bold",d.tb===true)+chk2("ti","Italic",!!d.ti)+
@@ -502,7 +503,7 @@ function dsStyle(d){const T=TOOLS[d.k],k=d.k;let h="";
  else if(k=="vpfr"||k=="vpa")h+=dsCol("c","Line colour",d.c)+dsNum("rows","Rows (price levels)",d.rows||24,8,60,1);
   else if(k=="plabel")h+=dsCol("c","Colour",d.c)+dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:"#ffffff");
  else if(k=="emoji")h+=row("Emoji",`<select data-df="x">${EMOJIS.map(e=>`<option ${e==d.x?"selected":""}>${e}</option>`).join("")}</select>`)+row("Size (px)",`<input type="number" data-df="ft" min="10" max="64" value="${d.ft||26}">`);
- else if(k=="brush")h+=dsCol("c","Colour",d.c)+row("Opacity",`<span class="cc">${dsRng("lo",typeof d.lo=="number"?d.lo:d.hi?.32:1)}</span>`)+dsSel("w","Width",WOP(d.w),d.w)+(d.hi?"":dsSel("s","Style",LSTY,d.s))+(d.hi?`<p class="note">This is the highlighter: a wide see-through brush.</p>`:"");
+ else if(k=="brush")h+=dsCop("Colour","c",d.c,"lo",typeof d.lo=="number"?d.lo:d.hi?.32:1)+dsSel("w","Width",WOP(d.w),d.w)+(d.hi?"":dsSel("s","Style",LSTY,d.s))+(d.hi?`<p class="note">This is the highlighter: a wide see-through brush.</p>`:"");
  else{ // every other tool: line, optional background, optional labels
   h+=lineRows(d);
   if(T&&T.fill&&k!="plabel"&&!T.nobg)h+=bgRows(d,"Background",FAD[k]||.12);
@@ -639,7 +640,7 @@ const CPK=(()=>{
  const GR=["#ffffff","#d1d4dc","#b2b5be","#9598a1","#787b86","#5d606b","#434651","#2a2e39","#131722","#000000"];
  const BASE=["#f23645","#ff9800","#ffeb3b","#4caf50","#089981","#00bcd4","#2962ff","#673ab7","#9c27b0","#e91e63"];
  const PALC=GR.slice();[[.82,"#ffffff"],[.62,"#ffffff"],[.4,"#ffffff"],[0],[.3,"#000000"],[.55,"#000000"]].forEach(r=>BASE.forEach(c=>PALC.push(r[1]?mix(c,r[1],r[0]):c)));
- let EL=null,S=null;
+ let EL=null,S=null;const OPF={pc1:"fa",pc2:"fa",rcu:"lo",rcl:"lo"};   // colours of the settings window whose opacity slider stands in another row
  const REC=()=>{try{return JSON.parse(localStorage.getItem("c.rc")||"[]").filter(x=>HEXC.test(x)).slice(0,10)}catch(e){return[]}};
  const remember=c=>{try{const a=[c.toLowerCase()].concat(REC().filter(x=>x.toLowerCase()!=c.toLowerCase())).slice(0,10);localStorage.setItem("c.rc",JSON.stringify(a))}catch(e){}};
  const fire=(i,t,quiet)=>{if(!i||!document.contains(i)){close();return false}i.dispatchEvent(new Event("input",{bubbles:true}));if(!quiet)i.dispatchEvent(new Event("change",{bubbles:true}));return true};
@@ -664,7 +665,7 @@ const CPK=(()=>{
  function close(){if(EL)EL.classList.remove("on");S=null}
  function open(inp,anchor,opa){
   if(S&&S.inp===inp&&EL.classList.contains("on")){close();return}
-  const o=opa||(inp.closest&&inp.closest(".cc")&&inp.closest(".cc").querySelector("input[type=range]"))||null;
+  const o=opa||(inp.closest&&inp.closest(".cc")&&inp.closest(".cc").querySelector("input[type=range]"))||(inp.dataset&&OPF[inp.dataset.df]&&inp.closest(".mc")&&inp.closest(".mc").querySelector(`input[type=range][data-df="${OPF[inp.dataset.df]}"]`))||null;
   S={inp,opa:o,anchor:anchor||inp};const e=el(),cur=(inp.value||"").toLowerCase(),rec=REC();
   e.className="";e.innerHTML=`<div class="cg">${PALC.map(c=>`<b data-c="${c}" class="${c==cur?"on":""}" style="background:${c}" title="${c}"></b>`).join("")}</div><hr><div class="cr">${rec.map(c=>`<b data-c="${c}" style="background:${c}" title="${c}"></b>`).join("")}<button type="button" class="cp" data-more="1" title="Pick your own colour" aria-label="Pick your own colour">+</button><input type="color" id="cpn" data-nat="1" tabindex="-1" aria-hidden="true"></div>`+
    (o?`<hr><div class="op"><span>Opacity</span><input type="range" id="cpo" min="${o.min||0}" max="100" value="${o.value}"><b>${o.value}%</b></div>`:"");
