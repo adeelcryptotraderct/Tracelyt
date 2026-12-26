@@ -627,13 +627,13 @@ function moreInit(){
 // ================= price alerts: a bell tag on the price scale, no drawing =================
 function alTags(c){
  G.alt=[];if(!K.length||MS.rpOn)return;
- for(const it of AL.S().items){if(it.k!="px"||!it.on||it.src!=sel.src||it.sym!=sel.sym)continue;
-  const y=gy(it.pv);if(!(y>9&&y<G.pp-9))continue;
+ const TL=AL.S().items.filter(it=>it.k=="px"&&it.on&&it.src==sel.src&&it.sym==sel.sym).map(it=>[it,gy(it.pv)]).filter(t=>t[1]>9&&t[1]<G.pp-9),FY=lblFree(TL.map(t=>t[1]));
+ for(let i=0;i<TL.length;i++){const it=TL[i][0],y0=TL[i][1],y=FY[i];
   c.save();
-  if(UI.alLine){c.strokeStyle="#ffb21e";c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(0,Math.round(y)+.5);c.lineTo(G.pw,Math.round(y)+.5);c.stroke();c.setLineDash([])}
+  if(UI.alLine){c.strokeStyle="#ffb21e";c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(0,Math.round(y0)+.5);c.lineTo(G.pw,Math.round(y0)+.5);c.stroke();c.setLineDash([])}
   c.fillStyle="#ffb21e";c.fillRect(G.pw+1,y-9,G.padR-2,18);
   const bx=G.pw+12;c.fillStyle="#0a0f1e";c.beginPath();c.arc(bx,y-1,4,Math.PI,0);c.lineTo(bx+4.6,y+3);c.lineTo(bx-4.6,y+3);c.closePath();c.fill();c.fillRect(bx-1,y+3.6,2,1.8);
-  c.font="700 11px system-ui";c.textAlign="left";c.fillText(pf(it.pv),G.pw+23,y+4);
+  c.textAlign="left";let fz=11;const tt=pf(it.pv);do c.font="700 "+fz+"px system-ui";while(c.measureText(tt).width>G.padR-26&&(fz-=.5)>=8);c.fillText(tt,G.pw+22,y+4);   // a long price gets smaller letters, never cut off
   const cx=G.pw-12;c.fillStyle=TH.tagBg;c.beginPath();c.arc(cx,y,8,0,6.283);c.fill();c.strokeStyle=TH.tagTx;c.lineWidth=1.4;c.beginPath();c.moveTo(cx-3,y-3);c.lineTo(cx+3,y+3);c.moveTo(cx+3,y-3);c.lineTo(cx-3,y+3);c.stroke();
   c.restore();G.alt.push({id:it.id,y,cx})}}
 function alHit(x,y,touch){if(PANE)return null;const r=touch?13:9;for(const t of G.alt||[]){if(Math.hypot(x-t.cx,y-t.y)<=r)return{id:t.id,rm:true};if(x>=G.pw&&Math.abs(y-t.y)<=9)return{id:t.id,rm:false}}return null}
