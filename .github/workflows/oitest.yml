@@ -1,0 +1,20 @@
+name: Open interest test
+on:
+  push:
+    branches: [liqmap-preview]
+    paths: ["oi.mjs"]
+permissions:
+  contents: write
+concurrency: oi-data
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone -q --depth 1 -b oi-data "https://github.com/${GITHUB_REPOSITORY}.git" old || mkdir old
+      - run: node oi.mjs out old
+      - env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd out && git init -q -b oi-data && git add . && git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Open interest $(date -u +%FT%H:%M)" && git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" oi-data
