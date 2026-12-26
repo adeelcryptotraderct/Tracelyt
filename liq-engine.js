@@ -16,11 +16,11 @@ const LQ=(()=>{
   for(let j=0;j<L;j++){heat.push(new Float32Array(cols*R));up.push(new Float32Array(cols));dn.push(new Float32Array(cols));raw.push(new Float64Array(R))}
   let g=1,oi=NaN;const row=p=>(G.hi-p)/st;
   const add=(j,p,usd)=>{const r=row(p),sg=Math.max(.8,Math.min(.05*ds[j],.0007)*p/st),m=Math.ceil(sg*2.6),r0=Math.round(r-.5);let s=0;for(let d=-m;d<=m;d++)s+=Math.exp(-d*d/(2*sg*sg));const a=raw[j],u=usd/g/s;for(let d=-m;d<=m;d++){const q=r0+d;if(q>=0&&q<R)a[q]+=u*Math.exp(-d*d/(2*sg*sg))}};
-  for(let i=0;i<n;i++){const c=D.c[i],k=i-G.first;if(!(c>0)){if(k>0)for(let j=0;j<L;j++)heat[j].copyWithin(k*R,(k-1)*R,k*R);continue}
+  for(let i=m.model==2?Math.max(0,G.first-1):0;i<n;i++){const c=D.c[i],k=i-G.first;if(!(c>0)){if(k>0)for(let j=0;j<L;j++)heat[j].copyWithin(k*R,(k-1)*R,k*R);continue}
    const pc=i&&D.c[i-1]>0?D.c[i-1]:D.o[i],mid=row(pc),a=Math.max(0,Math.floor(row(Math.max(D.h[i],pc)))),b=Math.min(R-1,Math.floor(row(Math.min(D.l[i],pc))));let swept=0;
    for(let j=0;j<L;j++){const z=raw[j];for(let q=a;q<=b;q++)if(z[q]){const v=z[q]*g;swept+=v;if(k>=0)(q+.5<mid?up:dn)[j][k]+=v;z[q]=0}}
    const o=D.oi[i],p=(D.h[i]+D.l[i]+c)/3;let fresh=0;
-   if(o>0){if(oi>0){const d=(o-oi)*p,full=oi*p;if(d>0)fresh=d;else if(m.model!=2){const left=-d-swept/2;if(left>0)g*=Math.max(.05,1-left/full)}}oi=o}
+   if(o>0){if(oi>0){const d=(o-oi)*p,full=oi*p;if(d>0)fresh=d;else if(m.model!=2&&!m.keep){const left=-d-swept/2;if(left>0)g*=Math.max(.05,1-left/full)}}oi=o}
    if(g<1e-6){for(const z of raw)for(let q=0;q<R;q++)z[q]*=g;g=1}
    if(fresh>0)for(let j=0;j<L;j++)if(w[j]){const f=ds[j],u=fresh*w[j];add(j,p*(1-f),u);add(j,p*(1+f),u)}
    // new positions of this step cannot lie inside the range that the price has just been through
