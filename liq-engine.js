@@ -1,37 +1,42 @@
 // Liquidation heatmap engine: an ESTIMATE of where futures positions would be liquidated, from public data only (candles and open interest of each exchange).
 // Every step (5, 15, 30 or 60 minutes): 1) price closes the positions whose liquidation price it reached, 2) when open interest fell by more than that, the rest was closed by hand: every zone gets smaller,
 // 3) the rise of open interest is new positions, opened at the price of that step, as much long as short (each contract has both sides), split over the leverages, and put at their liquidation price.
-// Model 1 also counts positions opened up to a day before the shown range, model 2 only those opened inside it. Nobody publishes who uses which leverage, so the split is an assumption: model 1 counts them equally.
-// Model 1: distance = 1/leverage - the maintenance margin of the coin (Bybit publishes it). Model 2: distance = 1/leverage, high leverage counts most, zones do not shrink. Many sites use something like it.
-// Checked on 26 Dec 2026 against the real liquidations of 36 coins (long/short, 3 periods, 216 numbers): rank correlation 0.82 for model 1, 0.70 for model 2. Older history than a day did not help.
+// Nobody publishes who uses which leverage, so every split is an assumption. Three models:
+// 1) liquidation at exactly 1/leverage, few leverages, high leverage counts most; 2) the same, but spread over every leverage (CURVE), which gives wide zones;
+// 3) "Real": 1/leverage minus the maintenance margin of the coin (Bybit publishes it), every leverage counts the same, positions opened up to a day before the range count too, and zones shrink when open interest falls.
 const LQ=(()=>{
- const LEV=[10,25,50,100],W=[[.25,.25,.25,.25],[.06,.12,.30,.52]];
+ const LEV=[10,25,50,100],W1=[.06,.12,.30,.52];
+ // model 2: how much of the new positions is liquidated at which distance (% from the entry; share per 1%)
+ const CURVE=[[.4,0],[.8,.77],[1.2,.28],[2,.12],[3,.11],[4,.14],[5,.08],[6,.05],[8,.018],[11.2,.002]];
  // the highest step is the coin's own maximum when that is below 100x
  const lev=(i,max)=>i==3&&max>50?Math.min(100,max):LEV[i];
  // distance of the liquidation price from the entry, as a share of the entry (isolated margin). m: {max, mmr, model}
- const dist=(i,m)=>{const l=lev(i,m.max);return m.model==2?1/l:Math.max(.3/l,1/l-m.mmr)};
- function weights(m){const w=W[m.model==2?1:0].map((v,i)=>i==3?m.max>50?v:0:LEV[i]<=m.max+.01?v:0),s=w.reduce((a,b)=>a+b,0)||1;return w.map(v=>v/s)}
+ const dist=(i,m)=>{const l=lev(i,m.max);return m.model!=3?1/l:Math.max(.3/l,1/l-m.mmr)};
+ // the list of [group of leverage, distance, share]; the shares add up to 1
+ function parts(m){const o=[];if(m.model==2){for(let d=.45;d<11.2;d+=.1){let k=1;while(CURVE[k][0]<d)k++;const a=CURVE[k-1],b=CURVE[k],l=100/d;if(m.max<100&&l>m.max*1.02)continue;o.push([l>=75?3:l>=35?2:l>=15?1:0,d/100,a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0])])}}
+  else for(let i=0;i<4;i++)if(i==3?m.max>50:LEV[i]<=m.max+.01)o.push([i,dist(i,m),m.model==1?W1[i]:1]);
+  const s=o.reduce((a,b)=>a+b[2],0)||1;for(const x of o)x[2]/=s;return o}
  // D: n steps; o,h,l,c prices, oi open interest in coins (NaN: not known). G: lo, hi, R rows (row 0 is the highest price), first: the first step that is shown
- function run(D,G,m){m={max:125,mmr:.005,model:1,...m};const ds=LEV.map((_,j)=>dist(j,m));const n=D.c.length,R=G.R,st=(G.hi-G.lo)/R,cols=n-G.first,w=weights(m),L=LEV.length,heat=[],up=[],dn=[],raw=[],sc=1;
+ function run(D,G,m){m={max:125,mmr:.005,model:2,...m};const P=parts(m);const n=D.c.length,R=G.R,st=(G.hi-G.lo)/R,cols=n-G.first,L=LEV.length,heat=[],up=[],dn=[],raw=[],sc=1;
   for(let j=0;j<L;j++){heat.push(new Float32Array(cols*R));up.push(new Float32Array(cols));dn.push(new Float32Array(cols));raw.push(new Float64Array(R))}
   let g=1,oi=NaN;const row=p=>(G.hi-p)/st;
-  const add=(j,p,usd)=>{const r=row(p),sg=Math.max(.8,Math.min(.05*ds[j],.0007)*p/st),m=Math.ceil(sg*2.6),r0=Math.round(r-.5);let s=0;for(let d=-m;d<=m;d++)s+=Math.exp(-d*d/(2*sg*sg));const a=raw[j],u=usd/g/s;for(let d=-m;d<=m;d++){const q=r0+d;if(q>=0&&q<R)a[q]+=u*Math.exp(-d*d/(2*sg*sg))}};
-  for(let i=m.model==2?Math.max(0,G.first-1):0;i<n;i++){const c=D.c[i],k=i-G.first;if(!(c>0)){if(k>0)for(let j=0;j<L;j++)heat[j].copyWithin(k*R,(k-1)*R,k*R);continue}
+  const add=(j,d0,p,usd)=>{const r=row(p),sg=Math.max(.8,Math.min(.05*d0,.0007)*p/st),m=Math.ceil(sg*2.6),r0=Math.round(r-.5);let s=0;for(let d=-m;d<=m;d++)s+=Math.exp(-d*d/(2*sg*sg));const a=raw[j],u=usd/g/s;for(let d=-m;d<=m;d++){const q=r0+d;if(q>=0&&q<R)a[q]+=u*Math.exp(-d*d/(2*sg*sg))}};
+  for(let i=m.model!=3?Math.max(0,G.first-1):0;i<n;i++){const c=D.c[i],k=i-G.first;if(!(c>0)){if(k>0)for(let j=0;j<L;j++)heat[j].copyWithin(k*R,(k-1)*R,k*R);continue}
    const pc=i&&D.c[i-1]>0?D.c[i-1]:D.o[i],mid=row(pc),a=Math.max(0,Math.floor(row(Math.max(D.h[i],pc)))),b=Math.min(R-1,Math.floor(row(Math.min(D.l[i],pc))));let swept=0;
    for(let j=0;j<L;j++){const z=raw[j];for(let q=a;q<=b;q++)if(z[q]){const v=z[q]*g;swept+=v;if(k>=0)(q+.5<mid?up:dn)[j][k]+=v;z[q]=0}}
    const o=D.oi[i],p=(D.h[i]+D.l[i]+c)/3;let fresh=0;
-   if(o>0){if(oi>0){const d=(o-oi)*p,full=oi*p;if(d>0)fresh=d;else if(m.model!=2){const left=-d-swept/2;if(left>0)g*=Math.max(.05,1-left/full)}}oi=o}
+   if(o>0){if(oi>0){const d=(o-oi)*p,full=oi*p;if(d>0)fresh=d;else if(m.model==3){const left=-d-swept/2;if(left>0)g*=Math.max(.05,1-left/full)}}oi=o}
    if(g<1e-6){for(const z of raw)for(let q=0;q<R;q++)z[q]*=g;g=1}
-   if(fresh>0)for(let j=0;j<L;j++)if(w[j]){const f=ds[j],u=fresh*w[j];add(j,p*(1-f),u);add(j,p*(1+f),u)}
+   if(fresh>0)for(const[j,f,w]of P){const u=fresh*w;add(j,f,p*(1-f),u);add(j,f,p*(1+f),u)}
    // new positions of this step cannot lie inside the range that the price has just been through
    if(k>=0)for(let j=0;j<L;j++){const z=raw[j],h=heat[j],s=k*R;for(let q=0;q<R;q++)h[s+q]=z[q]*g}}
   return{heat,up,dn,cols}}
  function grid(ds,first,R){let lo=1/0,hi=0;for(const D of ds)for(let i=0;i<D.c.length;i++)if(D.c[i]>0){if(i>=first){if(D.l[i]<lo)lo=D.l[i];if(D.h[i]>hi)hi=D.h[i]}}return{lo:lo*.885,hi:hi*1.115,R,first}}
  // the strongest separate zones above and below the price in one column. m: the summed heat of that column
- function zones(m,G,p,n){const st=(G.hi-G.lo)/G.R,bw=Math.max(2,Math.round(p*.0022/st)),out={up:[],dn:[]},cs=new Float64Array(G.R+1);for(let q=0;q<G.R;q++)cs[q+1]=cs[q]+m[q];
+ function zones(m,G,p,n){const st=(G.hi-G.lo)/G.R,bw=Math.max(2,Math.round(p*.0007/st)),out={up:[],dn:[]},cs=new Float64Array(G.R+1);for(let q=0;q<G.R;q++)cs[q+1]=cs[q]+m[q];
   const s=q=>cs[Math.min(G.R,q+bw+1)]-cs[Math.max(0,q-bw)];
   for(const k of["up","dn"]){const L=[];for(let q=1;q<G.R-1;q++){const pr=G.hi-(q+.5)*st;if(k=="up"?pr<=p*1.002:pr>=p*.998)continue;const v=s(q);if(v>0&&v>=s(q-1)&&v>s(q+1))L.push({q,p:pr,v,up:k=="up"})}
    L.sort((a,b)=>b.v-a.v);const gap=Math.max(3*bw,Math.round(p*.008/st));for(const z of L)if(out[k].length<n&&out[k].every(w=>Math.abs(w.q-z.q)>gap))out[k].push(z)}
   return out}
- return{LEV,W,lev,dist,weights,run,grid,zones}})();
+ return{LEV,CURVE,lev,dist,parts,run,grid,zones}})();
 if(typeof module!="undefined")module.exports=LQ;
