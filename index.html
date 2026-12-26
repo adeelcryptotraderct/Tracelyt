@@ -6257,7 +6257,7 @@ const TINFO={
  eraser:[&quot;Eraser: click a drawing, or drag over drawings, to remove them. Esc to stop&quot;,'<path d=&quot;M4 13l7-8 5 4-6 7H6zM9 17h8&quot;/>'],
  zoom:[&quot;Zoom in: drag a box around the part you want to see&quot;,'<circle cx=&quot;9&quot; cy=&quot;9&quot; r=&quot;5.5&quot;/><path d=&quot;M13 13l4 4M9 6.5v5M6.5 9h5&quot;/>']};
 </script>
-<script>// Tracelyt Technical Analysis: Undo and Redo of the whole chart, like TradingView. One list of steps for each tab: drawings, coin, timeframe, chart type, colours, settings, indicators and Compare, in the order you did them.
+<script>// Tracelyt Technical Analysis: Undo and Redo of the whole chart, like TradingView. One list of steps for each tab: drawings, coin, timeframe, chart type, colours, settings, indicators, Compare, zoom and scroll, in the order you did them.
 // A step on drawings only remembers the drawings that changed ([id, before, after]), so it never takes back something that was drawn in another tab.
 const HIST=(()=>{
  const MAX=100,KEYS=[&quot;c.ap&quot;,&quot;c.ui&quot;,&quot;c.ind&quot;,&quot;c.cmp&quot;],W=new WeakMap(),SN={};let busy=0,grp=null,gid=0,HS=null;
@@ -6265,9 +6265,24 @@ const HIST=(()=>{
  const me=()=>{const t=TAB.L[TAB.c]||TAB;let h=W.get(t);if(!h){h={u:[],r:[]};W.set(t,h)}return h};
  // everything that one click changes is one step
  const group=()=>{const e=window.event;if(!e||e!==grp)gid++;grp=e||null;return gid};
- function push(e){if(busy||PANE)return;const h=me();e.g=group();h.u.push(e);if(h.u.length>MAX)h.u.shift();h.r=[];sync()}
+ function push(e){if(busy||PANE)return;viewEnd();const h=me();e.g=group();h.u.push(e);cap(h);h.r=[];sync()}
+ // too many steps: the oldest zoom or scroll goes first, so that a lot of looking around does not push your drawings out of the list
+ function cap(h){while(h.u.length>MAX){const i=h.u.findIndex(q=>q.k==&quot;v&quot;);h.u.splice(i<0?0:i,1)}}
+ // ---- zoom, scroll and the price range. paint() calls view(); when the chart has been still for a moment, the whole movement is one step.
+ // The right edge is known by its time and by its distance from the newest candle: a new candle, or older candles that were loaded, change only one of the two, so they are not a step.
+ // In Replay the chart moves by itself: nothing is kept there. A zoom or a scroll does not empty the Redo list
+ let VB=null,VL=null,VC=&quot;&quot;,VT=0,vid=0;
+ const vnow=()=>({o:V.vr-(K.length-1),t:i2t(V.vr),n:V.n,m:V.man?{lo:V.man.lo,hi:V.man.hi}:null});
+ const vctx=()=>K.length&amp;&amp;!MS.msg&amp;&amp;!MS.rpOn?loadId+&quot;|&quot;+TAB.c+&quot;|&quot;+la()+&quot;|&quot;+MS.tf:&quot;&quot;;
+ const vdif=(a,b)=>{const z=Math.abs(a.n/b.n-1)>.004,s=Math.abs(a.o-b.o)>.3&amp;&amp;Math.abs(a.t-b.t)>.3*(TFMS[MS.tf]||6e4),r=!a.m!=!b.m||a.m&amp;&amp;(Math.abs(a.m.lo-b.m.lo)+Math.abs(a.m.hi-b.m.hi))>(b.m.hi-b.m.lo)*.004;return z?&quot;zoom&quot;:s?&quot;scroll&quot;:r?&quot;price scale&quot;:&quot;&quot;};
+ function view(){if(PANE||!HS||busy)return;const c=vctx();if(c!==VC){VC=c;VB=VL=null;clearTimeout(VT);VT=0;if(c)VT=setTimeout(vset,500);return}
+  if(!c)return;const b=vnow();if(!VB||VL&amp;&amp;!vdif(VL,b))return;VL=b;clearTimeout(VT);VT=setTimeout(vset,500)}   // only a movement starts the wait again, not a new price
+ function vset(){VT=0;if(VC&amp;&amp;VC===vctx()&amp;&amp;(P.size||kinR)){VT=setTimeout(vset,250);return}viewEnd()}
+ // keeps the movement that is waiting (also called before every other step, so the order stays right)
+ function viewEnd(){if(VT){clearTimeout(VT);VT=0}if(busy||PANE||!HS||!VC||!K.length||MS.rpOn)return;if(VC!==vctx())return;const b=vnow(),a=VB;if(!a){VB=b;return}const l=vdif(a,b);if(!l)return;VB=b;const h=me();h.u.push({k:&quot;v&quot;,a,b,i:la(),g:&quot;v&quot;+(++vid),l});cap(h);sync()}
+ function vput(s){if(!K.length)return;kinStop();zAcc=0;V.n=s.n;V.vr=s.o>=0?K.length-1+s.o:tf2i(s.t);V.man=s.m?{lo:s.m.lo,hi:s.m.hi}:null;clampView()}
  const la=()=>{const l=layCur();return l?l.a:-1},now=()=>({src:sel.src,sym:sel.sym,tf:sel.tf}),same=(a,b)=>a.src==b.src&amp;&amp;a.sym==b.sym&amp;&amp;a.tf==b.tf;
- function init(){if(PANE)return;for(const k of KEYS)SN[k]=raw(k);HS={t:TAB.L[TAB.c],s:now(),a:la()};sync()}
+ function init(){if(PANE)return;for(const k of KEYS)SN[k]=raw(k);HS={t:TAB.L[TAB.c],s:now(),a:la()};sync();for(const t of[&quot;pointerdown&quot;,&quot;wheel&quot;,&quot;keydown&quot;])addEventListener(t,e=>{if(t==&quot;pointerdown&quot;||!VB)viewEnd()},{capture:true,passive:true})}
  // ---- drawings (called by chart-draw.js after every change)
  function draw(key,pre,post,name){const A=js(pre,[]),B=js(post,[]),m=new Map(),ch=[];for(const d of A)m.set(d.id,[d,null]);for(const d of B){const x=m.get(d.id);if(x)x[1]=d;else m.set(d.id,[null,d])}
   for(const [id,x] of m)if(JSON.stringify(x[0])!==JSON.stringify(x[1]))ch.push([id,x[0],x[1]]);
@@ -6275,7 +6290,7 @@ const HIST=(()=>{
   const one=ch.length==1?ch[0]:null,n=one?name(one[2]||one[1]):&quot;drawings&quot;;
   push({k:&quot;d&quot;,key,ch,oa,ob,l:!ch.length?&quot;order of the drawings&quot;:(one?(!one[1]?&quot;draw &quot;:!one[2]?&quot;remove &quot;:&quot;change &quot;):ch.every(c=>!c[2])?&quot;remove &quot;:ch.every(c=>!c[1])?&quot;add &quot;:&quot;change &quot;)+n})}
  // ---- coin and timeframe (called before they are saved). Changing the tab or the active chart of a layout is not a step
- function coin(){if(!HS)return;const t=TAB.L[TAB.c],s=now(),a=la();if(HS.t===t&amp;&amp;HS.a===a&amp;&amp;!busy&amp;&amp;!same(HS.s,s)){
+ function coin(){if(!HS)return;if(HS.t===TAB.L[TAB.c]&amp;&amp;HS.a===la())viewEnd();const t=TAB.L[TAB.c],s=now(),a=la();if(HS.t===t&amp;&amp;HS.a===a&amp;&amp;!busy&amp;&amp;!same(HS.s,s)){
    if(HS.s.src!=&quot;idx&quot;)tabKeep();   // the candles stay ready, so going back is instant
    push({k:&quot;s&quot;,a:HS.s,b:s,i:a,l:HS.s.sym!=s.sym||HS.s.src!=s.src?&quot;change to &quot;+nm(s.sym):&quot;timeframe &quot;+TFN[s.tf]})}
   HS={t,s,a}}
@@ -6291,21 +6306,26 @@ const HIST=(()=>{
  function put(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}SN[k]=v}
  function apply(e,back,todo){
   if(e.k==&quot;d&quot;)DR.apply(e.key,e.ch.map(c=>[c[0],back?c[1]:c[2]]),back?e.oa:e.ob);
+  else if(e.k==&quot;v&quot;){lay(e);vput(back?e.a:e.b);paint()}
   else if(e.k==&quot;s&quot;){const s=back?e.a:e.b;if(!(s.src==&quot;idx&quot;||EX.ok(s.src)))return;
-   const l=layCur();if(l&amp;&amp;e.i>=0&amp;&amp;l.a!=e.i&amp;&amp;e.i<l.s.length){const f=FR.find(q=>q._c==e.i);if(f)layAct(f)}
+   lay(e);
    if(sel.src!=&quot;idx&quot;)tabKeep();rpClose();pend=null;sel.src=s.src;sel.sym=s.sym;sel.tf=s.tf;if(s.src==&quot;idx&quot;)LASTC.idx=s.sym;else LASTC.coin={src:s.src,sym:s.sym};saveSel();ui();load(true)}
   else{put(e.key,back?e.a:e.b);todo.add(e.key)}}
+ // the step was made on another chart of the layout: go there first
+ function lay(e){const l=layCur();if(l&amp;&amp;e.i>=0&amp;&amp;l.a!=e.i&amp;&amp;e.i<l.s.length){const f=FR.find(q=>q._c==e.i);if(f)layAct(f)}}
  function finish(todo){if(!todo.size)return;
   if(todo.has(&quot;c.ap&quot;))apLoad();if(todo.has(&quot;c.ui&quot;))uiSet(ST(&quot;c.ui&quot;,{}));if(todo.has(&quot;c.ind&quot;))IND.setAll(ST(&quot;c.ind&quot;,[]));if(todo.has(&quot;c.cmp&quot;))cmpSet(ST(&quot;c.cmp&quot;,[]));
   if(todo.has(&quot;c.ap&quot;)||todo.has(&quot;c.ui&quot;)){apApply();uiApply()}paint();for(const k of KEYS)SN[k]=raw(k)}
  function go(back){if(PANE)return false;DR.endEdit();if(DR.st().busy){DR.drop();return true}
+  viewEnd();
   const h=me(),F=back?h.u:h.r,T=back?h.r:h.u;if(!F.length)return false;const g=F[F.length-1].g,todo=new Set();busy=1;
   try{while(F.length&amp;&amp;F[F.length-1].g===g){const e=F.pop();e.o=0;T.push(e);apply(e,back,todo)}finish(todo)}finally{busy=0}
+  clearTimeout(VT);VT=0;VC=vctx();VB=VC?vnow():null;
   sync();return true}
  const top=b=>{const h=me(),F=b?h.u:h.r;return F.length?F[F.length-1]:null};
  function word(b){const z=top(b);if(!z)return&quot;&quot;;const F=b?me().u:me().r,a=F.filter(e=>e.g===z.g);return a.length>1&amp;&amp;new Set(a.map(e=>e.l)).size>1?&quot;last change&quot;:z.l}
  function sync(){const f=(id,b,n,k)=>{const e=$(id);if(!e)return;const t=word(b);e.disabled=!t;e.title=n+(t?&quot;: &quot;+t:&quot;&quot;)+&quot; (&quot;+k+&quot;)&quot;};f(&quot;un&quot;,true,&quot;Undo&quot;,&quot;Ctrl+Z&quot;);f(&quot;re&quot;,false,&quot;Redo&quot;,&quot;Ctrl+Y&quot;)}
- return{init,draw,coin,set,sync,undo:()=>go(true),redo:()=>go(false),can:b=>!!top(b)}})();
+ return{init,view,draw,coin,set,sync,undo:()=>go(true),redo:()=>go(false),can:b=>!!top(b)}})();
 </script>
 <script>// Tracelyt Technical Analysis: the drawing tools (horizontal line, vertical line, trendline, ray, arrow, parallel channel, rectangle, Fib retracement, long/short position, measure, brush, text).
 // A drawing keeps a time and a price for each of its points, so it stays in the right place when you change the timeframe.
@@ -8215,7 +8235,7 @@ function kinStop(){if(kinR){cancelAnimationFrame(kinR);kinR=0}}
 function kinGo(v){kinStop();let l=performance.now();const f=()=>{kinR=0;const n=performance.now(),dt=Math.min(40,n-l);l=n;const a=V.vr;V.vr-=v*dt/G.pw*V.n;clampView();v*=Math.pow(.9955,dt);paint();if(Math.abs(v)>.02&amp;&amp;Math.abs(V.vr-a)>1e-6)kinR=requestAnimationFrame(f)};kinR=requestAnimationFrame(f)}
 function render(){if(G.padR!==zbR){zbR=G.padR;$(&quot;zb&quot;).style.setProperty(&quot;--pr&quot;,zbR+&quot;px&quot;)}{const t0=performance.now();try{draw(cv)}catch(e){console.error(e)}perfG(performance.now()-t0)}over();jumpBtn();{const a=V.man?&quot;&quot;:&quot;none&quot;;if(a!==autoV){autoV=a;(auE||(auE=$(&quot;auto&quot;))).style.display=a}}scSync();if(needOld())loadOlder()}
 let VIS=true,visDirty=false;   // false while the shell shows another page: the chart keeps its data and alerts but does not redraw
-function paint(){if(!VIS){visDirty=true;return}if(need)return;need=requestAnimationFrame(()=>{need=0;render()})}
+function paint(){if(!VIS){visDirty=true;return}if(need)return;need=requestAnimationFrame(()=>{need=0;render();HIST.view()})}
 function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: resizing a canvas clears it
 let jmV=null,autoV=null,jmE=null,auE=null;
 function jumpBtn(){const v=K.length&amp;&amp;V.vr<K.length-1-V.n*.15?&quot;block&quot;:&quot;none&quot;;if(v!==jmV){jmV=v;(jmE||(jmE=$(&quot;jump&quot;))).style.display=v}}
@@ -8612,9 +8632,9 @@ steps:[
  rm:[&quot;Focus mode aur pictures&quot;,&quot;Corner-arrows wala button (ya Alt+Z) chart aur favourites bar ke ilawa sab kuch chhupa deta hai, bade charting sites ke full-screen view ki tarah. Bar ke grip ko drag karke hilayein. Esc ya Exit button (neeche right mein) sab wapas le aata hai. Camera button se save ya copy ki hui picture ke corner mein chhota Tracelyt logo hota hai. Isay Settings, Canvas mein band kar sakte hain.&quot;],
  ur:[&quot;فوکس موڈ اور تصویریں&quot;,&quot;کونوں والے تیروں کا بٹن (یا Alt+Z) چارٹ اور favourites bar کے سوا سب کچھ چھپا دیتا ہے، بڑی چارٹنگ سائٹس کے فل اسکرین ویو کی طرح۔ بار کے grip کو ڈریگ کر کے ہلائیں۔ Esc یا Exit بٹن (نیچے دائیں) سب واپس لے آتا ہے۔ کیمرہ بٹن سے محفوظ یا کاپی کی ہوئی تصویر کے کونے میں چھوٹا Tracelyt لوگو ہوتا ہے۔ اسے Settings، Canvas میں بند کیا جا سکتا ہے۔&quot;]}},
 {hole:()=>[document.getElementById(&quot;acts&quot;)],t:{
- en:[&quot;Undo and reset&quot;,&quot;Undo and Redo (Ctrl+Z and Ctrl+Y) go back or forward through everything you did in this tab, step by step: drawings, coin, timeframe, chart type, colours, settings, indicators and Compare. Hold the mouse over a button to see which step is next. Reset view brings the latest candles back. Your drawings are saved in this browser for each coin, so they are still there tomorrow.&quot;],
- rm:[&quot;Undo aur reset&quot;,&quot;Undo aur Redo (Ctrl+Z aur Ctrl+Y) is tab mein aap ke har kaam mein aik aik qadam peeche ya aagay jate hain: drawings, coin, timeframe, chart type, rang, settings, indicators aur Compare. Button par mouse rakhein to agla qadam nazar aata hai. Reset view taaza candles wapas le aata hai. Aap ki drawings is browser mein har coin ke hisaab se save hoti hain, is liye kal bhi wahin milengi.&quot;],
- ur:[&quot;Undo اور reset&quot;,&quot;Undo اور Redo (Ctrl+Z اور Ctrl+Y) اس ٹیب میں آپ کے ہر کام میں ایک ایک قدم پیچھے یا آگے جاتے ہیں: ڈرائنگز، کوائن، ٹائم فریم، چارٹ ٹائپ، رنگ، سیٹنگز، indicators اور Compare۔ بٹن پر ماؤس رکھیں تو اگلا قدم نظر آتا ہے۔ Reset view تازہ کینڈلز واپس لے آتا ہے۔ آپ کی ڈرائنگز اس براؤزر میں ہر کوائن کے حساب سے محفوظ ہوتی ہیں، اس لیے کل بھی وہیں ملیں گی۔&quot;]}},
+ en:[&quot;Undo and reset&quot;,&quot;Undo and Redo (Ctrl+Z and Ctrl+Y) go back or forward through everything you did in this tab, step by step: drawings, coin, timeframe, chart type, colours, settings, indicators, Compare, zoom and scroll. Hold the mouse over a button to see which step is next. Reset view brings the latest candles back. Your drawings are saved in this browser for each coin, so they are still there tomorrow.&quot;],
+ rm:[&quot;Undo aur reset&quot;,&quot;Undo aur Redo (Ctrl+Z aur Ctrl+Y) is tab mein aap ke har kaam mein aik aik qadam peeche ya aagay jate hain: drawings, coin, timeframe, chart type, rang, settings, indicators, Compare, zoom aur scroll. Button par mouse rakhein to agla qadam nazar aata hai. Reset view taaza candles wapas le aata hai. Aap ki drawings is browser mein har coin ke hisaab se save hoti hain, is liye kal bhi wahin milengi.&quot;],
+ ur:[&quot;Undo اور reset&quot;,&quot;Undo اور Redo (Ctrl+Z اور Ctrl+Y) اس ٹیب میں آپ کے ہر کام میں ایک ایک قدم پیچھے یا آگے جاتے ہیں: ڈرائنگز، کوائن، ٹائم فریم، چارٹ ٹائپ، رنگ، سیٹنگز، indicators، Compare، زوم اور اسکرول۔ بٹن پر ماؤس رکھیں تو اگلا قدم نظر آتا ہے۔ Reset view تازہ کینڈلز واپس لے آتا ہے۔ آپ کی ڈرائنگز اس براؤزر میں ہر کوائن کے حساب سے محفوظ ہوتی ہیں، اس لیے کل بھی وہیں ملیں گی۔&quot;]}},
 {hole:()=>[document.getElementById(&quot;apb&quot;)],t:{
  en:[&quot;Chart look&quot;,&quot;Change the chart type (11 to pick from: candles, hollow candles, Heikin Ashi, bars, high-low, columns, line, line with markers, step line, area and baseline) and choose your own colours for the background, grid and candles. You can also hide the grid or the volume. Back to default undoes it all.&quot;],
  rm:[&quot;Chart look&quot;,&quot;Chart type badlein (11 mein se: candles, hollow candles, Heikin Ashi, bars, high-low, columns, line, line with markers, step line, area aur baseline) aur background, grid aur candles ke liye apne rang chunein. Grid ya volume chhupa bhi sakte hain. Back to default sab wapas kar deta hai.&quot;],
