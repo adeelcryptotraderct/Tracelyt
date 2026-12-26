@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script>(()=>{const m={coach_ch:'1','c.sel':JSON.stringify({src:'fut',sym:'BTCUSDT',tf:'5m'})};const f={getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},key:i=>Object.keys(m)[i]||null,clear(){}};Object.defineProperty(window,'localStorage',{value:new Proxy(m,{get:(t,k)=>k in f?f[k]:k=='length'?Object.keys(m).length:t[k],set:(t,k,v)=>{t[k]=String(v);return true},deleteProperty:(t,k)=>{delete t[k];return true}})})})()</script>
+<head><script>(()=>{const m={coach_ch:'1','c.sel':JSON.stringify({src:'fut',sym:(window.__S||'INITUSDT'),tf:'5m'})};const f={getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},key:i=>Object.keys(m)[i]||null,clear(){}};Object.defineProperty(window,'localStorage',{value:new Proxy(m,{get:(t,k)=>k in f?f[k]:k=='length'?Object.keys(m).length:t[k],set:(t,k,v)=>{t[k]=String(v);return true},deleteProperty:(t,k)=>{delete t[k];return true}})})})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tracelyt Technical Analysis</title>
@@ -3270,11 +3270,11 @@ const J=async u=>{const r=await fetch(u);if(!r.ok){const e=Error("HTTP "+r.statu
 const core=b=>b.replace(/^(1000000|1000|1M)(?=[A-Z]{2})/,"");
 const js=JSON.stringify;
 // ---------- live trades. sub(C): what to send for coin C. on(message, put): put(time ms, price, size, taker bought). ct: size of one contract, where the exchange counts in contracts ----------
-const CT={okx:{},mexc:null};
+const CT={okx:{},mexc:{}};   // OKX: open interest in coins / in contracts. MEXC: 24 h value / contracts / price, which is always a power of ten
 const many=(C,f)=>[C,"1000"+C].map(f);
 const X={
  spot:{
-  okx:{u:"wss://ws.okx.com:8443/ws/v5/public",ping:()=>"ping",sub:C=>[{op:"subscribe",args:[{channel:"trades",instId:C+"-USDT"}]}],on(d,p){for(const x of d.data||[])if(x.px)p(+x.ts,+x.px,+x.sz,x.side=="buy")}},
+  okx:{u:"wss://ws.okx.com/ws/v5/public",ping:()=>"ping",sub:C=>[{op:"subscribe",args:[{channel:"trades",instId:C+"-USDT"}]}],on(d,p){for(const x of d.data||[])if(x.px)p(+x.ts,+x.px,+x.sz,x.side=="buy")}},
   bybit:{u:"wss://stream.bybit.com/v5/public/spot",ping:()=>'{"op":"ping"}',sub:C=>[{op:"subscribe",args:["publicTrade."+C+"USDT"]}],on(d,p){if(d.topic)for(const x of d.data)p(+x.T,+x.p,+x.v,x.S=="Buy")}},
   coinbase:{u:"wss://ws-feed.exchange.coinbase.com",sub:C=>[{type:"subscribe",product_ids:[C+"-USD"],channels:["matches","heartbeat"]}],on(d,p){if(d.type=="match")p(Date.parse(d.time),+d.price,+d.size,d.side=="sell")}},   // Coinbase names the side of the waiting order
   bitfinex:{u:"wss://api-pub.bitfinex.com/ws/2",sub:C=>[{event:"subscribe",channel:"trades",symbol:"t"+(C.length>3?C+":":C)+"USD"}],on(d,p){if(Array.isArray(d)&&d[1]=="te")p(+d[2][1],+d[2][3],Math.abs(d[2][2]),d[2][2]>0)}},
@@ -3282,7 +3282,7 @@ const X={
   bitstamp:{u:"wss://ws.bitstamp.net",sub:C=>[{event:"bts:subscribe",data:{channel:"live_trades_"+C.toLowerCase()+"usd"}}],on(d,p){if(d.event=="trade")p(Math.floor(d.data.microtimestamp/1e3),+d.data.price,+d.data.amount,d.data.type===0)}},
   cryptocom:{u:"wss://stream.crypto.com/exchange/v1/market",sub:C=>[{id:1,method:"subscribe",params:{channels:["trade."+C+"_USD"]}},{id:2,method:"subscribe",params:{channels:["trade."+C+"_USDT"]}}],on(d,p,w){if(d.method=="public/heartbeat"){w.send(js({id:d.id,method:"public/respond-heartbeat"}));return}if(d.result&&d.result.channel=="trade")for(const x of d.result.data)p(+x.t,+x.p,+x.q,/buy/i.test(x.s))}}},
  fut:{
-  okx:{u:"wss://ws.okx.com:8443/ws/v5/public",ping:()=>"ping",sub:C=>[{op:"subscribe",args:[{channel:"instruments",instType:"SWAP"}]},{op:"subscribe",args:[{channel:"trades",instId:C+"-USDT-SWAP"}]}],on(d,p){if(!d.data||!d.arg)return;if(d.arg.channel=="instruments"){for(const x of d.data)if(+x.ctVal>0)CT.okx[x.instId]=+x.ctVal*(+x.ctMult||1);return}for(const x of d.data){const m=CT.okx[x.instId];if(m)p(+x.ts,+x.px,x.sz*m,x.side=="buy")}}},
+  okx:{u:"wss://ws.okx.com/ws/v5/public",ping:()=>"ping",sub:C=>[{op:"subscribe",args:[{channel:"open-interest",instId:C+"-USDT-SWAP"}]},{op:"subscribe",args:[{channel:"trades",instId:C+"-USDT-SWAP"}]}],on(d,p){if(!d.data||!d.arg)return;if(d.arg.channel=="open-interest"){for(const x of d.data)if(x.oi>0&&x.oiCcy>0)CT.okx[x.instId]=+(x.oiCcy/x.oi).toPrecision(6);return}for(const x of d.data){const m=CT.okx[x.instId];if(m)p(+x.ts,+x.px,x.sz*m,x.side=="buy")}}},
   bybit:{u:"wss://stream.bybit.com/v5/public/linear",ping:()=>'{"op":"ping"}',sub:C=>many(C,c=>({op:"subscribe",args:["publicTrade."+c+"USDT"]})),on(d,p){if(d.topic)for(const x of d.data)p(+x.T,+x.p,+x.v,x.S=="Buy")}},
   deribit:{u:"wss://www.deribit.com/ws/api/v2",ping:()=>js({jsonrpc:"2.0",id:9,method:"public/test"}),sub:C=>[C+"-PERPETUAL",C+"_USDC-PERPETUAL"].map((c,i)=>({jsonrpc:"2.0",id:i+1,method:"public/subscribe",params:{channels:["trades."+c+".100ms"]}})),on(d,p){if(d.params&&Array.isArray(d.params.data))for(const x of d.params.data)p(+x.timestamp,+x.price,/_USDC/.test(x.instrument_name)?+x.amount:x.amount/x.price,x.direction=="buy")}},
   bitfinex:{u:"wss://api-pub.bitfinex.com/ws/2",sub:C=>[{event:"subscribe",channel:"trades",symbol:"t"+C+"F0:USTF0"}],on(d,p){if(Array.isArray(d)&&d[1]=="te")p(+d[2][1],+d[2][3],Math.abs(d[2][2]),d[2][2]>0)}},
@@ -3295,7 +3295,7 @@ const X={
   cryptocom:{u:"wss://stream.crypto.com/exchange/v1/market",sub:C=>[{id:1,method:"subscribe",params:{channels:["trade."+C+"USD-PERP"]}}],on(d,p,w){X.spot.cryptocom.on(d,p,w)}},
   bitunix:{u:"wss://fapi.bitunix.com/public/",ping:()=>js({op:"ping",ping:Math.floor(Date.now()/1e3)}),sub:C=>[{op:"subscribe",args:[{symbol:C+"USDT",ch:"trade"}]}],on(d,p){if(d.ch=="trade")for(const x of d.data)p(+d.ts||Date.now(),+x.p,+x.v,x.s=="buy")}},
   gate:{u:"wss://fx-ws.gateio.ws/v4/ws/usdt",ping:()=>js({time:Math.floor(Date.now()/1e3),channel:"futures.ping"}),sub:C=>[{time:Math.floor(Date.now()/1e3),channel:"futures.trades",event:"subscribe",payload:[C+"_USDT"]}],on(d,p){const m=D&&D.gm;if(d.event=="update"&&d.channel=="futures.trades"&&m)for(const x of d.result)p(+x.create_time_ms,+x.price,Math.abs(x.size)*m,x.size>0)}},
-  mexc:{u:"wss://contract.mexc.com/edge",ping:()=>'{"method":"ping"}',sub:C=>[{method:"sub.deal",param:{symbol:C+"_USDT"}}],on(d,p){const m=CT.mexc&&CT.mexc[d.symbol];if(d.channel=="push.deal"&&m)for(const x of[].concat(d.data))p(+x.t,+x.p,x.v*m,x.T==1)}},
+  mexc:{u:"wss://contract.mexc.com/edge",ping:()=>'{"method":"ping"}',sub:C=>[{method:"sub.ticker",param:{symbol:C+"_USDT"}},{method:"sub.deal",param:{symbol:C+"_USDT"}}],on(d,p){if(d.channel=="push.ticker"||d.data&&d.data.volume24){const x=d.data,l=Math.log10(x.amount24/x.volume24/((+x.high24Price+ +x.lower24Price)/2)),z=Math.round(l);if(Math.abs(l-z)<.2)CT.mexc[x.symbol]=Math.pow(10,z);return}const m=CT.mexc[d.symbol];if(d.channel=="push.deal"&&m)for(const x of[].concat(d.data))p(+x.t,+x.p,x.v*m,x.T==1)}},
   hyperliquid:{u:"wss://api.hyperliquid.xyz/ws",ping:()=>'{"method":"ping"}',sub:C=>[C,"k"+C].map(c=>({method:"subscribe",subscription:{type:"trades",coin:c}})),on(d,p){if(d.channel=="trades")for(const x of d.data)p(+x.time,+x.px,+x.sz,x.side=="B")}},
   whitebit:{u:"wss://api.whitebit.com/ws",ping:()=>js({id:0,method:"ping",params:[]}),sub:C=>[{id:1,method:"trades_subscribe",params:[C+"_PERP"]}],on(d,p){if(d.method=="trades_update")for(const x of d.params[1])p(Math.floor(x.time*1e3),+x.price,+x.amount,x.type=="buy")}}}};
 // ---------- the state of one coin and one candle size ----------
@@ -3349,7 +3349,6 @@ function sync(){const on=IND.list().filter(d=>d.on&&isA(d.t)),n={};for(const d o
  if(!k){if(D||Object.keys(socks).length){D=null;for(const s of Object.keys(socks))shut(s);binStop();ver++}need=n;return}
  const nd=js(n);if(!D||D.k!=k){const oldC=D&&D.C;D={k,C,tf:sel.tf,m:mulOf(sel.sym),h:{},v:{},oi:{},lo:{},sy:{},t0:Date.now(),nd:""};if(oldC!=C){for(const s of Object.keys(socks))shut(s)}ver++}
  need=n;const q=D;for(const s of Object.keys(socks))if(!live.includes(s))shut(s);for(const s of live)if(!socks[s]){const[a,b]=s.split(":");open(a,b,C)}
- if(n.fut&&CT.mexc===null){CT.mexc={};J("https://raw.githubusercontent.com/adeelcryptotraderct/Tracelyt/whales-data/mexc.json").then(j=>{CT.mexc=j}).catch(()=>{})}
  if(q.nd!=nd){q.nd=nd;const T=[];if(n.spot&&!q.h["spot:binance"])T.push(binK("spot",q));if(n.vol&&!q.vB){q.vB=1;volH(q)}if(n.fut&&!q.h["fut:binance"])T.push(binK("fut",q),gateH(q),bitgetH(q));Promise.all(T.map(p=>p.catch(()=>{}))).then(()=>{if(q===D){binLive(q);if(n.oi&&!q.oiB){q.oiB=1;oiH(q).catch(()=>{})}}})}
  else if(!q.more&&K.length&&((n.spot&&q.lo.spot>K[0].t&&q.lo.spot!==q.ls)||(n.fut&&q.lo.fut>K[0].t&&q.lo.fut!==q.lf))){q.more=1;const T=[];if(n.spot&&q.lo.spot>K[0].t){q.ls=q.lo.spot;T.push(binK("spot",q))}if(n.fut&&q.lo.fut>K[0].t){q.lf=q.lo.fut;T.push(binK("fut",q))}Promise.all(T.map(p=>p.catch(()=>{}))).then(()=>{q.more=0})}}
 setInterval(()=>{try{sync()}catch(e){console.error(e)}},1000);
