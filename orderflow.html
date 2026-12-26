@@ -593,7 +593,7 @@ function mkOk(id,qf=()=>sel.q){
 
 // OKX gives its whole book only by REST, asked every few seconds: too slow to see a wall come and go. So the spoof watch has a stream of its own,
 // the books channel (the nearest 400 levels, pushed as they change) and the trades, which is not shown anywhere else.
-const OKW=["wss://ws.okx.com:8443/ws/v5/public","wss://wsaws.okx.com:8443/ws/v5/public"];
+const OKW=["wss://ws.okx.com/ws/v5/public","wss://wsaws.okx.com/ws/v5/public"];
 function mkOkSp(qf){
  const S={id:"ok",book:new OF.ByBook(400),st:"off",ws:null,gen:0,tries:0,rt:0,hi:0,sym:"",qq:"",snapAt:0,last:0,pg:0};
  S.stop=function(){S.gen++;clearTimeout(S.rt);clearInterval(S.pg);const w=S.ws;S.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}S.book.reset();S.sp=null;S.st="off";S.last=0};

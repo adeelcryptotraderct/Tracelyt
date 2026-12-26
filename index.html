@@ -3132,7 +3132,7 @@ function mkOk(id,qf=()=>sel.q){
 
 // OKX gives its whole book only by REST, asked every few seconds: too slow to see a wall come and go. So the spoof watch has a stream of its own,
 // the books channel (the nearest 400 levels, pushed as they change) and the trades, which is not shown anywhere else.
-const OKW=[&quot;wss://ws.okx.com:8443/ws/v5/public&quot;,&quot;wss://wsaws.okx.com:8443/ws/v5/public&quot;];
+const OKW=[&quot;wss://ws.okx.com/ws/v5/public&quot;,&quot;wss://wsaws.okx.com/ws/v5/public&quot;];
 function mkOkSp(qf){
  const S={id:&quot;ok&quot;,book:new OF.ByBook(400),st:&quot;off&quot;,ws:null,gen:0,tries:0,rt:0,hi:0,sym:&quot;&quot;,qq:&quot;&quot;,snapAt:0,last:0,pg:0};
  S.stop=function(){S.gen++;clearTimeout(S.rt);clearInterval(S.pg);const w=S.ws;S.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}S.book.reset();S.sp=null;S.st=&quot;off&quot;;S.last=0};
@@ -5708,6 +5708,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 .irow{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .irow .nm{flex:1;min-width:84px;font-weight:600}
 .irow.off .nm{opacity:.45}
+.agl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.agx{display:inline-flex;align-items:center;gap:6px}.agx:not(.on){opacity:.55;text-decoration:line-through}.agx i{width:7px;height:7px;border-radius:50%;background:#7b86a3}.agx i.on{background:#2fd18b}.agx i.off{background:#ff5c6c}
 .irow input[type=number]{width:54px;padding:3px 5px}
 .irow .pl{display:flex;gap:3px;align-items:center}.irow .pl small{color:var(--mut);font-size:10px}
 .irow .chip.ic{padding:3px 6px}.irow input[type=color]{width:30px;height:22px}
@@ -6377,7 +6378,7 @@ function drawOver(ov){if(ov.width!==G.dw||ov.height!==G.dh){ov.width=G.dw;ov.hei
 // and the others get their own small chart under the price chart (RSI, MACD, Stochastic, ATR, OBV, ADX, CCI, Williams %R, MFI, ROC).
 // They are only numbers worked out from the candles. They are not signals. Your choices are saved in this browser (c.ind).
 const IND=(()=>{
-const GN={ov:&quot;On the price chart&quot;,vol:&quot;Volume (at the bottom of the price chart)&quot;,sub:&quot;In a small chart under the prices&quot;};
+const GN={ov:&quot;On the price chart&quot;,vol:&quot;Volume (at the bottom of the price chart)&quot;,sub:&quot;In a small chart under the prices&quot;,agg:&quot;All exchanges together (small charts, crypto coins only)&quot;};
 const T={
  ma:{n:&quot;MA&quot;,g:&quot;ov&quot;,sub:0,p:[20],pn:[&quot;Period&quot;],c:[&quot;#ffd166&quot;]},
  ema:{n:&quot;EMA&quot;,g:&quot;ov&quot;,sub:0,p:[50],pn:[&quot;Period&quot;],c:[&quot;#b388ff&quot;]},
@@ -6401,14 +6402,20 @@ const T={
  cci:{n:&quot;CCI&quot;,g:&quot;sub&quot;,sub:1,p:[20],pn:[&quot;Period&quot;],c:[&quot;#b388ff&quot;],gl:[-100,100]},
  wpr:{n:&quot;Williams %R&quot;,g:&quot;sub&quot;,sub:1,p:[14],pn:[&quot;Period&quot;],c:[&quot;#7dd3fc&quot;],rg:[-100,0],gl:[-80,-20]},
  mfi:{n:&quot;MFI&quot;,g:&quot;sub&quot;,sub:1,p:[14],pn:[&quot;Period&quot;],c:[&quot;#2fd18b&quot;],rg:[0,100],gl:[20,80]},
- roc:{n:&quot;ROC&quot;,g:&quot;sub&quot;,sub:1,p:[12],pn:[&quot;Period&quot;],c:[&quot;#ff8a2a&quot;],gl:[0]}};
-const MAXI=12,MAXSUB=4,CYC=[&quot;#ffd166&quot;,&quot;#b388ff&quot;,&quot;#4cc9f0&quot;,&quot;#ff8a2a&quot;,&quot;#2fd18b&quot;,&quot;#ff5c6c&quot;,&quot;#e6ebf7&quot;,&quot;#7dd3fc&quot;];
+ roc:{n:&quot;ROC&quot;,g:&quot;sub&quot;,sub:1,p:[12],pn:[&quot;Period&quot;],c:[&quot;#ff8a2a&quot;],gl:[0]},
+ // many exchanges added up (chart-agg.js brings the numbers). x: exchanges switched off, u: &quot;usd&quot; to count in $ instead of coins. The colours are up and down
+ aspv:{n:&quot;Spot Volume (all exchanges)&quot;,g:&quot;agg&quot;,sub:1,agg:1,p:[],pn:[],c:[&quot;#2fd18b&quot;,&quot;#ff5c6c&quot;]},
+ ascvd:{n:&quot;Spot CVD (all exchanges)&quot;,g:&quot;agg&quot;,sub:1,agg:1,p:[],pn:[],c:[&quot;#2fd18b&quot;,&quot;#ff5c6c&quot;]},
+ afcvd:{n:&quot;Futures CVD (all exchanges)&quot;,g:&quot;agg&quot;,sub:1,agg:1,p:[],pn:[],c:[&quot;#2fd18b&quot;,&quot;#ff5c6c&quot;]},
+ aoi:{n:&quot;Open Interest (3 exchanges)&quot;,g:&quot;agg&quot;,sub:1,agg:1,p:[],pn:[],c:[&quot;#2fd18b&quot;,&quot;#ff5c6c&quot;]}};
+const MAXI=12,MAXSUB=6,CYC=[&quot;#ffd166&quot;,&quot;#b388ff&quot;,&quot;#4cc9f0&quot;,&quot;#ff8a2a&quot;,&quot;#2fd18b&quot;,&quot;#ff5c6c&quot;,&quot;#e6ebf7&quot;,&quot;#7dd3fc&quot;];
 let L=[],cb=()=>{},seq=0,ck=&quot;&quot;,R={};
 const lim=(t,i,v)=>{const q=(T[t].q||[])[i]||[1,500,0];v=+v;if(!isFinite(v))return T[t].p[i];const m=Math.pow(10,q[2]);return Math.max(q[0],Math.min(q[1],Math.round(v*m)/m))};
 const label=d=>T[d.t].n+(d.p.length?&quot; &quot;+d.p.join(&quot; &quot;):&quot;&quot;);
 function norm(o){if(!o||!T[o.t])return null;const d=T[o.t],p=d.p.map((x,i)=>lim(o.t,i,Array.isArray(o.p)?o.p[i]:x));if(o.t==&quot;macd&quot;&amp;&amp;p[0]>=p[1])p[1]=p[0]+1;
  const r={id:String(o.id||(&quot;i&quot;+(++seq)+Date.now().toString(36))),t:o.t,on:o.on!==false,p,c:d.c.map((x,i)=>HEXC.test((o.c||[])[i])?o.c[i]:x)};
  if(typeof o.h==&quot;number&quot;&amp;&amp;o.h>=.02&amp;&amp;o.h<=.7&amp;&amp;(d.sub||o.t==&quot;vol&quot;))r.h=Math.round(o.h*1e4)/1e4;   // the height you dragged it to: a share of the chart (small charts) or of the price chart (volume)
+ if(d.agg){if(Array.isArray(o.x)&amp;&amp;o.x.length)r.x=o.x.filter(e=>typeof e==&quot;string&quot;&amp;&amp;/^[a-z]{2,12}$/.test(e)).slice(0,20);if(o.u==&quot;usd&quot;)r.u=&quot;usd&quot;}
  return r}
 function setAll(a){let s=0;const q=(Array.isArray(a)?a:[]).map(norm).filter(Boolean);
  if(q.some(x=>x.t==&quot;volma&quot;)&amp;&amp;!q.some(x=>x.t==&quot;vol&quot;))q.unshift(norm({t:&quot;vol&quot;}));   // saved before Volume was an indicator: its Volume MA line needs the bars
@@ -6517,7 +6524,9 @@ function drawVol(c,i0,i1){if(!L.some(x=>x.on&amp;&amp;T[x.t].vol))return;calc();
  for(const d of L){if(!d.on||!T[d.t].vol)continue;const r=R[d.id];if(r&amp;&amp;G.vm)path(c,r.L[0],i0,i1,d.c[0],1.5,v=>G.pe-v/G.vm*G.volH)}c.restore()}
 const nfi=v=>Math.abs(v)>=100?v.toFixed(2):Math.abs(v)>=1?v.toFixed(3):Math.abs(v)>=.01?v.toFixed(5):v.toPrecision(3);
 function drawSub(c,i0,i1,hi){calc();let n=0,acc=G.pe;
- for(const d of subs()){const h=G.subHs[n],ty=acc,r=R[d.id],sp=T[d.t];acc+=h;n++;if(!r)continue;
+ for(const d of subs()){const h=G.subHs[n],ty=acc,sp=T[d.t],r=sp.agg?AGG.get(d):R[d.id];acc+=h;n++;
+  if(sp.agg){const w=aggCols(d);c.save();c.beginPath();c.rect(0,ty,G.pw,h);c.clip();const m=r&amp;&amp;AGG.draw(c,d,r,ty,h,i0,i1,w[0],w[1]);if(!m){c.fillStyle=TH.mut;c.font=&quot;12px system-ui,-apple-system,Segoe UI,sans-serif&quot;;c.textAlign=&quot;center&quot;;c.fillText(AGG.why(d),G.pw/2,ty+h/2+8)}c.restore();if(m)AGG.axis(c,d,r,m,ty,h,w[0],w[1]);continue}
+  if(!r)continue;
   c.save();c.beginPath();c.rect(0,ty,G.pw,h);c.clip();
   c.font=&quot;11px system-ui,-apple-system,Segoe UI,sans-serif&quot;;c.textAlign=&quot;left&quot;;
   const v=a=>a&amp;&amp;a[hi]===a[hi]?a[hi]:null;
@@ -6537,7 +6546,7 @@ function drawSub(c,i0,i1,hi){calc();let n=0,acc=G.pe;
   c.restore();c.fillStyle=TH.mut;c.textAlign=&quot;left&quot;;for(const g of sp.gl||[])c.fillText(String(g),G.pw+6,map(g)+4)}}
 
 // ---- the numbers of one candle (the name of the indicator is in the list at the top left, or over its own small chart)
-function vals(d,i){const r=R[d.id];if(!r)return&quot;&quot;;const g=a=>a&amp;&amp;a[i]===a[i]?a[i]:null;
+function vals(d,i){if(T[d.t].agg){const r=AGG.get(d);return r?AGG.vals(d,r,i):&quot;&quot;}const r=R[d.id];if(!r)return&quot;&quot;;const g=a=>a&amp;&amp;a[i]===a[i]?a[i]:null;
  const vs=r.L.slice(0,d.t==&quot;ichi&quot;?2:99).map(g).filter(x=>x!=null);if(!vs.length)return&quot;&quot;;
  const big=!T[d.t].sub||d.t==&quot;macd&quot;?vs.map(x=>T[d.t].sub?nfi(x):nf(x)):vs.map(x=>x.toFixed(2));
  if(d.t==&quot;macd&quot;){const q=g(r.h);if(q!=null)big.push(nfi(q))}
@@ -6549,7 +6558,7 @@ function text(i){calc();const o=[];
 // one row for every indicator: its name, colour, whether it is shown, its numbers for candle i, and (for a small chart) where that chart starts
 function rows(i){calc();let n=0,acc=G.pe;const pane={};
  for(const d of subs()){pane[d.id]=acc;acc+=G.subHs[n]||0;n++}
- return L.map(d=>({id:d.id,name:label(d),c:d.t==&quot;vol&quot;?volCols()[0]:d.c[0],on:d.on,sub:!!(d.on&amp;&amp;T[d.t].sub&amp;&amp;pane[d.id]!=null),ty:pane[d.id]||0,v:d.on?vals(d,i):&quot;&quot;}))}
+ return L.map(d=>({id:d.id,name:label(d),c:d.t==&quot;vol&quot;?volCols()[0]:T[d.t].agg?TH.tx:d.c[0],on:d.on,sub:!!(d.on&amp;&amp;T[d.t].sub&amp;&amp;pane[d.id]!=null),ty:pane[d.id]||0,v:d.on?vals(d,i):&quot;&quot;}))}
 
 // ---- changes made in the panel
 const nOv=()=>L.filter(x=>!T[x.t].sub).length;
@@ -6559,12 +6568,15 @@ const volInd=()=>L.find(x=>x.on&amp;&amp;x.t==&quot;vol&quot;)||null;
 function setH(id,f){const d=get(id);if(d&amp;&amp;f>0)d.h=Math.round(Math.max(.02,Math.min(.7,f))*1e4)/1e4}
 function resetH(){let n=0;for(const d of L)if(d.h!=null){delete d.h;n++}if(n){save();cb()}return n}
 // the two colours of the volume bars: a colour that was never changed follows the candle colours
+const aggCols=d=>[d.c[0]==T.vol.c[0]?AP.up:d.c[0],d.c[1]==T.vol.c[1]?AP.dn:d.c[1]];
 const volCols=()=>{const d=L.find(x=>x.on&amp;&amp;x.t==&quot;vol&quot;),c=d?d.c:T.vol.c;return[c[0]==T.vol.c[0]?AP.up:c[0],c[1]==T.vol.c[1]?AP.dn:c[1]]};
 function add(t){if(!T[t])return&quot;&quot;;
  if((t==&quot;vol&quot;||t==&quot;volma&quot;)&amp;&amp;G.fmt&amp;&amp;G.fmt.novol)return&quot;This chart has no volume, so there are no volume bars to show.&quot;;
  if(t==&quot;vol&quot;&amp;&amp;L.some(x=>x.t==&quot;vol&quot;))return&quot;Volume is already on the chart.&quot;;
  if(t==&quot;volma&quot;&amp;&amp;!L.some(x=>x.t==&quot;vol&quot;)){const m=add(&quot;vol&quot;);if(m)return m}   // the Volume MA is a line on the volume bars, so the bars come first
  if(L.length>=MAXI)return&quot;You can add up to &quot;+MAXI+&quot; indicators. Remove one first.&quot;;
+ if(T[t].agg&amp;&amp;G.fmt)return&quot;This works on coins. It is not available on the market charts (TOTAL, BTC.D ...).&quot;;
+ if(T[t].agg&amp;&amp;L.some(x=>x.t==t))return T[t].n+&quot; is already on the chart.&quot;;
  if(T[t].sub&amp;&amp;subs().length>=MAXSUB)return&quot;You can show up to &quot;+MAXSUB+&quot; small charts at once. Hide or remove one first.&quot;;
  const d=norm({t});
  if(!T[t].sub&amp;&amp;!T[t].vol&amp;&amp;T[t].c.length==1)d.c[0]=CYC[nOv()%CYC.length];   // (the Volume MA keeps its own blue, like TradingView)
@@ -6575,8 +6587,11 @@ const get=id=>L.find(x=>x.id==id);
 function remove(id){const d=get(id);L=L.filter(x=>x.id!=id&amp;&amp;!(d&amp;&amp;d.t==&quot;vol&quot;&amp;&amp;x.t==&quot;volma&quot;));save();ck=&quot;&quot;;cb()}   // taking the bars away takes their Volume MA line with them
 function toggle(id){const d=get(id);if(!d)return&quot;&quot;;if(!d.on&amp;&amp;T[d.t].sub&amp;&amp;subs().length>=MAXSUB)return&quot;You can show up to &quot;+MAXSUB+&quot; small charts at once. Hide or remove one first.&quot;;d.on=!d.on;save();ck=&quot;&quot;;cb();return&quot;&quot;}
 function setP(id,i,v){const d=get(id);if(!d)return;d.p[i]=lim(d.t,i,v);if(d.t==&quot;macd&quot;&amp;&amp;d.p[0]>=d.p[1])d.p[1]=d.p[0]+1;save();ck=&quot;&quot;;cb()}
+// the indicators with all exchanges: one exchange on or off, and coins or $
+function setX(id,ex){const d=get(id);if(!d||!T[d.t].agg)return&quot;&quot;;const all=AGG.LS[AGG.KIND[d.t]];let x=(d.x||[]).filter(e=>all.includes(e));if(x.includes(ex))x=x.filter(e=>e!=ex);else{if(x.length>=all.length-1)return&quot;At least one exchange has to stay on.&quot;;x.push(ex)}if(x.length)d.x=x;else delete d.x;save();ck=&quot;&quot;;cb();return&quot;&quot;}
+function setU(id,u){const d=get(id);if(!d||!T[d.t].agg)return;if(u==&quot;usd&quot;)d.u=&quot;usd&quot;;else delete d.u;save();ck=&quot;&quot;;cb()}
 function setC(id,i,v){const d=get(id);if(!d||!HEXC.test(v))return;d.c[i]=v;save();cb()}
-return{T,GN,label,list:()=>L,subs,hasVol,volInd,volCols,setH,resetH,persist:save,any:()=>L.some(x=>x.on&amp;&amp;!T[x.t].vol)||L.some(x=>x.on&amp;&amp;T[x.t].vol),drawMain,drawSub,drawVol,text,rows,add,remove,toggle,setP,setC,lim,setAll:a=>{setAll(a);save();cb()},on:f=>{cb=f}}})();
+return{T,GN,label,list:()=>L,subs,hasVol,volInd,volCols,aggCols,setX,setU,setH,resetH,persist:save,any:()=>L.some(x=>x.on&amp;&amp;!T[x.t].vol)||L.some(x=>x.on&amp;&amp;T[x.t].vol),drawMain,drawSub,drawVol,text,rows,add,remove,toggle,setP,setC,lim,setAll:a=>{setAll(a);save();cb()},on:f=>{cb=f}}})();
 </script>
 <script>// Tracelyt Technical Analysis: more drawing tools. Each tool is a short description: how many points it has, how it is drawn and where a click counts as a hit.
 // chart-draw.js (DR) places the points, keeps them, moves them, saves them and calls draw() here. A point is {t: time, p: price}.
@@ -8283,11 +8298,20 @@ function dcmDo(a){const id=DCM;if(!id||!DR.find(id))return;
 
 // ================= settings window of one indicator (gear in the list on the chart) =================
 let INID=null,INTAB=&quot;in&quot;;
-const ICN={macd:[&quot;MACD line&quot;,&quot;Signal line&quot;],stoch:[&quot;%K line&quot;,&quot;%D line&quot;],adx:[&quot;ADX&quot;,&quot;+DI&quot;,&quot;−DI&quot;],st:[&quot;Up trend&quot;,&quot;Down trend&quot;],ichi:[&quot;Tenkan-sen&quot;,&quot;Kijun-sen&quot;,&quot;Senkou span A&quot;,&quot;Senkou span B&quot;,&quot;Chikou span&quot;],vol:[&quot;Volume on up candles&quot;,&quot;Volume on down candles&quot;]};
+const ICN={macd:[&quot;MACD line&quot;,&quot;Signal line&quot;],stoch:[&quot;%K line&quot;,&quot;%D line&quot;],adx:[&quot;ADX&quot;,&quot;+DI&quot;,&quot;−DI&quot;],st:[&quot;Up trend&quot;,&quot;Down trend&quot;],ichi:[&quot;Tenkan-sen&quot;,&quot;Kijun-sen&quot;,&quot;Senkou span A&quot;,&quot;Senkou span B&quot;,&quot;Chikou span&quot;],vol:[&quot;Volume on up candles&quot;,&quot;Volume on down candles&quot;],aspv:[&quot;Up candles&quot;,&quot;Down candles&quot;],ascvd:[&quot;Up (more buying)&quot;,&quot;Down (more selling)&quot;],afcvd:[&quot;Up (more buying)&quot;,&quot;Down (more selling)&quot;],aoi:[&quot;Open interest went up&quot;,&quot;Open interest went down&quot;]};
+const AGNOTE={
+ aspv:&quot;The spot volume of all these exchanges added up. The colour is the colour of the price candle.&quot;,
+ ascvd:&quot;Spot CVD: what market buyers bought minus what market sellers sold, added up from the first candle on the chart. The history is Binance only, because only Binance gives it. The other exchanges are counted live from the moment you open the chart: a dotted orange line marks the first candle with them.&quot;,
+ afcvd:&quot;Futures CVD: what market buyers bought minus what market sellers sold, added up from the first candle on the chart. The history is Binance, plus the last part from Gate and Bitget. The other exchanges are counted live from the moment you open the chart: a dotted orange line marks the first candle with them. A coin that is not listed on an exchange simply adds nothing.&quot;,
+ aoi:&quot;All open futures positions on these exchanges added up. About the last 30 days, in steps of 5 minutes or more.&quot;};
+const agDot=d=>AGG.LS[AGG.KIND[d.t]].map(e=>`<button class=&quot;chip agx ${(d.x||[]).includes(e)?&quot;&quot;:&quot;on&quot;}&quot; data-agx=&quot;${e}&quot;><i data-ags=&quot;${e}&quot;></i>${esc(AGG.NM[e])}</button>`).join(&quot;&quot;);
+function agSync(){if(!MDL||MDL.k!=&quot;in&quot;||!INID)return;const d=IND.list().find(x=>x.id==INID);if(!d||!IND.T[d.t].agg)return;$(&quot;mbx&quot;).querySelectorAll(&quot;[data-ags]&quot;).forEach(i=>{const s=(d.x||[]).includes(i.dataset.ags)?&quot;no&quot;:AGG.state(d,i.dataset.ags);i.className=s;i.parentNode.title=s==&quot;on&quot;?&quot;Numbers are coming in&quot;:s==&quot;off&quot;?&quot;Cannot be reached from your connection&quot;:s==&quot;no&quot;?&quot;Switched off&quot;:&quot;Nothing yet (or this coin is not there)&quot;})}
+setInterval(agSync,1000);
 function inBody(d,t){const T=IND.T[d.t];
+ if(t==&quot;in&quot;&amp;&amp;T.agg){setTimeout(agSync,0);return row(&quot;Count in&quot;,`<span class=&quot;agu&quot;><button class=&quot;chip ${d.u==&quot;usd&quot;?&quot;&quot;:&quot;on&quot;}&quot; data-agu=&quot;coin&quot;>Coins</button> <button class=&quot;chip ${d.u==&quot;usd&quot;?&quot;on&quot;:&quot;&quot;}&quot; data-agu=&quot;usd&quot;>US dollars</button></span>`)+`<div class=&quot;agl&quot;>${agDot(d)}</div><p class=&quot;note&quot;>Click an exchange to switch it off or on. A green dot means its numbers are coming in.</p><p class=&quot;note&quot;>${AGNOTE[d.t]}</p>`}
  if(t==&quot;in&quot;){if(!T.p.length)return`<p class=&quot;note&quot;>${esc(T.n)} has no numbers to change.</p>`;
   return d.p.map((v,i)=>{const q=(T.q||[])[i]||[1,500,0];return row(T.pn[i],`<input type=&quot;number&quot; data-ip=&quot;${i}&quot; value=&quot;${v}&quot; min=&quot;${q[0]}&quot; max=&quot;${q[1]}&quot; step=&quot;${q[2]?Math.pow(10,-q[2]):1}&quot;>`)}).join(&quot;&quot;)}
- const nm=ICN[d.t]||(d.c.length>1?d.c.map((x,i)=>&quot;Line &quot;+(i+1)):[&quot;Line colour&quot;]),cols=d.t==&quot;vol&quot;?IND.volCols():d.c;
+ const nm=ICN[d.t]||(d.c.length>1?d.c.map((x,i)=>&quot;Line &quot;+(i+1)):[&quot;Line colour&quot;]),cols=d.t==&quot;vol&quot;?IND.volCols():T.agg?IND.aggCols(d):d.c;
  return nm.slice(0,d.c.length).map((n,i)=>row(n,`<input type=&quot;color&quot; data-ic=&quot;${i}&quot; value=&quot;${cols[i]}&quot;>`)).join(&quot;&quot;)+`<p class=&quot;note&quot;>These are only numbers worked out from the candles. They are not signals.</p>`}
 function inOpen(id,tab){const d=IND.list().find(x=>x.id==id);if(!d)return;INID=id;if(tab)INTAB=tab;
  const T=IND.T[d.t],tabs=[[&quot;in&quot;,&quot;Inputs&quot;],[&quot;st&quot;,&quot;Style&quot;]];
@@ -8295,6 +8319,7 @@ function inOpen(id,tab){const d=IND.list().find(x=>x.id==id);if(!d)return;INID=i
 function inClick(e){const b=e.target.closest(&quot;button&quot;);if(!b||!INID)return;const d=b.dataset;
  if(d.mx){mdlClose();return}
  if(d.int){INTAB=d.int;inOpen(INID);return}
+ if(d.agx){const m=IND.setX(INID,d.agx);if(m)toast(m);inOpen(INID);return}if(d.agu){IND.setU(INID,d.agu);inOpen(INID);return}
  if(d.inx==&quot;del&quot;){IND.remove(INID);mdlClose()}else if(d.inx==&quot;tog&quot;){const m=IND.toggle(INID);if(m)toast(m);else inOpen(INID)}}
 function inInput(e){const i=e.target,id=INID,d=id&amp;&amp;IND.list().find(x=>x.id==id);if(!d)return;
  if(i.dataset.ip!=null){if(e.type==&quot;input&quot;||i.value===&quot;&quot;)return;const n=+i.dataset.ip;IND.setP(id,n,i.value);i.value=d.p[n];const h=$(&quot;mbx&quot;).querySelector(&quot;.mh b&quot;);if(h)h.textContent=IND.label(d)}
@@ -8792,6 +8817,139 @@ sdEvents();tdEvents();
 window.EX={SRCS,EXN,EXO,SUP,ok,exOf,tyOf,isFut,srcName,lbl,split,bq,k,tfOk,nearTf,poll,live,price,list,ticks,tick,openSearch:sdOpen,openTf:tdOpen,typed,tfParse,mk,AD};
 })();
 </script>
+<script>// ================= All exchanges together: spot volume, spot CVD, futures CVD and open interest for the coin on the chart =================
+// CVD needs to know who was the active side of every trade, the buyer or the seller. Only a few exchanges give that for the past:
+//   Binance (inside its candles, spot and futures), Gate (futures, about 1000 steps) and Bitget (futures, about 30 steps). That part is exact.
+// The others send every trade live, with its side, so they are counted from the moment the chart is open. A dotted line marks where that starts. Nothing is guessed.
+// Open interest: Binance, Bybit and Gate, with their history (about 30 days).
+const AGG=(()=>{
+&quot;use strict&quot;;
+const NM={binance:&quot;Binance&quot;,okx:&quot;OKX&quot;,bybit:&quot;Bybit&quot;,coinbase:&quot;Coinbase&quot;,bitfinex:&quot;Bitfinex&quot;,kraken:&quot;Kraken&quot;,bitstamp:&quot;Bitstamp&quot;,cryptocom:&quot;Crypto.com&quot;,deribit:&quot;Deribit&quot;,dydx:&quot;dYdX&quot;,bitmex:&quot;Bitmex&quot;,htx:&quot;HTX&quot;,bitget:&quot;Bitget&quot;,coinex:&quot;CoinEx&quot;,bitunix:&quot;Bitunix&quot;,gate:&quot;Gate&quot;,mexc:&quot;MEXC&quot;,hyperliquid:&quot;Hyperliquid&quot;,whitebit:&quot;WhiteBIT&quot;};
+const LS={spot:[&quot;binance&quot;,&quot;okx&quot;,&quot;bybit&quot;,&quot;coinbase&quot;,&quot;bitfinex&quot;,&quot;kraken&quot;,&quot;bitstamp&quot;,&quot;cryptocom&quot;],fut:[&quot;binance&quot;,&quot;bybit&quot;,&quot;okx&quot;,&quot;deribit&quot;,&quot;bitfinex&quot;,&quot;dydx&quot;,&quot;bitmex&quot;,&quot;htx&quot;,&quot;kraken&quot;,&quot;bitget&quot;,&quot;coinex&quot;,&quot;cryptocom&quot;,&quot;bitunix&quot;,&quot;gate&quot;,&quot;mexc&quot;,&quot;hyperliquid&quot;,&quot;whitebit&quot;],oi:[&quot;binance&quot;,&quot;bybit&quot;,&quot;gate&quot;]};
+const KIND={aspv:&quot;spot&quot;,ascvd:&quot;spot&quot;,afcvd:&quot;fut&quot;,aoi:&quot;oi&quot;},isA=t=>!!KIND[t];
+const J=async u=>{const r=await fetch(u);if(!r.ok){const e=Error(&quot;HTTP &quot;+r.status);e.st=r.status;throw e}return r.json()};
+const core=b=>b.replace(/^(1000000|1000|1M)(?=[A-Z]{2})/,&quot;&quot;);
+const js=JSON.stringify;
+// ---------- live trades. sub(C): what to send for coin C. on(message, put): put(time ms, price, size, taker bought). ct: size of one contract, where the exchange counts in contracts ----------
+const CT={okx:{},mexc:{}};   // OKX: open interest in coins / in contracts. MEXC: 24 h value / contracts / price, which is always a power of ten
+const many=(C,f)=>[C,&quot;1000&quot;+C].map(f);
+const X={
+ spot:{
+  okx:{u:&quot;wss://ws.okx.com/ws/v5/public&quot;,ping:()=>&quot;ping&quot;,sub:C=>[{op:&quot;subscribe&quot;,args:[{channel:&quot;trades&quot;,instId:C+&quot;-USDT&quot;}]}],on(d,p){for(const x of d.data||[])if(x.px)p(+x.ts,+x.px,+x.sz,x.side==&quot;buy&quot;)}},
+  bybit:{u:&quot;wss://stream.bybit.com/v5/public/spot&quot;,ping:()=>'{&quot;op&quot;:&quot;ping&quot;}',sub:C=>[{op:&quot;subscribe&quot;,args:[&quot;publicTrade.&quot;+C+&quot;USDT&quot;]}],on(d,p){if(d.topic)for(const x of d.data)p(+x.T,+x.p,+x.v,x.S==&quot;Buy&quot;)}},
+  coinbase:{u:&quot;wss://ws-feed.exchange.coinbase.com&quot;,sub:C=>[{type:&quot;subscribe&quot;,product_ids:[C+&quot;-USD&quot;],channels:[&quot;matches&quot;,&quot;heartbeat&quot;]}],on(d,p){if(d.type==&quot;match&quot;)p(Date.parse(d.time),+d.price,+d.size,d.side==&quot;sell&quot;)}},   // Coinbase names the side of the waiting order
+  bitfinex:{u:&quot;wss://api-pub.bitfinex.com/ws/2&quot;,sub:C=>[{event:&quot;subscribe&quot;,channel:&quot;trades&quot;,symbol:&quot;t&quot;+(C.length>3?C+&quot;:&quot;:C)+&quot;USD&quot;}],on(d,p){if(Array.isArray(d)&amp;&amp;d[1]==&quot;te&quot;)p(+d[2][1],+d[2][3],Math.abs(d[2][2]),d[2][2]>0)}},
+  kraken:{u:&quot;wss://ws.kraken.com/v2&quot;,sub:C=>[{method:&quot;subscribe&quot;,params:{channel:&quot;trade&quot;,symbol:[C+&quot;/USD&quot;],snapshot:false}}],on(d,p){if(d.channel==&quot;trade&quot;)for(const x of d.data)p(Date.parse(x.timestamp),+x.price,+x.qty,x.side==&quot;buy&quot;)}},
+  bitstamp:{u:&quot;wss://ws.bitstamp.net&quot;,sub:C=>[{event:&quot;bts:subscribe&quot;,data:{channel:&quot;live_trades_&quot;+C.toLowerCase()+&quot;usd&quot;}}],on(d,p){if(d.event==&quot;trade&quot;)p(Math.floor(d.data.microtimestamp/1e3),+d.data.price,+d.data.amount,d.data.type===0)}},
+  cryptocom:{u:&quot;wss://stream.crypto.com/exchange/v1/market&quot;,sub:C=>[{id:1,method:&quot;subscribe&quot;,params:{channels:[&quot;trade.&quot;+C+&quot;_USD&quot;]}},{id:2,method:&quot;subscribe&quot;,params:{channels:[&quot;trade.&quot;+C+&quot;_USDT&quot;]}}],on(d,p,w){if(d.method==&quot;public/heartbeat&quot;){w.send(js({id:d.id,method:&quot;public/respond-heartbeat&quot;}));return}if(d.result&amp;&amp;d.result.channel==&quot;trade&quot;)for(const x of d.result.data)p(+x.t,+x.p,+x.q,/buy/i.test(x.s))}}},
+ fut:{
+  okx:{u:&quot;wss://ws.okx.com/ws/v5/public&quot;,ping:()=>&quot;ping&quot;,sub:C=>[{op:&quot;subscribe&quot;,args:[{channel:&quot;open-interest&quot;,instId:C+&quot;-USDT-SWAP&quot;}]},{op:&quot;subscribe&quot;,args:[{channel:&quot;trades&quot;,instId:C+&quot;-USDT-SWAP&quot;}]}],on(d,p){if(!d.data||!d.arg)return;if(d.arg.channel==&quot;open-interest&quot;){for(const x of d.data)if(x.oi>0&amp;&amp;x.oiCcy>0)CT.okx[x.instId]=+(x.oiCcy/x.oi).toPrecision(6);return}for(const x of d.data){const m=CT.okx[x.instId];if(m)p(+x.ts,+x.px,x.sz*m,x.side==&quot;buy&quot;)}}},
+  bybit:{u:&quot;wss://stream.bybit.com/v5/public/linear&quot;,ping:()=>'{&quot;op&quot;:&quot;ping&quot;}',sub:C=>many(C,c=>({op:&quot;subscribe&quot;,args:[&quot;publicTrade.&quot;+c+&quot;USDT&quot;]})),on(d,p){if(d.topic)for(const x of d.data)p(+x.T,+x.p,+x.v,x.S==&quot;Buy&quot;)}},
+  deribit:{u:&quot;wss://www.deribit.com/ws/api/v2&quot;,ping:()=>js({jsonrpc:&quot;2.0&quot;,id:9,method:&quot;public/test&quot;}),sub:C=>[C+&quot;-PERPETUAL&quot;,C+&quot;_USDC-PERPETUAL&quot;].map((c,i)=>({jsonrpc:&quot;2.0&quot;,id:i+1,method:&quot;public/subscribe&quot;,params:{channels:[&quot;trades.&quot;+c+&quot;.100ms&quot;]}})),on(d,p){if(d.params&amp;&amp;Array.isArray(d.params.data))for(const x of d.params.data)p(+x.timestamp,+x.price,/_USDC/.test(x.instrument_name)?+x.amount:x.amount/x.price,x.direction==&quot;buy&quot;)}},
+  bitfinex:{u:&quot;wss://api-pub.bitfinex.com/ws/2&quot;,sub:C=>[{event:&quot;subscribe&quot;,channel:&quot;trades&quot;,symbol:&quot;t&quot;+C+&quot;F0:USTF0&quot;}],on(d,p){if(Array.isArray(d)&amp;&amp;d[1]==&quot;te&quot;)p(+d[2][1],+d[2][3],Math.abs(d[2][2]),d[2][2]>0)}},
+  dydx:{u:&quot;wss://indexer.dydx.trade/v4/ws&quot;,sub:C=>[{type:&quot;subscribe&quot;,channel:&quot;v4_trades&quot;,id:C+&quot;-USD&quot;}],on(d,p){if(d.type==&quot;channel_data&quot;||d.type==&quot;channel_batch_data&quot;)for(const c of[].concat(d.contents))for(const x of c.trades||[])p(Date.parse(x.createdAt),+x.price,+x.size,x.side==&quot;BUY&quot;)}},
+  bitmex:{u:&quot;wss://ws.bitmex.com/realtime&quot;,ping:()=>&quot;ping&quot;,sub:C=>[{op:&quot;subscribe&quot;,args:[&quot;trade:&quot;+(C==&quot;BTC&quot;?&quot;XBT&quot;:C)+&quot;USDT&quot;]}],on(d,p){if(d.table==&quot;trade&quot;&amp;&amp;d.action==&quot;insert&quot;)for(const x of d.data)if(+x.foreignNotional>0)p(Date.parse(x.timestamp),+x.price,x.foreignNotional/x.price,x.side==&quot;Buy&quot;)}},
+  htx:{u:&quot;wss://api.hbdm.com/linear-swap-ws&quot;,gz:1,sub:C=>[{sub:&quot;market.&quot;+C+&quot;-USDT.trade.detail&quot;,id:&quot;1&quot;}],on(d,p,w){if(d.ping){w.send(js({pong:d.ping}));return}if(d.tick&amp;&amp;d.tick.data)for(const x of d.tick.data)p(+x.ts,+x.price,+x.quantity||0,x.direction==&quot;buy&quot;)}},
+  kraken:{u:&quot;wss://futures.kraken.com/ws/v1&quot;,sub:C=>[{event:&quot;subscribe&quot;,feed:&quot;trade&quot;,product_ids:[&quot;PF_&quot;+(C==&quot;BTC&quot;?&quot;XBT&quot;:C)+&quot;USD&quot;]}],on(d,p){if(d.feed==&quot;trade&quot;&amp;&amp;d.price)p(+d.time,+d.price,+d.qty,d.side==&quot;buy&quot;)}},
+  bitget:{u:&quot;wss://ws.bitget.com/v2/ws/public&quot;,ping:()=>&quot;ping&quot;,sub:C=>many(C,c=>({op:&quot;subscribe&quot;,args:[{instType:&quot;USDT-FUTURES&quot;,channel:&quot;trade&quot;,instId:c+&quot;USDT&quot;}]})),on(d,p){if(d.action==&quot;update&quot;)for(const x of d.data)p(+x.ts,+x.price,+x.size,x.side==&quot;buy&quot;)}},
+  coinex:{u:&quot;wss://socket.coinex.com/v2/futures&quot;,gz:1,ping:()=>js({method:&quot;server.ping&quot;,params:{},id:3}),sub:C=>[{method:&quot;deals.subscribe&quot;,params:{market_list:[C+&quot;USDT&quot;]},id:1}],on(d,p){if(d.method==&quot;deals.update&quot;)for(const x of d.data.deal_list)p(+x.created_at,+x.price,+x.amount,x.side==&quot;buy&quot;)}},
+  cryptocom:{u:&quot;wss://stream.crypto.com/exchange/v1/market&quot;,sub:C=>[{id:1,method:&quot;subscribe&quot;,params:{channels:[&quot;trade.&quot;+C+&quot;USD-PERP&quot;]}}],on(d,p,w){X.spot.cryptocom.on(d,p,w)}},
+  bitunix:{u:&quot;wss://fapi.bitunix.com/public/&quot;,ping:()=>js({op:&quot;ping&quot;,ping:Math.floor(Date.now()/1e3)}),sub:C=>[{op:&quot;subscribe&quot;,args:[{symbol:C+&quot;USDT&quot;,ch:&quot;trade&quot;}]}],on(d,p){if(d.ch==&quot;trade&quot;)for(const x of d.data)p(+d.ts||Date.now(),+x.p,+x.v,x.s==&quot;buy&quot;)}},
+  gate:{u:&quot;wss://fx-ws.gateio.ws/v4/ws/usdt&quot;,ping:()=>js({time:Math.floor(Date.now()/1e3),channel:&quot;futures.ping&quot;}),sub:C=>[{time:Math.floor(Date.now()/1e3),channel:&quot;futures.trades&quot;,event:&quot;subscribe&quot;,payload:[C+&quot;_USDT&quot;]}],on(d,p){const m=D&amp;&amp;D.gm;if(d.event==&quot;update&quot;&amp;&amp;d.channel==&quot;futures.trades&quot;&amp;&amp;m)for(const x of d.result)p(+x.create_time_ms,+x.price,Math.abs(x.size)*m,x.size>0)}},
+  mexc:{u:&quot;wss://contract.mexc.com/edge&quot;,ping:()=>'{&quot;method&quot;:&quot;ping&quot;}',sub:C=>[{method:&quot;sub.ticker&quot;,param:{symbol:C+&quot;_USDT&quot;}},{method:&quot;sub.deal&quot;,param:{symbol:C+&quot;_USDT&quot;}}],on(d,p){if(d.channel==&quot;push.ticker&quot;||d.data&amp;&amp;d.data.volume24){const x=d.data,l=Math.log10(x.amount24/x.volume24/((+x.high24Price+ +x.lower24Price)/2)),z=Math.round(l);if(Math.abs(l-z)<.2)CT.mexc[x.symbol]=Math.pow(10,z);return}const m=CT.mexc[d.symbol];if(d.channel==&quot;push.deal&quot;&amp;&amp;m)for(const x of[].concat(d.data))p(+x.t,+x.p,x.v*m,x.T==1)}},
+  hyperliquid:{u:&quot;wss://api.hyperliquid.xyz/ws&quot;,ping:()=>'{&quot;method&quot;:&quot;ping&quot;}',sub:C=>[C,&quot;k&quot;+C].map(c=>({method:&quot;subscribe&quot;,subscription:{type:&quot;trades&quot;,coin:c}})),on(d,p){if(d.channel==&quot;trades&quot;)for(const x of d.data)p(+x.time,+x.px,+x.sz,x.side==&quot;B&quot;)}},
+  whitebit:{u:&quot;wss://api.whitebit.com/ws&quot;,ping:()=>js({id:0,method:&quot;ping&quot;,params:[]}),sub:C=>[{id:1,method:&quot;trades_subscribe&quot;,params:[C+&quot;_PERP&quot;]}],on(d,p){if(d.method==&quot;trades_update&quot;)for(const x of d.params[1])p(Math.floor(x.time*1e3),+x.price,+x.amount,x.type==&quot;buy&quot;)}}}};
+// ---------- the state of one coin and one candle size ----------
+let D=null,ver=0,need={},socks={},st={};   // st[&quot;fut:okx&quot;]={s:&quot;on&quot;|&quot;wait&quot;|&quot;off&quot;, n: trades}
+const LV={};   // LV[coin][&quot;fut:okx&quot;]=Map(minute -> [bought $, sold $, bought coins, sold coins]); kept while the page is open, also when you look at another coin or candle size
+const MINS=6e4;
+function unGz(b){return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream(&quot;gzip&quot;))).text()}
+// the same ticker can be another coin on another exchange, and a feed can hold an old price: a trade at less than half or more than double the price on the chart is left out.
+// (not tighter: on some days one coin really has very different prices, INIT was 0.19 on Binance futures and 0.25 on Binance spot.) Gives how many coins one unit is: 1, 1000 ...
+function fits(px){const q=D;if(!q||!K.length||!(px>0))return 0;const r=px/(K[K.length-1].c/q.m);return[1,1e3,1e6].find(m=>r/m>.5&amp;&amp;r/m<2)||0}
+function put(C,key,t0,t,px,sz,buy){const v=px*sz;if(!(v>0)||!isFinite(v)||t<t0-1500||!D||D.C!=C)return;const f=fits(px);if(!f)return;const a=LV[C]||(LV[C]={}),m=a[key]||(a[key]=new Map()),k=Math.floor(t/MINS),q=m.get(k)||[0,0,0,0];q[buy?0:1]+=v;q[buy?2:3]+=sz*f;m.set(k,q);const s=st[key];if(s){s.n++;s.s=&quot;on&quot;}ver++}
+function open(kind,ex,C){const key=kind+&quot;:&quot;+ex,x=X[kind][ex],o={dead:0,tries:0},s=st[key]={s:&quot;wait&quot;,n:0};socks[key]=o;
+ const go=()=>{if(o.dead)return;let w;try{w=new WebSocket(x.u)}catch(e){s.s=&quot;off&quot;;return}o.w=w;if(x.gz)w.binaryType=&quot;arraybuffer&quot;;let ok=0;const t0=Date.now();
+  const got=t=>{let d;try{d=JSON.parse(t)}catch(e){return}try{x.on(d,(tt,p,z,b)=>put(C,key,t0,tt,p,z,b),w)}catch(e){}};
+  w.onopen=()=>{ok=1;o.tries=0;if(s.s==&quot;off&quot;)s.s=&quot;wait&quot;;try{for(const m of x.sub(C))w.send(js(m))}catch(e){}if(x.ping)o.p=setInterval(()=>{try{w.send(x.ping())}catch(e){}},18000)};
+  w.onmessage=e=>{if(o.dead)return;if(typeof e.data==&quot;string&quot;)got(e.data);else unGz(e.data).then(got,()=>{})};
+  w.onclose=()=>{clearInterval(o.p);if(o.dead)return;if(!ok)s.s=&quot;off&quot;;o.tries++;if(!ok&amp;&amp;o.tries>=3){ver++;return}o.t=setTimeout(go,Math.min(60000,4000*o.tries))}};go()}
+function shut(key){const o=socks[key];if(!o)return;o.dead=1;clearTimeout(o.t);clearInterval(o.p);try{o.w.onclose=null;o.w.close()}catch(e){}delete socks[key];delete st[key]}
+// ---------- history ----------
+const BF=&quot;https://fapi.binance.com&quot;,HS=[&quot;https://data-api.binance.vision/api/v3&quot;,&quot;https://api.binance.com/api/v3&quot;],GTF={&quot;5m&quot;:1,&quot;15m&quot;:1,&quot;30m&quot;:1,&quot;1h&quot;:1,&quot;4h&quot;:1,&quot;1d&quot;:1},OTF={&quot;5m&quot;:1,&quot;15m&quot;:1,&quot;30m&quot;:1,&quot;1h&quot;:1,&quot;2h&quot;:1,&quot;4h&quot;:1,&quot;6h&quot;:1,&quot;12h&quot;:1,&quot;1d&quot;:1};
+// Binance candles carry the $ value and the $ value that takers bought. Asked from the first candle on the chart to now; more is asked when older candles are loaded
+async function binK(kind,q){const S=[...new Set([sel.src==kind?sel.sym:q.C+&quot;USDT&quot;,q.C+&quot;USDT&quot;,&quot;1000&quot;+q.C+&quot;USDT&quot;,(kind==&quot;spot&quot;?&quot;1M&quot;:&quot;1000000&quot;)+q.C+&quot;USDT&quot;])],L=kind==&quot;spot&quot;?1000:1500,H=q.h[kind+&quot;:binance&quot;]||(q.h[kind+&quot;:binance&quot;]=new Map());
+ let end=q.lo[kind]?q.lo[kind]-1:0;for(let p=0;p<8;p++){let a=null;const syms=q.sy[kind]?[q.sy[kind]]:S;for(const s of syms){try{a=kind==&quot;spot&quot;?await J(HS[0]+&quot;/klines?symbol=&quot;+s+&quot;&amp;interval=&quot;+q.tf+&quot;&amp;limit=&quot;+L+(end?&quot;&amp;endTime=&quot;+end:&quot;&quot;)).catch(e=>{if(e.st==400||banLeft()>0)throw e;return J(HS[1]+&quot;/klines?symbol=&quot;+s+&quot;&amp;interval=&quot;+q.tf+&quot;&amp;limit=&quot;+L+(end?&quot;&amp;endTime=&quot;+end:&quot;&quot;))}):await J(BF+&quot;/fapi/v1/klines?symbol=&quot;+s+&quot;&amp;interval=&quot;+q.tf+&quot;&amp;limit=&quot;+L+(end?&quot;&amp;endTime=&quot;+end:&quot;&quot;));if(a.length&amp;&amp;!q.sy[kind]&amp;&amp;!fits(+a[a.length-1][4])&amp;&amp;!end){a=null;continue}q.sy[kind]=s;break}catch(e){if(e.st!=400)throw e}}
+  if(q!==D)return;if(!a){st[kind+&quot;:binance&quot;]={s:&quot;none&quot;,n:0};ver++;return}
+  if(!a.length)break;const mf=mul(q,q.sy[kind]);for(const x of a)H.set(+x[0],[+x[10],Math.max(0,x[7]-x[10]),x[9]*mf,Math.max(0,x[5]-x[9])*mf]);q.lo[kind]=+a[0][0];end=q.lo[kind]-1;st[kind+&quot;:binance&quot;]={s:&quot;on&quot;,n:1};ver++;paint();if(a.length<L||q.lo[kind]<=K[0].t)break}}
+async function gateH(q){if(!q.gm){const c=await J(&quot;https://api.gateio.ws/api/v4/futures/usdt/contracts/&quot;+q.C+&quot;_USDT&quot;).catch(()=>null);if(!c||q!==D)return;q.gm=fits(+c.mark_price)?+c.quanto_multiplier||0:0}if(!q.gm)return;
+ if(!GTF[q.tf])return;const a=await J(&quot;https://api.gateio.ws/api/v4/futures/usdt/contract_stats?contract=&quot;+q.C+&quot;_USDT&amp;interval=&quot;+q.tf+&quot;&amp;limit=1000&quot;);if(q!==D||!Array.isArray(a))return;const H=q.h[&quot;fut:gate&quot;]=new Map(),O=q.oi.gate=new Map(),ms=TFMS[q.tf];
+ for(const x of a){const t=x.time*1e3,p=+x.mark_price,m=q.gm*p;if(!(p>0))continue;if(t+ms<=Date.now())H.set(t,[x.long_taker_size*m,x.short_taker_size*m,x.long_taker_size*q.gm/q.m,x.short_taker_size*q.gm/q.m]);O.set(t,[+x.open_interest_usd||x.open_interest*m,x.open_interest*q.gm/q.m])}ver++;paint()}
+async function bitgetH(q){if(!OTF[q.tf])return;for(const s of many(q.C,c=>c+&quot;USDT&quot;)){const j=await J(&quot;https://api.bitget.com/api/v2/mix/market/taker-buy-sell?symbol=&quot;+s+&quot;&amp;period=&quot;+q.tf).catch(()=>null);if(q!==D)return;if(!j||j.code!==&quot;00000&quot;||!j.data||!j.data.length)continue;const H=q.h[&quot;fut:bitget&quot;]||(q.h[&quot;fut:bitget&quot;]=new Map()),px=new Map(K.map(k=>[k.t,(k.h+k.l+k.c)/3])),f=mul(q,s),ms=TFMS[q.tf];for(const x of j.data){const t=+x.ts,p=px.get(t);if(p&amp;&amp;t+ms<=Date.now())H.set(t,[x.buyVolume*p*f,x.sellVolume*p*f,x.buyVolume*f,x.sellVolume*f])}ver++;return}}
+// 1000PEPE on one exchange is PEPE on another: how many units of the chart's coin one unit of symbol s is
+const mulOf=s=>{const m=/^(1000000|1000|1M)(?=[A-Z]{2})/.exec(s);return m?(m[1]==&quot;1M&quot;?1e6:+m[1]):1},mul=(q,s)=>mulOf(s)/q.m;
+async function oiH(q,re){const tf=OTF[q.tf]?q.tf:(TFMS[q.tf]<3e5?&quot;5m&quot;:&quot;1d&quot;),ms=TFMS[tf],from=Math.max(K[0].t,Date.now()-29.5*864e5);
+ const bn=async()=>{const S=q.sy.fut?[q.sy.fut]:[q.C+&quot;USDT&quot;,&quot;1000&quot;+q.C+&quot;USDT&quot;];for(const s of S){let end=Date.now(),O=re&amp;&amp;q.oi.binance||new Map();for(let p=0;p<(re?1:6);p++){const a=await J(BF+&quot;/futures/data/openInterestHist?symbol=&quot;+s+&quot;&amp;period=&quot;+tf+&quot;&amp;limit=&quot;+(re?30:500)+&quot;&amp;endTime=&quot;+end).catch(()=>null);if(q!==D)return;if(!Array.isArray(a)||!a.length)break;const f=mul(q,s);for(const x of a)O.set(+x.timestamp,[+x.sumOpenInterestValue,x.sumOpenInterest*f]);end=+a[0].timestamp-1;if(end<from||a.length<500)break}if(O.size){q.oi.binance=O;ver++;paint();return}}};
+ const BT={&quot;5m&quot;:&quot;5min&quot;,&quot;15m&quot;:&quot;15min&quot;,&quot;30m&quot;:&quot;30min&quot;,&quot;1h&quot;:&quot;1h&quot;,&quot;4h&quot;:&quot;4h&quot;,&quot;1d&quot;:&quot;1d&quot;};
+ const bb=async()=>{const it=BT[tf]||(ms>=36e5?&quot;1h&quot;:&quot;30min&quot;);for(const s of many(q.C,c=>c+&quot;USDT&quot;)){let end=Date.now(),O=re&amp;&amp;q.oi.bybit||new Map();for(let p=0;p<(re?1:20);p++){const j=await J(&quot;https://api.bybit.com/v5/market/open-interest?category=linear&amp;symbol=&quot;+s+&quot;&amp;intervalTime=&quot;+it+&quot;&amp;limit=200&amp;endTime=&quot;+end).catch(()=>null);if(q!==D)return;const a=j&amp;&amp;j.result&amp;&amp;j.result.list;if(!a||!a.length)break;const f=mul(q,s);for(const x of a)O.set(+x.timestamp,[null,(+x.singleOpenInterest>0?+x.singleOpenInterest:x.openInterest/2)*f]);end=+a[a.length-1].timestamp-1;if(end<from||a.length<200)break}if(O.size){q.oi.bybit=O;ver++;paint();return}}};
+ await Promise.all([bn(),bb(),q.oi.gate?0:gateH(q).catch(()=>{})])}
+// spot volume needs no side, so its history comes from the candles of the exchanges: OKX, Bybit, Coinbase, Bitstamp, Crypto.com, and Bitfinex (its live feed sends the last candles)
+async function volH(q,re){const tf=q.tf,ms=TFMS[tf],sec=ms/1e3,C=q.C,set=(ex,a)=>{if(q!==D||!a||!a.length)return;a=a.filter(x=>x[1]>=0&amp;&amp;isFinite(x[1]));const l=a.reduce((x,y)=>y[0]>x[0]?y:x,a[0]);const f=l&amp;&amp;fits(l[2]);if(!f)return;const H=q.v[ex]||(q.v[ex]=new Map());for(const x of a)H.set(x[0],[x[1],x[3]*f/q.m]);ver++;paint()},no=()=>{};
+ for(const ex of[&quot;okx&quot;,&quot;bybit&quot;,&quot;coinbase&quot;])if(EX.tfOk(ex+&quot;:spot&quot;,tf))EX.k(ex+&quot;:spot&quot;,C+&quot;USDT&quot;,tf,re?10:1000).then(a=>set(ex,a.map(k=>[k.t,k.v,k.c,k.bv||k.v/k.c]))).catch(no);
+ if([60,180,300,900,1800,3600,7200,14400,21600,43200,86400,259200].includes(sec))J(&quot;https://www.bitstamp.net/api/v2/ohlc/&quot;+C.toLowerCase()+&quot;usd/?step=&quot;+sec+&quot;&amp;limit=&quot;+(re?10:1000)).then(j=>set(&quot;bitstamp&quot;,j.data.ohlc.map(k=>[k.timestamp*1e3,k.volume*k.close,+k.close,+k.volume]))).catch(no);
+ const ct={&quot;1m&quot;:&quot;1m&quot;,&quot;5m&quot;:&quot;5m&quot;,&quot;15m&quot;:&quot;15m&quot;,&quot;30m&quot;:&quot;30m&quot;,&quot;1h&quot;:&quot;1h&quot;,&quot;2h&quot;:&quot;2h&quot;,&quot;4h&quot;:&quot;4h&quot;,&quot;12h&quot;:&quot;12h&quot;,&quot;1d&quot;:&quot;1D&quot;}[tf];if(ct)for(const s of[&quot;_USD&quot;])J(&quot;https://api.crypto.com/exchange/v1/public/get-candlestick?instrument_name=&quot;+C+s+&quot;&amp;timeframe=&quot;+ct+&quot;&amp;count=&quot;+(re?10:300)).then(j=>set(&quot;cryptocom&quot;,j.result.data.map(k=>[+k.t,k.v*k.c,+k.c,+k.v]))).catch(no);
+ const bt={&quot;1m&quot;:&quot;1m&quot;,&quot;5m&quot;:&quot;5m&quot;,&quot;15m&quot;:&quot;15m&quot;,&quot;30m&quot;:&quot;30m&quot;,&quot;1h&quot;:&quot;1h&quot;,&quot;3h&quot;:&quot;3h&quot;,&quot;6h&quot;:&quot;6h&quot;,&quot;12h&quot;:&quot;12h&quot;,&quot;1d&quot;:&quot;1D&quot;}[tf];if(bt&amp;&amp;!re){let w;try{w=new WebSocket(X.spot.bitfinex.u);const end=()=>{try{w.close()}catch(e){}};setTimeout(end,15000);w.onopen=()=>w.send(js({event:&quot;subscribe&quot;,channel:&quot;candles&quot;,key:&quot;trade:&quot;+bt+&quot;:t&quot;+(C.length>3?C+&quot;:&quot;:C)+&quot;USD&quot;}));w.onmessage=e=>{const d=JSON.parse(e.data);if(d.event==&quot;error&quot;)end();if(Array.isArray(d)&amp;&amp;Array.isArray(d[1])&amp;&amp;Array.isArray(d[1][0])){set(&quot;bitfinex&quot;,d[1].map(k=>[k[0],k[5]*k[2],k[2],k[5]]));end()}}}catch(e){}}}
+// ---------- the forming candle of Binance ----------
+let bw=null;function binLive(q){binStop();const L=[];if(need.spot&amp;&amp;q.sy.spot)L.push([&quot;spot&quot;,&quot;wss://data-stream.binance.vision/stream?streams=&quot;,q.sy.spot]);if(need.fut&amp;&amp;q.sy.fut)L.push([&quot;fut&quot;,&quot;wss://fstream.binance.com/market/stream?streams=&quot;,q.sy.fut]);const o=bw={dead:0,w:[]};
+ for(const[kind,u,s]of L){let tries=0;const go=()=>{if(o.dead)return;const w=new WebSocket(u+s.toLowerCase()+&quot;@kline_&quot;+q.tf);o.w.push(w);w.onopen=()=>tries=0;w.onmessage=e=>{if(q!==D)return;try{const k=JSON.parse(e.data).data.k,H=q.h[kind+&quot;:binance&quot;];if(k&amp;&amp;H){{const mf=mul(q,s);H.set(+k.t,[+k.Q,Math.max(0,k.q-k.Q),k.V*mf,Math.max(0,k.v-k.V)*mf])};ver++}}catch(x){}};w.onclose=()=>{if(!o.dead)setTimeout(go,Math.min(30000,3000*++tries))}};go()}}
+function binStop(){if(bw){bw.dead=1;for(const w of bw.w)try{w.onclose=null;w.close()}catch(e){}bw=null}}
+// ---------- start, stop, follow the chart ----------
+const key=()=>sel.src==&quot;idx&quot;||!K.length?&quot;&quot;:sel.src+&quot;|&quot;+sel.sym+&quot;|&quot;+sel.tf;
+function sync(){const on=IND.list().filter(d=>d.on&amp;&amp;isA(d.t)),n={};for(const d of on){n[KIND[d.t]]=1;if(d.t==&quot;aspv&quot;)n.vol=1}const k=on.length?key():&quot;&quot;;
+ const live=[];if(k){for(const kind of[&quot;spot&quot;,&quot;fut&quot;])if(n[kind])for(const ex of LS[kind])if(ex!=&quot;binance&quot;&amp;&amp;on.some(d=>KIND[d.t]==kind&amp;&amp;!(d.x||[]).includes(ex)))live.push(kind+&quot;:&quot;+ex)}
+ const C=k?core(EX.bq?EX.bq(sel.src,sel.sym)[0]:sel.sym.replace(/USD[TC]?$/,&quot;&quot;)):&quot;&quot;;
+ if(!k){if(D||Object.keys(socks).length){D=null;for(const s of Object.keys(socks))shut(s);binStop();ver++}need=n;return}
+ const nd=js(n);if(!D||D.k!=k){const oldC=D&amp;&amp;D.C;D={k,C,tf:sel.tf,m:mulOf(sel.sym),h:{},v:{},oi:{},lo:{},sy:{},t0:Date.now(),nd:&quot;&quot;};if(oldC!=C){for(const s of Object.keys(socks))shut(s)}ver++}
+ need=n;const q=D;for(const s of Object.keys(socks))if(!live.includes(s))shut(s);for(const s of live)if(!socks[s]){const[a,b]=s.split(&quot;:&quot;);open(a,b,C)}
+ if(q.nd!=nd){q.nd=nd;const T=[];if(n.spot&amp;&amp;!q.h[&quot;spot:binance&quot;])T.push(binK(&quot;spot&quot;,q));if(n.vol&amp;&amp;!q.vB){q.vB=1;volH(q)}if(n.fut&amp;&amp;!q.h[&quot;fut:binance&quot;])T.push(binK(&quot;fut&quot;,q),gateH(q),bitgetH(q));Promise.all(T.map(p=>p.catch(()=>{}))).then(()=>{if(q===D){binLive(q);if(n.oi&amp;&amp;!q.oiB){q.oiB=1;oiH(q).catch(()=>{})}}})}
+ else if(!q.more&amp;&amp;K.length&amp;&amp;((n.spot&amp;&amp;q.lo.spot>K[0].t&amp;&amp;q.lo.spot!==q.ls)||(n.fut&amp;&amp;q.lo.fut>K[0].t&amp;&amp;q.lo.fut!==q.lf))){q.more=1;const T=[];if(n.spot&amp;&amp;q.lo.spot>K[0].t){q.ls=q.lo.spot;T.push(binK(&quot;spot&quot;,q))}if(n.fut&amp;&amp;q.lo.fut>K[0].t){q.lf=q.lo.fut;T.push(binK(&quot;fut&quot;,q))}Promise.all(T.map(p=>p.catch(()=>{}))).then(()=>{q.more=0})}}
+setInterval(()=>{try{sync()}catch(e){console.error(e)}},1000);
+// closed steps of Gate, Bitget and the open interest are asked again, a little after a step closes
+setInterval(()=>{const q=D;if(!q||document.hidden)return;if(need.fut){gateH(q).catch(()=>{});bitgetH(q).catch(()=>{})}if(need.oi)oiH(q,1).catch(()=>{});if(need.vol)volH(q,1)},90000);
+// ---------- the numbers for the candles on the chart ----------
+function flow(kind,off,coin){const e=coin?2:0,lm=coin&amp;&amp;D?1/D.m:1;const n=K.length,B=new Float64Array(n),S=new Float64Array(n),q=D;if(!q)return null;const at=new Map(K.map((k,i)=>[k.t,i])),t0=K[0].t,ms=TFMS[q.tf],last=n-1;let any=0,start=-1;
+ for(const ex of LS[kind]){if(off.includes(ex))continue;const kk=kind+&quot;:&quot;+ex,H=q.h[kk],done=new Set();if(H)for(const[t,v]of H){const i=at.get(t);if(i!=null){B[i]+=v[e];S[i]+=v[e+1];done.add(i);any=1}}
+  const m=(LV[q.C]||{})[kk];if(m)for(const[mi,v]of m){const t=mi*MINS;if(t<t0||t>=K[last].t+ms)continue;let i=Math.min(last,Math.floor((t-t0)/ms));while(i>0&amp;&amp;K[i].t>t)i--;while(i<last&amp;&amp;K[i+1].t<=t)i++;if(done.has(i))continue;B[i]+=v[e]*lm;S[i]+=v[e+1]*lm;any=1;if(!H&amp;&amp;(start<0||i<start))start=i}}
+ return any?{B,S,start}:null}
+const MEM={};   // worked out at most about once a second, not on every repaint
+function get(d){if(!D||!K.length)return null;const k=D.k+&quot;|&quot;+(d.x||[]).join()+&quot;|&quot;+d.u+&quot;|&quot;+K.length+&quot;|&quot;+K[0].t,m=MEM[d.id],now=Date.now();if(m&amp;&amp;m.k==k&amp;&amp;(m.v===ver||now-m.at<900))return m.r;const r=calc(d);MEM[d.id]={k,v:ver,at:now,r};return r}
+function calc(d){const q=D,n=K.length;if(!q||!n)return null;const off=d.x||[],coin=d.u!=&quot;usd&quot;,e0=coin?2:0,lm=coin?1/q.m:1;
+ if(d.t==&quot;aoi&quot;){const P=LS.oi.filter(e=>!off.includes(e)&amp;&amp;q.oi[e]&amp;&amp;q.oi[e].size);if(!P.length)return null;const ms=TFMS[q.tf],cl=new Array(n).fill(NaN),op=new Array(n).fill(NaN),A=P.map(e=>[...q.oi[e]].sort((a,b)=>a[0]-b[0])),ix=A.map(()=>-1);let pv=NaN;
+  // a time stamp is the moment of the count: a candle ends with the last count inside it. A sum only where every chosen exchange has one, otherwise the line would jump
+  for(let i=0;i<n;i++){const e=K[i].t+ms;let s=0,ok=1,nw=0;A.forEach((a,j)=>{while(ix[j]+1<a.length&amp;&amp;a[ix[j]+1][0]<=e){ix[j]++;nw=1}if(ix[j]<0||e-a[ix[j]][0]>Math.max(ms*3,144e5)){ok=0;return}const v=a[ix[j]][1];s+=coin?v[1]:v[0]!=null?v[0]:v[1]*K[i].c});if(!ok){pv=NaN;continue}cl[i]=s;op[i]=pv===pv?pv:s;pv=s}
+  return{L:[cl],o:op,ex:P}}
+ if(d.t==&quot;aspv&quot;){const v=new Array(n).fill(0),dl=K.map(k=>k.c-k.o),at=new Map(K.map((k,i)=>[k.t,i])),ms=TFMS[q.tf],S=LS.spot.filter(e=>!off.includes(e));let any=0;
+  for(const e of S){const one=new Float64Array(n),H=q.h[&quot;spot:&quot;+e],V=q.v[e],m=(LV[q.C]||{})[&quot;spot:&quot;+e];if(H)for(const[t,x]of H){const i=at.get(t);if(i!=null)one[i]=x[e0]+x[e0+1]}if(V)for(const[t,x]of V){const i=at.get(t);if(i!=null)one[i]=x[coin?1:0]}
+   if(m){const lv=new Map();for(const[mi,x]of m){const t=mi*MINS;if(t<K[0].t||t>=K[n-1].t+ms)continue;let i=Math.min(n-1,Math.floor((t-K[0].t)/ms));while(i>0&amp;&amp;K[i].t>t)i--;while(i<n-1&amp;&amp;K[i+1].t<=t)i++;lv.set(i,(lv.get(i)||0)+(x[e0]+x[e0+1])*lm)}for(const[i,x]of lv)one[i]=Math.max(one[i],x)}   // candles are asked again every 90 seconds, the trades fill the time in between
+   for(let i=0;i<n;i++)if(one[i]){v[i]+=one[i];any=1}}
+  return any?{L:[v],dl,start:-1}:null}
+ const f=flow(KIND[d.t],off,coin);if(!f)return null;
+ 
+ const cl=new Array(n),op=new Array(n);let s=0;for(let i=0;i<n;i++){op[i]=s;s+=f.B[i]-f.S[i];cl[i]=s}return{L:[cl],o:op,start:f.start}}
+const sh=v=>{const a=Math.abs(v),s=v<0?&quot;-&quot;:&quot;&quot;;return a>=1e9?s+(a/1e9).toFixed(2)+&quot;B&quot;:a>=1e6?s+(a/1e6).toFixed(2)+&quot;M&quot;:a>=1e3?s+(a/1e3).toFixed(1)+&quot;K&quot;:a>=1||!a?s+a.toFixed(a>=100||!a?0:1):s+a.toPrecision(2)};
+function count(d){const kind=KIND[d.t],off=d.x||[],L=LS[kind].filter(e=>!off.includes(e));if(kind==&quot;oi&quot;)return[L.filter(e=>D&amp;&amp;D.oi[e]&amp;&amp;D.oi[e].size).length,L.length];return[L.filter(e=>{const k=kind+&quot;:&quot;+e;if(d.t==&quot;aspv&quot;&amp;&amp;D&amp;&amp;D.v[e])return 1;return st[k]&amp;&amp;st[k].s==&quot;on&quot;||D&amp;&amp;D.h[k]&amp;&amp;D.h[k].size}).length,L.length]}
+// one small chart: bars for the volume, candles for the CVD and the open interest
+function draw(c,d,r,ty,h,i0,i1,upC,dnC){const n=K.length,a=Math.max(0,i0),b=Math.min(n-1,i1),bar=d.t==&quot;aspv&quot;,v=r.L[0],o=r.o;let lo=1/0,hi=-1/0;for(let i=a;i<=b;i++){if(v[i]!==v[i])continue;lo=Math.min(lo,v[i],o?o[i]:v[i]);hi=Math.max(hi,v[i],o?o[i]:v[i])}if(bar)lo=0;if(!isFinite(lo)||!isFinite(hi))return null;if(hi-lo<1e-12)hi=lo+Math.max(1,Math.abs(lo)*.01);const top=20,mp=x=>ty+top+(hi-x)/(hi-lo)*(h-top-5),bw=G.pw/V.n,w=Math.max(1,bw*.64);
+ if(r.start>a&amp;&amp;r.start<=b){const x=Math.round(gx(r.start)-bw/2)+.5;c.strokeStyle=hexA(&quot;#ffb347&quot;,.6);c.lineWidth=1;c.setLineDash([2,4]);c.beginPath();c.moveTo(x,ty+2);c.lineTo(x,ty+h);c.stroke();c.setLineDash([])}
+ for(let i=a;i<=b;i++){if(v[i]!==v[i])continue;const up=bar?r.dl[i]>=0:v[i]>=o[i],y1=mp(v[i]),y0=bar?mp(0):mp(o[i]);c.fillStyle=up?upC:dnC;c.fillRect(gx(i)-w/2,Math.min(y0,y1),w,Math.max(bar?1:1.3,Math.abs(y1-y0)))}
+ return{lo,hi,mp}}
+function axis(c,d,r,m,ty,h,upC,dnC){c.textAlign=&quot;left&quot;;c.font=&quot;10.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;let j=K.length-1;while(j>0&amp;&amp;r.L[0][j]!==r.L[0][j])j--;const v=r.L[0][j],yl=v===v?Math.max(ty+10,Math.min(ty+h-9,m.mp(v))):-99,rg=m.hi-m.lo,p=Math.pow(10,Math.floor(Math.log10(rg/3))),s=[1,2,5,10].find(q=>q*p>=rg/3)*p;c.fillStyle=TH.mut;for(let q=Math.ceil(m.lo/s)*s;q<=m.hi;q+=s){const y=m.mp(q);if(y>ty+10&amp;&amp;y<ty+h-4&amp;&amp;Math.abs(y-yl)>14)c.fillText(sh(Math.abs(q)<s/1e6?0:q),G.pw+6,y+3.5)}
+ if(v===v){const up=d.t==&quot;aspv&quot;?r.dl[j]>=0:v>=r.o[j],col=up?upC:dnC;c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(G.pw+1,yl-9,G.padR-2,18,3):c.rect(G.pw+1,yl-9,G.padR-2,18);c.fill();c.fillStyle=lum(col)>.6?&quot;#0a0f1e&quot;:&quot;#fff&quot;;c.font=&quot;600 11px system-ui,-apple-system,Segoe UI,sans-serif&quot;;c.fillText(sh(v),G.pw+5,yl+4)}}
+const vals=(d,r,i)=>{const v=r.L[0][i],n=count(d);return(v===v?sh(v):&quot;-&quot;)+(d.u==&quot;usd&quot;?&quot; $&quot;:&quot;&quot;)+&quot; · &quot;+n[0]+&quot;/&quot;+n[1]+&quot; exchanges&quot;};
+const why=d=>{if(sel.src==&quot;idx&quot;)return&quot;Works on coins only, not on the market charts&quot;;const q=D;if(!q||Date.now()-q.t0<15000)return&quot;Loading from the exchanges…&quot;;if(d.t==&quot;ascvd&quot;||d.t==&quot;aspv&quot;)return&quot;No spot market found for this coin yet&quot;;return&quot;No numbers for this coin and time frame yet&quot;};
+const state=(d,ex)=>{const kind=KIND[d.t];if(d.t==&quot;aspv&quot;&amp;&amp;D&amp;&amp;D.v[ex])return&quot;on&quot;;if(kind==&quot;oi&quot;)return D&amp;&amp;D.oi[ex]&amp;&amp;D.oi[ex].size?&quot;on&quot;:&quot;wait&quot;;const k=kind+&quot;:&quot;+ex;return D&amp;&amp;D.h[k]&amp;&amp;D.h[k].size||st[k]&amp;&amp;st[k].s==&quot;on&quot;?&quot;on&quot;:st[k]?st[k].s:&quot;wait&quot;};
+return{NM,LS,KIND,isA,get,draw,axis,vals,count,state,why,sync,sh,_:()=>({D,st,LV,socks,X,put,CT})}})();
+</script>
 <script>
 &quot;use strict&quot;;
 // ---------- settings ----------
@@ -9288,12 +9446,12 @@ $(&quot;ap&quot;).addEventListener(&quot;input&quot;,e=>{const i=e.target;if(!i.
  if(k==&quot;up&quot;){if(AP.upB==old)AP.upB=i.value;if(AP.upW==old)AP.upW=i.value}else if(k==&quot;dn&quot;){if(AP.dnB==old)AP.dnB=i.value;if(AP.dnW==old)AP.dnW=i.value}apApply(1)});
 // ---------- indicators ----------
 const EYE='<svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z&quot;/><circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;2.2&quot;/></svg>',XI='<svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M5 5l10 10M15 5L5 15&quot;/></svg>';
-function ipBuild(){const T=IND.T;$(&quot;ipa&quot;).innerHTML=[&quot;ov&quot;,&quot;vol&quot;,&quot;sub&quot;].map(g=>`<div class=&quot;mut&quot; style=&quot;width:100%;font-size:11px;margin-top:4px&quot;>${esc(IND.GN[g])}</div>`+Object.keys(T).filter(t=>T[t].g==g).map(t=>`<button class=&quot;chip&quot; data-add=&quot;${t}&quot;>+ ${esc(T[t].n)}</button>`).join(&quot;&quot;)).join(&quot;&quot;);ipList()}
+function ipBuild(){const T=IND.T;$(&quot;ipa&quot;).innerHTML=[&quot;ov&quot;,&quot;vol&quot;,&quot;sub&quot;,&quot;agg&quot;].map(g=>`<div class=&quot;mut&quot; style=&quot;width:100%;font-size:11px;margin-top:4px&quot;>${esc(IND.GN[g])}</div>`+Object.keys(T).filter(t=>T[t].g==g).map(t=>`<button class=&quot;chip&quot; data-add=&quot;${t}&quot;>+ ${esc(T[t].n)}</button>`).join(&quot;&quot;)).join(&quot;&quot;);ipList()}
 function ipList(){const T=IND.T,a=IND.list();
  $(&quot;ipl&quot;).innerHTML=a.length?a.map(d=>`<div class=&quot;irow ${d.on?&quot;&quot;:&quot;off&quot;}&quot; data-id=&quot;${d.id}&quot;><button class=&quot;chip ic eye ${d.on?&quot;on&quot;:&quot;&quot;}&quot; data-tog=&quot;1&quot; title=&quot;Show or hide&quot;>${EYE}</button><span class=&quot;nm&quot;>${esc(T[d.t].n)}</span>
   <span class=&quot;pl&quot;>${d.p.map((v,i)=>{const q=(T[d.t].q||[])[i]||[1,500,0];return`<small>${esc(T[d.t].pn[i])}</small><input type=&quot;number&quot; data-pi=&quot;${i}&quot; value=&quot;${v}&quot; min=&quot;${q[0]}&quot; max=&quot;${q[1]}&quot; step=&quot;${q[2]?Math.pow(10,-q[2]):1}&quot;>`}).join(&quot;&quot;)}</span>
-  <span class=&quot;pl&quot;>${d.c.map((c,i)=>`<input type=&quot;color&quot; data-ci=&quot;${i}&quot; value=&quot;${d.t==&quot;vol&quot;&amp;&amp;c==T.vol.c[i]?[AP.up,AP.dn][i]:c}&quot; title=&quot;${d.t==&quot;vol&quot;?[&quot;Colour of volume on up candles&quot;,&quot;Colour of volume on down candles&quot;][i]:&quot;Colour&quot;}&quot;>`).join(&quot;&quot;)}</span>
-  <button class=&quot;chip ic&quot; data-del=&quot;1&quot; title=&quot;Remove&quot;>${XI}</button></div>`).join(&quot;&quot;):`<div class=&quot;mut&quot; style=&quot;padding:6px 0&quot;>No indicators yet. The chart is clean.</div>`}
+  <span class=&quot;pl&quot;>${d.c.map((c,i)=>`<input type=&quot;color&quot; data-ci=&quot;${i}&quot; value=&quot;${(d.t==&quot;vol&quot;||T[d.t].agg)&amp;&amp;c==T.vol.c[i]?[AP.up,AP.dn][i]:c}&quot; title=&quot;${d.t==&quot;vol&quot;?[&quot;Colour of volume on up candles&quot;,&quot;Colour of volume on down candles&quot;][i]:&quot;Colour&quot;}&quot;>`).join(&quot;&quot;)}</span>
+  ${T[d.t].agg?`<button class=&quot;chip&quot; data-agset=&quot;1&quot;>Exchanges</button>`:&quot;&quot;}<button class=&quot;chip ic&quot; data-del=&quot;1&quot; title=&quot;Remove&quot;>${XI}</button></div>`).join(&quot;&quot;):`<div class=&quot;mut&quot; style=&quot;padding:6px 0&quot;>No indicators yet. The chart is clean.</div>`}
 IND.on(()=>{ipList();paint()});
 $(&quot;ib&quot;).onclick=e=>{e.stopPropagation();popTo(&quot;ip&quot;)};$(&quot;mib&quot;).onclick=e=>{e.stopPropagation();popTo(&quot;ip&quot;)};
 // phone: the pencil shows only the drawing tools, the dots show everything
@@ -9303,7 +9461,7 @@ $(&quot;mmb&quot;).onclick=e=>{e.stopPropagation();closePops();phMenu(document.d
 $(&quot;dwb&quot;).onclick=e=>{e.stopPropagation();closePops();if(DR.st().tool!=&quot;cur&quot;){DR.drop();return}phMenu(document.documentElement.classList.contains(&quot;md&quot;)?&quot;&quot;:&quot;md&quot;)};   // with a tool in use the pencil puts it away
 (matchMedia(&quot;(max-width:760px)&quot;).addEventListener||(()=>{})).call(matchMedia(&quot;(max-width:760px)&quot;),&quot;change&quot;,()=>{ui();setTimeout(size,60)});$(&quot;ipx&quot;).onclick=closePops;
 $(&quot;ip&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;const r=b.closest(&quot;.irow&quot;),id=r&amp;&amp;r.dataset.id;let m=&quot;&quot;;
- if(b.dataset.add)m=IND.add(b.dataset.add);else if(b.dataset.tog)m=IND.toggle(id);else if(b.dataset.del)IND.remove(id);if(m)toast(m)});
+ if(b.dataset.add)m=IND.add(b.dataset.add);else if(b.dataset.tog)m=IND.toggle(id);else if(b.dataset.del)IND.remove(id);else if(b.dataset.agset){closePops();inOpen(id,&quot;in&quot;)}if(m)toast(m)});
 $(&quot;ip&quot;).addEventListener(&quot;change&quot;,e=>{const i=e.target,r=i.closest(&quot;.irow&quot;);if(!r||i.type!=&quot;number&quot;)return;IND.setP(r.dataset.id,+i.dataset.pi,i.value)});
 $(&quot;ip&quot;).addEventListener(&quot;input&quot;,e=>{const i=e.target,r=i.closest(&quot;.irow&quot;);if(!r||i.type!=&quot;color&quot;)return;IND.setC(r.dataset.id,+i.dataset.ci,i.value)});
 // ---------- alerts ----------
@@ -9479,9 +9637,9 @@ steps:[
  rm:[&quot;Chart ki tasveer&quot;,&quot;Chart ko drawings ke saath PNG tasveer ki shakal mein save karein, ya copy karein. Upar coin, timeframe aur tareekh ki chhoti title line lag jati hai.&quot;],
  ur:[&quot;چارٹ کی تصویر&quot;,&quot;چارٹ کو ڈرائنگز کے ساتھ PNG تصویر کی شکل میں محفوظ کریں، یا کاپی کریں۔ اوپر کوائن، ٹائم فریم اور تاریخ کی چھوٹی ٹائٹل لائن لگ جاتی ہے۔&quot;]}},
 {hole:()=>[document.getElementById(&quot;ib&quot;)],t:{
- en:[&quot;Indicators, only if you want them&quot;,&quot;Nothing is added for you. Press Indicators to add up to 12: moving averages (MA, EMA, WMA, Hull), bands (Bollinger, Keltner, Donchian), VWAP, Supertrend, Parabolic SAR, Ichimoku, Volume and Volume MA on the chart, and RSI, MACD, Stochastic, ATR, OBV, ADX, CCI, Williams %R, MFI and ROC in small charts under it (up to 4 at once). You can change the numbers, hide or remove each one. The line between the prices and a small chart can be dragged up or down to make it bigger or smaller (double-click it to set it back). They are lines worked out from past candles. They are not signals.&quot;],
- rm:[&quot;Indicators, sirf agar chahiye&quot;,&quot;Aap ke liye kuch add nahi hota. Indicators dabayein aur 12 tak add karein: moving averages (MA, EMA, WMA, Hull), bands (Bollinger, Keltner, Donchian), VWAP, Supertrend, Parabolic SAR, Ichimoku, Volume aur Volume MA chart par, aur RSI, MACD, Stochastic, ATR, OBV, ADX, CCI, Williams %R, MFI aur ROC neeche chhote charts mein (aik waqt mein 4 tak). Har aik ke numbers badal sakte hain, chhupa ya hata sakte hain. Prices aur chhote chart ke beech wali line ko upar-neeche kheench kar chart bara ya chhota karein (double-click se wapas normal). Yeh guzri hui candles se nikali gayi lines hain. Yeh signals nahi hain.&quot;],
- ur:[&quot;انڈیکیٹرز، صرف اگر چاہیں&quot;,&quot;آپ کے لیے کچھ شامل نہیں ہوتا۔ Indicators دبائیں اور 12 تک شامل کریں: موونگ ایوریجز (MA، EMA، WMA، Hull)، بینڈز (Bollinger، Keltner، Donchian)، VWAP، Supertrend، Parabolic SAR، Ichimoku، Volume اور Volume MA چارٹ پر، اور RSI، MACD، Stochastic، ATR، OBV، ADX، CCI، Williams %R، MFI اور ROC نیچے چھوٹے چارٹس میں (ایک وقت میں 4 تک)۔ ہر ایک کے نمبر بدل سکتے ہیں، چھپا یا ہٹا سکتے ہیں۔ قیمتوں اور چھوٹے چارٹ کے بیچ والی لائن کو اوپر نیچے کھینچ کر چارٹ بڑا یا چھوٹا کریں (ڈبل کلک سے واپس نارمل)۔ یہ گزری ہوئی کینڈلز سے نکالی گئی لائنیں ہیں۔ یہ سگنل نہیں ہیں۔&quot;]}},
+ en:[&quot;Indicators, only if you want them&quot;,&quot;Nothing is added for you. Press Indicators to add up to 12: moving averages (MA, EMA, WMA, Hull), bands (Bollinger, Keltner, Donchian), VWAP, Supertrend, Parabolic SAR, Ichimoku, Volume and Volume MA on the chart, and RSI, MACD, Stochastic, ATR, OBV, ADX, CCI, Williams %R, MFI and ROC in small charts under it (up to 6 at once). There are also four that add up many exchanges: spot volume, spot CVD, futures CVD and open interest. You can change the numbers, hide or remove each one. The line between the prices and a small chart can be dragged up or down to make it bigger or smaller (double-click it to set it back). They are lines worked out from past candles. They are not signals.&quot;],
+ rm:[&quot;Indicators, sirf agar chahiye&quot;,&quot;Aap ke liye kuch add nahi hota. Indicators dabayein aur 12 tak add karein: moving averages (MA, EMA, WMA, Hull), bands (Bollinger, Keltner, Donchian), VWAP, Supertrend, Parabolic SAR, Ichimoku, Volume aur Volume MA chart par, aur RSI, MACD, Stochastic, ATR, OBV, ADX, CCI, Williams %R, MFI aur ROC neeche chhote charts mein (aik waqt mein 6 tak). Chaar aur hain jo bohat si exchanges ko jama karte hain: spot volume, spot CVD, futures CVD aur open interest. Har aik ke numbers badal sakte hain, chhupa ya hata sakte hain. Prices aur chhote chart ke beech wali line ko upar-neeche kheench kar chart bara ya chhota karein (double-click se wapas normal). Yeh guzri hui candles se nikali gayi lines hain. Yeh signals nahi hain.&quot;],
+ ur:[&quot;انڈیکیٹرز، صرف اگر چاہیں&quot;,&quot;آپ کے لیے کچھ شامل نہیں ہوتا۔ Indicators دبائیں اور 12 تک شامل کریں: موونگ ایوریجز (MA، EMA، WMA، Hull)، بینڈز (Bollinger، Keltner، Donchian)، VWAP، Supertrend، Parabolic SAR، Ichimoku، Volume اور Volume MA چارٹ پر، اور RSI، MACD، Stochastic، ATR، OBV، ADX، CCI، Williams %R، MFI اور ROC نیچے چھوٹے چارٹس میں (ایک وقت میں 6 تک)۔ چار اور ہیں جو بہت سی ایکسچینجز کو جمع کرتے ہیں: spot volume، spot CVD، futures CVD اور open interest۔ ہر ایک کے نمبر بدل سکتے ہیں، چھپا یا ہٹا سکتے ہیں۔ قیمتوں اور چھوٹے چارٹ کے بیچ والی لائن کو اوپر نیچے کھینچ کر چارٹ بڑا یا چھوٹا کریں (ڈبل کلک سے واپس نارمل)۔ یہ گزری ہوئی کینڈلز سے نکالی گئی لائنیں ہیں۔ یہ سگنل نہیں ہیں۔&quot;]}},
 {hole:()=>[document.getElementById(&quot;stb&quot;)],t:{
  en:[&quot;Settings&quot;,&quot;The gear opens the settings window. Symbol: decimals, time zone and colouring candles by the previous close. Status line: choose what the line at the top left shows. Scales and lines: normal, logarithmic or percent scale, and the last price line and labels. Canvas: background (also a gradient), grid, crosshair, margins and a watermark. Templates: save your whole look under a name and bring it back with one click.&quot;],
  rm:[&quot;Settings&quot;,&quot;Gear se settings window khulti hai. Symbol: decimals, time zone aur pichli close ke hisaab se candles ka rang. Status line: upar baayein wali line mein kya dikhe. Scales and lines: normal, logarithmic ya percent scale, aur aakhri price ki line aur labels. Canvas: background (gradient bhi), grid, crosshair, margins aur watermark. Templates: apna poora look naam se save karein aur aik click se wapas laayein.&quot;],

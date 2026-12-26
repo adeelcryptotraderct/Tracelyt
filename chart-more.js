@@ -579,11 +579,20 @@ function dcmDo(a){const id=DCM;if(!id||!DR.find(id))return;
 
 // ================= settings window of one indicator (gear in the list on the chart) =================
 let INID=null,INTAB="in";
-const ICN={macd:["MACD line","Signal line"],stoch:["%K line","%D line"],adx:["ADX","+DI","−DI"],st:["Up trend","Down trend"],ichi:["Tenkan-sen","Kijun-sen","Senkou span A","Senkou span B","Chikou span"],vol:["Volume on up candles","Volume on down candles"]};
+const ICN={macd:["MACD line","Signal line"],stoch:["%K line","%D line"],adx:["ADX","+DI","−DI"],st:["Up trend","Down trend"],ichi:["Tenkan-sen","Kijun-sen","Senkou span A","Senkou span B","Chikou span"],vol:["Volume on up candles","Volume on down candles"],aspv:["Up candles","Down candles"],ascvd:["Up (more buying)","Down (more selling)"],afcvd:["Up (more buying)","Down (more selling)"],aoi:["Open interest went up","Open interest went down"]};
+const AGNOTE={
+ aspv:"The spot volume of all these exchanges added up. The colour is the colour of the price candle.",
+ ascvd:"Spot CVD: what market buyers bought minus what market sellers sold, added up from the first candle on the chart. The history is Binance only, because only Binance gives it. The other exchanges are counted live from the moment you open the chart: a dotted orange line marks the first candle with them.",
+ afcvd:"Futures CVD: what market buyers bought minus what market sellers sold, added up from the first candle on the chart. The history is Binance, plus the last part from Gate and Bitget. The other exchanges are counted live from the moment you open the chart: a dotted orange line marks the first candle with them. A coin that is not listed on an exchange simply adds nothing.",
+ aoi:"All open futures positions on these exchanges added up. About the last 30 days, in steps of 5 minutes or more."};
+const agDot=d=>AGG.LS[AGG.KIND[d.t]].map(e=>`<button class="chip agx ${(d.x||[]).includes(e)?"":"on"}" data-agx="${e}"><i data-ags="${e}"></i>${esc(AGG.NM[e])}</button>`).join("");
+function agSync(){if(!MDL||MDL.k!="in"||!INID)return;const d=IND.list().find(x=>x.id==INID);if(!d||!IND.T[d.t].agg)return;$("mbx").querySelectorAll("[data-ags]").forEach(i=>{const s=(d.x||[]).includes(i.dataset.ags)?"no":AGG.state(d,i.dataset.ags);i.className=s;i.parentNode.title=s=="on"?"Numbers are coming in":s=="off"?"Cannot be reached from your connection":s=="no"?"Switched off":"Nothing yet (or this coin is not there)"})}
+setInterval(agSync,1000);
 function inBody(d,t){const T=IND.T[d.t];
+ if(t=="in"&&T.agg){setTimeout(agSync,0);return row("Count in",`<span class="agu"><button class="chip ${d.u=="usd"?"":"on"}" data-agu="coin">Coins</button> <button class="chip ${d.u=="usd"?"on":""}" data-agu="usd">US dollars</button></span>`)+`<div class="agl">${agDot(d)}</div><p class="note">Click an exchange to switch it off or on. A green dot means its numbers are coming in.</p><p class="note">${AGNOTE[d.t]}</p>`}
  if(t=="in"){if(!T.p.length)return`<p class="note">${esc(T.n)} has no numbers to change.</p>`;
   return d.p.map((v,i)=>{const q=(T.q||[])[i]||[1,500,0];return row(T.pn[i],`<input type="number" data-ip="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`)}).join("")}
- const nm=ICN[d.t]||(d.c.length>1?d.c.map((x,i)=>"Line "+(i+1)):["Line colour"]),cols=d.t=="vol"?IND.volCols():d.c;
+ const nm=ICN[d.t]||(d.c.length>1?d.c.map((x,i)=>"Line "+(i+1)):["Line colour"]),cols=d.t=="vol"?IND.volCols():T.agg?IND.aggCols(d):d.c;
  return nm.slice(0,d.c.length).map((n,i)=>row(n,`<input type="color" data-ic="${i}" value="${cols[i]}">`)).join("")+`<p class="note">These are only numbers worked out from the candles. They are not signals.</p>`}
 function inOpen(id,tab){const d=IND.list().find(x=>x.id==id);if(!d)return;INID=id;if(tab)INTAB=tab;
  const T=IND.T[d.t],tabs=[["in","Inputs"],["st","Style"]];
@@ -591,6 +600,7 @@ function inOpen(id,tab){const d=IND.list().find(x=>x.id==id);if(!d)return;INID=i
 function inClick(e){const b=e.target.closest("button");if(!b||!INID)return;const d=b.dataset;
  if(d.mx){mdlClose();return}
  if(d.int){INTAB=d.int;inOpen(INID);return}
+ if(d.agx){const m=IND.setX(INID,d.agx);if(m)toast(m);inOpen(INID);return}if(d.agu){IND.setU(INID,d.agu);inOpen(INID);return}
  if(d.inx=="del"){IND.remove(INID);mdlClose()}else if(d.inx=="tog"){const m=IND.toggle(INID);if(m)toast(m);else inOpen(INID)}}
 function inInput(e){const i=e.target,id=INID,d=id&&IND.list().find(x=>x.id==id);if(!d)return;
  if(i.dataset.ip!=null){if(e.type=="input"||i.value==="")return;const n=+i.dataset.ip;IND.setP(id,n,i.value);i.value=d.p[n];const h=$("mbx").querySelector(".mh b");if(h)h.textContent=IND.label(d)}

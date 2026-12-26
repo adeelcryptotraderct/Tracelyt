@@ -147,6 +147,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 .irow{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .irow .nm{flex:1;min-width:84px;font-weight:600}
 .irow.off .nm{opacity:.45}
+.agl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.agx{display:inline-flex;align-items:center;gap:6px}.agx:not(.on){opacity:.55;text-decoration:line-through}.agx i{width:7px;height:7px;border-radius:50%;background:#7b86a3}.agx i.on{background:#2fd18b}.agx i.off{background:#ff5c6c}
 .irow input[type=number]{width:54px;padding:3px 5px}
 .irow .pl{display:flex;gap:3px;align-items:center}.irow .pl small{color:var(--mut);font-size:10px}
 .irow .chip.ic{padding:3px 6px}.irow input[type=color]{width:30px;height:22px}
@@ -525,6 +526,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 <script>@@MORE@@</script>
 <script>@@IDX@@</script>
 <script>@@EX@@</script>
+<script>@@AGG@@</script>
 <script>
 "use strict";
 // ---------- settings ----------
@@ -1021,12 +1023,12 @@ $("ap").addEventListener("input",e=>{const i=e.target;if(!i.dataset||!i.dataset.
  if(k=="up"){if(AP.upB==old)AP.upB=i.value;if(AP.upW==old)AP.upW=i.value}else if(k=="dn"){if(AP.dnB==old)AP.dnB=i.value;if(AP.dnW==old)AP.dnW=i.value}apApply(1)});
 // ---------- indicators ----------
 const EYE='<svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/></svg>',XI='<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>';
-function ipBuild(){const T=IND.T;$("ipa").innerHTML=["ov","vol","sub"].map(g=>`<div class="mut" style="width:100%;font-size:11px;margin-top:4px">${esc(IND.GN[g])}</div>`+Object.keys(T).filter(t=>T[t].g==g).map(t=>`<button class="chip" data-add="${t}">+ ${esc(T[t].n)}</button>`).join("")).join("");ipList()}
+function ipBuild(){const T=IND.T;$("ipa").innerHTML=["ov","vol","sub","agg"].map(g=>`<div class="mut" style="width:100%;font-size:11px;margin-top:4px">${esc(IND.GN[g])}</div>`+Object.keys(T).filter(t=>T[t].g==g).map(t=>`<button class="chip" data-add="${t}">+ ${esc(T[t].n)}</button>`).join("")).join("");ipList()}
 function ipList(){const T=IND.T,a=IND.list();
  $("ipl").innerHTML=a.length?a.map(d=>`<div class="irow ${d.on?"":"off"}" data-id="${d.id}"><button class="chip ic eye ${d.on?"on":""}" data-tog="1" title="Show or hide">${EYE}</button><span class="nm">${esc(T[d.t].n)}</span>
   <span class="pl">${d.p.map((v,i)=>{const q=(T[d.t].q||[])[i]||[1,500,0];return`<small>${esc(T[d.t].pn[i])}</small><input type="number" data-pi="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`}).join("")}</span>
-  <span class="pl">${d.c.map((c,i)=>`<input type="color" data-ci="${i}" value="${d.t=="vol"&&c==T.vol.c[i]?[AP.up,AP.dn][i]:c}" title="${d.t=="vol"?["Colour of volume on up candles","Colour of volume on down candles"][i]:"Colour"}">`).join("")}</span>
-  <button class="chip ic" data-del="1" title="Remove">${XI}</button></div>`).join(""):`<div class="mut" style="padding:6px 0">No indicators yet. The chart is clean.</div>`}
+  <span class="pl">${d.c.map((c,i)=>`<input type="color" data-ci="${i}" value="${(d.t=="vol"||T[d.t].agg)&&c==T.vol.c[i]?[AP.up,AP.dn][i]:c}" title="${d.t=="vol"?["Colour of volume on up candles","Colour of volume on down candles"][i]:"Colour"}">`).join("")}</span>
+  ${T[d.t].agg?`<button class="chip" data-agset="1">Exchanges</button>`:""}<button class="chip ic" data-del="1" title="Remove">${XI}</button></div>`).join(""):`<div class="mut" style="padding:6px 0">No indicators yet. The chart is clean.</div>`}
 IND.on(()=>{ipList();paint()});
 $("ib").onclick=e=>{e.stopPropagation();popTo("ip")};$("mib").onclick=e=>{e.stopPropagation();popTo("ip")};
 // phone: the pencil shows only the drawing tools, the dots show everything
@@ -1036,7 +1038,7 @@ $("mmb").onclick=e=>{e.stopPropagation();closePops();phMenu(document.documentEle
 $("dwb").onclick=e=>{e.stopPropagation();closePops();if(DR.st().tool!="cur"){DR.drop();return}phMenu(document.documentElement.classList.contains("md")?"":"md")};   // with a tool in use the pencil puts it away
 (matchMedia("(max-width:760px)").addEventListener||(()=>{})).call(matchMedia("(max-width:760px)"),"change",()=>{ui();setTimeout(size,60)});$("ipx").onclick=closePops;
 $("ip").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=b.closest(".irow"),id=r&&r.dataset.id;let m="";
- if(b.dataset.add)m=IND.add(b.dataset.add);else if(b.dataset.tog)m=IND.toggle(id);else if(b.dataset.del)IND.remove(id);if(m)toast(m)});
+ if(b.dataset.add)m=IND.add(b.dataset.add);else if(b.dataset.tog)m=IND.toggle(id);else if(b.dataset.del)IND.remove(id);else if(b.dataset.agset){closePops();inOpen(id,"in")}if(m)toast(m)});
 $("ip").addEventListener("change",e=>{const i=e.target,r=i.closest(".irow");if(!r||i.type!="number")return;IND.setP(r.dataset.id,+i.dataset.pi,i.value)});
 $("ip").addEventListener("input",e=>{const i=e.target,r=i.closest(".irow");if(!r||i.type!="color")return;IND.setC(r.dataset.id,+i.dataset.ci,i.value)});
 // ---------- alerts ----------
@@ -1212,9 +1214,9 @@ steps:[
  rm:["Chart ki tasveer","Chart ko drawings ke saath PNG tasveer ki shakal mein save karein, ya copy karein. Upar coin, timeframe aur tareekh ki chhoti title line lag jati hai."],
  ur:["چارٹ کی تصویر","چارٹ کو ڈرائنگز کے ساتھ PNG تصویر کی شکل میں محفوظ کریں، یا کاپی کریں۔ اوپر کوائن، ٹائم فریم اور تاریخ کی چھوٹی ٹائٹل لائن لگ جاتی ہے۔"]}},
 {hole:()=>[document.getElementById("ib")],t:{
- en:["Indicators, only if you want them","Nothing is added for you. Press Indicators to add up to 12: moving averages (MA, EMA, WMA, Hull), bands (Bollinger, Keltner, Donchian), VWAP, Supertrend, Parabolic SAR, Ichimoku, Volume and Volume MA on the chart, and RSI, MACD, Stochastic, ATR, OBV, ADX, CCI, Williams %R, MFI and ROC in small charts under it (up to 4 at once). You can change the numbers, hide or remove each one. The line between the prices and a small chart can be dragged up or down to make it bigger or smaller (double-click it to set it back). They are lines worked out from past candles. They are not signals."],
- rm:["Indicators, sirf agar chahiye","Aap ke liye kuch add nahi hota. Indicators dabayein aur 12 tak add karein: moving averages (MA, EMA, WMA, Hull), bands (Bollinger, Keltner, Donchian), VWAP, Supertrend, Parabolic SAR, Ichimoku, Volume aur Volume MA chart par, aur RSI, MACD, Stochastic, ATR, OBV, ADX, CCI, Williams %R, MFI aur ROC neeche chhote charts mein (aik waqt mein 4 tak). Har aik ke numbers badal sakte hain, chhupa ya hata sakte hain. Prices aur chhote chart ke beech wali line ko upar-neeche kheench kar chart bara ya chhota karein (double-click se wapas normal). Yeh guzri hui candles se nikali gayi lines hain. Yeh signals nahi hain."],
- ur:["انڈیکیٹرز، صرف اگر چاہیں","آپ کے لیے کچھ شامل نہیں ہوتا۔ Indicators دبائیں اور 12 تک شامل کریں: موونگ ایوریجز (MA، EMA، WMA، Hull)، بینڈز (Bollinger، Keltner، Donchian)، VWAP، Supertrend، Parabolic SAR، Ichimoku، Volume اور Volume MA چارٹ پر، اور RSI، MACD، Stochastic، ATR، OBV، ADX، CCI، Williams %R، MFI اور ROC نیچے چھوٹے چارٹس میں (ایک وقت میں 4 تک)۔ ہر ایک کے نمبر بدل سکتے ہیں، چھپا یا ہٹا سکتے ہیں۔ قیمتوں اور چھوٹے چارٹ کے بیچ والی لائن کو اوپر نیچے کھینچ کر چارٹ بڑا یا چھوٹا کریں (ڈبل کلک سے واپس نارمل)۔ یہ گزری ہوئی کینڈلز سے نکالی گئی لائنیں ہیں۔ یہ سگنل نہیں ہیں۔"]}},
+ en:["Indicators, only if you want them","Nothing is added for you. Press Indicators to add up to 12: moving averages (MA, EMA, WMA, Hull), bands (Bollinger, Keltner, Donchian), VWAP, Supertrend, Parabolic SAR, Ichimoku, Volume and Volume MA on the chart, and RSI, MACD, Stochastic, ATR, OBV, ADX, CCI, Williams %R, MFI and ROC in small charts under it (up to 6 at once). There are also four that add up many exchanges: spot volume, spot CVD, futures CVD and open interest. You can change the numbers, hide or remove each one. The line between the prices and a small chart can be dragged up or down to make it bigger or smaller (double-click it to set it back). They are lines worked out from past candles. They are not signals."],
+ rm:["Indicators, sirf agar chahiye","Aap ke liye kuch add nahi hota. Indicators dabayein aur 12 tak add karein: moving averages (MA, EMA, WMA, Hull), bands (Bollinger, Keltner, Donchian), VWAP, Supertrend, Parabolic SAR, Ichimoku, Volume aur Volume MA chart par, aur RSI, MACD, Stochastic, ATR, OBV, ADX, CCI, Williams %R, MFI aur ROC neeche chhote charts mein (aik waqt mein 6 tak). Chaar aur hain jo bohat si exchanges ko jama karte hain: spot volume, spot CVD, futures CVD aur open interest. Har aik ke numbers badal sakte hain, chhupa ya hata sakte hain. Prices aur chhote chart ke beech wali line ko upar-neeche kheench kar chart bara ya chhota karein (double-click se wapas normal). Yeh guzri hui candles se nikali gayi lines hain. Yeh signals nahi hain."],
+ ur:["انڈیکیٹرز، صرف اگر چاہیں","آپ کے لیے کچھ شامل نہیں ہوتا۔ Indicators دبائیں اور 12 تک شامل کریں: موونگ ایوریجز (MA، EMA، WMA، Hull)، بینڈز (Bollinger، Keltner، Donchian)، VWAP، Supertrend، Parabolic SAR، Ichimoku، Volume اور Volume MA چارٹ پر، اور RSI، MACD، Stochastic، ATR، OBV، ADX، CCI، Williams %R، MFI اور ROC نیچے چھوٹے چارٹس میں (ایک وقت میں 6 تک)۔ چار اور ہیں جو بہت سی ایکسچینجز کو جمع کرتے ہیں: spot volume، spot CVD، futures CVD اور open interest۔ ہر ایک کے نمبر بدل سکتے ہیں، چھپا یا ہٹا سکتے ہیں۔ قیمتوں اور چھوٹے چارٹ کے بیچ والی لائن کو اوپر نیچے کھینچ کر چارٹ بڑا یا چھوٹا کریں (ڈبل کلک سے واپس نارمل)۔ یہ گزری ہوئی کینڈلز سے نکالی گئی لائنیں ہیں۔ یہ سگنل نہیں ہیں۔"]}},
 {hole:()=>[document.getElementById("stb")],t:{
  en:["Settings","The gear opens the settings window. Symbol: decimals, time zone and colouring candles by the previous close. Status line: choose what the line at the top left shows. Scales and lines: normal, logarithmic or percent scale, and the last price line and labels. Canvas: background (also a gradient), grid, crosshair, margins and a watermark. Templates: save your whole look under a name and bring it back with one click."],
  rm:["Settings","Gear se settings window khulti hai. Symbol: decimals, time zone aur pichli close ke hisaab se candles ka rang. Status line: upar baayein wali line mein kya dikhe. Scales and lines: normal, logarithmic ya percent scale, aur aakhri price ki line aur labels. Canvas: background (gradient bhi), grid, crosshair, margins aur watermark. Templates: apna poora look naam se save karein aur aik click se wapas laayein."],
