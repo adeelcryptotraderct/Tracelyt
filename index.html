@@ -5030,9 +5030,9 @@ input[type=color]{-webkit-appearance:none;appearance:none}input[type=color]::-we
 #cpk.dl button:hover{background:#ffffff14}#cpk.dl button.on{background:#ff8a2a22;color:#ffd2a8}
 #cpk.dl svg{width:42px;height:12px;flex:none}
 @media(max-width:560px){.mc input[type=range]{width:90px}.mc .fv{gap:6px}.mc .fv input[type=number]{width:80px}.mbx .mb{flex-direction:column}.mbx .mt{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;flex:none}}
-#rpb{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:#111830f2;border:1px solid #34447a;border-radius:12px;padding:6px 10px;z-index:7;box-shadow:0 8px 30px #0008;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px)}
+#rpb{position:absolute;left:8px;top:8px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;display:none;align-items:center;gap:6px;background:#111830f2;border:1px solid #34447a;border-radius:12px;padding:6px 10px;z-index:7;box-shadow:0 8px 30px #0008;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px)}
 #rpb.on{display:flex}
-@media(max-width:760px){#rpb{left:8px;right:8px;transform:none;max-width:none;bottom:8px}}
+#rpb.mv{cursor:grabbing}#rpb.mv *{cursor:grabbing}#rpg{color:var(--mut);font-size:14px;letter-spacing:-2px;padding:4px 4px 4px 0;line-height:1}#rpb:hover #rpg{color:var(--tx)}
 #rpb b{color:#ffd2a8;margin-right:4px}
 #cmp{width:340px}
 .tpr{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--line)}.tpr .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -7206,8 +7206,26 @@ const RP={full:null,i:0,tm:0,sp:1000};
 function rpBar(){const b=$(&quot;rpb&quot;);
  if(!MS.rpOn){b.classList.remove(&quot;on&quot;);b.innerHTML=&quot;&quot;;return}
  const t=K.length?fmtDT(K[K.length-1].t):&quot;&quot;;
- b.innerHTML=`<b>Replay</b><span class=&quot;mut&quot; id=&quot;rpt2&quot;>${esc(t)}</span><button class=&quot;chip ic&quot; data-rb=&quot;back&quot; title=&quot;One candle back&quot; aria-label=&quot;Back&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M12 4l-6 6 6 6M5 4v12&quot;/></svg></button><button class=&quot;chip ic&quot; data-rb=&quot;play&quot; title=&quot;Play or pause&quot; aria-label=&quot;Play&quot;>${RP.tm?'<svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M7 4v12M13 4v12&quot;/></svg>':'<svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M6 4l9 6-9 6z&quot;/></svg>'}</button><button class=&quot;chip ic&quot; data-rb=&quot;fwd&quot; title=&quot;One candle forward&quot; aria-label=&quot;Forward&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M8 4l6 6-6 6M15 4v12&quot;/></svg></button><select id=&quot;rps&quot; title=&quot;Speed&quot;><option value=&quot;2000&quot;>1 candle / 2 s</option><option value=&quot;1000&quot;>1 candle / s</option><option value=&quot;330&quot;>3 candles / s</option><option value=&quot;100&quot;>10 candles / s</option></select><button class=&quot;chip&quot; data-rb=&quot;exit&quot;>Exit replay</button>`;
- $(&quot;rps&quot;).value=String(RP.sp);b.classList.add(&quot;on&quot;)}
+ b.innerHTML=`<span id=&quot;rpg&quot; title=&quot;Drag to move this bar (double-click: back to its place)&quot; aria-hidden=&quot;true&quot;>⋮⋮</span><b>Replay</b><span class=&quot;mut&quot; id=&quot;rpt2&quot;>${esc(t)}</span><button class=&quot;chip ic&quot; data-rb=&quot;back&quot; title=&quot;One candle back&quot; aria-label=&quot;Back&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M12 4l-6 6 6 6M5 4v12&quot;/></svg></button><button class=&quot;chip ic&quot; data-rb=&quot;play&quot; title=&quot;Play or pause&quot; aria-label=&quot;Play&quot;>${RP.tm?'<svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M7 4v12M13 4v12&quot;/></svg>':'<svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M6 4l9 6-9 6z&quot;/></svg>'}</button><button class=&quot;chip ic&quot; data-rb=&quot;fwd&quot; title=&quot;One candle forward&quot; aria-label=&quot;Forward&quot;><svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;M8 4l6 6-6 6M15 4v12&quot;/></svg></button><select id=&quot;rps&quot; title=&quot;Speed&quot;><option value=&quot;2000&quot;>1 candle / 2 s</option><option value=&quot;1000&quot;>1 candle / s</option><option value=&quot;330&quot;>3 candles / s</option><option value=&quot;100&quot;>10 candles / s</option></select><button class=&quot;chip&quot; data-rb=&quot;exit&quot;>Exit replay</button>`;
+ $(&quot;rps&quot;).value=String(RP.sp);b.classList.add(&quot;on&quot;);rpPlace()}
+// the bar can be dragged anywhere on the chart, by the dots or by any empty part of it. The place is kept (as a share of the free room, so it stays on the chart when the window changes).
+// Without a chosen place it stands in the middle above the time scale, and above the favourites bar if that is there
+let RPP=ST(&quot;c.rpp&quot;,null);if(RPP&amp;&amp;!(RPP.x>=0&amp;&amp;RPP.x<=1&amp;&amp;RPP.y>=0&amp;&amp;RPP.y<=1))RPP=null;
+function rpPlace(){
+ const b=$(&quot;rpb&quot;),w=$(&quot;cw&quot;);if(!b||!w||!b.classList.contains(&quot;on&quot;))return;
+ const W=Math.max(0,w.clientWidth-b.offsetWidth),H=Math.max(0,w.clientHeight-b.offsetHeight);let x,y;
+ if(RPP){x=RPP.x*W;y=RPP.y*H}
+ else{x=Math.min(W,Math.max(0,(w.clientWidth-(G.padR||72)-b.offsetWidth)/2));y=Math.max(0,H-(innerWidth<=760?34:78));   // the small zoom buttons are below it
+  const f=$(&quot;fvb&quot;);if(f&amp;&amp;f.classList.contains(&quot;on&quot;)&amp;&amp;f.offsetWidth){const l=f.offsetLeft,t=f.offsetTop;if(l<x+b.offsetWidth+6&amp;&amp;l+f.offsetWidth>x-6&amp;&amp;t<y+b.offsetHeight+6&amp;&amp;t+f.offsetHeight>y-6)y=t>=b.offsetHeight+8?t-b.offsetHeight-8:Math.min(H,t+f.offsetHeight+8)}}
+ b.style.left=Math.round(x)+&quot;px&quot;;b.style.top=Math.round(y)+&quot;px&quot;}
+function rpDragStart(e){
+ const b=$(&quot;rpb&quot;),w=$(&quot;cw&quot;);if(e.button>0||e.target.closest(&quot;button,select&quot;))return;
+ const r=b.getBoundingClientRect(),c=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top,x0=e.clientX,y0=e.clientY;let on=false;
+ try{b.setPointerCapture(e.pointerId)}catch(x){}
+ const mv=ev=>{if(!on&amp;&amp;Math.hypot(ev.clientX-x0,ev.clientY-y0)<4)return;on=true;b.classList.add(&quot;mv&quot;);const W=Math.max(1,c.width-b.offsetWidth),H=Math.max(1,c.height-b.offsetHeight);
+  RPP={x:Math.min(1,Math.max(0,(ev.clientX-c.left-dx)/W)),y:Math.min(1,Math.max(0,(ev.clientY-c.top-dy)/H))};rpPlace()};
+ const up=()=>{b.classList.remove(&quot;mv&quot;);b.removeEventListener(&quot;pointermove&quot;,mv);b.removeEventListener(&quot;pointerup&quot;,up);b.removeEventListener(&quot;pointercancel&quot;,up);if(on)SV(&quot;c.rpp&quot;,RPP)};
+ b.addEventListener(&quot;pointermove&quot;,mv);b.addEventListener(&quot;pointerup&quot;,up);b.addEventListener(&quot;pointercancel&quot;,up);e.preventDefault()}
 function rpStart(){
  if(MS.rpOn||MS.rp==&quot;pick&quot;){rpStop();return}
  if(!K.length){toast(&quot;Wait until the candles are loaded.&quot;);return}
@@ -7379,7 +7397,10 @@ function moreInit(){
   if(b.dataset.ft){const k=b.dataset.ft;closePops();if(DR.st().tool!==k)DR.tool(k);toolHint()}
   else if(b.dataset.emo){DR.emoji(b.dataset.emo);closePops();if(DR.st().tool!==&quot;emoji&quot;)DR.tool(&quot;emoji&quot;);toolHint()}});
  $(&quot;fvl&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;[data-fvt]&quot;);if(b){closePops();DR.tool(b.dataset.fvt)}});
- $(&quot;fvg&quot;).addEventListener(&quot;pointerdown&quot;,fvDragStart);$(&quot;fvg&quot;).addEventListener(&quot;dblclick&quot;,()=>{if(ZEN){FVZ=null;SV(&quot;c.fvpz&quot;,null)}else{FVP=null;SV(&quot;c.fvp&quot;,null)}fvPlace()});
+ $(&quot;rpb&quot;).addEventListener(&quot;pointerdown&quot;,rpDragStart);$(&quot;rpb&quot;).addEventListener(&quot;touchstart&quot;,e=>{if(!e.target.closest(&quot;button,select&quot;))e.preventDefault()},{passive:false});   // phone: otherwise the browser takes the drag for a scroll and swallows the next tap on a button
+ $(&quot;rpb&quot;).addEventListener(&quot;dblclick&quot;,e=>{if(e.target.closest(&quot;button,select&quot;))return;RPP=null;SV(&quot;c.rpp&quot;,null);rpPlace()});
+ try{new ResizeObserver(()=>rpPlace()).observe($(&quot;cw&quot;))}catch(e){}
+ $(&quot;fvg&quot;).addEventListener(&quot;pointerdown&quot;,fvDragStart);$(&quot;fvg&quot;).addEventListener(&quot;touchstart&quot;,e=>e.preventDefault(),{passive:false});$(&quot;fvg&quot;).addEventListener(&quot;dblclick&quot;,()=>{if(ZEN){FVZ=null;SV(&quot;c.fvpz&quot;,null)}else{FVP=null;SV(&quot;c.fvp&quot;,null)}fvPlace()});
  addEventListener(&quot;resize&quot;,fvPlace);$(&quot;zenb&quot;).addEventListener(&quot;click&quot;,()=>zenSet(!ZEN));$(&quot;zx&quot;).addEventListener(&quot;click&quot;,()=>zenSet(false));fvBuild();
  $(&quot;mdl&quot;).addEventListener(&quot;pointerdown&quot;,e=>{if(e.target===$(&quot;mdl&quot;))mdlClose()});
  $(&quot;mbx&quot;).addEventListener(&quot;click&quot;,e=>{if(!MDL)return;if(MDL.k==&quot;st&quot;)stClick(e);else if(MDL.k==&quot;in&quot;)inClick(e);else dsClick(e)});

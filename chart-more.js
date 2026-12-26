@@ -410,8 +410,26 @@ const RP={full:null,i:0,tm:0,sp:1000};
 function rpBar(){const b=$("rpb");
  if(!MS.rpOn){b.classList.remove("on");b.innerHTML="";return}
  const t=K.length?fmtDT(K[K.length-1].t):"";
- b.innerHTML=`<b>Replay</b><span class="mut" id="rpt2">${esc(t)}</span><button class="chip ic" data-rb="back" title="One candle back" aria-label="Back"><svg viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6M5 4v12"/></svg></button><button class="chip ic" data-rb="play" title="Play or pause" aria-label="Play">${RP.tm?'<svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12"/></svg>':'<svg viewBox="0 0 20 20"><path d="M6 4l9 6-9 6z"/></svg>'}</button><button class="chip ic" data-rb="fwd" title="One candle forward" aria-label="Forward"><svg viewBox="0 0 20 20"><path d="M8 4l6 6-6 6M15 4v12"/></svg></button><select id="rps" title="Speed"><option value="2000">1 candle / 2 s</option><option value="1000">1 candle / s</option><option value="330">3 candles / s</option><option value="100">10 candles / s</option></select><button class="chip" data-rb="exit">Exit replay</button>`;
- $("rps").value=String(RP.sp);b.classList.add("on")}
+ b.innerHTML=`<span id="rpg" title="Drag to move this bar (double-click: back to its place)" aria-hidden="true">⋮⋮</span><b>Replay</b><span class="mut" id="rpt2">${esc(t)}</span><button class="chip ic" data-rb="back" title="One candle back" aria-label="Back"><svg viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6M5 4v12"/></svg></button><button class="chip ic" data-rb="play" title="Play or pause" aria-label="Play">${RP.tm?'<svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12"/></svg>':'<svg viewBox="0 0 20 20"><path d="M6 4l9 6-9 6z"/></svg>'}</button><button class="chip ic" data-rb="fwd" title="One candle forward" aria-label="Forward"><svg viewBox="0 0 20 20"><path d="M8 4l6 6-6 6M15 4v12"/></svg></button><select id="rps" title="Speed"><option value="2000">1 candle / 2 s</option><option value="1000">1 candle / s</option><option value="330">3 candles / s</option><option value="100">10 candles / s</option></select><button class="chip" data-rb="exit">Exit replay</button>`;
+ $("rps").value=String(RP.sp);b.classList.add("on");rpPlace()}
+// the bar can be dragged anywhere on the chart, by the dots or by any empty part of it. The place is kept (as a share of the free room, so it stays on the chart when the window changes).
+// Without a chosen place it stands in the middle above the time scale, and above the favourites bar if that is there
+let RPP=ST("c.rpp",null);if(RPP&&!(RPP.x>=0&&RPP.x<=1&&RPP.y>=0&&RPP.y<=1))RPP=null;
+function rpPlace(){
+ const b=$("rpb"),w=$("cw");if(!b||!w||!b.classList.contains("on"))return;
+ const W=Math.max(0,w.clientWidth-b.offsetWidth),H=Math.max(0,w.clientHeight-b.offsetHeight);let x,y;
+ if(RPP){x=RPP.x*W;y=RPP.y*H}
+ else{x=Math.min(W,Math.max(0,(w.clientWidth-(G.padR||72)-b.offsetWidth)/2));y=Math.max(0,H-(innerWidth<=760?34:78));   // the small zoom buttons are below it
+  const f=$("fvb");if(f&&f.classList.contains("on")&&f.offsetWidth){const l=f.offsetLeft,t=f.offsetTop;if(l<x+b.offsetWidth+6&&l+f.offsetWidth>x-6&&t<y+b.offsetHeight+6&&t+f.offsetHeight>y-6)y=t>=b.offsetHeight+8?t-b.offsetHeight-8:Math.min(H,t+f.offsetHeight+8)}}
+ b.style.left=Math.round(x)+"px";b.style.top=Math.round(y)+"px"}
+function rpDragStart(e){
+ const b=$("rpb"),w=$("cw");if(e.button>0||e.target.closest("button,select"))return;
+ const r=b.getBoundingClientRect(),c=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top,x0=e.clientX,y0=e.clientY;let on=false;
+ try{b.setPointerCapture(e.pointerId)}catch(x){}
+ const mv=ev=>{if(!on&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<4)return;on=true;b.classList.add("mv");const W=Math.max(1,c.width-b.offsetWidth),H=Math.max(1,c.height-b.offsetHeight);
+  RPP={x:Math.min(1,Math.max(0,(ev.clientX-c.left-dx)/W)),y:Math.min(1,Math.max(0,(ev.clientY-c.top-dy)/H))};rpPlace()};
+ const up=()=>{b.classList.remove("mv");b.removeEventListener("pointermove",mv);b.removeEventListener("pointerup",up);b.removeEventListener("pointercancel",up);if(on)SV("c.rpp",RPP)};
+ b.addEventListener("pointermove",mv);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);e.preventDefault()}
 function rpStart(){
  if(MS.rpOn||MS.rp=="pick"){rpStop();return}
  if(!K.length){toast("Wait until the candles are loaded.");return}
@@ -583,7 +601,10 @@ function moreInit(){
   if(b.dataset.ft){const k=b.dataset.ft;closePops();if(DR.st().tool!==k)DR.tool(k);toolHint()}
   else if(b.dataset.emo){DR.emoji(b.dataset.emo);closePops();if(DR.st().tool!=="emoji")DR.tool("emoji");toolHint()}});
  $("fvl").addEventListener("click",e=>{const b=e.target.closest("[data-fvt]");if(b){closePops();DR.tool(b.dataset.fvt)}});
- $("fvg").addEventListener("pointerdown",fvDragStart);$("fvg").addEventListener("dblclick",()=>{if(ZEN){FVZ=null;SV("c.fvpz",null)}else{FVP=null;SV("c.fvp",null)}fvPlace()});
+ $("rpb").addEventListener("pointerdown",rpDragStart);$("rpb").addEventListener("touchstart",e=>{if(!e.target.closest("button,select"))e.preventDefault()},{passive:false});   // phone: otherwise the browser takes the drag for a scroll and swallows the next tap on a button
+ $("rpb").addEventListener("dblclick",e=>{if(e.target.closest("button,select"))return;RPP=null;SV("c.rpp",null);rpPlace()});
+ try{new ResizeObserver(()=>rpPlace()).observe($("cw"))}catch(e){}
+ $("fvg").addEventListener("pointerdown",fvDragStart);$("fvg").addEventListener("touchstart",e=>e.preventDefault(),{passive:false});$("fvg").addEventListener("dblclick",()=>{if(ZEN){FVZ=null;SV("c.fvpz",null)}else{FVP=null;SV("c.fvp",null)}fvPlace()});
  addEventListener("resize",fvPlace);$("zenb").addEventListener("click",()=>zenSet(!ZEN));$("zx").addEventListener("click",()=>zenSet(false));fvBuild();
  $("mdl").addEventListener("pointerdown",e=>{if(e.target===$("mdl"))mdlClose()});
  $("mbx").addEventListener("click",e=>{if(!MDL)return;if(MDL.k=="st")stClick(e);else if(MDL.k=="in")inClick(e);else dsClick(e)});
