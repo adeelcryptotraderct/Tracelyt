@@ -1,0 +1,29 @@
+# Refreshes the list of large Hyperliquid traders for the Liquidation Heatmap once a day.
+# The list goes to its own branch (whales-data), so the site's code is never touched.
+name: Large traders list
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/whales.yml", "tools/whales.mjs"]
+permissions:
+  contents: write
+concurrency: whales
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/whales.mjs
+      - name: Save the list on its own branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir out && mv whales.json out/ && cd out
+          git init -q -b whales-data
+          git add whales.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "List of $(date -u +%F)"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" whales-data
