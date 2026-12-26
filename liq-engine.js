@@ -1,9 +1,9 @@
 // Liquidation heatmap engine: an ESTIMATE of where futures positions would be liquidated, from public data only (candles and open interest of each exchange).
 // Every step (5, 15, 30 or 60 minutes): 1) price closes the positions whose liquidation price it reached, 2) when open interest fell by more than that, the rest was closed by hand: every zone gets smaller,
 // 3) the rise of open interest is new positions, opened at the price of that step, as much long as short (each contract has both sides), split over the leverages, and put at their liquidation price.
-// Only positions opened inside the shown range are counted. Nobody publishes who uses which leverage, so the split is an assumption: model 1 counts them equally.
+// Model 1 also counts positions opened up to a day before the shown range, model 2 only those opened inside it. Nobody publishes who uses which leverage, so the split is an assumption: model 1 counts them equally.
 // Model 1: distance = 1/leverage - the maintenance margin of the coin (Bybit publishes it). Model 2: distance = 1/leverage, high leverage counts most, zones do not shrink. Many sites use something like it.
-// Checked on 26 Dec 2026 against the real liquidations of 38 coins (long/short, 3 periods, 228 numbers): rank correlation 0.82 for model 1, 0.69 for model 2.
+// Checked on 26 Dec 2026 against the real liquidations of 36 coins (long/short, 3 periods, 216 numbers): rank correlation 0.82 for model 1, 0.70 for model 2. Older history than a day did not help.
 const LQ=(()=>{
  const LEV=[10,25,50,100],W=[[.25,.25,.25,.25],[.06,.12,.30,.52]];
  // the highest step is the coin's own maximum when that is below 100x
@@ -20,7 +20,7 @@ const LQ=(()=>{
    const pc=i&&D.c[i-1]>0?D.c[i-1]:D.o[i],mid=row(pc),a=Math.max(0,Math.floor(row(Math.max(D.h[i],pc)))),b=Math.min(R-1,Math.floor(row(Math.min(D.l[i],pc))));let swept=0;
    for(let j=0;j<L;j++){const z=raw[j];for(let q=a;q<=b;q++)if(z[q]){const v=z[q]*g;swept+=v;if(k>=0)(q+.5<mid?up:dn)[j][k]+=v;z[q]=0}}
    const o=D.oi[i],p=(D.h[i]+D.l[i]+c)/3;let fresh=0;
-   if(o>0){if(oi>0){const d=(o-oi)*p,full=oi*p;if(d>0)fresh=d;else if(m.model!=2&&!m.keep){const left=-d-swept/2;if(left>0)g*=Math.max(.05,1-left/full)}}oi=o}
+   if(o>0){if(oi>0){const d=(o-oi)*p,full=oi*p;if(d>0)fresh=d;else if(m.model!=2){const left=-d-swept/2;if(left>0)g*=Math.max(.05,1-left/full)}}oi=o}
    if(g<1e-6){for(const z of raw)for(let q=0;q<R;q++)z[q]*=g;g=1}
    if(fresh>0)for(let j=0;j<L;j++)if(w[j]){const f=ds[j],u=fresh*w[j];add(j,p*(1-f),u);add(j,p*(1+f),u)}
    // new positions of this step cannot lie inside the range that the price has just been through
