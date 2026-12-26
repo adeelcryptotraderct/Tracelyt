@@ -414,6 +414,22 @@ html.hm #home{display:block}
 @media(prefers-reduced-motion:reduce){#home .hc:hover{transform:none}}
 /* coming from the home page the menu is there at once */
 html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
+/* the About window */
+#abt{position:fixed;inset:0;z-index:92;display:none;align-items:center;justify-content:center;padding:14px;background:#050813d9}
+#abt.on{display:flex;animation:tfi .25s ease}
+#abt .ac{width:min(700px,100%);max-height:min(90vh,860px);display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:radial-gradient(520px 260px at 15% -40px,#ff7a1a2b,transparent 70%),#0d1328;border:1px solid #ffffff1a;box-shadow:0 24px 80px #000b;animation:tup .4s cubic-bezier(.2,.8,.2,1)}
+#abt .ah{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid #ffffff14}#abt .ah>b{font-size:15px;color:#ffd2a8;margin-inline-end:auto}
+#abt .al{display:flex;gap:2px;border:1px solid #ffffff1c;background:#ffffff0a;border-radius:11px;padding:3px}#abt .al button{font:inherit;font-size:12.5px;background:none;border:0;color:#98a4c5;border-radius:8px;padding:5px 10px;cursor:pointer}#abt .al button.on{background:#fff;color:#0a0f1e;font-weight:600}
+#abt .ax{width:32px;height:32px;border-radius:50%;border:1px solid #ffffff24;background:none;color:#b3bedb;cursor:pointer}#abt .ax:hover{color:#fff;border-color:#ff8a2a}
+#abt .ab{overflow:auto;padding:24px 26px 22px}#abt h2{margin:0;font-size:28px;line-height:1.2;letter-spacing:-.02em;color:#fff;text-wrap:balance}#abt p{margin:0;color:#c3cce4;font-size:15px;line-height:1.6}#abt .ap{margin-top:10px}
+#abt h3{margin:24px 0 10px;font-size:16px;color:#fff}#abt ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}#abt li{position:relative;padding-inline-start:26px;color:#c3cce4;font-size:15px;line-height:1.5}#abt li::before{content:"✓";position:absolute;inset-inline-start:2px;color:#34d399;font-weight:700}
+#abt .ag{display:grid;grid-template-columns:1fr 1fr;gap:10px}#abt .ag>div{border-radius:13px;padding:13px 15px;background:#ffffff0a;border:1px solid #ffffff12}#abt .ag b,#abt .ai b{display:block;color:#fff;font-size:14.5px}#abt .ag span,#abt .ai span{display:block;margin-top:3px;color:#aab6d6;font-size:13.5px;line-height:1.5}
+#abt .ai{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:24px;padding:15px 17px;border-radius:14px;background:#ff8a2a14;border:1px solid #ff8a2a40}#abt .ai a{background:#ff8a2a;color:#1c0e00;font-weight:680;font-size:14px;text-decoration:none;border-radius:11px;padding:10px 16px}#abt .ai a:hover{background:#ffa04e}
+#abt .an{margin-top:16px;font-size:12.5px;color:#8b97b8}#abt button:focus-visible,#abt a:focus-visible{outline:2px solid #ffb36b;outline-offset:2px}
+#abt [dir=rtl] h2{line-height:1.7;letter-spacing:0}#abt [dir=rtl] p,#abt [dir=rtl] li,#abt [dir=rtl] span{line-height:1.95}
+#hlp .hab{font:inherit;font-size:13px;background:none;border:0;padding:4px 0;color:#ffb36b;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){#abt .ab{padding:18px 16px}#abt h2{font-size:23px}#abt .ag{grid-template-columns:1fr}#abt .ah .al{order:3;flex:1 1 100%}#abt .al button{flex:1;padding:8px 6px}#abt .ai a{flex:1 1 100%;text-align:center}}
+#abt.q .ac{animation:none}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}#intro{display:none}}
 </style>
@@ -453,7 +469,7 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
   bybit:["Bybit Spot","Bybit, decoded live."],
   tester:["Strategy Tester","Test it on the past before you risk a dollar."],
   journal:["Trade Journal","Know your mistakes. Stop repeating them."],
-  news:["USD News","Times of important US news, with alerts."],learn:["Learn","Free lessons, from beginner to advanced."],help:["Help","Ask a question or report a problem."]}},
+  news:["USD News","Times of important US news, with alerts."],learn:["Learn","Free lessons, from beginner to advanced."],about:["About","What Tracelyt is and who makes it."],help:["Help","Ask a question or report a problem."]}},
  rm:{h:"Move ko sab se pehle dekhein.",p:"Charts, scanners, order flow aur journal aik hi jagah. Koi fees nahi. Bas kholein aur behtar trade karein.",go:"Chart shuru karein",last:"Pichli dafa khola",v:"Video",c:{
   technical:["Technical Analysis","Mukammal trading terminal. Mahana bill ke baghair."],
   orderflow:["Orderflow","Dekhein bara paisa kahan khara hai."],
@@ -463,7 +479,7 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
   bybit:["Bybit Spot","Bybit ka poora haal, live."],
   tester:["Strategy Tester","Dollar lagane se pehle purani prices par aazmayein."],
   journal:["Trade Journal","Apni ghaltiyan jaanein. Dobara na dohrayein."],
-  news:["USD News","Ahem US news ke waqt, alerts ke saath."],learn:["Seekhein","Free lessons, beginner se advanced tak."],help:["Help","Sawal poochein ya masla batayein."]}},
+  news:["USD News","Ahem US news ke waqt, alerts ke saath."],learn:["Seekhein","Free lessons, beginner se advanced tak."],about:["About","Tracelyt kya hai aur kis ne banaya."],help:["Help","Sawal poochein ya masla batayein."]}},
  ur:{h:"حرکت کو سب سے پہلے دیکھیں۔",p:"چارٹس، اسکینرز، order flow اور جرنل ایک ہی جگہ۔ کوئی فیس نہیں۔ بس کھولیں اور بہتر ٹریڈ کریں۔",go:"چارٹ شروع کریں",last:"پچھلی بار کھولا",v:"ویڈیو",c:{
   technical:["Technical Analysis","مکمل ٹریڈنگ ٹرمینل۔ ماہانہ بل کے بغیر۔"],
   orderflow:["Orderflow","دیکھیں بڑا پیسہ کہاں کھڑا ہے۔"],
@@ -473,8 +489,8 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
   bybit:["Bybit Spot","Bybit کا پورا حال، لائیو۔"],
   tester:["Strategy Tester","ڈالر لگانے سے پہلے پرانی قیمتوں پر آزمائیں۔"],
   journal:["Trade Journal","اپنی غلطیاں جانیں۔ دوبارہ نہ دہرائیں۔"],
-  news:["USD News","اہم امریکی خبروں کے اوقات، الرٹس کے ساتھ۔"],learn:["سیکھیں","مفت اسباق، ابتدائی سے ماہر تک۔"],help:["مدد","سوال پوچھیں یا مسئلہ بتائیں۔"]}}};
- var O=["technical","setups","orderflow","monitor","futures","bybit","tester","journal"],X=["news","learn","help"],B={news:"#nwb",help:"#hlpb"},H=document.getElementById("home"),L="";
+  news:["USD News","اہم امریکی خبروں کے اوقات، الرٹس کے ساتھ۔"],learn:["سیکھیں","مفت اسباق، ابتدائی سے ماہر تک۔"],about:["تعارف","Tracelyt کیا ہے اور کس نے بنایا۔"],help:["مدد","سوال پوچھیں یا مسئلہ بتائیں۔"]}}};
+ var O=["technical","setups","orderflow","monitor","futures","bybit","tester","journal"],X=["news","learn","about","help"],B={news:"#nwb",help:"#hlpb"},H=document.getElementById("home"),L="";
  try{L=localStorage["tl.lang"]||""}catch(e){}
  if(!T[L])L="en";   // English until another language is chosen
 // a small picture for each card (drawn here, no files). They show the kind of tool, not real prices
@@ -497,7 +513,8 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
  tester:function(){var l="M10 92L40 84L66 88L96 66L122 74L152 52L180 62L212 40L238 48L270 30L300 38L330 20L390 12";return svg(400,112,'<defs><linearGradient id="hte" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5b9dff" stop-opacity=".5"/><stop offset="1" stop-color="#5b9dff" stop-opacity="0"/></linearGradient></defs><path d="'+l+'V112H10z" fill="url(#hte)"/>'+ln(l,"#8fbcff",2.4)+[[96,66,U],[122,74,D],[152,52,U],[180,62,D],[212,40,U],[270,30,U]].map(function(a){return'<circle cx="'+a[0]+'" cy="'+a[1]+'" r="4" fill="#0c1228" stroke="'+a[2]+'" stroke-width="2.2"/>'}).join(""))},
  journal:function(){seed=33;var x="",r,c;for(r=0;r<4;r++)for(c=0;c<12;c++){var v=rnd();x+=rect(16+c*31,10+r*25,26,20,v<.24?"#ffffff":v<.68?U:D,v<.24?".07":(.3+rnd()*.65).toFixed(2),5)}return svg(400,112,x)}};
  var learn='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7.500L10 4l8 3.500-8 3.500z"/><path d="M5 9v4c0 1.200 2.200 2.300 5 2.300s5-1.100 5-2.300V9M18 7.500v4.500"/></svg>';
- function icon(n){if(n=="learn")return learn;var e=document.querySelector(B[n]?B[n]+" .ic":'nav#side [data-s="'+n+'"] .ic');return e?e.innerHTML.replace(/<span class="mk">[\s\S]*$/,""):""}
+ var about='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7.300"/><path d="M10 9.200v4.300M10 6.500v.1"/></svg>';
+ function icon(n){if(n=="learn")return learn;if(n=="about")return about;var e=document.querySelector(B[n]?B[n]+" .ic":'nav#side [data-s="'+n+'"] .ic');return e?e.innerHTML.replace(/<span class="mk">[\s\S]*$/,""):""}
  function draw(){var t=T[L],last="";try{last=localStorage["ftm.sec"]||""}catch(e){}
   H.lang=L=="en"?"en":"ur"+(L=="rm"?"-Latn":"");H.dir=L=="ur"?"rtl":"ltr";
   var lg=document.querySelector("nav#side .brand svg"),h='<div class="hbg"></div><div class="hw"><div class="ht">'+(lg?lg.outerHTML.replace(/lgS/g,"lgH").replace(/ style="[^"]*"/,""):"")+'<b>Tracelyt</b><div class="hx">';
@@ -513,6 +530,7 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
  H.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
   if(b.dataset.hl){L=b.dataset.hl;try{localStorage["tl.lang"]=L}catch(x){}draw();var f=H.querySelector('[data-hl="'+L+'"]');if(f)f.focus()}
   else if(b.dataset.hv){try{VDL.open(b.dataset.hv,b)}catch(x){}}
+  else if(b.dataset.ho=="about"){try{openTracelytAbout(L)}catch(x){}}
   else if(b.dataset.ho=="learn"){try{localStorage["tl.lang"]=L}catch(x){}try{openTracelytCourse()}catch(x){}}
   else if(b.dataset.ho){document.querySelector(B[b.dataset.ho]).click()}});
  window.HOME={draw:function(){try{var l=localStorage["tl.lang"];if(T[l])L=l}catch(e){}draw()}};
@@ -11643,7 +11661,7 @@ function loadBy(){if(byOn)return;byOn=1;fr.bybit.srcdoc=MONS.replace('const MODE
 // The Technical Analysis page (the chart with your drawings) is also created on first use
 let techOn=0;
 let techLoaded=0;
-function loadTech(){if(techOn)return;techOn=1;const ld=()=>{techLoaded=1;try{if(document.documentElement.classList.contains("tsb")&&!$("#hlp.on")&&!$("#nws.on")&&!$("#tut.on"))fr.technical.contentWindow.focus()}catch(e){}};if(window.TECL)return ld();fr.technical.addEventListener("load",ld,{once:true});if(!window.TECON)fr.technical.srcdoc=fr.technical.dataset.src}
+function loadTech(){if(techOn)return;techOn=1;const ld=()=>{techLoaded=1;try{if(document.documentElement.classList.contains("tsb")&&!$("#hlp.on,#abt.on")&&!$("#nws.on")&&!$("#tut.on"))fr.technical.contentWindow.focus()}catch(e){}};if(window.TECL)return ld();fr.technical.addEventListener("load",ld,{once:true});if(!window.TECON)fr.technical.srcdoc=fr.technical.dataset.src}
 // alerts on the Technical page only run while that page is loaded, so load it at once when one is armed
 try{const a=JSON.parse(localStorage["c.al"]);if(a&&(a.items||[]).some(x=>x.on))loadTech()}catch(e){}
 // The Orderflow page (live order book) is created on first use. While another page is open it is told to stop its feeds, so it does not use data or CPU in the background.
@@ -11691,13 +11709,13 @@ function go(n){try{window.goatcounter&&goatcounter.count&&goatcounter.count({pat
 document.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b&&!(b.tagName=="A"&&(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey))){e.preventDefault();go(b.dataset.s)}if(e.target.closest("#sc")){document.documentElement.classList.toggle("sc");try{localStorage["ftm.sc"]=document.documentElement.classList.contains("sc")?"1":""}catch(x){}place()}});
 // typing a coin name works on the chart even when the keyboard focus is outside it (for example right after clicking the menu)
 document.addEventListener("keydown",e=>{const h=document.documentElement.classList;if(!h.contains("tsb")||h.contains("sbo")||e.ctrlKey||e.metaKey||e.altKey||!e.key||e.key.length!=1||!/[A-Za-z0-9]/.test(e.key))return;
- const t=e.target;if(t&&(t.tagName=="INPUT"||t.tagName=="TEXTAREA"||t.tagName=="SELECT"||t.isContentEditable))return;if($("#hlp.on")||$("#tut.on"))return;
+ const t=e.target;if(t&&(t.tagName=="INPUT"||t.tagName=="TEXTAREA"||t.tagName=="SELECT"||t.isContentEditable))return;if($("#hlp.on,#abt.on")||$("#tut.on"))return;
  try{fr.technical.contentWindow.postMessage({t:"key",k:e.key},"*");e.preventDefault()}catch(x){}});
 // the menu on the Technical Analysis page: opened by the button in its top bar, closed by a click outside, Esc, or going to another page
 function sbOpen(on){const h=document.documentElement;if(!h.classList.contains("tsb"))return;if(on==null)on=!h.classList.contains("sbo");h.classList.toggle("sbo",!!on);
  if(on){place();try{const b=$("nav#side .i.on");b&&b.focus()}catch(e){}}else{try{fr.technical.contentWindow.focus()}catch(e){}}}
 $("#sbk").addEventListener("click",()=>sbOpen(false));
-document.addEventListener("keydown",e=>{if(e.key=="Escape"&&document.documentElement.classList.contains("sbo")&&!$("#hlp.on")&&!$("#nws.on")&&!$("#tut.on")){e.preventDefault();sbOpen(false)}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&document.documentElement.classList.contains("sbo")&&!$("#hlp.on,#abt.on")&&!$("#nws.on")&&!$("#tut.on")){e.preventDefault();sbOpen(false)}});
 window.addEventListener("hashchange",()=>{if(document.documentElement.classList.contains("zen")){document.documentElement.classList.remove("zen");try{fr.technical.contentWindow.postMessage({t:"zenoff"},"*")}catch(x){}}show(location.hash.slice(1))});
 window.addEventListener("message",e=>{
  const d=e.data;if(!d||!d.t)return;
@@ -12165,7 +12183,7 @@ s:[
    +card("call","tel:+"+NUM,0)+'</div>'
    +'<div class="hn"><span>'+T.num+'</span><b>'+lt(SHOW)+'</b><button type="button" class="hcp" id="hcp">'+T.copy+'</button></div>'
    +'<h3>'+T.qa+'</h3>'+T.q.map(q=>'<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>').join("")
-   +'<p class="hnote">'+T.note+'</p>';
+   +'<p class="hnote">'+T.note+'</p><button type="button" class="hab">'+({en:"About Tracelyt",rm:"Tracelyt ke baare mein",ur:"Tracelyt کے بارے میں"})[lang]+'</button>';
  }
  function open(){if(isOpen)return;isOpen=true;from=document.activeElement;draw();el.classList.add("on");const b=hb.querySelector(".hk");if(b)b.focus();}
  function close(){if(!isOpen)return;isOpen=false;el.classList.remove("on");try{(from&&from.focus&&from!==document.body?from:btn).focus()}catch(e){}}
@@ -12174,6 +12192,7 @@ s:[
   const t=e.target;if(t===el||t.closest("#hx"))return close();
   const l=t.closest("[data-l]");if(l){lang=l.dataset.l;try{localStorage["tl.hlang"]=lang}catch(x){}return draw()}
   if(t.closest('[data-k="course"]')){close();try{globalThis.openTracelytCourse&&globalThis.openTracelytCourse()}catch(x){}return}
+  if(t.closest(".hab")){close();try{globalThis.openTracelytAbout(lang)}catch(x){}return}
   if(t.closest("#hcp")){const b=document.getElementById("hcp"),done=()=>{b.textContent=H[lang].copied;setTimeout(()=>{b.textContent=H[lang].copy},1800)};
    try{navigator.clipboard.writeText(SHOW).then(done,()=>{})}catch(x){}}
  });
@@ -12184,6 +12203,43 @@ s:[
    if(e.shiftKey&&(a===f[0]||!hc.contains(a))){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(a===f[f.length-1]||!hc.contains(a))){e.preventDefault();f[0].focus()}}
  });
  globalThis.openTracelytHelp=open;
+})();
+
+
+// About Tracelyt: opened from the home page and from the Help window. Text in English, Roman Urdu and Urdu.
+(function(){
+ const LN=[["en","English"],["rm","Roman Urdu"],["ur","اردو"]],D=document,WA="https://wa.me/923706434873?text=";
+ const A={
+ en:{t:"About Tracelyt",h:"Built by a trader, for traders.",p:"Every day, crypto traders jump between a chart, a scanner, an order book and a notebook, and many of those tools ask for a monthly payment. Tracelyt puts them in one place, for free.",
+  g:"What you get",gl:["A full chart with drawing tools, indicators, Replay and alerts","Live scanners for Binance and Bybit","Orderflow, chart pattern setups and a strategy tester","A trade journal that shows you your own mistakes"],
+  s:"What we stand for",sl:[["Free to use.","No account and no card needed."],["Live data.","Prices come straight from the exchanges."],["Your journal stays yours.","It is saved in your own browser, not on our servers."],["Honest tools.","We never promise profits. Tracelyt helps you see the market, and the decision is always yours."]],
+  w:"Who is behind it",wp:"Tracelyt is made by Adeel Ahmad, a full-time crypto trader from Pakistan. He builds the tools he wants to use himself, and shares what he learns in simple videos.",
+  i:"Got an idea or found a problem?",ip:"Tell us what you would like to see next.",b:"Message us on WhatsApp",m:"About Tracelyt: ",n:"Tracelyt shows market data and is not financial advice. Trading crypto is risky.",x:"Close"},
+ rm:{t:"Tracelyt ke baare mein",h:"Aik trader ne banaya, traders ke liye.",p:"Crypto traders roz chart, scanner, order book aur notebook ke darmiyan bhaagte rehte hain, aur in mein se kai tools har mahine paise maangte hain. Tracelyt yeh sab aik hi jagah deta hai, bilkul free.",
+  g:"Aap ko kya milta hai",gl:["Mukammal chart: drawing tools, indicators, Replay aur alerts","Binance aur Bybit ke live scanners","Orderflow, chart patterns wale setups aur strategy tester","Trade journal jo aap ko aap ki apni ghaltiyan dikhata hai"],
+  s:"Hamare usool",sl:[["Istemal free hai.","Na account chahiye, na card."],["Live data.","Prices seedha exchanges se aati hain."],["Aap ka journal sirf aap ka hai.","Woh aap ke apne browser mein save hota hai, hamare server par nahi."],["Sachi baat.","Hum profit ka wada nahi karte. Tracelyt market dekhne mein madad karta hai, faisla hamesha aap ka hai."]],
+  w:"Is ke peeche kaun hai",wp:"Tracelyt Adeel Ahmad ne banaya hai, jo Pakistan se aik full-time crypto trader hain. Woh wohi tools banate hain jo khud istemal karna chahte hain, aur jo seekhte hain woh aasan videos mein batate hain.",
+  i:"Koi idea hai ya masla mila?",ip:"Hamein batayein ke aap aage kya dekhna chahte hain.",b:"WhatsApp par message karein",m:"Tracelyt ke baare mein: ",n:"Tracelyt market ka data dikhata hai, yeh financial advice nahi hai. Crypto trading mein risk hai.",x:"Band karein"},
+ ur:{t:"Tracelyt کے بارے میں",h:"ایک ٹریڈر نے بنایا، ٹریڈرز کے لیے۔",p:"کرپٹو ٹریڈرز روز چارٹ، اسکینر، order book اور نوٹ بک کے درمیان بھاگتے رہتے ہیں، اور ان میں سے کئی ٹولز ہر مہینے پیسے مانگتے ہیں۔ Tracelyt یہ سب ایک ہی جگہ دیتا ہے، بالکل مفت۔",
+  g:"آپ کو کیا ملتا ہے",gl:["مکمل چارٹ: ڈرائنگ ٹولز، indicators، Replay اور الرٹس","Binance اور Bybit کے لائیو اسکینرز","Orderflow، چارٹ پیٹرن والے setups اور strategy tester","ٹریڈ جرنل جو آپ کو آپ کی اپنی غلطیاں دکھاتا ہے"],
+  s:"ہمارے اصول",sl:[["استعمال مفت ہے۔","نہ اکاؤنٹ چاہیے، نہ کارڈ۔"],["لائیو ڈیٹا۔","قیمتیں سیدھا exchanges سے آتی ہیں۔"],["آپ کا جرنل صرف آپ کا ہے۔","وہ آپ کے اپنے براؤزر میں محفوظ ہوتا ہے، ہمارے سرور پر نہیں۔"],["سچی بات۔","ہم منافع کا وعدہ نہیں کرتے۔ Tracelyt مارکیٹ دیکھنے میں مدد کرتا ہے، فیصلہ ہمیشہ آپ کا ہے۔"]],
+  w:"اس کے پیچھے کون ہے",wp:"Tracelyt عدیل احمد نے بنایا ہے، جو پاکستان سے ایک فل ٹائم کرپٹو ٹریڈر ہیں۔ وہ وہی ٹولز بناتے ہیں جو خود استعمال کرنا چاہتے ہیں، اور جو سیکھتے ہیں وہ آسان ویڈیوز میں بتاتے ہیں۔",
+  i:"کوئی آئیڈیا ہے یا مسئلہ ملا؟",ip:"ہمیں بتائیں کہ آپ آگے کیا دیکھنا چاہتے ہیں۔",b:"واٹس ایپ پر میسج کریں",m:"Tracelyt کے بارے میں: ",n:"Tracelyt مارکیٹ کا ڈیٹا دکھاتا ہے، یہ مالی مشورہ نہیں۔ کرپٹو ٹریڈنگ میں خطرہ ہے۔",x:"بند کریں"}};
+ let el=null,lang="en",from=null;
+ function draw(){const T=A[lang],r=lang=="ur";
+  el.innerHTML='<div class="ac" dir="'+(r?"rtl":"ltr")+'" lang="'+(r?"ur":lang=="rm"?"ur-Latn":"en")+'"><div class="ah"><b id="abt-h">'+T.t+'</b><div class="al" role="group" aria-label="Language">'+LN.map(l=>'<button type="button" data-l="'+l[0]+'" aria-pressed="'+(l[0]==lang)+'"'+(l[0]==lang?' class="on"':'')+'>'+l[1]+'</button>').join("")+'</div><button type="button" class="ax" aria-label="'+T.x+'" title="'+T.x+'">✕</button></div>'
+   +'<div class="ab" tabindex="-1"><h2>'+T.h+'</h2><p class="ap">'+T.p+'</p><h3>'+T.g+'</h3><ul>'+T.gl.map(x=>'<li>'+x+'</li>').join("")+'</ul><h3>'+T.s+'</h3><div class="ag">'+T.sl.map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("")+'</div>'
+   +'<h3>'+T.w+'</h3><p>'+T.wp+'</p><div class="ai"><div><b>'+T.i+'</b><span>'+T.ip+'</span></div><a target="_blank" rel="noopener noreferrer" href="'+WA+encodeURIComponent(T.m)+'">'+T.b+'</a></div><p class="an">'+T.n+'</p></div></div>'}
+ const on=()=>!!el&&el.classList.contains("on");
+ function close(){if(!on())return;el.classList.remove("on");const f=from;from=null;try{f&&f.isConnected&&f.focus()}catch(e){}}
+ function open(l){if(on())return;from=D.activeElement;let s=l;if(!A[s])try{s=localStorage["tl.lang"]}catch(e){}lang=A[s]?s:"en";
+  if(!el){el=D.createElement("div");el.id="abt";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-labelledby","abt-h");D.body.append(el);
+   el.addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b){lang=b.dataset.l;el.classList.add("q");draw();el.querySelector('[data-l="'+lang+'"]').focus();return}if(e.target==el||e.target.closest(".ax"))close()});
+   D.addEventListener("keydown",e=>{if(!on())return;if(e.key=="Escape"){e.preventDefault();e.stopPropagation();return close()}
+    if(e.key=="Tab"){const f=[...el.querySelectorAll("button,a")],i=f.indexOf(D.activeElement);if(e.shiftKey?i<=0:i==f.length-1){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}},true)}
+  el.classList.remove("q");draw();el.classList.add("on");el.querySelector(".ax").focus();
+  try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:"about",title:"About opened",event:true})}catch(e){}}
+ globalThis.openTracelytAbout=open;
 })();
 
 
