@@ -5708,7 +5708,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 .irow{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .irow .nm{flex:1;min-width:84px;font-weight:600}
 .irow.off .nm{opacity:.45}
-.agl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.agx{display:inline-flex;align-items:center;gap:6px}.agx:not(.on){opacity:.55;text-decoration:line-through}.agx i{width:7px;height:7px;border-radius:50%;background:#7b86a3}.agx i.on{background:#2fd18b}.agx i.off{background:#ff5c6c}
+.agl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.agx{display:inline-flex;align-items:center;gap:6px}.agx:not(.on){opacity:.55;text-decoration:line-through}.agx i{width:7px;height:7px;border-radius:50%;background:#7b86a3}.agx i.on{background:#2fd18b}.agx i.off{background:#ff5c6c}.agx i.none{background:none;box-shadow:inset 0 0 0 1.5px #7b86a3}#aginf{margin:10px 0;line-height:1.55;font-size:12.5px}#aginf b{font-weight:600}
 .irow input[type=number]{width:54px;padding:3px 5px}
 .irow .pl{display:flex;gap:3px;align-items:center}.irow .pl small{color:var(--mut);font-size:10px}
 .irow .chip.ic{padding:3px 6px}.irow input[type=color]{width:30px;height:22px}
@@ -6280,6 +6280,8 @@ function drawDv(c){if(!G.dv||!G.dv.length)return;const U=1/G.sx;
   c.save();c.strokeStyle=hexA(AP.tx,on?.75:v?.2:.34);c.lineWidth=on?2*U:U;if(v)c.setLineDash(dsh([3,4]));c.beginPath();c.moveTo(0,y);c.lineTo(x1,y);c.stroke();c.setLineDash([]);
   if(on){const w=38,h=6,x=G.pw/2-w/2,t=y-h/2,r=h/2;c.fillStyle=hexA(AP.tx,.85);c.beginPath();c.moveTo(x+r,t);c.lineTo(x+w-r,t);c.arc(x+w-r,t+r,r,-1.5708,1.5708);c.lineTo(x+r,t+h);c.arc(x+r,t+r,r,1.5708,4.7124);c.closePath();c.fill()}
   c.restore()}}
+// double-click (or double tap) on one of the charts: only that one stays. &quot;main&quot; is the price chart, otherwise the id of the indicator. The same again brings all of them back. Hidden charts keep counting.
+let MX=null;
 function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width/G.W;G.sy=cv.height/G.H;const U=1/G.sx;c.setTransform(G.sx,0,0,G.sy,0,0);c.clearRect(0,0,G.W,G.H);
  if(UI.bgG){const g=c.createLinearGradient(0,0,0,G.H);g.addColorStop(0,AP.bg);g.addColorStop(1,UI.bg2||AP.bg);c.fillStyle=g;c.fillRect(0,0,G.W,G.H)}
  if(!L){c.fillStyle=TH.mut;c.font=&quot;13px system-ui&quot;;c.fillText(MS.msg||&quot;Loading candles…&quot;,16,28);return}
@@ -6288,6 +6290,7 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
  // the small charts (RSI, MACD ...) go under the prices. G.pe is where the price chart (with the volume bars) ends.
  // every small chart has its own height (a share of the chart, saved with it: you change it by dragging the line above it)
  const sbs=IND.subs(),ns=sbs.length,dfl=ns?Math.max(38,Math.min(Math.round(G.ph*.17),Math.floor((G.ph-150)/ns))):0;
+ G.sub1=!!MX&amp;&amp;MX!=&quot;main&quot;&amp;&amp;ns==1;
  let hs=sbs.map(d=>d.h>0?Math.max(38,Math.round(d.h*G.ph)):dfl);const hmax=Math.max(38*ns,G.ph-150),ht=hs.reduce((a,b)=>a+b,0);
  if(ht>hmax)hs=hs.map(h=>Math.max(38,Math.floor(h*hmax/ht)));
  G.subHs=hs;G.subH=ns?hs[0]:0;G.pe=G.ph-hs.reduce((a,b)=>a+b,0);
@@ -6295,6 +6298,7 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
  // the lines between the price chart and the small charts, and above the volume bars: they can be dragged
  G.dpb=volH&amp;&amp;!vov?G.pp+3:G.pe;   // drawings stay inside the price chart: they stop at the line above the volume bars
  G.dv=[];if(volH&amp;&amp;!vov)G.dv.push({k:&quot;v&quot;,y:G.pp+3});{let y=G.pe;sbs.forEach((d,i)=>{G.dv.push({k:&quot;s&quot;,i,y});y+=hs[i]})}
+ if(G.sub1){G.pe=G.oh||26;G.subHs=[G.ph-G.pe];G.dv=[]}
  const i0=Math.max(0,Math.floor(V.vr-V.n)),i1=Math.min(L-1,Math.ceil(V.vr));let lo=1/0,hi=-1/0,vm=0;
  // percent scale (also used when you compare with other coins): 0% is the close of the first candle on the screen
  G.pct=UI.scale==&quot;pct&quot;||CMP.length>0;G.base=K[Math.min(i0,L-1)].c||1;
@@ -6314,10 +6318,10 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
   c.font=&quot;700 11px system-ui&quot;;w=Math.max(w,c.measureText(pf(K[L-1].c)).width);
   const need=Math.max(58,Math.min(150,Math.ceil(w)+14));if(need>G.padR||need<G.padR-10)G.padR=need;G.pw=G.W-G.padR}
  const bw=G.pw/V.n;
- if(UI.wm&amp;&amp;MS.wmt){c.save();c.fillStyle=TH.light?&quot;rgba(0,0,0,.07)&quot;:&quot;rgba(255,255,255,.06)&quot;;c.font=&quot;700 &quot;+Math.round(Math.max(24,Math.min(G.pw/Math.max(6,MS.wmt.length*.62),96)))+&quot;px system-ui&quot;;c.textAlign=&quot;center&quot;;c.textBaseline=&quot;middle&quot;;c.fillText(MS.wmt,G.pw/2,G.pp/2);c.restore()}
+ if(UI.wm&amp;&amp;MS.wmt&amp;&amp;!G.sub1){c.save();c.fillStyle=TH.light?&quot;rgba(0,0,0,.07)&quot;:&quot;rgba(255,255,255,.06)&quot;;c.font=&quot;700 &quot;+Math.round(Math.max(24,Math.min(G.pw/Math.max(6,MS.wmt.length*.62),96)))+&quot;px system-ui&quot;;c.textAlign=&quot;center&quot;;c.textBaseline=&quot;middle&quot;;c.fillText(MS.wmt,G.pw/2,G.pp/2);c.restore()}
  // grid and price axis
  c.font=fs+&quot;px system-ui,-apple-system,Segoe UI,sans-serif&quot;;c.textAlign=&quot;left&quot;;
- for(const q of tk){const y=lny(gy(q.y));if(y<0||y>G.pp+4)continue;if(AP.gridOn&amp;&amp;UI.gridH){c.strokeStyle=TH.grid;c.lineWidth=U;c.setLineDash(DSH(UI.gridS));c.beginPath();c.moveTo(0,y);c.lineTo(G.pw,y);c.stroke();c.setLineDash([])}
+ if(!G.sub1)for(const q of tk){const y=lny(gy(q.y));if(y<0||y>G.pp+4)continue;if(AP.gridOn&amp;&amp;UI.gridH){c.strokeStyle=TH.grid;c.lineWidth=U;c.setLineDash(DSH(UI.gridS));c.beginPath();c.moveTo(0,y);c.lineTo(G.pw,y);c.stroke();c.setLineDash([])}
   c.font=(q.m?&quot;600 &quot;:&quot;&quot;)+fs+&quot;px system-ui,-apple-system,Segoe UI,sans-serif&quot;;c.fillStyle=q.m?TH.tx:TH.mut;c.fillText(q.t,snx(G.pw+6),sny(y+3.5))}
  c.font=fs+&quot;px system-ui,-apple-system,Segoe UI,sans-serif&quot;;
  // time axis
@@ -6326,6 +6330,7 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
    if(AP.gridOn&amp;&amp;UI.gridV){c.strokeStyle=TH.grid;c.lineWidth=U;c.setLineDash(DSH(UI.gridS));c.beginPath();c.moveTo(lnx(x),0);c.lineTo(lnx(x),G.ph);c.stroke();c.setLineDash([])}
    const big=m.w>=60||(m.w>=50&amp;&amp;tm.fine&amp;&amp;!DAILY(MS.tf));c.font=(big?&quot;600 &quot;:&quot;&quot;)+fam;c.fillStyle=big?TH.tx:TH.mut;c.fillText(m.t,snx(x),sny(G.H-8))}c.font=fam}
  c.textAlign=&quot;left&quot;;
+ if(G.sub1){G.pp=G.dpb=0;G.volH=0;G.alt=[];IND.drawSub(c,i0,i1,MS.x!=null&amp;&amp;MS.x<G.pw?Math.max(0,Math.min(L-1,idxAt(MS.x))):L-1);return}   // one indicator on its own: no prices, no drawings
  // volume
  // the volume bars: half see-through, as wide as the candles, on the pixel grid (on the price chart itself, like TradingView, or in a strip of their own)
  if(volH){const vc=IND.volCols(),cu=hexA(vc[0],.42),cd=hexA(vc[1],.42),SXv=G.sx,SYv=G.sy,wv=candW(bw,SXv),hv=Math.floor((wv-1)/2),yb=Math.round(G.pe*SYv);
@@ -6424,7 +6429,8 @@ setAll(ST(&quot;c.ind&quot;,[]));
 const save=()=>SV(&quot;c.ind&quot;,L);
 // one time: the Volume MA line gets the TradingView blue (earlier versions gave it a colour from the cycle)
 try{if(ST(&quot;c.indv&quot;,0)<1){for(const d of L)if(d.t==&quot;volma&quot;)d.c[0]=T.volma.c[0];SV(&quot;c.indv&quot;,1);save()}}catch(e){}
-const subs=()=>L.filter(x=>x.on&amp;&amp;T[x.t].sub);
+const subsAll=()=>L.filter(x=>x.on&amp;&amp;T[x.t].sub);
+const subs=()=>{const a=subsAll();if(!MX)return a;if(MX==&quot;main&quot;){if(!a.length)MX=null;return[]}const o=a.filter(x=>x.id==MX);if(!o.length){MX=null;return a}return o};   // the ones on the screen (see MX)
 
 // ---- the numbers (NaN where there is not enough history yet)
 const nan=n=>new Array(n).fill(NaN);
@@ -6558,7 +6564,7 @@ function text(i){calc();const o=[];
 // one row for every indicator: its name, colour, whether it is shown, its numbers for candle i, and (for a small chart) where that chart starts
 function rows(i){calc();let n=0,acc=G.pe;const pane={};
  for(const d of subs()){pane[d.id]=acc;acc+=G.subHs[n]||0;n++}
- return L.map(d=>({id:d.id,name:label(d),c:d.t==&quot;vol&quot;?volCols()[0]:T[d.t].agg?TH.tx:d.c[0],on:d.on,sub:!!(d.on&amp;&amp;T[d.t].sub&amp;&amp;pane[d.id]!=null),ty:pane[d.id]||0,v:d.on?vals(d,i):&quot;&quot;}))}
+ return L.filter(d=>!MX||(MX==&quot;main&quot;?!(d.on&amp;&amp;T[d.t].sub):d.id==MX)).map(d=>({id:d.id,name:label(d),c:d.t==&quot;vol&quot;?volCols()[0]:T[d.t].agg?TH.tx:d.c[0],on:d.on,sub:!!(d.on&amp;&amp;T[d.t].sub&amp;&amp;pane[d.id]!=null),ty:pane[d.id]||0,v:d.on?vals(d,i):&quot;&quot;}))}
 
 // ---- changes made in the panel
 const nOv=()=>L.filter(x=>!T[x.t].sub).length;
@@ -6577,21 +6583,21 @@ function add(t){if(!T[t])return&quot;&quot;;
  if(L.length>=MAXI)return&quot;You can add up to &quot;+MAXI+&quot; indicators. Remove one first.&quot;;
  if(T[t].agg&amp;&amp;G.fmt)return&quot;This works on coins. It is not available on the market charts (TOTAL, BTC.D ...).&quot;;
  if(T[t].agg&amp;&amp;L.some(x=>x.t==t))return T[t].n+&quot; is already on the chart.&quot;;
- if(T[t].sub&amp;&amp;subs().length>=MAXSUB)return&quot;You can show up to &quot;+MAXSUB+&quot; small charts at once. Hide or remove one first.&quot;;
- const d=norm({t});
+ if(T[t].sub&amp;&amp;subsAll().length>=MAXSUB)return&quot;You can show up to &quot;+MAXSUB+&quot; small charts at once. Hide or remove one first.&quot;;
+ const d=norm({t});if(T[t].sub)MX=null;   // a new small chart: show all of them again
  if(!T[t].sub&amp;&amp;!T[t].vol&amp;&amp;T[t].c.length==1)d.c[0]=CYC[nOv()%CYC.length];   // (the Volume MA keeps its own blue, like TradingView)
  if(t==&quot;ma&quot;)d.p[0]=[20,50,200][Math.min(L.filter(x=>x.t==&quot;ma&quot;).length,2)];
  if(t==&quot;ema&quot;)d.p[0]=[50,20,200][Math.min(L.filter(x=>x.t==&quot;ema&quot;).length,2)];
  L.push(d);save();ck=&quot;&quot;;cb();return&quot;&quot;}
 const get=id=>L.find(x=>x.id==id);
 function remove(id){const d=get(id);L=L.filter(x=>x.id!=id&amp;&amp;!(d&amp;&amp;d.t==&quot;vol&quot;&amp;&amp;x.t==&quot;volma&quot;));save();ck=&quot;&quot;;cb()}   // taking the bars away takes their Volume MA line with them
-function toggle(id){const d=get(id);if(!d)return&quot;&quot;;if(!d.on&amp;&amp;T[d.t].sub&amp;&amp;subs().length>=MAXSUB)return&quot;You can show up to &quot;+MAXSUB+&quot; small charts at once. Hide or remove one first.&quot;;d.on=!d.on;save();ck=&quot;&quot;;cb();return&quot;&quot;}
+function toggle(id){const d=get(id);if(!d)return&quot;&quot;;if(!d.on&amp;&amp;T[d.t].sub&amp;&amp;subsAll().length>=MAXSUB)return&quot;You can show up to &quot;+MAXSUB+&quot; small charts at once. Hide or remove one first.&quot;;d.on=!d.on;save();ck=&quot;&quot;;cb();return&quot;&quot;}
 function setP(id,i,v){const d=get(id);if(!d)return;d.p[i]=lim(d.t,i,v);if(d.t==&quot;macd&quot;&amp;&amp;d.p[0]>=d.p[1])d.p[1]=d.p[0]+1;save();ck=&quot;&quot;;cb()}
 // the indicators with all exchanges: one exchange on or off, and coins or $
 function setX(id,ex){const d=get(id);if(!d||!T[d.t].agg)return&quot;&quot;;const all=AGG.LS[AGG.KIND[d.t]];let x=(d.x||[]).filter(e=>all.includes(e));if(x.includes(ex))x=x.filter(e=>e!=ex);else{if(x.length>=all.length-1)return&quot;At least one exchange has to stay on.&quot;;x.push(ex)}if(x.length)d.x=x;else delete d.x;save();ck=&quot;&quot;;cb();return&quot;&quot;}
 function setU(id,u){const d=get(id);if(!d||!T[d.t].agg)return;if(u==&quot;usd&quot;)d.u=&quot;usd&quot;;else delete d.u;save();ck=&quot;&quot;;cb()}
 function setC(id,i,v){const d=get(id);if(!d||!HEXC.test(v))return;d.c[i]=v;save();cb()}
-return{T,GN,label,list:()=>L,subs,hasVol,volInd,volCols,aggCols,setX,setU,setH,resetH,persist:save,any:()=>L.some(x=>x.on&amp;&amp;!T[x.t].vol)||L.some(x=>x.on&amp;&amp;T[x.t].vol),drawMain,drawSub,drawVol,text,rows,add,remove,toggle,setP,setC,lim,setAll:a=>{setAll(a);save();cb()},on:f=>{cb=f}}})();
+return{T,GN,label,list:()=>L,subs,subsAll,hasVol,volInd,volCols,aggCols,setX,setU,setH,resetH,persist:save,any:()=>L.some(x=>x.on&amp;&amp;!T[x.t].vol)||L.some(x=>x.on&amp;&amp;T[x.t].vol),drawMain,drawSub,drawVol,text,rows,add,remove,toggle,setP,setC,lim,setAll:a=>{setAll(a);save();cb()},on:f=>{cb=f}}})();
 </script>
 <script>// Tracelyt Technical Analysis: more drawing tools. Each tool is a short description: how many points it has, how it is drawn and where a click counts as a hit.
 // chart-draw.js (DR) places the points, keeps them, moves them, saves them and calls draw() here. A point is {t: time, p: price}.
@@ -7865,7 +7871,7 @@ function stClick(e){
  if(b.dataset.str){uiSet({});saveUI();AP=Object.assign({},AP0);apApply(1);uiApply();stOpen();toast(&quot;Settings are back to the default.&quot;);return}
  if(b.dataset.tps){const n=($(&quot;tpn&quot;).value||&quot;&quot;).trim().slice(0,30),T=ST(&quot;c.tpl&quot;,{});if(!n){toast(&quot;Type a name for the template first.&quot;);return}
   if(!T[n]&amp;&amp;Object.keys(T).length>=20){toast(&quot;You can keep up to 20 templates.&quot;);return}
-  T[n]={ap:Object.assign({},AP),ui:JSON.parse(JSON.stringify(UI)),ind:IND.list().map(d=>({t:d.t,on:d.on,p:d.p.slice(),c:d.c.slice(),h:d.h}))};SV(&quot;c.tpl&quot;,T);stOpen();toast(&quot;Template saved: &quot;+n);return}
+  T[n]={ap:Object.assign({},AP),ui:JSON.parse(JSON.stringify(UI)),ind:IND.list().map(d=>({t:d.t,on:d.on,p:d.p.slice(),c:d.c.slice(),h:d.h,x:d.x,u:d.u}))};SV(&quot;c.tpl&quot;,T);stOpen();toast(&quot;Template saved: &quot;+n);return}
  if(b.dataset.tpa){tplApply(b.dataset.tpa);toast(&quot;Template used: &quot;+b.dataset.tpa);return}
  if(b.dataset.tpd){const T=ST(&quot;c.tpl&quot;,{});delete T[b.dataset.tpd];SV(&quot;c.tpl&quot;,T);stOpen();return}}
 function stInput(e){
@@ -8301,14 +8307,16 @@ let INID=null,INTAB=&quot;in&quot;;
 const ICN={macd:[&quot;MACD line&quot;,&quot;Signal line&quot;],stoch:[&quot;%K line&quot;,&quot;%D line&quot;],adx:[&quot;ADX&quot;,&quot;+DI&quot;,&quot;−DI&quot;],st:[&quot;Up trend&quot;,&quot;Down trend&quot;],ichi:[&quot;Tenkan-sen&quot;,&quot;Kijun-sen&quot;,&quot;Senkou span A&quot;,&quot;Senkou span B&quot;,&quot;Chikou span&quot;],vol:[&quot;Volume on up candles&quot;,&quot;Volume on down candles&quot;],aspv:[&quot;Up candles&quot;,&quot;Down candles&quot;],ascvd:[&quot;Up (more buying)&quot;,&quot;Down (more selling)&quot;],afcvd:[&quot;Up (more buying)&quot;,&quot;Down (more selling)&quot;],aoi:[&quot;Open interest went up&quot;,&quot;Open interest went down&quot;]};
 const AGNOTE={
  aspv:&quot;The spot volume of all these exchanges added up. The colour is the colour of the price candle.&quot;,
- ascvd:&quot;Spot CVD: what market buyers bought minus what market sellers sold, added up from the first candle on the chart. The history is Binance only, because only Binance gives it. The other exchanges are counted live from the moment you open the chart: a dotted orange line marks the first candle with them.&quot;,
- afcvd:&quot;Futures CVD: what market buyers bought minus what market sellers sold, added up from the first candle on the chart. The history is Binance, plus the last part from Gate and Bitget. The other exchanges are counted live from the moment you open the chart: a dotted orange line marks the first candle with them. A coin that is not listed on an exchange simply adds nothing.&quot;,
+ ascvd:&quot;Spot CVD: what market buyers bought minus what market sellers sold, added up from the first candle on the chart. The history is Binance only, because only Binance gives it. The other exchanges are counted live from the moment you open the chart.&quot;,
+ afcvd:&quot;Futures CVD: what market buyers bought minus what market sellers sold, added up from the first candle on the chart. The history is Binance, plus the last part from Gate and Bitget. The other exchanges are counted live from the moment you open the chart. A coin that is not listed on an exchange simply adds nothing.&quot;,
  aoi:&quot;All open futures positions on these exchanges added up. About the last 30 days, in steps of 5 minutes or more.&quot;};
 const agDot=d=>AGG.LS[AGG.KIND[d.t]].map(e=>`<button class=&quot;chip agx ${(d.x||[]).includes(e)?&quot;&quot;:&quot;on&quot;}&quot; data-agx=&quot;${e}&quot;><i data-ags=&quot;${e}&quot;></i>${esc(AGG.NM[e])}</button>`).join(&quot;&quot;);
-function agSync(){if(!MDL||MDL.k!=&quot;in&quot;||!INID)return;const d=IND.list().find(x=>x.id==INID);if(!d||!IND.T[d.t].agg)return;$(&quot;mbx&quot;).querySelectorAll(&quot;[data-ags]&quot;).forEach(i=>{const s=(d.x||[]).includes(i.dataset.ags)?&quot;no&quot;:AGG.state(d,i.dataset.ags);i.className=s;i.parentNode.title=s==&quot;on&quot;?&quot;Numbers are coming in&quot;:s==&quot;off&quot;?&quot;Cannot be reached from your connection&quot;:s==&quot;no&quot;?&quot;Switched off&quot;:&quot;Nothing yet (or this coin is not there)&quot;})}
+function agSync(){if(!MDL||MDL.k!=&quot;in&quot;||!INID)return;const d=IND.list().find(x=>x.id==INID);if(!d||!IND.T[d.t].agg)return;$(&quot;mbx&quot;).querySelectorAll(&quot;[data-ags]&quot;).forEach(i=>{const s=(d.x||[]).includes(i.dataset.ags)?&quot;no&quot;:AGG.state(d,i.dataset.ags);i.className=s;i.parentNode.title=s==&quot;on&quot;?&quot;Numbers are coming in&quot;:s==&quot;off&quot;?&quot;Cannot be reached from your connection&quot;:s==&quot;no&quot;?&quot;Switched off&quot;:s==&quot;none&quot;?&quot;This coin is not listed there&quot;:&quot;No trade seen yet&quot;});
+ const o=AGG.info(d),b=$(&quot;mbx&quot;).querySelector(&quot;#aginf&quot;),C=esc(o.C||&quot;This coin&quot;),l=(t,a)=>a.length?`<div><b>${t}</b> ${a.map(esc).join(&quot;, &quot;)}</div>`:&quot;&quot;;if(!b)return;
+ const n=o.on.length+o.none.length+o.off.length+o.wait.length,h=`<div><b>${o.on.length} of ${n} exchanges give numbers for ${C}.</b></div>`+l(&quot;Coming in:&quot;,o.on)+l(C+&quot; is not listed on:&quot;,o.none)+l(&quot;No trade seen yet:&quot;,o.wait)+l(&quot;Cannot be reached from your connection:&quot;,o.off)+(o.since?`<div>The exchanges without history are counted since ${ttag(o.since,&quot;1m&quot;)}.</div>`:&quot;&quot;);if(b._h!==h){b._h=h;b.innerHTML=h}}
 setInterval(agSync,1000);
 function inBody(d,t){const T=IND.T[d.t];
- if(t==&quot;in&quot;&amp;&amp;T.agg){setTimeout(agSync,0);return row(&quot;Count in&quot;,`<span class=&quot;agu&quot;><button class=&quot;chip ${d.u==&quot;usd&quot;?&quot;&quot;:&quot;on&quot;}&quot; data-agu=&quot;coin&quot;>Coins</button> <button class=&quot;chip ${d.u==&quot;usd&quot;?&quot;on&quot;:&quot;&quot;}&quot; data-agu=&quot;usd&quot;>US dollars</button></span>`)+`<div class=&quot;agl&quot;>${agDot(d)}</div><p class=&quot;note&quot;>Click an exchange to switch it off or on. A green dot means its numbers are coming in.</p><p class=&quot;note&quot;>${AGNOTE[d.t]}</p>`}
+ if(t==&quot;in&quot;&amp;&amp;T.agg){setTimeout(agSync,0);return row(&quot;Count in&quot;,`<span class=&quot;agu&quot;><button class=&quot;chip ${d.u==&quot;usd&quot;?&quot;&quot;:&quot;on&quot;}&quot; data-agu=&quot;coin&quot;>Coins</button> <button class=&quot;chip ${d.u==&quot;usd&quot;?&quot;on&quot;:&quot;&quot;}&quot; data-agu=&quot;usd&quot;>US dollars</button></span>`)+`<div class=&quot;agl&quot;>${agDot(d)}</div><div id=&quot;aginf&quot;></div><p class=&quot;note&quot;>Click an exchange to switch it off or on. A green dot means its numbers are coming in.</p><p class=&quot;note&quot;>${AGNOTE[d.t]}</p>`}
  if(t==&quot;in&quot;){if(!T.p.length)return`<p class=&quot;note&quot;>${esc(T.n)} has no numbers to change.</p>`;
   return d.p.map((v,i)=>{const q=(T.q||[])[i]||[1,500,0];return row(T.pn[i],`<input type=&quot;number&quot; data-ip=&quot;${i}&quot; value=&quot;${v}&quot; min=&quot;${q[0]}&quot; max=&quot;${q[1]}&quot; step=&quot;${q[2]?Math.pow(10,-q[2]):1}&quot;>`)}).join(&quot;&quot;)}
  const nm=ICN[d.t]||(d.c.length>1?d.c.map((x,i)=>&quot;Line &quot;+(i+1)):[&quot;Line colour&quot;]),cols=d.t==&quot;vol&quot;?IND.volCols():T.agg?IND.aggCols(d):d.c;
@@ -8820,12 +8828,12 @@ window.EX={SRCS,EXN,EXO,SUP,ok,exOf,tyOf,isFut,srcName,lbl,split,bq,k,tfOk,nearT
 <script>// ================= All exchanges together: spot volume, spot CVD, futures CVD and open interest for the coin on the chart =================
 // CVD needs to know who was the active side of every trade, the buyer or the seller. Only a few exchanges give that for the past:
 //   Binance (inside its candles, spot and futures), Gate (futures, about 1000 steps) and Bitget (futures, about 30 steps). That part is exact.
-// The others send every trade live, with its side, so they are counted from the moment the chart is open. A dotted line marks where that starts. Nothing is guessed.
+// The others send every trade live, with its side, so they are counted from the moment the chart is open. The settings window tells since when. Nothing is guessed.
 // Open interest: Binance, Bybit and Gate, with their history (about 30 days).
 const AGG=(()=>{
 &quot;use strict&quot;;
 const NM={binance:&quot;Binance&quot;,okx:&quot;OKX&quot;,bybit:&quot;Bybit&quot;,coinbase:&quot;Coinbase&quot;,bitfinex:&quot;Bitfinex&quot;,kraken:&quot;Kraken&quot;,bitstamp:&quot;Bitstamp&quot;,cryptocom:&quot;Crypto.com&quot;,deribit:&quot;Deribit&quot;,dydx:&quot;dYdX&quot;,bitmex:&quot;Bitmex&quot;,htx:&quot;HTX&quot;,bitget:&quot;Bitget&quot;,coinex:&quot;CoinEx&quot;,bitunix:&quot;Bitunix&quot;,gate:&quot;Gate&quot;,mexc:&quot;MEXC&quot;,hyperliquid:&quot;Hyperliquid&quot;,whitebit:&quot;WhiteBIT&quot;};
-const LS={spot:[&quot;binance&quot;,&quot;okx&quot;,&quot;bybit&quot;,&quot;coinbase&quot;,&quot;bitfinex&quot;,&quot;kraken&quot;,&quot;bitstamp&quot;,&quot;cryptocom&quot;],fut:[&quot;binance&quot;,&quot;bybit&quot;,&quot;okx&quot;,&quot;deribit&quot;,&quot;bitfinex&quot;,&quot;dydx&quot;,&quot;bitmex&quot;,&quot;htx&quot;,&quot;kraken&quot;,&quot;bitget&quot;,&quot;coinex&quot;,&quot;cryptocom&quot;,&quot;bitunix&quot;,&quot;gate&quot;,&quot;mexc&quot;,&quot;hyperliquid&quot;,&quot;whitebit&quot;],oi:[&quot;binance&quot;,&quot;bybit&quot;,&quot;gate&quot;]};
+const LS={spot:[&quot;binance&quot;,&quot;okx&quot;,&quot;bybit&quot;,&quot;coinbase&quot;,&quot;bitget&quot;,&quot;gate&quot;,&quot;bitfinex&quot;,&quot;kraken&quot;,&quot;bitstamp&quot;,&quot;cryptocom&quot;],fut:[&quot;binance&quot;,&quot;bybit&quot;,&quot;okx&quot;,&quot;deribit&quot;,&quot;bitfinex&quot;,&quot;dydx&quot;,&quot;bitmex&quot;,&quot;htx&quot;,&quot;kraken&quot;,&quot;bitget&quot;,&quot;coinex&quot;,&quot;cryptocom&quot;,&quot;bitunix&quot;,&quot;gate&quot;,&quot;mexc&quot;,&quot;hyperliquid&quot;,&quot;whitebit&quot;],oi:[&quot;binance&quot;,&quot;bybit&quot;,&quot;gate&quot;]};
 const KIND={aspv:&quot;spot&quot;,ascvd:&quot;spot&quot;,afcvd:&quot;fut&quot;,aoi:&quot;oi&quot;},isA=t=>!!KIND[t];
 const J=async u=>{const r=await fetch(u);if(!r.ok){const e=Error(&quot;HTTP &quot;+r.status);e.st=r.status;throw e}return r.json()};
 const core=b=>b.replace(/^(1000000|1000|1M)(?=[A-Z]{2})/,&quot;&quot;);
@@ -8838,6 +8846,8 @@ const X={
   okx:{u:&quot;wss://ws.okx.com/ws/v5/public&quot;,ping:()=>&quot;ping&quot;,sub:C=>[{op:&quot;subscribe&quot;,args:[{channel:&quot;trades&quot;,instId:C+&quot;-USDT&quot;}]}],on(d,p){for(const x of d.data||[])if(x.px)p(+x.ts,+x.px,+x.sz,x.side==&quot;buy&quot;)}},
   bybit:{u:&quot;wss://stream.bybit.com/v5/public/spot&quot;,ping:()=>'{&quot;op&quot;:&quot;ping&quot;}',sub:C=>[{op:&quot;subscribe&quot;,args:[&quot;publicTrade.&quot;+C+&quot;USDT&quot;]}],on(d,p){if(d.topic)for(const x of d.data)p(+x.T,+x.p,+x.v,x.S==&quot;Buy&quot;)}},
   coinbase:{u:&quot;wss://ws-feed.exchange.coinbase.com&quot;,sub:C=>[{type:&quot;subscribe&quot;,product_ids:[C+&quot;-USD&quot;],channels:[&quot;matches&quot;,&quot;heartbeat&quot;]}],on(d,p){if(d.type==&quot;match&quot;)p(Date.parse(d.time),+d.price,+d.size,d.side==&quot;sell&quot;)}},   // Coinbase names the side of the waiting order
+  bitget:{u:&quot;wss://ws.bitget.com/v2/ws/public&quot;,ping:()=>&quot;ping&quot;,sub:C=>[{op:&quot;subscribe&quot;,args:[{instType:&quot;SPOT&quot;,channel:&quot;trade&quot;,instId:C+&quot;USDT&quot;}]}],on(d,p){if(d.action==&quot;update&quot;)for(const x of d.data)p(+x.ts,+x.price,+x.size,x.side==&quot;buy&quot;)}},
+  gate:{u:&quot;wss://api.gateio.ws/ws/v4/&quot;,ping:()=>js({time:Math.floor(Date.now()/1e3),channel:&quot;spot.ping&quot;}),sub:C=>[{time:Math.floor(Date.now()/1e3),channel:&quot;spot.trades&quot;,event:&quot;subscribe&quot;,payload:[C+&quot;_USDT&quot;]}],on(d,p){if(d.event==&quot;update&quot;&amp;&amp;d.channel==&quot;spot.trades&quot;)for(const x of[].concat(d.result))p(+x.create_time_ms,+x.price,+x.amount,x.side==&quot;buy&quot;)}},
   bitfinex:{u:&quot;wss://api-pub.bitfinex.com/ws/2&quot;,sub:C=>[{event:&quot;subscribe&quot;,channel:&quot;trades&quot;,symbol:&quot;t&quot;+(C.length>3?C+&quot;:&quot;:C)+&quot;USD&quot;}],on(d,p){if(Array.isArray(d)&amp;&amp;d[1]==&quot;te&quot;)p(+d[2][1],+d[2][3],Math.abs(d[2][2]),d[2][2]>0)}},
   kraken:{u:&quot;wss://ws.kraken.com/v2&quot;,sub:C=>[{method:&quot;subscribe&quot;,params:{channel:&quot;trade&quot;,symbol:[C+&quot;/USD&quot;],snapshot:false}}],on(d,p){if(d.channel==&quot;trade&quot;)for(const x of d.data)p(Date.parse(x.timestamp),+x.price,+x.qty,x.side==&quot;buy&quot;)}},
   bitstamp:{u:&quot;wss://ws.bitstamp.net&quot;,sub:C=>[{event:&quot;bts:subscribe&quot;,data:{channel:&quot;live_trades_&quot;+C.toLowerCase()+&quot;usd&quot;}}],on(d,p){if(d.event==&quot;trade&quot;)p(Math.floor(d.data.microtimestamp/1e3),+d.data.price,+d.data.amount,d.data.type===0)}},
@@ -8868,9 +8878,11 @@ function unGz(b){return new Response(new Blob([b]).stream().pipeThrough(new Deco
 // (not tighter: on some days one coin really has very different prices, INIT was 0.19 on Binance futures and 0.25 on Binance spot.) Gives how many coins one unit is: 1, 1000 ...
 function fits(px){const q=D;if(!q||!K.length||!(px>0))return 0;const r=px/(K[K.length-1].c/q.m);return[1,1e3,1e6].find(m=>r/m>.5&amp;&amp;r/m<2)||0}
 function put(C,key,t0,t,px,sz,buy){const v=px*sz;if(!(v>0)||!isFinite(v)||t<t0-1500||!D||D.C!=C)return;const f=fits(px);if(!f)return;const a=LV[C]||(LV[C]={}),m=a[key]||(a[key]=new Map()),k=Math.floor(t/MINS),q=m.get(k)||[0,0,0,0];q[buy?0:1]+=v;q[buy?2:3]+=sz*f;m.set(k,q);const s=st[key];if(s){s.n++;s.s=&quot;on&quot;}ver++}
+// the exchange answers that it does not have this coin (every exchange says it in its own words)
+const refuse=d=>!!d&amp;&amp;!Array.isArray(d)&amp;&amp;(d.event==&quot;error&quot;||d.type==&quot;error&quot;||d.channel==&quot;error&quot;||d.channel==&quot;rs.error&quot;||d.status==&quot;error&quot;||d.success===false||(d.error!=null&amp;&amp;d.error!==false&amp;&amp;typeof d.error!=&quot;boolean&quot;)||(typeof d.code==&quot;number&quot;&amp;&amp;d.code!==0&amp;&amp;d.code!==200&amp;&amp;!d.data));
 function open(kind,ex,C){const key=kind+&quot;:&quot;+ex,x=X[kind][ex],o={dead:0,tries:0},s=st[key]={s:&quot;wait&quot;,n:0};socks[key]=o;
- const go=()=>{if(o.dead)return;let w;try{w=new WebSocket(x.u)}catch(e){s.s=&quot;off&quot;;return}o.w=w;if(x.gz)w.binaryType=&quot;arraybuffer&quot;;let ok=0;const t0=Date.now();
-  const got=t=>{let d;try{d=JSON.parse(t)}catch(e){return}try{x.on(d,(tt,p,z,b)=>put(C,key,t0,tt,p,z,b),w)}catch(e){}};
+ const go=()=>{if(o.dead)return;let w;try{w=new WebSocket(x.u)}catch(e){s.s=&quot;off&quot;;return}o.w=w;if(x.gz)w.binaryType=&quot;arraybuffer&quot;;let ok=0,bad=0;const t0=Date.now();
+  const got=t=>{let d;try{d=JSON.parse(t)}catch(e){return}if(refuse(d)&amp;&amp;++bad>=x.sub(C).length&amp;&amp;!s.n){s.s=&quot;none&quot;;ver++}try{x.on(d,(tt,p,z,b)=>put(C,key,t0,tt,p,z,b),w)}catch(e){}};
   w.onopen=()=>{ok=1;o.tries=0;if(s.s==&quot;off&quot;)s.s=&quot;wait&quot;;try{for(const m of x.sub(C))w.send(js(m))}catch(e){}if(x.ping)o.p=setInterval(()=>{try{w.send(x.ping())}catch(e){}},18000)};
   w.onmessage=e=>{if(o.dead)return;if(typeof e.data==&quot;string&quot;)got(e.data);else unGz(e.data).then(got,()=>{})};
   w.onclose=()=>{clearInterval(o.p);if(o.dead)return;if(!ok)s.s=&quot;off&quot;;o.tries++;if(!ok&amp;&amp;o.tries>=3){ver++;return}o.t=setTimeout(go,Math.min(60000,4000*o.tries))}};go()}
@@ -8893,11 +8905,11 @@ async function oiH(q,re){const tf=OTF[q.tf]?q.tf:(TFMS[q.tf]<3e5?&quot;5m&quot;:
  const BT={&quot;5m&quot;:&quot;5min&quot;,&quot;15m&quot;:&quot;15min&quot;,&quot;30m&quot;:&quot;30min&quot;,&quot;1h&quot;:&quot;1h&quot;,&quot;4h&quot;:&quot;4h&quot;,&quot;1d&quot;:&quot;1d&quot;};
  const bb=async()=>{const it=BT[tf]||(ms>=36e5?&quot;1h&quot;:&quot;30min&quot;);for(const s of many(q.C,c=>c+&quot;USDT&quot;)){let end=Date.now(),O=re&amp;&amp;q.oi.bybit||new Map();for(let p=0;p<(re?1:20);p++){const j=await J(&quot;https://api.bybit.com/v5/market/open-interest?category=linear&amp;symbol=&quot;+s+&quot;&amp;intervalTime=&quot;+it+&quot;&amp;limit=200&amp;endTime=&quot;+end).catch(()=>null);if(q!==D)return;const a=j&amp;&amp;j.result&amp;&amp;j.result.list;if(!a||!a.length)break;const f=mul(q,s);for(const x of a)O.set(+x.timestamp,[null,(+x.singleOpenInterest>0?+x.singleOpenInterest:x.openInterest/2)*f]);end=+a[a.length-1].timestamp-1;if(end<from||a.length<200)break}if(O.size){q.oi.bybit=O;ver++;paint();return}}};
  await Promise.all([bn(),bb(),q.oi.gate?0:gateH(q).catch(()=>{})])}
-// spot volume needs no side, so its history comes from the candles of the exchanges: OKX, Bybit, Coinbase, Bitstamp, Crypto.com, and Bitfinex (its live feed sends the last candles)
-async function volH(q,re){const tf=q.tf,ms=TFMS[tf],sec=ms/1e3,C=q.C,set=(ex,a)=>{if(q!==D||!a||!a.length)return;a=a.filter(x=>x[1]>=0&amp;&amp;isFinite(x[1]));const l=a.reduce((x,y)=>y[0]>x[0]?y:x,a[0]);const f=l&amp;&amp;fits(l[2]);if(!f)return;const H=q.v[ex]||(q.v[ex]=new Map());for(const x of a)H.set(x[0],[x[1],x[3]*f/q.m]);ver++;paint()},no=()=>{};
- for(const ex of[&quot;okx&quot;,&quot;bybit&quot;,&quot;coinbase&quot;])if(EX.tfOk(ex+&quot;:spot&quot;,tf))EX.k(ex+&quot;:spot&quot;,C+&quot;USDT&quot;,tf,re?10:1000).then(a=>set(ex,a.map(k=>[k.t,k.v,k.c,k.bv||k.v/k.c]))).catch(no);
- if([60,180,300,900,1800,3600,7200,14400,21600,43200,86400,259200].includes(sec))J(&quot;https://www.bitstamp.net/api/v2/ohlc/&quot;+C.toLowerCase()+&quot;usd/?step=&quot;+sec+&quot;&amp;limit=&quot;+(re?10:1000)).then(j=>set(&quot;bitstamp&quot;,j.data.ohlc.map(k=>[k.timestamp*1e3,k.volume*k.close,+k.close,+k.volume]))).catch(no);
- const ct={&quot;1m&quot;:&quot;1m&quot;,&quot;5m&quot;:&quot;5m&quot;,&quot;15m&quot;:&quot;15m&quot;,&quot;30m&quot;:&quot;30m&quot;,&quot;1h&quot;:&quot;1h&quot;,&quot;2h&quot;:&quot;2h&quot;,&quot;4h&quot;:&quot;4h&quot;,&quot;12h&quot;:&quot;12h&quot;,&quot;1d&quot;:&quot;1D&quot;}[tf];if(ct)for(const s of[&quot;_USD&quot;])J(&quot;https://api.crypto.com/exchange/v1/public/get-candlestick?instrument_name=&quot;+C+s+&quot;&amp;timeframe=&quot;+ct+&quot;&amp;count=&quot;+(re?10:300)).then(j=>set(&quot;cryptocom&quot;,j.result.data.map(k=>[+k.t,k.v*k.c,+k.c,+k.v]))).catch(no);
+// spot volume needs no side, so its history comes from the candles of the exchanges: OKX, Bybit, Coinbase, Bitget, Gate, Bitstamp, Crypto.com, and Bitfinex (its live feed sends the last candles)
+async function volH(q,re){const tf=q.tf,ms=TFMS[tf],sec=ms/1e3,C=q.C,set=(ex,a)=>{if(q!==D||!a||!a.length)return;a=a.filter(x=>x[1]>=0&amp;&amp;isFinite(x[1]));const l=a.reduce((x,y)=>y[0]>x[0]?y:x,a[0]);const f=l&amp;&amp;fits(l[2]);if(!f)return;const H=q.v[ex]||(q.v[ex]=new Map());for(const x of a)H.set(x[0],[x[1],x[3]*f/q.m]);ver++;paint()},no=()=>{},nl=ex=>e=>{const s=st[&quot;spot:&quot;+ex];if(s&amp;&amp;!s.n&amp;&amp;e&amp;&amp;(e.st==400||e.st==404)){s.s=&quot;none&quot;;ver++}};
+ for(const ex of[&quot;okx&quot;,&quot;bybit&quot;,&quot;coinbase&quot;,&quot;bitget&quot;,&quot;gate&quot;])if(EX.tfOk(ex+&quot;:spot&quot;,tf))EX.k(ex+&quot;:spot&quot;,C+&quot;USDT&quot;,tf,re?10:1000).then(a=>set(ex,a.map(k=>[k.t,k.v,k.c,k.bv||k.v/k.c]))).catch(nl(ex));
+ if([60,180,300,900,1800,3600,7200,14400,21600,43200,86400,259200].includes(sec))J(&quot;https://www.bitstamp.net/api/v2/ohlc/&quot;+C.toLowerCase()+&quot;usd/?step=&quot;+sec+&quot;&amp;limit=&quot;+(re?10:1000)).then(j=>set(&quot;bitstamp&quot;,j.data.ohlc.map(k=>[k.timestamp*1e3,k.volume*k.close,+k.close,+k.volume]))).catch(nl(&quot;bitstamp&quot;));
+ const ct={&quot;1m&quot;:&quot;1m&quot;,&quot;5m&quot;:&quot;5m&quot;,&quot;15m&quot;:&quot;15m&quot;,&quot;30m&quot;:&quot;30m&quot;,&quot;1h&quot;:&quot;1h&quot;,&quot;2h&quot;:&quot;2h&quot;,&quot;4h&quot;:&quot;4h&quot;,&quot;12h&quot;:&quot;12h&quot;,&quot;1d&quot;:&quot;1D&quot;}[tf];if(ct)for(const s of[&quot;_USD&quot;])J(&quot;https://api.crypto.com/exchange/v1/public/get-candlestick?instrument_name=&quot;+C+s+&quot;&amp;timeframe=&quot;+ct+&quot;&amp;count=&quot;+(re?10:300)).then(j=>set(&quot;cryptocom&quot;,j.result.data.map(k=>[+k.t,k.v*k.c,+k.c,+k.v]))).catch(nl(&quot;cryptocom&quot;));
  const bt={&quot;1m&quot;:&quot;1m&quot;,&quot;5m&quot;:&quot;5m&quot;,&quot;15m&quot;:&quot;15m&quot;,&quot;30m&quot;:&quot;30m&quot;,&quot;1h&quot;:&quot;1h&quot;,&quot;3h&quot;:&quot;3h&quot;,&quot;6h&quot;:&quot;6h&quot;,&quot;12h&quot;:&quot;12h&quot;,&quot;1d&quot;:&quot;1D&quot;}[tf];if(bt&amp;&amp;!re){let w;try{w=new WebSocket(X.spot.bitfinex.u);const end=()=>{try{w.close()}catch(e){}};setTimeout(end,15000);w.onopen=()=>w.send(js({event:&quot;subscribe&quot;,channel:&quot;candles&quot;,key:&quot;trade:&quot;+bt+&quot;:t&quot;+(C.length>3?C+&quot;:&quot;:C)+&quot;USD&quot;}));w.onmessage=e=>{const d=JSON.parse(e.data);if(d.event==&quot;error&quot;)end();if(Array.isArray(d)&amp;&amp;Array.isArray(d[1])&amp;&amp;Array.isArray(d[1][0])){set(&quot;bitfinex&quot;,d[1].map(k=>[k[0],k[5]*k[2],k[2],k[5]]));end()}}}catch(e){}}}
 // ---------- the forming candle of Binance ----------
 let bw=null;function binLive(q){binStop();const L=[];if(need.spot&amp;&amp;q.sy.spot)L.push([&quot;spot&quot;,&quot;wss://data-stream.binance.vision/stream?streams=&quot;,q.sy.spot]);if(need.fut&amp;&amp;q.sy.fut)L.push([&quot;fut&quot;,&quot;wss://fstream.binance.com/market/stream?streams=&quot;,q.sy.fut]);const o=bw={dead:0,w:[]};
@@ -8940,15 +8952,16 @@ const sh=v=>{const a=Math.abs(v),s=v<0?&quot;-&quot;:&quot;&quot;;return a>=1e9?
 function count(d){const kind=KIND[d.t],off=d.x||[],L=LS[kind].filter(e=>!off.includes(e));if(kind==&quot;oi&quot;)return[L.filter(e=>D&amp;&amp;D.oi[e]&amp;&amp;D.oi[e].size).length,L.length];return[L.filter(e=>{const k=kind+&quot;:&quot;+e;if(d.t==&quot;aspv&quot;&amp;&amp;D&amp;&amp;D.v[e])return 1;return st[k]&amp;&amp;st[k].s==&quot;on&quot;||D&amp;&amp;D.h[k]&amp;&amp;D.h[k].size}).length,L.length]}
 // one small chart: bars for the volume, candles for the CVD and the open interest
 function draw(c,d,r,ty,h,i0,i1,upC,dnC){const n=K.length,a=Math.max(0,i0),b=Math.min(n-1,i1),bar=d.t==&quot;aspv&quot;,v=r.L[0],o=r.o;let lo=1/0,hi=-1/0;for(let i=a;i<=b;i++){if(v[i]!==v[i])continue;lo=Math.min(lo,v[i],o?o[i]:v[i]);hi=Math.max(hi,v[i],o?o[i]:v[i])}if(bar)lo=0;if(!isFinite(lo)||!isFinite(hi))return null;if(hi-lo<1e-12)hi=lo+Math.max(1,Math.abs(lo)*.01);const top=20,mp=x=>ty+top+(hi-x)/(hi-lo)*(h-top-5),bw=G.pw/V.n,w=Math.max(1,bw*.64);
- if(r.start>a&amp;&amp;r.start<=b){const x=Math.round(gx(r.start)-bw/2)+.5;c.strokeStyle=hexA(&quot;#ffb347&quot;,.6);c.lineWidth=1;c.setLineDash([2,4]);c.beginPath();c.moveTo(x,ty+2);c.lineTo(x,ty+h);c.stroke();c.setLineDash([])}
  for(let i=a;i<=b;i++){if(v[i]!==v[i])continue;const up=bar?r.dl[i]>=0:v[i]>=o[i],y1=mp(v[i]),y0=bar?mp(0):mp(o[i]);c.fillStyle=up?upC:dnC;c.fillRect(gx(i)-w/2,Math.min(y0,y1),w,Math.max(bar?1:1.3,Math.abs(y1-y0)))}
  return{lo,hi,mp}}
-function axis(c,d,r,m,ty,h,upC,dnC){c.textAlign=&quot;left&quot;;c.font=&quot;10.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;let j=K.length-1;while(j>0&amp;&amp;r.L[0][j]!==r.L[0][j])j--;const v=r.L[0][j],yl=v===v?Math.max(ty+10,Math.min(ty+h-9,m.mp(v))):-99,rg=m.hi-m.lo,p=Math.pow(10,Math.floor(Math.log10(rg/3))),s=[1,2,5,10].find(q=>q*p>=rg/3)*p;c.fillStyle=TH.mut;for(let q=Math.ceil(m.lo/s)*s;q<=m.hi;q+=s){const y=m.mp(q);if(y>ty+10&amp;&amp;y<ty+h-4&amp;&amp;Math.abs(y-yl)>14)c.fillText(sh(Math.abs(q)<s/1e6?0:q),G.pw+6,y+3.5)}
+function axis(c,d,r,m,ty,h,upC,dnC){c.textAlign=&quot;left&quot;;c.font=&quot;10.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;let j=K.length-1;while(j>0&amp;&amp;r.L[0][j]!==r.L[0][j])j--;const v=r.L[0][j],yl=v===v?Math.max(ty+10,Math.min(ty+h-9,m.mp(v))):-99,rg=m.hi-m.lo,dv=Math.max(3,h/70),p=Math.pow(10,Math.floor(Math.log10(rg/dv))),s=[1,2,5,10].find(q=>q*p>=rg/dv*.9999)*p;c.fillStyle=TH.mut;for(let q=Math.ceil(m.lo/s)*s;q<=m.hi;q+=s){const y=m.mp(q);if(y>ty+10&amp;&amp;y<ty+h-4&amp;&amp;Math.abs(y-yl)>14)c.fillText(sh(Math.abs(q)<s/1e6?0:q),G.pw+6,y+3.5)}
  if(v===v){const up=d.t==&quot;aspv&quot;?r.dl[j]>=0:v>=r.o[j],col=up?upC:dnC;c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(G.pw+1,yl-9,G.padR-2,18,3):c.rect(G.pw+1,yl-9,G.padR-2,18);c.fill();c.fillStyle=lum(col)>.6?&quot;#0a0f1e&quot;:&quot;#fff&quot;;c.font=&quot;600 11px system-ui,-apple-system,Segoe UI,sans-serif&quot;;c.fillText(sh(v),G.pw+5,yl+4)}}
-const vals=(d,r,i)=>{const v=r.L[0][i],n=count(d);return(v===v?sh(v):&quot;-&quot;)+(d.u==&quot;usd&quot;?&quot; $&quot;:&quot;&quot;)+&quot; · &quot;+n[0]+&quot;/&quot;+n[1]+&quot; exchanges&quot;};
+const vals=(d,r,i)=>{const v=r.L[0][i];return(v===v?sh(v):&quot;-&quot;)+(d.u==&quot;usd&quot;?&quot; $&quot;:&quot;&quot;)};
+// for the settings window: the exchanges by what they give, and since when the live ones are counted
+function info(d){const o={on:[],none:[],off:[],wait:[]};for(const e of LS[KIND[d.t]]){if((d.x||[]).includes(e))continue;o[o[state(d,e)]?state(d,e):&quot;wait&quot;].push(NM[e])}const r=get(d);o.since=r&amp;&amp;r.start>=0&amp;&amp;K[r.start]?K[r.start].t:0;o.C=D?D.C:&quot;&quot;;return o}
 const why=d=>{if(sel.src==&quot;idx&quot;)return&quot;Works on coins only, not on the market charts&quot;;const q=D;if(!q||Date.now()-q.t0<15000)return&quot;Loading from the exchanges…&quot;;if(d.t==&quot;ascvd&quot;||d.t==&quot;aspv&quot;)return&quot;No spot market found for this coin yet&quot;;return&quot;No numbers for this coin and time frame yet&quot;};
 const state=(d,ex)=>{const kind=KIND[d.t];if(d.t==&quot;aspv&quot;&amp;&amp;D&amp;&amp;D.v[ex])return&quot;on&quot;;if(kind==&quot;oi&quot;)return D&amp;&amp;D.oi[ex]&amp;&amp;D.oi[ex].size?&quot;on&quot;:&quot;wait&quot;;const k=kind+&quot;:&quot;+ex;return D&amp;&amp;D.h[k]&amp;&amp;D.h[k].size||st[k]&amp;&amp;st[k].s==&quot;on&quot;?&quot;on&quot;:st[k]?st[k].s:&quot;wait&quot;};
-return{NM,LS,KIND,isA,get,draw,axis,vals,count,state,why,sync,sh,_:()=>({D,st,LV,socks,X,put,CT})}})();
+return{NM,LS,KIND,isA,get,draw,axis,vals,count,state,info,why,sync,sh,_:()=>({D,st,LV,socks,X,put,CT})}})();
 </script>
 <script>
 &quot;use strict&quot;;
@@ -9201,7 +9214,7 @@ function ils(i){const m=$(&quot;ilm&quot;);if(!m)return;altB();const hd=!K.lengt
   m.innerHTML=rs.filter(r=>!r.sub).map(mk).join(&quot;&quot;);$(&quot;ilp&quot;).innerHTML=rs.filter(r=>r.sub).map(mk).join(&quot;&quot;)}
  const sv=UI.sl.ind;
  for(const r of rs){const h=sv?r.v?&quot;<b>&quot;+r.v+&quot;</b>&quot;:&quot;&quot;:&quot;&quot;;if(ilV[r.id]===h)continue;ilV[r.id]=h;const e=$(&quot;ils&quot;).querySelector('.ir[data-id=&quot;'+r.id+'&quot;] .iv');if(e)e.innerHTML=h}}
-function ilPos(){const o=$(&quot;ohlc&quot;),m=$(&quot;ilm&quot;);if(m)m.style.top=Math.max(8,o.offsetTop+o.offsetHeight+(o.offsetHeight?3:0))+&quot;px&quot;}
+function ilPos(){const o=$(&quot;ohlc&quot;),m=$(&quot;ilm&quot;);if(m)m.style.top=Math.max(8,o.offsetTop+o.offsetHeight+(o.offsetHeight?3:0))+&quot;px&quot;;G.oh=Math.max(4,o.offsetTop+o.offsetHeight+2)}
 if(window.ResizeObserver)new ResizeObserver(ilPos).observe($(&quot;ohlc&quot;));
 $(&quot;altb&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;[data-alt]&quot;);if(!b)return;pend=null;sel.src=b.dataset.alt;saveSel();load()});
 $(&quot;ils&quot;).addEventListener(&quot;pointerdown&quot;,e=>{if(e.target.closest(&quot;button&quot;))e.stopPropagation()});
@@ -9280,15 +9293,16 @@ cv.addEventListener(&quot;pointerdown&quot;,e=>{if(e.button>0)return;const r=cv.
  if(e.pointerType!=&quot;mouse&quot;)lastTouch=Date.now();
  if(P.size==2){clearTimeout(LP);LPon=false;xhOff();DR.cancel();for(const o of P.values())o.mode=&quot;pinch&quot;;const [a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y);return}
  if(!K.length||!G.pw)return;
- const ah=alHit(x,y,e.pointerType!=&quot;mouse&quot;);if(ah){P.get(e.pointerId).mode=&quot;none&quot;;if(ah.rm){AL.remove(ah.id);toast(&quot;Price alert removed.&quot;)}else{alRender();showPop(&quot;alp&quot;)}paint();return}   // the bell tag of a price alert
+ const ah=!G.sub1&amp;&amp;alHit(x,y,e.pointerType!=&quot;mouse&quot;);if(ah){P.get(e.pointerId).mode=&quot;none&quot;;if(ah.rm){AL.remove(ah.id);toast(&quot;Price alert removed.&quot;)}else{alRender();showPop(&quot;alp&quot;)}paint();return}   // the bell tag of a price alert
+ if(G.sub1&amp;&amp;DR.st().tool!=&quot;cur&quot;){MX=null;P.get(e.pointerId).mode=&quot;none&quot;;toast(&quot;The price chart is back. Now you can draw.&quot;);paint();return}
  if(G.plus&amp;&amp;e.pointerType==&quot;mouse&quot;&amp;&amp;Math.hypot(x-G.plus.x,y-G.plus.y)<=10){P.get(e.pointerId).mode=&quot;none&quot;;alertAt(py(G.plus.y));return}   // the + on the price scale
  if(G.plus&amp;&amp;MS.tch&amp;&amp;e.pointerType!=&quot;mouse&quot;&amp;&amp;Math.hypot(x-G.plus.x,y-G.plus.y)<=20){P.get(e.pointerId).mode=&quot;none&quot;;cmOpen(G.plus.x-20,G.plus.y);return}   // the + next to the held crosshair: the menu for that price
  if(MS.tch)xhOff();   // any other touch puts the held crosshair away
  if(MS.rp==&quot;pick&quot;&amp;&amp;x<G.pw){P.get(e.pointerId).mode=&quot;none&quot;;rpPick(x);return}
  {const dvi=dvAt(x,y,e.pointerType);if(dvi>=0){P.get(e.pointerId).mode=&quot;dv&quot;;dvStart(dvi,e.clientY);cv.style.cursor=&quot;ns-resize&quot;;MS.x=null;paint();return}}
- if(x>=G.pw&amp;&amp;y<G.pe){P.get(e.pointerId).mode=&quot;axis&quot;;ax={y:e.clientY,lo:G.lo,hi:G.hi};return}   // the price numbers: drag to stretch the price scale
+ if(x>=G.pw&amp;&amp;y<G.pe&amp;&amp;!G.sub1){P.get(e.pointerId).mode=&quot;axis&quot;;ax={y:e.clientY,lo:G.lo,hi:G.hi};return}   // the price numbers: drag to stretch the price scale
  if(x<G.pw&amp;&amp;y>=G.ph&amp;&amp;y<=G.H){P.get(e.pointerId).mode=&quot;tax&quot;;tax={x,n:V.n};return}   // the time numbers: drag left to zoom in, right to zoom out (the newest candle stays at the right)
- if(DR.down(e,x,y))P.get(e.pointerId).mode=&quot;dr&quot;;
+ if(!G.sub1&amp;&amp;DR.down(e,x,y))P.get(e.pointerId).mode=&quot;dr&quot;;
  else if(e.pointerType!=&quot;mouse&quot;&amp;&amp;DR.st().tool==&quot;cur&quot;&amp;&amp;x<G.pw&amp;&amp;y<G.ph){const id=e.pointerId;LPon=true;clearTimeout(LP);LP=setTimeout(()=>{const o=P.get(id);LPon=false;if(!o||o.mode!=&quot;pan&quot;||P.size!=1)return;o.mode=&quot;xh&quot;;xhAt(o.cx+(o.x-o.sx),o.cy+(o.y-o.sy));try{navigator.vibrate&amp;&amp;navigator.vibrate(12)}catch(e){}paint()},380)}
  paint()});
 cv.addEventListener(&quot;pointermove&quot;,e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,o=P.get(e.pointerId);
@@ -9299,17 +9313,28 @@ cv.addEventListener(&quot;pointermove&quot;,e=>{const r=cv.getBoundingClientRect
   if(o.mode==&quot;tax&quot;){const d0=Math.max(24,G.pw-tax.x),d1=Math.max(24,G.pw-x);V.n=tax.n*d0/d1;clampView();MS.x=null;paint();return}
   if(o.mode==&quot;axis&quot;){const f=Math.exp((e.clientY-ax.y)/250),c=(ax.lo+ax.hi)/2,h=(ax.hi-ax.lo)/2*f;V.man={lo:c-h,hi:c+h};paint();return}
   if(o.mode==&quot;pan&quot;&amp;&amp;P.size==1&amp;&amp;LPon){if(Math.hypot(e.clientX-o.sx,e.clientY-o.sy)<=9){lastTouch=Date.now();return}LPon=false;clearTimeout(LP)}   // a small shake of the finger is not a drag while the press is still being timed
-  if(o.mode==&quot;pan&quot;&amp;&amp;P.size==1){{const n=performance.now(),dt=Math.max(1,n-(o.vt||n-16));o.v=(o.v||0)*.6+(e.clientX-o.x)/dt*.4;o.vt=n}V.vr-=(e.clientX-o.x)/G.pw*V.n;if(V.man){const dp=(e.clientY-o.y)/(G.pp-6)*(G.hi-G.lo);V.man={lo:V.man.lo+dp,hi:V.man.hi+dp}}o.x=e.clientX;o.y=e.clientY;clampView();if(e.pointerType==&quot;mouse&quot;)cv.style.cursor=&quot;grabbing&quot;;MS.x=null;paint();return}
+  if(o.mode==&quot;pan&quot;&amp;&amp;P.size==1){{const n=performance.now(),dt=Math.max(1,n-(o.vt||n-16));o.v=(o.v||0)*.6+(e.clientX-o.x)/dt*.4;o.vt=n}V.vr-=(e.clientX-o.x)/G.pw*V.n;if(V.man&amp;&amp;!G.sub1){const dp=(e.clientY-o.y)/(G.pp-6)*(G.hi-G.lo);V.man={lo:V.man.lo+dp,hi:V.man.hi+dp}}o.x=e.clientX;o.y=e.clientY;clampView();if(e.pointerType==&quot;mouse&quot;)cv.style.cursor=&quot;grabbing&quot;;MS.x=null;paint();return}
   P.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:&quot;pinch&quot;});if(P.size==2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0&amp;&amp;d>0){V.n*=pd/d;pd=d;clampView();paint()}}return}
- MS.x=x;MS.y=y;MS.mouse=e.pointerType==&quot;mouse&quot;;hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;const hk0=DR.hk(),dv0=G.dvh,busy=DR.move(e,x,y);G.dvh=dvAt(x,y,e.pointerType);
- cv.style.cursor=G.dvh>=0?&quot;ns-resize&quot;:alHit(x,y,e.pointerType!=&quot;mouse&quot;)?&quot;pointer&quot;:x>=G.pw?&quot;ns-resize&quot;:(y>=G.ph&amp;&amp;y<=G.H&amp;&amp;!DR.st().busy)?&quot;ew-resize&quot;:(G.plus&amp;&amp;Math.hypot(x-G.plus.x,y-G.plus.y)<=10?&quot;pointer&quot;:DR.cursor());if(busy||DR.hk()!==hk0||G.dvh!==dv0)paint();else paintX()});
+ MS.x=x;MS.y=y;MS.mouse=e.pointerType==&quot;mouse&quot;;hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;const hk0=DR.hk(),dv0=G.dvh,busy=!G.sub1&amp;&amp;DR.move(e,x,y);G.dvh=dvAt(x,y,e.pointerType);
+ cv.style.cursor=G.dvh>=0?&quot;ns-resize&quot;:G.sub1?&quot;crosshair&quot;:alHit(x,y,e.pointerType!=&quot;mouse&quot;)?&quot;pointer&quot;:x>=G.pw?&quot;ns-resize&quot;:(y>=G.ph&amp;&amp;y<=G.H&amp;&amp;!DR.st().busy)?&quot;ew-resize&quot;:(G.plus&amp;&amp;Math.hypot(x-G.plus.x,y-G.plus.y)<=10?&quot;pointer&quot;:DR.cursor());if(busy||DR.hk()!==hk0||G.dvh!==dv0)paint();else paintX()});
 const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;clearTimeout(LP);LPon=false;if(e.pointerType!=&quot;mouse&quot;)lastTouch=Date.now();if(e.pointerType==&quot;mouse&quot;)cv.style.cursor=DR.cursor();if(o&amp;&amp;o.mode==&quot;dv&quot;)dvEnd();if(o&amp;&amp;o.mode==&quot;pan&quot;&amp;&amp;e.type==&quot;pointerup&quot;&amp;&amp;e.pointerType!=&quot;mouse&quot;&amp;&amp;soft()&amp;&amp;!P.size&amp;&amp;performance.now()-(o.vt||0)<60&amp;&amp;Math.abs(o.v||0)>.25)kinGo(Math.max(-4,Math.min(4,o.v)));if(o&amp;&amp;o.mode==&quot;dr&quot;)DR.up(e);if(P.size==1)for(const q of P.values())q.mode=&quot;pinch&quot;};
 cv.addEventListener(&quot;pointerup&quot;,upf);cv.addEventListener(&quot;pointercancel&quot;,upf);
 cv.addEventListener(&quot;pointerleave&quot;,e=>{if(e.pointerType==&quot;mouse&quot;&amp;&amp;!P.size){MS.x=null;hov=-1;if(G.dvh>=0){G.dvh=-1;paint()}else paintX()}});
-cv.addEventListener(&quot;dblclick&quot;,e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+let dbAt=0,tpA=null,mxSaid=0;
+function dblAct(e){if(!K.length||Date.now()-dbAt<350)return;dbAt=Date.now();const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ if(G.sub1){if(x<G.pw&amp;&amp;y<G.ph){MX=null;MS.x=null;paint()}return}
  if(dvAt(x,y,&quot;mouse&quot;)>=0){if(IND.resetH())toast(&quot;The charts are back to their normal height.&quot;);paint();return}
  if(x>=G.pw){V.man=null;paint();return}
- if(DR.dbl(x,y)||DR.st().tool!=&quot;cur&quot;)return;if(DR.hit(x,y)){const d=DR.selectAt(x,y);if(d&amp;&amp;!d.tmp)dsOpen(d.id,&quot;st&quot;);return}fitView();paint()});
+ if(DR.dbl(x,y)||DR.st().tool!=&quot;cur&quot;)return;if(DR.hit(x,y)){const d=DR.selectAt(x,y);if(d&amp;&amp;!d.tmp)dsOpen(d.id,&quot;st&quot;);return}
+ if(y>=G.ph)return;
+ // only this chart, or all of them again. Without small charts a double-click resets the view, as before
+ const sb=IND.subs();if(MX)MX=null;else if(!sb.length){fitView();paint();return}
+ else{MX=&quot;main&quot;;if(y>=G.pe){let a=G.pe;for(let i=0;i<sb.length;i++){a+=G.subHs[i];if(y<a){MX=sb[i].id;break}}}if(!mxSaid){mxSaid=1;toast(&quot;Only this chart is shown. Double-click it again to bring the others back.&quot;,4000)}}
+ MS.x=null;paint()}
+cv.addEventListener(&quot;dblclick&quot;,dblAct);
+// phone: two quick taps on the same place (not every phone browser sends a double-click)
+cv.addEventListener(&quot;pointerup&quot;,e=>{if(e.pointerType==&quot;mouse&quot;)return;const n=Date.now(),q=tpA;tpA=null;if(P.size||tpD.m)return;if(q&amp;&amp;n-q.t<330&amp;&amp;Math.hypot(e.clientX-q.x,e.clientY-q.y)<28)dblAct(e);else tpA={t:n,x:e.clientX,y:e.clientY}});
+let tpD={x:0,y:0,t:0,m:0};cv.addEventListener(&quot;pointerdown&quot;,e=>{if(e.pointerType!=&quot;mouse&quot;)tpD={x:e.clientX,y:e.clientY,t:Date.now(),m:P.size>1?1:0}},true);cv.addEventListener(&quot;pointermove&quot;,e=>{if(e.pointerType!=&quot;mouse&quot;&amp;&amp;Math.hypot(e.clientX-tpD.x,e.clientY-tpD.y)>12)tpD.m=1},true);
 // the buttons on the left
 function drUI(light){if(!light&amp;&amp;!PANE)layDrw();
  if(!light){
@@ -9566,7 +9591,7 @@ function shotCanvas(){const dpr=G.dpr,W=G.W,H=G.H,HEAD=36,HD=Math.round(HEAD*dpr
  c.textBaseline=&quot;alphabetic&quot;;c.font=&quot;700 15px system-ui,-apple-system,Segoe UI,sans-serif&quot;;c.fillStyle=TH.tx;c.fillText(nm(sel.sym),12,23);const w=c.measureText(nm(sel.sym)).width;
  c.font=&quot;13px system-ui,-apple-system,Segoe UI,sans-serif&quot;;c.fillStyle=TH.mut;c.fillText(&quot;  &quot;+(sel.src==&quot;idx&quot;?IDX.desc(sel.sym):EX.lbl(sel.src,sel.sym))+&quot; · &quot;+TFN[sel.tf]+&quot; · &quot;+(sel.src==&quot;idx&quot;?&quot;calculated by Tracelyt&quot;:EX.srcName(sel.src))+&quot; · &quot;+ttag(Date.now(),&quot;1m&quot;),12+w,23);
  c.textAlign=&quot;right&quot;;c.fillStyle=TH.mut;c.fillText(&quot;tracelyt.pro&quot;,W-12,23);
- if(UI.shotLogo)shotLogo(c,12,HEAD+G.pe-10);
+ if(UI.shotLogo)shotLogo(c,12,HEAD+(G.sub1?G.ph:G.pe)-10);
  paint();return o}
 // the Tracelyt mark and name in the corner of a picture (drawn here, so it is always sharp): the pulse line of the logo, then the name and the address
 function shotLogo(c,x,yb){c.save();c.setLineDash([]);const h=34,w=150,y=yb-h;

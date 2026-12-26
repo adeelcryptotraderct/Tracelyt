@@ -147,7 +147,7 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 .irow{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .irow .nm{flex:1;min-width:84px;font-weight:600}
 .irow.off .nm{opacity:.45}
-.agl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.agx{display:inline-flex;align-items:center;gap:6px}.agx:not(.on){opacity:.55;text-decoration:line-through}.agx i{width:7px;height:7px;border-radius:50%;background:#7b86a3}.agx i.on{background:#2fd18b}.agx i.off{background:#ff5c6c}
+.agl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.agx{display:inline-flex;align-items:center;gap:6px}.agx:not(.on){opacity:.55;text-decoration:line-through}.agx i{width:7px;height:7px;border-radius:50%;background:#7b86a3}.agx i.on{background:#2fd18b}.agx i.off{background:#ff5c6c}.agx i.none{background:none;box-shadow:inset 0 0 0 1.5px #7b86a3}#aginf{margin:10px 0;line-height:1.55;font-size:12.5px}#aginf b{font-weight:600}
 .irow input[type=number]{width:54px;padding:3px 5px}
 .irow .pl{display:flex;gap:3px;align-items:center}.irow .pl small{color:var(--mut);font-size:10px}
 .irow .chip.ic{padding:3px 6px}.irow input[type=color]{width:30px;height:22px}
@@ -778,7 +778,7 @@ function ils(i){const m=$("ilm");if(!m)return;altB();const hd=!K.length;if(m._h!
   m.innerHTML=rs.filter(r=>!r.sub).map(mk).join("");$("ilp").innerHTML=rs.filter(r=>r.sub).map(mk).join("")}
  const sv=UI.sl.ind;
  for(const r of rs){const h=sv?r.v?"<b>"+r.v+"</b>":"":"";if(ilV[r.id]===h)continue;ilV[r.id]=h;const e=$("ils").querySelector('.ir[data-id="'+r.id+'"] .iv');if(e)e.innerHTML=h}}
-function ilPos(){const o=$("ohlc"),m=$("ilm");if(m)m.style.top=Math.max(8,o.offsetTop+o.offsetHeight+(o.offsetHeight?3:0))+"px"}
+function ilPos(){const o=$("ohlc"),m=$("ilm");if(m)m.style.top=Math.max(8,o.offsetTop+o.offsetHeight+(o.offsetHeight?3:0))+"px";G.oh=Math.max(4,o.offsetTop+o.offsetHeight+2)}
 if(window.ResizeObserver)new ResizeObserver(ilPos).observe($("ohlc"));
 $("altb").addEventListener("click",e=>{const b=e.target.closest("[data-alt]");if(!b)return;pend=null;sel.src=b.dataset.alt;saveSel();load()});
 $("ils").addEventListener("pointerdown",e=>{if(e.target.closest("button"))e.stopPropagation()});
@@ -857,15 +857,16 @@ cv.addEventListener("pointerdown",e=>{if(e.button>0)return;const r=cv.getBoundin
  if(e.pointerType!="mouse")lastTouch=Date.now();
  if(P.size==2){clearTimeout(LP);LPon=false;xhOff();DR.cancel();for(const o of P.values())o.mode="pinch";const [a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y);return}
  if(!K.length||!G.pw)return;
- const ah=alHit(x,y,e.pointerType!="mouse");if(ah){P.get(e.pointerId).mode="none";if(ah.rm){AL.remove(ah.id);toast("Price alert removed.")}else{alRender();showPop("alp")}paint();return}   // the bell tag of a price alert
+ const ah=!G.sub1&&alHit(x,y,e.pointerType!="mouse");if(ah){P.get(e.pointerId).mode="none";if(ah.rm){AL.remove(ah.id);toast("Price alert removed.")}else{alRender();showPop("alp")}paint();return}   // the bell tag of a price alert
+ if(G.sub1&&DR.st().tool!="cur"){MX=null;P.get(e.pointerId).mode="none";toast("The price chart is back. Now you can draw.");paint();return}
  if(G.plus&&e.pointerType=="mouse"&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10){P.get(e.pointerId).mode="none";alertAt(py(G.plus.y));return}   // the + on the price scale
  if(G.plus&&MS.tch&&e.pointerType!="mouse"&&Math.hypot(x-G.plus.x,y-G.plus.y)<=20){P.get(e.pointerId).mode="none";cmOpen(G.plus.x-20,G.plus.y);return}   // the + next to the held crosshair: the menu for that price
  if(MS.tch)xhOff();   // any other touch puts the held crosshair away
  if(MS.rp=="pick"&&x<G.pw){P.get(e.pointerId).mode="none";rpPick(x);return}
  {const dvi=dvAt(x,y,e.pointerType);if(dvi>=0){P.get(e.pointerId).mode="dv";dvStart(dvi,e.clientY);cv.style.cursor="ns-resize";MS.x=null;paint();return}}
- if(x>=G.pw&&y<G.pe){P.get(e.pointerId).mode="axis";ax={y:e.clientY,lo:G.lo,hi:G.hi};return}   // the price numbers: drag to stretch the price scale
+ if(x>=G.pw&&y<G.pe&&!G.sub1){P.get(e.pointerId).mode="axis";ax={y:e.clientY,lo:G.lo,hi:G.hi};return}   // the price numbers: drag to stretch the price scale
  if(x<G.pw&&y>=G.ph&&y<=G.H){P.get(e.pointerId).mode="tax";tax={x,n:V.n};return}   // the time numbers: drag left to zoom in, right to zoom out (the newest candle stays at the right)
- if(DR.down(e,x,y))P.get(e.pointerId).mode="dr";
+ if(!G.sub1&&DR.down(e,x,y))P.get(e.pointerId).mode="dr";
  else if(e.pointerType!="mouse"&&DR.st().tool=="cur"&&x<G.pw&&y<G.ph){const id=e.pointerId;LPon=true;clearTimeout(LP);LP=setTimeout(()=>{const o=P.get(id);LPon=false;if(!o||o.mode!="pan"||P.size!=1)return;o.mode="xh";xhAt(o.cx+(o.x-o.sx),o.cy+(o.y-o.sy));try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}paint()},380)}
  paint()});
 cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,o=P.get(e.pointerId);
@@ -876,17 +877,28 @@ cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect(),x=e.cli
   if(o.mode=="tax"){const d0=Math.max(24,G.pw-tax.x),d1=Math.max(24,G.pw-x);V.n=tax.n*d0/d1;clampView();MS.x=null;paint();return}
   if(o.mode=="axis"){const f=Math.exp((e.clientY-ax.y)/250),c=(ax.lo+ax.hi)/2,h=(ax.hi-ax.lo)/2*f;V.man={lo:c-h,hi:c+h};paint();return}
   if(o.mode=="pan"&&P.size==1&&LPon){if(Math.hypot(e.clientX-o.sx,e.clientY-o.sy)<=9){lastTouch=Date.now();return}LPon=false;clearTimeout(LP)}   // a small shake of the finger is not a drag while the press is still being timed
-  if(o.mode=="pan"&&P.size==1){{const n=performance.now(),dt=Math.max(1,n-(o.vt||n-16));o.v=(o.v||0)*.6+(e.clientX-o.x)/dt*.4;o.vt=n}V.vr-=(e.clientX-o.x)/G.pw*V.n;if(V.man){const dp=(e.clientY-o.y)/(G.pp-6)*(G.hi-G.lo);V.man={lo:V.man.lo+dp,hi:V.man.hi+dp}}o.x=e.clientX;o.y=e.clientY;clampView();if(e.pointerType=="mouse")cv.style.cursor="grabbing";MS.x=null;paint();return}
+  if(o.mode=="pan"&&P.size==1){{const n=performance.now(),dt=Math.max(1,n-(o.vt||n-16));o.v=(o.v||0)*.6+(e.clientX-o.x)/dt*.4;o.vt=n}V.vr-=(e.clientX-o.x)/G.pw*V.n;if(V.man&&!G.sub1){const dp=(e.clientY-o.y)/(G.pp-6)*(G.hi-G.lo);V.man={lo:V.man.lo+dp,hi:V.man.hi+dp}}o.x=e.clientX;o.y=e.clientY;clampView();if(e.pointerType=="mouse")cv.style.cursor="grabbing";MS.x=null;paint();return}
   P.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:"pinch"});if(P.size==2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0&&d>0){V.n*=pd/d;pd=d;clampView();paint()}}return}
- MS.x=x;MS.y=y;MS.mouse=e.pointerType=="mouse";hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;const hk0=DR.hk(),dv0=G.dvh,busy=DR.move(e,x,y);G.dvh=dvAt(x,y,e.pointerType);
- cv.style.cursor=G.dvh>=0?"ns-resize":alHit(x,y,e.pointerType!="mouse")?"pointer":x>=G.pw?"ns-resize":(y>=G.ph&&y<=G.H&&!DR.st().busy)?"ew-resize":(G.plus&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10?"pointer":DR.cursor());if(busy||DR.hk()!==hk0||G.dvh!==dv0)paint();else paintX()});
+ MS.x=x;MS.y=y;MS.mouse=e.pointerType=="mouse";hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;const hk0=DR.hk(),dv0=G.dvh,busy=!G.sub1&&DR.move(e,x,y);G.dvh=dvAt(x,y,e.pointerType);
+ cv.style.cursor=G.dvh>=0?"ns-resize":G.sub1?"crosshair":alHit(x,y,e.pointerType!="mouse")?"pointer":x>=G.pw?"ns-resize":(y>=G.ph&&y<=G.H&&!DR.st().busy)?"ew-resize":(G.plus&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10?"pointer":DR.cursor());if(busy||DR.hk()!==hk0||G.dvh!==dv0)paint();else paintX()});
 const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;clearTimeout(LP);LPon=false;if(e.pointerType!="mouse")lastTouch=Date.now();if(e.pointerType=="mouse")cv.style.cursor=DR.cursor();if(o&&o.mode=="dv")dvEnd();if(o&&o.mode=="pan"&&e.type=="pointerup"&&e.pointerType!="mouse"&&soft()&&!P.size&&performance.now()-(o.vt||0)<60&&Math.abs(o.v||0)>.25)kinGo(Math.max(-4,Math.min(4,o.v)));if(o&&o.mode=="dr")DR.up(e);if(P.size==1)for(const q of P.values())q.mode="pinch"};
 cv.addEventListener("pointerup",upf);cv.addEventListener("pointercancel",upf);
 cv.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse"&&!P.size){MS.x=null;hov=-1;if(G.dvh>=0){G.dvh=-1;paint()}else paintX()}});
-cv.addEventListener("dblclick",e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+let dbAt=0,tpA=null,mxSaid=0;
+function dblAct(e){if(!K.length||Date.now()-dbAt<350)return;dbAt=Date.now();const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ if(G.sub1){if(x<G.pw&&y<G.ph){MX=null;MS.x=null;paint()}return}
  if(dvAt(x,y,"mouse")>=0){if(IND.resetH())toast("The charts are back to their normal height.");paint();return}
  if(x>=G.pw){V.man=null;paint();return}
- if(DR.dbl(x,y)||DR.st().tool!="cur")return;if(DR.hit(x,y)){const d=DR.selectAt(x,y);if(d&&!d.tmp)dsOpen(d.id,"st");return}fitView();paint()});
+ if(DR.dbl(x,y)||DR.st().tool!="cur")return;if(DR.hit(x,y)){const d=DR.selectAt(x,y);if(d&&!d.tmp)dsOpen(d.id,"st");return}
+ if(y>=G.ph)return;
+ // only this chart, or all of them again. Without small charts a double-click resets the view, as before
+ const sb=IND.subs();if(MX)MX=null;else if(!sb.length){fitView();paint();return}
+ else{MX="main";if(y>=G.pe){let a=G.pe;for(let i=0;i<sb.length;i++){a+=G.subHs[i];if(y<a){MX=sb[i].id;break}}}if(!mxSaid){mxSaid=1;toast("Only this chart is shown. Double-click it again to bring the others back.",4000)}}
+ MS.x=null;paint()}
+cv.addEventListener("dblclick",dblAct);
+// phone: two quick taps on the same place (not every phone browser sends a double-click)
+cv.addEventListener("pointerup",e=>{if(e.pointerType=="mouse")return;const n=Date.now(),q=tpA;tpA=null;if(P.size||tpD.m)return;if(q&&n-q.t<330&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<28)dblAct(e);else tpA={t:n,x:e.clientX,y:e.clientY}});
+let tpD={x:0,y:0,t:0,m:0};cv.addEventListener("pointerdown",e=>{if(e.pointerType!="mouse")tpD={x:e.clientX,y:e.clientY,t:Date.now(),m:P.size>1?1:0}},true);cv.addEventListener("pointermove",e=>{if(e.pointerType!="mouse"&&Math.hypot(e.clientX-tpD.x,e.clientY-tpD.y)>12)tpD.m=1},true);
 // the buttons on the left
 function drUI(light){if(!light&&!PANE)layDrw();
  if(!light){
@@ -1143,7 +1155,7 @@ function shotCanvas(){const dpr=G.dpr,W=G.W,H=G.H,HEAD=36,HD=Math.round(HEAD*dpr
  c.textBaseline="alphabetic";c.font="700 15px system-ui,-apple-system,Segoe UI,sans-serif";c.fillStyle=TH.tx;c.fillText(nm(sel.sym),12,23);const w=c.measureText(nm(sel.sym)).width;
  c.font="13px system-ui,-apple-system,Segoe UI,sans-serif";c.fillStyle=TH.mut;c.fillText("  "+(sel.src=="idx"?IDX.desc(sel.sym):EX.lbl(sel.src,sel.sym))+" · "+TFN[sel.tf]+" · "+(sel.src=="idx"?"calculated by Tracelyt":EX.srcName(sel.src))+" · "+ttag(Date.now(),"1m"),12+w,23);
  c.textAlign="right";c.fillStyle=TH.mut;c.fillText("tracelyt.pro",W-12,23);
- if(UI.shotLogo)shotLogo(c,12,HEAD+G.pe-10);
+ if(UI.shotLogo)shotLogo(c,12,HEAD+(G.sub1?G.ph:G.pe)-10);
  paint();return o}
 // the Tracelyt mark and name in the corner of a picture (drawn here, so it is always sharp): the pulse line of the logo, then the name and the address
 function shotLogo(c,x,yb){c.save();c.setLineDash([]);const h=34,w=150,y=yb-h;
