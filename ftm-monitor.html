@@ -319,6 +319,7 @@ html.lm .tile .br i,html.lm .rb{box-shadow:none}
 html.lm .tile .tb,html.lm .tile .tb:hover{background:#ffffff0a}
 /* ==== Minimal layout (only when html has class mn). Same page, same features: the controls move into popovers. ==== */
 html.mn h1{font-size:21px;margin:0}
+#unb{float:right;display:flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 13px;border-radius:99px;border:1px solid var(--line);background:#0f1630;color:#a9b5d4;font:650 12.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;cursor:pointer;margin:-3px var(--unr,0px) 0 0}#unb[hidden]{display:none}#unb:hover{border-color:#ff8a2a99;color:#fff}#unb i{width:30px;height:17px;border-radius:9px;background:#33406a;position:relative}#unb i::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff}#unb[aria-checked=true]{color:#ffd2a8;border-color:#ff8a2a80}#unb[aria-checked=true] i{background:#ff8a2a}#unb[aria-checked=true] i::after{left:auto;right:2px}#unb em{font-style:normal;font-size:11px;font-weight:750;min-width:18px;text-align:center;border-radius:9px;padding:3px 5px;background:#ff8a2a;color:#1c0e00}#unb em:empty{display:none}
 html.mn .hook{margin:2px 0 12px;font-size:12.5px;font-weight:500;color:#c9b199;letter-spacing:.01em}
 html.mn #tick{border-radius:12px;margin-bottom:12px;background:none}
 html.mn #mtbx{background:none;border:0;padding:0;margin:0 0 6px;position:relative;z-index:40;box-shadow:none}
@@ -403,7 +404,7 @@ html.mn #st{margin-bottom:8px}
 <body>
 <div id="bar"></div>
 <div id="toasts"></div>
-<h1><span>Tracelyt</span></h1>
+<h1><span>Tracelyt</span><button type="button" id="unb" role="switch" aria-checked="false" hidden title="What is unusual on this exchange right now">Unusual <em></em><i></i></button></h1>
 <div class="hook">Most traders see the pump late. You'll see the momentum first on Tracelyt 🔥</div>
 <div class="sub" id="mk">Binance spot data. Selecting All or many categories loads a lot of data, so the first load takes longer.</div>
 <div id="tick"><div id="tk"></div></div>
@@ -1097,6 +1098,8 @@ let scHeld=!(navigator.locks&&navigator.locks.request),scAsk=0,scT=0;
 const scVis=()=>{try{const f=window.frameElement;return !f||f.classList.contains("on")}catch(e){return true}};
 function scReq(steal){if(scHeld||scAsk&&!steal)return;scAsk=1;navigator.locks.request("tl-scan-"+MODE,steal?{steal:true}:{},()=>{scHeld=true;scAsk=0;scT=Date.now();setTimeout(()=>{if(!running&&scHeld&&!lastEnd)cycle()},scVis()?0:8000);return new Promise(()=>{})}).catch(()=>{scHeld=false;scAsk=0;scT=0;setTimeout(()=>scReq(),2000)})}
 const scanOk=()=>scHeld||scVis();
+// the switch of the list "Unusual" (the shell shows that list next to this page)
+(()=>{const b=document.getElementById("unb");if(!b||parent===window)return;addEventListener("message",e=>{const d=e.data;if(e.source!==parent||!d||d.t!="unu")return;b.hidden=false;b.setAttribute("aria-checked",!!d.on);b.style.setProperty("--unr",(d.gap||0)+"px");b.querySelector("em").textContent=!d.on&&d.n?d.n>99?"99+":d.n:""});b.onclick=()=>parent.postMessage({t:"unusw",on:b.getAttribute("aria-checked")=="true"?0:1},"*");parent.postMessage({t:"unu?"},"*")})();
 addEventListener("message",e=>{if(e.source===parent&&e.data&&e.data.t=="vis"&&e.data.on)setTimeout(()=>{if(!running&&!all.length)cycle()},0)});
 async function cycle(){
  if(!scHeld)scReq(!scAsk&&scVis()&&!lastEnd);

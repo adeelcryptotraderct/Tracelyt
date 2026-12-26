@@ -34,13 +34,13 @@
 <script>
 // which page to open is worked out before anything is drawn, so another page (the Binance table) never flashes first.
 // A link like /?c=SOLUSDT&m=spot#technical (the chart button in the coin tables) opens the Technical Analysis page on that coin.
-var TLS="home",TLD=0;(function(){var L=["home","monitor","futures","bybit","setups","orderflow","liquidations","radar","technical","tester","journal"],n="";
+var TLS="home",TLD=0;(function(){var L=["home","monitor","futures","bybit","setups","orderflow","liquidations","technical","tester","journal"],n="";
  try{var q=new URLSearchParams(location.search),c=(q.get("c")||"").toUpperCase(),m=({fut:"fut",by:"bybit:spot"})[q.get("m")]||"spot";
   if(/^[A-Z0-9]{3,20}$/.test(c)){var o={};try{o=JSON.parse(localStorage["c.sel"])||{}}catch(e){}o.src=m;o.sym=c;if(/^(15m|1h|4h|1d)$/.test(q.get("tf")||""))o.tf=q.get("tf");if(q.get("su"))window.TLU=c;try{localStorage["c.sel"]=JSON.stringify(o)}catch(e){}
    try{sessionStorage["c.deep"]="1";sessionStorage.tlIntro=1}catch(e){}   // a link to one coin: its chart comes first, not the list and not the logo
    TLD=1;history.replaceState(null,"",location.pathname+"#technical")}}catch(e){}
  try{n=location.hash.slice(1)||sessionStorage["ftm.sec"]||""}catch(e){n=location.hash.slice(1)}   // each tab remembers its own page, so a refresh stays on it. A new tab starts on the home page
- if(L.indexOf(n)>=0)TLS=n;if(TLS=="technical")document.documentElement.className+=" tsb";if(TLS=="home")document.documentElement.className+=" hm"})();
+ if(n=="radar")n="monitor";if(L.indexOf(n)>=0)TLS=n;if(TLS=="technical")document.documentElement.className+=" tsb";if(TLS=="home")document.documentElement.className+=" hm"})();
 </script>
 <style>
 #ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mut);font-size:13px}#ld i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--ac);animation:ldr .8s linear infinite}@keyframes ldr{to{transform:rotate(360deg)}}
@@ -71,10 +71,11 @@ nav#side .ic{width:22px;text-align:center;flex:none}
 html.sc{--sw:64px}html.sc nav#side .t{display:none}
 #stage{position:fixed;left:var(--sw);top:0;right:0;bottom:0;transition:left .3s cubic-bezier(.2,.8,.2,1)}
 .fr{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;visibility:hidden;transform:translateX(var(--dx,0px)) scale(.985);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
-#f-monitor{--dx:-40px}#f-futures{--dx:-10px}#f-bybit{--dx:10px}#f-setups{--dx:15px}#f-orderflow{--dx:20px}#f-liquidations{--dx:25px}#f-radar{--dx:27px}#f-technical{--dx:30px}#f-tester{--dx:35px}#f-journal{--dx:40px}
+#f-monitor{--dx:-40px}#f-futures{--dx:-10px}#f-bybit{--dx:10px}#f-setups{--dx:15px}#f-orderflow{--dx:20px}#f-liquidations{--dx:25px}#f-technical{--dx:30px}#f-tester{--dx:35px}#f-journal{--dx:40px}
 .fr.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-/* the Radar page: the scanner of the chosen exchange is laid over the free place in it */
-.fr.slot{right:auto;bottom:auto;z-index:2;border-radius:16px;box-shadow:0 0 0 1px #ffffff1c;transition:none}.fr.slot.veil{visibility:hidden}
+/* the list "Unusual" at the right of a scanner. On a small screen it lies over the scanner */
+#f-radar{left:auto;right:0;width:340px;z-index:2;--dx:30px}html.unu #f-monitor,html.unu #f-futures,html.unu #f-bybit{width:calc(100% - 340px)}html.unu #lrn{right:366px}
+@media(max-width:1000px){#f-radar{width:100%;background:#060914}html.unu #f-monitor,html.unu #f-futures,html.unu #f-bybit{width:100%}html.unu #lrn{display:none!important}}
 @media(max-width:760px){.tag{display:none}nav#side{left:0;right:0;top:0;bottom:auto;width:auto;height:58px;flex-direction:row;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.brand,#sc{display:none}#nwb,#hlpb{margin-top:0}#stage{left:0;top:58px}nav#side{padding-right:56px;gap:4px}nav#side .i{flex:1 1 0;min-width:0;justify-content:center;gap:6px;padding:8px 6px}nav#side .i .t{display:none}nav#side .i .s{display:inline}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 nav#side .s{display:none}
@@ -380,12 +381,12 @@ html.hm #home{display:block}
 #home .hh{margin:34px 0 24px;max-width:760px}
 #home h2{margin:0;font-size:clamp(28px,3.6vw,44px);line-height:1.1;letter-spacing:-.025em;font-weight:750;color:#fff;text-wrap:balance}
 #home .hp{margin:10px 0 0;color:#a9b5d4;font-size:16px;line-height:1.5}
-#home .hg{display:grid;grid-template-columns:repeat(60,1fr);grid-auto-rows:188px;gap:14px;flex:1 0 auto}
-#home .hc{--c:#ff8a2a;position:relative;grid-column:span 15;overflow:hidden;border-radius:20px;padding:16px 18px;display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:10px;isolation:isolate;
+#home .hg{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:188px;gap:14px;flex:1 0 auto}
+#home .hc{--c:#ff8a2a;position:relative;grid-column:span 3;overflow:hidden;border-radius:20px;padding:16px 18px;display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:10px;isolation:isolate;
  background:radial-gradient(120% 90% at 85% 0,color-mix(in srgb,var(--c) 24%,transparent),transparent 65%),linear-gradient(180deg,#121a35,#0c1228);box-shadow:inset 0 0 0 1px #ffffff14,0 12px 30px #0005;transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s}
 #home .hc:hover,#home .hc:focus-within{transform:translateY(-4px);box-shadow:inset 0 0 0 1px var(--c),0 18px 44px color-mix(in srgb,var(--c) 24%,#0008)}
-@media(min-width:1101px){#home [data-hc=monitor],#home [data-hc=futures],#home [data-hc=bybit],#home [data-hc=tester],#home [data-hc=journal]{grid-column:span 12}#home [data-hc=monitor] .hn,#home [data-hc=futures] .hn,#home [data-hc=tester] .hn,#home [data-hc=journal] .hn{white-space:nowrap;font-size:16px;margin-inline-end:-40px}}#home [data-hc=technical]{grid-column:span 30;grid-row:span 2;padding:22px 24px}#home .be{position:absolute;top:12px;inset-inline-end:12px;z-index:3;font-style:normal;font-size:11px;font-weight:750;color:#1c0e00;background:#ffb347;border-radius:7px;padding:2px 7px}
-#home [data-hc=setups]{--c:#a78bfa}#home [data-hc=orderflow]{--c:#2dd4bf}#home [data-hc=liquidations]{--c:#ff5d8f}#home [data-hc=radar]{--c:#ffb347}#home [data-hc=monitor]{--c:#f0b90b}#home [data-hc=futures]{--c:#ff6b6b}#home [data-hc=bybit]{--c:#f7a600}#home [data-hc=tester]{--c:#5b9dff}#home [data-hc=journal]{--c:#34d399}
+#home [data-hc=technical]{grid-column:span 6;grid-row:span 2;padding:22px 24px}#home .be{position:absolute;top:12px;inset-inline-end:12px;z-index:3;font-style:normal;font-size:11px;font-weight:750;color:#1c0e00;background:#ffb347;border-radius:7px;padding:2px 7px}
+#home [data-hc=setups]{--c:#a78bfa}#home [data-hc=orderflow]{--c:#2dd4bf}#home [data-hc=liquidations]{--c:#ff5d8f}#home [data-hc=monitor]{--c:#f0b90b}#home [data-hc=futures]{--c:#ff6b6b}#home [data-hc=bybit]{--c:#f7a600}#home [data-hc=tester]{--c:#5b9dff}#home [data-hc=journal]{--c:#34d399}
 #home .hk{position:absolute;z-index:-1;inset-inline:0;top:0;width:100%;height:112px;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
 #home [data-hc=technical] .hk{height:290px;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
 #home .ha{color:inherit;text-decoration:none;text-align:start}
@@ -407,9 +408,9 @@ html.hm #home{display:block}
 #home .pu{transform-box:fill-box;transform-origin:center;animation:hpu 2.4s ease-in-out infinite}@keyframes hpu{50%{transform:scale(1.9);opacity:.15}}
 #home[dir=rtl] h2{line-height:1.55;letter-spacing:0}#home[dir=rtl] .hd,#home[dir=rtl] .hp{line-height:1.75}#home[dir=rtl] .hn{letter-spacing:0}
 @media(max-height:860px) and (min-width:1101px){#home .hw{padding-top:16px;padding-bottom:20px}#home .hh{margin:20px 0 18px}#home h2{font-size:34px}#home .hp{margin-top:6px;font-size:15px}#home .hg{grid-auto-rows:minmax(168px,1fr)}#home [data-hc=technical] .hk{height:255px}#home .hc:not([data-hc=technical]) .hk{height:107px}}
-@media(max-width:1100px){#home .hg{grid-auto-rows:190px;grid-template-columns:repeat(12,1fr)}#home .hc{grid-column:span 4}#home [data-hc=technical]{grid-column:span 12}#home [data-hc=technical]{grid-row:span 2}#home [data-hc=technical] .hk{height:236px}#home .hx .tx{display:none}#home .hx button{padding:9px}}
+@media(max-width:1100px){#home .hg{grid-auto-rows:190px}#home .hc{grid-column:span 6}#home [data-hc=technical]{grid-column:span 12}#home [data-hc=technical]{grid-row:span 2}#home [data-hc=technical] .hk{height:236px}#home .hx .tx{display:none}#home .hx button{padding:9px}}
 @media(max-width:560px){#home .hw{padding:14px 14px 90px}#home .ht{flex-wrap:wrap;gap:8px}#home .ht>svg{width:28px;height:28px}#home .ht>b{font-size:18px}#home .hx .hl{position:absolute;inset-inline:14px;top:62px;margin:0}#home .hl button{flex:1;padding:8px 6px;justify-content:center}
- #home .hh{margin:68px 0 16px}#home h2{font-size:28px}#home .hp{font-size:14.5px;margin-top:6px}#home .hg{gap:10px;grid-auto-rows:minmax(176px,auto)}#home .hc{grid-column:span 6;padding:104px 13px 13px;border-radius:17px;align-items:start;grid-template-columns:1fr}#home .hk{height:68px;top:36px}#home [data-hc=technical] .hk{top:0}#home [data-hc=technical]{align-items:end;grid-template-columns:1fr auto}#home [data-hc=technical],#home [data-hc=journal]{grid-column:span 12}
+ #home .hh{margin:68px 0 16px}#home h2{font-size:28px}#home .hp{font-size:14.5px;margin-top:6px}#home .hg{gap:10px;grid-auto-rows:minmax(176px,auto)}#home .hc{padding:104px 13px 13px;border-radius:17px;align-items:start;grid-template-columns:1fr}#home .hk{height:68px;top:36px}#home [data-hc=technical] .hk{top:0}#home [data-hc=technical]{align-items:end;grid-template-columns:1fr auto}
  #home .hn{font-size:15px;gap:7px}#home .hd{font-size:12.5px}#home .hi svg{width:17px;height:17px}#home .hi .xb{width:16px;height:16px}#home .hc:not([data-hc=technical]) .hi .xy{width:34px;height:12px}
  #home [data-hc=technical]{grid-row:auto;padding:172px 16px 16px}#home [data-hc=technical] .hk{height:190px}#home [data-hc=technical] .hn{font-size:22px}#home [data-hc=technical] .hd{font-size:14px}
  #home .hc:not([data-hc=technical]) .hv{position:absolute;top:8px;inset-inline-end:8px;background:#0a1022b3}#home .hb{top:9px;inset-inline-start:9px}}
@@ -449,7 +450,6 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
 <a class="i" href="/#setups" data-s="setups" style="--k:3" title="Setups: chart patterns that broke out"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 7.500h9.500" stroke-dasharray="2.500 2.500"/><path class="tl" d="M2.500 15l3-5.500 3 4.500 3.500-6 5-5"/><path d="M13.500 3h3.500v3.500"/></svg></span><span class="t">Setups</span><span class="s">Setups</span></a>
 <a class="i" href="/#orderflow" data-s="orderflow" style="--k:3" title="Orderflow"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="ob" style="--d:.1s" d="M4 3.5h5"/><path class="ob" style="--d:.05s" d="M4 6.5h9"/><path d="M2.5 10h15" stroke-width="1" stroke-dasharray="1.5 2.5"/><path class="ob" style="--d:.05s" d="M4 13.5h9"/><path class="ob" style="--d:.1s" d="M4 16.5h5"/></svg></span><span class="t">Orderflow</span><span class="s">Orderflow</span></a>
 <a class="i" href="/#liquidations" data-s="liquidations" style="--k:4" title="Liquidation Heatmap (beta)"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="ob" style="--d:.05s" d="M3 4h14"/><path class="ob" style="--d:.1s" d="M7 7.300h10"/><path class="tl" d="M3 12.500l4-2 3.500 2.500 6.500-3.500"/><path class="ob" style="--d:.15s" d="M5 16.500h12"/></svg></span><span class="t">Liquidations <small style="font-size:10.5px;color:#ffb36b;font-weight:700">Beta</small></span><span class="s">Liqs</span></a>
-<a class="i" href="/#radar" data-s="radar" style="--k:4" title="Radar (beta): the scanner of every exchange, and what is unusual now"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10l4.500-5.500"/><circle class="ob" style="--d:.05s" cx="10" cy="10" r="1.300"/><path class="ob" style="--d:.1s" d="M13.300 13a4.400 4.400 0 1 1-1.500-7"/><path class="tl" d="M16.300 6.300A7.500 7.500 0 1 1 13 3.100"/></svg></span><span class="t">Radar <small style="font-size:10.5px;color:#ffb36b;font-weight:700">Beta</small></span><span class="s">Radar</span></a>
 <a class="i" href="/#technical" data-s="technical" style="--k:4" title="Technical Analysis"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v14h14"/><path class="tl" d="M5.5 13.5l3.5-4 2.5 2.5 4-6"/><circle class="tp" cx="15.5" cy="6" r="1.4" fill="currentColor" stroke="none"/></svg></span><span class="t">Technical Analysis</span><span class="s">Technical</span></a>
 <a class="i" href="/#tester" data-s="tester" style="--k:5" title="Strategy Tester: try trading rules on past prices"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h4M8.800 3v5L4.300 15.500A1.500 1.500 0 0 0 5.600 17.500h8.800a1.500 1.500 0 0 0 1.300-2L11.200 8V3"/><path class="tl" d="M6.800 13.800l2.200-1.800 1.800 1.400 2.400-2.200"/></svg></span><span class="t">Strategy Tester</span><span class="s">Tester</span></a>
 <a class="i" href="/#journal" data-s="journal" style="--k:6" title="Trade Journal"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="jc"><rect x="4.5" y="2.5" width="12" height="15" rx="2"/><path d="M2.5 6.5h3M2.5 10h3M2.5 13.5h3"/><path class="jl" style="--d:.05s" d="M8.5 7h5"/><path class="jl" style="--d:.2s" d="M8.5 10.5h5"/><path class="jl" style="--d:.35s" d="M8.5 14h3"/></g></svg></span><span class="t">Trade Journal</span><span class="s">Journal</span></a>
@@ -468,7 +468,6 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
   technical:["Technical Analysis","The full trading terminal. Without the monthly bill."],
   orderflow:["Orderflow","See where the big money is waiting."],
   liquidations:["Liquidation Heatmap","Where leveraged traders could get wiped out."],
-  radar:["Radar","Every scanner in one place, with what is unusual right now."],
   setups:["Setups","Breakouts, found for you."],
   monitor:["Binance Spot","The market scanner pros would pay for. Yours free."],
   futures:["Binance Futures","Catch the coins on fire, long or short."],
@@ -480,7 +479,6 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
   technical:["Technical Analysis","Mukammal trading terminal. Mahana bill ke baghair."],
   orderflow:["Orderflow","Dekhein bara paisa kahan khara hai."],
   liquidations:["Liquidation Heatmap","Leverage wale traders kahan liquidate ho sakte hain."],
-  radar:["Radar","Saray scanners aik jagah, aur abhi kya unusual ho raha hai."],
   setups:["Setups","Breakouts, aap ke liye dhoonde hue."],
   monitor:["Binance Spot","Woh scanner jis ke pros paise dein. Aap ke liye free."],
   futures:["Binance Futures","Garam coins pakrein, long ho ya short."],
@@ -492,7 +490,6 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
   technical:["Technical Analysis","مکمل ٹریڈنگ ٹرمینل۔ ماہانہ بل کے بغیر۔"],
   orderflow:["Orderflow","دیکھیں بڑا پیسہ کہاں کھڑا ہے۔"],
   liquidations:["Liquidation Heatmap","لیوریج والے ٹریڈرز کہاں liquidate ہو سکتے ہیں۔"],
-  radar:["Radar","سارے اسکینرز ایک جگہ، اور ابھی کیا غیر معمولی ہو رہا ہے۔"],
   setups:["Setups","بریک آؤٹس، آپ کے لیے ڈھونڈے ہوئے۔"],
   monitor:["Binance Spot","وہ اسکینر جس کے پروز پیسے دیں۔ آپ کے لیے مفت۔"],
   futures:["Binance Futures","گرم کوائنز پکڑیں، long ہو یا short۔"],
@@ -500,7 +497,7 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
   tester:["Strategy Tester","ڈالر لگانے سے پہلے پرانی قیمتوں پر آزمائیں۔"],
   journal:["Trade Journal","اپنی غلطیاں جانیں۔ دوبارہ نہ دہرائیں۔"],
   news:["USD News","اہم امریکی خبروں کے اوقات، الرٹس کے ساتھ۔"],learn:["سیکھیں","مفت اسباق، ابتدائی سے ماہر تک۔"],about:["تعارف","Tracelyt کیا ہے اور کس نے بنایا۔"],help:["مدد","سوال پوچھیں یا مسئلہ بتائیں۔"]}}};
- var O=["technical","setups","liquidations","radar","orderflow","monitor","futures","bybit","tester","journal"],X=["news","learn","about","help"],B={news:"#nwb",help:"#hlpb"},H=document.getElementById("home"),L="";
+ var O=["technical","setups","liquidations","orderflow","monitor","futures","bybit","tester","journal"],X=["news","learn","about","help"],B={news:"#nwb",help:"#hlpb"},H=document.getElementById("home"),L="";
  try{L=localStorage["tl.lang"]||""}catch(e){}
  if(!T[L])L="en";   // English until another language is chosen
 // a small picture for each card (drawn here, no files). They show the kind of tool, not real prices
@@ -516,7 +513,6 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
   T.forEach(function(c,k){var o=k?T[k-1]:214,X=22+k*18.6,up=c<o,q=up?U:D,a=Math.min(o,c),h=Math.max(3,Math.abs(o-c));x+='<path d="M'+X+' '+(a-3-rnd()*9).toFixed(1)+'V'+(a+h+3+rnd()*9).toFixed(1)+'" stroke="'+q+'" stroke-width="1.4"/>'+rect(X-5.5,a,11,h,q,"",1.5)+rect(X-5.5,288-10-rnd()*26,11,46,q,".22",0);cl.push(c);if(k>4){var m=0;for(i=0;i<6;i++)m+=cl[k-i]||c;ma.push(X+" "+(m/6+9).toFixed(1))}});
   x+='<path d="M'+ma.join("L")+'" stroke="#5b9dff" stroke-width="1.8" opacity=".85"/>'+ln("M22 226L620 78","#ffb066",2.2)+'<circle cx="22" cy="226" r="4.5" fill="#0c1228" stroke="#ffb066" stroke-width="2"/><circle cx="620" cy="78" r="4.5" fill="#0c1228" stroke="#ffb066" stroke-width="2"/><path d="M0 54H640" stroke="'+U+'" stroke-dasharray="3 5" opacity=".7"/>'+dot(598.6,54,U);return svg(W,300,x)},
  setups:function(){return svg(300,112,'<path d="M24 28L214 50L214 58L24 96z" fill="#a78bfa" opacity=".13"/>'+ln("M24 28L230 51","#a78bfa",1.8,' opacity=".9"')+ln("M24 96L230 55","#a78bfa",1.8,' opacity=".9"')+ln("M12 70L30 31L54 88L82 36L106 79L132 41L154 70L176 46L196 61L212 48L232 26L246 34L272 12","#fff",2.4)+dot(272,12,"#c4b0ff"))},
- radar:function(){seed=17;var x="",i,h;for(i=0;i<26;i++){h=i==20?84:i==19?46:i==21?58:8+rnd()*20;x+=rect(14+i*10.6,100-h,6.6,h,i>18&&i<22?"#ffb347":"#8f9bff",i>18&&i<22?"1":".4",2)}return svg(300,112,x+'<path d="M8 66H292" stroke="#fff" opacity=".3" stroke-dasharray="3 5"/>'+dot(229.300,12,"#ffb347"))},
  liquidations:function(){seed=9;var x="",b=[[8,60,1],[20,120,.55],[31,30,.35],[84,90,.6],[95,24,.95],[106,150,.4]];b.forEach(function(q){x+='<rect x="'+q[1]+'" y="'+(q[0]-3)+'" width="'+(300-q[1])+'" height="6.5" rx="3" fill="url(#hlq)" opacity="'+q[2]+'"/>'});return svg(300,112,'<defs><linearGradient id="hlq" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="300" y2="0"><stop stop-color="#7a1f7e"/><stop offset=".5" stop-color="#ff5d6c"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs>'+x+ln("M8 52L30 44L52 58L78 46L102 66L128 74L150 62L176 70L202 48L226 54L250 40L272 47","#fff",2.4)+dot(272,47,"#ff9ab5"))},
  orderflow:function(){seed=5;var x="",i;for(i=0;i<9;i++){var y=6+i*12,s=i<4,w=(i==1||i==7)?118:26+rnd()*62;if(i==4){x+='<path d="M20 58H280" stroke="#fff" opacity=".65" stroke-dasharray="3 5"/>';continue}x+=rect(20,y,w,8,s?D:U,(i==1||i==7)?"1":".55",3)+rect(150,y,(i==1||i==7?96:16+rnd()*56),8,s?D:U,".28",3)}return svg(300,112,x)},
  monitor:function(){var q=[[14,10,86,58,U,.75],[106,10,58,34,U,.5],[170,10,44,34,D,.5],[220,10,66,58,U,.92],[106,50,58,18,D,.7],[170,50,44,18,U,.38],[14,74,50,32,D,.4],[70,74,72,32,U,.55],[148,74,66,32,U,.3],[220,74,66,32,D,.6]],x="";q.forEach(function(a){x+=rect(a[0],a[1],a[2],a[3],a[4],a[5],6)});return svg(300,112,x+ln("M228 54L240 44L250 48L262 32L278 22","#fff",2))},
@@ -536,8 +532,8 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
   h+='</div></div></div><div class="hh"><h2>'+t.h+'</h2><p class="hp">'+t.p+'</p></div><div class="hg">';
   O.forEach(function(n,i){var c=t.c[n],big=n=="technical";
    h+='<div class="hc" data-hc="'+n+'" style="--i:'+i+'">'+P[n]()+(n==last?'<span class="hb">'+t.last+'</span>':"")
-    +'<a class="ha" href="/#'+n+'" data-s="'+n+'"><span class="hn"><span class="hi" aria-hidden="true">'+icon(n)+'</span>'+(n=="bybit"?'<span class="vh">Bybit </span>Spot':c[0])+((n=="liquidations"||n=="radar")?'<i class="be">Beta</i>':"")+'</span><span class="hd">'+c[1]+'</span>'+(big?'<span class="go">'+t.go+' <i aria-hidden="true">→</i></span>':"")+'</a>'
-    +((n=="liquidations"||n=="radar")?"":'<button type="button" class="hv" data-hv="'+n+'" title="'+t.v+'" aria-label="'+t.v+": "+c[0]+'"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.500 .5v9L9.500 5z"/></svg><span>'+t.v+'</span></button>')+'</div>'});
+    +'<a class="ha" href="/#'+n+'" data-s="'+n+'"><span class="hn"><span class="hi" aria-hidden="true">'+icon(n)+'</span>'+(n=="bybit"?'<span class="vh">Bybit </span>Spot':c[0])+(n=="liquidations"?'<i class="be">Beta</i>':"")+'</span><span class="hd">'+c[1]+'</span>'+(big?'<span class="go">'+t.go+' <i aria-hidden="true">→</i></span>':"")+'</a>'
+    +(n=="liquidations"?"":'<button type="button" class="hv" data-hv="'+n+'" title="'+t.v+'" aria-label="'+t.v+": "+c[0]+'"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.500 .5v9L9.500 5z"/></svg><span>'+t.v+'</span></button>')+'</div>'});
   H.innerHTML=h+'</div></div>'}
  H.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
   if(b.dataset.hl){L=b.dataset.hl;try{localStorage["tl.lang"]=L}catch(x){}draw();var f=H.querySelector('[data-hl="'+L+'"]');if(f)f.focus()}
@@ -914,6 +910,7 @@ html.lm .tile .br i,html.lm .rb{box-shadow:none}
 html.lm .tile .tb,html.lm .tile .tb:hover{background:#ffffff0a}
 /* ==== Minimal layout (only when html has class mn). Same page, same features: the controls move into popovers. ==== */
 html.mn h1{font-size:21px;margin:0}
+#unb{float:right;display:flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 13px;border-radius:99px;border:1px solid var(--line);background:#0f1630;color:#a9b5d4;font:650 12.5px/1 system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif;letter-spacing:0;cursor:pointer;margin:-3px var(--unr,0px) 0 0}#unb[hidden]{display:none}#unb:hover{border-color:#ff8a2a99;color:#fff}#unb i{width:30px;height:17px;border-radius:9px;background:#33406a;position:relative}#unb i::after{content:&quot;&quot;;position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff}#unb[aria-checked=true]{color:#ffd2a8;border-color:#ff8a2a80}#unb[aria-checked=true] i{background:#ff8a2a}#unb[aria-checked=true] i::after{left:auto;right:2px}#unb em{font-style:normal;font-size:11px;font-weight:750;min-width:18px;text-align:center;border-radius:9px;padding:3px 5px;background:#ff8a2a;color:#1c0e00}#unb em:empty{display:none}
 html.mn .hook{margin:2px 0 12px;font-size:12.5px;font-weight:500;color:#c9b199;letter-spacing:.01em}
 html.mn #tick{border-radius:12px;margin-bottom:12px;background:none}
 html.mn #mtbx{background:none;border:0;padding:0;margin:0 0 6px;position:relative;z-index:40;box-shadow:none}
@@ -998,7 +995,7 @@ html.mn #st{margin-bottom:8px}
 <body>
 <div id=&quot;bar&quot;></div>
 <div id=&quot;toasts&quot;></div>
-<h1><span>Tracelyt</span></h1>
+<h1><span>Tracelyt</span><button type=&quot;button&quot; id=&quot;unb&quot; role=&quot;switch&quot; aria-checked=&quot;false&quot; hidden title=&quot;What is unusual on this exchange right now&quot;>Unusual <em></em><i></i></button></h1>
 <div class=&quot;hook&quot;>Most traders see the pump late. You'll see the momentum first on Tracelyt 🔥</div>
 <div class=&quot;sub&quot; id=&quot;mk&quot;>Binance spot data. Selecting All or many categories loads a lot of data, so the first load takes longer.</div>
 <div id=&quot;tick&quot;><div id=&quot;tk&quot;></div></div>
@@ -1692,6 +1689,8 @@ let scHeld=!(navigator.locks&amp;&amp;navigator.locks.request),scAsk=0,scT=0;
 const scVis=()=>{try{const f=window.frameElement;return !f||f.classList.contains(&quot;on&quot;)}catch(e){return true}};
 function scReq(steal){if(scHeld||scAsk&amp;&amp;!steal)return;scAsk=1;navigator.locks.request(&quot;tl-scan-&quot;+MODE,steal?{steal:true}:{},()=>{scHeld=true;scAsk=0;scT=Date.now();setTimeout(()=>{if(!running&amp;&amp;scHeld&amp;&amp;!lastEnd)cycle()},scVis()?0:8000);return new Promise(()=>{})}).catch(()=>{scHeld=false;scAsk=0;scT=0;setTimeout(()=>scReq(),2000)})}
 const scanOk=()=>scHeld||scVis();
+// the switch of the list &quot;Unusual&quot; (the shell shows that list next to this page)
+(()=>{const b=document.getElementById(&quot;unb&quot;);if(!b||parent===window)return;addEventListener(&quot;message&quot;,e=>{const d=e.data;if(e.source!==parent||!d||d.t!=&quot;unu&quot;)return;b.hidden=false;b.setAttribute(&quot;aria-checked&quot;,!!d.on);b.style.setProperty(&quot;--unr&quot;,(d.gap||0)+&quot;px&quot;);b.querySelector(&quot;em&quot;).textContent=!d.on&amp;&amp;d.n?d.n>99?&quot;99+&quot;:d.n:&quot;&quot;});b.onclick=()=>parent.postMessage({t:&quot;unusw&quot;,on:b.getAttribute(&quot;aria-checked&quot;)==&quot;true&quot;?0:1},&quot;*&quot;);parent.postMessage({t:&quot;unu?&quot;},&quot;*&quot;)})();
 addEventListener(&quot;message&quot;,e=>{if(e.source===parent&amp;&amp;e.data&amp;&amp;e.data.t==&quot;vis&quot;&amp;&amp;e.data.on)setTimeout(()=>{if(!running&amp;&amp;!all.length)cycle()},0)});
 async function cycle(){
  if(!scHeld)scReq(!scAsk&amp;&amp;scVis()&amp;&amp;!lastEnd);
@@ -5235,7 +5234,7 @@ addEventListener(&quot;message&quot;,e=>{const d=e.data;if(!d)return;if(d.t==&qu
 marks();load();
 </script></body></html>
 "></iframe>
-<iframe id="f-radar" class="fr" title="Radar" allow="autoplay" data-src="<!doctype html>
+<iframe id="f-radar" class="fr" title="Unusual now" allow="autoplay" data-src="<!doctype html>
 <html lang=&quot;en&quot;><head><script>// One meter for everything Tracelyt asks Binance, shared by all its pages and all open tabs (browser storage tl.wt). Binance blocks an IP that goes over its limit
 // (spot 6000 and futures 2400 &quot;weight&quot; a minute, all tabs together), so every request first takes its weight from this meter and waits when there is no room.
 // The chart goes first: the scanners (bg) may only fill part of the room. Because the meter is in the storage, a refresh or a new tab does not start from zero.
@@ -5282,14 +5281,15 @@ window.__tlnet={cls,ban,used:f=>{const b=rd()[f]||{},t=Math.floor(Date.now()/1e4
 })();
 </script>
 <meta charset=&quot;utf-8&quot;><meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;><meta name=&quot;robots&quot; content=&quot;noindex&quot;>
-<title>Tracelyt Radar</title>
+<title>Tracelyt Unusual</title>
 <style>
 :root{--bg:#060914;--p:#0d1428;--ln:#ffffff17;--tx:#e6ebf7;--mut:#93a0c4;--ac:#ff8a2a;--ac2:#ffb347;--up:#3be0b0;--dn:#ff7488;color-scheme:dark}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{background:radial-gradient(900px 480px at 16% -10%,#ff7a1a26,transparent 70%),radial-gradient(900px 520px at 88% -10%,#3f6bff24,transparent 70%),var(--bg);color:var(--tx);font:14px/1.4 Inter,system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
-#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:10px 12px 12px}#app.wide{grid-template-columns:minmax(0,1fr)}#app.wide #fd{display:none}
-.bar{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}h1{font-size:15px;margin:0 4px 0 2px;display:flex;gap:7px;align-items:center}
+#app{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px 10px 10px 4px}
+.bar{display:flex;gap:7px;align-items:center}h1{font-size:14px;margin:0 0 0 6px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}h1 small{color:var(--mut);font-weight:600;font-size:12.5px;margin-inline-start:4px}
+.pn.sw{height:36px;padding:0 11px;gap:8px;font-weight:650;font-size:13px;color:#ffd2a8}.sw i{width:30px;height:17px;border-radius:9px;background:var(--ac);position:relative}.sw i::after{content:&quot;&quot;;position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;background:#fff}.sw:hover{border-color:#ff8a2a99}
 .pn{background:var(--p);border:1px solid var(--ln);border-radius:13px;display:flex;align-items:center;padding:4px;gap:2px}
 .be{font-style:normal;font-weight:750;font-size:10px;color:#1c0e00;background:#ffb347;border-radius:6px;padding:1px 6px}
 .sg button{background:none;border:0;border-radius:9px;padding:7px 13px;color:#a9b5d4;font-weight:620;font-size:13.5px}.sg button:hover{color:#fff}.sg button[aria-pressed=true]{color:#1c0e00;background:linear-gradient(90deg,var(--ac),var(--ac2))}
@@ -5303,25 +5303,17 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .pop{position:fixed;inset:0;z-index:20;background:#040712d0;display:none;align-items:flex-start;justify-content:center;padding:60px 14px 14px;overflow:auto}.pop.on{display:flex}
 .bx{width:min(580px,100%);background:#0d1328;border:1px solid #ffffff22;border-radius:20px;padding:20px 22px;box-shadow:0 30px 90px #000c}.bx h2{margin:0;font-size:22px;flex:1}.bx p{color:#c3cce4;margin:8px 0;line-height:1.55}.bx h3{margin:16px 0 2px;font-size:15px}.hdr{display:flex;align-items:center;gap:10px}
 [dir=rtl] p,[dir=rtl] h3{line-height:1.9}:focus-visible{outline:2px solid #ffb36b;outline-offset:2px}
-.sg button{white-space:nowrap}#ex button{display:flex;align-items:center;gap:7px}#ex i{width:9px;height:9px;border-radius:50%;background:#f0b90b}#ex button[data-e=by] i{background:#fff}#ex button[aria-pressed=true] i{background:#1c0e00}
-#un{padding:0 14px;height:42px;gap:8px;font-weight:650;font-size:13.5px;color:#a9b5d4}#un:hover{color:#fff;border-color:#ff8a2a99}#un[aria-pressed=true]{color:#ffd2a8;border-color:#ff8a2a80}.nb{font-style:normal;font-size:11px;font-weight:750;min-width:18px;text-align:center;border-radius:9px;padding:0 5px;background:var(--ac);color:#1c0e00}.nb:empty{display:none}
-#main{display:grid;place-items:center;overflow:hidden;color:var(--mut);font-weight:600}
-#vw{display:none}
+.bar .ib{width:36px;height:36px}#fd{flex:1}.pop{padding:12px 8px}.bx{padding:16px 15px}
 .nt{color:var(--mut);font-size:12px;padding:6px 8px 4px}
-@media(max-width:900px){#app{grid-template-columns:minmax(0,1fr);padding:8px;gap:8px}#app.wide #fd{display:flex}#main,#fd{grid-row:2;grid-column:1}#app[data-v=s] #fd{display:none}#app[data-v=u] #main{display:none}#un,h1{display:none}#vw{display:flex}.bar{gap:6px}.sg button{padding:7px 10px;font-size:13px}#ex{flex:1}#ex button{flex:1;justify-content:center}.ib{width:38px;height:38px}}
-@media(max-width:560px){#ex{flex:1 1 100%}#ex button{padding:7px 4px;gap:5px;font-size:12.6px}#vw{flex:1}#vw button{flex:1}#bar .sp{display:none}}
+@media(max-width:1000px){#app{padding:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<div id=&quot;app&quot; data-v=&quot;s&quot;>
- <div class=&quot;bar&quot; id=&quot;bar&quot;><h1>Radar <em class=&quot;be&quot;>Beta</em></h1>
-  <div class=&quot;pn sg&quot; id=&quot;ex&quot; role=&quot;group&quot; aria-label=&quot;Exchange&quot;><button type=&quot;button&quot; data-e=&quot;spot&quot;><i></i>Binance Spot</button><button type=&quot;button&quot; data-e=&quot;fut&quot;><i></i>Binance Futures</button><button type=&quot;button&quot; data-e=&quot;by&quot;><i></i>Bybit Spot</button></div>
-  <span class=&quot;sp&quot;></span>
-  <div class=&quot;pn sg&quot; id=&quot;vw&quot; role=&quot;group&quot; aria-label=&quot;View&quot;><button type=&quot;button&quot; data-w=&quot;s&quot;>Scanner</button><button type=&quot;button&quot; data-w=&quot;u&quot;>Unusual <em class=&quot;nb&quot;></em></button></div>
-  <button class=&quot;pn&quot; id=&quot;un&quot; type=&quot;button&quot; title=&quot;Show or hide the list on the right&quot;>Unusual <em class=&quot;nb&quot;></em></button>
+<div id=&quot;app&quot;>
+ <div class=&quot;bar&quot;><h1>Unusual <small id=&quot;en&quot;></small></h1>
   <button class=&quot;pn ib&quot; id=&quot;bell&quot; type=&quot;button&quot; aria-pressed=&quot;false&quot; title=&quot;Sound when something unusual comes in&quot; aria-label=&quot;Sound&quot;><svg viewBox=&quot;0 0 20 20&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;><path d=&quot;M5 8a5 5 0 0 1 10 0c0 5 2 6 2 6H3s2-1 2-6M8.500 17a1.800 1.800 0 0 0 3 0&quot;/></svg></button>
   <button class=&quot;pn ib&quot; id=&quot;inf&quot; type=&quot;button&quot; aria-label=&quot;How to read this&quot; title=&quot;How to read this&quot;>?</button>
+  <button class=&quot;pn sw&quot; id=&quot;sw&quot; type=&quot;button&quot; role=&quot;switch&quot; aria-checked=&quot;true&quot; title=&quot;Hide this list&quot;>On <i></i></button>
  </div>
- <div class=&quot;cd&quot; id=&quot;main&quot;>Opening the scanner…</div>
  <div class=&quot;cd&quot; id=&quot;fd&quot;><div class=&quot;tb&quot; role=&quot;tablist&quot;><button type=&quot;button&quot; role=&quot;tab&quot; data-v=&quot;u&quot; aria-selected=&quot;true&quot;>Unusual now</button><button type=&quot;button&quot; role=&quot;tab&quot; data-v=&quot;m&quot; aria-selected=&quot;false&quot;>May move next hour</button></div><div id=&quot;ls&quot;></div></div>
 </div>
 <div class=&quot;pop&quot; id=&quot;pi&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;How to read this&quot;><div class=&quot;bx&quot; id=&quot;ib&quot;></div></div>
@@ -5358,13 +5350,13 @@ const RD=(()=>{
  return{H,BIG,BASE,lr,avg,feat,size,chance,range,touch}})();
 </script>
 <script>
-// Radar: the scanner of one exchange (the same page as in the menu, the shell lays it over #main) and, next to it, what is unusual on that exchange right now.
+// The list &quot;Unusual&quot; next to the scanner of an exchange. The shell tells which exchange is open.
 const $=i=>document.getElementById(i),M=6e4,F=&quot;https://fapi.binance.com/&quot;;
 const ST=(k,d)=>{try{const v=JSON.parse(localStorage[&quot;rd.&quot;+k]);return v==null?d:v}catch(e){return d}},SV=(k,v)=>{try{localStorage[&quot;rd.&quot;+k]=JSON.stringify(v)}catch(e){}};
 // minQ: 24 hour volume a coin needs, minV: $ in 2 minutes for &quot;Volume&quot;, mk: a coin counts for &quot;whole market&quot; from this 24 hour volume. Spot trades less than futures, so its limits are lower
 const EXC={spot:{n:&quot;Binance Spot&quot;,sec:&quot;monitor&quot;,src:&quot;spot&quot;,minQ:3e5,minV:2e4,mk:3e6},fut:{n:&quot;Binance Futures&quot;,sec:&quot;futures&quot;,src:&quot;fut&quot;,minQ:2e6,minV:3e5,mk:3e7},by:{n:&quot;Bybit Spot&quot;,sec:&quot;bybit&quot;,src:&quot;bybit:spot&quot;,minQ:3e5,minV:2e4,mk:5e5}};
 for(const k in EXC)Object.assign(EXC[k],{k,T:{},FD:[],LQS:{},on:0,t0:0,nw:0});
-const S={ex:EXC[ST(&quot;ex&quot;,&quot;&quot;)]?ST(&quot;ex&quot;,&quot;&quot;):&quot;spot&quot;,v:&quot;u&quot;,w:&quot;s&quot;,side:ST(&quot;side&quot;,1)?1:0,bell:false};
+const S={ex:&quot;spot&quot;,v:&quot;u&quot;,bell:false};
 let on=true,ld=1;const CX=()=>EXC[S.ex];
 const usd=v=>v>=1e9?&quot;$&quot;+(v/1e9).toFixed(2)+&quot;B&quot;:v>=1e6?&quot;$&quot;+(v/1e6).toFixed(1)+&quot;M&quot;:v>=1e3?&quot;$&quot;+(v/1e3).toFixed(0)+&quot;K&quot;:&quot;$&quot;+v.toFixed(0),sp=(v,d)=>(v>0?&quot;+&quot;:&quot;&quot;)+v.toFixed(d==null?1:d)+&quot;%&quot;,P0=v=>Math.round(v*100)+&quot;%&quot;,hm=t=>new Date(t).toLocaleTimeString(&quot;en-GB&quot;,{hour:&quot;2-digit&quot;,minute:&quot;2-digit&quot;});
 async function J(u,n){for(let i=0;;i++)try{const r=await fetch(u);if(r.status==400)return null;if(!r.ok)throw Error(r.status);return await r.json()}catch(e){if(i>=(n==null?2:n))throw e;await new Promise(r=>setTimeout(r,600*(i+1)))}}
@@ -5401,23 +5393,20 @@ function list(){const h=$(&quot;ls&quot;),X=CX(),FD=X.FD;if(S.v==&quot;u&quot;){
 setInterval(()=>{if(ld&amp;&amp;on){ld=0;list()}},700);setInterval(()=>{if(on&amp;&amp;S.v==&quot;m&quot;&amp;&amp;Date.now()-mvT>6e5)scan()},5e3);
 document.querySelector(&quot;.tb&quot;).onclick=e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;S.v=b.dataset.v;for(const q of b.parentNode.children)q.setAttribute(&quot;aria-selected&quot;,q==b);list();if(S.v==&quot;m&quot;&amp;&amp;Date.now()-mvT>6e5)scan()};
 $(&quot;ls&quot;).onclick=e=>{const b=e.target.closest(&quot;[data-c]&quot;);if(b&amp;&amp;b.dataset.c!=&quot;MARKET&quot;&amp;&amp;/^[A-Z0-9]{3,24}$/.test(b.dataset.c))parent.postMessage({t:&quot;coin&quot;,src:S.v==&quot;m&quot;?&quot;fut&quot;:CX().src,sym:b.dataset.c},&quot;*&quot;)};   // opens the coin in Technical Analysis
-// ---- the bar, and the place of the scanner
-function badge(){const X=CX(),see=on&amp;&amp;S.v==&quot;u&quot;&amp;&amp;(innerWidth>900?S.side:S.w==&quot;u&quot;);if(see)X.nw=0;for(const b of document.querySelectorAll(&quot;.nb&quot;))b.textContent=X.nw?X.nw>99?&quot;99+&quot;:X.nw:&quot;&quot;}
-let slK=&quot;&quot;;function slot(){const r=$(&quot;main&quot;).getBoundingClientRect(),m={t:&quot;slot&quot;,sec:CX().sec,x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height),veil:!!document.querySelector(&quot;.pop.on&quot;)},k=JSON.stringify(m);if(k!=slK){slK=k;if(parent!==window)parent.postMessage(m,&quot;*&quot;)}}
-function bar(){for(const b of $(&quot;ex&quot;).children)b.setAttribute(&quot;aria-pressed&quot;,b.dataset.e==S.ex);for(const b of $(&quot;vw&quot;).children)b.setAttribute(&quot;aria-pressed&quot;,b.dataset.w==S.w);$(&quot;un&quot;).setAttribute(&quot;aria-pressed&quot;,!!S.side);$(&quot;app&quot;).classList.toggle(&quot;wide&quot;,!S.side);$(&quot;app&quot;).dataset.v=S.w;badge();slot()}
-$(&quot;ex&quot;).onclick=e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;S.ex=b.dataset.e;SV(&quot;ex&quot;,S.ex);feed(CX());bar();list()};
-$(&quot;vw&quot;).onclick=e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;S.w=b.dataset.w;bar()};
-$(&quot;un&quot;).onclick=()=>{S.side=S.side?0:1;SV(&quot;side&quot;,S.side);bar()};
-setInterval(badge,900);new ResizeObserver(slot).observe($(&quot;main&quot;));addEventListener(&quot;resize&quot;,()=>{badge();slot()});
-let back=null;const openP=p=>{back=document.activeElement;p.classList.add(&quot;on&quot;);slot()},closeP=()=>{for(const p of document.querySelectorAll(&quot;.pop.on&quot;))p.classList.remove(&quot;on&quot;);slot();back&amp;&amp;back.focus()};document.querySelectorAll(&quot;.pop&quot;).forEach(p=>p.addEventListener(&quot;click&quot;,e=>{if(e.target==p||e.target.closest(&quot;[data-x]&quot;))closeP()}));addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Escape&quot;)closeP()});
-const TX={en:{t:&quot;How to read this&quot;,a:[[&quot;Choose an exchange&quot;,&quot;Binance Spot, Binance Futures or Bybit Spot. Its scanner opens here, the same one as in the menu, with your own settings. The list on the right changes with it.&quot;],[&quot;Unusual now&quot;,&quot;Volume 8 times normal or more within 2 minutes, a very fast move in 5 minutes, or the whole market moving together. On Binance Futures also many liquidations in a minute. Small coins are left out. It learns what is normal in the first 2 to 5 minutes, and only works while Tracelyt is open.&quot;],[&quot;May move next hour&quot;,&quot;How likely a big move is in the next hour, up or down, for the 60 busiest coins of Binance Futures. When it is high the coin is usually moving already. Out of a quiet hour even the strongest signals came true in only 41 of 100 cases (normal is 11).&quot;],[&quot;Press a coin&quot;,&quot;It opens in Technical Analysis, from the exchange you chose.&quot;]],w:&quot;This tool is new (beta). Unusual does not mean up or down. Do not trade from it alone. This is not financial advice.&quot;},
-rm:{t:&quot;Isay kaise parhein&quot;,a:[[&quot;Exchange chunein&quot;,&quot;Binance Spot, Binance Futures ya Bybit Spot. Us ka scanner yahin khulta hai, wahi jo menu mein hai, aap ki apni settings ke saath. Right side ki list bhi us ke saath badalti hai.&quot;],[&quot;Unusual now&quot;,&quot;2 minute mein normal se 8 guna ya zyada volume, 5 minute mein bohat tez move, ya poori market ka aik saath hilna. Binance Futures par aik minute mein bohat si liquidations bhi. Bohat chhote coins shamil nahi. Pehle 2 se 5 minute yeh seekhta hai ke normal kya hai, aur sirf tab chalta hai jab Tracelyt khula ho.&quot;],[&quot;May move next hour&quot;,&quot;Agle ghante bari move ka kitna imkaan hai, upar ya neeche, Binance Futures ke 60 sab se busy coins ke liye. Jab yeh zyada ho to aksar coin pehle se hil raha hota hai. Khamosh ghante se nikle sab se mazboot signals bhi 100 mein se sirf 41 dafa sahi hue (normal 11 hai).&quot;],[&quot;Coin par click&quot;,&quot;Woh Technical Analysis mein khulta hai, usi exchange se jo aap ne chuni.&quot;]],w:&quot;Yeh tool naya hai (beta). Unusual ka matlab upar ya neeche nahi hota. Sirf is par trade na karein. Yeh financial advice nahi hai.&quot;},
-ur:{t:&quot;اسے کیسے پڑھیں&quot;,a:[[&quot;ایکسچینج چنیں&quot;,&quot;Binance Spot، Binance Futures یا Bybit Spot۔ اس کا اسکینر یہیں کھلتا ہے، وہی جو مینو میں ہے، آپ کی اپنی سیٹنگز کے ساتھ۔ دائیں طرف کی فہرست بھی اس کے ساتھ بدلتی ہے۔&quot;],[&quot;Unusual now&quot;,&quot;2 منٹ میں نارمل سے 8 گنا یا زیادہ والیوم، 5 منٹ میں بہت تیز حرکت، یا پوری مارکیٹ کا ایک ساتھ ہلنا۔ Binance Futures پر ایک منٹ میں بہت سی liquidations بھی۔ بہت چھوٹے کوائنز شامل نہیں۔ پہلے 2 سے 5 منٹ یہ سیکھتا ہے کہ نارمل کیا ہے، اور صرف تب چلتا ہے جب Tracelyt کھلا ہو۔&quot;],[&quot;May move next hour&quot;,&quot;اگلے گھنٹے بڑی حرکت کا کتنا امکان ہے، اوپر یا نیچے، Binance Futures کے 60 سب سے مصروف کوائنز کے لیے۔ جب یہ زیادہ ہو تو اکثر کوائن پہلے سے ہل رہا ہوتا ہے۔ خاموش گھنٹے سے نکلے سب سے مضبوط سگنلز بھی 100 میں سے صرف 41 دفعہ درست ہوئے (نارمل 11 ہے)۔&quot;],[&quot;کوائن پر کلک&quot;,&quot;وہ Technical Analysis میں کھلتا ہے، اسی ایکسچینج سے جو آپ نے چنی۔&quot;]],w:&quot;یہ ٹول نیا ہے (beta)۔ Unusual کا مطلب اوپر یا نیچے نہیں ہوتا۔ صرف اس پر ٹریڈ نہ کریں۔ یہ مالی مشورہ نہیں ہے۔&quot;}};
+// ---- the bar. nw: new ones since the list was last seen, shown on the switch in the scanner while the list is hidden
+let nwK=&quot;&quot;;function badge(){const X=CX();if(on)X.nw=0;const k=X.k+X.nw;if(k!=nwK&amp;&amp;parent!==window){nwK=k;parent.postMessage({t:&quot;unun&quot;,sec:X.sec,n:X.nw},&quot;*&quot;)}}
+setInterval(badge,900);
+function pickX(k){if(!EXC[k])return;S.ex=k;$(&quot;en&quot;).textContent=EXC[k].n;feed(EXC[k]);list();badge()}
+$(&quot;sw&quot;).onclick=()=>parent.postMessage({t:&quot;unusw&quot;,on:0},&quot;*&quot;);
+let back=null;const openP=p=>{back=document.activeElement;p.classList.add(&quot;on&quot;)},closeP=()=>{for(const p of document.querySelectorAll(&quot;.pop.on&quot;))p.classList.remove(&quot;on&quot;);back&amp;&amp;back.focus()};document.querySelectorAll(&quot;.pop&quot;).forEach(p=>p.addEventListener(&quot;click&quot;,e=>{if(e.target==p||e.target.closest(&quot;[data-x]&quot;))closeP()}));addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Escape&quot;)closeP()});
+const TX={en:{t:&quot;How to read this&quot;,a:[[&quot;Each exchange has its own list&quot;,&quot;Binance Spot, Binance Futures and Bybit Spot each show what is unusual on that exchange. The switch turns the list off and on.&quot;],[&quot;Unusual now&quot;,&quot;Volume 8 times normal or more within 2 minutes, a very fast move in 5 minutes, or the whole market moving together. On Binance Futures also many liquidations in a minute. Small coins are left out. It learns what is normal in the first 2 to 5 minutes, and only works while Tracelyt is open.&quot;],[&quot;May move next hour&quot;,&quot;How likely a big move is in the next hour, up or down, for the 60 busiest coins of Binance Futures. When it is high the coin is usually moving already. Out of a quiet hour even the strongest signals came true in only 41 of 100 cases (normal is 11).&quot;],[&quot;Press a coin&quot;,&quot;It opens in Technical Analysis, from the same exchange.&quot;]],w:&quot;This tool is new (beta). Unusual does not mean up or down. Do not trade from it alone. This is not financial advice.&quot;},
+rm:{t:&quot;Isay kaise parhein&quot;,a:[[&quot;Har exchange ki apni list&quot;,&quot;Binance Spot, Binance Futures aur Bybit Spot, har aik mein usi exchange ki unusual cheezein aati hain. Switch se list band ya on hoti hai.&quot;],[&quot;Unusual now&quot;,&quot;2 minute mein normal se 8 guna ya zyada volume, 5 minute mein bohat tez move, ya poori market ka aik saath hilna. Binance Futures par aik minute mein bohat si liquidations bhi. Bohat chhote coins shamil nahi. Pehle 2 se 5 minute yeh seekhta hai ke normal kya hai, aur sirf tab chalta hai jab Tracelyt khula ho.&quot;],[&quot;May move next hour&quot;,&quot;Agle ghante bari move ka kitna imkaan hai, upar ya neeche, Binance Futures ke 60 sab se busy coins ke liye. Jab yeh zyada ho to aksar coin pehle se hil raha hota hai. Khamosh ghante se nikle sab se mazboot signals bhi 100 mein se sirf 41 dafa sahi hue (normal 11 hai).&quot;],[&quot;Coin par click&quot;,&quot;Woh Technical Analysis mein khulta hai, usi exchange se.&quot;]],w:&quot;Yeh tool naya hai (beta). Unusual ka matlab upar ya neeche nahi hota. Sirf is par trade na karein. Yeh financial advice nahi hai.&quot;},
+ur:{t:&quot;اسے کیسے پڑھیں&quot;,a:[[&quot;ہر ایکسچینج کی اپنی فہرست&quot;,&quot;Binance Spot، Binance Futures اور Bybit Spot، ہر ایک میں اسی ایکسچینج کی غیر معمولی چیزیں آتی ہیں۔ سوئچ سے فہرست بند یا آن ہوتی ہے۔&quot;],[&quot;Unusual now&quot;,&quot;2 منٹ میں نارمل سے 8 گنا یا زیادہ والیوم، 5 منٹ میں بہت تیز حرکت، یا پوری مارکیٹ کا ایک ساتھ ہلنا۔ Binance Futures پر ایک منٹ میں بہت سی liquidations بھی۔ بہت چھوٹے کوائنز شامل نہیں۔ پہلے 2 سے 5 منٹ یہ سیکھتا ہے کہ نارمل کیا ہے، اور صرف تب چلتا ہے جب Tracelyt کھلا ہو۔&quot;],[&quot;May move next hour&quot;,&quot;اگلے گھنٹے بڑی حرکت کا کتنا امکان ہے، اوپر یا نیچے، Binance Futures کے 60 سب سے مصروف کوائنز کے لیے۔ جب یہ زیادہ ہو تو اکثر کوائن پہلے سے ہل رہا ہوتا ہے۔ خاموش گھنٹے سے نکلے سب سے مضبوط سگنلز بھی 100 میں سے صرف 41 دفعہ درست ہوئے (نارمل 11 ہے)۔&quot;],[&quot;کوائن پر کلک&quot;,&quot;وہ Technical Analysis میں کھلتا ہے، اسی ایکسچینج سے۔&quot;]],w:&quot;یہ ٹول نیا ہے (beta)۔ Unusual کا مطلب اوپر یا نیچے نہیں ہوتا۔ صرف اس پر ٹریڈ نہ کریں۔ یہ مالی مشورہ نہیں ہے۔&quot;}};
 let lang=&quot;en&quot;;try{lang=TX[localStorage[&quot;tl.lang&quot;]]?localStorage[&quot;tl.lang&quot;]:&quot;en&quot;}catch(e){}
 function info(){const t=TX[lang];$(&quot;ib&quot;).innerHTML='<div class=&quot;hdr&quot;><h2>'+t.t+'</h2><button class=&quot;pn ib&quot; data-x aria-label=&quot;Close&quot;>✕</button></div><div class=&quot;pn sg&quot; style=&quot;width:max-content;margin-top:12px&quot;>'+[[&quot;en&quot;,&quot;English&quot;],[&quot;rm&quot;,&quot;Roman Urdu&quot;],[&quot;ur&quot;,&quot;اردو&quot;]].map(l=>'<button data-l=&quot;'+l[0]+'&quot; aria-pressed=&quot;'+(l[0]==lang)+'&quot;>'+l[1]+&quot;</button>&quot;).join(&quot;&quot;)+'</div><div dir=&quot;'+(lang==&quot;ur&quot;?&quot;rtl&quot;:&quot;ltr&quot;)+'&quot;>'+t.a.map(a=>&quot;<h3>&quot;+a[0]+&quot;</h3><p>&quot;+a[1]+&quot;</p>&quot;).join(&quot;&quot;)+'<p style=&quot;border:1px solid #ff8a2a66;background:#ff8a2a14;border-radius:13px;padding:12px 14px&quot;>'+t.w+&quot;</p></div>&quot;}
 $(&quot;inf&quot;).onclick=()=>{info();openP($(&quot;pi&quot;))};$(&quot;ib&quot;).onclick=e=>{const b=e.target.closest(&quot;[data-l]&quot;);if(b){lang=b.dataset.l;info()}};
-addEventListener(&quot;message&quot;,e=>{const d=e.data;if(d&amp;&amp;d.t==&quot;vis&quot;){on=!!d.on;if(on){ld=1;slK=&quot;&quot;;slot()}}if(d&amp;&amp;d.t==&quot;slotok&quot;)$(&quot;main&quot;).textContent=&quot;&quot;});
-feed(CX());bar();list();
+addEventListener(&quot;message&quot;,e=>{const d=e.data;if(!d||e.source!==parent)return;if(d.t==&quot;vis&quot;){on=!!d.on;if(on){ld=1;badge()}}if(d.t==&quot;ex&quot;){$(&quot;sw&quot;).style.display=d.sw?&quot;&quot;:&quot;none&quot;;pickX(d.k)}});
+if(parent!==window)parent.postMessage({t:&quot;unu?&quot;},&quot;*&quot;);else pickX(&quot;spot&quot;);
 </script></body></html>
 "></iframe>
 <iframe id="f-technical" class="fr" title="Technical Analysis" allow="screen-wake-lock" data-src="<!DOCTYPE html>
@@ -12414,7 +12403,7 @@ try{if(!localStorage[KEY]){const w=setInterval(()=>{let vis=true;try{vis=!window
 </div>
 <script>
 "use strict";
-const $=s=>document.querySelector(s),S=["monitor","futures","bybit","setups","orderflow","liquidations","radar","technical","tester","journal"],fr={setups:$("#f-setups"),tester:$("#f-tester"),monitor:$("#f-monitor"),futures:$("#f-futures"),bybit:$("#f-bybit"),orderflow:$("#f-orderflow"),liquidations:$("#f-liquidations"),radar:$("#f-radar"),technical:$("#f-technical"),journal:$("#f-journal")};
+const $=s=>document.querySelector(s),S=["monitor","futures","bybit","setups","orderflow","liquidations","technical","tester","journal"],fr={setups:$("#f-setups"),tester:$("#f-tester"),monitor:$("#f-monitor"),futures:$("#f-futures"),bybit:$("#f-bybit"),orderflow:$("#f-orderflow"),liquidations:$("#f-liquidations"),radar:$("#f-radar"),technical:$("#f-technical"),journal:$("#f-journal")};
 // The Futures page is the same scanner switched to Binance perpetuals. It is created from the scanner page on first use,
 // so Binance is not asked for two sets of data at start-up (it loads at start-up only if Futures alerts are switched on)
 const MONS=fr.monitor.dataset.src;
@@ -12440,21 +12429,25 @@ function loadOf(){if(ofOn)return;ofOn=1;fr.orderflow.srcdoc=fr.orderflow.dataset
 function pza(k){try{const f=fr[k],d=f.contentDocument,w=f.contentWindow;if(!d||!d.documentElement||!d.getAnimations)return;
  if(f.classList.contains("on")){if(w.__tlp){w.__tlp.forEach(x=>{try{if(x.playState=="paused")x.play()}catch(e){}});w.__tlp=null}return}
  for(const x of d.getAnimations())if(x.playState=="running"){try{x.pause();(w.__tlp||(w.__tlp=new Set())).add(x)}catch(e){}}}catch(e){}}
-function pz(){S.forEach(k=>{try{const d=fr[k].contentDocument;if(!d||!d.documentElement)return;
+function pz(){S.concat("radar").forEach(k=>{try{const d=fr[k].contentDocument;if(!d||!d.documentElement)return;
  if(!d.getElementById("tlpzs")){const s=d.createElement("style");s.id="tlpzs";s.textContent="html.tlpz *,html.tlpz *::before,html.tlpz *::after{animation-play-state:paused!important}";(d.head||d.documentElement).appendChild(s)}
  d.documentElement.classList.toggle("tlpz",!fr[k].classList.contains("on"));pza(k);fr[k].contentWindow.postMessage({t:"vis",on:fr[k].classList.contains("on")},"*")}catch(e){}})}
-setInterval(()=>{if(!document.hidden)S.forEach(k=>{if(!fr[k].classList.contains("on"))pza(k)})},2500);   // a hidden page may start a new animation (a progress bar): stop that too
-S.forEach(k=>fr[k].addEventListener("load",pz));
+setInterval(()=>{if(!document.hidden)S.concat("radar").forEach(k=>{if(!fr[k].classList.contains("on"))pza(k)})},2500);   // a hidden page may start a new animation (a progress bar): stop that too
+S.concat("radar").forEach(k=>fr[k].addEventListener("load",pz));
 // the title of the browser tab: on the chart page the coin with its live price, on the other pages the name of the tool
 let CUR="";
-const baseT=document.title,PT={monitor:"Binance Spot",futures:"Binance Futures",bybit:"Bybit Spot",setups:"Setups",orderflow:"Orderflow",liquidations:"Liquidations",radar:"Radar",technical:"Technical Analysis",tester:"Strategy Tester",journal:"Trade Journal"},cT={};let chT="";
+const baseT=document.title,PT={monitor:"Binance Spot",futures:"Binance Futures",bybit:"Bybit Spot",setups:"Setups",orderflow:"Orderflow",liquidations:"Liquidations",technical:"Technical Analysis",tester:"Strategy Tester",journal:"Trade Journal"},cT={};let chT="";
 function titleShow(){const n=S.includes(CUR)?CUR:"",t=!n?baseT:n=="technical"&&chT?chT:(cT[n]?cT[n]+" ":"")+PT[n]+" | Tracelyt";if(document.title!==t)document.title=t}
-// the Radar page tells where its free place is and which scanner belongs there: the page of the menu itself is put there, so there is only one of each and its settings are the same
-let SLOT=null;const SLS={monitor:loadMon,futures:loadFut,bybit:loadBy};
-function slotS(){const u=CUR=="radar"&&SLOT&&SLOT.w>0?SLOT:null;for(const k in SLS){const f=fr[k],a=!!u&&u.sec==k;f.classList.toggle("slot",a);f.classList.toggle("veil",a&&!!u.veil);const s=f.style;if(a){s.left=u.x+"px";s.top=u.y+"px";s.width=u.w+"px";s.height=u.h+"px"}else if(s.left||s.width)s.left=s.top=s.width=s.height="";const o=a||CUR==k;if(f.classList.contains("on")!=o){f.classList.toggle("on",o);if(a)SLS[k]();return pz(),slotS()}if(a)SLS[k]()}
- if(u){const f=fr[u.sec],c=()=>{let r=false;try{r=f.contentDocument.readyState=="complete"&&f.contentDocument.body.childElementCount>0}catch(e){}if(r)try{fr.radar.contentWindow.postMessage({t:"slotok"},"*")}catch(e){}else setTimeout(c,250)};c()}}
+// The list "Unusual" (what is unusual on this exchange right now) next to the three scanners. It is one page for all three, made when it is first shown; the switch is in the scanner and in the list.
+// On a wide screen it is on until you switch it off, and that is remembered. On a small screen it opens over the scanner, so it is closed at first.
+const UNX={monitor:"spot",futures:"fut",bybit:"by"},UNQ=matchMedia("(max-width:1000px)");let unW=1,unP=0,unN={};try{unW=localStorage["un.on"]==="0"?0:1}catch(e){}
+function unShow(){const u=UNX[CUR],o=!!u&&!!(UNQ.matches?unP:unW),f=fr.radar,w=f.classList.contains("on");document.documentElement.classList.toggle("unu",o);if(o&&!f.srcdoc)f.srcdoc=f.dataset.src;f.classList.toggle("on",o);
+ if(u&&f.srcdoc)try{f.contentWindow.postMessage({t:"ex",k:u,sw:UNQ.matches},"*")}catch(e){}if(w!=o)pz();unTell()}
+function unTell(){const u=UNX[CUR];if(u)try{fr[CUR].contentWindow.postMessage({t:"unu",on:document.documentElement.classList.contains("unu"),n:unN[CUR]||0,gap:innerWidth>760?106:0},"*")}catch(e){}}
+UNQ.addEventListener("change",unShow);
 function show(n){
- if(!fr[n])n="home";CUR=n;
+ if(n=="radar"){n="monitor";try{history.replaceState(null,"",location.pathname+"#monitor")}catch(e){}}
+ if(!fr[n])n="home";if(CUR!=n)unP=0;CUR=n;
  const hm=n=="home";document.documentElement.classList.toggle("hm",hm);$('nav#side [data-s="home"]').classList.toggle("on",hm);if(hm){HOME.draw();document.documentElement.classList.add("nb")}
  const wasTech=fr.technical.classList.contains("on");
  const ldE=$("#ld");if(ldE)ldE.remove();
@@ -12462,18 +12455,17 @@ function show(n){
  if(n=="futures")loadFut();
  if(n=="bybit")loadBy();
  if(n=="setups"&&!fr.setups.srcdoc)fr.setups.srcdoc=fr.setups.dataset.src;
- if(n=="radar"&&!fr.radar.srcdoc)fr.radar.srcdoc=fr.radar.dataset.src;
  if(n=="liquidations"&&!fr.liquidations.srcdoc)fr.liquidations.srcdoc=fr.liquidations.dataset.src;
  if(n=="tester"&&!fr.tester.srcdoc)fr.tester.srcdoc=fr.tester.dataset.src;
  if(n=="technical")loadTech();
  if(n=="orderflow")loadOf();
- slotS();S.forEach(k=>{fr[k].classList.toggle("on",k==n||fr[k].classList.contains("slot"));$('[data-s="'+k+'"]').classList.toggle("on",k==n)});
+ S.forEach(k=>{fr[k].classList.toggle("on",k==n);$('[data-s="'+k+'"]').classList.toggle("on",k==n)});
  document.documentElement.classList.toggle("nov",!hm&&!VDL.V[n]);document.documentElement.classList.toggle("tsb",n=="technical");document.documentElement.classList.remove("sbo");
  try{sessionStorage["ftm.sec"]=n;if(!TLD&&!hm)localStorage["ftm.sec"]=n}catch(e){}   // the last one is only for the "Last opened" mark on the home page
  try{if(ofOn)fr.orderflow.contentWindow.postMessage({t:"vis",on:n=="orderflow"},"*")}catch(e){}
  try{if(n=="technical"&&!wasTech&&techLoaded)fr.technical.contentWindow.postMessage({t:"fav"},"*")}catch(e){}   // phone: the favourite coins come first each time the page is opened
  try{fr[n].contentWindow.focus()}catch(e){}
- pz();place();titleShow()
+ unShow();pz();place();titleShow()
 }
 const ind=$(".ind"),pill=$(".pill");let indFirst=true;
 function place(){const b=$("nav#side .i.on");if(!ind||!b)return;const h=Math.round(b.offsetHeight*.56);ind.style.height=h+"px";if(pill)pill.style.height=b.offsetHeight+"px";if(indFirst){ind.style.transition="none";if(pill)pill.style.transition="none"}ind.style.transform="translateY("+Math.round(b.offsetTop+(b.offsetHeight-h)/2)+"px)";if(pill)pill.style.transform="translateY("+b.offsetTop+"px)";if(indFirst){indFirst=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{ind.style.transition="";if(pill)pill.style.transition=""}))}}
@@ -12495,7 +12487,9 @@ window.addEventListener("message",e=>{
  const d=e.data;if(!d||!d.t)return;
  if(d.t=="journal"){go("journal");fr.journal.contentWindow.postMessage(d,"*")}
  if(d.t=="goto")go(d.to);
- if(d.t=="slot"&&e.source===fr.radar.contentWindow&&SLS[d.sec]&&[d.x,d.y,d.w,d.h].every(Number.isFinite)){SLOT=d;slotS()}
+ if(d.t=="unusw"&&[fr.monitor,fr.futures,fr.bybit,fr.radar].some(f=>f.contentWindow===e.source)){if(UNQ.matches)unP=d.on?1:0;else{unW=d.on?1:0;try{localStorage["un.on"]=String(unW)}catch(x){}}unShow()}
+ if(d.t=="unu?")unShow();
+ if(d.t=="unun"&&e.source===fr.radar.contentWindow&&UNX[d.sec]){unN[d.sec]=+d.n||0;unTell()}
  if(d.t=="coin")for(const k of["liquidations"])if(e.source===fr[k].contentWindow&&/^[A-Z0-9]{1,24}$/.test(d.s)){cT[k]=d.s;titleShow()}
  if(d.t=="title"&&e.source===fr.technical.contentWindow){chT=String(d.s).slice(0,90);titleShow()}
  if(d.t=="coin"&&typeof d.sym=="string"&&[fr.monitor,fr.futures,fr.bybit,fr.setups,fr.radar].some(f=>f.contentWindow===e.source)){try{sessionStorage["c.deep"]="1"}catch(x){}
