@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tracelyt: Binance coin scanner and trade journal</title>
-<meta name="description" content="Tracelyt shows which Binance coins and categories are moving, with volume momentum, CVD and orderbook depth alerts, plus a free trade journal with a profit calendar and mistake tracking.">
+<title>Tracelyt: Free Crypto Charts, Scanner and Order Flow</title>
+<meta name="description" content="Tracelyt is a free toolkit for crypto traders: live charts, Binance and Bybit scanners, order flow, a liquidation heatmap, a strategy tester and a trade journal.">
 <link rel="canonical" href="https://tracelyt.pro/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0a0f1e">
@@ -14,13 +14,12 @@
 <meta name="apple-mobile-web-app-title" content="Tracelyt">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tracelyt">
-<meta property="og:title" content="Tracelyt: Binance coin scanner and trade journal">
-<meta property="og:description" content="Tracelyt shows which Binance coins and categories are moving, with volume momentum, CVD and orderbook depth alerts, plus a free trade journal with a profit calendar and mistake tracking.">
+<meta property="og:title" content="Tracelyt: Free Crypto Charts, Scanner and Order Flow">
+<meta property="og:description" content="Tracelyt is a free toolkit for crypto traders: live charts, Binance and Bybit scanners, order flow, a liquidation heatmap, a strategy tester and a trade journal.">
 <meta property="og:url" content="https://tracelyt.pro/">
 <meta property="og:image" content="https://tracelyt.pro/og.png">
 <meta property="og:image:width" content="1200">
@@ -28,9 +27,9 @@
 <meta property="og:image:alt" content="Tracelyt: free Binance coin scanner and trade journal">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://tracelyt.pro/og.png">
-<meta name="twitter:title" content="Tracelyt: Binance coin scanner and trade journal">
-<meta name="twitter:description" content="Tracelyt shows which Binance coins and categories are moving, with volume momentum, CVD and orderbook depth alerts, plus a free trade journal with a profit calendar and mistake tracking.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tracelyt","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Tracelyt shows which Binance coins and categories are moving, with volume momentum, CVD and orderbook depth alerts, plus a free trade journal with a profit calendar and mistake tracking.","url":"https://tracelyt.pro/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<meta name="twitter:title" content="Tracelyt: Free Crypto Charts, Scanner and Order Flow">
+<meta name="twitter:description" content="Tracelyt is a free toolkit for crypto traders: live charts, Binance and Bybit scanners, order flow, a liquidation heatmap, a strategy tester and a trade journal.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://tracelyt.pro/#site", "name": "Tracelyt", "alternateName": ["Tracelyt Pro", "tracelyt.pro"], "url": "https://tracelyt.pro/", "publisher": {"@id": "https://tracelyt.pro/#org"}}, {"@type": "Organization", "@id": "https://tracelyt.pro/#org", "name": "Tracelyt", "url": "https://tracelyt.pro/", "logo": "https://tracelyt.pro/icon-512.png", "founder": {"@type": "Person", "name": "Adeel Ahmad"}, "sameAs": ["https://www.youtube.com/@tracelyt"]}, {"@type": "WebApplication", "name": "Tracelyt", "url": "https://tracelyt.pro/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "description": "Tracelyt is a free toolkit for crypto traders: live charts, Binance and Bybit scanners, order flow, a liquidation heatmap, a strategy tester and a trade journal.", "publisher": {"@id": "https://tracelyt.pro/#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}]}</script>
 <script>
 // which page to open is worked out before anything is drawn, so another page (the Binance table) never flashes first.
 // A link like /?c=SOLUSDT&m=spot#technical (the chart button in the coin tables) opens the Technical Analysis page on that coin.
@@ -434,6 +433,9 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
 @media(max-width:560px){#abt .ab{padding:18px 16px}#abt h2{font-size:23px}#abt .ag{grid-template-columns:1fr}#abt .ah .al{order:3;flex:1 1 100%}#abt .al button{flex:1;padding:8px 6px}#abt .ai a{flex:1 1 100%;text-align:center}}
 #abt.q .ac{animation:none}
 
+#home .hf{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;padding:18px 0 4px;flex:none}#home .hf a{color:#7f8cb0;font-size:13px;text-decoration:none;padding:4px 0}#home .hf a:hover,#home .hf a:focus-visible{color:#ffb27a}
+@media(max-width:760px){#home .hf a{padding:8px 0}}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}#intro{display:none}}
 </style>
 <script data-goatcounter="https://tracelyt.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -441,7 +443,7 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
 <body>
 <div id="intro" aria-hidden="true"><svg viewBox="0 0 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="lgI" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1a"/><stop offset=".55" stop-color="#ff9a2a"/><stop offset="1" stop-color="#ffd24a"/></linearGradient></defs><path class="lg" d="M2.67 16 L6.59 16 L8.84 11.39 L11.49 15.11 L14.23 8.65 L15.9 10.31 L18.05 6.4" stroke="url(#lgI)" stroke-width="1.86"/><g class="dt"><circle cx="18.05" cy="6.4" r="2.94" fill="#ffd24a" opacity=".16"/><circle cx="18.05" cy="6.4" r="2.06" fill="#ffd24a" opacity=".3"/><circle cx="18.05" cy="6.4" r="1.18" fill="#fff4d6"/></g></svg><b>TRACELYT</b></div>
 <script>try{var i=document.getElementById("intro");if(sessionStorage.tlIntro){i.remove()}else{sessionStorage.tlIntro=1;document.documentElement.classList.add("fv");setTimeout(function(){i.remove()},1500)}}catch(e){}</script>
-<h1 class="sr">Tracelyt: Binance coin scanner and trade journal</h1>
+<h1 class="sr">Tracelyt: Free Crypto Charts, Scanner and Order Flow</h1>
 <nav id="side"><div class="ind"></div><div class="pill"></div><div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:8px"><defs><linearGradient id="lgS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff6a1a"/><stop offset=".55" stop-color="#ff9a2a"/><stop offset="1" stop-color="#ffd24a"/></linearGradient></defs><path class="lg" d="M2.67 16 L6.59 16 L8.84 11.39 L11.49 15.11 L14.23 8.65 L15.9 10.31 L18.05 6.4" stroke="url(#lgS)" stroke-width="1.86"/><g class="dt"><circle cx="18.05" cy="6.4" r="2.94" fill="#ffd24a" opacity=".16"/><circle cx="18.05" cy="6.4" r="2.06" fill="#ffd24a" opacity=".3"/><circle cx="18.05" cy="6.4" r="1.18" fill="#fff4d6"/></g></svg><span class="t">Tracelyt</span></div><div class="tag">Binance coin scanner and trade journal</div>
 <a class="i" href="/#home" data-s="home" style="--k:0" title="Home: all tools"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="tl" d="M2.500 9.500L10 3l7.500 6.500"/><path d="M4.500 8v8.500h11V8M8.300 16.500v-4.500h3.400v4.500"/></svg></span><span class="t">Home</span><span class="s">Home</span></a>
 <a class="i on" href="/#monitor" data-s="monitor" style="--k:0" title="Binance Spot"><span class="ic"><span class="xl xb"></span></span><span class="t">Binance Spot</span><span class="s">Spot</span></a>
@@ -534,7 +536,8 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
    h+='<div class="hc" data-hc="'+n+'" style="--i:'+i+'">'+P[n]()+(n==last?'<span class="hb">'+t.last+'</span>':"")
     +'<a class="ha" href="/#'+n+'" data-s="'+n+'"><span class="hn"><span class="hi" aria-hidden="true">'+icon(n)+'</span>'+(n=="bybit"?'<span class="vh">Bybit </span>Spot':c[0])+'</span><span class="hd">'+c[1]+'</span>'+(big?'<span class="go">'+t.go+' <i aria-hidden="true">→</i></span>':"")+'</a>'
     +(n=="liquidations"?"":'<button type="button" class="hv" data-hv="'+n+'" title="'+t.v+'" aria-label="'+t.v+": "+c[0]+'"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.500 .5v9L9.500 5z"/></svg><span>'+t.v+'</span></button>')+'</div>'});
-  H.innerHTML=h+'</div></div>'}
+  // normal links to the plain page of every tool (made by seo.py): for reading first, and so that search engines find them
+  H.innerHTML=h+'</div><nav class="hf" aria-label="About the tools" lang="en" dir="ltr">'+[["technical-analysis","Crypto charts"],["liquidation-heatmap","Liquidation heatmap"],["crypto-orderbook","Orderbook"],["binance-scanner","Coin scanner"],["chart-pattern-scanner","Chart patterns"],["strategy-tester","Backtest"],["crypto-trading-journal","Trading journal"],["about","About Tracelyt"]].map(function(q){return'<a href="/'+q[0]+'/">'+q[1]+'</a>'}).join("")+'</nav></div>'}
  H.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
   if(b.dataset.hl){L=b.dataset.hl;try{localStorage["tl.lang"]=L}catch(x){}draw();var f=H.querySelector('[data-hl="'+L+'"]');if(f)f.focus()}
   else if(b.dataset.hv){try{VDL.open(b.dataset.hv,b)}catch(x){}}
