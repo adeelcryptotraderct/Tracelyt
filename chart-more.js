@@ -635,7 +635,7 @@ function moreInit(){
  $("mbx").addEventListener("input",e=>{if(!MDL)return;const t=e.target;if(MDL.k=="st"){if(t.type=="color"||t.type=="number")stInput(e)}else if(MDL.k=="in"){if(t.type=="color")inInput(e)}else if(t.type=="color"||t.type=="range")dsInput(e)});
  $("mbx").addEventListener("keydown",e=>{if(e.key=="Escape"){e.stopPropagation();mdlClose()}else if(e.target.tagName=="INPUT")e.stopPropagation()});
  $("rp").addEventListener("click",panelClick);
- $("rp").addEventListener("keydown",e=>{e.stopPropagation();if(e.target.id=="wla"){if(e.key=="Enter")wlAddSec();else if(e.key=="Escape")wlSecBox(false)}else if(e.key=="Escape")wlMenu(false)});
+ $("rp").addEventListener("keydown",e=>{if(undoKey(e))return;e.stopPropagation();if(e.target.id=="wla"){if(e.key=="Enter")wlAddSec();else if(e.key=="Escape")wlSecBox(false)}else if(e.key=="Escape")wlMenu(false)});
  $("cmp").addEventListener("click",cmpClick);$("cmp").addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Enter"&&e.target.id=="cmi")$("cma").click()});
  $("rpb").addEventListener("click",rbClick);$("rpb").addEventListener("change",e=>{if(e.target.id=="rps"){RP.sp=+e.target.value;if(RP.tm){clearInterval(RP.tm);RP.tm=setInterval(()=>rpStep(1),RP.sp)}}});
  $("rg").style.display=UI.rg?"":"none";rpShow();
