@@ -428,6 +428,30 @@ html:not(.noanim) :where(#pb.on,#rpb.on,#fvb.on,#rp.on,.mdl.on){animation:tlfd .
 html:not(.noanim) .mdl.on .mbx{animation:tlin .18s ease-out}
 html:not(.noanim) .toast{animation:tlsl .22s ease-out}
 html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm button,#fly button.fli,.mbx .mt button,#zb button,input,select){transition:background-color .12s,border-color .12s,color .12s,box-shadow .12s}
+/* the Orderbook tab (chart-ob.js) */
+#rpc.bk{overflow:hidden;padding:0;display:flex;flex-direction:column}
+#obkh{flex:none;position:relative;padding:9px 12px 7px;border-bottom:1px solid var(--line)}
+#obkh .r1{display:flex;gap:7px;align-items:center}
+#obkh button{font:inherit;cursor:pointer}
+#obkh .sg{display:flex;background:#0a1024;border-radius:8px;padding:2px;margin-right:auto}
+#obkh .sg button{border:0;background:none;color:var(--mut);padding:4px 10px;border-radius:6px}#obkh .sg button.on{background:#26335f;color:#fff}
+#obkh select,#obkh .u{background:#17213f;border:1px solid transparent;border-radius:8px;color:#c4cee9;padding:4px 8px;font-size:12px;max-width:128px}
+#obkh .u:hover,#obkh select:hover{border-color:#34447f}
+#obkh .r2{display:flex;align-items:center;gap:8px;width:100%;margin-top:7px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:#ffffff05;color:var(--mut);text-align:left}
+#obkh .r2:hover{border-color:#34447f}#obkh .r2 b{color:var(--tx);font-weight:600}#obkh .r2 svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5}
+#obkd{display:flex;gap:4px}#obkd i,#obkp i,#obkt i{width:8px;height:8px;border-radius:50%;flex:none}#obkn{margin-left:auto;font-size:11px}
+#obkp{display:none;position:absolute;left:12px;right:12px;top:calc(100% - 3px);z-index:9;padding:8px;background:var(--pn);border:1px solid var(--line2);border-radius:10px;box-shadow:var(--sh)}#obkp.on{display:block}
+#obkp .ph{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;color:var(--mut);font-size:11.5px}#obkp .ph b{font-weight:600}#obkp .ph button{background:none;border:0;color:#ffb27a;padding:2px 0}
+#obkp label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;cursor:pointer}#obkp label:hover{background:#ffffff0a}#obkp input{accent-color:#ff8a2a;margin:0}
+#obkp em{margin-left:auto;font-style:normal;font-size:11px;color:var(--mut)}#obkp em.ok{color:var(--up)}
+#obkc{flex:1;min-height:0;position:relative;overflow:hidden}#obkc canvas{display:block}
+#obkt{display:none;position:absolute;left:12px;width:190px;z-index:5;pointer-events:none;padding:8px 10px;background:#0c1330f5;border:1px solid var(--line2);border-radius:9px;box-shadow:var(--sh);font-size:12px}#obkt.on{display:block}
+#obkt div{display:flex;align-items:center;gap:7px;padding:2px 0;color:var(--mut)}#obkt div>b{margin-left:auto;color:var(--tx);font-weight:600}#obkt .th>b{margin:0;font-size:13px}#obkt .th b.up{color:var(--up)}#obkt .th b.dn{color:var(--dn)}#obkt .th span{margin-left:auto}#obkt .tt{border-top:1px solid var(--line);margin-top:4px;padding-top:5px}
+#obkl{position:absolute;left:0;height:0;border-top:1px dashed;pointer-events:none;z-index:2}
+#obb{position:absolute;top:9px;right:50px}
+@media(max-width:760px){#obb{display:none}#obkh button,#obkh select{min-height:34px}#obkp label{padding:10px 8px}}
+@media(min-width:761px){html:not(.big) #obb{top:5px}}
+@media(min-width:761px) and (max-width:1440px),(min-width:761px) and (max-height:720px){html:not(.big) #obb{top:4px;right:46px}}
 </style>
 </head>
 <body>
@@ -441,7 +465,8 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
  <button class="chip ic" id="mib" type="button" title="Indicators" aria-label="Indicators"><svg viewBox="0 0 20 20"><path d="M2.5 13.5l4-5 3.5 3 4-6 3.5 4"/><path d="M2.5 17h15"/></svg></button>
  <button class="chip ic" id="dwb" type="button" title="Drawing tools" aria-label="Drawing tools"><svg viewBox="0 0 20 20"><path d="M3.500 16.500l.9-3.900 8.700-8.700a1.700 1.700 0 012.400 0l.6.6a1.700 1.700 0 010 2.400l-8.700 8.700z"/><path d="M11.400 5.600l3 3"/></svg></button>
  <button class="chip ic" id="mmb" type="button" title="More: tools, alerts, compare, replay, picture, settings and the range bar" aria-label="More"><svg viewBox="0 0 20 20"><circle cx="4.5" cy="10" r="1.3"/><circle cx="10" cy="10" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/></svg></button>
- <button class="chip ic" id="rpt" title="Favourites and side panel: your watchlist, the objects on the chart and coin details" aria-label="Favourites and side panel"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M12.5 4v12"/></svg></button>
+ <button class="chip" id="obb" title="Orderbook: the orders of several exchanges added together, next to the chart">Orderbook</button>
+ <button class="chip ic" id="rpt" title="Favourites and side panel: the orderbook, your watchlist, the objects on the chart and coin details" aria-label="Favourites and side panel"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M12.5 4v12"/></svg></button>
  <div class="grp" id="acts">
   <button class="chip ic" id="un" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 20 20"><path d="M7 4L3.5 7.5 7 11M3.5 7.5H12a4 4 0 010 8H8"/></svg></button>
   <button class="chip ic" id="re" title="Redo (Ctrl+Y)" aria-label="Redo"><svg viewBox="0 0 20 20"><path d="M13 4l3.5 3.5L13 11M16.5 7.5H8a4 4 0 000 8h4"/></svg></button>
@@ -513,7 +538,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
  <div id="rg"><button class="chip" id="scb" title="Write your own indicator or strategy, or paste one written in Pine Script">{ } Script Editor</button><button class="chip" data-rg="1D" title="Last day (5 minute candles)">1D</button><button class="chip" data-rg="5D" title="Last 5 days (30 minute candles)">5D</button><button class="chip" data-rg="1M" title="Last month (2 hour candles)">1M</button><button class="chip" data-rg="3M" title="Last 3 months (6 hour candles)">3M</button><button class="chip" data-rg="6M" title="Last 6 months (12 hour candles)">6M</button><button class="chip" data-rg="YTD" title="This year so far (daily candles)">YTD</button><button class="chip" data-rg="1Y" title="Last year (daily candles)">1Y</button><button class="chip" data-rg="5Y" title="Last 5 years (weekly candles)">5Y</button><button class="chip" data-rg="All" title="All the history (monthly candles)">All</button>
   <span class="gt"><span id="live"><i></i><span id="lt">connecting</span></span><span class="sc" id="sc"><button class="chip" data-sc="pct" title="Percent scale: 0% is the first candle on the screen">%</button><button class="chip" data-sc="log" title="Logarithmic price scale">log</button><button class="chip" data-sc="auto" title="Auto scale: the price scale fits the candles on the screen">auto</button></span><label for="gdt">Go to</label><input type="date" id="gdt" title="Pick a date and the chart jumps there"></span></div>
  </div>
- <div id="rp"><div class="tabs"><button data-rt="wl">Watchlist</button><button data-rt="ob">Objects</button><button data-rt="dt">Details</button></div><div id="rpc"></div></div>
+ <div id="rp"><div class="tabs"><button data-rt="bk">Orderbook</button><button data-rt="wl">Watchlist</button><button data-rt="ob">Objects</button><button data-rt="dt">Details</button></div><div id="rpc"></div></div>
 </div>
 <div id="fly"></div>
 <div class="mdl" id="mdl"><div class="mbx" id="mbx"></div></div>
@@ -525,6 +550,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 <script>@@DRAW@@</script>
 <script>@@ALERT@@</script>
 <script>@@MORE@@</script>
+<script>@@OBK@@</script>
 <script>@@IDX@@</script>
 <script>@@EX@@</script>
 <script>@@AGG@@</script>
@@ -533,6 +559,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 <script>@@SCE@@</script>
 <script id="lqsrc">@@LQENG@@</script><script>@@OXENG@@</script>
 <script>@@LIQ@@</script>
+<script type="text/plain" id="obwsrc">@@OBW@@</script>
 <script>
 "use strict";
 // ---------- settings ----------
@@ -583,7 +610,7 @@ function holdOn(){holdOff(0);try{if(!soft()||!K.length||MS.msg||!cv.width)return
 function holdOff(ms){clearTimeout(holdT);const h=HOLD;HOLD=null;if(!h)return;if(!ms||!h.animate){h.remove();return}h.animate([{opacity:1},{opacity:0}],{duration:ms,easing:"ease-out",fill:"forwards"}).onfinish=()=>h.remove();setTimeout(()=>h.remove(),ms+200)}
 function fadeIn(){if(HOLD){paintNow();holdOff(190);return}try{if(document.documentElement.classList.contains("noanim")||!cv.animate)return;cv.animate([{opacity:.3},{opacity:1}],{duration:200,easing:"ease-out"})}catch(e){}}
 async function load(back){
- const id=++loadId;rpStop(1);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src=="idx"?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();
+ const id=++loadId;rpStop(1);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src=="idx"?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();OBK.sync();
  if(old){holdOff(190);K=old.K;G.pd=0;calcPD();V.n=old.n;V.vr=K.length-1+old.off;V.man=old.man;clampView();MS.msg="";cmpReload();paint()}   // a tab you were on before: its candles are shown at once, the newest ones are added below
  try{const a=sel.src=="idx"?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;
   if(old&&K.length&&a.length){const f=a[0].t,o=K.filter(k=>k.t<f),off=V.vr-(K.length-1),man=V.man,n=V.n;if(!o.length||K[K.length-1].t>=f){K=o.concat(a);calcPD();V.n=n;V.vr=K.length-1+off;V.man=man;clampView();titleSet(1);startLive();paint();return}}
@@ -1021,7 +1048,7 @@ window.addEventListener("resize",padSoon);padBar();
 // the Video button: opens the video window of the Tracelyt page around this one (it is hidden on this page at the top right, so it lives here)
 if(parent!==window){const lb=$("lrnb");lb.style.display="";lb.addEventListener("click",()=>{try{parent.document.getElementById("lrn").click()}catch(e){}})}
 if(parent!==window){$("mnb").style.display="";$("mnb").addEventListener("click",()=>{try{parent.postMessage({t:"side"},"*")}catch(e){}})}   // inside the Tracelyt page: the button opens its menu (which is hidden here)
-window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="vis"&&e.source===parent){const v=!!d.on;if(v!==VIS){VIS=v;layEach(P=>P.vis(v));if(window.wlVis)wlVis(v);if(v&&visDirty){visDirty=false;paint()}}}else if(d&&d.t=="zenoff"&&zenIs())zenSet(false);else if(d&&d.t=="coin"&&e.source===parent&&typeof d.sym=="string"){tabOpen(String(d.src),d.sym.toUpperCase(),d.tf);if(Array.isArray(d.dr)&&sel.sym==d.sym.toUpperCase()&&sel.src==d.src)try{DR.addSetup(d.dr)}catch(x){console.error(x)}}else if(d&&d.t=="fav"){rpFav()}else if(d&&d.t=="key"&&typeof d.k=="string"&&d.k.length==1)EX.typed(d.k)});
+window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="vis"&&e.source===parent){const v=!!d.on;if(v!==VIS){VIS=v;layEach(P=>P.vis(v));if(window.wlVis)wlVis(v);OBK.sync();if(v&&visDirty){visDirty=false;paint()}}}else if(d&&d.t=="zenoff"&&zenIs())zenSet(false);else if(d&&d.t=="coin"&&e.source===parent&&typeof d.sym=="string"){tabOpen(String(d.src),d.sym.toUpperCase(),d.tf);if(Array.isArray(d.dr)&&sel.sym==d.sym.toUpperCase()&&sel.src==d.src)try{DR.addSetup(d.dr)}catch(x){console.error(x)}}else if(d&&d.t=="fav"){rpFav()}else if(d&&d.t=="key"&&typeof d.k=="string"&&d.k.length==1)EX.typed(d.k)});
    // the page around the chart asked for the normal view back
 // ---------- chart look: chart type and colours ----------
 const PRESETS=[
@@ -1199,7 +1226,7 @@ async function shotDo(how){closePops();if(!K.length){toast("There is no chart to
 $("sm").addEventListener("click",e=>{const b=e.target.closest("[data-sh]");if(b)shotDo(b.dataset.sh)});
 cv.addEventListener("pointerdown",closePops,true);
 // ---------- start ----------
-tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&&!PANE)AL.start();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();load();layInit();HIST.init();
+tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&&!PANE)AL.start();OBK.init();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();load();layInit();HIST.init();
 // opened from the Setups page in a tab of its own: the lines of that pattern are waiting in the browser storage
 if(!PANE)try{if(parent!==window&&parent.TLU===sel.sym){parent.TLU=null;const o=(JSON.parse(localStorage["su.open"]||"[]")).filter(x=>x.sym==sel.sym&&x.tf==sel.tf&&Date.now()-x.at<36e5).pop();if(o&&Array.isArray(o.dr))DR.addSetup(o.dr)}}catch(e){console.error(e)}
 if(sel.src!="idx"&&!PANE)EX.list(sel.src).catch(()=>{});
@@ -1260,9 +1287,9 @@ steps:[
  rm:["Settings","Gear se settings window khulti hai. Symbol: decimals, time zone aur pichli close ke hisaab se candles ka rang. Status line: upar baayein wali line mein kya dikhe. Scales and lines: normal, logarithmic ya percent scale, aur aakhri price ki line aur labels. Canvas: background (gradient bhi), grid, crosshair, margins aur watermark. Templates: apna poora look naam se save karein aur aik click se wapas laayein."],
  ur:["سیٹنگز","گیئر سے سیٹنگز ونڈو کھلتی ہے۔ Symbol: ڈیسیمل، ٹائم زون اور پچھلی کلوز کے حساب سے کینڈلز کا رنگ۔ Status line: اوپر بائیں والی لائن میں کیا دکھے۔ Scales and lines: نارمل، logarithmic یا percent اسکیل، اور آخری قیمت کی لائن اور لیبلز۔ Canvas: بیک گراؤنڈ (گریڈیئنٹ بھی)، گرڈ، کراس ہیئر، مارجنز اور واٹر مارک۔ Templates: اپنا پورا لُک نام سے محفوظ کریں اور ایک کلک سے واپس لائیں۔"]}},
 {hole:()=>[document.getElementById("rpt")],t:{
- en:["Side panel","This button opens a panel on the right with three tabs. Watchlist: your own list of coins with the change since the day opened at 05:00 AM Pakistan time (00:00 UTC), in sections you name. Click a coin to open it. To add a coin, press the + next to it in the search window, press Alt+W on the coin you are looking at, or use the buttons under the list. On a phone this list is the first thing you see when the page opens, and the button at the top right shows or hides it. Objects: every drawing, indicator and compared coin on the chart, where you can hide, lock or delete each one. Details: the numbers of the coin you are looking at, such as the change, high, low and volume of the last 24 hours."],
- rm:["Side panel","Yeh button daayein taraf aik panel kholta hai jis mein teen tabs hain. Watchlist: aap ke apne coins ki list us din ki tabdeeli ke saath jo subah 5 baje PKT (00:00 UTC) ke daily open se shuru hoti hai, un sections mein jin ka naam aap rakhein. Coin par click karein to woh khul jata hai. Coin add karne ke liye search window mein coin ke saath + dabayein, ya jo coin dekh rahe hain us par Alt+W dabayein, ya list ke neeche wale buttons use karein. Phone par page khulte hi sab se pehle yehi list aati hai, aur top-right wala button isay dikhata ya chhupata hai. Objects: chart par maujood har drawing, indicator aur compare kiya hua coin, jin mein se har aik ko aap chhupa, lock ya delete kar sakte hain. Details: jis coin ko aap dekh rahe hain us ke numbers, jaise pichle 24 ghante ki tabdeeli, high, low aur volume."],
- ur:["سائیڈ پینل","یہ بٹن دائیں طرف ایک پینل کھولتا ہے جس میں تین ٹیب ہیں۔ Watchlist: آپ کے اپنے کوائنز کی فہرست اس دن کی تبدیلی کے ساتھ جو صبح 5 بجے PKT (00:00 UTC) کے ڈیلی اوپن سے شروع ہوتی ہے، ان سیکشنز میں جن کا نام آپ رکھیں۔ کوائن پر کلک کریں تو وہ کھل جاتا ہے۔ کوائن شامل کرنے کے لیے سرچ ونڈو میں کوائن کے ساتھ + دبائیں، یا جو کوائن دیکھ رہے ہیں اس پر Alt+W دبائیں، یا لسٹ کے نیچے والے بٹن استعمال کریں۔ فون پر صفحہ کھلتے ہی سب سے پہلے یہی لسٹ آتی ہے، اور اوپر دائیں والا بٹن اسے دکھاتا یا چھپاتا ہے۔ Objects: چارٹ پر موجود ہر ڈرائنگ، انڈیکیٹر اور compare کیا ہوا کوائن، جن میں سے ہر ایک کو آپ چھپا، لاک یا ڈیلیٹ کر سکتے ہیں۔ Details: جس کوائن کو آپ دیکھ رہے ہیں اس کے نمبر، جیسے پچھلے 24 گھنٹے کی تبدیلی، ہائی، لو اور والیوم۔"]}},
+ en:["Side panel","This button opens a panel on the right with four tabs. Orderbook: the buy and sell orders of several exchanges added together, spot or futures. A yellow Wall mark shows an order much bigger than usual, and the mouse on a row shows how much of it is on each exchange. Watchlist: your own list of coins with the change since the day opened at 05:00 AM Pakistan time (00:00 UTC), in sections you name. Click a coin to open it. To add a coin, press the + next to it in the search window, press Alt+W on the coin you are looking at, or use the buttons under the list. On a phone this list is the first thing you see when the page opens, and the button at the top right shows or hides it. Objects: every drawing, indicator and compared coin on the chart, where you can hide, lock or delete each one. Details: the numbers of the coin you are looking at, such as the change, high, low and volume of the last 24 hours."],
+ rm:["Side panel","Yeh button daayein taraf aik panel kholta hai jis mein chaar tabs hain. Orderbook: kai exchanges ke buy aur sell orders jama karke, spot ya futures. Peela Wall nishan us order par lagta hai jo aam se bohat bara ho, aur kisi row par mouse le jayein to nazar aata hai ke kis exchange par kitna hai. Watchlist: aap ke apne coins ki list us din ki tabdeeli ke saath jo subah 5 baje PKT (00:00 UTC) ke daily open se shuru hoti hai, un sections mein jin ka naam aap rakhein. Coin par click karein to woh khul jata hai. Coin add karne ke liye search window mein coin ke saath + dabayein, ya jo coin dekh rahe hain us par Alt+W dabayein, ya list ke neeche wale buttons use karein. Phone par page khulte hi sab se pehle yehi list aati hai, aur top-right wala button isay dikhata ya chhupata hai. Objects: chart par maujood har drawing, indicator aur compare kiya hua coin, jin mein se har aik ko aap chhupa, lock ya delete kar sakte hain. Details: jis coin ko aap dekh rahe hain us ke numbers, jaise pichle 24 ghante ki tabdeeli, high, low aur volume."],
+ ur:["سائیڈ پینل","یہ بٹن دائیں طرف ایک پینل کھولتا ہے جس میں چار ٹیب ہیں۔ Orderbook: کئی ایکسچینجز کے buy اور sell آرڈرز جمع کر کے، spot یا futures۔ پیلا Wall نشان عام سے بہت بڑے آرڈر پر لگتا ہے، اور کسی row پر ماؤس لے جائیں تو نظر آتا ہے کہ کس ایکسچینج پر کتنا ہے۔ Watchlist: آپ کے اپنے کوائنز کی فہرست اس دن کی تبدیلی کے ساتھ جو صبح 5 بجے PKT (00:00 UTC) کے ڈیلی اوپن سے شروع ہوتی ہے، ان سیکشنز میں جن کا نام آپ رکھیں۔ کوائن پر کلک کریں تو وہ کھل جاتا ہے۔ کوائن شامل کرنے کے لیے سرچ ونڈو میں کوائن کے ساتھ + دبائیں، یا جو کوائن دیکھ رہے ہیں اس پر Alt+W دبائیں، یا لسٹ کے نیچے والے بٹن استعمال کریں۔ فون پر صفحہ کھلتے ہی سب سے پہلے یہی لسٹ آتی ہے، اور اوپر دائیں والا بٹن اسے دکھاتا یا چھپاتا ہے۔ Objects: چارٹ پر موجود ہر ڈرائنگ، انڈیکیٹر اور compare کیا ہوا کوائن، جن میں سے ہر ایک کو آپ چھپا، لاک یا ڈیلیٹ کر سکتے ہیں۔ Details: جس کوائن کو آپ دیکھ رہے ہیں اس کے نمبر، جیسے پچھلے 24 گھنٹے کی تبدیلی، ہائی، لو اور والیوم۔"]}},
 {hole:()=>[document.getElementById("cmpb"),document.getElementById("rpy")],t:{
  en:["Compare and Replay","Compare draws up to 3 other coins on the same chart, as lines in percent, so you can see which one moved more. Replay takes you back in time: press it, click a candle, and the candles come one by one with Play, Pause and Step. Choose the speed, and press Exit replay to come back to the live chart. Replay moves one candle at a time, and your drawings and indicators stay on the chart."],
  rm:["Compare aur Replay","Compare doosre 3 coins tak isi chart par percent ki lines mein draw karta hai, taake nazar aaye ke kis ne zyada harkat ki. Replay aap ko guzre waqt mein le jata hai: dabayein, kisi candle par click karein, aur candles Play, Pause aur Step ke saath aik aik kar ke aati hain. Speed chunein, aur Exit replay se live chart par wapas aayein. Replay aik waqt mein aik candle chalta hai, aur aap ki drawings aur indicators chart par rehte hain."],

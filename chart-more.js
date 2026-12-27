@@ -160,7 +160,7 @@ function stInput(e){
  else if(i.dataset.ap&&HEXC.test(i.value)){AP[i.dataset.ap]=i.value;apApply(1)}}
 
 // ================= side panel =================
-let RPS=ST("c.rps",{open:false,tab:"wl"});if(!RPS||typeof RPS!="object")RPS={open:false,tab:"wl"};if(!["wl","ob","dt"].includes(RPS.tab))RPS.tab="wl";if(PANE)RPS.open=false;
+let RPS=ST("c.rps",{open:false,tab:"wl"});if(!RPS||typeof RPS!="object")RPS={open:false,tab:"wl"};if(!["bk","wl","ob","dt"].includes(RPS.tab))RPS.tab="wl";if(PANE)RPS.open=false;
 const DEFWL=["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","DOGEUSDT"];
 let WL=[];
 const saveWL=()=>SV("c.wl",WL);
@@ -177,9 +177,9 @@ function wlAddCur(){
 function rpFav(){if(innerWidth>760)return;let deep=false;try{deep=!!sessionStorage["c.deep"];sessionStorage.removeItem("c.deep")}catch(e){}if(deep)return;RPS.open=true;RPS.tab="wl";rpShow()}
 function rpShow(){const p=$("rp");p.classList.toggle("on",!!RPS.open);$("rpt").classList.toggle("on",!!RPS.open);
  document.querySelectorAll("#rp [data-rt]").forEach(b=>b.classList.toggle("on",b.dataset.rt==RPS.tab));
- if(RPS.open){rpRender();if(RPS.tab=="wl")wlFetch();else if(RPS.tab=="dt")dtFetch()}
+ OBK.show();if(RPS.open){rpRender();if(RPS.tab=="wl")wlFetch();else if(RPS.tab=="dt")dtFetch()}
  wlLiveSync();setTimeout(size,30)}
-function rpRender(){if(!RPS.open)return;if(RPS.tab=="wl")rpWlFrame();else if(RPS.tab=="ob")rpOb();else rpDt()}
+function rpRender(){if(!RPS.open||RPS.tab=="bk")return;if(RPS.tab=="wl")rpWlFrame();else if(RPS.tab=="ob")rpOb();else rpDt()}
 function rpWlFrame(){const c=$("rpc");
  if(!$("wll")){c.innerHTML=`<div class="wt"><span id="wtn">My list</span><button type="button" data-wla="find" title="Add a coin to the list" aria-label="Add a coin to the list"><svg viewBox="0 0 18 18"><path d="M9 3.500v11M3.500 9h11"/></svg></button><button type="button" id="wtm" data-wla="menu" title="More" aria-label="More" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.300"/><circle cx="9" cy="9" r="1.300"/><circle cx="14" cy="9" r="1.300"/></svg></button><div id="wtp" role="menu"></div></div><div class="wa" id="wsb" style="display:none"><input type="text" id="wla" maxlength="24" placeholder="Section name" aria-label="Section name" autocomplete="off" spellcheck="false"><button class="chip" data-wla="sec">Add</button></div><div id="wll"></div>`;wlDragInit($("wll"))}
  rpWl()}
@@ -702,5 +702,5 @@ const CPK=(()=>{
  document.addEventListener("keydown",e=>{if(e.key=="Escape"&&S&&EL&&EL.classList.contains("on")){close();e.preventDefault();e.stopPropagation()}},true);
  addEventListener("resize",close);
  return{open,list,close,pal:PALC,isOpen:()=>!!(EL&&EL.classList.contains("on"))}})();
-Object.assign(window,{wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpSet,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+Object.assign(window,{RPS,rpShow,wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpSet,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
 })();
