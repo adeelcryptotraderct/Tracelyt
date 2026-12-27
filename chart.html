@@ -625,7 +625,7 @@ function holdOn(){holdOff(0);try{if(!soft()||!K.length||MS.msg||!cv.width)return
 function holdOff(ms){clearTimeout(holdT);const h=HOLD;HOLD=null;if(!h)return;if(!ms||!h.animate){h.remove();return}h.animate([{opacity:1},{opacity:0}],{duration:ms,easing:"ease-out",fill:"forwards"}).onfinish=()=>h.remove();setTimeout(()=>h.remove(),ms+200)}
 function fadeIn(){if(HOLD){paintNow();holdOff(190);return}try{if(document.documentElement.classList.contains("noanim")||!cv.animate)return;cv.animate([{opacity:.3},{opacity:1}],{duration:200,easing:"ease-out"})}catch(e){}}
 async function load(back){
- const id=++loadId;rpStop(1);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src=="idx"?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();OBK.sync();
+ const id=++loadId;rpStop(1);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src=="idx"?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();OBK.sync();LIQ.sync();
  if(old){holdOff(190);K=old.K;G.pd=0;calcPD();V.n=old.n;V.vr=K.length-1+old.off;V.man=old.man;clampView();MS.msg="";cmpReload();paint()}   // a tab you were on before: its candles are shown at once, the newest ones are added below
  try{const a=sel.src=="idx"?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;
   if(old&&K.length&&a.length){const f=a[0].t,o=K.filter(k=>k.t<f),off=V.vr-(K.length-1),man=V.man,n=V.n;if(!o.length||K[K.length-1].t>=f){K=o.concat(a);calcPD();V.n=n;V.vr=K.length-1+off;V.man=man;clampView();titleSet(1);startLive();paint();return}}
