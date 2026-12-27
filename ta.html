@@ -446,7 +446,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 #obkp em{margin-left:auto;font-style:normal;font-size:11px;color:var(--mut)}#obkp em.ok{color:var(--up)}
 #obkc{flex:1;min-height:0;position:relative;overflow:hidden}#obkc canvas{display:block;touch-action:none}#obkp .rl span{margin-right:auto}#obkp select{background:#17213f;border:1px solid var(--line);border-radius:7px;color:#c4cee9;padding:3px 6px}#obkp p{margin:2px 8px 4px;color:var(--mut);font-size:11.5px}
 #obkt{display:none;position:absolute;left:12px;width:190px;z-index:5;pointer-events:none;padding:8px 10px;background:#0c1330f5;border:1px solid var(--line2);border-radius:9px;box-shadow:var(--sh);font-size:12px}#obkt.on{display:block}
-#obkt div{display:flex;align-items:center;gap:7px;padding:2px 0;color:var(--mut)}#obkt div>b{margin-left:auto;color:var(--tx);font-weight:600}#obkt .th>b{margin:0;font-size:13px}#obkt .th b.up{color:var(--up)}#obkt .th b.dn{color:var(--dn)}#obkt .th span{margin-left:auto}#obkt .tt{border-top:1px solid var(--line);margin-top:4px;padding-top:5px}
+#obkt div{display:flex;align-items:center;gap:7px;padding:2px 0;color:var(--mut)}#obkt div>b{margin-left:auto;color:var(--tx);font-weight:600}#obkt .th>b{margin:0;font-size:13px}#obkt b.up{color:var(--up)}#obkt b.dn{color:var(--dn)}#obkt .sh{font-size:11px}#obkt .th span{margin-left:auto}#obkt .tt{border-top:1px solid var(--line);margin-top:4px;padding-top:5px}
 #obkl{position:absolute;left:0;height:0;border-top:1px dashed;pointer-events:none;z-index:2}
 #obb{position:absolute;top:9px;right:50px}
 @media(max-width:760px){#obb{display:none}#obkh button,#obkh select{min-height:34px}#obkp label{padding:10px 8px}}
@@ -2973,7 +2973,7 @@ function frame(){const c=$("rpc");if($("obkc"))return;
  <button type="button" class="r2" data-bk="pop" aria-haspopup="true" aria-expanded="false" title="Choose the exchanges that are added together"><b>Aggregated</b><span id="obkd"></span><span id="obkn"></span><svg viewBox="0 0 12 12"><path d="M3 4.500l3 3 3-3"/></svg></button><div id="obkp"></div></div><div id="obkc"><canvas></canvas><div id="obkt"></div></div>`;
  const b=$("obkc"),cv2=b.firstChild;
  const at=e=>{const r=cv2.getBoundingClientRect();hy=e.clientY-r.top};
- cv2.addEventListener("pointermove",e=>{at(e);if(dr){pull();return}const g=grab(e.pointerType=="mouse"?6:15);cv2.style.cursor=g?"ns-resize":"";hot=g;hov(g)});
+ cv2.addEventListener("pointermove",e=>{at(e);if(dr){pull();return}const g=grab(e.pointerType=="mouse"?6:15);cv2.style.cursor=g?"ns-resize":"";const h0=hot;hot=g;hov(g);if(h0!=g){draw();tip()}});
  cv2.addEventListener("pointerdown",e=>{at(e);const g=grab(e.pointerType=="mouse"?6:15);if(g&&!e.button){dr=g;hot=g;hov(true);try{cv2.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault();draw();return}hov()});
  const up=()=>{if(!dr)return;dr=0;save();sync();draw()};cv2.addEventListener("pointerup",up);cv2.addEventListener("pointercancel",up);
  cv2.addEventListener("dblclick",e=>{at(e);if(grab(8)){S.rp=-1;save();sync()}});
@@ -3014,10 +3014,10 @@ const mid0=()=>(D.a0+D.b0)/2;
 function rulY(){if(!S.rp||!D||!D.ru||!LY)return 0;const p=dr||S.rp>0?S.rp:D.ru.p,k=(mid0()*p/100-(D.a0-D.b0)/2)/(D.sk/1e8)+1;return Math.max(.5,Math.min(LY.n,k))*LY.R}   // pixels from the first row; it stays at the last row when it is set further out
 function grab(pad){const k=rulY();if(!k)return 0;return Math.abs(hy-(LY.top-k))<=pad?1:Math.abs(hy-(LY.top+MID+k))<=pad?2:0}
 function pull(){if(!LY||!D||!D.A)return;const k=Math.max(1,Math.min(LY.n,(dr==1?LY.top-hy:hy-LY.top-MID)/LY.R)),v=((D.a0-D.b0)/2+(k-1)*D.sk/1e8)/mid0()*100;S.rp=Math.max(.001,Math.min(20,+v.toPrecision(v<.1?2:3)));sync();draw()}
-function rulDraw(x,w,F){const k=rulY(),r=D.ru;if(!k)return;const s=r.b+r.a,im=s>0?(r.b-r.a)/s*100:0,up=im>=0,gc=up?"#2fd18b":"#ff6b79",pc=S.rp>0?S.rp:r.p,sh=Object.keys(r.sh).length>0;
+function rulDraw(x,w,F){const k=rulY(),r=D.ru;if(!k)return;const s=r.b+r.a,im=s>0?(r.b-r.a)/s*100:0,up=im>=0,gc=up?"#2fd18b":"#ff6b79",pc=S.rp>0?S.rp:r.p;
  for(const side of[0,1]){const y=Math.round(side?LY.top+MID+k:LY.top-k)+.5;
   x.strokeStyle=dr||hot?"#fff":"rgba(255,255,255,.55)";x.lineWidth=1;x.setLineDash([5,4]);x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();x.setLineDash([]);
-  const seg=[[fq(side?r.b:r.a),side?"#5fe0a8":"#ff8792"],[(sh?"≤ ":"")+(+pc.toPrecision(3))+"%","#a9b5d6"],[(up?"+":"−")+Math.abs(im).toFixed(Math.abs(im)<9.95?1:0)+"%",gc],[up?"▲":"▼",gc]];
+  const seg=[[fq(side?r.b:r.a),side?"#5fe0a8":"#ff8792"],[(+pc.toPrecision(3))+"%","#a9b5d6"],[(up?"+":"−")+Math.abs(im).toFixed(Math.abs(im)<9.95?1:0)+"%",gc],[up?"▲":"▼",gc]];
   x.font="600 11px "+F;let W2=14;for(const g of seg){g.w=x.measureText(g[0]).width;W2+=g.w+7}
   const px=w-W2-8,out=side?y+18<=LY.top+MID+LY.n*LY.R+4:y-18>=HD-4,py=(side?out:!out)?y:y-18;   // on the outer side of the line, so it covers no row that counts
   x.fillStyle="#1b2750";x.strokeStyle=dr||hot?"#fff":"rgba(255,255,255,.5)";x.beginPath();x.roundRect?x.roundRect(px,py,W2,18,9):x.rect(px,py,W2,18);x.fill();x.stroke();
@@ -3056,7 +3056,11 @@ let PW=46;
 // ---- the mouse on a row: the share of every exchange, and a line on the chart at that price
 function hov(no){let q=null;if(LY&&!no){const{n,top,R}=LY;if(hy>=HD&&hy<top)q={s:0,i:Math.floor((top-hy)/R)};else if(hy>=top+MID)q={s:1,i:Math.floor((hy-top-MID)/R)};if(q&&!(q.s?LY.B:LY.A)[q.i])q=null}
  if((q&&hv&&q.s==hv.s&&q.i==hv.i)||(!q&&!hv))return;hv=q;draw();tip()}
-function tip(){const t=$("obkt");if(!t)return;const r=hv&&LY&&(hv.s?LY.B:LY.A)[hv.i];if(!r||!D||!D.ids){t.classList.remove("on");line(null);return}
+function tip(){const t=$("obkt");if(!t)return;
+ if(hot&&LY&&D&&D.ru&&rulY()){const r=D.ru,un=S.unit=="usd"?"$":"",df=r.b-r.a,sh=Object.keys(r.sh).filter(id=>r.sh[id]<r.p*.97),k=rulY();
+  t.innerHTML=`<div class="th"><b>Ruler</b><span>within ±${+(S.rp>0?S.rp:r.p).toPrecision(3)}%</span></div><div>Bids<b class="up">${un}${fq(r.b)}</b></div><div>Asks<b class="dn">${un}${fq(r.a)}</b></div><div class="tt">${df>=0?"More bids":"More asks"}<b class="${df>=0?"up":"dn"}">${un}${fq(Math.abs(df))}</b></div>`+sh.map(id=>{const e=EXL.find(z=>z[0]==id);return`<div class="sh"><i style="background:${e[2]}"></i>${e[1]} counts only up to ${+r.sh[id].toPrecision(2)}%</div>`}).join("");
+  t.classList.add("on");line(null);const H=t.parentNode.clientHeight,y=hot==1?LY.top-k:LY.top+MID+k,th=t.offsetHeight;t.style.top=Math.max(4,y+24+th>H?y-th-24:y+24)+"px";return}
+ const r=hv&&LY&&(hv.s?LY.B:LY.A)[hv.i];if(!r||!D||!D.ids){t.classList.remove("on");line(null);return}
  const md=(D.bb+D.ba)/2,ex=D.ids.map((id,i)=>[EXL.find(e=>e[0]==id),r[3][i]]).sort((a,b)=>b[1]-a[1]),un=S.unit=="usd"?"$":"";
  t.innerHTML=`<div class="th"><b class="${hv.s?"up":"dn"}">${pr(r[0],D.dec)}</b><span>${r[0]>=md?"+":"-"}${Math.abs((r[0]/md-1)*100).toFixed(2)}%</span></div>`+ex.map(([e,v])=>`<div><i style="background:${e[2]}"></i>${e[1]}<b>${v<0?"no data here":un+fq(v)}</b></div>`).join("")+`<div class="tt">Up to here<b>${un}${fq(r[2])}</b></div>`;
  t.classList.add("on");const H=t.parentNode.clientHeight,y=hv.s?LY.top+MID+hv.i*LY.R:LY.top-(hv.i+1)*LY.R,th=t.offsetHeight;t.style.top=Math.max(4,y+LY.R+4+th>H?y-th-4:y+LY.R+4)+"px";line(r[0]*cf(),hv.s)}
