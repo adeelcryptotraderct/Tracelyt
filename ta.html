@@ -3830,7 +3830,7 @@ function send(j){cur=j;j.m.id=j.id=++seq;clearTimeout(killT);killT=setTimeout(()
 function got(m){if(m.k=="names"){NM=m;nmF.splice(0).forEach(f=>f(m));return}if(!cur||m.id!==cur.id)return;const j=cur;cur=null;clearTimeout(killT);
  if(j.f){j.f(m);pump();return}
  const s=S.get(j.d);if(!s){pump();return}if(m.meta)s.meta=m.meta;
- if(m.k=="need"&&!m.err){s.need=m.need;fetchNeed(s,j,m.need);pump();return}
+ if(m.k=="need"&&!m.err){{const o=s.need||[];s.need=o.concat(m.need.filter(n=>!o.some(x=>x[0]==n[0]&&x[1]==n[1]))).slice(0,40)}fetchNeed(s,j,m.need);pump();return}
  s.busy=0;if(j.mk!==mk()){s.sig="";pump();return}
  if(m.err){s.err=m.err;s.r=null}else{s.err=null;s.r=m.o;s.r.t0=j.t0;s.r.mk=j.mk;s.r.L=j.n;s.ms=m.ms}
  s.at=performance.now();tell(j.d);paint();pump()}
@@ -3847,7 +3847,7 @@ const BC=new Map();
 function col(a){const n=a.length,o={};for(const k of"TOHLCV")o[k]=new Float64Array(n);for(let i=0;i<n;i++){const k=a[i];o.T[i]=k.t;o.O[i]=k.o;o.H[i]=k.h;o.L[i]=k.l;o.C[i]=k.c;o.V[i]=k.bv||(k.c?(k.v||0)/k.c:0)}return o}
 function bars1(n){const q=symOf(n[0]),t=q&&tfOf(n[1],q.src);if(!t)return Promise.resolve(null);const k=q.src+"|"+q.sym+"|"+t.tf;let e=BC.get(k);const old=e&&Date.now()-e.at>(n[0]?20000:9e5);if(!e||old){const p=(q.src=="idx"?IDX.build(q.sym,t.tf,()=>{}):getK(q.src,q.sym,t.tf,1000)).then(a=>{const o=a.length?col(a):null;const z={at:Date.now(),v:o,p:null};BC.set(k,z);if(BC.size>40)BC.delete(BC.keys().next().value);return o},x=>{BC.set(k,{at:Date.now(),v:e&&e.v||null,p:null,bad:1});return e&&e.v||null});if(!e){e={at:Date.now(),v:null,p};BC.set(k,e)}else e.at=Date.now()}
  return(e.p||Promise.resolve(e.v)).then(v=>v&&{...v,grp:t.g})}
-function fetchNeed(s,j,need){Promise.all(need.slice(0,24).map(n=>bars1(n).catch(()=>null))).then(a=>{if(j.mk!==mk()||!S.has(j.d)){s.busy=0;s.sig="";return}s.miss=need.filter((n,i)=>!a[i]&&n[0]).map(n=>n[0]);const b={};need.forEach((n,i)=>{if(a[i])b[n[0]+"|"+n[1]]=a[i]});for(const k in s.bars||{})if(!b[k])b[k]=s.bars[k];s.bars=b;const more=need.every(n=>!b[n[0]+"|"+n[1]])||(j.round||0)>2;RQ.push({...j,round:(j.round||0)+1,m:{...j.m,bars:b,wait:!more}});pump()})}
+function fetchNeed(s,j,need){Promise.all(need.slice(0,24).map(n=>bars1(n).catch(()=>null))).then(a=>{if(j.mk!==mk()||!S.has(j.d)){s.busy=0;s.sig="";return}s.miss=(s.miss||[]).concat(need.filter((n,i)=>!a[i]&&n[0]).map(n=>n[0]));const b={};need.forEach((n,i)=>{if(a[i])b[n[0]+"|"+n[1]]=a[i]});for(const k in s.bars||{})if(!b[k])b[k]=s.bars[k];s.bars=b;const more=need.every(n=>!b[n[0]+"|"+n[1]])||(j.round||0)>2;RQ.push({...j,round:(j.round||0)+1,m:{...j.m,bars:b,wait:!more}});pump()})}
 // ---------- when to run ----------
 let tmr=0;
 function market(){const L=K.length,a=col(K),ex=sel.src=="idx"?"CRYPTOCAP":(EX.EXN[EX.exOf(sel.src)]||"").toUpperCase(),nm=sel.sym+(EX.isFut(sel.src)?".P":"");let dec=0;for(let i=Math.max(0,L-200);i<L;i++){const s=String(+K[i].c.toPrecision(12)),p=s.indexOf("e-");dec=Math.max(dec,p>0?+s.slice(p+2)+Math.max(0,s.indexOf(".")<0?0:p-2):s.indexOf(".")<0?0:s.length-s.indexOf(".")-1)}dec=Math.min(12,dec);
@@ -3857,10 +3857,10 @@ function want(){if(!K.length||MS.msg||K.length<2)return;const now=performance.no
   const ver=f.v+"|"+JSON.stringify(d.in||{}),st=m+"|"+L+"|"+K[0].t+"|"+ver,sig=st+"|"+l.c+"|"+l.h+"|"+l.l+"|"+l.v;
   if(s.stop&&s.stop===ver)continue;s.stop=null;if(s.sig===sig||s.busy)continue;if(s.err&&s.st===st)continue;
   const due=s.st===st?s.at+Math.max(900,s.ms*4):s.r&&s.r.mk===m&&s.ver===ver?s.at+Math.min(400,s.ms*2):0;if(due>now){nx=Math.min(nx,due-now);continue}
-  if(s.ver!==ver||s.mk!==m)s.bars=null;s.sig=sig;s.st=st;s.ver=ver;s.mk=m;s.busy=1;
+  if(s.ver!==ver||s.mk!==m){s.bars=null;s.need=null;s.miss=null}s.sig=sig;s.st=st;s.ver=ver;s.mk=m;s.busy=1;
   // the candles of other markets that this script asked for last time are sent along at once
   const go=b=>{const src=clean(f.src);RQ.push({d:d.id,mk:m,ver,t0:K.length?K[0].t:0,n:K.length,m:{k:"run",src,d:market(),inp:d.in||{},bars:b||{},wait:true,now:Date.now()}});pump()};
-  if(s.need&&s.bars){const N=s.need;Promise.all(N.map(n=>bars1(n).catch(()=>null))).then(a=>{if(m!==mk()||!K.length){s.busy=0;s.sig="";return}const b={...s.bars};N.forEach((n,i)=>{if(a[i])b[n[0]+"|"+n[1]]=a[i]});s.bars=b;go(b)})}else go(null)}
+  if(s.need&&s.bars){const N=s.need;Promise.all(N.map(n=>bars1(n).catch(()=>null))).then(a=>{if(m!==mk()||!K.length){s.busy=0;s.sig="";return}const b={...s.bars};N.forEach((n,i)=>{if(a[i])b[n[0]+"|"+n[1]]=a[i]});s.bars=b;s.miss=N.filter(n=>n[0]&&!b[n[0]+"|"+n[1]]).map(n=>n[0]);go(b)})}else go(null)}
  for(const k of S.keys())if(!seen.has(k))S.delete(k);
  if(nx<1/0&&!tmr)tmr=setTimeout(()=>{tmr=0;want()},nx+5)}
 function pump(){if(cur||!RQ.length)return;const i=RQ.findIndex(x=>x.f);const j=RQ.splice(i<0?0:i,1)[0];if(!j.f&&(!S.has(j.d)||j.mk!==mk())){const s=S.get(j.d);if(s){s.busy=0;s.sig=""}return pump()}send(j)}
