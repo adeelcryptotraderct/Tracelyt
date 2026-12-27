@@ -435,7 +435,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 #obkh button{font:inherit;cursor:pointer}
 #obkh .sg{display:flex;background:#0a1024;border-radius:8px;padding:2px;margin-right:auto}
 #obkh .sg button{border:0;background:none;color:var(--mut);padding:4px 10px;border-radius:6px}#obkh .sg button.on{background:#26335f;color:#fff}
-#obkh select,#obkh .u{background:#17213f;border:1px solid transparent;border-radius:8px;color:#c4cee9;padding:4px 8px;font-size:12px;max-width:112px}
+#obkh select,#obkh .u{background:#17213f;border:1px solid transparent;border-radius:8px;color:#c4cee9;padding:4px 8px;font-size:12px;max-width:128px}
 #obkh .u:hover,#obkh select:hover{border-color:#34447f}
 #obkh .r2{display:flex;align-items:center;gap:8px;width:100%;margin-top:7px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:#ffffff05;color:var(--mut);text-align:left}
 #obkh .r2:hover{border-color:#34447f}#obkh .r2 b{color:var(--tx);font-weight:600}#obkh .r2 svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5}
@@ -2994,14 +2994,14 @@ function stat(){if(!$("obkd"))return;const o=on(),st=D&&D.st||{};
  const h=EXL.filter(e=>o[e[0]]).map(e=>`<i style="background:${e[2]};opacity:${st[e[0]]=="live"?1:.28}" title="${e[1]}: ${ST_T[st[e[0]]]||"connecting"}"></i>`).join("");if($("obkd")._h!==h)$("obkd").innerHTML=$("obkd")._h=h;
  const n=Object.keys(o).length,l=Object.keys(o).filter(k=>st[k]=="live").length,t=l+" of "+n+" live";if($("obkn").textContent!==t)$("obkn").textContent=t;
  document.querySelectorAll("#obkp [data-st]").forEach(e=>{const k=e.dataset.st,t=o[k]?ST_T[st[k]]||"connecting":"";if(e.textContent!==t)e.textContent=t;e.className=st[k]=="live"&&o[k]?"ok":""});
- const s=$("obks");if(D&&D.steps&&document.activeElement!==s){const f=coin().f,cur=+S.sk[skk()]||0,g=D.steps.filter(v=>v>=D.sk/60&&v<=D.sk*60||v*f==cur),q=skk()+g.join()+cur+(D.auto?D.sk:"")+f;if(q!==sig){sig=q;const tx=v=>String(+(v*f/1e8).toPrecision(6));s.innerHTML=`<option value="0">Auto${D.auto?" ("+tx(D.sk)+")":""}</option>`+g.map(v=>`<option value="${v*f}">${tx(v)}</option>`).join("");s.value=String(g.some(v=>v*f==cur)?cur:0)}}}
+ const s=$("obks");if(D&&D.steps&&document.activeElement!==s){const f=coin().f,cur=+S.sk[skk()]||0,g=D.steps.filter(v=>v>=D.sk/60&&v<=D.sk*60||v*f==cur),q=skk()+g.join()+cur+(D.auto?D.sk:"")+f;if(q!==sig){sig=q;const tx=v=>{const q=+(v*f/1e8).toPrecision(6);return q<1e-6?q.toFixed(10).replace(/0+$/,""):String(q)};s.innerHTML=`<option value="0">Auto${D.auto?" "+tx(D.sk):""}</option>`+g.map(v=>`<option value="${v*f}">${tx(v)}</option>`).join("");s.value=String(g.some(v=>v*f==cur)?cur:0)}}}
 // ---- drawing
 const UPC="47,209,139",DNC="255,92,108";
 const fq=v=>{const a=Math.abs(v),u=S.unit=="usd";return a>=1e9?(v/1e9).toFixed(2)+"B":a>=1e6?(v/1e6).toFixed(a>=1e8?0:a>=1e7?1:2)+"M":a>=1e4?(v/1e3).toFixed(a>=1e5?0:1)+"K":a>=100||u?v.toFixed(0):a>=10?v.toFixed(1):a>=.01?v.toFixed(2):a>0?v.toFixed(4):"0"};
 const cf=()=>{const c=coin();return c?c.f:1};
 const sz=v=>S.unit=="usd"?v:v/cf();
 function pr(v,d){const f=cf(),e=Math.max(0,d-Math.round(Math.log10(f)));return nfmt(e,e).format(v*f)}
-function walls(R,med){if(!S.wall||R.length<8||!(med>0))return{};const o={};R.map((r,i)=>[r[1],i]).filter(x=>x[0]>=2.2*med).sort((a,b)=>b[0]-a[0]).slice(0,3).forEach(x=>{o[x[1]]=x[0]/med});return o}
+function walls(R,med){if(!S.wall||D.fine||R.length<8||!(med>0))return{};const o={};R.map((r,i)=>[r[1],i]).filter(x=>x[0]>=2.2*med).sort((a,b)=>b[0]-a[0]).slice(0,3).forEach(x=>{o[x[1]]=x[0]/med});return o}
 let LY=null;
 function draw(){const b=$("obkc");if(!b||!isOpen())return;const cvs=b.firstChild,w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;
  const d=window.devicePixelRatio||1,pw=Math.round(w*d),ph=Math.round(h*d);if(cvs.width!=pw||cvs.height!=ph){cvs.width=pw;cvs.height=ph;cvs.style.width=w+"px";cvs.style.height=h+"px"}
@@ -5157,23 +5157,28 @@ function startFeeds(){if(!active())return;for(const e of EXS)if(sel.on[e.id])sta
 function stopFeeds(){for(const e of EXS)stopVenue(e.id)}
 function setActive(){if(active())startFeeds();else{stopFeeds();bump()}}
 
+// the price step a book really uses: the largest number that fits between all of its prices near the middle. Exchanges can differ (Bybit 0.000005, Binance 0.00001): rows finer than
+// the coarsest of them would hold the orders of that exchange only on every second row, and look like walls that are not there
+const gcd=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
+function tickOf(bk){let g=0;for(const[m,s]of[[bk.bids,-1],[bk.asks,1]]){const k=[...m.keys()].sort((a,b)=>s*(a-b)).slice(0,60);for(const v of k)g=gcd(g,v)}return g||1}
+let ctk=1,ctAt=0,ctS="";
 function calc(){
  tkN++;const st={};for(const e of EXS)if(sel.on[e.id])st[e.id]=VS(e.id);
  let E=EXS.filter(e=>sel.on[e.id]).map(e=>({id:e.id,book:VB(e.id),on:true})).filter(OF.live);
  const mid=x=>{const b=OF.best(x.book);return(b.bb+b.ba)/2};
  if(E.length>1){const m=E.map(mid),r=E.length>2?m.slice().sort((a,b)=>a-b)[m.length>>1]:m[0];E=E.filter((x,i)=>{const ok=Math.abs(m[i]/r-1)<.03;if(!ok)st[x.id]="far";return ok})}   // another coin with the same name, or a book that stands still
  if(!E.length)return{base:sel.base,st};
- const m=mid(E[0]),S=OF.steps(m);let sk=C.sk;
- if(!sk){if(!autoSk||autoN!=C.n||Date.now()-autoAt>5000){const z=OF.autoStep(E,C.n,true);if(!autoSk||autoN!=C.n||z>autoSk*1.3||z<autoSk/1.3)autoSk=z;autoN=C.n;autoAt=Date.now()}sk=autoSk}
+ const m=mid(E[0]),S=OF.steps(m),es=E.map(e=>e.id).join();if(es!==ctS||Date.now()-ctAt>5000){if(es!==ctS)autoAt=0;ctS=es;ctAt=Date.now();ctk=Math.max(...E.map(e=>tickOf(e.book)))}let sk=C.sk;
+ if(!sk){if(!autoSk||autoN!=C.n||Date.now()-autoAt>5000){let z=OF.autoStep(E,C.n,true);if(z<ctk)z=S.find(v=>v>=ctk&&v%ctk==0)||z;if(!autoSk||autoN!=C.n||z>autoSk*1.3||z<autoSk/1.3||autoSk<ctk)autoSk=z;autoN=C.n;autoAt=Date.now()}sk=autoSk}
  else if(!S.includes(sk))sk=S.reduce((p,v)=>Math.abs(v-sk)<Math.abs(p-sk)?v:p,S[0]);
  const r=OF.build({ex:E,mode:"agg",sk,n:C.n,unit:C.unit,ext:true});if(!r)return{base:sel.base,st};
- let t=null;for(const x of E){const v=VT(x.id);if(v&&(!t||v.t>t.t))t=v}
+ let t=null;const now=Date.now();for(const x of E){const v=VT(x.id);if(v&&now-v.t<6e4){t=v;break}if(v&&(!t||v.t>t.t))t=v}   // the first exchange of the list that traded in the last minute (Binance), so the price does not jump between exchanges
  const row=x=>[x.k/OF.SC,x.t,x.c,x.q.map((q,i)=>x.u[i]?-1:q)];
- return{base:sel.base,st,ids:E.map(x=>x.id),sk,auto:!C.sk,steps:S,dec:OF.stepDec(sk),pd:OF.D(),A:r.A.map(row),B:r.B.map(row),bb:r.bb/OF.SC,ba:r.ba/OF.SC,tr:t&&{p:t.p,s:t.s},bs:r.stats.bidSum,as:r.stats.askSum}}
+ return{base:sel.base,st,ids:E.map(x=>x.id),sk,fine:sk<ctk,auto:!C.sk,steps:S,dec:OF.stepDec(sk),pd:OF.D(),A:r.A.map(row),B:r.B.map(row),bb:r.bb/OF.SC,ba:r.ba/OF.SC,tr:t&&{p:t.p,s:t.s},bs:r.stats.bidSum,as:r.stats.askSum}}
 function set(d){
  const base=d.base,was=run;C={n:Math.max(4,Math.min(60,d.n||15)),sk:+d.sk||0,unit:d.unit=="usd"?"usd":"coin"};run=!!d.run&&!!base;
  if(!run){if(was)stopFeeds();sel.base=base;return}
- if(base!==sel.base||!was){run=true;stopFeeds();sel.base=base;sel.on=Object.assign({},d.on);OF.resetD();autoSk=0;startFeeds()}
+ if(base!==sel.base||!was){run=true;stopFeeds();sel.base=base;sel.on=Object.assign({},d.on);OF.resetD();autoSk=0;ctS="";startFeeds()}
  else for(const e of EXS){const o=!!sel.on[e.id],n=!!d.on[e.id];if(o&&!n){stopVenue(e.id);sel.on[e.id]=0}else if(n&&!o){sel.on[e.id]=1;startVenue(e.id)}}
  bump()}
 if(typeof postMessage=="function"){onmessage=e=>set(e.data);let at=0;setInterval(()=>{if(!run||!dirty&&Date.now()-at<3000)return;dirty=false;at=Date.now();try{postMessage(calc())}catch(e){postMessage({base:sel.base,err:String(e)})}},200)}
