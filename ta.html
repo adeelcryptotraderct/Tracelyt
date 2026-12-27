@@ -4380,7 +4380,9 @@ async function load(k){const my=++seq,[st,cols,fi]=RT(+k.split("|")[1]),n=cols+f
   if(!any){q.msg="There is no futures market for "+c;ver++;paint();return}
   q.sym=any;q.mu=OX.mul(any)/OX.mul(EX.bq(sel.src,sel.sym)[0]+"USDT");
   const rk=await OX.B("risk-limit?category=linear&symbol="+any).catch(()=>null);if(!mine())return;const z=rk&&rk.list&&rk.list[0];q.max=z?+z.maxLeverage||75:75;q.mmr=z&&+z.maintenanceMargin>0?+z.maintenanceMargin:.01;
-  const rf=q.D.bf||q.D.by,X=await Promise.race([others(q).catch(()=>({})),new Promise(f=>setTimeout(f,9e3,{}))]);if(!mine())return;for(const e in X)q.D[e]={o:rf.o,h:rf.h,l:rf.l,c:rf.c,oi:X[e]};
+  const rf=q.D.bf||q.D.by,put=X=>{for(const e in X)q.D[e]={o:rf.o,h:rf.h,l:rf.l,c:rf.c,oi:X[e]}},t0=q.t0;let late=0;
+  // a slow connection: the map is shown after 9 seconds, and the exchanges that come later are added then
+  const px=others(q).catch(()=>({}));px.then(X=>{if(late&&mine()&&Object.keys(X).length){if(q.t0!=t0){q.ex=0;q.lt=1;return}put(X);build(q);paint()}});const X=await Promise.race([px,new Promise(f=>setTimeout(f,9e3,0))]);if(!mine())return;if(X)put(X);else late=1;
   build(q);q.msg="";q.at=Date.now();paint()}
  catch(e){if(mine()){q.msg="The exchanges did not answer. Trying again in 30 seconds…";q.at=Date.now()+3e4;q.bad=1;paint()}}}
 // the other exchanges: their readings go back about a month. Older than that they are taken to have moved like Bybit
@@ -4407,7 +4409,7 @@ async function more(q){const n=Math.round((Math.floor(Date.now()/q.st)*q.st-q.t0
  const r=await Promise.allSettled([q.D.bf?OX.bf(q.sym,t1,q.st,w+n):0,q.D.by?OX.by(q.sym,t1,q.st,w+n):0]);if(Q!==q)return;const seen=new Set();if(n>0){q.t0+=n*q.st;for(const e in q.D)for(const k in q.D[e]){const a=q.D[e][k];if(seen.has(a))continue;seen.add(a);a.copyWithin(0,n);a.fill(NaN,a.length-n)}}
  ["bf","by"].forEach((e,i)=>{const v=r[i].value,D=q.D[e];if(!v||!D)return;const o=q.n-w-n;for(let j=0;j<w+n;j++)for(const k in v)if(v[k][j]>0&&o+j>=0)D[k][o+j]=v[k][j]});
  const rf=q.D.bf||q.D.by,ex=Object.keys(q.D).filter(e=>e!="bf"&&e!="by");for(const e of ex)OX.follow(q.D[e].oi,rf.oi,0,q.t0,q.st);
- if(ex.length&&Date.now()-(q.ex||(q.ex=Date.now()))>15*M){q.ex=Date.now();const X=await others(q).catch(()=>({}));if(Q!==q)return;for(const e of ex)if(X[e])q.D[e].oi=X[e]}
+ if(!ex.length&&!q.ex)q.ex=Date.now()-14*M;if(Date.now()-(q.ex||(q.ex=Date.now()))>15*M||q.lt){q.lt=0;q.ex=Date.now();const X=await others(q).catch(()=>({}));if(Q!==q)return;for(const e in X)if(q.D[e])q.D[e].oi=X[e];else q.D[e]={o:rf.o,h:rf.h,l:rf.l,c:rf.c,oi:X[e]}}
  build(q);paint()}
 let busy=0;function sync(){const d=ind(),k=d?key():"";if(!k){if(Q&&!d){Q=null;seq++}return}if(!Q||Q.k!=k){load(k);return}if(Q.bad&&Date.now()>Q.at){load(k);return}if(Q.G&&!busy&&!document.hidden&&Date.now()-Q.at>(Q.st<5*M?3e4:9e4)){busy=1;more(Q).catch(()=>{}).finally(()=>{busy=0})}}
 setInterval(()=>{try{sync()}catch(e){console.error(e)}},700);
