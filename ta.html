@@ -3436,18 +3436,19 @@ function fxRate(g,t){const M=RT[g];let x=Math.floor(t/1e3/g)*g;if(M)for(let i=0;
 const FXTF={"2h":1,"4h":1,"6h":1,"8h":1,"12h":1,"1d":1,"1w":1,"1M":1};
 AD["fx:spot"]={tfm:{"1m":"1m","3m":"3m","5m":"5m","15m":"15m","30m":"30m","1h":"1h","2h":"1h","4h":"1h","6h":"1h","8h":"1h","12h":"1h","1d":"1h","1w":"1h","1M":"1h"},poll:2000,
  async k(sym,tf,limit,end){if(!FXS[sym])throw apiErr("unknown symbol");const iv=this.tfm[tf],ms=TFMS[iv],agg=!!FXTF[tf],g=agg?21600:ms>=9e5?3600:300;
-  let e=end||Date.now();for(let i=0;i<900&&fxShut(e);i++)e-=9e5;if(e<(end||Date.now()))while(!fxShut(e+6e4))e+=6e4;   // closed now: go back to the last open moment, not through a whole weekend of empty minutes
+  const rd=fxRd(sym);let e=end||Date.now();for(let i=0;i<900&&fxShut(e);i++)e-=9e5;if(e<(end||Date.now()))while(!fxShut(e+6e4))e+=6e4;   // closed now: go back to the last open moment, not through a whole weekend of empty minutes
   if(!end||e<end)e+=ms;const out=[],need=agg?limit*TFMS[tf]/HR:limit;let to=e,more=true;
   for(let i=0;i<9&&out.length<need;i++){const n=Math.min(1500,Math.max(limit<9?(agg?Math.min(1500,Math.ceil(need*1.6)+4):limit+2):1500,3)),a=await jf(FXH+"/indexPriceKlines?pair="+sym+"T&interval="+iv+"&limit="+n+"&endTime="+to);
    if(!Array.isArray(a))throw apiErr(a&&a.msg);if(!a.length){more=false;break}for(let j=a.length-1;j>=0;j--)if(!fxShut(+a[j][0]))out.push(a[j]);to=+a[0][0]-1;if(a.length<n){more=false;break}if(limit<9)break}
   if(!out.length)return[];out.reverse();await fxRates(g,+out[0][0],+out[out.length-1][0]);
-  const L=out.map(x=>{const t=+x[0],r=fxRate(g,t);return{t,o:x[1]*r,h:x[2]*r,l:x[3]*r,c:x[4]*r,bv:0,v:0}});
-  const last=L[L.length-1];if(!fxShut(Date.now())&&Date.now()-last.t<ms&&g!=300){await fxRates(300,Date.now()-6e5,Date.now());const q=fxR/fxRate(g,last.t);last.c*=q;last.h=Math.max(last.h,last.c);last.l=Math.min(last.l,last.c)}   // the newest candle gets the newest dollar price
+  const L=out.map(x=>{const t=+x[0],r=fxRate(g,t);return{t,o:rd(x[1]*r),h:rd(x[2]*r),l:rd(x[3]*r),c:rd(x[4]*r),bv:0,v:0}});
+  const last=L[L.length-1];if(!fxShut(Date.now())&&Date.now()-last.t<ms&&g!=300){await fxRates(300,Date.now()-6e5,Date.now());const q=fxR/fxRate(g,last.t);last.c=rd(last.c*q);last.h=Math.max(last.h,last.c);last.l=Math.min(last.l,last.c)}   // the newest candle gets the newest dollar price
   if(!agg)return fin(L,tf,limit);
   const o=[];let b=null;for(const k of L){const t=fxBar(k.t,tf);if(!b||b.t!=t){b={t,o:k.o,h:k.h,l:k.l,c:k.c,bv:0,v:0};o.push(b)}else{b.h=Math.max(b.h,k.h);b.l=Math.min(b.l,k.l);b.c=k.c}}
   if(more&&o.length>1)o.shift();   // the oldest one may have missed its first hours
   return fin(o,tf,limit)},
  async list(){return Promise.all(Object.keys(FXS).map(async s=>{const r={s,b:s.slice(0,3),q:"USD"};try{const a=await this.k(s,"1d",2),k=a[a.length-1];r.p=k.c;r.h=k.h;r.l=k.l;if(a.length>1)r.c=(k.c/a[a.length-2].c-1)*100}catch(e){}return r}))}};
+const fxRd=s=>{const m=s=="XAUUSD"?100:1e3;return v=>Math.round(v*m)/m};   // gold in cents, silver in tenths of a cent
 const fxOpen=()=>!fxShut(Date.now());
 // ---------- timeframes of one source ----------
 const tfOk=(src,tf)=>!!(AD[src]&&AD[src].tfm[tf]);
@@ -3490,7 +3491,7 @@ WSP["coinbase:spot"]={u:["wss://ws-feed.exchange.coinbase.com"],px:1,   // Coinb
 // the index price comes every second in the mark price stream of Binance
 WSP["fx:spot"]={u:["wss://fstream.binance.com/market/stream"],px:1,
  hello:(s,sym)=>fxOpen()&&FXS[sym]?[{method:"SUBSCRIBE",params:[sym.toLowerCase()+"t@markPrice@1s"],id:1}]:null,
- parse(d){const j=JSON.parse(d),x=j.data;if(!x||!(+x.i>0)||!fxOpen())return[];if(Date.now()-(RTP.at||0)>45e3){RTP.at=Date.now();fxRates(300,Date.now()-6e5,Date.now()).catch(()=>{})}return[{p:+x.i*fxR,ts:+x.E||Date.now()}]}};
+ parse(d){const j=JSON.parse(d),x=j.data;if(!x||!(+x.i>0)||!fxOpen())return[];if(Date.now()-(RTP.at||0)>45e3){RTP.at=Date.now();fxRates(300,Date.now()-6e5,Date.now()).catch(()=>{})}return[{p:fxRd(String(x.s).slice(0,6))(+x.i*fxR),ts:+x.E||Date.now()}]}};
 // live(src,sym,tf,{k:candle=>..,p:(price,time)=>..,up:(isLive,priceOnly)=>..}) returns a stop function, or null when this market has no stream
 function live(src,sym,tf,cb){const sp=WSP[src];if(!sp||typeof WebSocket=="undefined")return null;let hs=null;try{hs=sp.hello(src,sym,tf)}catch(e){}if(!hs)return null;
  let dead=0,w=null,rt=0,pt=0,wd=0,nd=0,tries=0,ui=0,dud=0,got=0,lpT=0,lpE=null,lpM=0;
@@ -3616,7 +3617,7 @@ document.addEventListener("keydown",e=>{if(e.defaultPrevented||e.ctrlKey||e.meta
  const t=e.target;if(t&&(t.tagName=="INPUT"||t.tagName=="TEXTAREA"||t.tagName=="SELECT"||t.isContentEditable))return;
  if(typed(e.key))e.preventDefault()});
 sdEvents();tdEvents();
-window.EX={SRCS,EXN,EXO,SUP,ok,exOf,tyOf,isFut,srcName,lbl,split,bq,k,tfOk,nearTf,poll,live,price,list,ticks,tick,openSearch:sdOpen,openTf:tdOpen,typed,tfParse,mk,AD};
+window.EX={SRCS,EXN,EXO,SUP,ok,exOf,tyOf,isFut,srcName,lbl,split,bq,k,tfOk,nearTf,poll,live,price,list,ticks,tick,openSearch:sdOpen,openTf:tdOpen,typed,tfParse,mk,AD,fxOpen,fxShut};
 })();
 </script>
 <script>// ================= All exchanges together: spot volume, spot CVD, futures CVD and open interest for the coin on the chart =================
@@ -5448,6 +5449,7 @@ function startLive(){
   const askNow=async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}};
   const pollOn=(m,cls,txt)=>{clearInterval(pollT);setLive(cls,txt);pollT=setInterval(askNow,m)};
   const back=()=>{up=0;pollOn(ms,"poll","polling ("+ms/1000+"s)")};
+  if(EX.exOf(src)=="fx"&&!EX.fxOpen()){setLive("","market closed");pollT=setInterval(()=>{if(EX.fxOpen()&&liveKey===key){stopLive();startLive()}},15000);return}   // forex sleeps: nothing to ask until it opens again
   back();
   exStop=EX.live(src,sym,tf,{
    k:e=>{if(liveKey!==key)return;lastEv=Date.now();const last=K[K.length-1];if(!last)return;const P=TFMS[tf];
