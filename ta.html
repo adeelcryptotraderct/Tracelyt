@@ -4615,17 +4615,12 @@ function at(x,y){const d=ind(),q=Q;if(!d||d.nh||!q||!q.G||!q.S||q.k!=key()||!q.v
  let mx=0;for(let i=0;i<R;i++)if(S[o+i]>mx)mx=S[o+i];if(v<mx*.06)return null;   // only faint colour here: nothing to tell
  const p=(q.G.hi-(r+.5)*st)/f,rf=q.D.bf||q.D.by;let c=NaN;for(let i=Math.min(q.n-1,q.fi+k+Math.round((q.mt-q.t0)/q.st));i>=0&&!(c>0);i--)c=rf.c[i]/f;const E=act(q,d).map(e=>[e,q.H[e].reduce((s,h)=>s+band(h,r),0)]).filter(e=>e[1]>0).sort((m,n)=>n[1]-m[1]);
  return{p,v:E.reduce((s,e)=>s+e[1],0),up:p>c,pc:(p/c-1)*100,E,y:gy(p),h:Math.max(3,Math.abs(gy(p-(bw+.5)*st/f)-gy(p+(bw+.5)*st/f))),now:k==q.vc-1}}
-const XC={bf:"#f0b90b",by:"#4cc2ff",okx:"#b794f6",gate:"#ff8a3d",bitget:"#19d3c5",mexc:"#5f8dff",htx:"#ff8fbf",kraken:"#9a8cff",bitfinex:"#a3e635",hyperliquid:"#7fe7d2"};
 function hover(c){if(DR.st().tool!="cur"||DR.st().busy)return;const z=at(MS.x,MS.y);if(!z)return;
- // a small card: the amount, whose liquidations they are, the price, how far away it is, and a thin bar with the share of every exchange
- const cl=z.up?"#ff7d8c":"#36d9a4",F="system-ui,-apple-system,Segoe UI,sans-serif",A="≈ "+usd(z.v),B=z.up?"Shorts":"Longs",P=nf(z.p),D=(z.pc>0?"+":"")+z.pc.toFixed(2)+"%";
- c.save();c.textBaseline="alphabetic";c.font="700 13px "+F;const wa=c.measureText(A).width;c.font="600 10.5px "+F;const w=Math.ceil(Math.max(wa+c.measureText(B).width+14,c.measureText(P).width+c.measureText(D).width+14)+20),h=z.E.length>1?47:41;
- const x=MS.x+16+w>G.pw-4?Math.max(4,MS.x-16-w):MS.x+16,y=Math.max(4,Math.min(G.pp-h-4,MS.y+14+h>G.pp-4?MS.y-14-h:MS.y+14)),rr=(a,b,p,q,r)=>{c.beginPath();c.roundRect?c.roundRect(a,b,p,q,r):c.rect(a,b,p,q)};
- c.strokeStyle=cl;c.lineWidth=1.25;const mh=Math.max(7,z.h);rr(MS.x-13,z.y-mh/2,26,mh,3);c.stroke();   // the cluster it is about
- c.shadowColor="#000b";c.shadowBlur=12;c.shadowOffsetY=3;c.fillStyle="#0d1530f0";rr(x,y,w,h,8);c.fill();c.shadowColor="transparent";c.strokeStyle="#ffffff24";c.lineWidth=1;rr(x+.5,y+.5,w-1,h-1,8);c.stroke();
- c.textAlign="left";c.font="700 13px "+F;c.fillStyle="#fff";c.fillText(A,x+10,y+18);c.font="600 10.5px "+F;c.fillStyle="#a7b3d3";c.fillText(P,x+10,y+33);c.textAlign="right";c.fillText(D,x+w-10,y+33);c.fillStyle=cl;c.fillText(B,x+w-10,y+17.5);
- if(z.E.length>1){rr(x+10,y+39,w-20,3,1.5);c.clip();let q=x+10;for(const e of z.E){const l=(w-20)*e[1]/z.v;c.fillStyle=XC[e[0]]||"#7f8cb0";c.fillRect(q,y+39,Math.max(1,l-1),3);q+=l}}
- c.restore()}
+ const cl=z.up?"#ff8a9a":"#3be0b0",L=[[z.up?"Shorts at":"Longs at",nf(z.p),"#ffffff"],["Liquidations","≈ "+usd(z.v),"#ffd98a"],[z.now?"From the price now":"From the price then",(z.pc>0?"+":"")+z.pc.toFixed(2)+"%",cl]],n=z.E.length;if(n>1){for(const e of z.E.slice(0,n>4?3:4))L.push([OX.NM[e[0]],"≈ "+usd(e[1]),"#c3cce4"]);if(n>4)L.push([n-3+" more","≈ "+usd(z.E.slice(3).reduce((s,e)=>s+e[1],0)),"#c3cce4"])}
+ c.save();{const w=14,h=8;c.beginPath();c.roundRect?c.roundRect(MS.x-w/2,z.y-h/2,w,h,3):c.rect(MS.x-w/2,z.y-h/2,w,h);c.lineWidth=3;c.strokeStyle="#0009";c.stroke();c.lineWidth=1.25;c.strokeStyle=cl;c.stroke()}   // a small mark on the cluster it is about
+ const F=" 11.5px system-ui,-apple-system,Segoe UI,sans-serif";c.font="600"+F;const w=Math.max(172,...L.map(l=>c.measureText(l[0]).width+c.measureText(l[1]).width+42)),h=L.length*18+14,x=MS.x+18+w>G.pw-4?Math.max(4,MS.x-18-w):MS.x+18,y=Math.max(4,Math.min(G.pp-h-4,MS.y-h/2));
+ c.shadowColor="#000a";c.shadowBlur=14;c.fillStyle="#0c1326f2";c.beginPath();c.roundRect?c.roundRect(x,y,w,h,9):c.rect(x,y,w,h);c.fill();c.shadowBlur=0;c.strokeStyle="#ffffff2e";c.stroke();
+ L.forEach((l,i)=>{const Y=y+20+i*18;c.textAlign="left";c.font="500"+F;c.fillStyle="#93a0c4";c.fillText(l[0],x+11,Y);c.textAlign="right";c.font=(i<2?"700":"600")+F;c.fillStyle=l[2];c.fillText(l[1],x+w-11,Y)});c.restore()}
 // ---- keeps it up to date: a new coin or candle size loads again, otherwise the newest steps are added every minute and a half
 async function more(q){const n=Math.round((Math.floor(Date.now()/q.st)*q.st-q.t0)/q.st)-q.n+1;if(n>30)return load(q.k);q.at=Date.now();const w=Math.min(q.n,Math.max(8,Math.ceil(20*M/q.st))),t1=q.t0+(q.n-w)*q.st;
  const r=await Promise.allSettled([q.D.bf?OX.bf(q.sym,t1,q.st,w+n):0,q.D.by?OX.by(q.sym,t1,q.st,w+n):0]);if(Q!==q)return;const seen=new Set();if(n>0){q.t0+=n*q.st;for(const e in q.D)for(const k in q.D[e]){const a=q.D[e][k];if(seen.has(a))continue;seen.add(a);a.copyWithin(0,n);a.fill(NaN,a.length-n)}}
