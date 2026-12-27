@@ -140,7 +140,17 @@ body.zen #zb{display:none}
 .crow.sub{padding-left:10px}
 .crow label{color:var(--tx)}
 #sm{width:auto;min-width:210px}
-#ip,#alp{width:360px}
+#ip{width:360px}#alp{width:390px}
+.alt{display:flex;gap:16px;border-bottom:1px solid var(--line);margin:8px 0 4px}.alt button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:6px 0;cursor:pointer}.alt button.on{color:var(--tx);border-color:var(--ac)}
+.al1{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.al1>i{width:8px;height:8px;border-radius:50%;background:#2fd18b;flex:none;margin-top:6px}.al1.off>i{background:#6b769b}.al1.off .t{color:var(--mut)}
+.al1 .t{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.4}.al1 .t b{cursor:pointer}.al1 .t b:hover{text-decoration:underline}.al1 .t small{display:block;color:var(--mut);font-size:12px}
+.al1 .a{display:flex;flex:none}.al1 .a button{background:none;border:0;color:var(--mut);cursor:pointer;padding:4px;border-radius:6px;line-height:0}.al1 .a button:hover{color:var(--tx);background:#ffffff14}.al1 .a svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mbx.alw{width:min(500px,100%);height:auto;max-height:100%}.alw .bd{overflow-y:auto;padding:14px 18px 16px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px 14px;align-items:start}
+.alw .bd>label{color:var(--mut);padding-top:7px}.alw .f{display:flex;gap:8px;flex-wrap:wrap;min-width:0}.alw select,.alw input:not([type=checkbox]),.alw textarea{flex:1 1 130px;min-width:0;max-width:100%;padding:7px 10px;background:#0a0f1e;border:1px solid var(--line);border-radius:8px;color:var(--tx);font:inherit;color-scheme:dark}
+.alw textarea{flex-basis:100%;min-height:62px;resize:vertical}.alw .tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.alw .tr button{text-align:left;padding:7px 10px;white-space:normal}
+.alw .h{flex-basis:100%;color:var(--mut);font-size:12px;line-height:1.45}.alw .ph1{font-size:11.5px;padding:2px 7px}.alw .sn{color:var(--tx);font-size:13px;line-height:1.4;flex:1;min-width:0;overflow-wrap:anywhere}.alw hr{grid-column:1/-1;width:100%;border:0;border-top:1px solid var(--line);margin:2px 0}
+.alw .mf{flex-wrap:nowrap}.alw .mf>span:last-child{display:flex;gap:8px;flex:none}
+@media(max-width:560px){.alw .bd{grid-template-columns:minmax(0,1fr);gap:5px}.alw .bd>label{padding-top:8px}.alw .mf{flex-wrap:wrap}.alw .sn{flex-basis:100%}}
 select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding:5px 8px;max-width:100%}
 .badge{font-size:10px;color:#0a0f1e;background:var(--ac);border-radius:9px;padding:0 6px;margin-left:5px;font-weight:700}
 .irow small{display:block}.irow .nm button.chip{padding:1px 7px;margin-right:4px}
@@ -511,14 +521,14 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
   <div class="pop" id="cmp"></div>
   <div class="pop" id="layp"></div>
   <div class="pop" id="alp">
-   <div class="ph"><b>Alerts</b><button class="chip" id="alx">Close</button></div>
-   <div class="sec">This drawing</div><div id="al_sel"></div>
-   <div class="sec">Your alerts</div><div id="al_list"></div>
-   <div class="sec">Where to send</div>
+   <div class="ph"><b>Alerts</b><span><button class="chip on" id="al_new">+ Create alert</button> <button class="chip" id="alx">Close</button></span></div>
+   <div class="alt"><button data-alt="a" class="on">Alerts</button><button data-alt="l">Log</button></div>
+   <div id="al_list"></div><div id="al_log" style="display:none"></div>
+   <div class="sec">How to tell you</div>
    <input id="al_topic" type="text" maxlength="64" placeholder="ntfy topic, a long random name" autocomplete="off" spellcheck="false" style="width:100%">
-   <div class="opts" style="margin-top:6px"><button class="chip" id="al_test">Send test</button><label class="chip" style="cursor:pointer"><input type="checkbox" id="al_br"> Also in this browser</label></div>
+   <div class="opts" style="margin-top:6px"><button class="chip" id="al_test">Send test</button><label class="chip" style="cursor:pointer"><input type="checkbox" id="al_br"> Browser message</label></div>
    <div class="opts" style="margin-top:6px"><label class="chip" style="cursor:pointer" title="A short sound when an alert comes, also when this tab is in the background"><input type="checkbox" id="al_sn"> Sound</label><label class="chip" style="cursor:pointer" title="The alert is read out loud, also when this tab is in the background"><input type="checkbox" id="al_vo"> Voice</label><button class="chip" id="al_vt">Test sound and voice</button></div>
-   <p class="mut" style="margin:10px 0 0;font-size:12px">The topic is the same one you use for the alerts on the Binance Spot page, and it is filled in if you already set it up there. The price is checked about every 5 seconds, and only while Tracelyt is open in a browser tab. A very short spike between two checks can be missed. An alert fires once, then you can arm it again.</p>
+   <p class="mut" style="margin:10px 0 0;font-size:12px">The topic is the same one you use for the alerts on the Binance Spot page, and it is filled in if you already set it up there. The price is checked about every 5 seconds, and only while Tracelyt is open in a browser tab (it may be in the background). A very short spike between two checks can be missed.</p>
   </div>
   <div class="pop" id="ip">
    <div class="ph"><b>Indicators</b><button class="chip" id="ipx">Close</button></div>
@@ -917,7 +927,7 @@ cv.addEventListener("pointerdown",e=>{if(e.button>0)return;const r=cv.getBoundin
  if(e.pointerType!="mouse")lastTouch=Date.now();
  if(P.size==2){clearTimeout(LP);LPon=false;xhOff();DR.cancel();for(const o of P.values())o.mode="pinch";const [a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y);return}
  if(!K.length||!G.pw)return;
- const ah=!G.sub1&&alHit(x,y,e.pointerType!="mouse");if(ah){P.get(e.pointerId).mode="none";if(ah.rm){AL.remove(ah.id);toast("Price alert removed.")}else{alRender();showPop("alp")}paint();return}   // the bell tag of a price alert
+ const ah=!G.sub1&&alHit(x,y,e.pointerType!="mouse");if(ah){const o=P.get(e.pointerId);o.mode="none";if(ah.rm){AL.remove(ah.id);toast("Price alert removed.")}else{o.mode="alt";G.ald={id:ah.id,w:ah.w,y0:y,y:ah.y,go:0};AL.hold(ah.id);cv.style.cursor="ns-resize"}paint();return}   // the bell tag of a price alert
  if(G.sub1&&DR.st().tool!="cur"){MX=null;P.get(e.pointerId).mode="none";toast("The price chart is back. Now you can draw.");paint();return}
  if(G.plus&&e.pointerType=="mouse"&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10){P.get(e.pointerId).mode="none";alertAt(py(G.plus.y));return}   // the + on the price scale
  if(G.plus&&MS.tch&&e.pointerType!="mouse"&&Math.hypot(x-G.plus.x,y-G.plus.y)<=20){P.get(e.pointerId).mode="none";cmOpen(G.plus.x-20,G.plus.y);return}   // the + next to the held crosshair: the menu for that price
@@ -934,6 +944,7 @@ cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect(),x=e.cli
  if(o){
   if(LPon&&P.size==1&&(o.mode=="pan"||o.mode=="dr")){o.tx=e.clientX-o.sx;o.ty=e.clientY-o.sy;if(Math.hypot(o.tx,o.ty)<=13){lastTouch=Date.now();return}LPon=false;clearTimeout(LP)}   // a small shake of the finger is not a drag while the press is still being timed
   if(o.mode=="dr"){DR.move(e,x,y);MS.x=x;MS.y=y;if(e.pointerType=="mouse")cv.style.cursor=DR.cursor();paint();return}
+  if(o.mode=="alt"){const D=G.ald;if(D){if(Math.abs(y-D.y0)>3)D.go=1;if(D.go)D.y=Math.max(10,Math.min(G.pp-10,y))}MS.x=null;paint();return}
   if(o.mode=="dv"){dvMove(e.clientY);MS.x=null;paint();return}
   if(o.mode=="xh"){lastTouch=Date.now();xhAt(x,y);paintX();return}
   if(o.mode=="tax"){const d0=Math.max(24,G.pw-tax.x),d1=Math.max(24,G.pw-x);V.n=tax.n*d0/d1;clampView();MS.x=null;paint();return}
@@ -942,7 +953,9 @@ cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect(),x=e.cli
   P.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:"pinch"});if(P.size==2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0&&d>0){V.n*=pd/d;pd=d;clampView();paint()}}return}
  MS.x=x;MS.y=y;MS.mouse=e.pointerType=="mouse";hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;const hk0=DR.hk(),dv0=G.dvh,busy=!G.sub1&&DR.move(e,x,y);G.dvh=dvAt(x,y,e.pointerType);
  cv.style.cursor=G.dvh>=0?"ns-resize":G.sub1?"crosshair":alHit(x,y,e.pointerType!="mouse")?"pointer":x>=G.pw?"ns-resize":(y>=G.ph&&y<=G.H&&!DR.st().busy)?"ew-resize":(G.plus&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10?"pointer":DR.cursor());if(busy||DR.hk()!==hk0||G.dvh!==dv0)paint();else paintX()});
-const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;clearTimeout(LP);LPon=false;if(e.pointerType!="mouse")lastTouch=Date.now();if(e.pointerType=="mouse")cv.style.cursor=DR.cursor();if(o&&o.mode=="dv")dvEnd();if(o&&o.mode=="pan"&&e.type=="pointerup"&&soft()&&!P.size&&performance.now()-(o.vt||0)<(e.pointerType=="mouse"?45:60)&&Math.abs(o.v||0)>.25)kinGo(Math.max(-4,Math.min(4,o.v)),.9953);if(o&&o.mode=="dr")DR.up(e);if(P.size==1)for(const q of P.values())q.mode="pinch"};
+// the bell on the price scale: a click opens the alert, a drag moves it to another price
+function aldEnd(ok){const D=G.ald;G.ald=null;AL.hold("");if(D&&ok){if(D.go){const p=+p1(py(D.y));AL.move(D.id,D.w,p,K[K.length-1].c);toast("Alert moved to "+nf(p)+".")}else alOpen({id:D.id})}paint()}
+const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;clearTimeout(LP);LPon=false;if(e.pointerType!="mouse")lastTouch=Date.now();if(e.pointerType=="mouse")cv.style.cursor=DR.cursor();if(o&&o.mode=="dv")dvEnd();if(o&&o.mode=="alt")aldEnd(e.type=="pointerup");if(o&&o.mode=="pan"&&e.type=="pointerup"&&soft()&&!P.size&&performance.now()-(o.vt||0)<(e.pointerType=="mouse"?45:60)&&Math.abs(o.v||0)>.25)kinGo(Math.max(-4,Math.min(4,o.v)),.9953);if(o&&o.mode=="dr")DR.up(e);if(P.size==1)for(const q of P.values())q.mode="pinch"};
 cv.addEventListener("pointerup",upf);cv.addEventListener("pointercancel",upf);
 cv.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse"&&!P.size){MS.x=null;hov=-1;if(G.dvh>=0){G.dvh=-1;paint()}else paintX()}});
 let dbAt=0,tpA=null,mxSaid=0;
@@ -1034,7 +1047,7 @@ document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;
  else if(e.altKey&&e.code=="KeyR"){e.preventDefault();fitView();paint()}
  else if(e.altKey&&e.code=="KeyZ"){e.preventDefault();zenSet(!zenIs())}
  else if(e.altKey&&e.code=="KeyW"){e.preventDefault();wlAddCur()}
- else if(e.altKey&&e.code=="KeyA"){e.preventDefault();if(MS.x!=null&&MS.x<G.pw&&MS.y<G.pp)alertAt(py(MS.y));else toast("Move the mouse over the chart where you want the alert, then press Alt+A.")}
+ else if(e.altKey&&e.code=="KeyA"){e.preventDefault();alOpen(MS.x!=null&&MS.x<G.pw&&MS.y<G.pp?{p:py(MS.y)}:null)}
  else if(e.altKey&&SHORT[e.code]){e.preventDefault();DR.tool(SHORT[e.code])}
  else if(k=="Delete"||k=="Backspace"){if(DR.delSel())e.preventDefault()}
  else if(!m&&!e.altKey&&(k=="+"||k=="=")){e.preventDefault();zoomBy(.8)}
@@ -1117,28 +1130,66 @@ $("ip").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)re
 $("ip").addEventListener("change",e=>{const i=e.target,r=i.closest(".irow");if(!r||i.type!="number")return;IND.setP(r.dataset.id,+i.dataset.pi,i.value)});
 $("ip").addEventListener("input",e=>{const i=e.target,r=i.closest(".irow");if(!r||i.type!="color")return;IND.setC(r.dataset.id,+i.dataset.ci,i.value)});
 // ---------- alerts ----------
-const modeName=it=>{const m=AL.MODES[it.k].find(x=>x[0]==it.m);return m?m[1]:""};
-// The window is drawn again after every price check: only what really changed is replaced, otherwise an open list closes, a choice jumps back and a click gets lost
-let alPick=null;const alPut=(id,h)=>{const e=$(id);if(e._h===h)return false;e.innerHTML=e._h=h;return true};
-function alRender(){const d=DR.st().sel,S=AL.S();let h="";if(alPick&&(!d||alPick.id!=d.id))alPick=null;
- if(d&&AL.MODES[d.k]&&!d.tmp){const it=AL.find(d.id,sel.src,sel.sym),cur=it?it.m:AL.MODES[d.k][0][0];
-  h=`<div class="mut" style="margin-bottom:6px">${esc(AL.KN[d.k])} on ${esc(nm(sel.sym))}${it&&it.on?" (alert is armed)":""}</div><div class="irow" style="border:0;padding:0"><select id="al_m">${AL.MODES[d.k].map(m=>`<option value="${m[0]}" ${m[0]==cur?"selected":""}>${m[1]}</option>`).join("")}</select><button class="chip" id="al_set">${it?"Update alert":"Set alert"}</button></div>`}
- else h=`<div class="mut">Choose the Cursor, then click a horizontal line, trendline, ray, rectangle or position on the chart. Then set the alert here, or press the bell in the small bar.</div>`;
- if(alPut("al_sel",h)&&alPick&&$("al_m"))$("al_m").value=alPick.m;
- alPut("al_list",S.items.length?S.items.map(it=>`<div class="irow ${it.on?"":"off"}"><span class="nm"><button class="chip" data-alg="${it.id}" title="Open this coin">${esc(nm(it.sym))}${EX.isFut(it.src)?"<sup>P</sup>":""}${EX.exOf(it.src)!="binance"?`<small class="mut" style="margin-left:4px">${esc(EX.EXN[EX.exOf(it.src)])}</small>`:""}</button>${esc(it.desc)}<small class="mut">${esc(modeName(it))} · ${it.on?"armed":it.at?"fired at "+new Date(it.at).toLocaleTimeString()+", price "+nf(it.px)+(it.st?" · "+esc(it.st):""):esc(it.st||"off")}</small></span>${it.on?"":`<button class="chip" data-alr="${it.id}">Arm again</button>`}<button class="chip ic" data-alx="${it.id}" title="Remove this alert">${XI}</button></div>`).join(""):`<div class="mut">No alerts yet.</div>`);
+// The window is drawn again after every price check: only what really changed is replaced, otherwise a click gets lost
+const alPut=(id,h)=>{const e=$(id);if(e._h===h)return false;e.innerHTML=e._h=h;return true};let alTab="a";
+const AIC={ed:'<svg viewBox="0 0 20 20"><path d="M3.5 16.5l.8-3.6 8.6-8.6a1.6 1.6 0 012.3 0l.5.5a1.6 1.6 0 010 2.3l-8.6 8.6z"/></svg>',pa:'<svg viewBox="0 0 20 20"><path d="M7 5v10M13 5v10"/></svg>',go:'<svg viewBox="0 0 20 20"><path d="M6.5 4.5l9 5.5-9 5.5z"/></svg>',rm:'<svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M5.5 6l.8 10h7.4l.8-10"/></svg>'};
+const alTm=t=>{const d=new Date(t),n=new Date();return(d.toDateString()==n.toDateString()?"":d.toLocaleDateString()+" ")+d.toLocaleTimeString()},alSym=o=>esc(nm(o.sym))+(EX.isFut(o.src)?"<sup>P</sup>":"")+(EX.exOf(o.src)!="binance"?" "+esc(EX.EXN[EX.exOf(o.src)]):""),alTr=it=>AL.TRG.find(t=>t[0]==it.tr)[1]+(it.tr=="bar"||it.tr=="close"?", "+TFN[it.tf]:"");
+function alRender(){const S=AL.S();document.querySelectorAll("#alp [data-alt]").forEach(b=>b.classList.toggle("on",b.dataset.alt==alTab));$("al_list").style.display=alTab=="a"?"":"none";$("al_log").style.display=alTab=="l"?"":"none";
+ alPut("al_list",S.items.length?S.items.map(it=>`<div class="al1 ${it.on?"":"off"}"><i></i><div class="t"><b data-alg="${it.id}" title="Open this coin">${alSym(it)}</b> ${it.nm?esc(it.nm):""}<div>${esc(AL.cond(it))}</div><small>${esc(alTr(it))}${it.on&&it.ex?" · until "+esc(new Date(it.ex).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})):""} · ${it.on?"active":it.at&&it.st!="paused"?"stopped":esc(it.st||"off")}</small>${it.at?`<small>Last: ${alTm(it.at)}, price ${nf(it.px)}${it.st&&it.st!="paused"?" · "+esc(it.st):""}</small>`:""}</div><div class="a"><button data-ale="${it.id}" title="Change this alert" aria-label="Change this alert">${AIC.ed}</button>${it.on?`<button data-alq="${it.id}" title="Pause" aria-label="Pause">${AIC.pa}</button>`:`<button data-alr="${it.id}" title="Start again" aria-label="Start again">${AIC.go}</button>`}<button data-alx="${it.id}" title="Remove this alert" aria-label="Remove this alert">${AIC.rm}</button></div></div>`).join("")+(S.items.some(i=>!i.on)?`<button class="chip" data-aloff="1" style="margin-top:8px">Remove the stopped ones</button>`:""):`<p class="mut" style="margin:10px 0">No alerts yet. Press Create alert, right-click a price on the chart, or use the + next to the price scale. A line, ray, trendline, rectangle or position you drew can have one too.</p>`);
+ if(alTab=="l")alPut("al_log",S.log.length?S.log.map(l=>`<div class="al1"><i style="background:#ffb21e"></i><div class="t">${esc(l.x)}<small>${alTm(l.t)}${l.s?" · "+esc(l.s):""}</small></div></div>`).join("")+`<button class="chip" data-allc="1" style="margin-top:8px">Clear the log</button>`:`<p class="mut" style="margin:10px 0">Alerts that fired are listed here.</p>`);
  if(document.activeElement!==$("al_topic"))$("al_topic").value=S.topic;$("al_br").checked=!!S.browser;const av=AV.get();$("al_sn").checked=av.snd;$("al_vo").checked=av.voc}
+// ---------- the window that makes or changes one alert ----------
+let AW=null;const awEx=[["0","Never"],["1","In 1 hour"],["4","In 4 hours"],["24","In 1 day"],["168","In 1 week"],["720","In 30 days"],["d","Choose a date"]],p1=v=>v>0?(+v).toFixed(v>=100?2:v>=1?4:v>=.01?6:v>=1e-5?8:10).replace(/\.?0+$/,""):"",rdP=t=>{const n=parseFloat(String(t).replace(/[,\s]/g,""));return n>0?n:0},lcl=t=>{const d=new Date(t);return d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate())+"T"+two(d.getHours())+":"+two(d.getMinutes())};
+const awLast=o=>o.src==sel.src&&o.sym==sel.sym&&K.length?K[K.length-1].c:0;
+// what: {id} change that alert, {did} an alert for that drawing, {p} a price
+function alOpen(what){what=what||{};let it=what.id?AL.byId(what.id):null;
+ if(!it){if(sel.src=="idx"){toast("Alerts work on coins. They are not available on the market charts (TOTAL, BTC.D ...).");return}if(MS.rpOn){toast("Alerts are not set while the replay is on. Exit the replay first.");return}if(!K.length)return}
+ let d=what.did?DR.find(what.did):null;if(d){const e=AL.bad(d);if(e){toast(e);return}it=AL.find(d.id,sel.src,sel.sym)||null}
+ const tf=AL.TFA().includes(sel.tf)&&EX.tfOk(sel.src,sel.tf)?sel.tf:"1h";
+ AW=it?Object.assign({},it,{ed:1}):{src:sel.src,sym:sel.sym,k:d?d.k:"px",did:d?d.id:"",m:d?AL.MODES[d.k][0][0]:"any",pv:+p1(what.p||K[K.length-1].c),pv2:0,tr:"once",tf,ex:0,nm:"",msg:""};AW.exk=AW.ex?"d":"0";
+ closePops();mdlShow("","al");$("mbx").classList.add("alw");awDraw()}
+function awSrc(){const o=AW,L=[["px","Price"]];if(o.src==sel.src&&o.sym==sel.sym)for(const d of DR.list())if(!d.tmp&&!AL.bad(d))L.push([d.id,DR.nameOf(d)+(d.k=="hl"?" "+nf(d.a.p):d.k=="rect"?" "+nf(Math.min(d.a.p,d.b.p))+" to "+nf(Math.max(d.a.p,d.b.p)):"")+(d.x?", "+String(d.x).slice(0,20):"")]);
+ if(o.k!="px"&&!L.some(l=>l[0]==o.did))L.push([o.did,o.desc]);return L}
+function awSay(){const o=AW;if(!o||!$("aw_say"))return;const D=o.k=="px"?null:DR.find(o.did),z=o.m=="in"||o.m=="out",md=(AL.MODES[o.k].find(m=>m[0]==o.m)||["",""])[1].toLowerCase();
+ $("aw_say").textContent=nm(o.sym)+": "+(o.k=="px"?"price":(D?DR.nameOf(D).toLowerCase():"drawing"))+" "+md+(o.k=="px"?" "+(o.pv?nf(o.pv):"...")+(z?" to "+(o.pv2?nf(o.pv2):"..."):""):"")+", "+alTr(o).toLowerCase()}
+function awDraw(){const o=AW,z=o.k=="px"&&(o.m=="in"||o.m=="out"),t=AL.TRG.find(x=>x[0]==o.tr),av=AV.get(),S=AL.S(),op=(L,v)=>L.map(x=>`<option value="${esc(x[0])}" ${x[0]==v?"selected":""}>${esc(x[1])}</option>`).join("");
+ $("mbx").innerHTML=`<div class="mh"><b>${o.ed?"Change alert":"Create alert"} on ${alSym(o)}</b><button class="chip" data-aw="x">Close</button></div><div class="bd">
+<label for="aw_src">Condition</label><div class="f"><select id="aw_src" aria-label="What to watch">${op(awSrc(),o.k=="px"?"px":o.did)}</select><select id="aw_m" aria-label="What it does">${op(AL.MODES[o.k],o.m)}</select>${o.k=="px"?`<input id="aw_p" inputmode="decimal" autocomplete="off" aria-label="Price" placeholder="Price" value="${p1(o.pv)}">${z?`<input id="aw_p2" inputmode="decimal" autocomplete="off" aria-label="Second price" placeholder="Second price" value="${p1(o.pv2)}">`:""}`:""}</div>
+<label>Trigger</label><div class="f"><div class="tr">${AL.TRG.map(x=>`<button class="chip ${x[0]==o.tr?"on":""}" data-tr="${x[0]}">${x[1]}</button>`).join("")}</div>${o.tr=="bar"||o.tr=="close"?`<select id="aw_tf" aria-label="Candle">${op(AL.TFA().filter(f=>EX.tfOk(o.src,f)).map(f=>[f,TFN[f]+" candle"]),o.tf)}</select>`:""}<span class="h">${t[2]}</span></div>
+<label for="aw_ex">Ends</label><div class="f"><select id="aw_ex">${op(awEx,o.exk)}</select>${o.exk=="d"?`<input type="datetime-local" id="aw_dt" aria-label="End date" value="${lcl(o.ex||Date.now()+864e5)}">`:""}</div>
+<hr><label for="aw_nm">Name</label><div class="f"><input id="aw_nm" maxlength="60" autocomplete="off" placeholder="Optional, for example: Breakout" value="${esc(o.nm)}"></div>
+<label for="aw_ms">Message</label><div class="f"><textarea id="aw_ms" maxlength="400" placeholder="Leave empty for the usual message">${esc(o.msg)}</textarea>${["ticker","price","condition","interval","exchange","time"].map(k=>`<button class="chip ph1" data-ph="${k}" title="Put this in the message. It is filled in when the alert fires.">${k}</button>`).join("")}</div>
+<hr><label>Tell me by</label><div class="f"><label class="chip"><input type="checkbox" id="aw_sn" ${av.snd?"checked":""}> Sound</label><label class="chip"><input type="checkbox" id="aw_vo" ${av.voc?"checked":""}> Voice</label><label class="chip"><input type="checkbox" id="aw_br" ${S.browser?"checked":""}> Browser</label><button class="chip ${S.topic?"on":""}" data-aw="ph">${S.topic?"Phone is set":"Set up phone"}</button><span class="h">These are the same for all your alerts. Alerts work while Tracelyt is open in a tab, also in the background.</span></div>
+</div><div class="mf"><span class="sn" id="aw_say"></span><span><button class="chip" data-aw="x">Cancel</button><button class="chip on" data-aw="ok">${o.ed?"Save":"Create"}</button></span></div>`;awSay()}
+function awClick(b){const o=AW,a=b.dataset;if(!o)return;
+ if(a.aw=="x")mdlClose();else if(a.tr){o.tr=a.tr;awDraw()}
+ else if(a.ph){const t=$("aw_ms"),s="{{"+a.ph+"}}",i=t.selectionStart,j=t.selectionEnd;t.value=(t.value.slice(0,i)+s+t.value.slice(j)).slice(0,400);o.msg=t.value;t.focus();t.selectionStart=t.selectionEnd=Math.min(400,i+s.length)}
+ else if(a.aw=="ph"){mdlClose();alTab="a";alRender();showPop("alp");$("al_topic").scrollIntoView({block:"center"});$("al_topic").focus()}
+ else if(a.aw=="ok"){if(o.exk=="d"){o.ex=new Date($("aw_dt").value).getTime()||0;if(!o.ex){toast("Choose the end date.");return}}else o.ex=+o.exk?Date.now()+o.exk*36e5:0;
+  const d=o.k=="px"?null:DR.find(o.did),q=Object.assign({},o);if(o.k!="px"&&!d){if(!o.ed||o.src!=sel.src||o.sym!=sel.sym){toast("Open the chart of this coin to change an alert on a drawing.");return}toast("This drawing is not there any more.");return}
+  const m=AL.put(q,d,awLast(o));if(m){toast(m);return}mdlClose();toast(o.ed?"Alert saved.":"Alert created. It is checked about every 5 seconds.");alBadge();drUI();paint()}}
+function awEdit(e){const o=AW,t=e.target,v=t.value;if(!o)return;const ch=e.type=="change";
+ if(t.id=="aw_p"){o.pv=rdP(v);awSay()}else if(t.id=="aw_p2"){o.pv2=rdP(v);awSay()}else if(t.id=="aw_nm")o.nm=v;else if(t.id=="aw_ms")o.msg=v;else if(!ch)return;
+ else if(t.id=="aw_src"){if(v=="px"){o.k="px";o.did="";if(!o.pv)o.pv=+p1(awLast(o))}else{const d=DR.find(v);if(!d)return;o.k=d.k;o.did=v;o.desc=""}if(!AL.MODES[o.k].some(m=>m[0]==o.m))o.m=AL.MODES[o.k][0][0];awDraw()}
+ else if(t.id=="aw_m"){o.m=v;if((v=="in"||v=="out")&&o.k=="px"&&!o.pv2&&o.pv)o.pv2=+p1(o.pv*1.01);awDraw()}else if(t.id=="aw_tf"){o.tf=v;awSay()}else if(t.id=="aw_ex"){o.exk=v;if(v=="d"&&!(o.ex>Date.now()))o.ex=Date.now()+864e5;awDraw()}
+ else if(t.id=="aw_sn")AV.put({snd:t.checked});else if(t.id=="aw_vo")AV.put({voc:t.checked});else if(t.id=="aw_br")AL.setBrowser(t.checked).then(m=>{if(m)toast(m,8000);if($("aw_br"))$("aw_br").checked=AL.S().browser})}
 function alBadge(){const n=AL.armed();$("alb").innerHTML="Alerts"+(n?`<span class="badge">${n}</span>`:"")}
 function showPop(id){closePops();$(id).classList.add("on")}
 AL.on(()=>{alBadge();if($("alp").classList.contains("on"))alRender();drUI(true);paint()});AL.say(m=>toast(m,15000));
 $("alb").onclick=e=>{e.stopPropagation();const was=$("alp").classList.contains("on");closePops();if(!was){alRender();$("alp").classList.add("on")}};
-$("pba").onclick=e=>{e.stopPropagation();alRender();showPop("alp")};$("alx").onclick=closePops;
-$("alp").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;let m="";
- if(b.id=="al_set"){const d=DR.st().sel;if(d&&sel.src=="idx"){toast("Alerts work on coins. They are not available on the market charts (TOTAL, BTC.D ...).");return}if(d)m=AL.set(d,sel.src,sel.sym,$("al_m").value);alPick=null;if(!m)toast("Alert is armed. Price is checked about every 5 seconds.");drUI()}
+$("pba").onclick=e=>{e.stopPropagation();const d=DR.st().sel;if(d)alOpen({did:d.id})};$("alx").onclick=closePops;
+$("alp").addEventListener("click",async e=>{const b=e.target.closest("button,[data-alg]");if(!b)return;let m="";
+ if(b.id=="al_new"){e.stopPropagation();alOpen();return}if(b.dataset.alt){alTab=b.dataset.alt;alRender()}
+ else if(b.dataset.ale){e.stopPropagation();alEd(b.dataset.ale);return}else if(b.dataset.alq)AL.pause(b.dataset.alq);else if(b.dataset.aloff)AL.clearOff();else if(b.dataset.allc)AL.clearLog();
  else if(b.dataset.alx)AL.remove(b.dataset.alx);else if(b.dataset.alr)AL.rearm(b.dataset.alr);
- else if(b.dataset.alg){const it=AL.S().items.find(x=>x.id==b.dataset.alg);if(it&&(it.src!=sel.src||it.sym!=sel.sym))pickSym(it.src,it.sym)}
+ else if(b.dataset.alg){const it=AL.byId(b.dataset.alg);if(it&&(it.src!=sel.src||it.sym!=sel.sym))pickSym(it.src,it.sym)}
  else if(b.id=="al_test"){b.disabled=true;m=await AL.test();b.disabled=false}
  if(m)toast(m,7000)});
-$("al_sel").addEventListener("change",e=>{const d=DR.st().sel;if(e.target.id=="al_m"&&d)alPick={id:d.id,m:e.target.value}});
+// an alert on a drawing of another coin: that chart has to be open to change it
+function alEd(id){const it=AL.byId(id);if(!it)return;if(it.k!="px"&&(it.src!=sel.src||it.sym!=sel.sym)){pickSym(it.src,it.sym);toast("This alert is on a drawing of "+nm(it.sym)+". Its chart is opening, then press the pencil again.",7000);return}alOpen({id})}
+$("mbx").addEventListener("click",e=>{if($("mbx").dataset.k!="al")return;e.stopImmediatePropagation();const b=e.target.closest("button");if(b)awClick(b)});
+for(const t of["input","change"])$("mbx").addEventListener(t,e=>{if($("mbx").dataset.k!="al")return;e.stopImmediatePropagation();awEdit(e)});
+$("mbx").addEventListener("keydown",e=>{if($("mbx").dataset.k!="al")return;if(e.key=="Enter"&&e.target.tagName=="INPUT"&&e.target.type!="checkbox"){e.preventDefault();const b=$("mbx").querySelector('[data-aw="ok"]');if(b)awClick(b)}else if(e.target.tagName=="TEXTAREA"&&e.key!="Escape")e.stopPropagation()});
 $("al_topic").addEventListener("change",e=>{const m=AL.setTopic(e.target.value);if(m)toast(m,7000)});
 $("al_topic").addEventListener("keydown",e=>e.stopPropagation());
 // ---------- right-click menu, the + on the price scale, ranges, go to date, table view ----------
@@ -1146,7 +1197,7 @@ $("al_topic").addEventListener("keydown",e=>e.stopPropagation());
 function alertAt(p){
  if(!K.length||!(p>0))return;if(sel.src=="idx"){toast("Alerts work on coins. They are not available on the market charts (TOTAL, BTC.D ...).");return}if(MS.rpOn){toast("Alerts are not set while the replay is on. Exit the replay first.");return}
  const last=K[K.length-1].c,m=AL.setPrice(sel.src,sel.sym,p,last);if(m){toast(m);return}
- const S=AL.S();toast("Alert armed at "+nf(p)+" (when the price "+(p>=last?"goes up to":"comes down to")+" it). Checked about every 5 seconds."+(!S.topic&&!S.browser?" Set where to send it in the Alerts window first.":""),7000);
+ toast("Alert set at "+nf(p)+". It fires once when the price crosses it. Click the bell on the price scale to change it, or drag it.",7000);
  alBadge();paint()}
 function copyText(s){return new Promise(ok=>{
  const fb=()=>{try{const t=document.createElement("textarea");t.value=s;t.style.cssText="position:fixed;left:-999px;top:0";document.body.appendChild(t);t.select();const r=document.execCommand("copy");t.remove();ok(!!r)}catch(e){ok(false)}};
@@ -1156,7 +1207,7 @@ function cmClose(){cm.classList.remove("on")}
 function cmOpen(x,y){
  const inP=!!K.length&&x<G.pw&&y<G.pp,p=inP?py(y):null,ps=p!=null?nf(p):"",ni=IND.list().length;cmP=p;
  let a=[["reset","Reset chart view","Alt+R"]];
- if(p!=null)a.push(["copy","Copy price "+ps],["alert","Add alert at "+ps,"Alt+A"],["hl","Add horizontal line at "+ps]);
+ if(p!=null)a.push(["copy","Copy price "+ps],["alert","Add alert at "+ps],["alertw","Create alert…","Alt+A"],["hl","Add horizontal line at "+ps]);
  a.push("-",["lock",(UI.snapX?"✓ ":"")+"Lock vertical cursor line by time"],["table","Table view"],"-");
  if(ni)a.push(["rmi","Remove "+ni+" indicator"+(ni>1?"s":"")]);
  a.push(["ind","Indicators…"],["cmp","Compare coins…"],["rpl","Replay…"],["set","Chart look and colours…"],["stg","Settings…"]);
@@ -1168,7 +1219,7 @@ document.addEventListener("pointerdown",e=>{if(!e.target.closest("#cm"))cmClose(
 cm.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.cm,p=cmP;cmClose();if(a&&a.slice(0,2)=="d_"){dcmDo(a);return}
  if(a=="reset"){fitView();paint()}
  else if(a=="copy"&&p!=null){const s=nf(p).replace(/,/g,""),ok=await copyText(s);toast(ok?"Price "+s+" copied":"The browser did not allow copying. The price is "+s)}
- else if(a=="alert"&&p!=null)alertAt(p)
+ else if(a=="alert"&&p!=null)alertAt(p);else if(a=="alertw")alOpen({p})
  else if(a=="hl"&&p!=null)DR.addHL(p)
  else if(a=="lock"){UI.snapX=!UI.snapX;saveUI();paint()}
  else if(a=="table")tvOpen()
@@ -1309,7 +1360,7 @@ steps:[
  rm:["Compare aur Replay","Compare doosre 3 coins tak isi chart par percent ki lines mein draw karta hai, taake nazar aaye ke kis ne zyada harkat ki. Replay aap ko guzre waqt mein le jata hai: dabayein, kisi candle par click karein, aur candles Play, Pause aur Step ke saath aik aik kar ke aati hain. Speed chunein, aur Exit replay se live chart par wapas aayein. Replay aik waqt mein aik candle chalta hai, aur aap ki drawings aur indicators chart par rehte hain."],
  ur:["Compare اور Replay","Compare دوسرے 3 کوائنز تک اسی چارٹ پر فیصد کی لائنوں میں ڈرا کرتا ہے، تاکہ نظر آئے کہ کس نے زیادہ حرکت کی۔ Replay آپ کو گزرے وقت میں لے جاتا ہے: دبائیں، کسی کینڈل پر کلک کریں، اور کینڈلز Play، Pause اور Step کے ساتھ ایک ایک کر کے آتی ہیں۔ رفتار چنیں، اور Exit replay سے لائیو چارٹ پر واپس آئیں۔ Replay ایک وقت میں ایک کینڈل چلتا ہے، اور آپ کی ڈرائنگز اور انڈیکیٹرز چارٹ پر رہتے ہیں۔"]}},
 {hole:()=>[document.getElementById("alb")],t:{
- en:["Alerts on your own lines","Select a line, ray, trendline, rectangle or position, press the bell in the small bar, and choose when it should fire. A message goes to your phone with ntfy. Price is checked about every 5 seconds, only while Tracelyt is open in a browser tab."],
+ en:["Alerts on your own lines","Select a line, ray, trendline, rectangle or position, press the bell in the small bar, and choose the condition and how often it may fire. A price alert needs no drawing: right-click the price, or press Create alert. A sound plays, the alert is read out loud, and a message can go to your phone with ntfy. Price is checked about every 5 seconds, only while Tracelyt is open in a browser tab."],
  rm:["Apni lines par alerts","Line, ray, trendline, rectangle ya position chunein, chhote bar mein ghanti dabayein aur chunein ke kab chalna chahiye. Message aap ke phone par ntfy se aata hai. Price taqreeban har 5 second baad check hota hai, sirf jab Tracelyt browser ke tab mein khula ho."],
  ur:["اپنی لائنوں پر الرٹس","لائن، ray، ٹرینڈ لائن، rectangle یا position چنیں، چھوٹے بار میں گھنٹی دبائیں اور چنیں کہ کب چلنا چاہیے۔ پیغام آپ کے فون پر ntfy سے آتا ہے۔ قیمت تقریباً ہر 5 سیکنڈ بعد چیک ہوتی ہے، صرف جب Tracelyt براؤزر کے ٹیب میں کھلا ہو۔"]}},
 {hole:()=>[document.getElementById("gd")],t:{

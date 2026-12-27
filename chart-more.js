@@ -575,7 +575,7 @@ function dcmDo(a){const id=DCM;if(!id||!DR.find(id))return;
  if(a=="d_set")dsOpen(id,"st");else if(a=="d_clone"){if(!DR.clone(id))toast("You can keep up to 300 drawings for one coin.")}
  else if(a=="d_lock"){const d=DR.find(id);DR.field(id,"lk",!d.lk)}else if(a=="d_copy"){DR.select(id);DR.copySel()}else if(a=="d_hide")DR.field(id,"hid",true);
  else if(a=="d_front")DR.order(id,"front");else if(a=="d_back")DR.order(id,"back");else if(a=="d_del")DR.del(id);
- else if(a=="d_alert"){DR.select(id);alRender();showPop("alp")}}
+ else if(a=="d_alert"){DR.select(id);alOpen({did:id})}}
 
 // ================= settings window of one indicator (gear in the list on the chart) =================
 let INID=null,INTAB="in";
@@ -645,16 +645,16 @@ function moreInit(){
 // ================= price alerts: a bell tag on the price scale, no drawing =================
 function alTags(c){
  G.alt=[];if(!K.length||MS.rpOn)return;
- const TL=AL.S().items.filter(it=>it.k=="px"&&it.on&&it.src==sel.src&&it.sym==sel.sym).map(it=>[it,gy(it.pv)]).filter(t=>t[1]>9&&t[1]<G.pp-9),FY=lblFree(TL.map(t=>t[1]));
- for(let i=0;i<TL.length;i++){const it=TL[i][0],y0=TL[i][1],y=FY[i];
+ const TL=AL.S().items.filter(it=>it.k=="px"&&it.on&&it.src==sel.src&&it.sym==sel.sym).flatMap(it=>(it.m=="in"||it.m=="out"?["pv","pv2"]:["pv"]).map(w=>{const D=G.ald,g=D&&D.go&&D.id==it.id&&D.w==w;return[it,g?D.y:gy(it[w]),w,g?py(D.y):it[w]]})).filter(t=>t[1]>9&&t[1]<G.pp-9),FY=lblFree(TL.map(t=>t[1]));
+ for(let i=0;i<TL.length;i++){const it=TL[i][0],y0=TL[i][1],y=FY[i],pvv=TL[i][3];
   c.save();
   if(UI.alLine){c.strokeStyle="#ffb21e";c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(0,Math.round(y0)+.5);c.lineTo(G.pw,Math.round(y0)+.5);c.stroke();c.setLineDash([])}
   c.fillStyle="#ffb21e";c.fillRect(G.pw+1,y-9,G.padR-2,18);
   const bx=G.pw+12;c.fillStyle="#0a0f1e";c.beginPath();c.arc(bx,y-1,4,Math.PI,0);c.lineTo(bx+4.6,y+3);c.lineTo(bx-4.6,y+3);c.closePath();c.fill();c.fillRect(bx-1,y+3.6,2,1.8);
-  c.textAlign="left";let fz=11;const tt=pf(it.pv);do c.font="700 "+fz+"px system-ui";while(c.measureText(tt).width>G.padR-26&&(fz-=.5)>=8);c.fillText(tt,G.pw+22,y+4);   // a long price gets smaller letters, never cut off
+  c.textAlign="left";let fz=11;const tt=pf(pvv);do c.font="700 "+fz+"px system-ui";while(c.measureText(tt).width>G.padR-26&&(fz-=.5)>=8);c.fillText(tt,G.pw+22,y+4);   // a long price gets smaller letters, never cut off
   const cx=G.pw-12;c.fillStyle=TH.tagBg;c.beginPath();c.arc(cx,y,8,0,6.283);c.fill();c.strokeStyle=TH.tagTx;c.lineWidth=1.4;c.beginPath();c.moveTo(cx-3,y-3);c.lineTo(cx+3,y+3);c.moveTo(cx+3,y-3);c.lineTo(cx-3,y+3);c.stroke();
-  c.restore();G.alt.push({id:it.id,y,cx})}}
-function alHit(x,y,touch){if(PANE)return null;const r=touch?13:9;for(const t of G.alt||[]){if(Math.hypot(x-t.cx,y-t.y)<=r)return{id:t.id,rm:true};if(x>=G.pw&&Math.abs(y-t.y)<=9)return{id:t.id,rm:false}}return null}
+  c.restore();G.alt.push({id:it.id,y,cx,w:TL[i][2]})}}
+function alHit(x,y,touch){if(PANE)return null;const r=touch?13:9;for(const t of G.alt||[]){if(Math.hypot(x-t.cx,y-t.y)<=r)return{id:t.id,rm:true};if(x>=G.pw&&Math.abs(y-t.y)<=9)return{id:t.id,rm:false,w:t.w,y:t.y}}return null}
 
 // ================= colour palette and drop-down lists, like TradingView =================
 const CPK=(()=>{
