@@ -4413,7 +4413,7 @@ function draw(c){const d=ind();if(!d||G.sub1||!K.length||MS.msg)return;const q=Q
 const usd=v=>v>=1e9?"$"+(v/1e9).toFixed(2)+"B":v>=1e6?"$"+(v/1e6).toFixed(1)+"M":v>=1e3?"$"+(v/1e3).toFixed(0)+"K":"$"+v.toFixed(0);
 function at(x,y){const d=ind(),q=Q;if(!d||d.nh||!q||!q.G||!q.S||q.k!=key()||!q.vc||G.sub1||MS.msg||!(x>=0&&x<G.pw&&y>=0&&y<G.pp))return null;
  const f=q.mu,st=(q.G.hi-q.G.lo)/R,T=q.t0+q.fi*q.st,k=Math.min(q.vc-1,Math.floor((i2t(fx(x)+.5)-T)/q.st));if(k<0)return null;const S=q.S,o=k*R,row=p=>Math.floor((q.G.hi-p*f)/st),r0=row(py(y)),bw=Math.max(2,Math.round(py(y)*f*.0007/st)),band=(a,r)=>{let s=0;for(let i=Math.max(0,r-bw);i<=Math.min(R-1,r+bw);i++)s+=a[o+i];return s};
- const a=Math.min(row(py(Math.max(0,y-7))),r0-1),b=Math.max(row(py(Math.min(G.pp,y+7))),r0+1);let r=-1,v=0;for(let i=Math.max(0,a);i<=Math.min(R-1,b);i++){const w=S[o+i];if(w>v){v=w;r=i}}if(r<0)return null;
+ const a=Math.min(row(py(Math.max(0,y-7))),r0-1),b=Math.max(row(py(Math.min(G.pp,y+7))),r0+1);let r=-1,v=0;for(let i=Math.max(0,a);i<=Math.min(R-1,b);i++){const w=band(S,i);if(w>v){v=w;r=i}}if(r<0)return null;v=0;for(let i=Math.max(0,r-bw);i<=Math.min(R-1,r+bw);i++)v=Math.max(v,S[o+i]);
  let mx=0;for(let i=0;i<R;i++)if(S[o+i]>mx)mx=S[o+i];if(v<mx*.06)return null;   // only faint colour here: nothing to tell
  const p=(q.G.hi-(r+.5)*st)/f,rf=q.D.bf||q.D.by;let c=NaN;for(let i=q.fi+k;i>=0&&!(c>0);i--)c=rf.c[i]/f;const E=act(q,d).map(e=>[e,q.H[e].reduce((s,h)=>s+band(h,r),0)]).filter(e=>e[1]>0).sort((m,n)=>n[1]-m[1]);
  return{p,v:E.reduce((s,e)=>s+e[1],0),up:p>c,pc:(p/c-1)*100,E,y:gy(p),h:Math.max(3,Math.abs(gy(p-(bw+.5)*st/f)-gy(p+(bw+.5)*st/f))),now:k==q.vc-1}}
