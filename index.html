@@ -6046,7 +6046,7 @@ try{if(ST(&quot;c.apv&quot;,0)<2){for(const k of[&quot;up&quot;,&quot;dn&quot;,&
 // one time: if the colours are still exactly the TradingView dark ones of earlier versions (nothing was chosen by hand), the chart moves to the Tracelyt night colours. Anything you changed stays as it was.
 try{if(ST(&quot;c.apv&quot;,0)<3){if(AP.bg==AP_TV.bg&amp;&amp;AP.grid==AP_TV.grid&amp;&amp;AP.tx==AP_TV.tx&amp;&amp;AP.up==AP_TV.up&amp;&amp;AP.dn==AP_TV.dn&amp;&amp;AP.upB==AP_TV.up&amp;&amp;AP.dnB==AP_TV.dn&amp;&amp;AP.upW==AP_TV.up&amp;&amp;AP.dnW==AP_TV.dn&amp;&amp;AP.line==AP_TV.line){for(const k of[&quot;bg&quot;,&quot;grid&quot;,&quot;tx&quot;,&quot;up&quot;,&quot;dn&quot;,&quot;line&quot;])AP[k]=AP0[k];for(const k of[&quot;upB&quot;,&quot;upW&quot;])AP[k]=AP0.up;for(const k of[&quot;dnB&quot;,&quot;dnW&quot;])AP[k]=AP0.dn;apTheme();apSave()}SV(&quot;c.apv&quot;,3)}}catch(e){}
 // ---- small chart settings (c.ui): scale, lines, grid, cursor, status line, margins, time zone, number of decimals
-const UI0={cmp:true,volOv:true,snapX:false,prec:-1,tz:&quot;&quot;,pc:false,scale:&quot;auto&quot;,lastLine:true,lastLbl:true,cd:true,pcl:false,hl:false,gridV:true,gridH:true,gridS:0,cs:1,cc:&quot;&quot;,wm:false,fs:11,top:6,bot:6,rb:10,rg:true,alLine:false,shotLogo:true,bgG:false,bg2:&quot;#05080f&quot;,anim:true,
+const UI0={cmp:true,volOv:true,snapX:false,prec:-1,tz:&quot;&quot;,pc:false,scale:&quot;auto&quot;,lastLine:true,lastLbl:true,cd:true,pcl:false,hl:false,gridV:true,gridH:true,gridS:0,cs:1,cc:&quot;&quot;,wm:false,fs:11,top:6,bot:6,rb:10,rg:true,alLine:false,shotLogo:true,bgG:false,bg2:&quot;#05080f&quot;,anim:true,mv:true,
  sl:{name:true,ohlc:true,chg:true,vol:true,ind:true}};
 const UI=JSON.parse(JSON.stringify(UI0));
 const UIR={prec:[-1,8],fs:[8,18],top:[0,40],bot:[0,40],rb:[0,60],gridS:[0,2],cs:[0,2]};
@@ -6080,11 +6080,19 @@ let K=[],V={n:130,vr:130,man:null},MS={x:null,y:null,msg:&quot;Loading candles�
 let CMP=[];
 // index <-> pixel, price <-> pixel. An index can have a fraction: 3.5 is half way between candle 3 and candle 4.
 const LG=v=>Math.log(Math.max(v,1e-12));
-const gx=f=>(f-(V.vr-V.n)+.5)/V.n*G.pw;
+// The view moves by whole pixels of the screen: candles, lines and bars then keep their distance to each other while the chart slides, and nothing shimmers.
+const gof=()=>{const s=G.sx||1;return Math.round((V.vr-V.n)*G.pw/V.n*s)/s},gx=f=>(f+.5)/V.n*G.pw-gof();
 const gy=p=>G.log?6+(LG(G.hi)-LG(p))/(LG(G.hi)-LG(G.lo))*(G.pp-6):6+(G.hi-p)/(G.hi-G.lo)*(G.pp-6);
-const fx=x=>V.vr-V.n+x/G.pw*V.n-.5;
+const fx=x=>(x+gof())/G.pw*V.n-.5;
 const py=y=>G.log?Math.exp(LG(G.hi)-(y-6)/(G.pp-6)*(LG(G.hi)-LG(G.lo))):G.hi-(y-6)/(G.pp-6)*(G.hi-G.lo);
 const idxAt=x=>Math.round(fx(x));
+// ---- soft movement: a price range (or the last price) that changes goes to its new place in a few frames. Only what is shown moves; the numbers are always the real ones.
+// ez(name, lo, hi) gives the range for this frame. EZ.run is only set while the chart itself is drawn (not for a saved picture).
+const EZ={run:false,busy:false,dt:16,at:0,n:0,m:new Map(),k:&quot;&quot;};
+function ezBegin(on){const t=performance.now(),g=t-EZ.at;EZ.at=t;EZ.dt=g>90?16:Math.max(4,Math.min(50,g));EZ.busy=false;EZ.n++;EZ.run=on;if(g>20000)EZ.m.clear()}
+function ez(k,lo,hi,eps,tau,min){if(!EZ.run)return[lo,hi];const m=EZ.m.get(k);if(!m||m.k!==EZ.k||m.n<EZ.n-1||!isFinite(m.lo+m.hi)){EZ.m.set(k,{lo,hi,k:EZ.k,n:EZ.n});return[lo,hi]}
+ m.n=EZ.n;if(min&amp;&amp;!m.go&amp;&amp;Math.abs(lo-m.lo)<min){m.lo=lo;m.hi=hi;return[lo,hi]}const e=eps||(hi-lo)*.0008,f=1-Math.exp(-EZ.dt/(tau||55));m.lo+=(lo-m.lo)*f;m.hi+=(hi-m.hi)*f;if(Math.abs(m.lo-lo)<=e&amp;&amp;Math.abs(m.hi-hi)<=e){m.lo=lo;m.hi=hi;m.go=0}else{EZ.busy=true;m.go=1}return[m.lo,m.hi]}
+const ezSet=(k,lo,hi)=>{if(EZ.run)EZ.m.set(k,{lo,hi,k:EZ.k,n:EZ.n})};
 // a price as text on the price scale: a percent when the scale is in percent
 const pf=p=>G.pct?(((p/G.base-1)*100).toFixed(2)+&quot;%&quot;):nf(p);
 // time <-> index. Drawings keep a time and a price, so they stay where they are when the timeframe changes.
@@ -6196,7 +6204,8 @@ function series(c,S,i0,i1,bw){const ct=AP.ct,L=S.length;
  // sits exactly in its middle, and every edge is a whole pixel. That is what keeps them sharp, also at 110%, 125% or 150% screen scaling.
  const SX=G.sx,SY=G.sy,px=1/SX,py1=1/SY;let bwD=candW(bw,SX);const half=Math.floor((bwD-1)/2),tickD=Math.max(1,Math.floor(bw*SX*.34)),sb=AP.upB!=AP.up||AP.dnB!=AP.dn;
  const R=(l,t,w,h)=>c.fillRect(l/SX,t/SY,w/SX,h/SY);   // a rectangle given in whole device pixels
- const one=(xc,yh,yl,yo,yc,up)=>{
+ const pl=!sb&amp;&amp;ct!=&quot;hollow&quot;&amp;&amp;ct!=&quot;hilo&quot;&amp;&amp;ct!=&quot;bars&quot;,B=[[],[],[],[]];   // plain candles: first all wicks, then all bodies, one colour at a time (changing the colour for every candle is what costs time)
+ const one=(xc,yh,yl,yo,yc,up)=>{if(pl){const a=B[up?0:1],b=B[up?2:3];if(yl-yh>Math.abs(yo-yc))a.push(xc,yh,yl-yh);b.push(xc-half,Math.min(yo,yc),Math.max(1,Math.abs(yo-yc)));return}
   if(ct==&quot;hilo&quot;){c.fillStyle=up?AP.up:AP.dn;R(xc-half,yh,bwD,Math.max(1,yl-yh));return}
   if(ct==&quot;bars&quot;){c.fillStyle=up?AP.up:AP.dn;R(xc,yh,1,Math.max(1,yl-yh));R(xc-tickD,yo,tickD,1);R(xc+1,yc,tickD,1);return}
   c.fillStyle=up?AP.upW:AP.dnW;R(xc,yh,1,Math.max(1,yl-yh));
@@ -6210,7 +6219,8 @@ function series(c,S,i0,i1,bw){const ct=AP.ct,L=S.length;
    if(gx0!==null)one(gx0,gh,gl,go,gc,gu);gx0=xc;gh=yh;gl=yl;go=yo;gc=yc;gu=up;continue}
   const bcl=BC&amp;&amp;BC(i);if(bcl){c.fillStyle=bcl;R(xc,yh,1,Math.max(1,yl-yh));if(ct==&quot;bars&quot;){R(xc-tickD,yo,tickD,1);R(xc+1,yc,tickD,1)}else R(xc-half,Math.min(yo,yc),bwD,Math.max(1,Math.abs(yo-yc)));continue}
   one(xc,yh,yl,yo,yc,up)}
- if(dense&amp;&amp;gx0!==null)one(gx0,gh,gl,go,gc,gu)}
+ if(dense&amp;&amp;gx0!==null)one(gx0,gh,gl,go,gc,gu);
+ if(pl){const C=[AP.upW,AP.dnW,AP.up,AP.dn];for(let q=0;q<4;q++){const a=B[q],w=(q<2?1:bwD)/SX;if(!a.length)continue;c.fillStyle=C[q];for(let i=0;i<a.length;i+=3)c.fillRect(a[i]/SX,a[i+1]/SY,w,a[i+2]/SY)}}}
 
 // time left until the last candle closes: mm:ss, hh:mm:ss, or days and hours
 function cdTxt(k){let t=Math.floor(((k.ct||0)+1-Date.now())/1000);if(!(t>0))return&quot;&quot;;const d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),s=t%60;return d?d+&quot;d &quot;+two(h)+&quot;:&quot;+two(m):h?two(h)+&quot;:&quot;+two(m)+&quot;:&quot;+two(s):two(m)+&quot;:&quot;+two(s)}
@@ -6254,13 +6264,15 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
  if(V.man){G.lo=V.man.lo;G.hi=V.man.hi;if(G.log&amp;&amp;G.lo<=0)G.log=false}
  else if(G.log){const r=LG(hi)-LG(lo)||.01,T=r/Math.max(.2,1-(UI.top+UI.bot)/100);G.hi=Math.exp(LG(hi)+T*UI.top/100);G.lo=Math.exp(LG(lo)-T*UI.bot/100)}
  else{const r=hi-lo||hi*.01,T=r/Math.max(.2,1-(UI.top+UI.bot)/100);G.lo=lo-T*UI.bot/100;G.hi=hi+T*UI.top/100}
+ EZ.k=sel.src+&quot;|&quot;+sel.sym+&quot;|&quot;+MS.tf+&quot;|&quot;+(G.log?1:0)+(G.pct?1:0)+(G.sub1?1:0);
+ if(V.man)ezSet(&quot;p&quot;,G.log?LG(G.lo):G.lo,G.log?LG(G.hi):G.hi);else if(G.log){const r=ez(&quot;p&quot;,LG(G.lo),LG(G.hi));G.lo=Math.exp(r[0]);G.hi=Math.exp(r[1])}else{const r=ez(&quot;p&quot;,G.lo,G.hi);G.lo=r[0];G.hi=r[1]}
  if(!(G.hi-G.lo>1e-12)){G.hi=G.lo+Math.max(Math.abs(G.lo)*1e-6,1e-9);G.log=false}
  G.bl=G.log?Math.sqrt(G.lo*G.hi):(G.lo+G.hi)/2;
  // the price scale: the numbers first, then the width they need
  const tk=priceTicks();
  {c.font=fs+&quot;px system-ui,-apple-system,Segoe UI,sans-serif&quot;;let w=0;for(const q of tk){c.font=(q.m?&quot;600 &quot;:&quot;&quot;)+fs+&quot;px system-ui,-apple-system,Segoe UI,sans-serif&quot;;w=Math.max(w,c.measureText(q.t).width)}
   c.font=&quot;700 11px system-ui&quot;;w=Math.max(w,c.measureText(pf(K[L-1].c)).width);
-  const need=Math.max(58,Math.min(150,Math.ceil(w)+14));if(need>G.padR||need<G.padR-4)G.padR=need;G.pw=G.W-G.padR}
+  const need=Math.max(58,Math.min(150,Math.ceil(w)+14));if(need>G.padR||need<G.padR-4&amp;&amp;!EZ.busy)G.padR=need;G.pw=G.W-G.padR}
  const bw=G.pw/V.n;
  if(UI.wm&amp;&amp;MS.wmt&amp;&amp;!G.sub1){c.save();c.fillStyle=TH.light?&quot;rgba(0,0,0,.07)&quot;:&quot;rgba(255,255,255,.06)&quot;;c.font=&quot;700 &quot;+Math.round(Math.max(24,Math.min(G.pw/Math.max(6,MS.wmt.length*.62),96)))+&quot;px system-ui&quot;;c.textAlign=&quot;center&quot;;c.textBaseline=&quot;middle&quot;;c.fillText(MS.wmt,G.pw/2,G.pp/2);c.restore()}
  // grid and price axis
@@ -6278,12 +6290,15 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
  if(G.sub1){G.pp=G.dpb=0;G.volH=0;G.alt=[];IND.drawSub(c,i0,i1,MS.x!=null&amp;&amp;MS.x<G.pw?Math.max(0,Math.min(L-1,idxAt(MS.x))):L-1);return}   // one indicator on its own: no prices, no drawings
  // volume
  // the volume bars: half see-through, as wide as the candles, on the pixel grid (on the price chart itself, like TradingView, or in a strip of their own)
+ if(volH)vm=ez(&quot;v&quot;,0,vm)[1];G.vm=vm;
  if(volH){const vc=IND.volCols(),cu=hexA(vc[0],.42),cd=hexA(vc[1],.42),SXv=G.sx,SYv=G.sy,wv=candW(bw,SXv),hv=Math.floor((wv-1)/2),yb=Math.round(G.pe*SYv);
   for(let i=i0;i<=i1;i++){const k=K[i],h=vm?Math.round(k.v/vm*volH*SYv):0;if(h<1)continue;c.fillStyle=upOf(K,i)?cu:cd;c.fillRect((Math.round(gx(i)*SXv)-hv)/SXv,(yb-h)/SYv,wv/SXv,h/SYv)}}
- G.vm=vm;if(volH&amp;&amp;IND.drawVol)IND.drawVol(c,i0,i1);
+ if(volH&amp;&amp;IND.drawVol)IND.drawVol(c,i0,i1);
  if(window.SCR)SCR.back(c,i0,i1);if(window.LIQ)LIQ.draw(c);   // the liquidation heatmap lies under the candles
  // candles (clipped, so a price range set by hand never paints over the axis)
- c.save();c.beginPath();c.rect(0,0,G.pw,G.pp+6);c.clip();series(c,S,i0,i1,bw);
+ c.save();c.beginPath();c.rect(0,0,G.pw,G.pp+6);c.clip();
+ // the last price glides to its new place: only the picture of the last candle and the price line, not the numbers
+ const lr=K[L-1],lz=ez(&quot;c&quot;,lr.c,lr.c,(G.hi-G.lo)/Math.max(50,G.pp)*.35,45,(G.hi-G.lo)/Math.max(50,G.pp)*1.6)[0];if(lz!==lr.c&amp;&amp;S===K&amp;&amp;V.vr>=L-2){K[L-1]=Object.assign({},lr,{c:Math.max(lr.l,Math.min(lr.h,lz))});try{series(c,S,i0,i1,bw)}finally{K[L-1]=lr}}else series(c,S,i0,i1,bw);
  for(const m of CMP){if(!m.cb)continue;c.beginPath();let pen=false;for(let i=Math.max(0,i0-1);i<=Math.min(L-1,i1+1);i++){const v=m.map.get(K[i].t);if(v==null){pen=false;continue}const x=gx(i),y=gy(G.base*v/m.cb);pen?c.lineTo(x,y):c.moveTo(x,y);pen=true}c.strokeStyle=m.col;c.lineWidth=1.8;c.lineJoin=&quot;round&quot;;c.stroke()}
  if(IND.any())IND.drawMain(c,i0,i1);c.restore();
  // high and low of what is on the screen
@@ -6299,7 +6314,7 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
  // the close of the day before
  if(UI.pcl){const pcv=prevClose();if(pcv!=null){const y=gy(pcv);if(y>6&amp;&amp;y<G.pp){c.strokeStyle=hexA(AP.tx,.7);c.lineWidth=U;c.setLineDash(dsh([6,4]));c.beginPath();c.moveTo(0,lny(y));c.lineTo(G.pw,lny(y));c.stroke();c.setLineDash([]);c.font=&quot;10px system-ui&quot;;c.fillStyle=TH.mut;c.fillText(&quot;Previous close &quot;+pf(pcv),6,y-4)}}}
  // last price
- const lk=K[L-1],lp=lk.c,ly=gy(lp),lc=upOf(K,L-1)?AP.up:AP.dn;if(ly>0&amp;&amp;ly<G.pp){
+ const lk=K[L-1],lp=lk.c,ly=gy(lz),lc=upOf(K,L-1)?AP.up:AP.dn;if(ly>0&amp;&amp;ly<G.pp){
   if(UI.lastLine){c.strokeStyle=lc;c.lineWidth=U;c.setLineDash(dsh([2,3]));c.beginPath();c.moveTo(0,lny(ly));c.lineTo(G.pw,lny(ly));c.stroke();c.setLineDash([])}
   if(UI.lastLbl){const cd=UI.cd&amp;&amp;!lk.x&amp;&amp;!MS.rpOn?cdTxt(lk):&quot;&quot;,tc=lum(lc)>.6?&quot;#0a0f1e&quot;:&quot;#ffffff&quot;;c.fillStyle=lc;const ty=sny(ly-9);frr(c,G.pw+1,ty,G.padR-2,cd?30:18,4);c.fillStyle=tc;c.font=&quot;700 11px system-ui&quot;;c.textAlign=&quot;left&quot;;c.fillText(pf(lp),snx(G.pw+5),ty+13);if(cd){c.font=&quot;10px system-ui&quot;;c.fillText(cd,snx(G.pw+5),ty+28)}}}
 }
@@ -6497,7 +6512,7 @@ function drawSub(c,i0,i1,hi){calc();let n=0,acc=G.pe;
   const v=a=>a&amp;&amp;a[hi]===a[hi]?a[hi]:null;
   if(d.t==&quot;macd&quot;){
    let mx=0;for(let i=Math.max(0,i0);i<=Math.min(K.length-1,i1);i++)for(const a of[r.L[0],r.L[1],r.h]){const q=a[i];if(q===q)mx=Math.max(mx,Math.abs(q))}
-   if(!(mx>0))mx=1;const half=h/2-7,map=x=>ty+h/2-x/mx*half,bw=G.pw/V.n;
+   if(!(mx>0))mx=1;mx=ez(&quot;s&quot;+d.id,0,mx)[1];const half=h/2-7,map=x=>ty+h/2-x/mx*half,bw=G.pw/V.n;
    c.strokeStyle=hexA(AP.tx,.35);c.beginPath();c.moveTo(0,map(0));c.lineTo(G.pw,map(0));c.stroke();
    for(let i=Math.max(0,i0);i<=Math.min(K.length-1,i1);i++){const q=r.h[i];if(q!==q)continue;c.fillStyle=hexA(q>=0?AP.up:AP.dn,.55);const y=map(q),y0=map(0);c.fillRect(gx(i)-bw*.3,Math.min(y,y0),Math.max(1,bw*.6),Math.max(1,Math.abs(y-y0)))}
    path(c,r.L[0],i0,i1,d.c[0],1.4,map);path(c,r.L[1],i0,i1,d.c[1],1.4,map);
@@ -6505,6 +6520,7 @@ function drawSub(c,i0,i1,hi){calc();let n=0,acc=G.pe;
   // the other small charts: a fixed range (RSI 0 to 100) or the range of what is on the screen
   let lo=1/0,hg=-1/0;if(sp.rg){lo=sp.rg[0];hg=sp.rg[1]}else{for(let i=Math.max(0,i0);i<=Math.min(K.length-1,i1);i++)for(const a of r.L){const q=a[i];if(q===q){lo=Math.min(lo,q);hg=Math.max(hg,q)}}for(const g of sp.gl||[]){lo=Math.min(lo,g);hg=Math.max(hg,g)}
    if(!isFinite(lo)){lo=0;hg=1}const pad=(hg-lo||Math.abs(hg)*.1||1)*.08;lo-=pad;hg+=pad}
+  if(!sp.rg)[lo,hg]=ez(&quot;s&quot;+d.id,lo,hg);
   const map=x=>ty+5+(hg-x)/(hg-lo||1)*(h-10);
   c.setLineDash([3,4]);c.strokeStyle=hexA(AP.tx,.5);for(const g of sp.gl||[]){c.beginPath();c.moveTo(0,map(g));c.lineTo(G.pw,map(g));c.stroke()}c.setLineDash([]);
   r.L.forEach((a,j)=>path(c,a,i0,i1,d.c[Math.min(j,d.c.length-1)],1.5,map));
@@ -7809,7 +7825,7 @@ function stBody(t){
   `<h4>Grid</h4>`+chk(&quot;gridV&quot;,&quot;Vertical lines&quot;,UI.gridV)+chk(&quot;gridH&quot;,&quot;Horizontal lines&quot;,UI.gridH)+opt(&quot;gridS&quot;,&quot;Line style&quot;,LSTY,UI.gridS)+col(&quot;grid&quot;,&quot;Grid colour&quot;,AP.grid,&quot;data-ap&quot;)+
   `<h4>Cursor</h4>`+opt(&quot;cs&quot;,&quot;Crosshair style&quot;,LSTY,UI.cs)+row(&quot;Crosshair colour&quot;,`<span><input type=&quot;color&quot; data-u=&quot;cc&quot; value=&quot;${UI.cc||(TH.light?&quot;#4a5578&quot;:&quot;#8b97b8&quot;)}&quot;> <button class=&quot;chip&quot; data-ccd=&quot;1&quot;>Default</button></span>`)+
   `<h4>Pictures</h4>`+chk(&quot;shotLogo&quot;,&quot;Put the Tracelyt logo and name in the corner of saved and copied pictures&quot;,UI.shotLogo)+`<h4>Text and margins</h4>`+nbx(&quot;fs&quot;,&quot;Scale text size (px)&quot;,UI.fs,8,18)+col(&quot;tx&quot;,&quot;Scale text colour&quot;,AP.tx,&quot;data-ap&quot;)+nbx(&quot;top&quot;,&quot;Top margin (%)&quot;,UI.top,0,40)+nbx(&quot;bot&quot;,&quot;Bottom margin (%)&quot;,UI.bot,0,40)+nbx(&quot;rb&quot;,&quot;Empty space on the right (bars)&quot;,UI.rb,0,60)+
-  `<h4>Extras</h4>`+chk(&quot;cmp&quot;,&quot;Compact bars: smaller buttons and text (good for a small laptop). Off: the larger buttons&quot;,UI.cmp)+chk(&quot;anim&quot;,&quot;Smooth animations: menus fade in and buttons change colour softly. Off: nothing moves (lighter on a slow phone). They switch off by themselves on a slow device&quot;,UI.anim)+chk(&quot;volOv&quot;,&quot;Volume bars on top of the price chart, half see-through (like TradingView). Off: a strip of their own under the prices&quot;,UI.volOv)+chk(&quot;wm&quot;,&quot;Watermark: the coin name behind the chart&quot;,UI.wm)+chk(&quot;rg&quot;,&quot;Range bar under the chart (1D, 5D, 1M ...)&quot;,UI.rg);
+  `<h4>Extras</h4>`+chk(&quot;cmp&quot;,&quot;Compact bars: smaller buttons and text (good for a small laptop). Off: the larger buttons&quot;,UI.cmp)+chk(&quot;anim&quot;,&quot;Smooth animations: menus fade in and buttons change colour softly. Off: nothing moves (lighter on a slow phone). They switch off by themselves on a slow device&quot;,UI.anim)+chk(&quot;mv&quot;,&quot;Smooth movement of the chart: zoom, sliding on after a drag, the price scale and the last price move softly. Off: everything jumps to its place at once&quot;,UI.mv)+chk(&quot;volOv&quot;,&quot;Volume bars on top of the price chart, half see-through (like TradingView). Off: a strip of their own under the prices&quot;,UI.volOv)+chk(&quot;wm&quot;,&quot;Watermark: the coin name behind the chart&quot;,UI.wm)+chk(&quot;rg&quot;,&quot;Range bar under the chart (1D, 5D, 1M ...)&quot;,UI.rg);
  if(t==&quot;tp&quot;){const T=ST(&quot;c.tpl&quot;,{}),ks=Object.keys(T);
   return`<h4>Save the way your chart looks</h4><p class=&quot;note&quot; style=&quot;margin-top:2px&quot;>A template keeps the chart type, colours, these settings and your indicators. It does not keep drawings or the coin.</p>
    <div class=&quot;row&quot;><input type=&quot;text&quot; id=&quot;tpn&quot; maxlength=&quot;30&quot; placeholder=&quot;Name of the template&quot; style=&quot;flex:1&quot;><button class=&quot;chip&quot; data-tps=&quot;1&quot;>Save</button></div>
@@ -8919,8 +8935,8 @@ function calc(d){const q=D,n=K.length;if(!q||!n)return null;const off=d.x||[],co
 const sh=v=>{const a=Math.abs(v),s=v<0?&quot;-&quot;:&quot;&quot;;return a>=1e9?s+(a/1e9).toFixed(2)+&quot;B&quot;:a>=1e6?s+(a/1e6).toFixed(2)+&quot;M&quot;:a>=1e3?s+(a/1e3).toFixed(1)+&quot;K&quot;:a>=1||!a?s+a.toFixed(a>=100||!a?0:1):s+a.toPrecision(2)};
 function count(d){const kind=KIND[d.t],off=d.x||[],L=LS[kind].filter(e=>!off.includes(e));if(kind==&quot;oi&quot;)return[L.filter(e=>D&amp;&amp;D.oi[e]&amp;&amp;D.oi[e].size).length,L.length];return[L.filter(e=>{const k=kind+&quot;:&quot;+e;if(d.t==&quot;aspv&quot;&amp;&amp;D&amp;&amp;D.v[e])return 1;return st[k]&amp;&amp;st[k].s==&quot;on&quot;||D&amp;&amp;D.h[k]&amp;&amp;D.h[k].size}).length,L.length]}
 // one small chart: bars for the volume, candles for the CVD and the open interest
-function draw(c,d,r,ty,h,i0,i1,upC,dnC){const n=K.length,a=Math.max(0,i0),b=Math.min(n-1,i1),bar=d.t==&quot;aspv&quot;,v=r.L[0],o=r.o;let lo=1/0,hi=-1/0;for(let i=a;i<=b;i++){if(v[i]!==v[i])continue;lo=Math.min(lo,v[i],o?o[i]:v[i]);hi=Math.max(hi,v[i],o?o[i]:v[i])}if(bar)lo=0;if(!isFinite(lo)||!isFinite(hi))return null;if(hi-lo<1e-12)hi=lo+Math.max(1,Math.abs(lo)*.01);const top=20,mp=x=>ty+top+(hi-x)/(hi-lo)*(h-top-5),bw=G.pw/V.n,w=Math.max(1,bw*.64);
- for(let i=a;i<=b;i++){if(v[i]!==v[i])continue;const up=bar?r.dl[i]>=0:v[i]>=o[i],y1=mp(v[i]),y0=bar?mp(0):mp(o[i]);c.fillStyle=up?upC:dnC;c.fillRect(gx(i)-w/2,Math.min(y0,y1),w,Math.max(bar?1:1.3,Math.abs(y1-y0)))}
+function draw(c,d,r,ty,h,i0,i1,upC,dnC){const n=K.length,a=Math.max(0,i0),b=Math.min(n-1,i1),bar=d.t==&quot;aspv&quot;,v=r.L[0],o=r.o;let lo=1/0,hi=-1/0;for(let i=a;i<=b;i++){if(v[i]!==v[i])continue;lo=Math.min(lo,v[i],o?o[i]:v[i]);hi=Math.max(hi,v[i],o?o[i]:v[i])}if(bar)lo=0;if(!isFinite(lo)||!isFinite(hi))return null;if(hi-lo<1e-12)hi=lo+Math.max(1,Math.abs(lo)*.01);[lo,hi]=ez(&quot;s&quot;+d.id,lo,hi);const top=20,mp=x=>ty+top+(hi-x)/(hi-lo)*(h-top-5),bw=G.pw/V.n,SX=G.sx||1,wD=candW(bw,SX),hf=Math.floor((wD-1)/2),w=wD/SX;
+ for(const u of[true,false]){c.fillStyle=u?upC:dnC;for(let i=a;i<=b;i++){if(v[i]!==v[i]||(bar?r.dl[i]>=0:v[i]>=o[i])!==u)continue;const y1=mp(v[i]),y0=bar?mp(0):mp(o[i]);c.fillRect((Math.round(gx(i)*SX)-hf)/SX,Math.min(y0,y1),w,Math.max(bar?1:1.3,Math.abs(y1-y0)))}}
  return{lo,hi,mp}}
 function axis(c,d,r,m,ty,h,upC,dnC){c.textAlign=&quot;left&quot;;c.font=&quot;10.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;let j=K.length-1;while(j>0&amp;&amp;r.L[0][j]!==r.L[0][j])j--;const v=r.L[0][j],yl=v===v?Math.max(ty+10,Math.min(ty+h-9,m.mp(v))):-99,rg=m.hi-m.lo,dv=Math.max(3,h/70),p=Math.pow(10,Math.floor(Math.log10(rg/dv))),s=[1,2,5,10].find(q=>q*p>=rg/dv*.9999)*p;c.fillStyle=TH.mut;for(let q=Math.ceil(m.lo/s)*s;q<=m.hi;q+=s){const y=m.mp(q);if(y>ty+10&amp;&amp;y<ty+h-4&amp;&amp;Math.abs(y-yl)>14)c.fillText(sh(Math.abs(q)<s/1e6?0:q),G.pw+6,y+3.5)}
  if(v===v){const up=d.t==&quot;aspv&quot;?r.dl[j]>=0:v>=r.o[j],col=up?upC:dnC;c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(G.pw+1,yl-9,G.padR-2,18,3):c.rect(G.pw+1,yl-9,G.padR-2,18);c.fill();c.fillStyle=lum(col)>.6?&quot;#0a0f1e&quot;:&quot;#fff&quot;;c.font=&quot;600 11px system-ui,-apple-system,Segoe UI,sans-serif&quot;;c.fillText(sh(v),G.pw+5,yl+4)}}
@@ -9481,7 +9497,7 @@ function drawSub(c,d,ty,h,i0,i1,hi){want();const r=res(d),s=S.get(d.id);
  const o=offs(r),A=Math.max(0,i0-o),B=Math.min(r.n-1,i1-o);let lo=1/0,hg=-1/0;const ad=v=>{if(v===v&amp;&amp;v!=null&amp;&amp;isFinite(v)){if(v<lo)lo=v;if(v>hg)hg=v}};
  for(const p of r.plots){if(p.hide||p.fo)continue;if(p.k==&quot;hline&quot;)ad(p.y);else if(p.k==&quot;plot&quot;){for(let i=A;i<=B;i++){const j=i-p.off;if(j>=0&amp;&amp;j<r.n&amp;&amp;vis(cAt(p.col,j)))ad(p.v[j])}if(/^(col|hist|area)/.test(p.st))ad(p.hb)}else if(p.k==&quot;candle&quot;)for(let i=A;i<=B;i++){ad(p.h[i]);ad(p.l[i])}else if(p.k==&quot;shape&quot;&amp;&amp;/absolute/.test(p.lo))for(let i=A;i<=B;i++)ad(p.v[i])}
  if(!isFinite(lo)){for(const l of r.dr.line){ad(l.y1);ad(l.y2)}for(const b of r.dr.box){ad(b.y1);ad(b.y2)}for(const l of r.dr.label)ad(l.y)}if(!isFinite(lo)){lo=0;hg=1}
- const pad=(hg-lo||Math.abs(hg)*.1||1)*.08;lo-=pad;hg+=pad;const map=x=>ty+5+(hg-x)/(hg-lo||1)*(h-10);
+ const pad=(hg-lo||Math.abs(hg)*.1||1)*.08;lo-=pad;hg+=pad;[lo,hg]=ez(&quot;s&quot;+d.id,lo,hg);const map=x=>ty+5+(hg-x)/(hg-lo||1)*(h-10);
  under(c,r,false,ty,h,i0,i1);layer(c,r,false,map,ty,h,i0,i1);
  return()=>{   // the price scale of the small chart
   c.font=&quot;11&quot;+F;c.textAlign=&quot;left&quot;;const nt=Math.max(1,Math.floor(h/44)),st=nice((hg-lo)/(nt+.5));c.fillStyle=TH.mut;const tg=[];
@@ -9788,7 +9804,7 @@ function inClick(id,k){if(k==&quot;ps&quot;){IND.setPs(id,null);inOpen(id);retur
 if(!PANE)$(&quot;scb&quot;).addEventListener(&quot;click&quot;,e=>{e.stopPropagation();closePops();toggle()});
 return{open,close,toggle,edit,style,stSet,inputs,inSet,inClick,_:{get cur(){return cur},get err(){return err},get op(){return OP},optRun,more,imp,load,EXS,add,save,setSrc:s=>{ta.value=s;cur.src=s;touch();draw()}}}})();
 </script>
-<script>// Liquidation heatmap engine: an ESTIMATE of where futures positions would be liquidated, from public data only (candles and open interest of each exchange).
+<script id=&quot;lqsrc&quot;>// Liquidation heatmap engine: an ESTIMATE of where futures positions would be liquidated, from public data only (candles and open interest of each exchange).
 // Every step (5, 15, 30 or 60 minutes): 1) price closes the positions whose liquidation price it reached, 2) when open interest fell by more than that, the rest was closed by hand: every zone gets smaller,
 // 3) the rise of open interest is new positions, opened at the price of that step, as much long as short (each contract has both sides), split over the leverages, and put at their liquidation price.
 // Nobody publishes who uses which leverage, so every split is an assumption. Three models:
@@ -9885,37 +9901,48 @@ async function load(k){const my=++seq,[st,cols,fi]=RT(+k.split(&quot;|&quot;)[1]
   const rf=q.D.bf||q.D.by,put=X=>{for(const e in X)q.D[e]={o:rf.o,h:rf.h,l:rf.l,c:rf.c,oi:X[e]}},t0=q.t0;let late=0;
   // a slow connection: the map is shown after 9 seconds, and the exchanges that come later are added then
   const px=others(q).catch(()=>({}));px.then(X=>{if(late&amp;&amp;mine()&amp;&amp;Object.keys(X).length){if(q.t0!=t0){q.ex=0;q.lt=1;return}put(X);build(q);paint()}});const X=await Promise.race([px,new Promise(f=>setTimeout(f,9e3,0))]);if(!mine())return;if(X)put(X);else late=1;
-  build(q);q.msg=&quot;&quot;;q.at=Date.now();paint()}
+  await build(q);if(!mine())return;q.msg=&quot;&quot;;q.at=Date.now();paint()}
  catch(e){if(mine()){q.msg=&quot;The exchanges did not answer. Trying again in 30 seconds…&quot;;q.at=Date.now()+3e4;q.bad=1;paint()}}}
 // the other exchanges: their readings go back about a month. Older than that they are taken to have moved like Bybit
 async function others(q){const rf=q.D.bf||q.D.by,m=Math.min(q.n,Math.floor(OX.MON/q.st)),o=q.n-m,X=await OX.get(q.sym,q.t0+o*q.st,q.st,m,lastOf(rf.c),rf.oi.subarray(o)),out={};for(const e in X){const a=new Float64Array(q.n).fill(NaN);a.set(X[e],o);out[e]=o?OX.before(a,rf.oi):a}return out}
 const lastOf=a=>{let i=a.length-1;while(i>0&amp;&amp;!(a[i]>0))i--;return a[i]};
-const act=(q,d)=>{const a=Object.keys(OX.NM).filter(e=>q.D[e]),b=a.filter(e=>!(d.x||[]).includes(e));return b.length?b:a};
+const act=(q,d,all)=>{const a=Object.keys(OX.NM).filter(e=>q.D[e]&amp;&amp;(all||q.H[e])),b=a.filter(e=>!(d.x||[]).includes(e));return b.length?b:a};
 let ver=0;
-function build(q){const d=ind();q.md=d&amp;&amp;d.m||3;q.G=LQ.grid(Object.values(q.D),q.fi,R);if(q.st<5*M){q.G.lo*=.94/.885;q.G.hi*=1.06/1.115}   /* 1m and 3m candles: finer rows, for the prices up to 6% away */q.H={};for(const e in q.D)q.H[e]=LQ.run(q.D[e],q.G,{max:q.max,mmr:q.mmr,model:q.md}).heat;q.mk=&quot;&quot;}
+// The map is worked out in a worker (up to a few hundred milliseconds of work), so the chart never stops for it. Until the new one is there the old one stays on the screen.
+let W=null,wn=0;const jobs=new Map();
+function worker(){if(W!==null)return W;try{const u=URL.createObjectURL(new Blob([document.getElementById(&quot;lqsrc&quot;).textContent+&quot;\n&quot;+pixels+`
+onmessage=e=>{const m=e.data;try{const D={};for(const k in m.D)D[k]=Object.assign({},m.P[m.D[k].p],{oi:m.D[k].oi});const G=LQ.grid(Object.values(D),m.fi,m.R);if(m.fine){G.lo*=.94/.885;G.hi*=1.06/1.115}const H={},t=[];for(const k in D){H[k]=LQ.run(D[k],G,{max:m.max,mmr:m.mmr,model:m.md}).heat;for(const h of H[k])t.push(h.buffer)}
+const S=new Float32Array(m.cols*m.R);for(const k in H)if(m.act.includes(k))for(const h of H[k])for(let i=0;i<S.length;i++)S[i]+=h[i];const u=pixels(S,G,m.R,m.cols,m.fi,m.rf,m.md,m.LUT);t.push(S.buffer,u.buffer);postMessage({id:m.id,G,H,S,u},t)}catch(x){postMessage({id:m.id,er:String(x)})}}`],{type:&quot;text/javascript&quot;}));W=new Worker(u);W.onmessage=e=>{const f=jobs.get(e.data.id);jobs.delete(e.data.id);if(f)f(e.data)};W.onerror=()=>{W=false;for(const f of jobs.values())f({er:1});jobs.clear()}}catch(e){W=false}return W}
+function here(q,md){q.md=md;q.G=LQ.grid(Object.values(q.D),q.fi,R);if(q.st<5*M){q.G.lo*=.94/.885;q.G.hi*=1.06/1.115}   /* 1m and 3m candles: finer rows, for the prices up to 6% away */
+ q.H={};for(const e in q.D)q.H[e]=LQ.run(q.D[e],q.G,{max:q.max,mmr:q.mmr,model:md}).heat;q.S0=null;q.mt=q.t0;q.mk=&quot;&quot;;if(!q.sh)q.sh=performance.now()}
+// gives a promise: done when the map is there
+function build(q){const d=ind(),md=d&amp;&amp;d.m||3,w=worker();q.want=md;if(!w){here(q,md);return Promise.resolve()}
+ const id=++wn,P=[],D={},pi=new Map();for(const e in q.D){const x=q.D[e];if(!pi.has(x.c)){pi.set(x.c,P.length);P.push({o:x.o,h:x.h,l:x.l,c:x.c})}D[e]={p:pi.get(x.c),oi:x.oi}}q.job=id;const a=d?act(q,d,1):Object.keys(q.D),t0=q.t0,rf=q.D.bf||q.D.by;
+ return new Promise(f=>{jobs.set(id,m=>{if(q.job!==id){f();return}if(m.er)here(q,md);else{q.md=md;q.G=m.G;q.H=m.H;q.S0={k:a.join(),S:m.S,u:m.u};q.mk=&quot;&quot;;q.mt=t0;if(!q.sh)q.sh=performance.now()}f();if(Q===q)paint()});w.postMessage({id,P,D,fi:q.fi,R,cols:q.cols,fine:q.st<5*M,max:q.max,mmr:q.mmr,md,act:a,rf:P[pi.get(rf.c)],LUT})})}
 // the picture: one column for each step, one row for each price step
-function pic(q,d){const L=act(q,d),k=L.join();if(q.mk==k)return;q.mk=k;const n=q.cols*R,S=new Float32Array(n);for(const e of L)for(const h of q.H[e])for(let i=0;i<n;i++)S[i]+=h[i];q.S=S;
- // the colours are set by the prices around the candles, in the same way as on the Liquidations page
- const st=(q.G.hi-q.G.lo)/R,rf=q.D.bf||q.D.by,z=q.md==2?.085:.045;let lo=1/0,hi=0;for(let i=q.fi;i<q.n;i++)if(rf.c[i]>0){lo=Math.min(lo,rf.l[i]);hi=Math.max(hi,rf.h[i])}const a0=Math.max(0,Math.floor((q.G.hi-hi*(1+z))/st)),a1=Math.min(R,Math.ceil((q.G.hi-lo*(1-z))/st)),a=[];for(let c=0;c<q.cols;c+=2)for(let r=a0;r<a1;r+=2){const v=S[c*R+r];if(v>0)a.push(v)}a.sort((x,y)=>x-y);const mx=a[Math.floor(a.length*(q.md==2?.9995:.996))]||1,pw=q.md==3?1.05:q.md==2?.9:.72,ml=q.md==2?250:235;
- const cv=q.cv||(q.cv=document.createElement(&quot;canvas&quot;));cv.width=q.cols;cv.height=R;const x=cv.getContext(&quot;2d&quot;),I=x.createImageData(q.cols,R),u=new Uint32Array(I.data.buffer);for(let c=0;c<q.cols;c++)for(let r=0;r<R;r++)u[r*q.cols+c]=LUT[Math.min(255,Math.pow(S[c*R+r]/mx,pw)*ml)|0];x.putImageData(I,0,0)}
+// S: the amounts (columns of R rows). The colours are set by the prices around the candles, in the same way as on the Liquidations page
+function pixels(S,G,R,cols,fi,rf,md,LUT){const st=(G.hi-G.lo)/R,z=md==2?.085:.045;let lo=1/0,hi=0;for(let i=fi;i<rf.c.length;i++)if(rf.c[i]>0){lo=Math.min(lo,rf.l[i]);hi=Math.max(hi,rf.h[i])}const a0=Math.max(0,Math.floor((G.hi-hi*(1+z))/st)),a1=Math.min(R,Math.ceil((G.hi-lo*(1-z))/st)),b=new Float32Array(Math.ceil(cols/2)*Math.ceil(Math.max(0,a1-a0)/2));let n=0;for(let c=0;c<cols;c+=2)for(let r=a0;r<a1;r+=2){const v=S[c*R+r];if(v>0)b[n++]=v}const a=b.subarray(0,n).sort(),mx=a[Math.floor(n*(md==2?.9995:.996))]||1,pw=md==3?1.05:md==2?.9:.72,ml=md==2?250:235,T=new Uint32Array(2049);for(let i=0;i<2049;i++)T[i]=LUT[Math.min(255,Math.pow(i/1024,pw)*ml)|0];
+ const u=new Uint32Array(cols*R);for(let c=0;c<cols;c++)for(let r=0;r<R;r++)u[r*cols+c]=T[Math.min(2048,S[c*R+r]/mx*1024+.5|0)];return u}
+function pic(q,d){const L=act(q,d),k=L.join();if(q.mk==k)return;q.mk=k;let u;if(q.S0&amp;&amp;q.S0.k==k){q.S=q.S0.S;u=q.S0.u}else{const n=q.cols*R,S=q.S=new Float32Array(n);for(const e of L)for(const h of q.H[e])for(let i=0;i<n;i++)S[i]+=h[i];u=pixels(S,q.G,R,q.cols,q.fi,q.D.bf||q.D.by,q.md,LUT)}
+ const cv=q.cv||(q.cv=document.createElement(&quot;canvas&quot;));if(cv.width!=q.cols||cv.height!=R){cv.width=q.cols;cv.height=R}cv.getContext(&quot;2d&quot;).putImageData(new ImageData(new Uint8ClampedArray(u.buffer),q.cols,R),0,0)}
 // on a logarithmic scale the picture is laid down in thin strips
 function strips(q,hi,lo,f){const N=G.log?48:1;for(let i=0;i<N;i++){const y0=gy(hi-(hi-lo)*i/N),y1=gy(hi-(hi-lo)*(i+1)/N);if(y1<0||y0>G.pp)continue;f(R*i/N,R/N,y0,y1-y0+(N>1?.6:0))}}
 // the price scale: the colours run on behind the numbers and fade out, so the map does not stop at a black strip
-function axis(c){const d=ind(),q=Q;if(!d||!K.length||MS.msg||!q||q.k!=key()||!q.G||!q.vc||!q.mk||q.md!=(d.m||3))return false;const f=q.mu,x=G.pw,w=G.W-x;c.save();c.beginPath();c.rect(x,0,w,G.pp);c.clip();c.globalAlpha=(d.p[0]||75)/100;strips(q,q.G.hi/f,q.G.lo/f,(s0,sh,y0,h)=>c.drawImage(q.cv,q.vc-1,s0,1,sh,x,y0,w,h));c.globalAlpha=1;const g=c.createLinearGradient(x,0,G.W,0);for(const[p,a]of[[0,.1],[.09,.5],[.6,.62],[1,.74]])g.addColorStop(p,hexA(AP.bg,a));c.fillStyle=g;c.fillRect(x,0,w,G.pp);c.fillStyle=&quot;rgba(255,255,255,.14)&quot;;c.fillRect(x,0,1/G.sx,G.pp);c.restore();return true}
+function axis(c){const d=ind(),q=Q;if(!d||!K.length||MS.msg||!q||q.k!=key()||!q.G||!q.vc||!q.mk)return false;const f=q.mu,x=G.pw,w=G.W-x;c.save();c.beginPath();c.rect(x,0,w,G.pp);c.clip();c.globalAlpha=(d.p[0]||75)/100;strips(q,q.G.hi/f,q.G.lo/f,(s0,sh,y0,h)=>c.drawImage(q.cv,q.vc-1,s0,1,sh,x,y0,w,h));c.globalAlpha=1;const g=c.createLinearGradient(x,0,G.W,0);for(const[p,a]of[[0,.1],[.09,.5],[.6,.62],[1,.74]])g.addColorStop(p,hexA(AP.bg,a));c.fillStyle=g;c.fillRect(x,0,w,G.pp);c.fillStyle=&quot;rgba(255,255,255,.14)&quot;;c.fillRect(x,0,1/G.sx,G.pp);c.restore();return true}
 function draw(c){const d=ind();if(!d||G.sub1||!K.length||MS.msg)return;const q=Q;if(!q||q.k!=key()||!q.G){if(sel.src!=&quot;idx&quot;){const t=q&amp;&amp;q.k==key()?q.msg:&quot;Loading the liquidation map…&quot;;if(t){c.save();c.fillStyle=TH.mut;c.font=&quot;12px system-ui,-apple-system,Segoe UI,sans-serif&quot;;c.textAlign=&quot;center&quot;;c.fillText(t,G.pw/2,G.pp-14);c.restore()}}return}
- if(q.md!=(d.m||3))build(q);pic(q,d);const f=q.mu,hi=q.G.hi/f,lo=q.G.lo/f,T=q.t0+q.fi*q.st,half=G.pw/V.n/2,X=t=>gx(tf2i(t))-half;
+ if(q.want!=(d.m||3))build(q);pic(q,d);const f=q.mu,hi=q.G.hi/f,lo=q.G.lo/f,T=q.mt+q.fi*q.st,half=G.pw/V.n/2,X=t=>gx(tf2i(t))-half;
  // in a replay only what was known at the last candle
  const now=MS.rpOn?K[K.length-1].t+TFMS[MS.tf]:1/0,cols=Math.max(0,Math.min(q.cols,Math.floor((now-T)/q.st)));if(!cols)return;q.vc=cols;const x0=X(T),x1=X(T+cols*q.st);
- c.save();c.beginPath();c.rect(0,0,G.pw,G.pp);c.clip();c.globalAlpha=(d.p[0]||75)/100;c.imageSmoothingEnabled=true;
+ c.save();c.beginPath();c.rect(0,0,G.pw,G.pp);c.clip();let fa=1;if(EZ.run&amp;&amp;q.sh){fa=Math.min(1,(performance.now()-q.sh)/260);if(fa<1)EZ.busy=true;else q.sh=-1}else if(!EZ.run)fa=1;if(q.sh<0)fa=1;c.globalAlpha=(d.p[0]||75)/100*fa;c.imageSmoothingEnabled=true;
  strips(q,hi,lo,(s0,sh,y0,h)=>{if(x1>0&amp;&amp;x0<G.pw)c.drawImage(q.cv,0,s0,cols,sh,x0,y0,x1-x0,h);if(x1<G.pw)c.drawImage(q.cv,cols-1,s0,1,sh,Math.max(0,x1),y0,G.pw-Math.max(0,x1)+1,h)});
  c.restore()}
 // ---- the amounts of the cluster under the pointer. The strongest line within a few pixels is taken; its amount is added up over the same height (0.07% up and down) as on the Liquidations page
 const usd=v=>v>=1e9?&quot;$&quot;+(v/1e9).toFixed(2)+&quot;B&quot;:v>=1e6?&quot;$&quot;+(v/1e6).toFixed(1)+&quot;M&quot;:v>=1e3?&quot;$&quot;+(v/1e3).toFixed(0)+&quot;K&quot;:&quot;$&quot;+v.toFixed(0);
 function at(x,y){const d=ind(),q=Q;if(!d||d.nh||!q||!q.G||!q.S||q.k!=key()||!q.vc||G.sub1||MS.msg||!(x>=0&amp;&amp;x<G.pw&amp;&amp;y>=0&amp;&amp;y<G.pp))return null;
- const f=q.mu,st=(q.G.hi-q.G.lo)/R,T=q.t0+q.fi*q.st,k=Math.min(q.vc-1,Math.floor((i2t(fx(x)+.5)-T)/q.st));if(k<0)return null;const S=q.S,o=k*R,row=p=>Math.floor((q.G.hi-p*f)/st),r0=row(py(y)),bw=Math.max(2,Math.round(py(y)*f*.0007/st)),band=(a,r)=>{let s=0;for(let i=Math.max(0,r-bw);i<=Math.min(R-1,r+bw);i++)s+=a[o+i];return s};
+ const f=q.mu,st=(q.G.hi-q.G.lo)/R,T=q.mt+q.fi*q.st,k=Math.min(q.vc-1,Math.floor((i2t(fx(x)+.5)-T)/q.st));if(k<0)return null;const S=q.S,o=k*R,row=p=>Math.floor((q.G.hi-p*f)/st),r0=row(py(y)),bw=Math.max(2,Math.round(py(y)*f*.0007/st)),band=(a,r)=>{let s=0;for(let i=Math.max(0,r-bw);i<=Math.min(R-1,r+bw);i++)s+=a[o+i];return s};
  const a=Math.min(row(py(Math.max(0,y-7))),r0-1),b=Math.max(row(py(Math.min(G.pp,y+7))),r0+1);let r=-1,v=0;for(let i=Math.max(0,a);i<=Math.min(R-1,b);i++){const w=band(S,i);if(w>v){v=w;r=i}}if(r<0)return null;v=0;for(let i=Math.max(0,r-bw);i<=Math.min(R-1,r+bw);i++)v=Math.max(v,S[o+i]);
  let mx=0;for(let i=0;i<R;i++)if(S[o+i]>mx)mx=S[o+i];if(v<mx*.06)return null;   // only faint colour here: nothing to tell
- const p=(q.G.hi-(r+.5)*st)/f,rf=q.D.bf||q.D.by;let c=NaN;for(let i=q.fi+k;i>=0&amp;&amp;!(c>0);i--)c=rf.c[i]/f;const E=act(q,d).map(e=>[e,q.H[e].reduce((s,h)=>s+band(h,r),0)]).filter(e=>e[1]>0).sort((m,n)=>n[1]-m[1]);
+ const p=(q.G.hi-(r+.5)*st)/f,rf=q.D.bf||q.D.by;let c=NaN;for(let i=Math.min(q.n-1,q.fi+k+Math.round((q.mt-q.t0)/q.st));i>=0&amp;&amp;!(c>0);i--)c=rf.c[i]/f;const E=act(q,d).map(e=>[e,q.H[e].reduce((s,h)=>s+band(h,r),0)]).filter(e=>e[1]>0).sort((m,n)=>n[1]-m[1]);
  return{p,v:E.reduce((s,e)=>s+e[1],0),up:p>c,pc:(p/c-1)*100,E,y:gy(p),h:Math.max(3,Math.abs(gy(p-(bw+.5)*st/f)-gy(p+(bw+.5)*st/f))),now:k==q.vc-1}}
 function hover(c){if(DR.st().tool!=&quot;cur&quot;||DR.st().busy)return;const z=at(MS.x,MS.y);if(!z)return;
  const cl=z.up?&quot;#ff8a9a&quot;:&quot;#3be0b0&quot;,L=[[z.up?&quot;Shorts at&quot;:&quot;Longs at&quot;,nf(z.p),&quot;#ffffff&quot;],[&quot;Liquidations&quot;,&quot;≈ &quot;+usd(z.v),&quot;#ffd98a&quot;],[z.now?&quot;From the price now&quot;:&quot;From the price then&quot;,(z.pc>0?&quot;+&quot;:&quot;&quot;)+z.pc.toFixed(2)+&quot;%&quot;,cl]],n=z.E.length;if(n>1){for(const e of z.E.slice(0,n>4?3:4))L.push([OX.NM[e[0]],&quot;≈ &quot;+usd(e[1]),&quot;#c3cce4&quot;]);if(n>4)L.push([n-3+&quot; more&quot;,&quot;≈ &quot;+usd(z.E.slice(3).reduce((s,e)=>s+e[1],0)),&quot;#c3cce4&quot;])}
@@ -9984,7 +10011,7 @@ function setLive(c,t){const e=$(&quot;live&quot;);e.className=c;$(&quot;lt&quot;
 // a coin or time frame has just arrived: the chart fades in for a moment (only its opacity changes, the candles are not drawn again). Not when animations are off.
 function fadeIn(){try{if(document.documentElement.classList.contains(&quot;noanim&quot;)||!cv.animate)return;cv.animate([{opacity:.3},{opacity:1}],{duration:200,easing:&quot;ease-out&quot;})}catch(e){}}
 async function load(back){
- const id=++loadId;rpStop(1);stopLive();kinStop();zAcc=0;const old=back===true?tabCache():null;K=[];V.man=null;MS.msg=&quot;Loading candles…&quot;;MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src==&quot;idx&quot;?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();
+ const id=++loadId;rpStop(1);stopLive();kinStop();const old=back===true?tabCache():null;K=[];V.man=null;MS.msg=&quot;Loading candles…&quot;;MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src==&quot;idx&quot;?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();
  if(old){K=old.K;G.pd=0;calcPD();V.n=old.n;V.vr=K.length-1+old.off;V.man=old.man;clampView();MS.msg=&quot;&quot;;cmpReload();paint()}   // a tab you were on before: its candles are shown at once, the newest ones are added below
  try{const a=sel.src==&quot;idx&quot;?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;
   if(old&amp;&amp;K.length&amp;&amp;a.length){const f=a[0].t,o=K.filter(k=>k.t<f),off=V.vr-(K.length-1),man=V.man,n=V.n;if(!o.length||K[K.length-1].t>=f){K=o.concat(a);calcPD();V.n=n;V.vr=K.length-1+off;V.man=man;clampView();titleSet(1);startLive();paint();return}}
@@ -10034,7 +10061,7 @@ function titleSet(now){if(PANE)return;const n=Date.now();if(!now&amp;&amp;n-ttAt
  try{if(parent!==window)parent.postMessage({t:&quot;title&quot;,s:t},&quot;*&quot;);else document.title=t}catch(e){}}
 function feed(k){const L=K.length;if(!L||MS.rpOn)return;const last=K[L-1];
  if(k.t==last.t){K[L-1]=k;titleSet()}
- else if(k.t>last.t){last.x=true;K.push(k);titleSet();if(V.vr>=L-1&amp;&amp;V.vr<=L+Math.round(V.n*.3)+1)V.vr+=1}
+ else if(k.t>last.t){last.x=true;K.push(k);titleSet();if(V.vr>=L-1&amp;&amp;V.vr<=L+Math.round(V.n*.3)+1){if(soft()&amp;&amp;VIS&amp;&amp;!document.hidden&amp;&amp;!P.size&amp;&amp;!kinR){pAcc+=1/V.n;zGo()}else V.vr+=1}}
  else{for(let i=L-2;i>=Math.max(0,L-4);i--)if(K[i].t==k.t){K[i]=k;break}if(sel.src!=&quot;idx&quot;){paint();return}}   // an older candle (the one that just closed) gets its final numbers
  if(!PANE&amp;&amp;AL.armed()&amp;&amp;sel.src!=&quot;idx&quot;)AL.tick(sel.src,sel.sym,k.c);
  paintL()}
@@ -10200,8 +10227,8 @@ const cv=$(&quot;cv&quot;),box=$(&quot;cw&quot;);let hov=-1;
 let zbR=0;
 // slow-device guard: if drawing the chart keeps taking long (40 draws in a row, twice), the little animations are switched off by themselves and the person is told how to bring them back
 let pgN=0,pgS=0,pgBad=0;
-function perfG(ms){if(!UI.anim||ANIMLOW)return;pgS+=ms;if(++pgN<40)return;const a=pgS/pgN;pgN=0;pgS=0;pgBad=a>22?pgBad+1:0;
- if(pgBad>=2){UI.anim=false;saveUI();animSync();toast(&quot;This device is slow, so animations were switched off to keep the chart smooth. You can switch them back on in Settings > Extras.&quot;,7000)}}
+function perfG(ms){if(!soft())return;pgS+=ms;if(++pgN<40)return;const a=pgS/pgN;pgN=0;pgS=0;pgBad=a>22?pgBad+1:0;
+ if(pgBad>=2){UI.anim=false;UI.mv=false;saveUI();animSync();toast(&quot;This device is slow, so animations were switched off to keep the chart smooth. You can switch them back on in Settings > Extras.&quot;,7000)}}
 const ovc=$(&quot;ov&quot;);let needX=0;
 function over(){try{drawOver(ovc);ovc.style.width=cv.style.width;ovc.style.height=cv.style.height;let i=hov>=0&amp;&amp;hov<K.length?hov:K.length-1;if(MS.x==null&amp;&amp;MS.ext&amp;&amp;K.length)i=Math.max(0,Math.min(K.length-1,extIdx(MS.ext)));ohlc(i);ils(i);layXh()}catch(e){console.error(e)}}
 // only the pointer moved: draw the crosshair picture, leave the chart alone
@@ -10209,19 +10236,31 @@ function paintX(){if(!VIS||need||needX)return;needX=requestAnimationFrame(()=>{n
 // prices that come in on their own: at most about 8 pictures a second, so a busy coin leaves room for your hand
 let lvT=0,lvAt=0;function paintL(){if(lvT)return;const w=120-(performance.now()-lvAt);if(w<=0){lvAt=performance.now();paint()}else lvT=setTimeout(()=>{lvT=0;lvAt=performance.now();paint()},w)}
 // the wheel zooms in small steps that follow each other, and a flick with the finger lets the chart run out softly (not when animations are off)
-const soft=()=>UI.anim&amp;&amp;!ANIMLOW;let zAcc=0,zXf=0,zR=0,kinR=0;
-function zApply(l,xf){const idx=V.vr-V.n+xf*V.n;V.n*=Math.exp(l);const n=V.n;clampView();V.vr=idx-xf*V.n+V.n;if(n!==V.n)zAcc=0;clampView();paint()}
-function zStep(){zR=0;if(!zAcc)return;const s=Math.abs(zAcc)<.004?zAcc:zAcc*.34;zAcc-=s;zApply(s,zXf);if(zAcc)zR=requestAnimationFrame(zStep)}
-function kinStop(){if(kinR){cancelAnimationFrame(kinR);kinR=0}}
-function kinGo(v){kinStop();let l=performance.now();const f=()=>{kinR=0;const n=performance.now(),dt=Math.min(40,n-l);l=n;const a=V.vr;V.vr-=v*dt/G.pw*V.n;clampView();v*=Math.pow(.9955,dt);paint();if(Math.abs(v)>.02&amp;&amp;Math.abs(V.vr-a)>1e-6)kinR=requestAnimationFrame(f)};kinR=requestAnimationFrame(f)}
-function render(){if(G.padR!==zbR){zbR=G.padR;$(&quot;zb&quot;).style.setProperty(&quot;--pr&quot;,zbR+&quot;px&quot;)}{const t0=performance.now();try{draw(cv)}catch(e){console.error(e)}perfG(performance.now()-t0)}over();jumpBtn();{const a=V.man?&quot;&quot;:&quot;none&quot;;if(a!==autoV){autoV=a;(auE||(auE=$(&quot;auto&quot;))).style.display=a}}scSync();if(needOld())loadOlder()}
+// &quot;Smooth movement&quot; (Settings > Extras) is a switch of its own: it does not follow the animation setting of the computer, because this is the chart following your hand, not decoration
+const LOWMEM=navigator.deviceMemory>0&amp;&amp;navigator.deviceMemory<=2,soft=()=>UI.mv&amp;&amp;!LOWMEM;let zAcc=0,pAcc=0,zXf=0,zR=0,zAt=0,kinR=0;
+// draw in this very frame (for steps that already run inside a frame): one picture less of delay, and never two pictures in one frame
+function paintNow(){if(!VIS){visDirty=true;return}if(need){cancelAnimationFrame(need);need=0}render();HIST.view()}
+function zApply(l,xf){const idx=V.vr-V.n+xf*V.n;V.n*=Math.exp(l);const n=V.n;clampView();V.vr=idx-xf*V.n+V.n;if(n!==V.n)zAcc=0;clampView()}
+// zAcc: how much zoom is still to come, pAcc: how much sliding is still to come (in screens). Every frame takes a share of it, by the clock, so it looks the same on a 60 and on a 144 Hz screen
+function zGo(){if(!zR){zAt=performance.now()-16;zR=requestAnimationFrame(zStep)}}
+function zStep(){zR=0;const t=performance.now(),f=1-Math.exp(-Math.max(8,Math.min(50,t-zAt))/62);zAt=t;
+ if(zAcc){const s=Math.abs(zAcc)<.002?zAcc:zAcc*f;zAcc-=s;zApply(s,zXf)}
+ if(pAcc){const s=Math.abs(pAcc)<.0005?pAcc:pAcc*f;pAcc-=s;V.vr+=s*V.n;const a=V.vr;clampView();if(Math.abs(V.vr-a)>1e-9)pAcc=0}
+ if(zAcc||pAcc)zR=requestAnimationFrame(zStep);paintNow()}
+function kinStop(){zAcc=pAcc=0;if(kinR){cancelAnimationFrame(kinR);kinR=0}}
+// after a flick the chart slides on and slows down
+function kinGo(v,q){kinStop();let l=performance.now();const f=()=>{kinR=0;const n=performance.now(),dt=Math.min(50,n-l);l=n;const a=V.vr;V.vr-=v*dt/G.pw*V.n;clampView();v*=Math.pow(q||.9955,dt);if(Math.abs(v)>.012&amp;&amp;Math.abs(V.vr-a)>1e-7)kinR=requestAnimationFrame(f);paintNow()};kinR=requestAnimationFrame(f)}
+// go to a place on the chart: n candles wide, vr at the right edge. A far place is entered from a screen away, so it never races over thousands of candles
+function goView(n1,vr1){const s=[V.n,V.vr];V.n=n1;V.vr=vr1;clampView();n1=V.n;vr1=V.vr;kinStop();if(!soft()){paint();return}const far=1.2*Math.max(n1,s[0]);let n0=s[0],v0=s[1];if(Math.abs(v0-vr1)>far)v0=vr1+(v0>vr1?far:-far);V.n=n0;V.vr=v0;const t0=performance.now()-16;
+ const f=()=>{kinR=0;const x=Math.min(1,(performance.now()-t0)/280),e=1-Math.pow(1-x,3);V.n=n0*Math.pow(n1/n0,e);V.vr=v0+(vr1-v0)*e;clampView();if(x<1)kinR=requestAnimationFrame(f);paintNow()};kinR=requestAnimationFrame(f)}
+function render(){if(G.padR!==zbR){zbR=G.padR;$(&quot;zb&quot;).style.setProperty(&quot;--pr&quot;,zbR+&quot;px&quot;)}{const t0=performance.now();ezBegin(soft());try{draw(cv)}catch(e){console.error(e)}EZ.run=false;perfG(performance.now()-t0)}over();jumpBtn();{const a=V.man?&quot;&quot;:&quot;none&quot;;if(a!==autoV){autoV=a;(auE||(auE=$(&quot;auto&quot;))).style.display=a}}scSync();if(needOld())loadOlder();if(EZ.busy)paint()}
 let VIS=true,visDirty=false;   // false while the shell shows another page: the chart keeps its data and alerts but does not redraw
 function paint(){if(!VIS){visDirty=true;return}if(need)return;need=requestAnimationFrame(()=>{need=0;render();HIST.view()})}
 function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: resizing a canvas clears it
 let jmV=null,autoV=null,jmE=null,auE=null;
 function jumpBtn(){const v=K.length&amp;&amp;V.vr<K.length-1-V.n*.15?&quot;block&quot;:&quot;none&quot;;if(v!==jmV){jmV=v;(jmE||(jmE=$(&quot;jump&quot;))).style.display=v}}
-$(&quot;jump&quot;).onclick=()=>{V.vr=K.length-1+Math.round(V.n*.08);paint()};
-$(&quot;fit&quot;).onclick=()=>{fitView();paint()};
+$(&quot;jump&quot;).onclick=()=>goView(V.n,K.length-1+Math.round(V.n*.08));
+const fitGo=()=>{const a=V.n,b=V.vr;fitView();const n=V.n,v=V.vr;V.n=a;V.vr=b;goView(n,v)};$(&quot;fit&quot;).onclick=fitGo;
 $(&quot;auto&quot;).onclick=()=>{V.man=null;paint()};
 // the % / log / auto buttons under the price scale
 let scK=&quot;&quot;,scE=null;   // the scale buttons are only touched when something about them has changed
@@ -10232,13 +10271,13 @@ $(&quot;sc&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closes
 if(window.ResizeObserver){const ro=new ResizeObserver(es=>{const e=es[es.length-1],q=e.devicePixelContentBoxSize&amp;&amp;e.devicePixelContentBoxSize[0];if(q)box.__dp={d:window.devicePixelRatio||1,w:q.inlineSize,h:q.blockSize};size()});
  try{ro.observe(box,{box:&quot;device-pixel-content-box&quot;})}catch(e){ro.observe(box)}}else window.addEventListener(&quot;resize&quot;,size);
 cv.addEventListener(&quot;wheel&quot;,e=>{e.preventDefault();if(!K.length||!G.pw)return;const r=cv.getBoundingClientRect(),xf=Math.max(0,Math.min(1,(e.clientX-r.left)/G.pw));
- if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){V.vr+=(e.deltaX||e.deltaY)/G.pw*V.n}
- else{kinStop();const l=Math.log(1.0016)*e.deltaY*(e.deltaMode==1?33:1);if(soft()&amp;&amp;Math.abs(e.deltaY)>=40||zAcc){zAcc+=l;zXf=xf;if(!zR)zR=requestAnimationFrame(zStep);return}zApply(l,xf);return}clampView();paint()},{passive:false});
+ if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){const d=(e.deltaX||e.deltaY)*(e.deltaMode==1?33:1)/G.pw;if(soft()&amp;&amp;Math.abs(d*G.pw)>=40){if(kinR)kinStop();pAcc+=d;zGo();return}V.vr+=d*V.n}
+ else{if(kinR)kinStop();const l=Math.log(1.0016)*e.deltaY*(e.deltaMode==1?33:1);if(soft()&amp;&amp;Math.abs(e.deltaY)>=40||zAcc){zAcc+=l;zXf=xf;zGo();return}zApply(l,xf);paint();return}clampView();paint()},{passive:false});
 // ---- zoom and move buttons, and the keys (like TradingView): + and - zoom, the arrow keys move the chart, Home and End jump to the oldest and the newest candle
 let zT=0,tax=null;
-function zoomBy(f){if(!K.length||!G.pw)return;const L=K.length,n0=V.n,n1=Math.max(20,Math.min(n0*f,Math.max(40,L+60),6000));if(Math.abs(n1-n0)<1e-6)return;
- const an=V.vr>=L-1?1:.5,idx=V.vr-n0+an*n0;V.n=n1;V.vr=idx-an*n1+n1;clampView();paint()}   // the newest candle stays where it is; away from it the middle stays
-function moveBy(d){if(!K.length||!G.pw)return;V.vr+=d*V.n;clampView();paint()}
+function zoomBy(f){if(!K.length||!G.pw)return;const an=V.vr>=K.length-1?(K.length-.5-V.vr+V.n)/V.n:.5;   // the newest candle stays where it is; away from it the middle stays
+ if(soft()){if(kinR)kinStop();zAcc+=Math.log(f);zXf=an;zGo()}else{zApply(Math.log(f),an);paint()}}
+function moveBy(d){if(!K.length||!G.pw)return;if(soft()){if(kinR)kinStop();pAcc+=d;zGo();return}V.vr+=d*V.n;clampView();paint()}
 function zDo(a,rep){const st=rep?.93:.8;if(a==&quot;i&quot;)zoomBy(st);else if(a==&quot;o&quot;)zoomBy(1/st);else if(a==&quot;l&quot;)moveBy(rep?-.04:-.2);else if(a==&quot;r&quot;)moveBy(rep?.04:.2)}
 $(&quot;zb&quot;).addEventListener(&quot;pointerdown&quot;,e=>{const b=e.target.closest(&quot;button&quot;);if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.z;zDo(a,false);clearTimeout(zT);clearInterval(zT);
  zT=setTimeout(()=>{zT=setInterval(()=>zDo(a,true),45)},380);
@@ -10264,7 +10303,7 @@ function dvMove(cy){const D=DVD;if(!D)return;const dy=cy-D.y0,sb=IND.subs();if(M
  const q=Math.max(lo,Math.min(hi,dy));if(i==0)IND.setH(sb[0].id,(h[0]-q)/G.ph);else{IND.setH(sb[i-1].id,(h[i-1]+q)/G.ph);IND.setH(sb[i].id,(h[i]-q)/G.ph)}}
 function dvEnd(){if(DVD&amp;&amp;DVD.moved)IND.persist();DVD=null;G.dvd=null;paint()}
 cv.addEventListener(&quot;pointerdown&quot;,e=>{if(e.button>0)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
- kinStop();zAcc=0;cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,cx:x,cy:y,mode:&quot;pan&quot;});
+ kinStop();cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,cx:x,cy:y,mode:&quot;pan&quot;});
  if(e.pointerType!=&quot;mouse&quot;)lastTouch=Date.now();
  if(P.size==2){clearTimeout(LP);LPon=false;xhOff();DR.cancel();for(const o of P.values())o.mode=&quot;pinch&quot;;const [a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y);return}
  if(!K.length||!G.pw)return;
@@ -10292,7 +10331,7 @@ cv.addEventListener(&quot;pointermove&quot;,e=>{const r=cv.getBoundingClientRect
   P.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:&quot;pinch&quot;});if(P.size==2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0&amp;&amp;d>0){V.n*=pd/d;pd=d;clampView();paint()}}return}
  MS.x=x;MS.y=y;MS.mouse=e.pointerType==&quot;mouse&quot;;hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;const hk0=DR.hk(),dv0=G.dvh,busy=!G.sub1&amp;&amp;DR.move(e,x,y);G.dvh=dvAt(x,y,e.pointerType);
  cv.style.cursor=G.dvh>=0?&quot;ns-resize&quot;:G.sub1?&quot;crosshair&quot;:alHit(x,y,e.pointerType!=&quot;mouse&quot;)?&quot;pointer&quot;:x>=G.pw?&quot;ns-resize&quot;:(y>=G.ph&amp;&amp;y<=G.H&amp;&amp;!DR.st().busy)?&quot;ew-resize&quot;:(G.plus&amp;&amp;Math.hypot(x-G.plus.x,y-G.plus.y)<=10?&quot;pointer&quot;:DR.cursor());if(busy||DR.hk()!==hk0||G.dvh!==dv0)paint();else paintX()});
-const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;clearTimeout(LP);LPon=false;if(e.pointerType!=&quot;mouse&quot;)lastTouch=Date.now();if(e.pointerType==&quot;mouse&quot;)cv.style.cursor=DR.cursor();if(o&amp;&amp;o.mode==&quot;dv&quot;)dvEnd();if(o&amp;&amp;o.mode==&quot;pan&quot;&amp;&amp;e.type==&quot;pointerup&quot;&amp;&amp;e.pointerType!=&quot;mouse&quot;&amp;&amp;soft()&amp;&amp;!P.size&amp;&amp;performance.now()-(o.vt||0)<60&amp;&amp;Math.abs(o.v||0)>.25)kinGo(Math.max(-4,Math.min(4,o.v)));if(o&amp;&amp;o.mode==&quot;dr&quot;)DR.up(e);if(P.size==1)for(const q of P.values())q.mode=&quot;pinch&quot;};
+const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;clearTimeout(LP);LPon=false;if(e.pointerType!=&quot;mouse&quot;)lastTouch=Date.now();if(e.pointerType==&quot;mouse&quot;)cv.style.cursor=DR.cursor();if(o&amp;&amp;o.mode==&quot;dv&quot;)dvEnd();if(o&amp;&amp;o.mode==&quot;pan&quot;&amp;&amp;e.type==&quot;pointerup&quot;&amp;&amp;soft()&amp;&amp;!P.size&amp;&amp;performance.now()-(o.vt||0)<(e.pointerType==&quot;mouse&quot;?45:60)&amp;&amp;Math.abs(o.v||0)>.25)kinGo(Math.max(-4,Math.min(4,o.v)),e.pointerType==&quot;mouse&quot;?.9935:.9955);if(o&amp;&amp;o.mode==&quot;dr&quot;)DR.up(e);if(P.size==1)for(const q of P.values())q.mode=&quot;pinch&quot;};
 cv.addEventListener(&quot;pointerup&quot;,upf);cv.addEventListener(&quot;pointercancel&quot;,upf);
 cv.addEventListener(&quot;pointerleave&quot;,e=>{if(e.pointerType==&quot;mouse&quot;&amp;&amp;!P.size){MS.x=null;hov=-1;if(G.dvh>=0){G.dvh=-1;paint()}else paintX()}});
 let dbAt=0,tpA=null,mxSaid=0;
@@ -10303,7 +10342,7 @@ function dblAct(e){if(!K.length||Date.now()-dbAt<350)return;dbAt=Date.now();cons
  if(DR.dbl(x,y)||DR.st().tool!=&quot;cur&quot;)return;if(DR.hit(x,y)){const d=DR.selectAt(x,y);if(d&amp;&amp;!d.tmp)dsOpen(d.id,&quot;st&quot;);return}
  if(y>=G.ph)return;
  // only this chart, or all of them again. Without small charts a double-click resets the view, as before
- const sb=IND.subs();if(MX)MX=null;else if(!sb.length){fitView();paint();return}
+ const sb=IND.subs();if(MX)MX=null;else if(!sb.length){fitGo();return}
  else{MX=&quot;main&quot;;if(y>=G.pe){let a=G.pe;for(let i=0;i<sb.length;i++){a+=G.subHs[i];if(y<a){MX=sb[i].id;break}}}if(!mxSaid){mxSaid=1;toast(&quot;Only this chart is shown. Double-click it again to bring the others back.&quot;,4000)}}
  MS.x=null;paint()}
 cv.addEventListener(&quot;dblclick&quot;,dblAct);
@@ -10394,8 +10433,8 @@ document.addEventListener(&quot;keydown&quot;,e=>{if(document.getElementById(&qu
  else if(!m&amp;&amp;!e.altKey&amp;&amp;(k==&quot;ArrowUp&quot;||k==&quot;ArrowDown&quot;)&amp;&amp;(rpLast||!DR.st().sel)&amp;&amp;wlStep(k==&quot;ArrowUp&quot;?-1:1,e.repeat)){e.preventDefault()}
  else if(!m&amp;&amp;!e.altKey&amp;&amp;/^Arrow/.test(k)&amp;&amp;DR.nudge(k==&quot;ArrowLeft&quot;?-(e.shiftKey?10:1):k==&quot;ArrowRight&quot;?(e.shiftKey?10:1):0,k==&quot;ArrowUp&quot;?(e.shiftKey?10:1):k==&quot;ArrowDown&quot;?-(e.shiftKey?10:1):0)){e.preventDefault()}
  else if(!m&amp;&amp;!e.altKey&amp;&amp;(k==&quot;ArrowLeft&quot;||k==&quot;ArrowRight&quot;)&amp;&amp;K.length){e.preventDefault();moveBy((k==&quot;ArrowLeft&quot;?-1:1)*(e.shiftKey?.5:.1))}
- else if(!m&amp;&amp;!e.altKey&amp;&amp;k==&quot;Home&quot;&amp;&amp;K.length){e.preventDefault();V.vr=Math.min(V.n*.6,K.length-1);clampView();paint()}
- else if(!m&amp;&amp;!e.altKey&amp;&amp;k==&quot;End&quot;&amp;&amp;K.length){e.preventDefault();V.vr=K.length-1+UI.rb;clampView();paint()}
+ else if(!m&amp;&amp;!e.altKey&amp;&amp;k==&quot;Home&quot;&amp;&amp;K.length){e.preventDefault();goView(V.n,Math.min(V.n*.6,K.length-1))}
+ else if(!m&amp;&amp;!e.altKey&amp;&amp;k==&quot;End&quot;&amp;&amp;K.length){e.preventDefault();goView(V.n,K.length-1+UI.rb)}
  else if(m&amp;&amp;(k==&quot;z&quot;||k==&quot;Z&quot;)){e.preventDefault();e.shiftKey?DR.redo():DR.undo()}
  else if(m&amp;&amp;(k==&quot;y&quot;||k==&quot;Y&quot;)){e.preventDefault();DR.redo()}});
 // the favourites button floats over the top right corner on a wide screen, so the bar keeps room for it (the phone layout keeps it in the row)
