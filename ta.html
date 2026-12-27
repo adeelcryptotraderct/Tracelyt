@@ -509,7 +509,8 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
    <div class="sec">Show</div><div class="opts" id="aps"></div>
    <div style="margin-top:12px"><button class="chip" id="apr">Back to default</button></div>
   </div></div>
- <div id="rg"><button class="chip" data-rg="1D" title="Last day (5 minute candles)">1D</button><button class="chip" data-rg="5D" title="Last 5 days (30 minute candles)">5D</button><button class="chip" data-rg="1M" title="Last month (2 hour candles)">1M</button><button class="chip" data-rg="3M" title="Last 3 months (6 hour candles)">3M</button><button class="chip" data-rg="6M" title="Last 6 months (12 hour candles)">6M</button><button class="chip" data-rg="YTD" title="This year so far (daily candles)">YTD</button><button class="chip" data-rg="1Y" title="Last year (daily candles)">1Y</button><button class="chip" data-rg="5Y" title="Last 5 years (weekly candles)">5Y</button><button class="chip" data-rg="All" title="All the history (monthly candles)">All</button>
+ <div id="scd"></div>
+ <div id="rg"><button class="chip" id="scb" title="Write your own indicator or strategy, or paste one written in Pine Script">{ } Script Editor</button><button class="chip" data-rg="1D" title="Last day (5 minute candles)">1D</button><button class="chip" data-rg="5D" title="Last 5 days (30 minute candles)">5D</button><button class="chip" data-rg="1M" title="Last month (2 hour candles)">1M</button><button class="chip" data-rg="3M" title="Last 3 months (6 hour candles)">3M</button><button class="chip" data-rg="6M" title="Last 6 months (12 hour candles)">6M</button><button class="chip" data-rg="YTD" title="This year so far (daily candles)">YTD</button><button class="chip" data-rg="1Y" title="Last year (daily candles)">1Y</button><button class="chip" data-rg="5Y" title="Last 5 years (weekly candles)">5Y</button><button class="chip" data-rg="All" title="All the history (monthly candles)">All</button>
   <span class="gt"><span id="live"><i></i><span id="lt">connecting</span></span><span class="sc" id="sc"><button class="chip" data-sc="pct" title="Percent scale: 0% is the first candle on the screen">%</button><button class="chip" data-sc="log" title="Logarithmic price scale">log</button><button class="chip" data-sc="auto" title="Auto scale: the price scale fits the candles on the screen">auto</button></span><label for="gdt">Go to</label><input type="date" id="gdt" title="Pick a date and the chart jumps there"></span></div>
  </div>
  <div id="rp"><div class="tabs"><button data-rt="wl">Watchlist</button><button data-rt="ob">Objects</button><button data-rt="dt">Details</button></div><div id="rpc"></div></div>
@@ -700,10 +701,11 @@ function series(c,S,i0,i1,bw){const ct=AP.ct,L=S.length;
   if(ct=="hollow"&&up){c.fillStyle=AP.upB;if(bwD>=3&&hh>=3){R(x0,y0,bwD,1);R(x0,y0+hh-1,bwD,1);R(x0,y0+1,1,hh-2);R(x0+bwD-1,y0+1,1,hh-2)}else R(x0,y0,bwD,hh)}
   else{if(sb&&bwD>=5&&hh>=3){c.fillStyle=up?AP.upB:AP.dnB;R(x0,y0,bwD,hh);c.fillStyle=up?AP.up:AP.dn;R(x0+1,y0+1,bwD-2,hh-2)}else{c.fillStyle=up?AP.up:AP.dn;R(x0,y0,bwD,hh)}}};
  // zoomed far out (more than one candle in a pixel column): the candles of a column are joined into one (first open, highest high, lowest low, last close), so the picture stays clean and is quicker to draw
- const dense=bw*SX<1.6;let gx0=null,gh=0,gl=0,go=0,gc=0,gu=true;
+ const dense=bw*SX<1.6,BC=window.SCR?SCR.bars():null;let gx0=null,gh=0,gl=0,go=0,gc=0,gu=true;
  for(let i=i0;i<=i1;i++){const k=S[i];if(!k)continue;const xc=Math.round(gx(i)*SX),up=upOf(S,i),yh=Math.round(gy(k.h)*SY),yl=Math.round(gy(k.l)*SY),yo=Math.round(gy(k.o)*SY),yc=Math.round(gy(k.c)*SY);
   if(dense){if(gx0===xc){gh=Math.min(gh,yh);gl=Math.max(gl,yl);gc=yc;gu=UI.pc?up:gc<=go;continue}
    if(gx0!==null)one(gx0,gh,gl,go,gc,gu);gx0=xc;gh=yh;gl=yl;go=yo;gc=yc;gu=up;continue}
+  const bcl=BC&&BC(i);if(bcl){c.fillStyle=bcl;R(xc,yh,1,Math.max(1,yl-yh));if(ct=="bars"){R(xc-tickD,yo,tickD,1);R(xc+1,yc,tickD,1)}else R(xc-half,Math.min(yo,yc),bwD,Math.max(1,Math.abs(yo-yc)));continue}
   one(xc,yh,yl,yo,yc,up)}
  if(dense&&gx0!==null)one(gx0,gh,gl,go,gc,gu)}
 
@@ -775,7 +777,7 @@ function draw(cv){const c=cv.getContext("2d"),L=K.length;G.sx=cv.width/G.W;G.sy=
  if(volH){const vc=IND.volCols(),cu=hexA(vc[0],.42),cd=hexA(vc[1],.42),SXv=G.sx,SYv=G.sy,wv=candW(bw,SXv),hv=Math.floor((wv-1)/2),yb=Math.round(G.pe*SYv);
   for(let i=i0;i<=i1;i++){const k=K[i],h=vm?Math.round(k.v/vm*volH*SYv):0;if(h<1)continue;c.fillStyle=upOf(K,i)?cu:cd;c.fillRect((Math.round(gx(i)*SXv)-hv)/SXv,(yb-h)/SYv,wv/SXv,h/SYv)}}
  G.vm=vm;if(volH&&IND.drawVol)IND.drawVol(c,i0,i1);
- if(window.LIQ)LIQ.draw(c);   // the liquidation heatmap lies under the candles
+ if(window.SCR)SCR.back(c,i0,i1);if(window.LIQ)LIQ.draw(c);   // the liquidation heatmap lies under the candles
  // candles (clipped, so a price range set by hand never paints over the axis)
  c.save();c.beginPath();c.rect(0,0,G.pw,G.pp+6);c.clip();series(c,S,i0,i1,bw);
  for(const m of CMP){if(!m.cb)continue;c.beginPath();let pen=false;for(let i=Math.max(0,i0-1);i<=Math.min(L-1,i1+1);i++){const v=m.map.get(K[i].t);if(v==null){pen=false;continue}const x=gx(i),y=gy(G.base*v/m.cb);pen?c.lineTo(x,y):c.moveTo(x,y);pen=true}c.strokeStyle=m.col;c.lineWidth=1.8;c.lineJoin="round";c.stroke()}
@@ -823,7 +825,7 @@ function drawOver(ov){if(ov.width!==G.dw||ov.height!==G.dh){ov.width=G.dw;ov.hei
 // and the others get their own small chart under the price chart (RSI, MACD, Stochastic, ATR, OBV, ADX, CCI, Williams %R, MFI, ROC).
 // They are only numbers worked out from the candles. They are not signals. Your choices are saved in this browser (c.ind).
 const IND=(()=>{
-const GN={ov:"On the price chart",vol:"Volume (at the bottom of the price chart)",sub:"In a small chart under the prices",agg:"All exchanges together (small charts, crypto coins only)"};
+const GN={ov:"On the price chart",vol:"Volume (at the bottom of the price chart)",sub:"In a small chart under the prices",agg:"All exchanges together (small charts, crypto coins only)",pine:"My scripts"};
 const T={
  ma:{n:"MA",g:"ov",sub:0,p:[20],pn:["Period"],c:["#ffd166"]},
  ema:{n:"EMA",g:"ov",sub:0,p:[50],pn:["Period"],c:["#b388ff"]},
@@ -857,13 +859,22 @@ const T={
 const MAXI=12,MAXSUB=6,CYC=["#ffd166","#b388ff","#4cc9f0","#ff8a2a","#2fd18b","#ff5c6c","#e6ebf7","#7dd3fc"];
 let L=[],cb=()=>{},seq=0,ck="",R={};
 const lim=(t,i,v)=>{const q=(T[t].q||[])[i]||[1,500,0];v=+v;if(!isFinite(v))return T[t].p[i];const m=Math.pow(10,q[2]);return Math.max(q[0],Math.min(q[1],Math.round(v*m)/m))};
+// the scripts you wrote in the Script Editor: every saved script is one more kind of indicator. SCRS: [{id,n,src,ov,kind,v}]
+let SCRS=[];const px=s=>"px_"+s.id;
+function regScripts(){const a=ST("c.pine",[]);SCRS=(Array.isArray(a)?a:[]).filter(s=>s&&/^[a-z0-9]{4,16}$/.test(s.id)&&typeof s.src=="string").slice(0,60);for(const t in T)if(T[t].pine&&!SCRS.some(s=>px(s)==t))delete T[t];for(const s of SCRS)T[px(s)]={n:String(s.n||"Script").slice(0,60),g:"pine",sub:s.ov?0:1,pine:1,kind:s.kind,p:[],pn:[],c:[]}}
+regScripts();
+function setIn(id,k,v){const d=get(id);if(!d)return;d.in=Object.assign({},d.in);if(v===undefined)delete d.in[k];else d.in[k]=v;save();cb()}
+function setNm(id,v){const d=get(id);if(!d)return;if(v)delete d.nm;else d.nm=1;save();cb()}
+// a script was saved, renamed or deleted: its indicators on the chart follow
+function scripts(a){if(a){SV("c.pine",a);const n=L.length;regScripts();L=L.filter(d=>T[d.t]);let s=0;for(const d of L)if(d.on&&T[d.t].sub&&++s>MAXSUB)d.on=false;if(n!=L.length)MX=null;save();ck="";cb()}return SCRS}
 const label=d=>T[d.t].n+(d.p.length&&!T[d.t].liq?" "+d.p.join(" "):"");
 function norm(o){if(!o||!T[o.t])return null;const d=T[o.t],p=d.p.map((x,i)=>lim(o.t,i,Array.isArray(o.p)?o.p[i]:x));if(o.t=="macd"&&p[0]>=p[1])p[1]=p[0]+1;
  const r={id:String(o.id||("i"+(++seq)+Date.now().toString(36))),t:o.t,on:o.on!==false,p,c:d.c.map((x,i)=>HEXC.test((o.c||[])[i])?o.c[i]:x)};
  if(typeof o.h=="number"&&o.h>=.02&&o.h<=.7&&(d.sub||o.t=="vol"))r.h=Math.round(o.h*1e4)/1e4;   // the height you dragged it to: a share of the chart (small charts) or of the price chart (volume)
  if(d.agg||d.liq){if(Array.isArray(o.x)&&o.x.length)r.x=o.x.filter(e=>typeof e=="string"&&/^[a-z]{2,12}$/.test(e)).slice(0,20);if(o.u=="usd")r.u="usd"}
+ if(d.pine){if(o.in&&typeof o.in=="object"&&!Array.isArray(o.in)){r.in={};for(const k of Object.keys(o.in).slice(0,200))if(["number","string","boolean"].includes(typeof o.in[k]))r.in[k]=o.in[k]}if(o.nm)r.nm=1}
  return r}
-function setAll(a){let s=0;const q=(Array.isArray(a)?a:[]).map(norm).filter(Boolean);
+function setAll(a){regScripts();let s=0;const q=(Array.isArray(a)?a:[]).map(norm).filter(Boolean);
  if(q.some(x=>x.t=="volma")&&!q.some(x=>x.t=="vol"))q.unshift(norm({t:"vol"}));   // saved before Volume was an indicator: its Volume MA line needs the bars
  L=q.slice(0,MAXI).filter(x=>!T[x.t].sub||++s<=MAXSUB);ck=""}
 setAll(ST("c.ind",[]));
@@ -956,7 +967,7 @@ function band(c,u,l,i0,i1,col){const s=Math.max(0,i0-1),e=Math.min(Math.min(u.le
  const flush=()=>{if(run.length>1){c.beginPath();c.moveTo(gx(run[0]),gy(u[run[0]]));for(const i of run)c.lineTo(gx(i),gy(u[i]));for(let j=run.length-1;j>=0;j--)c.lineTo(gx(run[j]),gy(l[run[j]]));c.closePath();c.fillStyle=col;c.fill()}run=[]};
  for(let i=s;i<=e;i++){if(u[i]===u[i]&&l[i]===l[i])run.push(i);else flush()}flush()}
 function drawMain(c,i0,i1){calc();
- for(const d of L){if(!d.on||T[d.t].sub||T[d.t].vol||T[d.t].bars||T[d.t].liq)continue;const r=R[d.id];if(!r)continue;const a=r.L,t=d.t;
+ for(const d of L){if(d.on&&T[d.t].pine){SCR.drawMain(c,d,i0,i1);continue}if(!d.on||T[d.t].sub||T[d.t].vol||T[d.t].bars||T[d.t].liq)continue;const r=R[d.id];if(!r)continue;const a=r.L,t=d.t;
   if(t=="bb"||t=="kc"||t=="dc"){band(c,a[1],a[2],i0,i1,hexA(d.c[0],.07));path(c,a[1],i0,i1,d.c[0],1.2,gy);path(c,a[2],i0,i1,d.c[0],1.2,gy);path(c,a[0],i0,i1,d.c[0],1,gy,[4,4])}
   else if(t=="st"){path(c,a[0],i0,i1,d.c[0],1.8,gy);path(c,a[1],i0,i1,d.c[1],1.8,gy)}
   else if(t=="psar"){const s=Math.max(0,i0-1),e=Math.min(K.length-1,i1+1);for(let i=s;i<=e;i++){const v=a[0][i];if(v!==v)continue;c.fillStyle=r.bull[i]?AP.up:AP.dn;c.beginPath();c.arc(gx(i),gy(v),2.2,0,6.283);c.fill()}}
@@ -973,6 +984,7 @@ const nfi=v=>Math.abs(v)>=100?v.toFixed(2):Math.abs(v)>=1?v.toFixed(3):Math.abs(
 function drawSub(c,i0,i1,hi){calc();let n=0,acc=G.pe;
  for(const d of subs()){const h=G.subHs[n],ty=acc,sp=T[d.t],r=sp.agg?AGG.get(d):R[d.id];acc+=h;n++;
   if(sp.agg){const w=aggCols(d);c.save();c.beginPath();c.rect(0,ty,G.pw,h);c.clip();const m=r&&AGG.draw(c,d,r,ty,h,i0,i1,w[0],w[1]);if(!m){c.fillStyle=TH.mut;c.font="12px system-ui,-apple-system,Segoe UI,sans-serif";c.textAlign="center";c.fillText(AGG.why(d),G.pw/2,ty+h/2+8)}c.restore();if(m)AGG.axis(c,d,r,m,ty,h,w[0],w[1]);continue}
+  if(sp.pine){c.save();c.beginPath();c.rect(0,ty,G.pw,h);c.clip();const ax=SCR.drawSub(c,d,ty,h,i0,i1,hi);c.restore();if(ax)ax();continue}
   if(!r)continue;
   c.save();c.beginPath();c.rect(0,ty,G.pw,h);c.clip();
   c.font="11px system-ui,-apple-system,Segoe UI,sans-serif";c.textAlign="left";
@@ -993,7 +1005,7 @@ function drawSub(c,i0,i1,hi){calc();let n=0,acc=G.pe;
   c.restore();c.fillStyle=TH.mut;c.textAlign="left";for(const g of sp.gl||[])c.fillText(String(g),G.pw+6,map(g)+4)}}
 
 // ---- the numbers of one candle (the name of the indicator is in the list at the top left, or over its own small chart)
-function vals(d,i){if(T[d.t].liq)return LIQ.val(d);if(T[d.t].agg){const r=AGG.get(d);return r?AGG.vals(d,r,i):""}const r=R[d.id];if(!r)return"";const g=a=>a&&a[i]===a[i]?a[i]:null;
+function vals(d,i){if(T[d.t].pine)return SCR.vals(d,i);if(T[d.t].liq)return LIQ.val(d);if(T[d.t].agg){const r=AGG.get(d);return r?AGG.vals(d,r,i):""}const r=R[d.id];if(!r)return"";const g=a=>a&&a[i]===a[i]?a[i]:null;
  const vs=r.L.slice(0,d.t=="ichi"?2:99).map(g).filter(x=>x!=null);if(!vs.length)return"";
  const big=!T[d.t].sub||d.t=="macd"?vs.map(x=>T[d.t].sub?nfi(x):nf(x)):vs.map(x=>x.toFixed(2));
  if(d.t=="macd"){const q=g(r.h);if(q!=null)big.push(nfi(q))}
@@ -1005,7 +1017,7 @@ function text(i){calc();const o=[];
 // one row for every indicator: its name, colour, whether it is shown, its numbers for candle i, and (for a small chart) where that chart starts
 function rows(i){calc();let n=0,acc=G.pe;const pane={};
  for(const d of subs()){pane[d.id]=acc;acc+=G.subHs[n]||0;n++}
- return L.filter(d=>!MX||(MX=="main"?!(d.on&&T[d.t].sub):d.id==MX)).map(d=>({id:d.id,name:label(d),c:d.t=="vol"?volCols()[0]:T[d.t].agg||T[d.t].liq?TH.tx:d.c[0],on:d.on,sub:!!(d.on&&T[d.t].sub&&pane[d.id]!=null),ty:pane[d.id]||0,v:d.on?vals(d,i):""}))}
+ return L.filter(d=>!MX||(MX=="main"?!(d.on&&T[d.t].sub):d.id==MX)).map(d=>({id:d.id,name:label(d),c:d.t=="vol"?volCols()[0]:T[d.t].agg||T[d.t].liq||T[d.t].pine?TH.tx:d.c[0],on:d.on,sub:!!(d.on&&T[d.t].sub&&pane[d.id]!=null),ty:pane[d.id]||0,v:d.on?vals(d,i):""}))}
 
 // ---- changes made in the panel
 const nOv=()=>L.filter(x=>!T[x.t].sub).length;
@@ -1038,7 +1050,7 @@ function setP(id,i,v){const d=get(id);if(!d)return;d.p[i]=lim(d.t,i,v);if(d.t=="
 function setX(id,ex){const d=get(id);if(!d||!(T[d.t].agg||T[d.t].liq))return"";const all=T[d.t].liq?Object.keys(OX.NM):AGG.LS[AGG.KIND[d.t]];let x=(d.x||[]).filter(e=>all.includes(e));if(x.includes(ex))x=x.filter(e=>e!=ex);else{if(x.length>=all.length-1)return"At least one exchange has to stay on.";x.push(ex)}if(x.length)d.x=x;else delete d.x;save();ck="";cb();return""}
 function setU(id,u){const d=get(id);if(!d||!T[d.t].agg)return;if(u=="usd")d.u="usd";else delete d.u;save();ck="";cb()}
 function setC(id,i,v){const d=get(id);if(!d||!HEXC.test(v))return;d.c[i]=v;save();cb()}
-return{T,GN,label,list:()=>L,subs,subsAll,hasVol,volInd,volCols,aggCols,setX,setU,setH,resetH,persist:save,any:()=>L.some(x=>x.on&&!T[x.t].vol)||L.some(x=>x.on&&T[x.t].vol),drawMain,drawSub,drawVol,text,rows,add,remove,toggle,setP,setC,lim,setAll:a=>{setAll(a);save();cb()},on:f=>{cb=f}}})();
+return{T,GN,scripts,setIn,setNm,label,list:()=>L,subs,subsAll,hasVol,volInd,volCols,aggCols,setX,setU,setH,resetH,persist:save,any:()=>L.some(x=>x.on&&!T[x.t].vol)||L.some(x=>x.on&&T[x.t].vol),drawMain,drawSub,drawVol,text,rows,add,remove,toggle,setP,setC,lim,setAll:a=>{setAll(a);save();cb()},on:f=>{cb=f}}})();
 </script>
 <script>// Tracelyt Technical Analysis: more drawing tools. Each tool is a short description: how many points it has, how it is drawn and where a click counts as a hit.
 // chart-draw.js (DR) places the points, keeps them, moves them, saves them and calls draw() here. A point is {t: time, p: price}.
@@ -1595,7 +1607,7 @@ const HIST=(()=>{
   const h=me(),z=h.u[h.u.length-1],drag=ev.type=="input"||ev.type=="pointermove"||ev.type=="mousemove";if(a===b){if(!drag&&z&&z.key==k)z.o=0;return}
   if(z&&z.k=="p"&&z.key==k&&z.o){z.b=b;if(!drag)z.o=0;if(z.a===z.b)h.u.pop();sync();return}
   let l="chart settings";
-  if(k=="c.ind"){const A=js(a,[]),B=js(b,[]),x=B.find(q=>!A.some(w=>w.id==q.id)),y=A.find(q=>!B.some(w=>w.id==q.id)),c=x||y||B.find(q=>{const w=A.find(e=>e.id==q.id);return JSON.stringify(w)!=JSON.stringify(q)}),t=c?IND.T[c.t].n:"indicators";l=x&&y||Math.abs(A.length-B.length)>1?"indicators":(x?"add ":y?"remove ":"change ")+t}
+  if(k=="c.ind"){const A=js(a,[]),B=js(b,[]),x=B.find(q=>!A.some(w=>w.id==q.id)),y=A.find(q=>!B.some(w=>w.id==q.id)),c=x||y||B.find(q=>{const w=A.find(e=>e.id==q.id);return JSON.stringify(w)!=JSON.stringify(q)}),t=c?(IND.T[c.t]||{n:"script"}).n:"indicators";l=x&&y||Math.abs(A.length-B.length)>1?"indicators":(x?"add ":y?"remove ":"change ")+t}
   else if(k=="c.cmp")l="Compare";else if(k=="c.ap"){const A=js(a,{}),B=js(b,{});l=(A.ct||"candles")!=(B.ct||"candles")?"chart type":"chart colours"}
   push({k:"p",key:k,a,b,l,o:drag?1:0})}
  // ---- do it
@@ -2312,7 +2324,7 @@ function stClick(e){
  if(b.dataset.str){uiSet({});saveUI();AP=Object.assign({},AP0);apApply(1);uiApply();stOpen();toast("Settings are back to the default.");return}
  if(b.dataset.tps){const n=($("tpn").value||"").trim().slice(0,30),T=ST("c.tpl",{});if(!n){toast("Type a name for the template first.");return}
   if(!T[n]&&Object.keys(T).length>=20){toast("You can keep up to 20 templates.");return}
-  T[n]={ap:Object.assign({},AP),ui:JSON.parse(JSON.stringify(UI)),ind:IND.list().map(d=>({t:d.t,on:d.on,p:d.p.slice(),c:d.c.slice(),h:d.h,x:d.x,u:d.u}))};SV("c.tpl",T);stOpen();toast("Template saved: "+n);return}
+  T[n]={ap:Object.assign({},AP),ui:JSON.parse(JSON.stringify(UI)),ind:IND.list().map(d=>({t:d.t,on:d.on,p:d.p.slice(),c:d.c.slice(),h:d.h,x:d.x,u:d.u,in:d.in,nm:d.nm}))};SV("c.tpl",T);stOpen();toast("Template saved: "+n);return}
  if(b.dataset.tpa){tplApply(b.dataset.tpa);toast("Template used: "+b.dataset.tpa);return}
  if(b.dataset.tpd){const T=ST("c.tpl",{});delete T[b.dataset.tpd];SV("c.tpl",T);stOpen();return}}
 function stInput(e){
@@ -2761,21 +2773,21 @@ const $m=v=>v>=1e9?"$"+(v/1e9).toFixed(2)+"B":v>=1e6?"$"+(v/1e6).toFixed(1)+"M":
 function lqBody(d){const i=LIQ.info(),L=i&&i.L||[],x=d.x||[],s=L.filter(e=>!x.includes(e[0])).reduce((a,b)=>a+b[1],0);
  return row("Strength of the colours",`<input type="range" min="15" max="100" step="5" data-lqs="1" value="${d.p[0]}">`)+(L.length?`<div class="agl">${L.map(([e,v])=>`<button class="chip agx ${x.includes(e)?"":"on"}" data-agx="${e}"><i class="${x.includes(e)?"":"on"}"></i>${esc(OX.NM[e])} <small class="mut">${$m(v)}</small></button>`).join("")}</div><p class="note">${esc(i.C)}: ${L.filter(e=>!x.includes(e[0])).length} exchanges added up, ${$m(s)} of open positions now. Click an exchange to take it out or in.</p>`:`<p class="note">${esc(i&&i.msg||"Loading…")}</p>`)+`<p class="note">The brighter a line, the more futures positions could be liquidated at that price. Above the price: shorts, below it: longs. Where price has been, they are gone.</p><p class="note">This is an estimate: exchanges do not publish the liquidation prices of traders. It covers about the last 3 days on small time frames and up to 28 days on big ones. OKX, HTX, Kraken and Bitfinex are read every few hours; for the time since then we assume they moved like Binance. Price does not have to go to a bright line.</p>`}
 let lqK="";setInterval(()=>{if(!MDL||MDL.k!="in"||!INID)return;const d=IND.list().find(x=>x.id==INID);if(!d||d.t!="liq")return;const i=LIQ.info(),k=i?i.msg+i.L.map(e=>e[0]).join():"";if(k!=lqK){lqK=k;inOpen(INID)}},900);
-function inBody(d,t){const T=IND.T[d.t];if(T.liq)return lqBody(d);
+function inBody(d,t){const T=IND.T[d.t];if(T.pine)return SCE.inputs(d);if(T.liq)return lqBody(d);
  if(t=="in"&&T.agg){setTimeout(agSync,0);return row("Count in",`<span class="agu"><button class="chip ${d.u=="usd"?"":"on"}" data-agu="coin">Coins</button> <button class="chip ${d.u=="usd"?"on":""}" data-agu="usd">US dollars</button></span>`)+`<div class="agl">${agDot(d)}</div><div id="aginf"></div><p class="note">Click an exchange to switch it off or on. A green dot means its numbers are coming in.</p><p class="note">${AGNOTE[d.t]}</p>`}
  if(t=="in"){if(!T.p.length)return`<p class="note">${esc(T.n)} has no numbers to change.</p>`;
   return d.p.map((v,i)=>{const q=(T.q||[])[i]||[1,500,0];return row(T.pn[i],`<input type="number" data-ip="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`)}).join("")}
  const nm=ICN[d.t]||(d.c.length>1?d.c.map((x,i)=>"Line "+(i+1)):["Line colour"]),cols=d.t=="vol"?IND.volCols():T.agg?IND.aggCols(d):d.c;
  return nm.slice(0,d.c.length).map((n,i)=>row(n,`<input type="color" data-ic="${i}" value="${cols[i]}">`)).join("")+`<p class="note">These are only numbers worked out from the candles. They are not signals.</p>`}
 function inOpen(id,tab){const d=IND.list().find(x=>x.id==id);if(!d)return;INID=id;if(tab)INTAB=tab;
- const T=IND.T[d.t],tabs=T.liq?[["in","Inputs"]]:[["in","Inputs"],["st","Style"]];if(T.liq)INTAB="in";
+ const T=IND.T[d.t],tabs=T.liq||T.pine?[["in","Inputs"]]:[["in","Inputs"],["st","Style"]];if(T.liq||T.pine)INTAB="in";
  mdlShow(`<div class="mh"><b>${esc(IND.label(d))}</b><button class="chip" data-mx="1">Close</button></div><div class="mb"><div class="mt">${tabs.map(t=>`<button data-int="${t[0]}" class="${t[0]==INTAB?"on":""}">${t[1]}</button>`).join("")}</div><div class="mc">${inBody(d,INTAB)}</div></div><div class="mf"><span><button class="chip" data-inx="tog">${d.on?"Hide":"Show"}</button> <button class="chip del" data-inx="del">Remove</button></span><button class="chip on" data-mx="1">Done</button></div>`,"in")}
-function inClick(e){const b=e.target.closest("button");if(!b||!INID)return;const d=b.dataset;
+function inClick(e){const b=e.target.closest("button");if(!b||!INID)return;const d=b.dataset;if(d.pnx){SCE.inClick(INID,d.pnx);return}
  if(d.mx){mdlClose();return}
  if(d.int){INTAB=d.int;inOpen(INID);return}
  if(d.agx){const m=IND.setX(INID,d.agx);if(m)toast(m);inOpen(INID);return}if(d.agu){IND.setU(INID,d.agu);inOpen(INID);return}
  if(d.inx=="del"){IND.remove(INID);mdlClose()}else if(d.inx=="tog"){const m=IND.toggle(INID);if(m)toast(m);else inOpen(INID)}}
-function inInput(e){const i=e.target,id=INID,d=id&&IND.list().find(x=>x.id==id);if(!d)return;if(i.dataset.lqs){IND.setP(id,0,+i.value);return}
+function inInput(e){const i=e.target,id=INID,d=id&&IND.list().find(x=>x.id==id);if(!d)return;if(i.dataset.pin!=null){SCE.inSet(id,i);return}if(i.dataset.lqs){IND.setP(id,0,+i.value);return}
  if(i.dataset.ip!=null){if(e.type=="input"||i.value==="")return;const n=+i.dataset.ip;IND.setP(id,n,i.value);i.value=d.p[n];const h=$("mbx").querySelector(".mh b");if(h)h.textContent=IND.label(d)}
  else if(i.dataset.ic!=null){if(HEXC.test(i.value))IND.setC(id,+i.dataset.ic,i.value)}}
 
@@ -3409,6 +3421,784 @@ const why=d=>{if(sel.src=="idx")return"Works on coins only, not on the market ch
 const state=(d,ex)=>{const kind=KIND[d.t];if(d.t=="aspv"&&D&&D.v[ex])return"on";if(kind=="oi")return D&&D.oi[ex]&&D.oi[ex].size?"on":"wait";const k=kind+":"+ex;return D&&D.h[k]&&D.h[k].size||st[k]&&st[k].s=="on"?"on":st[k]?st[k].s:"wait"};
 return{NM,LS,KIND,isA,get,draw,axis,vals,count,state,info,why,sync,sh,_:()=>({D,st,LV,socks,X,put,CT})}})();
 </script>
+<script type="text/plain" id="sxsrc">// Tracelyt script engine: reads code written in the Pine Script(TM) language (version 5 and 6, and most of 4) and runs it on the candles of the chart.
+// Written from the public description of the language. Nothing of the script is ever run as JavaScript: it is turned into a tree and walked. It runs in a worker, so a slow script never holds up the page.
+const SX=(()=>{
+"use strict";
+class Err extends Error{constructor(m,l,c){super(m);this.line=l||0;this.col=c||0}}
+const isNa=v=>v===undefined||v===null||v!==v;
+// ================= words =================
+const KW=new Set("if else for while switch var varip import export type enum method and or not true false na in break continue".split(" "));
+function lex(src){const T=[],L=src.replace(/\r\n?/g,"\n").replace(/\u00a0/g," ").split("\n");let ver=0;const ind=[0];let dep=0,prev=null;
+ const push=(t,v,l,c)=>{prev={t,v,l,c};T.push(prev)};
+ const OPS=["=>",":=","==","!=","<=",">=","+=","-=","*=","/=","%=","?",":","+","-","*","/","%","<",">","=","(",")","[","]",",","."];
+ for(let li=0;li<L.length;li++){const s=L[li],ln=li+1;const vm=/^\s*\/\/\s*@version\s*=\s*(\d+)/.exec(s);if(vm&&!ver)ver=+vm[1];let i=0,w=0;while(i<s.length&&(s[i]==" "||s[i]=="\t")){w+=s[i]=="\t"?4-w%4:1;i++}
+  if(i>=s.length||s.startsWith("//",i))continue;
+  if(!dep){// a new line continues the one before when it is indented by something that is not a multiple of four, or when the line before cannot end there
+   const pt=prev&&prev.t=="op"&&/^(\?|:|,|\+|-|\*|\/|%|<|>|<=|>=|==|!=|=|:=|\+=|-=|\*=|\/=)$/.test(prev.v)||prev&&prev.t=="kw"&&/^(and|or|not)$/.test(prev.v),st=/^(\?|:(?!=)|and\b|or\b|\+(?!=)|\*(?!=)|\/(?![\/=])|==|!=|<=?|>=?)/.test(s.slice(i));
+   if(prev&&w>0&&(w%4!=0||pt||st)||prev&&pt&&w>0){}
+   else{if(prev)push("nl","",ln,1);if(w>ind[ind.length-1]){ind.push(w);push("in","",ln,1)}else while(w<ind[ind.length-1]){ind.pop();push("de","",ln,1);if(w>ind[ind.length-1]){ind.push(w);break}}}}
+  while(i<s.length){const ch=s[i],c=i+1;if(ch==" "||ch=="\t"){i++;continue}if(ch=="/"&&s[i+1]=="/")break;
+   if(ch=='"'||ch=="'"){let j=i+1,o="";for(;;){if(j>=s.length)throw new Err("This text has no closing "+(ch=='"'?"quote (\")":"quote (')"),ln,c);if(s[j]=="\\"&&j+1<s.length){const n=s[j+1];o+=n=="n"?"\n":n=="t"?"\t":n;j+=2;continue}if(s[j]==ch)break;o+=s[j++]}push("str",o,ln,c);i=j+1;continue}
+   if(ch=="#"){const m=/^#([0-9a-fA-F]{8}|[0-9a-fA-F]{6})/.exec(s.slice(i));if(!m)throw new Err("Not a colour. Write it like #ff8800",ln,c);push("col",m[0].toLowerCase(),ln,c);i+=m[0].length;continue}
+   if(/[0-9]/.test(ch)||ch=="."&&/[0-9]/.test(s[i+1]||"")){const m=/^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(s.slice(i));push("num",+m[0],ln,c);prev.f=/[.eE]/.test(m[0]);i+=m[0].length;continue}
+   if(/[A-Za-z_]/.test(ch)){const m=/^[A-Za-z_][A-Za-z0-9_]*/.exec(s.slice(i))[0];push(KW.has(m)?"kw":"id",m,ln,c);i+=m.length;continue}
+   const op=OPS.find(o=>s.startsWith(o,i));if(!op)throw new Err("Unexpected character: "+ch,ln,c);if(op=="("||op=="[")dep++;if(op==")"||op=="]")dep=Math.max(0,dep-1);push("op",op,ln,c);i+=op.length}}
+ if(prev)push("nl","",L.length,1);while(ind.length>1){ind.pop();push("de","",L.length,1)}push("eof","",L.length,1);return{T,ver}}
+// ================= sentences =================
+const TYP=new Set("int float bool string color line label box table linefill polyline series simple const array map matrix".split(" "));
+function parse(src){const{T,ver}=lex(src);let p=0;const pk=(k=0)=>T[Math.min(p+k,T.length-1)],is=(t,v,k=0)=>{const x=pk(k);return x.t==t&&(v===undefined||x.v===v)},op=(v,k)=>is("op",v,k),kw=(v,k)=>is("kw",v,k);
+ const say=x=>x.t=="eof"||x.t=="nl"?"the end of the line":x.t=="in"?"an indented line":x.t=="de"?"a line that is indented less":"'"+x.v+"'",bad=(m,x=pk())=>{throw new Err(m||"Did not expect "+say(x)+" here",x.l,x.c)};
+ const eat=(t,v)=>{if(!is(t,v))bad("Expected "+(v?"'"+v+"'":t=="id"?"a name":"something else")+", found "+say(pk()));return T[p++]};const skipNl=()=>{while(is("nl"))p++};
+ const N=(k,x,o)=>Object.assign({k,l:x.l,c:x.c},o);
+ function block(){// after "=>" or a condition: one line, or indented lines
+  if(is("nl")){p++;skipNl();if(!is("in"))bad("The lines that belong to this must be indented by 4 spaces");p++;const o=[];skipNl();while(!is("de")&&!is("eof")){stmts(o);skipNl()}if(is("de"))p++;return o}
+  const o=[];stmts(o);return o}
+ function stmts(o){o.push(stmt());while(op(",")){p++;o.push(stmt())}if(is("nl"))p++;else if(!is("de")&&!is("eof")&&!endsBlock)bad();endsBlock=false}
+ let endsBlock=false;
+ // [mode] [type] name =    : gives the number of words the type takes, or -1 when this is not a declaration
+ function typeLen(k){let j=k;if(!is("id",undefined,j))return -1;j++;while(op(".",j)&&is("id",undefined,j+1))j+=2;if(op("<",j)){let d=0,q=j;for(;q<j+24;q++){if(op("<",q))d++;else if(op(">",q)){d--;if(!d){q++;break}}else if(!(is("id",undefined,q)||op(",",q)||op(".",q)))return -1}if(d)return -1;j=q}while(op("[",j)&&op("]",j+1))j+=2;return j-k}
+ function decl(){const s=pk();let mode="",j=0;if(kw("var")||kw("varip")){mode=s.v;j=1}while(is("id",undefined,j)&&/^(series|simple|const|input)$/.test(pk(j).v)&&is("id",undefined,j+1))j++;
+  if(is("id",undefined,j)&&op("=",j+1)){p+=j;const n=eat("id");p++;return N("decl",n,{mode,n:n.v,e:rhs(),ty:null})}
+  const tl=typeLen(j);if(tl>0&&is("id",undefined,j+tl)&&op("=",j+tl+1)){const ty=pk(j).v;p+=j+tl;const n=eat("id");p++;return N("decl",n,{mode,n:n.v,e:rhs(),ty})}
+  if(mode)bad("After "+mode+" a name and = are expected",pk(1));return null}
+ function rhs(){return expr0()}
+ function expr0(){if(kw("if"))return ifx();if(kw("switch"))return swx();if(kw("for"))return forx();if(kw("while"))return whx();return expr()}
+ function ifx(){const s=eat("kw","if"),c=expr(),a=block();let b=null;const q=p;skipNl();if(kw("else")){p++;if(kw("if")){const z=pk();b=[N("ex",z,{e:ifx()})]}else b=block()}else p=q;endsBlock=true;return N("if",s,{q:c,a,b})}
+ function swx(){const s=eat("kw","switch");let on=null;if(!is("nl"))on=expr();eat("nl");skipNl();if(!is("in"))bad("The cases of a switch must be indented by 4 spaces");p++;const cs=[];let df=null;skipNl();while(!is("de")&&!is("eof")){if(op("=>")){p++;df=block()}else{const c=expr();eat("op","=>");cs.push([c,block()])}endsBlock=false;skipNl()}if(is("de"))p++;endsBlock=true;return N("switch",s,{on,cs,df})}
+ function forx(){const s=eat("kw","for");if(op("[")){p++;const a=eat("id").v;eat("op",",");const b=eat("id").v;eat("op","]");eat("kw","in");const e=expr(),bd=block();endsBlock=true;return N("forin",s,{i:a,v:b,e,b:bd})}
+  if(is("id",undefined,0)&&!op("=",1)&&kw("in",1)){const v=eat("id").v;p++;const e=expr(),bd=block();endsBlock=true;return N("forin",s,{i:null,v,e,b:bd})}
+  if(is("id")&&is("id",undefined,1)&&!op("=",1))p++;const n=eat("id").v;eat("op","=");const a=expr();eat("id","to");const b=expr();let st=null;if(is("id","by")){p++;st=expr()}const bd=block();endsBlock=true;return N("for",s,{n,a,to:b,by:st,b:bd})}
+ function whx(){const s=eat("kw","while"),c=expr(),b=block();endsBlock=true;return N("while",s,{q:c,b})}
+ function params(){eat("op","(");const o=[];while(!op(")")){while(is("id")&&/^(series|simple|const)$/.test(pk().v)&&is("id",undefined,1))p++;let ty=null;const tl=typeLen(0);if(tl>0&&is("id",undefined,tl)){ty=pk().v;p+=tl}const n=eat("id");let d=null;if(op("=")){p++;d=expr()}o.push({n:n.v,d,ty,l:n.l});if(op(","))p++;else break}eat("op",")");return o}
+ function isFn(k){if(!is("id",undefined,k)||!op("(",k+1))return false;let d=0,j=k+1;for(;j<k+400;j++){if(op("(",j)||op("[",j))d++;else if(op(")",j)||op("]",j)){d--;if(!d)break}else if(is("eof",undefined,j))return false}return op("=>",j+1)}
+ function stmt(){const s=pk();
+  if(kw("import"))bad("Scripts that use a library (import) cannot run here: the library is only on TradingView");
+  if(kw("export"))p++;
+  if(kw("type")){p++;const n=eat("id").v;eat("nl");skipNl();if(!is("in"))bad("The fields of a type must be indented by 4 spaces");p++;const f=[];while(!is("de")&&!is("eof")){if(kw("varip"))p++;const tl=typeLen(0);let ty="";if(tl>0&&is("id",undefined,tl)){ty=pk().v;p+=tl}const m=eat("id").v;let d=null;if(op("=")){p++;d=expr()}f.push({n:m,d,ty});skipNl()}if(is("de"))p++;endsBlock=true;return N("type",s,{n,f})}
+  if(kw("enum")){p++;const n=eat("id").v;eat("nl");skipNl();if(!is("in"))bad("The names of an enum must be indented by 4 spaces");p++;const f=[];while(!is("de")&&!is("eof")){const m=eat("id").v;let t=m;if(op("=")){p++;t=eat("str").v}f.push([m,t]);skipNl()}if(is("de"))p++;endsBlock=true;return N("enum",s,{n,f})}
+  let me=false;if(kw("method")){p++;me=true}
+  if(me||isFn(0)){const n=eat("id"),ps=params();eat("op","=>");const b=block();endsBlock=T[p-1].t=="nl"||T[p-1].t=="de";return N("fn",n,{n:n.v,ps,b,me})}
+  if(kw("break")||kw("continue")){p++;return N(s.v,s,{})}
+  if(kw("if")||kw("switch")||kw("for")||kw("while"))return N("ex",s,{e:expr0()});
+  if(op("[")){let j=1,ok=true;while(!op("]",j)){if(!is("id",undefined,j)){ok=false;break}j++;if(op(",",j))j++}if(ok&&op("=",j+1)){p++;const n=[];while(!op("]")){n.push(eat("id").v);if(op(","))p++}p+=2;return N("tup",s,{n,e:rhs()})}}
+  const d=decl();if(d)return d;
+  const e=expr();if(op(":=")||op("+=")||op("-=")||op("*=")||op("/=")||op("%=")){const o=T[p++];if(e.k!="id"&&e.k!="mem")bad("Only a variable or a field can get a new value",o);let v=rhs();if(o.v!=":=")v=N("bin",o,{o:o.v[0],a:e,b:v});return N("set",o,{to:e,e:v})}
+  if(op("="))bad(e.k=="id"?"Did not understand this line":"'=' is not possible here");return N("ex",s,{e})}
+ function expr(){const c=or_();if(op("?")){const s=T[p++],a=expr0();eat("op",":");const b=expr0();return N("tern",s,{q:c,a,b})}return c}
+ const bin=(next,test)=>()=>{let a=next();for(;;){const x=pk();if(!test(x))return a;p++;a=N("bin",x,{o:x.v,a,b:next()})}};
+ const un=()=>{const x=pk();if(kw("not")||op("-")||op("+")){p++;return N("un",x,{o:x.v,a:un()})}return post()};
+ const ops=(...v)=>x=>x.t=="op"&&v.includes(x.v),mu=bin(un,ops("*","/","%")),ad=bin(mu,ops("+","-")),cm=bin(ad,ops("<",">","<=",">=")),eq=bin(cm,ops("==","!=")),an=bin(eq,x=>x.t=="kw"&&x.v=="and"),or_=bin(an,x=>x.t=="kw"&&x.v=="or");
+ function args(){eat("op","(");const o=[];while(!op(")")){if((is("id")||is("kw"))&&op("=",1)){const n=T[p++].v;p++;o.push({n,e:expr0()})}else o.push({n:null,e:expr0()});if(op(","))p++;else break}eat("op",")");return o}
+ function post(){let e=prim();for(;;){const x=pk();if(op(".")){p++;const n=T[p++];if(n.t!="id"&&n.t!="kw")bad("A name is expected after the dot",n);e=N("mem",n,{o:e,n:n.v})}
+   else if(op("(")){e=N("call",x,{f:e,a:args()});e.l=e.f.l;e.c=e.f.c}
+   else if(op("[")){p++;const i=expr();eat("op","]");e=N("ix",x,{o:e,i})}
+   else if(op("<")&&(e.k=="mem"&&/^new/.test(e.n)||e.k=="id"&&false)){let j=1,d=1;while(d&&j<30){if(op("<",j))d++;if(op(">",j))d--;j++}if(!d&&op("(",j)){e.g=pk(1).v;p+=j}else return e}
+   else return e}}
+ function prim(){const x=pk();if(x.t=="num"){p++;return N("num",x,{v:x.v})}if(x.t=="str"){p++;return N("str",x,{v:x.v})}if(x.t=="col"){p++;return N("str",x,{v:x.v.length==7?x.v+"ff":x.v})}
+  if(kw("true")||kw("false")){p++;return N("num",x,{v:x.v=="true"})}if(kw("na")){p++;return N("id",x,{n:"na"})}if(x.t=="id"){p++;return N("id",x,{n:x.v})}if(kw("type")){p++;return N("id",x,{n:"type"})}
+  if(op("(")){p++;const e=expr0();eat("op",")");return e}if(op("[")){p++;const o=[];while(!op("]")){o.push(expr());if(op(","))p++;else break}eat("op","]");return N("tupx",x,{a:o})}
+  if(kw("if")||kw("switch"))return expr0();return bad()}
+ const out=[];skipNl();while(!is("eof")){if(is("de")||is("in"))bad(is("in")?"This line is indented, but nothing before it opens a block":undefined);stmts(out);skipNl()}return{ver:ver||(/\bstudy\s*\(/.test(src)?4:5),body:out}}
+// ================= colours =================
+const COL={aqua:"#00bcd4",black:"#363a45",blue:"#2962ff",fuchsia:"#e040fb",gray:"#787b86",green:"#4caf50",lime:"#00e676",maroon:"#880e4f",navy:"#311b92",olive:"#808000",orange:"#ff9800",purple:"#9c27b0",red:"#f23645",silver:"#b2b5be",teal:"#089981",white:"#ffffff",yellow:"#fdd835"};
+const hx=v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0"),RGB=c=>[1,3,5,7].map(i=>parseInt(c.slice(i,i+2)||"ff",16)),alpha=(c,t)=>isNa(c)?NaN:c.slice(0,7)+hx(255*(1-Math.max(0,Math.min(100,+t||0))/100));
+const MKC=(r,g,b,t)=>[r,g,b].some(isNa)?NaN:"#"+hx(r)+hx(g)+hx(b)+hx(255*(1-(+t||0)/100));
+// ================= kinds of values =================
+class Tup{constructor(a){this.a=a}}
+class PMap{constructor(){this.m=new Map()}}
+class Obj{constructor(t,f){this.T=t;this.f=f}}
+class Draw{constructor(k,o){this.k=k;Object.assign(this,o)}}
+class Mat{constructor(r,c,v){this.r=Array.from({length:r},()=>new Array(c).fill(v))}}
+const num=v=>v===true?1:v===false?0:typeof v=="number"?v:isNa(v)?NaN:+v,I=v=>Math.trunc(num(v)),truth=v=>!isNa(v)&&v!==false&&v!==0;
+// ================= time =================
+const TZC={};function tzOff(tz,t){if(!tz||tz=="UTC"||tz=="GMT"||/^Etc\/UTC$/.test(tz))return 0;const m=/^(?:GMT|UTC)([+-])(\d{1,2}):?(\d\d)?$/.exec(tz);if(m)return(m[1]=="-"?-1:1)*(+m[2]*36e5+(+m[3]||0)*6e4);const k=tz+Math.floor(t/36e5);if(k in TZC)return TZC[k];try{const f=TZC["f"+tz]||(TZC["f"+tz]=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"})),o={};for(const x of f.formatToParts(t))o[x.type]=+x.value;const h=Math.floor(t/6e4)*6e4;return TZC[k]=Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute)-h}catch(e){throw new Err("Unknown time zone: "+tz)}}
+const dt=(t,tz)=>new Date(t+tzOff(tz,t)),stamp=(tz,y,mo,d,h,mi,s)=>{const u=Date.UTC(y,mo-1,d,h||0,mi||0,s||0);return u-tzOff(tz,u-tzOff(tz,u))};
+const DT={year:(d)=>d.getUTCFullYear(),month:d=>d.getUTCMonth()+1,dayofmonth:d=>d.getUTCDate(),dayofweek:d=>d.getUTCDay()+1,hour:d=>d.getUTCHours(),minute:d=>d.getUTCMinutes(),second:d=>d.getUTCSeconds(),weekofyear:d=>{const x=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));x.setUTCDate(x.getUTCDate()+4-(x.getUTCDay()||7));return Math.ceil(((x-Date.UTC(x.getUTCFullYear(),0,1))/864e5+1)/7)}};
+const tfSec=tf=>{tf=String(tf);const m=/^(\d*)([SDWM]?)$/.exec(tf);if(!m)return NaN;const n=+m[1]||1;return m[2]=="S"?n:m[2]=="D"?n*86400:m[2]=="W"?n*604800:m[2]=="M"?n*2592e3:n*60};
+const tfOpen=(t,tf)=>{const m=/^(\d*)([SDWM]?)$/.exec(String(tf));if(!m)return NaN;const n=+m[1]||1;if(m[2]=="M"){const d=new Date(t),q=d.getUTCFullYear()*12+d.getUTCMonth(),z=Math.floor(q/n)*n;return Date.UTC(Math.floor(z/12),z%12,1)}if(m[2]=="W"){const w=n*6048e5;return Math.floor((t-3456e5)/w)*w+3456e5}const s=tfSec(tf)*1e3;return Math.floor(t/s)*s};
+function inSess(t,ss,tz){const m=/^(\d{4})-(\d{4})(?::([1-7]+))?/.exec(ss||"");if(!m)return true;const d=dt(t,tz),q=d.getUTCHours()*60+d.getUTCMinutes(),a=+m[1].slice(0,2)*60+ +m[1].slice(2),b=+m[2].slice(0,2)*60+ +m[2].slice(2),dy=m[3]||"1234567",w=d.getUTCDay()+1;if(a<b)return q>=a&&q<b&&dy.includes(w);if(a==b)return dy.includes(w);return q>=a&&dy.includes(w)||q<b&&dy.includes(w==1?7:w-1)}
+const fmtD=(t,f,tz)=>{const d=dt(t,tz),z=(n,w=2)=>String(n).padStart(w,"0"),MN="January February March April May June July August September October November December".split(" "),DN="Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" "),h=d.getUTCHours();return String(f||"yyyy-MM-dd'T'HH:mm:ssZ").replace(/'([^']*)'|y+|M+|d+|H+|h+|m+|s+|S+|a|E+|Z/g,(x,q)=>{if(q!==undefined)return q;switch(x[0]){case"y":return x.length==2?z(d.getUTCFullYear()%100):d.getUTCFullYear();case"M":return x.length>3?MN[d.getUTCMonth()]:x.length==3?MN[d.getUTCMonth()].slice(0,3):x.length==2?z(d.getUTCMonth()+1):d.getUTCMonth()+1;case"d":return x.length==2?z(d.getUTCDate()):d.getUTCDate();case"H":return x.length==2?z(h):h;case"h":return x.length==2?z(h%12||12):h%12||12;case"m":return x.length==2?z(d.getUTCMinutes()):d.getUTCMinutes();case"s":return x.length==2?z(d.getUTCSeconds()):d.getUTCSeconds();case"S":return z(d.getUTCMilliseconds(),3);case"a":return h<12?"AM":"PM";case"E":return x.length>3?DN[d.getUTCDay()]:DN[d.getUTCDay()].slice(0,3);case"Z":return"+0000"}return x})};
+const grp=s=>{const[a,b]=s.split(".");return a.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(b!==undefined?"."+b:"")};
+function fmtN(v,f,R){if(isNa(v))return"NaN";if(f==null)return typeof v=="number"&&!Number.isInteger(v)?String(+v.toPrecision(Math.max(6,Math.min(15,Math.ceil(Math.log10(Math.abs(v)||1))+10)))):String(v);if(f=="format.mintick")return v.toFixed(R.dec);if(f=="format.percent")return v.toFixed(2)+"%";if(f=="format.volume"){const a=Math.abs(v);return a>=1e9?(v/1e9).toFixed(3)+"B":a>=1e6?(v/1e6).toFixed(3)+"M":a>=1e3?(v/1e3).toFixed(3)+"K":String(+v.toFixed(3))}
+ const m=/^([^#0.,%]*)([#0.,]+)(%?)(.*)$/.exec(String(f));if(!m)return String(v);const pct=m[3]=="%",x=pct?v*100:v,[ip,dp=""]=m[2].split("."),mn=(dp.match(/0/g)||[]).length,mi=(ip.match(/0/g)||[]).length;let s=Math.abs(x).toFixed(Math.min(20,dp.length));if(dp.length>mn){let[a,b]=s.split(".");while(b&&b.length>mn&&b.endsWith("0"))b=b.slice(0,-1);s=b?a+"."+b:a}let[a,b]=s.split(".");a=a.replace(/^0+(?=\d)/,"").padStart(mi,"0");if(!mi&&a=="0"&&b)a="";s=a+(b!==undefined?"."+b:"");if(ip.includes(","))s=grp(s);return m[1]+(x<0&&+s.replace(/,/g,"")!=0?"-":"")+s+m[3]+m[4]}
+const toS=(v,f,R)=>isNa(v)?"NaN":typeof v=="number"?fmtN(v,f,R):typeof v=="boolean"?String(v):Array.isArray(v)?"["+v.map(x=>toS(x,f,R)).join(", ")+"]":v instanceof Draw?v.k:v instanceof Obj?v.T.n:String(v);
+// ================= built-in functions =================
+// B[name]={p: names of the arguments, f(state, values, R)}. state: one object for each place in the script that calls it, kept from candle to candle
+const B={},def=(n,p,f)=>{for(const x of n.split(" "))B[x]={p:p?p.split(" "):[],f}};
+const buf=(S,v)=>{const a=S.b||(S.b=[]);return a},put=(S,k,v,i)=>{const a=S[k]||(S[k]=[]);a[i]=num(v);return a};
+const len=(v,n="length")=>{const l=Math.floor(num(v));if(!(l>=1))throw new Err("The "+n+" must be 1 or more (it is "+(isNa(v)?"na":v)+")");return l};
+// the last n values without gaps; null when there are not enough
+const win=(a,i,n)=>{if(i<n-1)return null;const o=new Array(n);for(let k=0;k<n;k++){const v=a[i-k];if(v===undefined||v!==v)return null;o[k]=v}return o};   // o[0]: newest
+const avg=w=>{let s=0;for(const v of w)s+=v;return s/w.length};
+const smaS=(S,v,n,i)=>{v=num(v);const a=put(S,"a",v,i);if(S.n!==n||S.li!==i-1){S.n=n;S.s=0;S.c=0;for(let k=Math.max(0,i-n+1);k<i;k++){const x=a[k];if(x===x&&x!==undefined){S.s+=x;S.c++}}}else if(i>=n){const x=a[i-n];if(x===x&&x!==undefined){S.s-=x;S.c--}}if(v===v){S.s+=v;S.c++}S.li=i;if((i&255)==0){S.s=0;S.c=0;for(let k=Math.max(0,i-n+1);k<=i;k++){const x=a[k];if(x===x&&x!==undefined){S.s+=x;S.c++}}}return S.c==n?S.s/n:NaN};
+const emaS=(S,v,n,k)=>{v=num(v);if(v!==v)return S.v===undefined?NaN:S.v;if(S.v===undefined){S.s=(S.s||0)+v;S.c=(S.c||0)+1;if(S.c<n)return NaN;return S.v=S.s/n}return S.v=S.v+k*(v-S.v)};
+const sub=(S,k)=>S[k]||(S[k]={});
+def("ta.sma","source length",(S,[s,l],R)=>smaS(S,s,len(l),R.i));
+def("ta.ema","source length",(S,[s,l])=>{l=len(l);return emaS(S,s,l,2/(l+1))});
+def("ta.rma","source length",(S,[s,l])=>{l=len(l);return emaS(S,s,l,1/l)});
+def("ta.wma","source length",(S,[s,l],R)=>{l=len(l);const w=win(put(S,"a",s,R.i),R.i,l);if(!w)return NaN;let o=0;for(let k=0;k<l;k++)o+=w[k]*(l-k);return o/(l*(l+1)/2)});
+def("ta.vwma","source length",(S,[s,l],R)=>{const a=smaS(sub(S,"x"),num(s)*R.V[R.i],len(l),R.i),b=smaS(sub(S,"y"),R.V[R.i],len(l),R.i);return a/b});
+def("ta.hma","source length",(S,[s,l],R)=>{l=len(l);const h=Math.max(1,Math.floor(l/2)),q=Math.max(1,Math.floor(Math.sqrt(l))),W=B["ta.wma"].f;return W(sub(S,"c"),[2*W(sub(S,"x"),[s,h],R)-W(sub(S,"y"),[s,l],R),q],R)});
+def("ta.swma","source",(S,[s],R)=>{const w=win(put(S,"a",s,R.i),R.i,4);return w?w[0]/6+w[1]/3+w[2]/3+w[3]/6:NaN});
+def("ta.alma","series length offset sigma floor",(S,[s,l,o,g,fl],R)=>{l=len(l);const w=win(put(S,"a",s,R.i),R.i,l);if(!w)return NaN;let m=o*(l-1);if(fl)m=Math.floor(m);const z=l/g;let a=0,b=0;for(let k=0;k<l;k++){const q=Math.exp(-((k-m)**2)/(2*z*z));a+=w[l-1-k]*q;b+=q}return a/b});
+def("ta.linreg","source length offset",(S,[s,l,o],R)=>{l=len(l);const w=win(put(S,"a",s,R.i),R.i,l);if(!w)return NaN;let sx=0,sy=0,xy=0,xx=0;for(let k=0;k<l;k++){const y=w[l-1-k];sx+=k;sy+=y;xy+=k*y;xx+=k*k}const b=l==1?0:(l*xy-sx*sy)/(l*xx-sx*sx),a=(sy-b*sx)/l;return a+b*(l-1-(num(o)||0))});
+const vari=(w,bi)=>{const m=avg(w);let s=0;for(const v of w)s+=(v-m)**2;return s/(bi===false?w.length-1:w.length)};
+def("ta.variance","source length biased",(S,[s,l,b],R)=>{const w=win(put(S,"a",s,R.i),R.i,len(l));return w?vari(w,b):NaN});
+def("ta.stdev","source length biased",(S,[s,l,b],R)=>{const w=win(put(S,"a",s,R.i),R.i,len(l));return w?Math.sqrt(vari(w,b)):NaN});
+def("ta.dev","source length",(S,[s,l],R)=>{const w=win(put(S,"a",s,R.i),R.i,len(l));if(!w)return NaN;const m=avg(w);let d=0;for(const v of w)d+=Math.abs(v-m);return d/w.length});
+def("ta.median","source length",(S,[s,l],R)=>{const w=win(put(S,"a",s,R.i),R.i,len(l));return w?med(w):NaN});const med=w=>{const q=w.slice().sort((a,b)=>a-b),n=q.length;return n%2?q[(n-1)/2]:(q[n/2-1]+q[n/2])/2};
+def("ta.mode","source length",(S,[s,l],R)=>{const w=win(put(S,"a",s,R.i),R.i,len(l));return w?modeOf(w):NaN});const modeOf=w=>{const m=new Map();for(const v of w)m.set(v,(m.get(v)||0)+1);let b=NaN,c=0;for(const[v,n]of m)if(n>c||n==c&&v<b){b=v;c=n}return b};
+const ext=(sg,bars)=>(S,a,R)=>{let s,l;if(a[1]===undefined){l=a[0];s=sg>0?R.H[R.i]:R.L[R.i]}else[s,l]=a;l=len(l);const x=put(S,"a",s,R.i);let b=NaN,j=0;for(let k=0;k<l&&k<=R.i;k++){const v=x[R.i-k];if(v===v&&v!==undefined&&(b!==b||(v-b)*sg>0)){b=v;j=k}}if(R.i<l-1)return NaN;return bars?-j:b};
+def("ta.highest","source length",ext(1));def("ta.lowest","source length",ext(-1));def("ta.highestbars","source length",ext(1,1));def("ta.lowestbars","source length",ext(-1,1));
+def("ta.max","source",(S,[s])=>{s=num(s);if(s===s&&!(S.v>=s))S.v=s;return S.v===undefined?NaN:S.v});def("ta.min","source",(S,[s])=>{s=num(s);if(s===s&&!(S.v<=s))S.v=s;return S.v===undefined?NaN:S.v});
+def("ta.range","source length",(S,[s,l],R)=>{const w=win(put(S,"a",s,R.i),R.i,len(l));return w?Math.max(...w)-Math.min(...w):NaN});
+def("ta.cum","source",(S,[s])=>{s=num(s);if(s===s)S.v=(S.v||0)+s;return S.v===undefined?NaN:S.v});
+def("ta.change","source length",(S,[s,l],R)=>{const n=l===undefined?1:len(l),a=S.a||(S.a=[]);a[R.i]=s;const q=a[R.i-n];if(typeof s=="boolean")return q!==undefined&&q!==s;return num(s)-num(q)});
+def("ta.mom","source length",(S,[s,l],R)=>{const a=put(S,"a",s,R.i),q=a[R.i-len(l)];return num(s)-(q===undefined?NaN:q)});
+def("ta.roc","source length",(S,[s,l],R)=>{const a=put(S,"a",s,R.i),q=a[R.i-len(l)];return q===undefined?NaN:100*(num(s)-q)/q});
+def("ta.rsi","source length",(S,[s,l],R)=>{l=len(l);const a=put(S,"a",s,R.i),d=R.i?num(s)-a[R.i-1]:NaN,u=emaS(sub(S,"u"),d!==d?NaN:Math.max(d,0),l,1/l),w=emaS(sub(S,"d"),d!==d?NaN:Math.max(-d,0),l,1/l);return u!==u||w!==w?NaN:w==0?100:u==0?0:100-100/(1+u/w)});
+const EMA=(S,k,v,l)=>emaS(sub(S,k),v,l,2/(l+1));
+def("ta.macd","source fastlen slowlen siglen",(S,[s,f,l,g])=>{const m=EMA(S,"f",s,len(f))-EMA(S,"s",s,len(l)),q=EMA(S,"g",m,len(g));return new Tup([m,q,m-q])});
+const trOf=(R,na)=>{const i=R.i;if(!i)return na?R.H[0]-R.L[0]:NaN;const c=R.C[i-1];return Math.max(R.H[i]-R.L[i],Math.abs(R.H[i]-c),Math.abs(R.L[i]-c))};
+def("ta.tr","handle_na",(S,[h],R)=>trOf(R,h));def("ta.atr","length",(S,[l],R)=>{l=len(l);return emaS(S,trOf(R,true),l,1/l)});
+def("ta.cci","source length",(S,[s,l],R)=>{const w=win(put(S,"a",s,R.i),R.i,len(l));if(!w)return NaN;const m=avg(w);let d=0;for(const v of w)d+=Math.abs(v-m);return(w[0]-m)/(.015*d/w.length)});
+def("ta.stoch","source high low length",(S,[s,h,l,n],R)=>{n=len(n);const a=put(S,"h",h,R.i),b=put(S,"l",l,R.i);if(R.i<n-1)return NaN;let H=-1/0,L=1/0;for(let k=0;k<n;k++){H=Math.max(H,a[R.i-k]);L=Math.min(L,b[R.i-k])}return 100*(num(s)-L)/(H-L)});
+def("ta.wpr","length",(S,[n],R)=>{n=len(n);if(R.i<n-1)return NaN;let H=-1/0,L=1/0;for(let k=0;k<n;k++){H=Math.max(H,R.H[R.i-k]);L=Math.min(L,R.L[R.i-k])}return 100*(R.C[R.i]-H)/(H-L)});
+def("ta.mfi","series length",(S,[s,l],R)=>{l=len(l);const a=put(S,"a",s,R.i),d=R.i?num(s)-a[R.i-1]:0,v=R.V[R.i]*num(s),u=smaS(sub(S,"u"),d>0?v:0,l,R.i),w=smaS(sub(S,"d"),d<0?v:0,l,R.i);return 100-100/(1+u/w)});
+def("ta.cmo","series length",(S,[s,l],R)=>{l=len(l);const a=put(S,"a",s,R.i),d=R.i?num(s)-a[R.i-1]:NaN,u=smaS(sub(S,"u"),d>=0?d:d<0?0:NaN,l,R.i),w=smaS(sub(S,"d"),d>=0?0:-d,l,R.i);return 100*(u-w)/(u+w)});
+def("ta.tsi","source short_length long_length",(S,[s,a,b],R)=>{const x=put(S,"a",s,R.i),d=R.i?num(s)-x[R.i-1]:NaN;return EMA(S,"p",EMA(S,"q",d,len(b)),len(a))/EMA(S,"r",EMA(S,"t",Math.abs(d),len(b)),len(a))});
+def("ta.cog","source length",(S,[s,l],R)=>{const w=win(put(S,"a",s,R.i),R.i,len(l));if(!w)return NaN;let a=0,b=0;w.forEach((v,k)=>{a+=v*(k+1);b+=v});return-a/b});
+def("ta.bb","series length mult",(S,[s,l,m],R)=>{const w=win(put(S,"a",s,R.i),R.i,len(l));if(!w)return new Tup([NaN,NaN,NaN]);const b=avg(w),d=m*Math.sqrt(vari(w));return new Tup([b,b+d,b-d])});
+def("ta.bbw","series length mult",(S,[s,l,m],R)=>{const w=win(put(S,"a",s,R.i),R.i,len(l));if(!w)return NaN;const b=avg(w);return 100*2*m*Math.sqrt(vari(w))/b});
+def("ta.kc","series length mult useTrueRange",(S,[s,l,m,u],R)=>{l=len(l);const b=EMA(S,"b",s,l),r=EMA(S,"r",u===false?R.H[R.i]-R.L[R.i]:trOf(R,true),l);return new Tup([b,b+r*m,b-r*m])});
+def("ta.kcw","series length mult useTrueRange",(S,a,R)=>{const t=B["ta.kc"].f(S,a,R).a;return(t[1]-t[2])/t[0]});
+def("ta.dmi","diLength adxSmoothing",(S,[l,g],R)=>{l=len(l);g=len(g);const i=R.i,u=i?R.H[i]-R.H[i-1]:NaN,d=i?R.L[i-1]-R.L[i]:NaN,rm=(k,v,n)=>emaS(sub(S,k),v,n,1/n),t=rm("t",trOf(R),l),p=100*rm("p",u!==u?NaN:u>d&&u>0?u:0,l)/t,m=100*rm("m",d!==d?NaN:d>u&&d>0?d:0,l)/t,s=p+m;return new Tup([p,m,100*rm("x",Math.abs(p-m)/(s==0?1:s),g)])});
+def("ta.supertrend","factor atrPeriod",(S,[f,n],R)=>{n=len(n);const a=emaS(sub(S,"a"),trOf(R,true),n,1/n),m=(R.H[R.i]+R.L[R.i])/2;let u=m+f*a,l=m-f*a;const pc=R.i?R.C[R.i-1]:NaN,pu=S.u,pl=S.l;if(a!==a)return new Tup([NaN,1]);if(pl!==undefined){l=l>pl||pc<pl?l:pl;u=u<pu||pc>pu?u:pu}let d;if(S.v===undefined)d=1;else if(S.v===pu)d=R.C[R.i]>u?-1:1;else d=R.C[R.i]<l?1:-1;S.u=u;S.l=l;S.v=d==-1?l:u;return new Tup([S.v,d])});
+def("ta.sar","start inc max",(S,[st,ic,mx],R)=>{const i=R.i,H=R.H,L=R.L;if(!i)return NaN;if(i==1){S.up=R.C[1]>R.C[0];S.ep=S.up?H[1]:L[1];S.v=S.up?L[0]:H[0];S.af=st;return S.v}let v=S.v+S.af*(S.ep-S.v),fl=false;if(S.up){if(v>L[i]){fl=true;S.up=false;v=Math.max(H[i],S.ep);S.ep=L[i];S.af=st}}else if(v<H[i]){fl=true;S.up=true;v=Math.min(L[i],S.ep);S.ep=H[i];S.af=st}if(!fl){if(S.up){if(H[i]>S.ep){S.ep=H[i];S.af=Math.min(S.af+ic,mx)}}else if(L[i]<S.ep){S.ep=L[i];S.af=Math.min(S.af+ic,mx)}}if(S.up){v=Math.min(v,L[i-1]);if(i>1)v=Math.min(v,L[i-2])}else{v=Math.max(v,H[i-1]);if(i>1)v=Math.max(v,H[i-2])}return S.v=v});
+const crs=(S,a,b,R,f)=>{a=num(a);b=num(b);const pa=S.a,pb=S.b;S.a=a;S.b=b;return pa===undefined?false:f(a,b,pa,pb)};
+def("ta.crossover","source1 source2",(S,[a,b],R)=>crs(S,a,b,R,(a,b,p,q)=>a>b&&p<=q));def("ta.crossunder","source1 source2",(S,[a,b],R)=>crs(S,a,b,R,(a,b,p,q)=>a<b&&p>=q));def("ta.cross","source1 source2",(S,[a,b],R)=>crs(S,a,b,R,(a,b,p,q)=>a>b&&p<=q||a<b&&p>=q));
+def("ta.rising","source length",(S,[s,l],R)=>{l=len(l);const a=put(S,"a",s,R.i);if(R.i<l)return false;for(let k=1;k<=l;k++)if(!(a[R.i]>a[R.i-k]))return false;return true});
+def("ta.falling","source length",(S,[s,l],R)=>{l=len(l);const a=put(S,"a",s,R.i);if(R.i<l)return false;for(let k=1;k<=l;k++)if(!(a[R.i]<a[R.i-k]))return false;return true});
+def("ta.barssince","condition",(S,[c],R)=>{if(truth(c))S.v=R.i;return S.v===undefined?NaN:R.i-S.v});
+def("ta.valuewhen","condition source occurrence",(S,[c,s,o])=>{const a=S.a||(S.a=[]);if(truth(c))a.push(s);const v=a[a.length-1-(I(o)||0)];return v===undefined?NaN:v});
+const piv=sg=>(S,a,R)=>{let s,l,r;if(a[2]===undefined){[l,r]=a;s=sg>0?R.H[R.i]:R.L[R.i]}else[s,l,r]=a;l=I(l);r=I(r);const x=put(S,"a",s,R.i),c=R.i-r;if(c-l<0)return NaN;const v=x[c];if(isNa(v))return NaN;for(let k=c-l;k<=R.i;k++){if(k==c)continue;const d=(x[k]-v)*sg;if(k<c?d>0||false:d>=0)return NaN}return v};
+def("ta.pivothigh","source leftbars rightbars",piv(1));def("ta.pivotlow","source leftbars rightbars",piv(-1));
+def("ta.vwap","source anchor stdev_mult",(S,[s,an,m],R)=>{if(s===undefined)s=(R.H[R.i]+R.L[R.i]+R.C[R.i])/3;s=num(s);const d=Math.floor(R.T[R.i]/864e5),nw=an===undefined?S.d!==d:truth(an);if(nw||S.v===undefined){S.v=S.p=S.q=0}S.d=d;const v=R.V[R.i];S.v+=v;S.p+=v*s;S.q+=v*s*s;const w=S.p/S.v;if(m===undefined)return w;const e=Math.sqrt(Math.max(0,S.q/S.v-w*w))*m;return new Tup([w,w+e,w-e])});
+def("ta.percentrank","source length",(S,[s,l],R)=>{l=len(l);const a=put(S,"a",s,R.i);if(R.i<l)return NaN;let c=0;for(let k=1;k<=l;k++)if(a[R.i-k]<=a[R.i])c++;return 100*c/l});
+const pli=(w,p)=>{const q=w.slice().sort((a,b)=>a-b),x=p/100*q.length-.5;if(x<=0)return q[0];if(x>=q.length-1)return q[q.length-1];const f=Math.floor(x);return q[f]+(x-f)*(q[f+1]-q[f])},pnr=(w,p)=>{const q=w.slice().sort((a,b)=>a-b);return q[Math.max(0,Math.ceil(p/100*q.length)-1)]};
+def("ta.percentile_linear_interpolation","source length percentage",(S,[s,l,p],R)=>{const w=win(put(S,"a",s,R.i),R.i,len(l));return w?pli(w,p):NaN});def("ta.percentile_nearest_rank","source length percentage",(S,[s,l,p],R)=>{const w=win(put(S,"a",s,R.i),R.i,len(l));return w?pnr(w,p):NaN});
+const corr=(x,y)=>{const a=avg(x),b=avg(y);let c=0,d=0,e=0;x.forEach((v,k)=>{c+=(v-a)*(y[k]-b);d+=(v-a)**2;e+=(y[k]-b)**2});return c/Math.sqrt(d*e)};
+def("ta.correlation","source1 source2 length",(S,[a,b,l],R)=>{l=len(l);const x=win(put(S,"a",a,R.i),R.i,l),y=win(put(S,"b",b,R.i),R.i,l);return x&&y?corr(x,y):NaN});
+// ---- numbers
+const m1=(n,f)=>def("math."+n,"number",(S,[v])=>f(num(v)));
+for(const n of"abs ceil floor sqrt exp log log10 sin cos tan asin acos atan sign".split(" "))m1(n,Math[n]);m1("todegrees",v=>v*180/Math.PI);m1("toradians",v=>v*Math.PI/180);
+def("math.round","number precision",(S,[v,p])=>{v=num(v);const q=Math.pow(10,p===undefined?0:I(p));return Math.floor(v*q+.5+1e-9*Math.sign(v))/q});def("math.round_to_mintick","number",(S,[v],R)=>Math.round(num(v)/R.tick)*R.tick);
+def("math.pow","base exponent",(S,[a,b])=>Math.pow(num(a),num(b)));def("math.max","",(S,a)=>{let m=-1/0;for(const v of a){const x=num(v);if(x!==x)return NaN;if(x>m)m=x}return m});def("math.min","",(S,a)=>{let m=1/0;for(const v of a){const x=num(v);if(x!==x)return NaN;if(x<m)m=x}return m});def("math.avg","",(S,a)=>avg(a.map(num)));
+def("math.sum","source length",(S,[s,l],R)=>{l=len(l);return smaS(S,s,l,R.i)*l});def("math.random","min max seed",(S,[a,b,s],R)=>{let q=S.r===undefined?(num(s)||R.site++)+1:S.r;q=(q*1103515245+12345)%2147483648;S.r=q;const lo=a===undefined?0:num(a),hi=b===undefined?1:num(b);return lo+q/2147483648*(hi-lo)});
+// ---- text
+def("str.tostring","value format",(S,[v,f],R)=>toS(v,f,R));def("str.tonumber","string",(S,[s])=>{const v=parseFloat(s);return/^\s*[-+]?[\d.]/.test(s||"")?v:NaN});def("str.length","string",(S,[s])=>String(s).length);
+def("str.format","",(S,a,R)=>String(a[0]).replace(/\{(\d+)(?:\s*,\s*(\w+)(?:\s*,\s*([^}]*))?)?\}/g,(x,i,k,f)=>{const v=a[+i+1];if(v===undefined)return x;if(k=="number"&&f&&!isNa(v))return f=="integer"?grp(String(Math.round(v))):f=="percent"?Math.round(v*100)+"%":f=="currency"?"$"+grp(num(v).toFixed(2)):fmtN(num(v),f,R);if((k=="date"||k=="time")&&!isNa(v))return fmtD(v,f||(k=="date"?"MMM d, yyyy":"HH:mm:ss"),"UTC");return typeof v=="number"&&!isNa(v)?(k=="number"?fmtN(v,"#,###.###",R):fmtN(v,"#,###.###",R)):toS(v,null,R)}));
+def("str.format_time","time format timezone",(S,[t,f,z],R)=>isNa(t)?"NaN":fmtD(t,f,z||R.tz));def("str.contains","source str",(S,[a,b])=>String(a).includes(b));def("str.pos","source str",(S,[a,b])=>{const i=String(a).indexOf(b);return i<0?NaN:i});def("str.startswith","source str",(S,[a,b])=>String(a).startsWith(b));def("str.endswith","source str",(S,[a,b])=>String(a).endsWith(b));def("str.upper","source",(S,[a])=>String(a).toUpperCase());def("str.lower","source",(S,[a])=>String(a).toLowerCase());def("str.trim","source",(S,[a])=>String(a).trim());def("str.repeat","source repeat separator",(S,[a,n,s])=>new Array(Math.max(0,Math.min(4096,I(n)))).fill(a).join(s||""));
+def("str.replace","source target replacement occurrence",(S,[a,t,r,o])=>{a=String(a);let i=-1,n=I(o)||0;do{i=a.indexOf(t,i+1)}while(i>=0&&n-->0);return i<0?a:a.slice(0,i)+r+a.slice(i+t.length)});def("str.replace_all","source target replacement",(S,[a,t,r])=>String(a).split(t).join(r));def("str.split","string separator",(S,[a,s])=>String(a).split(s));def("str.substring","source begin_pos end_pos",(S,[a,b,e])=>String(a).substring(I(b),e===undefined?undefined:I(e)));def("str.match","source regex",(S,[a,r])=>{if(String(r).length>200)throw new Err("This pattern is too long");try{const m=new RegExp(r).exec(String(a).slice(0,2000));return m?m[0]:""}catch(e){throw new Err("This pattern is not valid: "+r)}});
+// ---- colours
+def("color.new","color transp",(S,[c,t])=>alpha(c,t));def("color.rgb","red green blue transp",(S,[r,g,b,t])=>MKC(num(r),num(g),num(b),t));def("color.r","color",(S,[c])=>isNa(c)?NaN:RGB(c)[0]);def("color.g","color",(S,[c])=>isNa(c)?NaN:RGB(c)[1]);def("color.b","color",(S,[c])=>isNa(c)?NaN:RGB(c)[2]);def("color.t","color",(S,[c])=>isNa(c)?NaN:100-RGB(c)[3]/2.55);
+def("color.from_gradient","value bottom_value top_value bottom_color top_color",(S,[v,a,b,c,d])=>{if([v,a,b,c,d].some(isNa))return NaN;const t=Math.max(0,Math.min(1,b==a?0:(v-a)/(b-a))),x=RGB(c),y=RGB(d);return"#"+x.map((q,i)=>hx(q+(y[i]-q)*t)).join("")});
+// ---- general
+def("na","x",(S,[x])=>isNa(x)||x instanceof Draw&&false);def("nz","source replacement",(S,[a,b])=>isNa(a)?(b===undefined?0:b):a);def("fixnan","source",(S,[a])=>{if(!isNa(a))S.v=a;return S.v===undefined?NaN:S.v});
+def("int","x",(S,[x])=>I(x));def("float","x",(S,[x])=>num(x));def("bool","x",(S,[x])=>truth(x));def("string","x",(S,[x],R)=>isNa(x)?NaN:toS(x,null,R));for(const k of"color line label box table linefill polyline".split(" "))def(k,"x",(S,[x])=>x);def("iff","condition then _else",(S,[c,a,b])=>truth(c)?a:b);
+def("timestamp","",(S,a,R)=>{if(typeof a[0]=="string"&&a.length==1){const s=a[0].trim();let t=Date.parse(/^\d{4}-\d\d-\d\d$/.test(s)?s+"T00:00:00Z":/[zZ]|[+-]\d\d:?\d\d$|GMT|UTC/.test(s)?s:s+" UTC");if(t!==t)t=Date.parse(s);if(t!==t)throw new Err("This date cannot be read: "+s);return t}const tz=typeof a[0]=="string"?a.shift():R.tz;return stamp(tz,...a.map(I))});
+for(const k in DT)def(k,"time timezone",(S,[t,z],R)=>isNa(t)?NaN:DT[k](dt(t,z||R.tz)));
+def("time","timeframe session timezone",(S,[tf,ss,z],R)=>{const t=tf===""||tf===undefined?R.T[R.i]:tfOpen(R.T[R.i],tf);return typeof ss=="string"&&ss&&!inSess(R.T[R.i],ss,z||R.tz)?NaN:t});def("time_close","timeframe session timezone",(S,[tf,ss,z],R)=>{const t=tf===""||tf===undefined?R.T[R.i]+R.tfms:tfOpen(R.T[R.i],tf)+tfSec(tf)*1e3;return typeof ss=="string"&&ss&&!inSess(R.T[R.i],ss,z||R.tz)?NaN:t});
+def("timeframe.change","timeframe",(S,[tf],R)=>{const t=tfOpen(R.T[R.i],tf),o=S.v;S.v=t;return o===undefined?true:o!==t});def("timeframe.in_seconds","timeframe",(S,[tf],R)=>tfSec(tf===undefined||tf===""?R.per:tf));def("timeframe.from_seconds","seconds",(S,[s])=>s>=604800&&s%604800==0?s/604800+"W":s>=86400?Math.ceil(s/86400)+"D":String(Math.ceil(s/60)));
+def("ticker.new","prefix ticker session adjustment",(S,[a,b])=>a+":"+b);def("ticker.modify","tickerid",(S,[a])=>a);def("ticker.standard","symbol",(S,[a])=>a);def("syminfo.prefix","symbol",(S,[a])=>String(a).includes(":")?String(a).split(":")[0]:"");def("syminfo.ticker","symbol",(S,[a])=>String(a).split(":").pop());
+def("runtime.error","message",(S,[m])=>{throw new Err(String(m))});for(const k of["log.info","log.warning","log.error"])def(k,"",(S,a,R)=>{if(R.log.length<200)R.log.push([k.slice(4),a.length>1?B["str.format"].f({},a,R):toS(a[0],null,R),R.i])});
+def("max_bars_back","var num",()=>NaN);def("alert","message freq",(S,[m],R)=>{R.alerts.push([R.i,String(m)])});
+// ---- lists
+const chk=(a,i)=>{i=I(i);if(!(i>=0&&i<a.length))throw new Err("The list has "+a.length+" items, there is no item number "+i);return i},AR=(n,p,f)=>def("array."+n,p?"id "+p:"id",(S,a,R)=>{if(!Array.isArray(a[0]))throw new Err("array."+n+": this is not a list (it is "+(isNa(a[0])?"na":typeof a[0])+")");return f(a[0],a.slice(1),R)}),nn=a=>a.map(num).filter(v=>v===v);
+def("array.new array.new_float array.new_int array.new_bool array.new_string array.new_color array.new_line array.new_label array.new_box array.new_table array.new_linefill","size initial_value",(S,[n,v])=>{n=n===undefined?0:I(n);if(n>1e5)throw new Err("A list can hold at most 100,000 items");return new Array(n).fill(v===undefined?NaN:v)});def("array.from","",(S,a)=>a.slice());
+AR("push","value",(a,[v])=>{if(a.length>=1e5)throw new Err("A list can hold at most 100,000 items");a.push(v)});AR("pop","",a=>a.length?a.pop():NaN);AR("shift","",a=>a.length?a.shift():NaN);AR("unshift","value",(a,[v])=>{a.unshift(v)});AR("size","",a=>a.length);
+AR("get","index",(a,[i])=>a[I(i)<0?chk(a,a.length+I(i)):chk(a,i)]);AR("set","index value",(a,[i,v])=>{a[I(i)<0?chk(a,a.length+I(i)):chk(a,i)]=v});AR("insert","index value",(a,[i,v])=>{a.splice(I(i),0,v)});AR("remove","index",(a,[i])=>a.splice(I(i)<0?a.length+I(i):chk(a,i),1)[0]);AR("clear","",a=>{a.length=0});AR("first","",a=>a[chk(a,0)]);AR("last","",a=>a[chk(a,a.length-1)]);
+AR("fill","value index_from index_to",(a,[v,f,t])=>{a.fill(v,f===undefined?0:I(f),t===undefined?a.length:I(t))});AR("copy","",a=>a.slice());AR("slice","index_from index_to",(a,[f,t])=>a.slice(I(f),I(t)));AR("concat","id2",(a,[b])=>{for(const v of b)a.push(v);return a});AR("reverse","",a=>{a.reverse()});AR("join","separator",(a,[s],R)=>a.map(v=>toS(v,null,R)).join(s===undefined?",":s));
+AR("sort","order",(a,[o])=>{const g=o=="order.descending"?-1:1;a.sort((x,y)=>(typeof x=="string"?x<y?-1:x>y?1:0:num(x)-num(y))*g)});AR("sort_indices","order",(a,[o])=>{const g=o=="order.descending"?-1:1;return a.map((_,i)=>i).sort((x,y)=>(num(a[x])-num(a[y]))*g)});
+AR("includes","value",(a,[v])=>a.includes(v));AR("indexof","value",(a,[v])=>a.indexOf(v));AR("lastindexof","value",(a,[v])=>a.lastIndexOf(v));AR("binary_search","val",(a,[v])=>a.indexOf(v));
+AR("sum","",a=>{const w=nn(a);return w.length?w.reduce((x,y)=>x+y,0):NaN});AR("avg","",a=>{const w=nn(a);return w.length?avg(w):NaN});AR("max","nth",(a,[n])=>{const w=nn(a).sort((x,y)=>y-x),v=w[I(n)||0];return v===undefined?NaN:v});AR("min","nth",(a,[n])=>{const w=nn(a).sort((x,y)=>x-y),v=w[I(n)||0];return v===undefined?NaN:v});AR("range","",a=>{const w=nn(a);return w.length?Math.max(...w)-Math.min(...w):NaN});AR("median","",a=>{const w=nn(a);return w.length?med(w):NaN});AR("mode","",a=>modeOf(nn(a)));
+AR("variance","biased",(a,[b])=>{const w=nn(a);return w.length?vari(w,b):NaN});AR("stdev","biased",(a,[b])=>{const w=nn(a);return w.length?Math.sqrt(vari(w,b)):NaN});AR("abs","",a=>a.map(v=>Math.abs(num(v))));AR("covariance","id2 biased",(a,[b,q])=>{const x=avg(a),y=avg(b);let s=0;a.forEach((v,i)=>s+=(v-x)*(b[i]-y));return s/(q===false?a.length-1:a.length)});AR("percentile_linear_interpolation","percentage",(a,[p])=>pli(nn(a),p));AR("percentile_nearest_rank","percentage",(a,[p])=>pnr(nn(a),p));AR("percentrank","index",(a,[i])=>{const v=a[chk(a,i)];return 100*(a.filter(x=>x<=v).length-1)/(a.length-1)});AR("every","",a=>a.every(truth));AR("some","",a=>a.some(truth));AR("standardize","",a=>{const w=nn(a),m=avg(w),s=Math.sqrt(vari(w));return a.map(v=>s?(v-m)/s:1)});
+const MP=(n,p,f)=>def("map."+n,p?"id "+p:"id",(S,a)=>{if(!(a[0]instanceof PMap))throw new Err("map."+n+": this is not a map");return f(a[0].m,a.slice(1),a[0])});
+def("map.new","",()=>new PMap());MP("put","key value",(m,[k,v])=>{const o=m.get(k);if(m.size>5e4)throw new Err("A map can hold at most 50,000 pairs");m.set(k,v);return o===undefined?NaN:o});MP("get","key",(m,[k])=>{const v=m.get(k);return v===undefined?NaN:v});MP("contains","key",(m,[k])=>m.has(k));MP("remove","key",(m,[k])=>{const v=m.get(k);m.delete(k);return v===undefined?NaN:v});MP("size","",m=>m.size);MP("clear","",m=>{m.clear()});MP("keys","",m=>[...m.keys()]);MP("values","",m=>[...m.values()]);MP("copy","",m=>{const q=new PMap();q.m=new Map(m);return q});MP("put_all","id2",(m,[b])=>{for(const[k,v]of b.m)m.set(k,v)});
+const MX_=(n,p,f)=>def("matrix."+n,p?"id "+p:"id",(S,a)=>{if(!(a[0]instanceof Mat))throw new Err("matrix."+n+": this is not a matrix");return f(a[0].r,a.slice(1),a[0])});const cell=(m,r,c)=>{r=I(r);c=I(c);if(!m[r]||c<0||c>=m[r].length)throw new Err("The matrix has no row "+r+", column "+c);return[r,c]};
+def("matrix.new","rows columns initial_value",(S,[r,c,v])=>new Mat(I(r)||0,I(c)||0,v===undefined?NaN:v));MX_("get","row column",(m,[r,c])=>{[r,c]=cell(m,r,c);return m[r][c]});MX_("set","row column value",(m,[r,c,v])=>{[r,c]=cell(m,r,c);m[r][c]=v});MX_("rows","",m=>m.length);MX_("columns","",m=>m[0]?m[0].length:0);MX_("row","row",(m,[r])=>m[I(r)].slice());MX_("col","column",(m,[c])=>m.map(x=>x[I(c)]));MX_("add_row","row array_id",(m,[r,a])=>{m.splice(r===undefined?m.length:I(r),0,a?a.slice():new Array(m[0]?m[0].length:0).fill(NaN))});MX_("remove_row","row",(m,[r])=>m.splice(r===undefined?m.length-1:I(r),1)[0]);MX_("add_col","column array_id",(m,[c,a])=>{if(!m.length&&a)for(const v of a)m.push([v]);else m.forEach((x,i)=>x.splice(c===undefined?x.length:I(c),0,a?a[i]:NaN))});MX_("remove_col","column",(m,[c])=>m.map(x=>x.splice(c===undefined?x.length-1:I(c),1)[0]));MX_("fill","value",(m,[v])=>{m.forEach(x=>x.fill(v))});MX_("sum","id2",(m,[b])=>{const q=new Mat(0,0);q.r=m.map((x,i)=>x.map((v,j)=>v+(b instanceof Mat?b.r[i][j]:b)));return q});MX_("avg","",m=>avg(m.flat()));MX_("max","",m=>Math.max(...m.flat()));MX_("min","",m=>Math.min(...m.flat()));MX_("elements_count","",m=>m.flat().length);MX_("transpose","",m=>{const q=new Mat(0,0);q.r=(m[0]||[]).map((_,j)=>m.map(x=>x[j]));return q});MX_("copy","",m=>{const q=new Mat(0,0);q.r=m.map(x=>x.slice());return q});
+// ---- lines, labels, boxes, tables
+const mk=(R,k,o)=>{const d=new Draw(k,o),L=R.dr[k];d.alive=true;L.push(d);const mx=R.maxd[k]||50;while(L.length>mx){const x=L.shift();x.alive=false}return d};
+const PTN=v=>v instanceof Obj&&v.T.n=="chart.point",px=(q,xl)=>xl=="xloc.bar_time"?q.f.time:q.f.index;
+def("line.new","x1 y1 x2 y2 xloc extend color style width force_overlay",(S,a,R)=>{if(PTN(a[0])){const[p,q,...r]=a;a=[px(p,r[0]),p.f.price,px(q,r[0]),q.f.price,...r]}return mk(R,"line",{x1:num(a[0]),y1:num(a[1]),x2:num(a[2]),y2:num(a[3]),xl:a[4]||"xloc.bar_index",ex:a[5]||"extend.none",col:a[6]===undefined?"#2962ffff":a[6],st:a[7]||"line.style_solid",w:a[8]===undefined?1:num(a[8]),fo:a[9]===true})});
+def("label.new","x y text xloc yloc color style textcolor size textalign tooltip text_font_family force_overlay",(S,a,R)=>{if(PTN(a[0])){const[p,...r]=a;a=[px(p,r[1]),p.f.price,...r]}return mk(R,"label",{x:num(a[0]),y:num(a[1]),tx:a[2]===undefined?"":a[2],xl:a[3]||"xloc.bar_index",yl:a[4]||"yloc.price",col:a[5]===undefined?"#2962ffff":a[5],st:a[6]||"label.style_label_down",tc:a[7]===undefined?"#ffffffff":a[7],sz:a[8]||"size.normal",tt:a[10],fo:a[12]===true})});
+def("box.new","left top right bottom border_color border_width border_style extend xloc bgcolor text text_size text_color text_halign text_valign text_wrap text_font_family force_overlay",(S,a,R)=>{if(PTN(a[0])){const[p,q,...r]=a;a=[px(p,r[4]),p.f.price,px(q,r[4]),q.f.price,...r]}return mk(R,"box",{x1:num(a[0]),y1:num(a[1]),x2:num(a[2]),y2:num(a[3]),bc:a[4]===undefined?"#2962ffff":a[4],bw:a[5]===undefined?1:num(a[5]),bs:a[6]||"line.style_solid",ex:a[7]||"extend.none",xl:a[8]||"xloc.bar_index",bg:a[9]===undefined?"#2962ffff":a[9],tx:a[10]===undefined?"":a[10],sz:a[11]||"size.auto",tc:a[12]===undefined?"#000000ff":a[12],ha:a[13]||"text.align_center",va:a[14]||"text.align_center",fo:a[17]===true})});
+def("linefill.new","line1 line2 color",(S,[a,b,c],R)=>mk(R,"linefill",{a,b,col:c}));
+def("polyline.new","points curved closed xloc line_color fill_color line_style line_width force_overlay",(S,a,R)=>mk(R,"polyline",{p:(a[0]||[]).map(q=>[px(q,a[3]),q.f.price]),cl:a[2]===true,xl:a[3]||"xloc.bar_index",col:a[4]===undefined?"#2962ffff":a[4],bg:a[5]===undefined?NaN:a[5],st:a[6]||"line.style_solid",w:a[7]===undefined?1:num(a[7]),fo:a[8]===true}));
+def("table.new","position columns rows bgcolor frame_color frame_width border_color border_width force_overlay",(S,[p,c,r,bg,fc,fw,bc,bw],R)=>mk(R,"table",{pos:p,nc:Math.min(100,I(c)),nr:Math.min(100,I(r)),bg:bg===undefined?NaN:bg,fc:fc===undefined?NaN:fc,fw:num(fw)||0,bc:bc===undefined?NaN:bc,bw:num(bw)||0,cells:{},mg:[]}));
+def("table.cell","table_id column row text width height text_color text_halign text_valign text_size bgcolor tooltip text_font_family",(S,[t,c,r,x,w,h,tc,ha,va,sz,bg])=>{if(!(t instanceof Draw))return;c=I(c);r=I(r);if(c>=t.nc||r>=t.nr||c<0||r<0)throw new Err("The table has "+t.nc+" columns and "+t.nr+" rows, there is no cell "+c+", "+r);t.cells[c+","+r]={tx:isNa(x)?"":String(x),w:num(w)||0,h:num(h)||0,tc:tc===undefined?"#000000ff":tc,ha:ha||"text.align_center",va:va||"text.align_center",sz:sz||"size.normal",bg:bg===undefined?NaN:bg}});
+for(const[n,k]of[["text","tx"],["text_color","tc"],["bgcolor","bg"],["text_size","sz"],["text_halign","ha"]])def("table.cell_set_"+n,"table_id column row v",(S,[t,c,r,v])=>{const q=t instanceof Draw&&t.cells[I(c)+","+I(r)];if(q)q[k]=v});def("table.clear","table_id start_column start_row end_column end_row",(S,[t,a,b,c,d])=>{if(t instanceof Draw)for(const k in t.cells){const[x,y]=k.split(",").map(Number);if(x>=a&&y>=b&&(c===undefined||x<=c)&&(d===undefined||y<=d))delete t.cells[k]}});def("table.merge_cells","table_id start_column start_row end_column end_row",(S,[t,a,b,c,d])=>{if(t instanceof Draw)t.mg.push([a,b,c,d])});def("table.set_position","table_id position",(S,[t,p])=>{if(t instanceof Draw)t.pos=p});def("table.set_bgcolor","table_id c",(S,[t,p])=>{if(t instanceof Draw)t.bg=p});
+for(const k of["line","label","box","table","linefill","polyline"]){def(k+".delete","id",(S,[d],R)=>{if(d instanceof Draw&&d.alive){d.alive=false;const L=R.dr[k],i=L.indexOf(d);if(i>=0)L.splice(i,1)}});if(k!="table")def(k+".copy","id",(S,[d],R)=>{if(!(d instanceof Draw))return NaN;const{k:q,alive,...o}=d;return mk(R,k,o)})}
+const SG=(k,o)=>{for(const n in o){const f=o[n];def(k+".set_"+n,"id v",(S,[d,v])=>{if(d instanceof Draw)d[f]=v})}},GG=(k,o)=>{for(const n in o)def(k+".get_"+n,"id",(S,[d])=>d instanceof Draw?d[o[n]]:NaN)};
+SG("line",{x1:"x1",x2:"x2",y1:"y1",y2:"y2",color:"col",width:"w",style:"st",extend:"ex"});GG("line",{x1:"x1",x2:"x2",y1:"y1",y2:"y2"});SG("label",{x:"x",y:"y",text:"tx",color:"col",textcolor:"tc",style:"st",size:"sz",tooltip:"tt",yloc:"yl",textalign:"ta",text_font_family:"ff"});GG("label",{x:"x",y:"y",text:"tx"});
+SG("box",{left:"x1",right:"x2",top:"y1",bottom:"y2",bgcolor:"bg",border_color:"bc",border_width:"bw",border_style:"bs",extend:"ex",text:"tx",text_color:"tc",text_size:"sz",text_halign:"ha",text_valign:"va"});GG("box",{left:"x1",right:"x2",top:"y1",bottom:"y2"});SG("linefill",{color:"col"});GG("linefill",{line1:"a",line2:"b"});
+const XY=(n,a,b)=>def(n,"id x y",(S,[d,x,y])=>{if(d instanceof Draw){d[a]=x;d[b]=y}});XY("line.set_xy1","x1","y1");XY("line.set_xy2","x2","y2");XY("label.set_xy","x","y");XY("box.set_lefttop","x1","y1");XY("box.set_rightbottom","x2","y2");
+def("line.get_price","id x",(S,[d,x])=>d instanceof Draw?d.y1+(d.y2-d.y1)*(num(x)-d.x1)/((d.x2-d.x1)||NaN):NaN);for(const[n,k]of[["line.set_first_point",["x1","y1"]],["line.set_second_point",["x2","y2"]],["label.set_point",["x","y"]],["box.set_top_left_point",["x1","y1"]],["box.set_bottom_right_point",["x2","y2"]]])def(n,"id point",(S,[d,q])=>{if(d instanceof Draw&&PTN(q)){d[k[0]]=px(q,d.xl);d[k[1]]=q.f.price}});for(const k of["line","label","box"])def(k+".set_xloc","id a b c",(S,a)=>{const d=a[0];if(!(d instanceof Draw))return;d.xl=a[a.length-1];if(k=="label")d.x=a[1];else{d.x1=a[1];d.x2=a[2]}});
+const PT={n:"chart.point",f:[{n:"time"},{n:"index"},{n:"price"}]};def("chart.point.new","time index price",(S,[t,i,p])=>new Obj(PT,{time:t,index:i,price:p}));def("chart.point.from_index","index price",(S,[i,p])=>new Obj(PT,{time:NaN,index:i,price:p}));def("chart.point.from_time","time price",(S,[t,p])=>new Obj(PT,{time:t,index:NaN,price:p}));def("chart.point.now","price",(S,[p],R)=>new Obj(PT,{time:R.T[R.i],index:R.i,price:p===undefined?R.C[R.i]:p}));def("chart.point.copy","id",(S,[o])=>new Obj(PT,{...o.f}));
+// ---- what the script shows
+const PLT=(n,p,f)=>{def(n,p,f);B[n].plot=1};
+const pl=(S,R,k,o)=>{if(!S.p){S.p={k,id:R.plots.length,v:[],c:[],...o};R.plots.push(S.p)}return S.p};
+PLT("plot","series title color linewidth style trackprice histbase offset join editable show_last display format precision force_overlay transp",(S,a,R)=>{const p=pl(S,R,"plot",{n:a[1]||"Plot",w:num(a[3])||1,st:(a[4]||"plot.style_line").replace(/^plot\./,"").replace("style_",""),hb:num(a[6])||0,off:I(a[7])||0,sl:I(a[10])||0,dp:a[11],fo:a[14]===true});p.off=I(a[7])||0;p.v[R.i]=num(a[0]);let c=a[2]===undefined?"#2962ffff":a[2];if(a[15]!==undefined&&!isNa(c))c=alpha(c,a[15]);p.c[R.i]=c;return p});
+PLT("plotshape","series title style location color offset text textcolor editable size show_last display format precision force_overlay transp",(S,a,R)=>{const p=pl(S,R,"shape",{n:a[1]||"Shapes",st:a[2]||"shape.xcross",lo:a[3]||"location.abovebar",sz:a[9]||"size.auto",off:I(a[5])||0,sl:I(a[10])||0,dp:a[11],fo:a[14]===true,tx:[],tc:[]}),v=a[0];p.v[R.i]=typeof v=="boolean"?v?1:NaN:isNa(v)||p.lo!="location.absolute"&&!v?NaN:num(v);p.c[R.i]=a[4]===undefined?"#2962ffff":a[4];p.tx=a[6]===undefined?"":String(a[6]);p.tc[R.i]=a[7]===undefined?p.c[R.i]:a[7];return p});
+PLT("plotchar","series title char location color offset text textcolor editable size show_last display format precision force_overlay transp",(S,a,R)=>{const p=pl(S,R,"shape",{n:a[1]||"Characters",st:"char",ch:String(a[2]===undefined?"★":a[2]).slice(0,2),lo:a[3]||"location.abovebar",sz:a[9]||"size.auto",off:I(a[5])||0,sl:I(a[10])||0,dp:a[11],fo:a[14]===true,tc:[]}),v=a[0];p.v[R.i]=typeof v=="boolean"?v?1:NaN:isNa(v)||p.lo!="location.absolute"&&!v?NaN:num(v);p.c[R.i]=a[4]===undefined?"#2962ffff":a[4];p.tx=a[6]===undefined?"":String(a[6]);p.tc[R.i]=a[7]===undefined?p.c[R.i]:a[7];return p});
+PLT("plotarrow","series title colorup colordown offset minheight maxheight editable show_last display format precision force_overlay",(S,a,R)=>{const p=pl(S,R,"arrow",{n:a[1]||"Arrows",off:I(a[4])||0,dp:a[9],fo:a[12]===true});const v=num(a[0]);p.v[R.i]=v===0?NaN:v;p.c[R.i]=v>0?(a[2]===undefined?"#00e676ff":a[2]):(a[3]===undefined?"#f23645ff":a[3]);return p});
+PLT("plotcandle","open high low close title color wickcolor editable show_last bordercolor display format precision force_overlay",(S,a,R)=>{const p=pl(S,R,"candle",{n:a[4]||"Candles",o:[],h:[],l:[],dp:a[10],fo:a[13]===true,wc:[]}),i=R.i;p.o[i]=num(a[0]);p.h[i]=num(a[1]);p.l[i]=num(a[2]);p.v[i]=num(a[3]);p.c[i]=a[5]===undefined?"#2962ffff":a[5];p.wc[i]=a[6]===undefined?p.c[i]:a[6];return p});
+PLT("plotbar","open high low close title color editable show_last display format precision force_overlay",(S,a,R)=>B.plotcandle.f(S,[a[0],a[1],a[2],a[3],a[4],a[5],a[5],0,0,0,a[8],0,0,a[11]],R));
+PLT("hline","price title color linestyle linewidth editable display",(S,a,R)=>{if(!S.p){S.p={k:"hline",id:R.plots.length,y:num(a[0]),n:a[1]||"Line",c:a[2]===undefined?"#787b86ff":a[2],st:a[3]||"hline.style_dashed",w:num(a[4])||1,dp:a[6]};R.plots.push(S.p)}return S.p});
+PLT("fill","plot1 plot2 color title editable show_last fillgaps display",(S,a,R)=>{const gr=a.G;if(!S.p){S.p={k:"fill",id:R.plots.length,a:a[0]&&a[0].id,b:a[1]&&a[1].id,c:[],n:"Fill",dp:a[7]};if(gr)S.p.g=[];R.plots.push(S.p)}if(gr)S.p.g[R.i]=gr;else S.p.c[R.i]=a[2]===undefined?"#2962ff33":a[8]!==undefined?alpha(a[2],a[8]):a[2]});
+PLT("bgcolor","color offset editable show_last title display force_overlay transp",(S,a,R)=>{const p=pl(S,R,"bg",{n:"Background",off:I(a[1])||0,dp:a[5],fo:a[6]===true});p.c[R.i]=isNa(a[0])?NaN:a[7]!==undefined?alpha(a[0],a[7]):R.ver<5&&a[0].length==9&&a[0].endsWith("ff")?alpha(a[0],90):a[0]});PLT("barcolor","color offset editable show_last title display",(S,a,R)=>{const p=pl(S,R,"bar",{n:"Bars",off:I(a[1])||0,dp:a[5]});p.c[R.i]=a[0]});
+PLT("alertcondition","condition title message",(S,[c,t,m],R)=>{if(!S.p){S.p={n:t||"Alert",m:m||"",on:false};R.conds.push(S.p)}S.p.on=truth(c);if(S.p.on)S.p.last=R.i});
+// ---- the orders of a strategy. An order is filled at the open of the next candle; limit and stop orders inside a candle, in the order open -> nearer end -> other end -> close
+def("strategy.entry","id direction qty limit stop oca_name oca_type comment alert_message disable_alert",(S,[id,d,q,l,s,on,ot,c],R)=>{const Q=R.st;if(!Q)return;Q.ord=Q.ord.filter(o=>!(o.k=="entry"&&o.id==id));Q.ord.push({k:"entry",id,d:d=="strategy.short"||d===false?-1:1,q:isNa(q)?null:num(q),l:num(l),s:num(s),c,i:R.i,oc:ot=="strategy.oca.cancel"?on:null})});
+def("strategy.order","id direction qty limit stop oca_name oca_type comment alert_message disable_alert",(S,[id,d,q,l,s,on,ot,c],R)=>{const Q=R.st;if(!Q)return;Q.ord=Q.ord.filter(o=>!(o.k=="order"&&o.id==id));Q.ord.push({k:"order",id,d:d=="strategy.short"||d===false?-1:1,q:isNa(q)?null:num(q),l:num(l),s:num(s),c,i:R.i,oc:ot=="strategy.oca.cancel"?on:null})});
+def("strategy.exit","id from_entry qty qty_percent profit limit loss stop trail_price trail_points trail_offset oca_name comment comment_profit comment_loss comment_trailing alert_message alert_profit alert_loss alert_trailing disable_alert",(S,[id,fe,q,qp,pr,l,lo,s,tp,tt,to,oc,c],R)=>{const Q=R.st;if(!Q)return;const old=Q.ord.find(o=>o.k=="exit"&&o.id==id&&o.fe===(fe||""));Q.ord=Q.ord.filter(o=>o!==old);if([pr,l,lo,s,tp,tt].every(isNa))return;Q.ord.push({k:"exit",id,fe:fe||"",q:isNa(q)?null:num(q),qp:isNa(qp)?100:num(qp),pr:num(pr),l:num(l),lo:num(lo),s:num(s),tp:num(tp),tt:num(tt),to:num(to),c,i:R.i,tr:old?old.tr:undefined,on:old?old.on:false})});
+def("strategy.close","id comment qty qty_percent alert_message immediately disable_alert",(S,[id,c,q,qp],R)=>{const Q=R.st;if(Q&&Q.tr.some(t=>t.id==id))Q.ord.push({k:"close",id,q:isNa(q)?null:num(q),qp:isNa(qp)?100:num(qp),l:NaN,s:NaN,c,i:R.i})});def("strategy.close_all","comment alert_message immediately disable_alert",(S,[c],R)=>{const Q=R.st;if(Q&&Q.tr.length)Q.ord.push({k:"close",id:null,q:null,qp:100,l:NaN,s:NaN,c,i:R.i})});def("strategy.cancel","id",(S,[id],R)=>{if(R.st)R.st.ord=R.st.ord.filter(o=>o.id!=id)});def("strategy.cancel_all","",(S,a,R)=>{if(R.st)R.st.ord=[]});for(const n of["max_drawdown","max_intraday_loss","max_position_size","max_intraday_filled_orders","max_cons_loss_days","allow_entry_in"])def("strategy.risk."+n,"value type alert_message",()=>NaN);
+const TRD=(w,n,f)=>def("strategy."+w+"."+n,"trade_num",(S,[i],R)=>{const L=R.st?w=="closedtrades"?R.st.done:R.st.tr:[],t=L[I(i)];return t?f(t,R):NaN});for(const w of["closedtrades","opentrades"]){TRD(w,"entry_price",t=>t.p);TRD(w,"entry_bar_index",t=>t.i);TRD(w,"entry_time",(t,R)=>R.T[t.i]);TRD(w,"entry_id",t=>t.id);TRD(w,"size",t=>t.d*t.q);TRD(w,"profit",(t,R)=>t.xp===undefined?t.d*t.q*(R.C[R.i]-t.p):t.pnl);TRD(w,"exit_price",t=>t.xp);TRD(w,"exit_bar_index",t=>t.xi);TRD(w,"exit_time",(t,R)=>R.T[t.xi]);TRD(w,"commission",t=>t.fee||0)}
+function mkStrat(o){return{cap:num(o.initial_capital)||1e5,qt:o.default_qty_type||"strategy.fixed",qv:isNa(o.default_qty_value)?1:num(o.default_qty_value),py:I(o.pyramiding)||0,ct:o.commission_type||"strategy.commission.percent",cv:num(o.commission_value)||0,sl:num(o.slippage)||0,onc:o.process_orders_on_close===true,ord:[],tr:[],done:[],fills:[],net:0,eq:[],mx:0,dd:0,ddp:0}}
+function stFill(R,Q,o,p,i,why){const fee=(q,p)=>Q.ct=="strategy.commission.percent"?q*p*Q.cv/100:Q.ct=="strategy.commission.cash_per_contract"?q*Q.cv:Q.cv;
+ const closeT=(f,q,why)=>{let left=q;for(let k=0;k<Q.tr.length&&left>1e-12;){const t=Q.tr[k];if(!f(t)){k++;continue}const x=Math.min(t.q,left),part=x/t.q,ef=t.fee*part,xf=fee(x,p),pnl=t.d*x*(p-t.p)-ef-xf;Q.net+=pnl;Q.done.push({id:t.id,d:t.d,q:x,p:t.p,i:t.i,xp:p,xi:i,pnl,fee:ef+xf,x:why});left-=x;if(x>=t.q-1e-12)Q.tr.splice(k,1);else{t.q-=x;t.fee-=ef;k++}}return q-left};
+ const pos=Q.tr.reduce((a,t)=>a+t.d*t.q,0);if(o.k=="entry"||o.k=="order"){const eq=Q.cap+Q.net+Q.tr.reduce((a,t)=>a+t.d*t.q*(p-t.p),0);let q=o.q!=null?o.q:Q.qt=="strategy.percent_of_equity"?eq*Q.qv/100/p/(1+(Q.ct=="strategy.commission.percent"?Q.cv/100:0)):Q.qt=="strategy.cash"?Q.qv/p:Q.qv;if(!(q>0))return;if(pos*o.d<0){if(o.k=="order"){const c=closeT(()=>true,q,o.c||o.id);q-=c;Q.fills.push([i,p,o.d,o.c||o.id,c]);if(q<=1e-12)return}else{Q.fills.push([i,p,o.d,o.c||o.id,q+Math.abs(pos)]);closeT(()=>true,Math.abs(pos),o.c||o.id)}}else{if(o.k=="entry"&&Q.tr.length>Q.py)return;Q.fills.push([i,p,o.d,o.c||o.id,q])}Q.tr.push({id:o.id,d:o.d,q,p,i,fee:fee(q,p)});return}
+ if(!Q.tr.length)return;const d=Q.tr[0].d,f=o.k=="close"?t=>o.id==null||t.id==o.id:t=>!o.fe||t.id==o.fe,all=Q.tr.filter(f).reduce((a,t)=>a+t.q,0);if(!all)return;const q=Math.min(all,o.q!=null?o.q:all*o.qp/100),c=closeT(f,q,why||o.c||(o.k=="close"?"Close":o.id));if(c>0)Q.fills.push([i,p,-d,why||o.c||(o.k=="close"?"Close":o.id),c])}
+function stBar(R){const Q=R.st,i=R.i,O=R.O[i],H=R.H[i],L=R.L[i],C=R.C[i];if(!Q)return;const path=Math.abs(O-H)<Math.abs(O-L)?[O,H,L,C]:[O,L,H,C],tk=R.tick;
+ for(let s=0;s<4;s++){const a=s?path[s-1]:O,b=path[s];for(let g=0;g<40;g++){let best=null;for(const o of Q.ord){if(o.i>=i&&!(Q.onc&&false))continue;const pos=Q.tr.reduce((x,t)=>x+t.d*t.q,0);
+    // where on the way from a to b does this order fill?
+    let l=o.l,st=o.s,d=o.d,ot=null;if(o.k=="exit"){const T=Q.tr.filter(t=>!o.fe||t.id==o.fe);if(!T.length)continue;d=-T[0].d;const ep=T.reduce((x,t)=>x+t.p*t.q,0)/T.reduce((x,t)=>x+t.q,0);if(isNa(l)&&!isNa(o.pr))l=ep-d*o.pr*tk;if(isNa(st)&&!isNa(o.lo))st=ep+d*o.lo*tk;
+     const ac=!isNa(o.tp)?o.tp:!isNa(o.tt)?ep-d*o.tt*tk:NaN;if(!isNa(ac)&&!isNa(o.to)){if(!o.on&&(d<0?Math.max(a,b)>=ac:Math.min(a,b)<=ac)){o.on=true;o.tr=d<0?Math.max(ac,a):Math.min(ac,a)}if(o.on){const ex=d<0?Math.max(o.tr,a):Math.min(o.tr,a);o.tr=ex;const ts=ex+d*o.to*tk;if(isNa(st)||(d<0?ts>st:ts<st)){st=ts;ot="Trail"}}}}
+    if(o.k=="close")d=-(Q.tr[0]||{d:0}).d;if(o.k=="entry"&&pos*o.d>0&&Q.tr.length>Q.py)continue;let p=NaN,w="";
+    if(isNa(l)&&isNa(st))p=s==0?O:NaN;else{const lo=Math.min(a,b),hi=Math.max(a,b),hit=(lv,up)=>s==0?(up?O>=lv:O<=lv)?O:NaN:(up?hi>=lv:lo<=lv)?(up?Math.max(lv,a):Math.min(lv,a)):NaN;const pL=isNa(l)?NaN:hit(l,d<0),pS=isNa(st)?NaN:hit(st,d>0);if(!isNa(pL)&&!isNa(pS))p=Math.abs(pL-a)<=Math.abs(pS-a)?(w="Limit",pL):(w=ot||"Stop",pS);else if(!isNa(pL)){p=pL;w="Limit"}else if(!isNa(pS)){p=pS;w=ot||"Stop"}}
+    if(p===p){const ds=Math.abs(p-a);if(!best||ds<best.ds)best={o,p,ds,w,d}}}
+   if(!best)break;Q.ord=Q.ord.filter(o=>o!==best.o&&!(best.o.oc&&o.oc===best.o.oc));const mkt=best.w!="Limit";stFill(R,Q,best.o,best.p+(mkt?best.d*Q.sl*tk:0),i,best.o.k=="exit"?best.o.c||best.o.id:undefined);if(!Q.tr.length)Q.ord=Q.ord.filter(o=>o.k!="exit"||Q.ord.some(e=>e.k=="entry"&&(!o.fe||e.id==o.fe)))}
+  if(s)for(const o of Q.ord)if(o.on)o.tr=o.tr===undefined?b:Q.tr.length&&Q.tr[0].d>0?Math.max(o.tr,b):Math.min(o.tr,b)}
+ Q.ord=Q.ord.filter(o=>!(o.i<i&&isNa(o.l)&&isNa(o.s)&&o.k!="exit"))}
+function stEnd(R){const Q=R.st;if(!Q)return;if(Q.onc){const m=Q.ord.filter(o=>o.i==R.i&&o.k!="exit"&&isNa(o.l)&&isNa(o.s));Q.ord=Q.ord.filter(o=>!m.includes(o));for(const o of m)stFill(R,Q,o,R.C[R.i],R.i)}const e=Q.cap+Q.net+Q.tr.reduce((a,t)=>a+t.d*t.q*(R.C[R.i]-t.p),0);Q.eq[R.i]=e;Q.mx=Math.max(Q.mx||Q.cap,e);if(Q.mx-e>Q.dd)Q.dd=Q.mx-e;Q.ddp=Math.max(Q.ddp,(Q.mx-e)/Q.mx*100)}
+// ================= built-in values =================
+const V={open:R=>R.O[R.i],high:R=>R.H[R.i],low:R=>R.L[R.i],close:R=>R.C[R.i],volume:R=>R.V[R.i],time:R=>R.T[R.i],bar_index:R=>R.i,hl2:R=>(R.H[R.i]+R.L[R.i])/2,hlc3:R=>(R.H[R.i]+R.L[R.i]+R.C[R.i])/3,ohlc4:R=>(R.O[R.i]+R.H[R.i]+R.L[R.i]+R.C[R.i])/4,hlcc4:R=>(R.H[R.i]+R.L[R.i]+2*R.C[R.i])/4,time_close:R=>R.T[R.i]+R.tfms,time_tradingday:R=>Math.floor(R.T[R.i]/864e5)*864e5,timenow:R=>R.now,last_bar_index:R=>R.n-1,last_bar_time:R=>R.T[R.n-1],na:()=>NaN,n:R=>R.i,
+ "ta.tr":R=>trOf(R,true),"barstate.isfirst":R=>R.i==0,"barstate.islast":R=>R.i==R.n-1,"barstate.ishistory":R=>R.i<R.n-1||!R.live,"barstate.isrealtime":R=>R.i==R.n-1&&R.live,"barstate.isnew":()=>true,"barstate.isconfirmed":R=>R.i<R.n-1||!R.live,"barstate.islastconfirmedhistory":R=>R.i==R.n-(R.live?2:1),"math.pi":()=>Math.PI,"math.e":()=>Math.E,"math.phi":()=>1.618033988749895,"math.rphi":()=>.618033988749895,
+ "syminfo.tickerid":R=>R.tid,"syminfo.ticker":R=>R.sym,"syminfo.prefix":R=>R.pre,"syminfo.root":R=>R.sym,"syminfo.description":R=>R.sym,"syminfo.basecurrency":R=>R.base,"syminfo.currency":()=>"USDT","syminfo.mintick":R=>R.tick,"syminfo.pointvalue":()=>1,"syminfo.type":()=>"crypto","syminfo.session":()=>"24x7","syminfo.timezone":()=>"Etc/UTC","syminfo.volumetype":()=>"base","syminfo.country":()=>"","syminfo.sector":()=>"","syminfo.minmove":()=>1,"syminfo.pricescale":R=>Math.round(1/R.tick),tickerid:R=>R.tid,ticker:R=>R.sym,period:R=>R.per,interval:R=>+R.per||1,isintraday:R=>R.tfms<864e5,isdaily:R=>/D$/.test(R.per),isweekly:R=>/W$/.test(R.per),ismonthly:R=>/M$/.test(R.per),isdwm:R=>R.tfms>=864e5,
+ "timeframe.period":R=>R.per,"timeframe.main_period":R=>R.per,"timeframe.multiplier":R=>parseInt(R.per)||1,"timeframe.isintraday":R=>R.tfms<864e5,"timeframe.isminutes":R=>/^\d+$/.test(R.per),"timeframe.isseconds":()=>false,"timeframe.isticks":()=>false,"timeframe.isdaily":R=>/D$/.test(R.per),"timeframe.isweekly":R=>/W$/.test(R.per),"timeframe.ismonthly":R=>/M$/.test(R.per),"timeframe.isdwm":R=>R.tfms>=864e5,"session.ismarket":()=>true,"session.ispremarket":()=>false,"session.ispostmarket":()=>false,"session.isfirstbar":R=>!R.i||Math.floor(R.T[R.i]/864e5)!=Math.floor(R.T[R.i-1]/864e5),"session.isfirstbar_regular":R=>!R.i||Math.floor(R.T[R.i]/864e5)!=Math.floor(R.T[R.i-1]/864e5),"session.islastbar":R=>Math.floor((R.T[R.i]+R.tfms)/864e5)!=Math.floor(R.T[R.i]/864e5),"session.islastbar_regular":R=>Math.floor((R.T[R.i]+R.tfms)/864e5)!=Math.floor(R.T[R.i]/864e5),"chart.bg_color":()=>"#0a0f1eff","chart.fg_color":()=>"#e6ebf7ff","chart.is_standard":()=>true,"chart.is_heikinashi":()=>false,"chart.is_renko":()=>false,"chart.left_visible_bar_time":R=>R.T[0],"chart.right_visible_bar_time":R=>R.T[R.n-1]};
+for(const k in DT)V[k]=R=>DT[k](dt(R.T[R.i],R.tz));for(const k of["line","label","box","table","linefill","polyline"])V[k+".all"]=R=>R.dr[k].slice();
+{const s=(n,f)=>V["strategy."+n]=R=>R.st?f(R.st,R):NaN,pos=Q=>Q.tr.reduce((a,t)=>a+t.d*t.q,0),op=(Q,R)=>Q.tr.reduce((a,t)=>a+t.d*t.q*(R.C[R.i]-t.p),0);s("position_size",pos);s("position_avg_price",Q=>{const q=Q.tr.reduce((a,t)=>a+t.q,0);return q?Q.tr.reduce((a,t)=>a+t.p*t.q,0)/q:NaN});s("position_entry_name",Q=>Q.tr[0]?Q.tr[0].id:NaN);s("netprofit",Q=>Q.net);s("netprofit_percent",Q=>Q.net/Q.cap*100);s("openprofit",op);s("openprofit_percent",(Q,R)=>op(Q,R)/Q.cap*100);s("equity",(Q,R)=>Q.cap+Q.net+op(Q,R));s("initial_capital",Q=>Q.cap);s("opentrades",Q=>Q.tr.length);s("closedtrades",Q=>Q.done.length);s("wintrades",Q=>Q.done.filter(t=>t.pnl>0).length);s("losstrades",Q=>Q.done.filter(t=>t.pnl<0).length);s("eventrades",Q=>Q.done.filter(t=>t.pnl==0).length);s("grossprofit",Q=>Q.done.reduce((a,t)=>a+Math.max(0,t.pnl),0));s("grossloss",Q=>Q.done.reduce((a,t)=>a+Math.max(0,-t.pnl),0));s("max_drawdown",Q=>Q.dd);s("max_drawdown_percent",Q=>Q.ddp);V["strategy.account_currency"]=()=>"USDT"}
+// ta.obv and its relatives have a memory of their own
+const VS={"ta.obv":(S,R)=>{const i=R.i;S.v=(S.v||0)+(i?Math.sign(R.C[i]-R.C[i-1])*R.V[i]:0);return S.v},"ta.vwap":(S,R)=>B["ta.vwap"].f(S,[],R),"ta.accdist":(S,R)=>{const i=R.i,h=R.H[i]-R.L[i];S.v=(S.v||0)+(h?(2*R.C[i]-R.L[i]-R.H[i])/h*R.V[i]:0);return S.v},"ta.pvt":(S,R)=>{const i=R.i;S.v=(S.v||0)+(i?(R.C[i]-R.C[i-1])/R.C[i-1]*R.V[i]:0);return S.v},"ta.nvi":(S,R)=>{const i=R.i;if(S.v===undefined)S.v=1;if(i&&R.V[i]<R.V[i-1])S.v+=(R.C[i]-R.C[i-1])/R.C[i-1]*S.v;return S.v},"ta.pvi":(S,R)=>{const i=R.i;if(S.v===undefined)S.v=1;if(i&&R.V[i]>R.V[i-1])S.v+=(R.C[i]-R.C[i-1])/R.C[i-1]*S.v;return S.v},"ta.iii":(S,R)=>{const i=R.i;return(2*R.C[i]-R.H[i]-R.L[i])/((R.H[i]-R.L[i])*R.V[i])},"ta.wad":(S,R)=>{const i=R.i;if(i){const p=R.C[i-1],m=R.C[i]>p?R.C[i]-Math.min(R.L[i],p):R.C[i]<p?R.C[i]-Math.max(R.H[i],p):0;S.v=(S.v||0)+m}return S.v||0}};
+// words that only name a choice (plot.style_line, shape.circle ...): their value is their own name
+const CNS=/^(plot\.style_|plot\.linestyle_|hline\.style_|shape\.|location\.|size\.|line\.style_|label\.style_|extend\.|xloc\.|yloc\.|position\.|text\.|display\.|format\.|barmerge\.|order\.|strategy\.(long|short|fixed|cash|percent_of_equity|oca\.|commission\.|direction\.)|alert\.freq_|currency\.|font\.|scale\.|adjustment\.|session\.(regular|extended)|settlement_as_close\.|backadjustment\.|earnings\.|dividends\.|splits\.|input\.(integer|float|bool|string|source|color|resolution|symbol|session|time|price)$)/;
+"sunday monday tuesday wednesday thursday friday saturday".split(" ").forEach((d,i)=>V["dayofweek."+d]=()=>i+1);
+// names of version 4 and older
+const OLD={study:"indicator",security:"request.security",tostring:"str.tostring",tonumber:"str.tonumber",heikinashi:"ticker.heikinashi",tr:"ta.tr",obv:"ta.obv",vwap:"ta.vwap",accdist:"ta.accdist"};for(const k in B)if(/^(ta|math)\./.test(k)){const s=k.split(".")[1];if(!(s in B)&&!(s in OLD))OLD[s]=k}
+// ================= from sentences to something that can run =================
+const NS=new Set();for(const o of[B,V,VS])for(const k in o)if(k.includes("."))NS.add(k.split(".")[0]);for(const k of"plot hline shape location size line label extend xloc yloc position text display format barmerge order strategy alert currency font scale input request ticker dayofweek color earnings session adjustment runtime log chart matrix array map math str ta syminfo barstate timeframe".split(" "))NS.add(k);
+const INP="defval title tooltip inline group confirm display active",INM="defval title minval maxval step tooltip inline group confirm display active";
+const INK={"input.int":["int",INM],"input.float":["float",INM],"input.bool":["bool",INP],"input.string":["string","defval title options tooltip inline group confirm display active"],"input.text_area":["string",INP],"input.source":["source",INP],"input.color":["color",INP],"input.timeframe":["tf","defval title options tooltip inline group confirm display active"],"input.resolution":["tf",INP],"input.symbol":["string",INP],"input.session":["string","defval title options tooltip inline group confirm display active"],"input.time":["time",INP],"input.price":["float",INP],"input.enum":["enum","defval title options tooltip inline group confirm display active"],input:["any","defval title type tooltip inline group minval maxval options step confirm display"]};
+const HEAD="title shorttitle overlay format precision scale max_bars_back timeframe timeframe_gaps explicit_plot_zorder max_lines_count max_labels_count max_boxes_count calc_bars_count max_polylines_count dynamic_requests behind_chart",HEADS="title shorttitle overlay format precision scale pyramiding calc_on_order_fills calc_on_every_tick max_bars_back backtest_fill_limits_assumption default_qty_type default_qty_value initial_capital currency slippage commission_type commission_value process_orders_on_close close_entries_rule margin_long margin_short explicit_plot_zorder max_lines_count max_labels_count max_boxes_count calc_bars_count risk_free_rate use_bar_magnifier fill_orders_on_standard_ohlc max_polylines_count dynamic_requests behind_chart";
+const LOOP=6e6;
+class Brk{};class Cnt{};const BRK=new Brk(),CNT=new Cnt();
+function compile(src){const ast=parse(src),ver=ast.ver;let site=0,nInp=0,secN=0;const inputs=[],fns=new Map(),types=new Map(),enums=new Map(),methods=new Map();let head=null;
+ const root={v:new Map(),up:null,fn:null,n:{c:0}},find=(sc,n)=>{for(let s=sc;s;s=s.up)if(s.v.has(n))return s.v.get(n);return null},er=(m,x)=>{throw new Err(m,x.l,x.c)};
+ const add=(sc,n,mode)=>{const s={i:sc.n.c++,g:!sc.fn,mode,n};sc.v.set(n,s);return s},kid=sc=>({v:new Map(),up:sc,fn:sc.fn,n:sc.n});
+ const path=e=>e.k=="id"?e.n:e.k=="mem"?(q=>q&&q+"."+e.n)(path(e.o)):null,rootOf=e=>e.k=="id"?e.n:e.k=="mem"?rootOf(e.o):null;
+ const get=(s)=>{const i=s.i;return s.g?(F,R)=>{const v=R.G.a[i][R.i];return v===undefined?NaN:v}:(F,R)=>{const v=F.a[i][R.i];return v===undefined?NaN:v}};
+ const put=(s)=>{const i=s.i,k=s.mode;return s.g?(F,R,v)=>{R.G.a[i][R.i]=v;if(k)R.G.l[i]=v}:(F,R,v)=>{F.a[i][R.i]=v;if(k)F.l[i]=v}};
+ const child=(F,s,mk)=>F.k[s]||(F.k[s]=mk()),frame=n=>()=>{const a=new Array(n.c);for(let i=0;i<n.c;i++)a[i]=[];return{a,l:[],k:[]}};
+ function body(list,sc){const o=list.map(s=>stm(s,sc)),n=o.length;if(n==1)return o[0];return(F,R)=>{let v;for(let i=0;i<n;i++){v=o[i](F,R);if(v===BRK||v===CNT)return v}return v}}
+ // a wrong value inside a function call is reported with the line of the call
+ const at=(f,x)=>(F,R)=>{try{return f(F,R)}catch(e){if(e instanceof Err){if(!e.line){e.line=x.l;e.col=x.c}throw e}if(e instanceof RangeError)throw new Err("This script calls itself too many times",x.l,x.c);throw new Err("Something went wrong here: "+e.message,x.l,x.c)}};
+ function stm(s,sc){switch(s.k){
+  case"decl":{const ex=sc.v.get(s.n);const e=exp(s.e,sc);if(ex&&ver>4)er("'"+s.n+"' already exists here. To give it a new value write :=",s);const q=ex||add(sc,s.n,s.mode),w=put(q);const it=s.ty=="int";if(s.mode){const i=q.i,g=q.g;return(F,R)=>{const X=g?R.G:F;if(!(i in X.l)){const v=e(F,R);X.l[i]=v;X.a[i][R.i]=v;return v}return X.a[i][R.i]=X.l[i]}}return(F,R)=>{let v=e(F,R);w(F,R,v);return v}}
+  case"tup":{const e=exp(s.e,sc),w=s.n.map(n=>n=="_"?null:put(sc.v.get(n)||add(sc,n,"")));return(F,R)=>{const v=e(F,R);const a=v instanceof Tup?v.a:null;if(!a&&!isNa(v))er("This gives one value, but "+w.length+" names are waiting for one",s);w.forEach((f,i)=>f&&f(F,R,a?a[i]===undefined?NaN:a[i]:NaN));return v}}
+  case"set":{if(s.to.k=="mem"){const o=exp(s.to.o,sc),e=exp(s.e,sc),n=s.to.n;return at((F,R)=>{const q=o(F,R),v=e(F,R);if(!(q instanceof Obj))throw new Err("This is na, so its field '"+n+"' cannot be set");if(!(n in q.f))throw new Err("The type "+q.T.n+" has no field '"+n+"'");return q.f[n]=v},s.to)}const q=find(sc,s.to.n);if(!q)er("'"+s.to.n+"' does not exist yet. The first time write "+s.to.n+" = ...",s.to);if(sc.fn&&q.g)er("A function cannot change the variable '"+s.to.n+"' from outside",s.to);const e=exp(s.e,sc),w=put(q);return(F,R)=>{const v=e(F,R);w(F,R,v);return v}}
+  case"fn":{if(sc!==root)er("A function can only be made at the start of a line, not inside a block",s);const f={n:s.n,ps:s.ps,cnt:{c:0},l:s.l,b:null,sl:[]},fs={v:new Map(),up:root,fn:f,n:f.cnt};for(const p of s.ps)f.sl.push(add(fs,p.n,""));f.df=s.ps.map(p=>p.d?exp(p.d,root):null);if(s.me){const L=methods.get(s.n)||[];L.push({f,ty:s.ps[0]&&s.ps[0].ty});methods.set(s.n,L)}if(!fns.has(s.n)||!s.me){const L=s.me?[]:fns.get(s.n)||[];L.push(f);fns.set(s.n,L)}f.b=body(s.b,fs);return()=>NaN}
+  case"type":{const t={n:s.n,f:s.f.map(x=>({n:x.n,d:null}))};types.set(s.n,t);s.f.forEach((x,i)=>{t.f[i].d=x.d?exp(x.d,sc):null});return()=>NaN}
+  case"enum":{enums.set(s.n,new Map(s.f));return()=>NaN}
+  case"break":return()=>BRK;case"continue":return()=>CNT;case"ex":return exp(s.e,sc)}er("Did not understand this line",s)}
+ const isLoopEnd=v=>v===BRK||v===CNT;
+ function exp(e,sc){switch(e.k){
+  case"num":case"str":{const v=e.v;return()=>v}
+  case"tupx":{const a=e.a.map(x=>exp(x,sc));return(F,R)=>new Tup(a.map(f=>f(F,R)))}
+  case"id":return ident(e,sc);case"mem":return member(e,sc);case"call":return call(e,sc);
+  case"un":{const a=exp(e.a,sc);return e.o=="not"?(F,R)=>!truth(a(F,R)):e.o=="-"?(F,R)=>-num(a(F,R)):a}
+  case"bin":{const a=exp(e.a,sc),b=exp(e.b,sc);switch(e.o){case"and":return ver>5?(F,R)=>truth(a(F,R))&&truth(b(F,R)):(F,R)=>{const x=truth(a(F,R)),y=truth(b(F,R));return x&&y};case"or":return ver>5?(F,R)=>truth(a(F,R))||truth(b(F,R)):(F,R)=>{const x=truth(a(F,R)),y=truth(b(F,R));return x||y};
+    case"+":return(F,R)=>{const x=a(F,R),y=b(F,R);return typeof x=="string"||typeof y=="string"?isNa(x)||isNa(y)?NaN:toS(x,null,R)+toS(y,null,R):num(x)+num(y)};case"-":return(F,R)=>num(a(F,R))-num(b(F,R));case"*":return(F,R)=>num(a(F,R))*num(b(F,R));case"/":{const it=ver<6&&cInt(e.a)&&cInt(e.b);return it?(F,R)=>Math.trunc(num(a(F,R))/num(b(F,R))):(F,R)=>{const y=num(b(F,R)),x=num(a(F,R));return y===0?NaN:x/y}}case"%":return(F,R)=>num(a(F,R))%num(b(F,R));
+    case"<":return(F,R)=>num(a(F,R))<num(b(F,R));case">":return(F,R)=>num(a(F,R))>num(b(F,R));case"<=":return(F,R)=>num(a(F,R))<=num(b(F,R));case">=":return(F,R)=>num(a(F,R))>=num(b(F,R));
+    case"==":return(F,R)=>{const x=a(F,R),y=b(F,R);if(isNa(x)||isNa(y))return false;return typeof x=="number"&&typeof y=="number"?Math.abs(x-y)<=1e-10*Math.min(1,Math.abs(x)||1):x===y||typeof x=="boolean"&&num(x)===num(y)};case"!=":return(F,R)=>{const x=a(F,R),y=b(F,R);if(isNa(x)||isNa(y))return isNa(x)!=isNa(y);return typeof x=="number"&&typeof y=="number"?Math.abs(x-y)>1e-10*Math.min(1,Math.abs(x)||1):x!==y}}er("Unknown sign "+e.o,e)}
+  case"tern":{const q=exp(e.q,sc),a=exp(e.a,sc),b=exp(e.b,sc);return(F,R)=>truth(q(F,R))?a(F,R):b(F,R)}
+  case"if":{const q=exp(e.q,sc),a=body(e.a,kid(sc)),b=e.b?body(e.b,kid(sc)):null;return(F,R)=>truth(q(F,R))?a(F,R):b?b(F,R):NaN}
+  case"switch":{const on=e.on?exp(e.on,sc):null,cs=e.cs.map(([c,b])=>[exp(c,sc),body(b,kid(sc))]),df=e.df?body(e.df,kid(sc)):null;return(F,R)=>{const v=on?on(F,R):0;for(const[c,b]of cs){const x=c(F,R);if(on?x===v:truth(x))return b(F,R)}return df?df(F,R):NaN}}
+  case"for":{const s=kid(sc),a=exp(e.a,sc),z=exp(e.to,sc),st=e.by?exp(e.by,sc):null,w=put(add(s,e.n,"")),b=body(e.b,s),g=get(s.v.get(e.n));return at((F,R)=>{const x=num(a(F,R));let y=num(z(F,R));if(x!==x||y!==y)return NaN;const q=(st?Math.abs(num(st(F,R)))||1:1)*(y>=x?1:-1);let r=NaN;for(let i=x;q>0?i<=y:i>=y;i+=q){tick(R);w(F,R,i);const v=b(F,R);if(v===BRK)break;if(v!==CNT)r=v}return r},e)}
+  case"forin":{const s=kid(sc),l=exp(e.e,sc),wi=e.i?put(add(s,e.i,"")):null,wv=put(add(s,e.v,"")),b=body(e.b,s);return at((F,R)=>{const L=l(F,R);let a;if(Array.isArray(L))a=null;else if(L instanceof PMap)a=[...L.m];else if(L instanceof Mat)a=L.r.map((x,i)=>[i,x]);else throw new Err("Only a list can be gone through with 'for ... in'");let r=NaN;const n=()=>a?a.length:L.length;for(let i=0;i<n();i++){tick(R);if(wi)wi(F,R,a?a[i][0]:i);wv(F,R,a?a[i][1]:L[i]);const v=b(F,R);if(v===BRK)break;if(v!==CNT)r=v}return r},e)}
+  case"while":{const q=exp(e.q,sc),b=body(e.b,kid(sc));return at((F,R)=>{let r=NaN;while(truth(q(F,R))){tick(R);const v=b(F,R);if(v===BRK)break;if(v!==CNT)r=v}return r},e)}
+  case"ix":{const n=exp(e.i,sc);// x[n]: the value n candles ago
+    const off=(F,R)=>{const k=num(n(F,R));return k!==k?-1:Math.trunc(k)};if(e.o.k=="id"){const s=find(sc,e.o.n);if(s){const i=s.i,g=s.g;return at((F,R)=>{const k=off(F,R);if(k<0)return NaN;const v=(g?R.G:F).a[i][R.i-k];return v===undefined?NaN:v},e)}}
+    const p=path(e.o);if(p&&V[p]&&!find(sc,rootOf(e.o))&&!/^strategy\.|\.all$/.test(p)){const f=V[p];return at((F,R)=>{const k=off(F,R),c=R.i;if(k<0||k>c)return NaN;R.i=c-k;const v=f(R);R.i=c;return v},e)}
+    const x=exp(e.o,sc),st=site++;return at((F,R)=>{const v=x(F,R),a=child(F,st,()=>[]);a[R.i]=v;const k=off(F,R);if(k<0)return NaN;const o=a[R.i-k];return o===undefined?NaN:o},e)}}er("Did not understand this",e)}
+ const cInt=e=>e.k=="num"&&typeof e.v=="number"&&Number.isInteger(e.v);const tick=R=>{if(++R.steps>LOOP)throw new Err("This loop runs too many times (more than "+LOOP/1e6+" million steps)")};
+ function named(p,e,sc){// a built-in value
+  if(V[p]){const f=V[p];return(F,R)=>f(R)}if(VS[p]){const f=VS[p],s=site++;return(F,R)=>f(child(F,s,()=>({})),R)}if(p.startsWith("color.")&&COL[p.slice(6)]){const c=COL[p.slice(6)]+"ff";return()=>c}if(CNS.test(p))return()=>p;return null}
+ function ident(e,sc){const s=find(sc,e.n);if(s)return get(s);const v=named(e.n,e,sc);if(v)return v;if(ver<5||OLD[e.n]&&!B[e.n]){const o=OLD[e.n];if(o){const q=named(o,e,sc);if(q)return q}if(COL[e.n]){const c=COL[e.n]+"ff";return()=>c}const m={line:"plot.style_line",stepline:"plot.style_stepline",histogram:"plot.style_histogram",circles:"plot.style_circles",area:"plot.style_area",columns:"plot.style_columns",cross:"plot.style_cross",dashed:"hline.style_dashed",dotted:"hline.style_dotted",solid:"hline.style_solid",integer:"input.integer",float:"input.float",bool:"input.bool",resolution:"input.resolution",session:"input.session",string:"input.string",source:"input.source",symbol:"input.symbol"}[e.n];if(m)return()=>m}
+  if(fns.has(e.n)||B[e.n])er("'"+e.n+"' is a function, it needs brackets: "+e.n+"(...)",e);er("'"+e.n+"' is not known. Is it spelled correctly?",e)}
+ function member(e,sc){const p=path(e),r=rootOf(e);if(p&&!find(sc,r)){const en=enums.get(r);if(en){if(!en.has(e.n))er("The enum "+r+" has no '"+e.n+"'",e);const t=r+"."+e.n;return()=>t}const v=named(p,e,sc);if(v)return v;if(NS.has(r)){if(B[p])er("'"+p+"' is a function, it needs brackets: "+p+"(...)",e);er("'"+p+"' is not available here"+(p.startsWith("ta.")||p.startsWith("math.")?"":" yet"),e)}}
+  const o=exp(e.o,sc),n=e.n;return at((F,R)=>{const q=o(F,R);if(q instanceof Obj){if(!(n in q.f))throw new Err("The type "+q.T.n+" has no field '"+n+"'");return q.f[n]}if(isNa(q))throw new Err("This is na, so it has no field '"+n+"'");throw new Err("There is no '"+n+"' here")},e)}
+ // puts the arguments in the order of the names; n: name of the function for the message
+ function order(a,names,n,e){if(!names.length)return a.map(x=>x.e);const o=[];let i=0;for(const x of a){if(x.n==null){if(i>=names.length)er(n+" takes at most "+names.length+" values",x.e);o[i++]=x.e}else{let k=names.indexOf(x.n);if(k<0){const al={transp:"transp",when:"when",type:"type",defval:"defval",length:"length",source:"source",x:"source",y:"exponent",len:"length"}[x.n];if(x.n=="when"){o.when=x.e;continue}k=al?names.indexOf(al):-1;if(k<0){const c=names.indexOf({series:"source",source:"series",id:"id",resolution:"timeframe"}[x.n]);if(c>=0)k=c}if(k<0){if(/^(ta|math|str)\./.test(n)||n=="plot"||/\.new$/.test(n))er(n+" has no '"+x.n+"'. It has: "+names.join(", "),x.e);continue}}o[k]=x.e}}return o}
+ function userCall(L,args,e,sc,self){const n=args.length+(self?1:0);let f=L.find(q=>q.ps.length==n)||L.find(q=>q.ps.length>=n&&q.ps.slice(n).every(p=>p.d))||L[0];const ps=f.ps,o=new Array(ps.length).fill(null);let i=0;if(self)o[i++]=self;for(const x of args){if(x.n==null){if(i>=ps.length)er(f.n+" takes "+ps.length+" values, here are "+n,x.e);o[i++]=exp(x.e,sc)}else{const k=ps.findIndex(p=>p.n==x.n);if(k<0)er(f.n+" has no '"+x.n+"'",x.e);o[k]=exp(x.e,sc)}}ps.forEach((p,k)=>{if(!o[k]){if(!p.d)er(f.n+" also needs a value for '"+p.n+"'",e);o[k]=(F,R)=>f.df[k](R.G,R)}});
+  const st=site++,mk=frame(f.cnt);return at((F,R)=>{const v=o.map(g=>g(F,R)),C=child(F,st,mk);if(++R.deep>60){R.deep=0;throw new Err("This function calls itself without an end")}for(let k=0;k<v.length;k++)C.a[f.sl[k].i][R.i]=v[k];const r=f.b(C,R);R.deep--;return r===undefined?NaN:r},e)}
+ function bcall(p,args,e,sc,self){const b=B[p],nm=p;let a=args;if(self)a=[{n:null,e:null,self},...args];const ord=order(a.map(x=>x.self?{n:null,e:{k:"_self",f:x.self}}:x),b.p,nm,e),G=ord.when;const len0=ord.length;const g=[];for(let i=0;i<len0;i++){const x=ord[i];g.push(!x?null:x.k=="_self"?x.f:exp(x,sc))}const wh=G?exp(G,sc):null,st=site++,n=g.length,f=b.f;
+  if(p=="fill"&&args.some(x=>/^(top|bottom)_(value|color)$/.test(x.n||""))||p=="fill"&&args.length>=6&&args.every(x=>!x.n)){const q=order(args,"plot1 plot2 top_value bottom_value top_color bottom_color title display fillgaps editable".split(" "),nm,e).map(x=>x?exp(x,sc):null);return at((F,R)=>{const v=q.map(h=>h?h(F,R):undefined),a=[v[0],v[1]];a.G=[num(v[2]),num(v[3]),v[4],v[5]];return f(child(F,st,()=>({})),a,R)},e)}
+  return at((F,R)=>{const v=new Array(n);for(let i=0;i<n;i++)v[i]=g[i]?g[i](F,R):undefined;if(wh&&!truth(wh(F,R)))return NaN;const r=f(child(F,st,()=>({})),v,R);return r===undefined?NaN:r},e)}
+ function call(e,sc){const c=e.f,p=path(c),r=rootOf(c);let own=r&&find(sc,r);
+  if(p&&!own||c.k=="id"){let n=p;
+   if(c.k=="id"&&fns.has(n))return userCall(fns.get(n),e.a,e,sc);
+   if(c.k=="mem"&&c.n=="new"&&types.has(path(c.o)))return newObj(types.get(path(c.o)),e,sc);if(c.k=="mem"&&c.n=="copy"&&types.has(path(c.o))){const x=exp(e.a[0].e,sc);return at((F,R)=>{const o=x(F,R);return o instanceof Obj?new Obj(o.T,{...o.f}):NaN},e)}
+   if(!B[n]&&!INK[n]&&OLD[n]&&!/^(indicator|strategy)$/.test(n))n=OLD[n];
+   if(n=="indicator"||n=="strategy"||n=="library"||n=="study"){if(n=="library")er("A library cannot be put on the chart, only an indicator or a strategy",e);if(head)er("indicator() or strategy() can be written only once",e);const nm=(n=="strategy"?HEADS:HEAD).split(" "),q=order(e.a,nm,n,e);head={k:n=="strategy"?"strategy":"indicator",o:{}};nm.forEach((k,i)=>{if(q[i])head.o[k]=q[i].k=="num"||q[i].k=="str"?q[i].v:q[i].k=="un"&&q[i].a.k=="num"?-q[i].a.v:path(q[i])||undefined});return()=>NaN}
+   if(INK[n])return input(n,e,sc);
+   if(n=="request.security"||n=="request.security_lower_tf")return security(n,e,sc);if(/^request\./.test(n))er(n+" is not available here: Tracelyt has no such data",e);if(/^ticker\.(heikinashi|renko|linebreak|kagi|pointfigure)$/.test(n))er(n+" is not available here",e);
+   if(B[n]){if(B[n].plot&&(sc.fn||sc!==root)&&n!="fill")er(n+"() can only be used at the start of a line, not inside a block or a function",e);return bcall(n,e.a,e,sc)}
+   if(c.k=="id")er("There is no function '"+c.n+"'. Is it spelled correctly?",e);if(NS.has(r)&&!own)er("'"+p+"()' is not available here"+(CNS.test(p)?"":" yet"),e)}
+  if(c.k!="mem")er("This cannot be called",e);
+  // something.name(...): a method
+  const self=exp(c.o,sc),n=c.n,cache={},mst=site++;const mk=t=>{const k="_s"+mst;return(F,R)=>R[k]};const users=methods.get(n);let uc=null;if(users)uc=users.map(u=>[u.ty,userCall([u.f],e.a,e,sc,mk())]);const KN=["array","map","matrix","line","label","box","table","linefill","polyline","str","color","chart.point"],bc={};for(const k of KN)if(B[k+"."+n])try{bc[k]=bcall(k+"."+n,e.a,e,sc,mk())}catch(x){bc[k]=()=>{throw x}}if(!uc&&!Object.keys(bc).length&&n!="copy")er("There is no method '"+n+"'",e);
+  return at((F,R)=>{const o=self(F,R);if(o instanceof Obj&&n=="copy"&&!uc)return new Obj(o.T,{...o.f});const k="_s"+mst,sv=R[k];const kind=Array.isArray(o)?"array":o instanceof PMap?"map":o instanceof Mat?"matrix":o instanceof Draw?o.k:o instanceof Obj?o.T.n:typeof o=="string"?/^#[0-9a-f]{8}$/.test(o)?"color":"string":typeof o=="number"?"float":typeof o;let f=null;if(uc){const q=uc.find(u=>u[0]==kind||kind=="float"&&u[0]=="int")||(!bc[kind]||uc.length==1&&!bc[kind]?uc[0]:null);f=q&&q[1]}if(!f)f=bc[kind=="string"?"str":kind];if(!f){if(isNa(o)){const d=Object.keys(bc)[0];if(d&&/^(line|label|box|table|linefill|polyline)$/.test(d))return NaN;throw new Err("This is na, so '"+n+"' cannot be used on it")}throw new Err("'"+n+"' cannot be used on this")}R[k]=o;const v=f(F,R);R[k]=sv;return v},e)}
+ function newObj(t,e,sc){const o=order(e.a,t.f.map(x=>x.n),t.n+".new",e).map(x=>x?exp(x,sc):null);return(F,R)=>{const f={};t.f.forEach((x,i)=>{f[x.n]=o[i]?o[i](F,R):x.d?x.d(R.G,R):NaN});return new Obj(t,f)}}
+ const lit=e=>{if(!e)return undefined;if(e.k=="num"||e.k=="str")return e.v;if(e.k=="un"&&e.o=="-"){const v=lit(e.a);return typeof v=="number"?-v:undefined}const p=path(e);if(p){if(p.startsWith("color.")&&COL[p.slice(6)])return COL[p.slice(6)]+"ff";if(CNS.test(p))return p;return{path:p}}if(e.k=="tupx")return e.a.map(lit);if(e.k=="call"){const n=path(e.f);if(n=="color.new"||n=="color.rgb"||n=="timestamp")return B[n].f({},e.a.map(x=>lit(x.e)),{tz:"UTC"});if(n=="array.from")return e.a.map(x=>lit(x.e))}if(e.k=="bin"){const a=lit(e.a),b=lit(e.b);if(typeof a=="number"&&typeof b=="number")return e.o=="*"?a*b:e.o=="/"?a/b:e.o=="+"?a+b:a-b;if(typeof a=="string"&&typeof b=="string"&&e.o=="+")return a+b}return undefined};
+ const cval=(e,sc)=>{const v=lit(e);if(v&&v.path){const s=sc&&find(sc,v.path);if(s&&s.cv!==undefined)return s.cv}return v};
+ function input(n,e,sc){let[k,nm]=INK[n];const q=order(e.a,nm.split(" "),n,e),g=x=>{const i=nm.split(" ").indexOf(x);return i<0?undefined:cval(q[i],sc)};let d=g("defval");const ty=g("type");if(n=="input"){const m={"input.integer":"int","input.float":"float","input.bool":"bool","input.source":"source","input.color":"color","input.resolution":"tf"};if(ty&&m[ty])k=m[ty];else if(d&&d.path)k="source";else if(typeof d=="boolean")k="bool";else if(typeof d=="number")k="float";else if(typeof d=="string")k=/^#[0-9a-f]{8}$/.test(d)?"color":"string";else k="string"}
+  if(k=="source")d=d&&d.path||"close";let opt=g("options");if(k=="enum"){d=d&&d.path;const E=d&&enums.get(d.split(".")[0]);opt=E?[...E].map(([a,t])=>[d.split(".")[0]+"."+a,t]):[]}else if(d&&d.path)d=undefined;
+  const id=nInp++,o={id,k,d,n:g("title")||"Input "+(id+1),mn:g("minval"),mx:g("maxval"),st:g("step"),op:Array.isArray(opt)?opt:null,gr:g("group"),il:g("inline"),tt:g("tooltip")};for(const x of["n","gr","tt"])if(o[x]!=null&&typeof o[x]!="string")o[x]=x=="n"?"Input "+(id+1):undefined;inputs.push(o);
+  if(k=="source"){return(F,R)=>{const f=V[R.inp[id]]||V[d]||V.close;return f(R)}}return(F,R)=>{const v=R.inp[id];return v===undefined?d===undefined?NaN:d:v}}
+ function security(n,e,sc){if(n!="request.security")er("request.security_lower_tf (smaller time frames) is not available here",e);const q=order(e.a,"symbol timeframe expression gaps lookahead ignore_invalid_symbol currency calc_bars_count".split(" "),n,e);if(!q[0]||!q[1]||!q[2])er("request.security needs a symbol, a time frame and a value",e);const s=exp(q[0],sc),t=exp(q[1],sc),x=exp(q[2],sc),la=q[4]?exp(q[4],sc):null,gp=q[3]?exp(q[3],sc):null,id=secN++;
+  return at((F,R)=>{const v=x(F,R);if(R.sec){if(R.sec.id===id){R.sec.out[R.i]=v;R.sec.hit=true}return v}let sy=s(F,R),tf=t(F,R);if(isNa(tf)||tf==="")tf=R.per;sy=isNa(sy)||sy===""?R.tid:String(sy);const L=la&&(q=>q===true||q=="barmerge.lookahead_on")(la(F,R)),gg=gp&&(q=>q===true||q=="barmerge.gaps_on")(gp(F,R));return R.req(id,sy,String(tf),L,gg,v)},e)}
+ // give constant values a place to be found by input(): x = 14, input(x)
+ for(const s of ast.body)if(s.k=="decl"&&!s.mode){const v=lit(s.e);if(v!==undefined&&!(v&&v.path))s.cv=v}
+ const prog=ast.body.map(s=>{const f=stm(s,root);if(s.cv!==undefined){const q=root.v.get(s.n);if(q)q.cv=s.cv}return f});if(!head)throw new Err("The script needs a line with indicator(\"Name\") or strategy(\"Name\")",1,1);
+ return{ver,head,inputs,prog,mk:frame(root.n),secN}}
+// ================= running it =================
+// d: {T,O,H,L,C,V, tfms, per, tid, sym, pre, base, tick, dec, live}; opt: {inp: values by number, bars(sym,tf): candles of another market or time frame, or null when they are not here yet}
+function exec(P,d,opt){const n=d.T.length,h=P.head.o,R={...d,n,i:0,ver:P.ver,tz:"UTC",now:opt.now||Date.now(),inp:opt.inp||{},plots:[],conds:[],alerts:[],log:[],dr:{line:[],label:[],box:[],table:[],linefill:[],polyline:[]},maxd:{line:Math.min(500,num(h.max_lines_count)||50),label:Math.min(500,num(h.max_labels_count)||50),box:Math.min(500,num(h.max_boxes_count)||50),polyline:Math.min(100,num(h.max_polylines_count)||50),table:30,linefill:500},steps:0,deep:0,site:1,G:P.mk(),st:P.head.k=="strategy"&&!opt.sec?mkStrat(h):null,sec:opt.sec||null,need:[]};
+ const SC={};
+ R.req=(id,sy,tf,la,gaps,v)=>{const tfs=tfSec(tf);if(!(tfs>0))throw new Err("This time frame is not known: "+tf);const same=sy.replace(/^.*:/,"").replace(/\.P$/,"")==R.sym.replace(/\.P$/,"")&&(!sy.includes(":")||sy==R.tid);if(same&&tfs*1e3==R.tfms)return v;if(tfs*1e3<R.tfms)throw new Err("request.security with a time frame smaller than the chart is not available here");const k=id+"|"+sy+"|"+tf;let q=SC[k];
+  if(q===undefined){let b=opt.bars?opt.bars(same?"":sy,tf):null;if(!b){if(!R.need.some(x=>x[0]==(same?"":sy)&&x[1]==tf))R.need.push([same?"":sy,tf]);if(same&&!opt.wait)b=group(d,tf);else b=null}if(!b)q=SC[k]=null;else{const sec={id,out:[],hit:false};exec(P,{...b,tfms:tfs*1e3,per:tf,tid:sy,sym:sy.replace(/^.*:/,""),pre:d.pre,base:d.base,tick:d.tick,dec:d.dec,live:d.live},{...opt,sec});q=SC[k]={T:b.T,o:sec.out,p:0,ms:tfs*1e3,tf}}}
+  if(!q)return NaN;const t=R.T[R.i],end=t+R.tfms;while(q.p<q.T.length-1&&q.T[q.p+1]<=t)q.p++;if(q.T[q.p]>t)return NaN;const hist=R.i<R.n-1||!R.live,nx=q.p<q.T.length-1?q.T[q.p+1]:q.T[q.p]+q.ms,done=end>=nx;let j=q.p;if(!la&&!done&&hist)j--;if(gaps&&(la?R.i&&R.T[R.i-1]>=q.T[q.p]:!done))return NaN;const o=q.o[j];return o===undefined?NaN:o};
+ const G=R.G,F=G,p=P.prog,m=p.length,t0=Date.now(),lim=opt.ms||9e3;for(let i=0;i<n;i++){R.i=i;R.deep=0;if(R.st)stBar(R);for(let k=0;k<m;k++)p[k](F,R);if(R.st)stEnd(R);if((i&63)==0&&Date.now()-t0>lim)throw new Err("This script takes too long. It was stopped after "+Math.round(lim/1e3)+" seconds")}
+ return R}
+// bigger candles made of the ones on the chart
+function group(d,tf){const o={T:[],O:[],H:[],L:[],C:[],V:[]};let k=-1;for(let i=0;i<d.T.length;i++){const t=tfOpen(d.T[i],tf);if(k<0||o.T[k]!==t){k++;o.T.push(t);o.O.push(d.O[i]);o.H.push(d.H[i]);o.L.push(d.L[i]);o.C.push(d.C[i]);o.V.push(d.V[i])}else{o.H[k]=Math.max(o.H[k],d.H[i]);o.L[k]=Math.min(o.L[k],d.L[i]);o.C[k]=d.C[i];o.V[k]+=d.V[i]}}return o}
+// ================= what goes back to the chart: plain data only =================
+function pack(P,R){const n=R.n,cl=v=>typeof v=="string"&&/^#[0-9a-f]{8}$/.test(v)?v:null;const pal=a=>{const m=new Map(),c=[],ix=new Uint16Array(n);let one=true;for(let i=0;i<n;i++){const v=cl(a[i])||"";let k=m.get(v);if(k===undefined){if(c.length>=65000)k=0;else{k=c.length;c.push(v);m.set(v,k)}}ix[i]=k;if(k!==ix[0])one=false}return one?{c:[c[0]||""]}:{c,ix}},fl=a=>{const o=new Float64Array(n);for(let i=0;i<n;i++)o[i]=a[i]===undefined?NaN:a[i];return o};
+ const hid=v=>v=="display.none"||v=="display.status_line"||v=="display.data_window";
+ const plots=R.plots.map(p=>{const o={k:p.k,id:p.id,n:String(p.n),hide:hid(p.dp),fo:!!p.fo};if(p.k=="hline")return{...o,y:p.y,c:cl(p.c),st:p.st,w:p.w};if(p.k=="fill"){if(p.g){o.g=[0,1].map(j=>fl(p.g.map(x=>x?x[j]:NaN)));o.gc=[2,3].map(j=>pal(p.g.map(x=>x?x[j]:NaN)))}else o.col=pal(p.c);return{...o,a:p.a,b:p.b}}o.col=pal(p.c);if(p.k=="bg"||p.k=="bar"){o.off=p.off;return o}o.v=fl(p.v);o.off=p.off||0;if(p.sl)o.sl=p.sl;if(p.k=="plot"){o.st=p.st;o.w=p.w;o.hb=p.hb}if(p.k=="shape"){o.st=p.st;o.lo=p.lo;o.sz=p.sz;o.ch=p.ch;o.tx=p.tx;o.tcol=pal(p.tc)}if(p.k=="candle"){o.o=fl(p.o);o.h=fl(p.h);o.l=fl(p.l);o.wcol=pal(p.wc)}return o});
+ const S=v=>v===undefined||v!==v||v===null?null:v,D={};for(const k of["line","label","box","linefill","table","polyline"]){const ids=k=="linefill"?R.dr.line:null;D[k]=R.dr[k].map(d=>{if(k=="linefill")return{a:R.dr.line.indexOf(d.a),b:R.dr.line.indexOf(d.b),col:cl(d.col)};const o={};for(const q in d)if(q!="k"&&q!="alive")o[q]=q=="tx"||q=="tt"?d[q]===undefined||isNa(d[q])?"":String(d[q]).slice(0,4000):typeof d[q]=="object"&&d[q]?JSON.parse(JSON.stringify(d[q])):S(d[q]);return o})}
+ const h=P.head.o,out={t:h.shorttitle||h.title||"Script",title:h.title||"Script",ov:h.overlay===true,kind:P.head.k,pr:h.precision,fm:h.format,n,plots,dr:D,log:R.log,need:R.need,conds:R.conds.map(c=>({n:String(c.n),m:String(c.m),on:c.on,last:c.last})),alerts:R.alerts.slice(-50)};
+ if(R.st){const Q=R.st;out.st={cap:Q.cap,net:Q.net,dd:Q.dd,ddp:Q.ddp,open:Q.tr.reduce((a,t)=>a+t.d*t.q*(R.C[n-1]-t.p),0),pos:Q.tr.reduce((a,t)=>a+t.d*t.q,0),done:Q.done.slice(-2000).map(t=>({...t,id:String(t.id),x:String(t.x)})),nd:Q.done.length,win:Q.done.filter(t=>t.pnl>0).length,gp:Q.done.reduce((a,t)=>a+Math.max(0,t.pnl),0),gl:Q.done.reduce((a,t)=>a+Math.max(0,-t.pnl),0),fee:Q.done.reduce((a,t)=>a+t.fee,0),fills:Q.fills.slice(-3000).map(f=>[f[0],f[1],f[2],String(f[3]),f[4]]),eq:Float64Array.from({length:n},(_,i)=>Q.eq[i]===undefined?NaN:Q.eq[i])}}
+ return out}
+const meta=P=>({ver:P.ver,kind:P.head.k,title:String(P.head.o.shorttitle||P.head.o.title||"Script"),long:String(P.head.o.title||"Script"),ov:P.head.o.overlay===true,inputs:P.inputs});
+const names=()=>[...Object.keys(B),...Object.keys(V).filter(k=>!/^(n|tickerid|ticker|period|interval|is\w+)$/.test(k)),...Object.keys(VS),...Object.keys(COL).map(c=>"color."+c),...Object.keys(INK),"indicator","strategy","request.security"];
+return{parse,compile,exec,pack,meta,group,names,Err,tfSec,sig:k=>B[k]&&B[k].p.length?B[k].p:INK[k]?INK[k][1].split(" "):k=="indicator"?HEAD.split(" "):k=="strategy"?HEADS.split(" "):k=="request.security"?["symbol","timeframe","expression","gaps","lookahead"]:null}})();
+if(typeof module!="undefined")module.exports=SX;
+</script>
+<script>// Script Editor, part 1: runs your saved scripts (engine: script-engine.js, in a worker so the chart never waits for it) and draws what they give back.
+// A saved script is an indicator type of its own ("px_" + its id, see regScripts in chart-ind.js).
+const SCR=(()=>{
+const WK=`const C=new Map();const key=(P,i)=>{const n=P.inputs[i].n;return P.inputs.findIndex(x=>x.n===n)==i?n:n+" ("+(i+1)+")"};
+onmessage=e=>{const m=e.data;let P;try{
+ if(m.k=="names"){const n=SX.names(),s={};for(const x of n){const g=SX.sig(x);if(g)s[x]=g}postMessage({k:"names",n,s});return}
+ P=C.get(m.src);if(!P){P=SX.compile(m.src);if(C.size>12)C.clear();C.set(m.src,P)}
+ const meta=SX.meta(P);meta.inputs=meta.inputs.map((x,i)=>({...x,key:key(P,i)}));
+ if(m.k=="check"){postMessage({k:"check",id:m.id,meta});return}
+ const inp={};meta.inputs.forEach(x=>{const v=m.inp[x.key];if(v!==undefined)inp[x.id]=v});
+ const bc={},bars=(sy,tf)=>{const k=sy+"|"+tf;if(bc[k])return bc[k];let b=m.bars[k];if(!b)return null;if(b.grp)b=SX.group(b,tf);if(!sy){const g=SX.group(m.d,tf),l=b.T.length-1,t=b.T[l],F=x=>Array.from(b[x]);b={T:F("T"),O:F("O"),H:F("H"),L:F("L"),C:F("C"),V:F("V")};for(let i=0;i<g.T.length;i++){if(g.T[i]===t){b.H[l]=Math.max(b.H[l],g.H[i]);b.L[l]=Math.min(b.L[l],g.L[i]);b.C[l]=g.C[i];if(i)b.V[l]=g.V[i]}else if(g.T[i]>t)for(const x of"TOHLCV")b[x].push(g[x][i])}while(b.T.length&&b.T[b.T.length-1]>m.d.T[m.d.T.length-1])for(const x of"TOHLCV")b[x].pop()}return bc[k]=b};
+ const t0=Date.now(),R=SX.exec(P,m.d,{inp,bars,wait:m.wait,now:m.now,ms:9000});
+ if(m.wait&&R.need.length){postMessage({k:"need",id:m.id,need:R.need,meta});return}
+ const o=SX.pack(P,R);postMessage({k:"run",id:m.id,o,meta,ms:Date.now()-t0})
+}catch(x){let meta=null;try{if(P){meta=SX.meta(P);meta.inputs=meta.inputs.map((x,i)=>({...x,key:key(P,i)}))}}catch(q){}postMessage({k:m.k,id:m.id,meta,err:{m:x&&x.name=="RangeError"?"The script goes too deep into itself or makes a list that is too long":String(x&&x.message||x),l:x&&x.line||0,c:x&&x.col||0}})}};`;
+let W=null,seq=0,cur=null,killT=0,chkF=null,NM=null,nmF=[];const RQ=[];
+const S=new Map();   // the state of every script on the chart, by the id of the indicator
+function worker(){if(W)return W;const u=URL.createObjectURL(new Blob([document.getElementById("sxsrc").textContent+"\n"+WK],{type:"text/javascript"}));W=new Worker(u);W.onmessage=e=>got(e.data);W.onerror=e=>{const x=e.message||"The script engine stopped";kill();fail(x)};setTimeout(()=>URL.revokeObjectURL(u),4000);return W}
+function kill(){if(W){W.terminate();W=null}clearTimeout(killT)}
+function fail(m){const j=cur;cur=null;if(j){if(j.f)j.f({err:{m,l:0,c:0}});else{const s=S.get(j.d);if(s){s.busy=0;s.err={m,l:0,c:0};s.r=null;s.stop=j.ver;tell(j.d)}}}pump()}
+function send(j){cur=j;j.m.id=j.id=++seq;clearTimeout(killT);killT=setTimeout(()=>{kill();fail("The script takes too long (over 12 seconds), so it was stopped. Look for a loop that never ends")},12000);worker().postMessage(j.m)}
+function got(m){if(m.k=="names"){NM=m;nmF.splice(0).forEach(f=>f(m));return}if(!cur||m.id!==cur.id)return;const j=cur;cur=null;clearTimeout(killT);
+ if(j.f){j.f(m);pump();return}
+ const s=S.get(j.d);if(!s){pump();return}if(m.meta)s.meta=m.meta;
+ if(m.k=="need"&&!m.err){s.need=m.need;fetchNeed(s,j,m.need);pump();return}
+ s.busy=0;if(j.mk!==mk()){s.sig="";pump();return}
+ if(m.err){s.err=m.err;s.r=null}else{s.err=null;s.r=m.o;s.r.t0=j.t0;s.r.mk=j.mk;s.r.L=j.n;s.ms=m.ms}
+ s.at=performance.now();tell(j.d);paint();pump()}
+const names=f=>{if(NM)f(NM);else{nmF.push(f);if(nmF.length==1)worker().postMessage({k:"names"})}};
+const check=(src,f)=>{for(let i=RQ.length-1;i>=0;i--)if(RQ[i].m.k=="check"){RQ[i].f(null);RQ.splice(i,1)}RQ.push({m:{k:"check",src:clean(src)},f});pump()};
+const clean=s=>String(s).replace(/\r\n?/g,"\n").replace(/[\u00a0\u202f]/g," ").replace(/[\u200b\ufeff]/g,"");
+let LS=[];const tell=id=>{for(const f of LS)try{f(id)}catch(e){console.error(e)}};
+const mk=()=>sel.src+"|"+sel.sym+"|"+MS.tf,isP=d=>IND.T[d.t]&&IND.T[d.t].pine,def=d=>IND.scripts().find(x=>"px_"+x.id==d.t);
+// ---------- candles of other time frames and coins (request.security) ----------
+const PTF={"1m":"1","3m":"3","5m":"5","15m":"15","30m":"30","1h":"60","2h":"120","4h":"240","6h":"360","8h":"480","12h":"720","1d":"D","3d":"3D","1w":"W","1M":"M"},SEC={"1m":60,"3m":180,"5m":300,"15m":900,"30m":1800,"1h":3600,"2h":7200,"4h":14400,"6h":21600,"8h":28800,"12h":43200,"1d":86400};
+function tfOf(p,src){const m=/^(\d*)([SDWM]?)$/.exec(p);if(!m||m[2]=="S")return null;const n=+m[1]||1,ok=t=>src=="idx"||EX.tfOk(src,t);if(m[2]=="M")return ok("1M")?{tf:"1M",g:n>1}:null;if(m[2]=="W")return ok("1w")?{tf:"1w",g:n>1}:null;const s=m[2]=="D"?n*86400:n*60;let b=null;for(const t of TFS)if(SEC[t]&&s%SEC[t]==0&&ok(t))b=t;return b?{tf:b,g:SEC[b]!=s}:null}
+function symOf(s){if(!s)return{src:sel.src,sym:sel.sym};let[ex,q]=s.indexOf(":")<0?["",s]:s.split(":");q=q.toUpperCase();if(IDX.has(q)&&(!ex||/^(CRYPTOCAP|TRACELYT)$/i.test(ex)))return{src:"idx",sym:q};let f=/(\.P|PERP)$/.test(q);q=q.replace(/(\.P|PERP)$/,"");const e=ex?ex.toLowerCase().replace(/^gateio$/,"gate"):sel.src=="idx"?"binance":EX.exOf(sel.src);if(!ex&&EX.isFut(sel.src))f=true;const src=EX.mk(e,f?"fut":"spot");return EX.ok(src)&&okSym(q)?{src,sym:q}:null}
+const BC=new Map();
+function col(a){const n=a.length,o={};for(const k of"TOHLCV")o[k]=new Float64Array(n);for(let i=0;i<n;i++){const k=a[i];o.T[i]=k.t;o.O[i]=k.o;o.H[i]=k.h;o.L[i]=k.l;o.C[i]=k.c;o.V[i]=k.bv||(k.c?(k.v||0)/k.c:0)}return o}
+function bars1(n){const q=symOf(n[0]),t=q&&tfOf(n[1],q.src);if(!t)return Promise.resolve(null);const k=q.src+"|"+q.sym+"|"+t.tf;let e=BC.get(k);const old=e&&Date.now()-e.at>(n[0]?20000:9e5);if(!e||old){const p=(q.src=="idx"?IDX.build(q.sym,t.tf,()=>{}):getK(q.src,q.sym,t.tf,1000)).then(a=>{const o=a.length?col(a):null;const z={at:Date.now(),v:o,p:null};BC.set(k,z);if(BC.size>40)BC.delete(BC.keys().next().value);return o},x=>{BC.set(k,{at:Date.now(),v:e&&e.v||null,p:null,bad:1});return e&&e.v||null});if(!e){e={at:Date.now(),v:null,p};BC.set(k,e)}else e.at=Date.now()}
+ return(e.p||Promise.resolve(e.v)).then(v=>v&&{...v,grp:t.g})}
+function fetchNeed(s,j,need){Promise.all(need.slice(0,24).map(n=>bars1(n).catch(()=>null))).then(a=>{if(j.mk!==mk()||!S.has(j.d)){s.busy=0;s.sig="";return}s.miss=need.filter((n,i)=>!a[i]&&n[0]).map(n=>n[0]);const b={};need.forEach((n,i)=>{if(a[i])b[n[0]+"|"+n[1]]=a[i]});for(const k in s.bars||{})if(!b[k])b[k]=s.bars[k];s.bars=b;const more=need.every(n=>!b[n[0]+"|"+n[1]])||(j.round||0)>2;RQ.push({...j,round:(j.round||0)+1,m:{...j.m,bars:b,wait:!more}});pump()})}
+// ---------- when to run ----------
+let tmr=0;
+function market(){const L=K.length,a=col(K),ex=sel.src=="idx"?"CRYPTOCAP":(EX.EXN[EX.exOf(sel.src)]||"").toUpperCase(),nm=sel.sym+(EX.isFut(sel.src)?".P":"");let dec=0;for(let i=Math.max(0,L-200);i<L;i++){const s=String(+K[i].c.toPrecision(12)),p=s.indexOf("e-");dec=Math.max(dec,p>0?+s.slice(p+2)+Math.max(0,s.indexOf(".")<0?0:p-2):s.indexOf(".")<0?0:s.length-s.indexOf(".")-1)}dec=Math.min(12,dec);
+ return{...a,tfms:TFMS[MS.tf]||6e4,per:PTF[MS.tf]||"60",tid:ex+":"+nm,sym:nm,pre:ex,base:sel.sym.replace(/(USDT|USDC|FDUSD|USD|EUR|BTC|ETH|BNB|TRY|BRL)$/,"")||sel.sym,tick:Math.pow(10,-dec),dec,live:!K[L-1].x}}
+function want(){if(!K.length||MS.msg||K.length<2)return;const now=performance.now();let nx=1/0,seen=new Set(),L=K.length,l=K[L-1],m=mk();
+ for(const d of IND.list()){if(!isP(d))continue;seen.add(d.id);if(!d.on)continue;const f=def(d);if(!f)continue;let s=S.get(d.id);if(!s)S.set(d.id,s={sig:"",at:-1e9,ms:50});
+  const ver=f.v+"|"+JSON.stringify(d.in||{}),st=m+"|"+L+"|"+K[0].t+"|"+ver,sig=st+"|"+l.c+"|"+l.h+"|"+l.l+"|"+l.v;
+  if(s.stop&&s.stop===ver)continue;s.stop=null;if(s.sig===sig||s.busy)continue;if(s.err&&s.st===st)continue;
+  const due=s.st===st?s.at+Math.max(900,s.ms*4):s.r&&s.r.mk===m&&s.ver===ver?s.at+Math.min(400,s.ms*2):0;if(due>now){nx=Math.min(nx,due-now);continue}
+  if(s.ver!==ver||s.mk!==m)s.bars=null;s.sig=sig;s.st=st;s.ver=ver;s.mk=m;s.busy=1;
+  // the candles of other markets that this script asked for last time are sent along at once
+  const go=b=>{const src=clean(f.src);RQ.push({d:d.id,mk:m,ver,t0:K.length?K[0].t:0,n:K.length,m:{k:"run",src,d:market(),inp:d.in||{},bars:b||{},wait:true,now:Date.now()}});pump()};
+  if(s.need&&s.bars){const N=s.need;Promise.all(N.map(n=>bars1(n).catch(()=>null))).then(a=>{if(m!==mk()||!K.length){s.busy=0;s.sig="";return}const b={...s.bars};N.forEach((n,i)=>{if(a[i])b[n[0]+"|"+n[1]]=a[i]});s.bars=b;go(b)})}else go(null)}
+ for(const k of S.keys())if(!seen.has(k))S.delete(k);
+ if(nx<1/0&&!tmr)tmr=setTimeout(()=>{tmr=0;want()},nx+5)}
+function pump(){if(cur||!RQ.length)return;const i=RQ.findIndex(x=>x.f);const j=RQ.splice(i<0?0:i,1)[0];if(!j.f&&(!S.has(j.d)||j.mk!==mk())){const s=S.get(j.d);if(s){s.busy=0;s.sig=""}return pump()}send(j)}
+const res=d=>{const s=S.get(d.id);return s&&s.r&&s.r.mk===mk()&&K.length?s.r:null};
+// how many candles were added on the left since the script ran
+function offs(r){if(!K.length||K[0].t===r.t0)return 0;let a=0,b=K.length-1;while(a<b){const m=a+b>>1;K[m].t<r.t0?a=m+1:b=m}return K[a].t===r.t0?a:0}
+// ---------- drawing ----------
+const cAt=(p,i)=>p.ix?p.c[p.ix[i]]:p.c[0],vis=h=>h&&h.slice(7)!="00",F="px system-ui,-apple-system,Segoe UI,sans-serif",PX={auto:11,tiny:9,small:11,normal:13,large:18,huge:28},fz=(s,z=1)=>typeof s=="number"?Math.max(6,Math.min(60,s)):(PX[String(s).replace("size.","")]||12)*z;
+const dash=s=>/dashed/.test(s)?[6,4]:/dotted/.test(s)?[2,3]:[];
+const yv=v=>v<-32000?-32000:v>32000?32000:v;
+function shp(c,st,x,y,r,cl){c.fillStyle=c.strokeStyle=cl;c.lineWidth=Math.max(1.4,r/3);c.beginPath();const P=(...a)=>{a.forEach((q,i)=>i?c.lineTo(x+q[0]*r,y+q[1]*r):c.moveTo(x+q[0]*r,y+q[1]*r));c.closePath();c.fill()};
+ if(st=="triangleup")P([0,-1],[1,.8],[-1,.8]);else if(st=="triangledown")P([0,1],[1,-.8],[-1,-.8]);else if(st=="diamond")P([0,-1.1],[1.1,0],[0,1.1],[-1.1,0]);else if(st=="square")P([-.85,-.85],[.85,-.85],[.85,.85],[-.85,.85]);
+ else if(st=="arrowup")P([0,-1.2],[1,0],[.35,0],[.35,1.2],[-.35,1.2],[-.35,0],[-1,0]);else if(st=="arrowdown")P([0,1.2],[1,0],[.35,0],[.35,-1.2],[-.35,-1.2],[-.35,0],[-1,0]);
+ else if(st=="cross"){c.moveTo(x-r,y);c.lineTo(x+r,y);c.moveTo(x,y-r);c.lineTo(x,y+r);c.stroke()}else if(st=="xcross"){c.moveTo(x-r*.8,y-r*.8);c.lineTo(x+r*.8,y+r*.8);c.moveTo(x+r*.8,y-r*.8);c.lineTo(x-r*.8,y+r*.8);c.stroke()}
+ else if(st=="flag"){c.moveTo(x-r*.7,y+r*1.2);c.lineTo(x-r*.7,y-r);c.stroke();c.beginPath();c.rect(x-r*.7,y-r,r*1.7,r*1.1);c.fill()}else{c.arc(x,y,r*.9,0,6.283);c.fill()}}
+const lines=(c,t,x,y,h)=>t.forEach((s,i)=>c.fillText(s,x,y+i*h));
+function layer(c,r,main,map,top,h,i0,i1){const o=offs(r),A=Math.max(0,i0-o),B=Math.min(r.n-1,i1-o,K.length-1-o),bw=G.pw/V.n,X=i=>gx(i+o),mine=p=>!p.hide&&(r.ov||p.fo)===main&&p.k!="bg"&&p.k!="bar",byId=id=>r.plots.find(p=>p.id===id),PL=r.plots;if(r.n+o>K.length+1&&!MS.rpOn)return;
+ const val=(p,i)=>p.k=="hline"?p.y:p.v[i-p.off];
+ // coloured areas between two lines
+ for(const p of PL){if(p.k!="fill"||p.hide)continue;const a=byId(p.a),b=byId(p.b);if(!a||!b||(r.ov||a.fo)!==main)continue;let run=[],rc=null;const both=a.k=="hline"&&b.k=="hline",e=both?B+400:B+Math.max(0,a.off||0);
+  const fl=()=>{if(run.length>1&&(p.g||vis(rc))){c.beginPath();run.forEach((q,j)=>j?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));for(let j=run.length-1;j>=0;j--)c.lineTo(run[j][0],run[j][2]);c.closePath();
+    if(p.g){const i=run[run.length-1][3],y0=map(p.g[0][i]),y1=map(p.g[1][i]),c0=cAt(p.gc[0],i),c1=cAt(p.gc[1],i);if(y0===y0&&y1===y1){const g=c.createLinearGradient(0,yv(y0),0,yv(y1)+(y0==y1?1:0));g.addColorStop(0,c0||"#0000");g.addColorStop(1,c1||"#0000");c.fillStyle=g;c.fill()}}else{c.fillStyle=rc;c.fill()}}};
+  for(let i=Math.max(0,A-1);i<=e;i++){const u=val(a,i),w=val(b,i),q=p.g?0:cAt(p.col,Math.min(i,r.n-1));if(!(u===u&&w===w)||u===undefined||w===undefined){fl();run=[];rc=null;continue}const pt=[X(i),yv(map(u)),yv(map(w)),Math.min(i,r.n-1)];if(run.length&&(p.g?!sameG(p,run[run.length-1][3],pt[3]):q!==rc)){if(p.g||1)run.push(pt);if(!p.g){run.pop();const last=run[run.length-1];fl();run=[last]}else{fl();run=[pt];rc=q;continue}}rc=q;run.push(pt)}fl()}
+ for(const p of PL){if(p.k!="hline"||!mine(p)||!vis(p.c))continue;const y=lny(map(p.y));c.strokeStyle=p.c;c.lineWidth=p.w||1;c.setLineDash(dash(p.st));c.beginPath();c.moveTo(0,y);c.lineTo(G.pw,y);c.stroke();c.setLineDash([])}
+ for(const p of PL)if(p.k=="plot"&&mine(p))line(c,p,r,map,A,B,X,bw,top,h);
+ for(const p of PL)if(p.k=="candle"&&mine(p)){const w=candW(bw,G.sx)/G.sx;for(let i=A;i<=B;i++){const j=i-p.off,q=p.v[j];if(q!==q||q===undefined||p.o[j]!==p.o[j])continue;const cl=cAt(p.col,j),wc=cAt(p.wcol,j),x=Math.round(X(i)*G.sx)/G.sx,yo=map(p.o[j]),yc=map(q);if(vis(wc)){c.fillStyle=wc;c.fillRect(x,map(p.h[j]),1/G.sx,Math.max(1,map(p.l[j])-map(p.h[j])))}if(vis(cl)){c.fillStyle=cl;c.fillRect(x-(w-1/G.sx)/2,Math.min(yo,yc),w,Math.max(1,Math.abs(yc-yo)))}}}
+ const S0=main?(AP.ct=="ha"?HA:K):null,st=new Map(),stack=(i,up,n)=>{const k=i+(up?"u":"d"),v=st.get(k)||0;st.set(k,v+n);return v};
+ for(const p of PL){if(p.k=="arrow"&&mine(p)&&main){let m=0;for(let i=A;i<=B;i++){const v=Math.abs(p.v[i-p.off]);if(v>m)m=v}for(let i=A;i<=B;i++){const v=p.v[i-p.off];if(!(v===v)||v===undefined)continue;const k=S0[i+o],len=8+Math.abs(v)/(m||1)*30,x=X(i),up=v>0,y0=up?gy(k.l)+6:gy(k.h)-6,s=up?1:-1;c.strokeStyle=c.fillStyle=cAt(p.col,i-p.off);c.lineWidth=2;c.beginPath();c.moveTo(x,y0+s*5);c.lineTo(x,y0+s*len);c.stroke();c.beginPath();c.moveTo(x,y0);c.lineTo(x-4,y0+s*6);c.lineTo(x+4,y0+s*6);c.closePath();c.fill()}}
+  if(p.k!="shape"||!mine(p))continue;const s=p.st.replace("shape.",""),lo=p.lo.replace("location.",""),big={auto:1,tiny:.75,small:1,normal:1.35,large:2,huge:2.8}[String(p.sz).replace("size.","")]||1,rr=Math.max(2.5,Math.min(5.5,bw*.42+1.5))*big,tl=p.tx?p.tx.split("\n"):[];
+  for(let i=Math.max(A,p.sl?r.n-p.sl+p.off:0);i<=B+Math.max(0,p.off);i++){const j=i-p.off,v=p.v[j];if(v===undefined||v!==v)continue;const cl=cAt(p.col,j),tc=cAt(p.tcol,j);if(!vis(cl)&&!vis(tc))continue;const k=S0&&S0[i+o],x=X(i);let y,dn=lo=="belowbar"||lo=="bottom";const lab=/^label/.test(s),fs=10*Math.max(1,big*.85),hh=(lab?tl.length*fs*1.25+13:rr*2+4+tl.length*fs*1.2);
+   if(lo=="absolute")y=map(v);else if(lo=="top")y=top+rr+3;else if(lo=="bottom")y=top+h-rr-3;else if(!k)continue;else y=dn?gy(k.l)+rr+5+stack(i,0,hh):gy(k.h)-rr-5-stack(i,1,hh);
+   if(lab)tag(c,x,dn?y-rr:y+rr,tl,s=="labelup"?"up":"down",cl,tc,fs,"center");
+   else{if(s=="char"){c.font=600+" "+Math.round(rr*2.6)+F;c.fillStyle=cl;c.textAlign="center";c.fillText(p.ch,x,y+rr*.9)}else if(vis(cl))shp(c,s,x,y,rr,cl);
+    if(tl.length&&vis(tc)){c.font="600 "+fs+F;c.fillStyle=tc;c.textAlign="center";lines(c,tl,x,dn||lo=="absolute"?y+rr+fs:y-rr-3-(tl.length-1)*fs*1.2,fs*1.2)}}}}
+ c.textAlign="left";
+ // lines, boxes, labels and tables that the script made itself
+ if(o+r.n<=K.length){const D=r.dr,own=q=>(r.ov||q.fo)===main,xx=(v,xl)=>xl=="xloc.bar_time"?gx(tf2i(v)):X(v),wd=G.pw;
+  const seg=l=>{let a=[xx(l.x1,l.xl),map(l.y1)],b=[xx(l.x2,l.xl),map(l.y2)];if([...a,...b].some(q=>!isFinite(q)))return null;if(l.ex!="extend.none"&&a[0]!=b[0]){const f=x=>[x,a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])],rt=a[0]<b[0],R1=/right|both/.test(l.ex),L1=/left|both/.test(l.ex);const na=(rt?L1:R1)?f(rt?-2:wd+2):a,nb=(rt?R1:L1)?f(rt?wd+2:-2):b;if(!(rt?nb[0]<na[0]:nb[0]>na[0]))a=na,b=nb}else if(l.ex=="extend.both"){a[1]=top;b[1]=top+h}return[a,b]};
+  for(const q of D.linefill){const a=D.line[q.a],b=D.line[q.b];if(!a||!b||!own(a)||!vis(q.col))continue;const u=seg(a),w=seg(b);if(!u||!w)continue;c.fillStyle=q.col;c.beginPath();c.moveTo(u[0][0],yv(u[0][1]));c.lineTo(u[1][0],yv(u[1][1]));c.lineTo(w[1][0],yv(w[1][1]));c.lineTo(w[0][0],yv(w[0][1]));c.closePath();c.fill()}
+  for(const b of D.box){if(!own(b))continue;let x1=xx(b.x1,b.xl),x2=xx(b.x2,b.xl),y1=map(b.y1),y2=map(b.y2);if(![x1,x2,y1,y2].every(isFinite))continue;if(x1>x2)[x1,x2]=[x2,x1];if(/right|both/.test(b.ex))x2=wd+4;if(/left|both/.test(b.ex))x1=-4;if(x2<0||x1>wd)continue;const yt=Math.min(y1,y2),bh=Math.abs(y2-y1);x1=Math.max(-50,x1);x2=Math.min(wd+50,x2);if(vis(b.bg)){c.fillStyle=b.bg;c.fillRect(x1,yt,x2-x1,Math.max(1,bh))}if(b.bw>0&&vis(b.bc)){c.strokeStyle=b.bc;c.lineWidth=b.bw;c.setLineDash(dash(b.bs));c.strokeRect(x1,yt,x2-x1,Math.max(1,bh));c.setLineDash([])}
+   if(b.tx&&vis(b.tc)){const t=b.tx.split("\n");let fs=fz(b.sz);if(/auto/.test(b.sz)){c.font="100"+F;const mw=Math.max(...t.map(s=>c.measureText(s).width),1);fs=Math.max(7,Math.min(16,(x2-x1-6)/mw*100,(bh-4)/t.length/1.25))}c.font=fs+F;c.fillStyle=b.tc;const al=/left/.test(b.ha)?"left":/right/.test(b.ha)?"right":"center";c.textAlign=al;const tx=al=="left"?x1+4:al=="right"?x2-4:(x1+x2)/2,H=t.length*fs*1.25,ty=/top/.test(b.va)?yt+fs+2:/bottom/.test(b.va)?yt+bh-H+fs-2:yt+bh/2-H/2+fs;c.save();c.beginPath();c.rect(x1,yt-30,x2-x1,bh+60);c.clip();lines(c,t,tx,ty,fs*1.25);c.restore()}}
+  for(const l of D.line){if(!own(l)||!vis(l.col))continue;const s=seg(l);if(!s)continue;const[a,b]=s;if(Math.max(a[0],b[0])<0||Math.min(a[0],b[0])>wd)continue;c.strokeStyle=c.fillStyle=l.col;c.lineWidth=l.w||1;c.setLineDash(dash(l.st));c.beginPath();c.moveTo(a[0],yv(a[1]));c.lineTo(b[0],yv(b[1]));c.stroke();c.setLineDash([]);const hd=(p,q)=>{const g=Math.atan2(p[1]-q[1],p[0]-q[0]),z=7+l.w*2;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0]-z*Math.cos(g-.4),p[1]-z*Math.sin(g-.4));c.lineTo(p[0]-z*Math.cos(g+.4),p[1]-z*Math.sin(g+.4));c.closePath();c.fill()};if(/arrow_(right|both)/.test(l.st))hd(b,a);if(/arrow_(left|both)/.test(l.st))hd(a,b)}
+  for(const q of D.polyline){if(!own(q)||q.p.length<2)continue;const P=q.p.map(z=>[xx(z[0],q.xl),yv(map(z[1]))]);if(P.some(z=>!isFinite(z[0])||!isFinite(z[1])))continue;c.beginPath();c.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)c.lineTo(P[i][0],P[i][1]);if(q.cl)c.closePath();if(vis(q.bg)){c.fillStyle=q.bg;c.fill()}if(vis(q.col)){c.strokeStyle=q.col;c.lineWidth=q.w;c.setLineDash(dash(q.st));c.stroke();c.setLineDash([])}}
+  for(const l of D.label){if(!own(l))continue;const x=xx(l.x,l.xl);if(!isFinite(x)||x<-200||x>wd+200)continue;const i=l.xl=="xloc.bar_time"?Math.round(tf2i(l.x)):l.x+o,k=K[i],t=l.tx?String(l.tx).split("\n"):[],s=l.st.replace("label.style_",""),fs=fz(l.sz);let y=/abovebar/.test(l.yl)?k&&main?gy(k.h)-4:NaN:/belowbar/.test(l.yl)?k&&main?gy(k.l)+4:NaN:map(l.y);if(!isFinite(y))continue;y=yv(y);
+   if(s=="none"||s=="text_outline"){if(vis(l.tc)){c.font=fs+F;c.fillStyle=l.tc;c.textAlign="center";lines(c,t,x,y+(/belowbar/.test(l.yl)?fs:-2-(t.length-1)*fs*1.25),fs*1.25)}}
+   else if(/^label_/.test(s))tag(c,x,y,t,s.slice(6),l.col,l.tc,fs,"center");
+   else{const z=fs*.5,yy=y+(/belowbar/.test(l.yl)?z+3:/abovebar/.test(l.yl)?-z-3:0);if(vis(l.col))shp(c,{triangleup:"triangleup",triangledown:"triangledown",arrowup:"arrowup",arrowdown:"arrowdown",diamond:"diamond",square:"square",cross:"cross",xcross:"xcross",flag:"flag"}[s]||"circle",x,yy,z,l.col);if(t.length&&vis(l.tc)){c.font=fs+F;c.fillStyle=l.tc;c.textAlign="center";lines(c,t,x,/belowbar/.test(l.yl)?yy+z+fs+1:yy-z-4-(t.length-1)*fs*1.25,fs*1.25)}}}
+  c.textAlign="left";for(const t of D.table)if(own(t))table(c,t,top,h,main)}}
+const sameG=(p,i,j)=>p.g[0][i]===p.g[0][j]&&p.g[1][i]===p.g[1][j]&&cAt(p.gc[0],i)===cAt(p.gc[0],j)&&cAt(p.gc[1],i)===cAt(p.gc[1],j);
+// a label with its small point: down = the box is above the place it points at
+function tag(c,x,y,t,s,bg,tc,fs,al){const T=t.length?t:[""];c.font="500 "+fs+F;const w=Math.max(...T.map(q=>c.measureText(q).width),t.length?0:4)+10,h=T.length*fs*1.25+6,p=6;let bx=x-w/2,by=y-p-h;if(s=="up"){by=y+p}else if(s=="left"){bx=x+p;by=y-h/2}else if(s=="right"){bx=x-p-w;by=y-h/2}else if(s=="center"){by=y-h/2}else if(/lower_left/.test(s)){bx=x;by=y-h}else if(/lower_right/.test(s)){bx=x-w;by=y-h}else if(/upper_left/.test(s)){bx=x;by=y}else if(/upper_right/.test(s)){bx=x-w;by=y}
+ if(vis(bg)){c.fillStyle=bg;c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,h,3);else c.rect(bx,by,w,h);c.fill();c.beginPath();if(s=="down"){c.moveTo(x,y);c.lineTo(x-5,y-p-.5);c.lineTo(x+5,y-p-.5)}else if(s=="up"){c.moveTo(x,y);c.lineTo(x-5,y+p+.5);c.lineTo(x+5,y+p+.5)}else if(s=="left"){c.moveTo(x,y);c.lineTo(x+p+.5,y-5);c.lineTo(x+p+.5,y+5)}else if(s=="right"){c.moveTo(x,y);c.lineTo(x-p-.5,y-5);c.lineTo(x-p-.5,y+5)}c.closePath();c.fill()}
+ if(vis(tc)){c.fillStyle=tc;c.textAlign="center";lines(c,T,bx+w/2,by+fs+2,fs*1.25);c.textAlign="left"}}
+function line(c,p,r,map,A,B,X,bw,top,h){const st=p.st,of=p.off,n=r.n,lo=Math.max(p.sl?n-p.sl:0,0),v=p.v;let a=Math.max(lo,A-of-1),b=Math.min(n-1,B-of+(of>0?of:0)+1);if(of>0)b=Math.min(n-1,b);const col=i=>cAt(p.col,i),x=i=>X(i+of);if(b<a)return;
+ if(st=="columns"||st=="histogram"){const w=st=="columns"?Math.max(1,bw*.62):Math.max(1,p.w),y0=map(p.hb);for(let i=a;i<=b;i++){if(v[i]!==v[i])continue;const q=col(i);if(!vis(q))continue;const y=yv(map(v[i])),z=yv(y0);c.fillStyle=q;c.fillRect(x(i)-w/2,Math.min(y,z),w,Math.max(1,Math.abs(y-z)))}return}
+ if(st=="circles"||st=="cross"){const rr=1+p.w*.6;for(let i=a;i<=b;i++){if(v[i]!==v[i])continue;const q=col(i);if(!vis(q))continue;if(st=="cross")shp(c,"cross",x(i),yv(map(v[i])),rr+1.5,q);else{c.fillStyle=q;c.beginPath();c.arc(x(i),yv(map(v[i])),rr,0,6.283);c.fill()}}return}
+ const br=/br$/.test(st),step=/^step/.test(st),area=/^area/.test(st);
+ if(!br){let k=a,g=0;while(k>lo&&v[k]!==v[k]&&g++<4000)k--;a=k;k=b;g=0;while(k<n-1&&v[k]!==v[k]&&g++<4000)k++;b=k}
+ c.lineWidth=Math.max(1,p.w)*(p.w==1?1.2:1);c.lineJoin="round";c.lineCap="round";let pen=null,px=0,py=0,cu=null,first=null;
+ const end=()=>{if(pen){if(area){c.lineTo(px,yv(map(p.hb)));c.lineTo(first,yv(map(p.hb)));c.closePath();c.fillStyle=cu;c.fill()}else c.stroke()}pen=null};
+ for(let i=a;i<=b;i++){const q=v[i];if(q!==q){if(br){end();px=NaN}continue}const X1=x(i),Y1=yv(map(q)),k=col(i);if(!vis(k)){end();cu=null;px=X1;py=Y1;first=X1;continue}
+  if(pen===null||k!==cu){const had=pen!==null||cu===null&&i>a&&px===px&&first!==null;end();c.beginPath();c.strokeStyle=k;cu=k;if(had&&px===px){c.moveTo(px,py);first=px;if(step)c.lineTo(X1,py);c.lineTo(X1,Y1)}else{c.moveTo(X1,Y1);first=X1}pen=1}
+  else{if(step)c.lineTo(X1,py);c.lineTo(X1,Y1)}px=X1;py=Y1}
+ end();c.lineCap="butt";if(st=="stepline_diamond")for(let i=a;i<=b;i++)if(v[i]===v[i]&&v[i]!==v[i-1])shp(c,"diamond",x(i),yv(map(v[i])),3,col(i))}
+function table(c,t,top,h,main){const CE=Object.entries(t.cells);if(!CE.length||!t.pos)return;const cw=Array(t.nc).fill(0),rh=Array(t.nr).fill(0),cut=(t.mg||[]),span=(a,b)=>cut.find(m=>m[0]==a&&m[1]==b);
+ for(const[k,q]of CE){const[a,b]=k.split(",").map(Number),L=String(q.tx).split("\n"),fs=fz(q.sz);c.font=fs+F;const w=Math.max(...L.map(s=>c.measureText(s).width))+12;rh[b]=Math.max(rh[b],L.length*fs*1.25+6,q.h/100*h);if(!span(a,b))cw[a]=Math.max(cw[a],w,q.w/100*G.pw);else cw[a]=Math.max(cw[a],q.w/100*G.pw)}
+ for(const m of cut){const q=t.cells[m[0]+","+m[1]];if(!q)continue;c.font=fz(q.sz)+F;const w=c.measureText(q.tx).width+12,s=cw.slice(m[0],m[2]+1).reduce((a,b)=>a+b,0);if(w>s)cw[m[2]]+=w-s}
+ const sum=a=>a.reduce((x,y)=>x+y,0),W=sum(cw)+t.bw*(t.nc-1),H=sum(rh)+t.bw*(t.nr-1),p=t.pos,M=6+(t.fw||0),x0=Math.round(/left/.test(p)?M:/right/.test(p)?G.pw-W-M:(G.pw-W)/2),y0=Math.round(top+(/top/.test(p)?M+(/left/.test(p)?main?Math.max(20,G.oh||0)+18*(document.querySelectorAll("#ilm .ir").length):20:0):/bottom/.test(p)?h-H-M:(h-H)/2));
+ if(vis(t.bg)){c.fillStyle=t.bg;c.fillRect(x0,y0,W,H)}
+ let x=x0;for(let a=0;a<t.nc;a++){let y=y0;for(let b=0;b<t.nr;b++){const q=t.cells[a+","+b],in2=cut.find(m=>a>=m[0]&&a<=m[2]&&b>=m[1]&&b<=m[3]);if(q&&(!in2||in2[0]==a&&in2[1]==b)){const w=in2?sum(cw.slice(a,in2[2]+1)):cw[a],hh=in2?sum(rh.slice(b,in2[3]+1)):rh[b];if(vis(q.bg)){c.fillStyle=q.bg;c.fillRect(x,y,w,hh)}if(t.bw>0&&vis(t.bc)){c.strokeStyle=t.bc;c.lineWidth=t.bw;c.strokeRect(x,y,w,hh)}
+    if(q.tx&&vis(q.tc)){const L=q.tx.split("\n"),fs=fz(q.sz),al=/left/.test(q.ha)?"left":/right/.test(q.ha)?"right":"center";c.font=fs+F;c.fillStyle=q.tc;c.textAlign=al;const LH=L.length*fs*1.25;lines(c,L,al=="left"?x+6:al=="right"?x+w-6:x+w/2,/top/.test(q.va)?y+fs+2:/bottom/.test(q.va)?y+hh-LH+fs-2:y+hh/2-LH/2+fs*.98,fs*1.25)}}y+=rh[b]+t.bw}x+=cw[a]+t.bw}
+ if(t.fw>0&&vis(t.fc)){c.strokeStyle=t.fc;c.lineWidth=t.fw;c.strokeRect(x0,y0,W,H)}c.textAlign="left"}
+// the colour of the background, under the candles (main chart) or in the small chart
+function under(c,r,main,top,h,i0,i1){const o=offs(r),bw=G.pw/V.n;for(const p of r.plots){if(p.k!="bg"||p.hide||(r.ov||p.fo)!==main)continue;let s=-1,k=null;const e=Math.min(r.n-1+Math.max(0,p.off),i1-o);for(let i=Math.max(0,i0-o);i<=e+1;i++){const j=i-p.off,q=i<=e&&j>=0&&j<r.n?cAt(p.col,j):null;if(q===k)continue;if(k&&vis(k)){c.fillStyle=k;const a=gx(s+o)-bw/2;c.fillRect(a,top,gx(i-1+o)+bw/2-a,h)}s=i;k=q}}}
+const act=()=>IND.list().filter(d=>d.on&&isP(d));
+function back(c,i0,i1){want();for(const d of act()){const r=res(d);if(r)under(c,r,true,0,G.pp+6,i0,i1)}}
+// colours for the candles themselves (barcolor)
+function bars(){let f=null;for(const d of act()){const r=res(d);if(!r)continue;for(const p of r.plots)if(p.k=="bar"&&!p.hide){const o=offs(r),g=f;f=i=>{const j=i-o-p.off,q=j>=0&&j<r.n?cAt(p.col,j):null;return vis(q)?q:g&&g(i)}}}return f}
+function drawMain(c,d,i0,i1){const r=res(d);if(!r)return;layer(c,r,true,gy,0,G.pp,i0,i1);if(r.st&&d.nm!==1)marks(c,r,i0,i1)}
+// where the strategy bought and sold
+function marks(c,r,i0,i1){const o=offs(r),n=new Map(),S0=AP.ct=="ha"?HA:K,many=i1-i0>260;c.font="600 10"+F;c.textAlign="center";for(const f of r.st.fills){const i=f[0]+o;if(i<i0-1||i>i1+1||!S0[i])continue;const up=f[2]>0,k=S0[i],x=gx(i),id=i+(up?"u":"d"),s=n.get(id)||0;n.set(id,s+(many?10:24));const y=up?gy(k.l)+9+s:gy(k.h)-9-s,cl=up?"#2962ffff":"#f23645ff";shp(c,up?"arrowup":"arrowdown",x,y,5,cl);if(!many){c.fillStyle=cl;const t=f[3].slice(0,18);c.fillText(t,x,up?y+17:y-9)}
+  c.strokeStyle=cl;c.lineWidth=2;const yp=gy(f[1]);c.beginPath();c.moveTo(x-4,yp);c.lineTo(x+4,yp);c.stroke()}c.textAlign="left"}
+function drawSub(c,d,ty,h,i0,i1,hi){want();const r=res(d),s=S.get(d.id);
+ if(!r){c.fillStyle=TH.mut;c.font="12"+F;c.textAlign="center";c.fillText(s&&s.err?"This script has an error. Open the Script Editor to see it.":"Running the script…",G.pw/2,ty+h/2+8);c.textAlign="left";return}
+ const o=offs(r),A=Math.max(0,i0-o),B=Math.min(r.n-1,i1-o);let lo=1/0,hg=-1/0;const ad=v=>{if(v===v&&v!=null&&isFinite(v)){if(v<lo)lo=v;if(v>hg)hg=v}};
+ for(const p of r.plots){if(p.hide||p.fo)continue;if(p.k=="hline")ad(p.y);else if(p.k=="plot"){for(let i=A;i<=B;i++){const j=i-p.off;if(j>=0&&j<r.n&&vis(cAt(p.col,j)))ad(p.v[j])}if(/^(col|hist|area)/.test(p.st))ad(p.hb)}else if(p.k=="candle")for(let i=A;i<=B;i++){ad(p.h[i]);ad(p.l[i])}else if(p.k=="shape"&&/absolute/.test(p.lo))for(let i=A;i<=B;i++)ad(p.v[i])}
+ if(!isFinite(lo)){for(const l of r.dr.line){ad(l.y1);ad(l.y2)}for(const b of r.dr.box){ad(b.y1);ad(b.y2)}for(const l of r.dr.label)ad(l.y)}if(!isFinite(lo)){lo=0;hg=1}
+ const pad=(hg-lo||Math.abs(hg)*.1||1)*.08;lo-=pad;hg+=pad;const map=x=>ty+5+(hg-x)/(hg-lo||1)*(h-10);
+ under(c,r,false,ty,h,i0,i1);layer(c,r,false,map,ty,h,i0,i1);
+ return()=>{   // the price scale of the small chart
+  c.font="11"+F;c.textAlign="left";const nt=Math.max(1,Math.floor(h/44)),st=nice((hg-lo)/(nt+.5));c.fillStyle=TH.mut;const tg=[];
+  for(const p of r.plots){if(p.k!="plot"||p.hide||p.fo||!vis(cAt(p.col,r.n-1)))continue;let i=r.n-1;const v=p.v[i];if(v!==v)continue;const y=map(v);if(y>ty+4&&y<ty+h-4&&!tg.some(q=>Math.abs(q[0]-y)<15)&&tg.length<5)tg.push([y,cAt(p.col,i).slice(0,7),v])}
+  for(let v=Math.ceil(lo/st)*st;v<hg;v+=st){const y=map(v);if(y<ty+8||y>ty+h-6||tg.some(q=>Math.abs(q[0]-y)<14))continue;c.fillText(num(r,Math.abs(v)<st/1e6?0:v),G.pw+6,y+4)}
+  for(const q of tg){c.fillStyle=q[1];const y=Math.round(q[0]-8);frr(c,G.pw+1,y,G.padR-2,16,4);c.fillStyle=lum(q[1])>.6?"#0a0f1e":"#ffffff";c.fillText(num(r,q[2]),G.pw+5,y+12)}}}
+const nice=x=>{const p=Math.pow(10,Math.floor(Math.log10(x||1))),m=x/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p};
+function num(r,v){if(!isFinite(v))return"";if(r.fm=="format.percent")return v.toFixed(r.pr==null?2:r.pr)+"%";const a=Math.abs(v);if(r.fm=="format.volume"||a>=1e5)return a>=1e9?(v/1e9).toFixed(2)+"B":a>=1e6?(v/1e6).toFixed(2)+"M":a>=1e3?(v/1e3).toFixed(2)+"K":String(+v.toFixed(2));if(r.pr!=null)return v.toFixed(Math.max(0,Math.min(12,r.pr)));if(r.ov)return nf(v);return a>=100?v.toFixed(2):a>=1?v.toFixed(a>=10?2:3):a>=.01?v.toFixed(4):a?v.toPrecision(3):"0"}
+function vals(d,i){const s=S.get(d.id);if(s&&s.err)return'<span style="color:var(--dn);cursor:help" title="'+esc(s.err.m)+'">error'+(s.err.l?" in line "+s.err.l:"")+"</span>";const r=res(d);if(!r)return"…";const j=i-offs(r),o=[];for(const p of r.plots){if(p.k!="plot"||p.hide||o.length>5)continue;const v=p.v[j-p.off];if(v===undefined||v!==v)continue;const q=cAt(p.col,j-p.off);if(!vis(q))continue;o.push('<span style="color:'+(/^#[0-9a-f]{8}$/.test(q)?q.slice(0,7):"inherit")+'">'+esc(num(r,v))+"</span>")}
+ if(r.st)o.unshift('<span style="color:'+(r.st.net>=0?AP.up:AP.dn)+'">'+(r.st.net>=0?"+":"−")+num({pr:2},Math.abs(r.st.net))+"</span>");if(s.miss&&s.miss.length)o.push('<span style="color:var(--dn)">no candles for '+esc(s.miss[0])+"</span>");return o.join(" ")}
+return{back,bars,drawMain,drawSub,vals,check,names,on:f=>LS.push(f),st:id=>S.get(id),res,offs,want,clean,redo:()=>{for(const s of S.values()){s.sig="";s.st="";s.stop=null}paint()},_kill:kill}})();window.SCR=SCR;
+</script>
+<script>// Script Editor, part 2: the editor itself (a drawer under the chart), your saved scripts, the settings of a script and the results of a strategy
+const SCE=(()=>{
+const H="//@version=6\n",EXS=[
+["Two moving averages","Lines on the price, coloured area, arrows where they cross",H+`indicator("Two moving averages", overlay = true)
+
+fastLen = input.int(9, "Fast EMA", minval = 1)
+slowLen = input.int(21, "Slow EMA", minval = 1)
+
+fast = ta.ema(close, fastLen)
+slow = ta.ema(close, slowLen)
+up   = fast > slow
+
+p1 = plot(fast, "Fast", color = color.orange, linewidth = 2)
+p2 = plot(slow, "Slow", color = color.blue, linewidth = 2)
+fill(p1, p2, color = up ? color.new(color.green, 82) : color.new(color.red, 82))
+
+plotshape(ta.crossover(fast, slow), "Cross up", shape.triangleup, location.belowbar, color.green, size = size.small)
+plotshape(ta.crossunder(fast, slow), "Cross down", shape.triangledown, location.abovebar, color.red, size = size.small)
+`],
+["RSI with zones","A small chart under the prices, with settings",H+`indicator("RSI with zones")
+
+len  = input.int(14, "Length", minval = 1)
+src  = input.source(close, "Source")
+high = input.int(70, "Upper line")
+low  = input.int(30, "Lower line")
+
+r = ta.rsi(src, len)
+c = r > high ? color.red : r < low ? color.green : color.new(color.silver, 0)
+
+h1 = hline(high, "Upper", color.gray)
+h2 = hline(low, "Lower", color.gray)
+hline(50, "Middle", color.new(color.gray, 60), hline.style_dotted)
+fill(h1, h2, color.new(color.blue, 92))
+plot(r, "RSI", c, 2)
+bgcolor(r > high ? color.new(color.red, 90) : r < low ? color.new(color.green, 90) : na)
+`],
+["Trend line from ATR","One line that follows the trend and changes side",H+`indicator("Trend line from ATR", overlay = true)
+
+mult = input.float(3.0, "Distance (ATR)", minval = 0.1, step = 0.1)
+len  = input.int(10, "ATR length", minval = 1)
+paint = input.bool(false, "Colour the candles")
+
+[line, dir] = ta.supertrend(mult, len)
+c = dir < 0 ? color.teal : color.red
+
+plot(line, "Trend", c, 2, plot.style_linebr)
+barcolor(paint ? c : na)
+if ta.change(dir) != 0
+    label.new(bar_index, line, dir < 0 ? "Up" : "Down", color = c, textcolor = color.white, style = dir < 0 ? label.style_label_up : label.style_label_down, size = size.small)
+`],
+["Bigger time frame","The average of another time frame on this chart",H+`indicator("Bigger time frame EMA", overlay = true)
+
+tf  = input.timeframe("240", "Time frame")
+len = input.int(50, "EMA", minval = 1)
+
+big = request.security(syminfo.tickerid, tf, ta.ema(close, len))
+plot(big, "Big EMA", color.purple, 2, plot.style_stepline)
+
+var table t = table.new(position.top_right, 1, 2, color.new(color.black, 20))
+if barstate.islast
+    table.cell(t, 0, 0, "EMA " + str.tostring(len) + " on " + tf, text_color = color.white, text_size = size.small)
+    table.cell(t, 0, 1, close > big ? "Price above" : "Price below", text_color = color.white, bgcolor = close > big ? color.green : color.red)
+`],
+["Highs and lows","Marks swing highs and lows and draws their levels",H+`indicator("Highs and lows", overlay = true, max_lines_count = 40, max_labels_count = 40)
+
+n = input.int(10, "Candles on each side", minval = 2)
+
+ph = ta.pivothigh(n, n)
+pl = ta.pivotlow(n, n)
+
+if not na(ph)
+    line.new(bar_index - n, ph, bar_index + 5, ph, color = color.new(color.red, 30))
+    label.new(bar_index - n, ph, str.tostring(ph, format.mintick), style = label.style_none, textcolor = color.red, size = size.small)
+if not na(pl)
+    line.new(bar_index - n, pl, bar_index + 5, pl, color = color.new(color.green, 30))
+    label.new(bar_index - n, pl, str.tostring(pl, format.mintick), style = label.style_label_up, color = color.new(color.green, 100), textcolor = color.green, size = size.small)
+`],
+["Strategy: averages cross","Buys and sells, with the results in the Results tab",H+`strategy("Averages cross", overlay = true, initial_capital = 1000, default_qty_type = strategy.percent_of_equity, default_qty_value = 100, commission_type = strategy.commission.percent, commission_value = 0.1)
+
+fast = ta.ema(close, input.int(12, "Fast EMA", minval = 1))
+slow = ta.ema(close, input.int(26, "Slow EMA", minval = 1))
+
+plot(fast, "Fast", color.orange)
+plot(slow, "Slow", color.blue)
+
+if ta.crossover(fast, slow)
+    strategy.entry("Long", strategy.long)
+if ta.crossunder(fast, slow)
+    strategy.close("Long")
+`],
+["Strategy: bands with stop","Bollinger bands, a stop and a target",H+`strategy("Bands with stop", overlay = true, initial_capital = 1000, default_qty_type = strategy.percent_of_equity, default_qty_value = 50, commission_type = strategy.commission.percent, commission_value = 0.1)
+
+len  = input.int(20, "Length", minval = 2)
+mult = input.float(2.0, "Width", step = 0.1)
+risk = input.float(1.5, "Stop (ATR)", step = 0.1)
+
+[mid, upper, lower] = ta.bb(close, len, mult)
+a = ta.atr(14)
+plot(mid, "Middle", color.gray)
+u = plot(upper, "Upper", color.blue)
+l = plot(lower, "Lower", color.blue)
+fill(u, l, color.new(color.blue, 93))
+
+if ta.crossover(close, lower) and strategy.position_size == 0
+    strategy.entry("Long", strategy.long)
+    strategy.exit("Exit", "Long", stop = close - risk * a, limit = mid)
+`]];
+const START=H+`indicator("My script", overlay = true)
+
+plot(ta.ema(close, 20), "EMA", color.orange, 2)
+`;
+const CSS=`#scd{display:none;flex:none;height:300px;min-height:0;position:relative;border-top:1px solid var(--line);background:var(--card);flex-direction:column;z-index:12}#scd.on{display:flex}#scd.max{position:absolute;inset:0;height:auto!important;z-index:16}
+#scd .gr{position:absolute;left:0;right:0;top:-4px;height:8px;cursor:ns-resize;z-index:3;touch-action:none}#scd.max .gr{display:none}
+#scd .sh{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;flex:none}#scd .sh>*{flex:none}#scd .sh .sp{flex:1 1 4px}
+#scd .st{display:flex;gap:2px;margin-right:4px}#scd .st button{background:none;border:0;color:var(--mut);padding:5px 9px;border-radius:7px;cursor:pointer;font:inherit}#scd .st button.on{background:#8b97b822;color:var(--tx)}
+#scd .sh input{width:170px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit}#scd .dot{width:7px;height:7px;border-radius:50%;background:var(--ac);visibility:hidden}#scd.dirty .dot{visibility:visible}
+#scd .go{background:var(--ac);border-color:var(--ac);color:#0a0f1e;font-weight:600}#scd .go:hover{color:#0a0f1e}
+#scd .bd{flex:1;min-height:0;position:relative;display:flex}#scd .pg{position:absolute;inset:0;overflow:auto;padding:12px 14px;background:var(--card);display:none;z-index:5}#scd .pg.on{display:block}
+#scd .ed{--fs:13px;--lh:20px;flex:1;min-width:0;position:relative;overflow:hidden;background:var(--bg);font:var(--fs)/var(--lh) ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-variant-ligatures:none}
+#scd .gu{position:absolute;left:0;top:0;bottom:0;width:48px;overflow:hidden;color:#8b97b899;text-align:right;user-select:none;border-right:1px solid var(--line);background:var(--bg);z-index:2}#scd .gu div{height:var(--lh);padding-right:9px}#scd .gu .er{color:#fff;background:var(--dn)}#scd .gu .cu{color:var(--tx)}
+#scd .hl{position:absolute;left:58px;right:0;top:0;bottom:0;overflow:hidden;pointer-events:none}#scd .hl pre{margin:0;font:inherit;white-space:pre;tab-size:4;position:absolute;left:0;top:0;color:var(--tx)}#scd .hl pre div{height:var(--lh);min-width:3000px}#scd .hl .el{background:#ff5c6c26;box-shadow:inset 3px 0 var(--dn)}
+#scd textarea{position:absolute;left:58px;right:0;top:0;bottom:0;width:calc(100% - 58px);height:100%;border:0;outline:0;resize:none;margin:0;padding:0 0 40px;box-sizing:border-box;background:none;color:transparent;caret-color:var(--tx);font:inherit;white-space:pre;overflow:auto;tab-size:4;border-radius:0}#scd textarea::selection{background:#4c8dff55}
+#scd .k{color:#c792ea}#scd .f{color:#6cb6ff}#scd .n{color:#ffb86b}#scd .s{color:#8fdc8f}#scd .c{color:#8b97b8;font-style:italic}#scd .v{color:#5fd3c4}#scd .y{color:#ff9d7a}
+#scd .ac{color:var(--tx);position:absolute;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px #0008;max-height:168px;overflow:auto;display:none;min-width:190px;font-size:12.5px}#scd .ac div{padding:3px 10px;cursor:pointer;white-space:nowrap}#scd .ac div.on{background:#4c8dff33}
+#scd .sb{flex:none;display:flex;gap:12px;align-items:center;padding:5px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--mut);min-height:17px}#scd .sb .m{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#scd .sb .m.er{color:var(--dn);cursor:pointer}#scd .sb .m.ok{color:var(--up)}#scd .sb .m b{color:var(--tx);font-weight:600}
+#scd .rw{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}#scd .rw>span{flex:1;min-width:0}#scd .rw small{display:block;color:var(--mut)}#scd h4{margin:4px 0 6px;font-size:13px}#scd h4+p,#scd .nt{color:var(--mut);font-size:12.5px;margin:0 0 10px;line-height:1.5}
+#scd .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-bottom:12px}#scd .kp div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}#scd .kp small{display:block;color:var(--mut);font-size:11.5px}#scd .kp b{font-size:16px;font-variant-numeric:tabular-nums}
+#scd table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}#scd td,#scd th{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}#scd td:nth-child(-n+3),#scd th:nth-child(-n+3){text-align:left}#scd th{color:var(--mut);font-weight:500}#scd tr[data-g]{cursor:pointer}#scd tr[data-g]:hover{background:#8b97b814}
+#scd .lg{font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}#scd .ask{position:absolute;left:0;right:0;top:0;z-index:6;background:var(--card);border-bottom:1px solid var(--line);padding:9px 12px;display:none;gap:8px;align-items:center;flex-wrap:wrap}#scd .ask.on{display:flex}#scd .ask span{flex:1;min-width:180px}
+.pn .row label{max-width:55%}.pn select,.pn input[type=text],.pn input[type=number]{max-width:170px}.pn h5{margin:12px 0 4px;color:var(--mut);font-size:11.5px;font-weight:600;letter-spacing:.03em}
+@media(pointer:coarse){#scd .ed{--fs:16px;--lh:24px}}@media(max-width:760px){#scd{height:46vh}#scd .sh input{width:120px;font-size:16px}#scd .gu{width:36px}#scd .gu div{padding-right:5px}#scd .hl,#scd textarea{left:42px}#scd textarea{width:calc(100% - 42px)}}
+body.zen #scd{display:none!important}`;
+const KW=new Set("if else for to by in while switch var varip and or not true false na import export method type enum break continue int float bool color string line label box table array matrix map linefill polyline series simple const input this".split(" "));
+let R=null,ta,hl,gu,ac,cur={id:null,n:"My script",src:START},base="",err=null,NMS=new Set(),NML=[],SIG={},LH=20,CW=7.8,tabN="code",chk=0,drT=0,acL=[],acI=0,acW="",MSG=null;
+const q=s=>R.querySelector(s),lst=()=>IND.scripts(),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5),onCh=()=>cur.id?IND.list().filter(d=>d.t=="px_"+cur.id):[];
+const dirty=()=>JSON.stringify([cur.n,cur.src])!==base,mark=()=>{base=JSON.stringify([cur.n,cur.src])};
+function build(){if(R)return;const s=document.createElement("style");s.textContent=CSS;document.head.append(s);R=$("scd");
+ R.innerHTML=`<div class="gr" title="Drag to change the height"></div><div class="sh"><span class="st"><button data-st="code">Code</button><button data-st="res">Results</button><button data-st="log">Log</button></span><span class="dot" title="Not saved yet"></span><input type="text" maxlength="60" aria-label="Name of the script" spellcheck="false"><button class="chip" data-sa="list">My scripts</button><button class="chip" data-sa="new">New</button><button class="chip" data-sa="save" title="Ctrl+S">Save</button><button class="chip go" data-sa="add" title="Ctrl+Enter">Add to chart</button><span class="sp"></span><button class="chip" data-sa="max" title="Full height">⤢</button><button class="chip" data-sa="close" title="Close the editor" aria-label="Close the editor">×</button></div>
+ <div class="bd"><div class="ed"><div class="hl"><pre></pre></div><textarea wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code"></textarea><div class="gu"></div><div class="ac"></div></div><div class="pg" data-pg="res"></div><div class="pg" data-pg="log"></div><div class="pg" data-pg="list"></div><div class="ask"></div></div>
+ <div class="sb"><span class="m"></span><span class="ps"></span></div>`;
+ ta=q("textarea");hl=q(".hl pre");gu=q(".gu");ac=q(".ac");
+ const d=ST("c.pined",null);if(d&&typeof d.src=="string"){const o=d.id&&lst().find(x=>x.id==d.id);cur={id:o?o.id:null,n:String(d.n||"My script").slice(0,60),src:d.src};base=o?JSON.stringify([o.n,o.src]):"";}
+ ta.value=cur.src;q(".sh input").value=cur.n;
+ SCR.names(m=>{NML=m.n;NMS=new Set(m.n);SIG=m.s;draw()});
+ ta.addEventListener("scroll",()=>{draw();acOff()},{passive:true});
+ ta.addEventListener("input",()=>{cur.src=ta.value;err=null;draw();touch();acOn()});
+ ta.addEventListener("keydown",key);for(const e of["keyup","click"])ta.addEventListener(e,()=>{pos();gut()});ta.addEventListener("blur",()=>setTimeout(acOff,150));
+ q(".sh input").addEventListener("input",e=>{cur.n=e.target.value.slice(0,60);touch()});
+ for(const t of["keydown","keyup","wheel"])R.addEventListener(t,e=>e.stopPropagation());
+ R.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=="s"){e.preventDefault();save()}else if((e.ctrlKey||e.metaKey)&&e.key=="Enter"){e.preventDefault();add()}});
+ ac.addEventListener("mousedown",e=>{e.preventDefault();const x=e.target.closest("[data-i]");if(x)acPut(+x.dataset.i)});
+ R.addEventListener("click",click);
+ {const g=q(".gr");g.addEventListener("pointerdown",e=>{e.preventDefault();g.setPointerCapture(e.pointerId);const y0=e.clientY,h0=R.offsetHeight,mv=v=>{setHt(h0+y0-v.clientY)},up=()=>{g.removeEventListener("pointermove",mv);SV("c.scdh",R.offsetHeight)};g.addEventListener("pointermove",mv);g.addEventListener("pointerup",up,{once:true});g.addEventListener("pointercancel",up,{once:true})})}
+ new ResizeObserver(()=>draw()).observe(q(".ed"));SCR.on(id=>{const a=onCh();if(a.length&&a[0].id==id){const s=SCR.st(id);if(s&&!dirty()){err=s.err&&s.err.l?s.err:null;say()}page();draw()}});metric()}
+const setHt=h=>{const mx=R.parentElement.clientHeight-150;R.style.height=Math.max(150,Math.min(mx,h))+"px"};
+function metric(){const s=document.createElement("span");s.textContent="0".repeat(100);s.style.cssText="position:absolute;visibility:hidden;font:inherit";q(".ed").append(s);CW=s.getBoundingClientRect().width/100||7.8;s.remove();LH=parseFloat(getComputedStyle(q(".ed")).lineHeight)||20}
+function open(){if(PANE)return;build();const h=ST("c.scdh",0);R.classList.add("on");if(h&&innerWidth>760)setHt(h);$("scb").classList.add("on");if(innerWidth<=760&&window.phMenu)phMenu("");metric();show("code");draw();run();setTimeout(()=>{size();if(!matchMedia("(pointer:coarse)").matches)ta.focus()},0)}
+function close(){if(!R)return;R.classList.remove("on","max");$("scb").classList.remove("on");acOff();setTimeout(size,0)}
+const toggle=()=>R&&R.classList.contains("on")?close():open();
+function edit(id){const s=lst().find(x=>"px_"+x.id==id);open();if(s&&s.id!=cur.id)leave(()=>load(s))}
+function touch(){R.classList.toggle("dirty",dirty());btn();clearTimeout(drT);drT=setTimeout(()=>SV("c.pined",cur),400);clearTimeout(chk);chk=setTimeout(run,500)}
+const btn=()=>{q('[data-sa="add"]').textContent=onCh().length?"Update chart":"Add to chart"};
+function run(){const s=cur.src;SCR.check(s,m=>{if(!m||s!==cur.src)return;MSG=m;err=m.err||null;if(!err&&!dirty()){const a=onCh(),t=a.length&&SCR.st(a[0].id);if(t&&t.err)err=t.err}say();draw()})}
+function say(){const e=q(".sb .m");if(err){e.className="m er";e.textContent=(err.l?"Line "+err.l+": ":"")+err.m;e.title=e.textContent}else{const h=hint();e.title="";if(h){e.className="m";e.innerHTML=h}else{e.className="m ok";e.textContent=MSG&&MSG.meta?"No errors · "+(MSG.meta.kind=="strategy"?"strategy":"indicator")+(MSG.meta.ov?", on the price chart":", in a small chart"):""}}}
+// the names of the values of the function you are in
+function hint(){const p=ta.selectionStart,s=ta.value.slice(Math.max(0,p-600),p);let d=0,n=0;for(let i=s.length-1;i>=0;i--){const c=s[i];if(c==")"||c=="]")d++;else if(c=="["){if(d)d--;else n=0}else if(c==","&&!d)n++;else if(c=="("){if(d){d--;continue}const m=/([A-Za-z_][\w.]*)$/.exec(s.slice(0,i));const g=m&&SIG[m[1]];return g?esc(m[1])+"("+g.map((x,j)=>j==n?"<b>"+esc(x)+"</b>":esc(x)).join(", ")+")":""}else if(c=="\n"&&!d&&!/[,(]\s*$/.test(s.slice(0,i)))return""}return""}
+function pos(){const v=ta.value.slice(0,ta.selectionStart),l=v.split("\n");q(".ps").textContent="Line "+l.length+", column "+(l[l.length-1].length+1);if(!err)say();return l.length}
+const TK=/(\/\/.*)|("(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?)|(#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b)|(\b\d[\d_]*\.?\d*(?:[eE][+-]?\d+)?|\.\d+)|([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)|([^A-Za-z_\d"'#./]+|.)/g;
+function paintL(s){let o="";for(const m of s.slice(0,2000).matchAll(TK)){const x=esc(m[0]);o+=m[1]?`<span class="c">${x}</span>`:m[2]?`<span class="s">${x}</span>`:m[3]?`<span class="n" style="box-shadow:inset 0 -2px ${m[3]}">${x}</span>`:m[4]?`<span class="n">${x}</span>`:m[5]?KW.has(m[5])?`<span class="k">${x}</span>`:SIG[m[5]]?`<span class="f">${x}</span>`:/^(input|strategy|indicator|plot|request|ta|math|str)\b/.test(m[5])&&NMS.has(m[5])?`<span class="f">${x}</span>`:NMS.has(m[5])?`<span class="v">${x}</span>`:/^(color|shape|location|size|plot|hline|line|label|box|table|position|text|extend|xloc|yloc|format|barmerge|strategy|display|alert|session|currency|dayofweek|order|font|scale)\./.test(m[5])?`<span class="y">${x}</span>`:x:x}return o||" "}
+function draw(){if(!R||!R.classList.contains("on"))return;const L=cur.src.split("\n"),st=ta.scrollTop,a=Math.max(0,Math.floor(st/LH)-2),b=Math.min(L.length,a+Math.ceil(ta.clientHeight/LH)+5);let h="";for(let i=a;i<b;i++)h+=`<div${err&&err.l==i+1?' class="el"':""}>${paintL(L[i])}</div>`;hl.innerHTML=h;hl.style.transform=`translate(${-ta.scrollLeft}px,${a*LH-st}px)`;gut(a,b)}
+let ga=0,gb=0;function gut(a,b){if(a!=null){ga=a;gb=b}const n=pos();let g=`<div style="height:${0}px;padding:0"></div>`;for(let i=ga;i<gb;i++)g+=`<div class="${err&&err.l==i+1?"er":i+1==n?"cu":""}">${i+1}</div>`;gu.innerHTML=`<div style="height:auto;padding:0;transform:translateY(${ga*LH-ta.scrollTop}px)">${g}</div>`}
+function goTo(l,c){show("code");const L=cur.src.split("\n");let p=0;for(let i=0;i<l-1&&i<L.length;i++)p+=L[i].length+1;p+=Math.max(0,(c||1)-1);ta.focus();ta.setSelectionRange(p,p);ta.scrollTop=Math.max(0,(l-4)*LH);draw()}
+function ins(t,a,b){ta.focus();if(a!=null)ta.setSelectionRange(a,b);let ok=false;try{ok=document.execCommand(t===""?"delete":"insertText",false,t)}catch(e){}if(!ok){ta.setRangeText(t,ta.selectionStart,ta.selectionEnd,"end");ta.dispatchEvent(new Event("input"))}}
+function key(e){const c=e.ctrlKey||e.metaKey;
+ if(ac.style.display=="block"){if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();acI=(Math.max(e.key=="ArrowDown"?-1:0,acI)+(e.key=="ArrowDown"?1:-1)+acL.length)%acL.length;acDraw();return}if((e.key=="Enter"&&acI>=0||e.key=="Tab")&&!c){e.preventDefault();acPut(Math.max(0,acI));return}if(e.key=="Escape"){e.preventDefault();e.stopPropagation();acOff();return}}
+ const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd,ls=v.lastIndexOf("\n",a-1)+1;
+ const block=f=>{let le=v.indexOf("\n",b>a&&v[b-1]=="\n"?b-1:b);if(le<0)le=v.length;const o=v.slice(ls,le),n=f(o.split("\n")).join("\n");if(n===o)return;ins(n,ls,le);ta.setSelectionRange(a==b?Math.max(ls,a+n.length-o.length):ls,a==b?Math.max(ls,a+n.length-o.length):ls+n.length)};
+ if(e.key=="Tab"&&!c){e.preventDefault();if(e.shiftKey)block(L=>L.map(s=>s.replace(/^( {1,4}|\t)/,"")));else if(v.slice(a,b).includes("\n"))block(L=>L.map(s=>s&&"    "+s));else ins(" ".repeat(4-(a-ls)%4))}
+ else if(c&&e.key=="/"){e.preventDefault();block(L=>{const all=L.every(s=>!s.trim()||/^\s*\/\//.test(s));return L.map(s=>!s.trim()?s:all?s.replace(/^(\s*)\/\/ ?/,"$1"):"// "+s)})}
+ else if(e.key=="Enter"&&!c&&!e.isComposing){e.preventDefault();const s=v.slice(ls,a),i=/^\s*/.exec(s)[0],more=/=>\s*$/.test(s)||/^\s*(if|else|for|while|switch|type|enum)\b/.test(s)&&!/,\s*$/.test(s)||/(=|:=)\s*(if|for|while|switch)\b/.test(s);ins("\n"+i+(more?"    ":""));ta.scrollLeft=0}
+ else if(c&&e.key==" "){e.preventDefault();acOn(1)}}
+// ---------- suggestions ----------
+function acOn(all){const p=ta.selectionStart,s=ta.value.slice(ta.value.lastIndexOf("\n",p-1)+1,p),m=/([A-Za-z_][\w.]*)$/.exec(s);if(!m||!all&&m[1].length<2||/\/\//.test(s)||(s.match(/"/g)||[]).length%2){acOff();return}acW=m[1];const w=acW.toLowerCase(),own=new Set((cur.src.match(/\b[A-Za-z_]\w{2,}\b/g)||[]));const own2=(cur.src.match(new RegExp("\\b"+acW.replace(/\./g,"\\.")+"\\b","g"))||[]).length>1;own.delete(acW);const a=[],b=[];for(const n of new Set([...own,...NML,...KW])){const l=n.toLowerCase();if(l===w)continue;if(l.startsWith(w))a.push(n);else if(w.length>2&&l.includes(w)&&NMS.has(n))b.push(n)}acL=a.sort((x,y)=>x.length-y.length||(x<y?-1:1)).concat(b).slice(0,30);acI=NMS.has(acW)||KW.has(acW)||own2?-1:0;if(!acL.length){acOff();return}acDraw();const row=ta.value.slice(0,p).split("\n").length,x=ta.offsetLeft+(s.length-acW.length)*CW-ta.scrollLeft,y=row*LH-ta.scrollTop,H=q(".ed").clientHeight;ac.style.display="block";ac.style.left=Math.max(0,Math.min(q(".ed").clientWidth-200,x))+"px";ac.style.top=(y+ac.offsetHeight>H&&y-LH-ac.offsetHeight>0?y-LH-ac.offsetHeight:y)+"px"}
+const acDraw=()=>{ac.innerHTML=acL.map((n,i)=>`<div data-i="${i}" class="${i==acI?"on":""}"><span class="${SIG[n]?"f":KW.has(n)?"k":""}">${esc(n)}</span></div>`).join("");const o=ac.children[acI];if(o)o.scrollIntoView({block:"nearest"})},acOff=()=>{if(ac)ac.style.display="none"};
+function acPut(i){const n=acL[i];if(!n)return;const p=ta.selectionStart,g=SIG[n]&&ta.value[p]!="("&&!/^(int|float|bool|string|color|line|label|box|table)$/.test(n);ins(n+(g?"()":""),p-acW.length,p);if(g){const c=ta.selectionStart-1;ta.setSelectionRange(c,c)}acOff();say()}
+// ---------- the pages ----------
+function show(t){tabN=t;R.querySelectorAll("[data-st]").forEach(b=>b.classList.toggle("on",b.dataset.st==t));R.querySelectorAll(".pg").forEach(p=>p.classList.toggle("on",p.dataset.pg==t));q('[data-sa="list"]').classList.toggle("on",t=="list");page();btn();R.classList.toggle("dirty",dirty())}
+const m2=(v,d=2)=>v==null||!isFinite(v)?"–":(v<0?"−":"")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}),dt=t=>ttag(t,MS.tf);
+function page(){if(!R||!R.classList.contains("on"))return;if(tabN=="res")results();else if(tabN=="log")log();else if(tabN=="list")list()}
+// written again only where something changed: a click or a scroll is never lost because a new price came in
+const put=(e,a)=>{while(e.children.length>a.length)e.lastChild.remove();if(e.childNodes.length!=e.children.length)e.textContent="";a.forEach((h,i)=>{let d=e.children[i];if(!d||d._p!==1){d=document.createElement("div");d._p=1;const o=e.children[i];o?o.replaceWith(d):e.append(d)}if(d._h!==h){d._h=h;d.innerHTML=h}})};
+function results(){const e=q('[data-pg="res"]'),d=onCh()[0],r=d&&SCR.res(d);if(!d||!r||!r.st){put(e,[`<h4>Results of a strategy</h4><p>${!d?"Press <b>Add to chart</b>. A script that starts with <b>strategy(...)</b> then shows its trades and results here.":SCR.st(d.id)&&SCR.st(d.id).err?"This script has an error. It is written at the bottom.":!r?"Running the script…":"This script is an indicator. Only a script that starts with <b>strategy(...)</b> has results."}</p>`]);return}
+ const s=r.st,o=SCR.offs(r),n=s.nd,T=i=>K[Math.min(K.length-1,i+o)],eq=[];const step=Math.max(1,Math.floor(r.n/300));for(let i=0;i<r.n;i+=step)if(s.eq[i]===s.eq[i])eq.push(s.eq[i]);const lastE=s.cap+s.net+s.open;eq.push(lastE);const lo=Math.min(...eq,s.cap),hi=Math.max(...eq,s.cap),X=i=>(i/(eq.length-1||1)*600).toFixed(1),Y=v=>(94-(v-lo)/(hi-lo||1)*88).toFixed(1),cl=v=>v>0?"pos":v<0?"neg":"";
+ const c=[["Net profit",`<b class="${cl(s.net)}">${m2(s.net)}</b> <span class="${cl(s.net)}">${m2(s.net/s.cap*100)}%</span>`],["Closed trades",`<b>${n}</b>`],["Winning trades",`<b>${n?m2(s.win/n*100,1)+"%":"–"}</b>`],["Profit factor",`<b>${s.gl>0?m2(s.gp/s.gl):s.gp>0?"only wins":"–"}</b>`],["Biggest fall",`<b>${m2(s.dd)}</b> ${m2(s.ddp)}%`],["Fees paid",`<b>${m2(s.fee)}</b>`],["Open now",s.pos?`<b class="${cl(s.open)}">${m2(s.open)}</b>`:"<b>no trade</b>"]];
+ put(e,[`<div class="kp">${c.map(x=>`<div><small>${x[0]}</small>${x[1]}</div>`).join("")}</div><div style="border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:10px"><small class="mut">Balance, start ${m2(s.cap)}</small><svg viewBox="0 0 600 100" preserveAspectRatio="none" style="display:block;width:100%;height:90px"><line x1="0" x2="600" y1="${Y(s.cap)}" y2="${Y(s.cap)}" stroke="#8b97b8" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><polyline points="${eq.map((v,i)=>X(i)+","+Y(v)).join(" ")}" fill="none" stroke="${lastE>=s.cap?"var(--up)":"var(--dn)"}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg></div>`,`<p class="nt"><label style="cursor:pointer"><input type="checkbox" data-snm="${d.id}" ${d.nm?"":"checked"}> Show the buys and sells on the chart</label><br>Counted on the ${r.n} candles loaded on this chart (${dt(T(0).t)} to now), with the fees and money written in the script. An order is filled at the open of the next candle; a stop or a target when the price touches it. Scroll the chart to the left to load older candles. The past does not say what comes next.</p>`,`${n?`<table><tr><th>#</th><th>Trade</th><th>Opened / closed</th><th>Price in</th><th>Price out</th><th>Size</th><th>Result</th></tr>${s.done.slice(-150).reverse().map((t,i)=>`<tr data-g="${t.i}" title="Show it on the chart"><td>${n-i}</td><td>${t.d>0?"Long":"Short"} · ${esc(t.id)}<br><small class="mut">${esc(t.x)}</small></td><td>${dt(T(t.i).t)}<br><small class="mut">${dt(T(t.xi).t)}</small></td><td>${nf(t.p)}</td><td>${nf(t.xp)}</td><td>${+t.q.toPrecision(6)}</td><td class="${cl(t.pnl)}">${m2(t.pnl)}<br><small>${m2((t.pnl)/(t.p*t.q)*100)}%</small></td></tr>`).join("")}</table>${n>150?`<p class="nt">The newest 150 of ${n} trades.</p>`:""}`:`<p class="nt">No closed trades on these candles.</p>`}`])}
+const HELP=`<h4 style="margin-top:14px">What works here</h4><p class="nt">The editor reads Pine Script™ code, versions 4 to 6, with an engine made by Tracelyt. Most indicators and simple strategies run: ta, math, str, arrays, maps, your own functions and types, inputs, lines, labels, boxes, tables, and request.security for bigger time frames and other coins.</p><p class="nt">Not possible yet: libraries (import), request.security_lower_tf, request.financial and similar, Heikin Ashi or Renko data, second candles, and alerts from a script. Code that uses them stops with a message that says so. Results can differ a little from TradingView, because the number of loaded candles is different.</p><p class="nt">Scripts are saved in this browser only. Paste only code that you are allowed to use. Pine Script™ and TradingView® are trademarks of TradingView, Inc. Tracelyt is not connected to them.</p>`;
+function log(){const e=q('[data-pg="log"]'),d=onCh()[0],s=d&&SCR.st(d.id),r=d&&SCR.res(d);let h="";const er=err||s&&s.err;if(er)h+=`<p class="neg" ${er.l?`data-gl="${er.l}" data-gc="${er.c}" style="cursor:pointer"`:""}>${er.l?"Line "+er.l+": ":""}${esc(er.m)}</p>`;if(s&&s.miss&&s.miss.length)h+=`<p class="neg">No candles found for: ${esc([...new Set(s.miss)].join(", "))}. Only coins of the exchanges on Tracelyt work here.</p>`;
+ if(r){const o=SCR.offs(r);h+=`<p class="nt">Ran on ${r.n} candles in ${s.ms<1?"under 1":s.ms} ms.</p>`;if(r.conds.length)h+=`<h4>Alert conditions, last candle</h4>${r.conds.map(c=>`<div class="rw"><span>${esc(c.n)}</span><b class="${c.on?"pos":"mut"}">${c.on?"true":"no"}</b></div>`).join("")}<p class="nt" style="margin-top:6px">You can see them here. They do not send messages yet.</p>`;if(r.log.length)h+=`<h4>Messages of the script</h4><div class="lg">${r.log.slice(-200).map(l=>`<span class="mut">${K[l[2]+o]?dt(K[l[2]+o].t):""}</span> ${l[0]!="info"?`<span class="neg">${esc(l[0])}</span> `:""}${esc(l[1])}`).join("\n")}</div>`}else if(!d)h+=`<p class="nt">Errors and the messages of log.info(...) are shown here once the script is on the chart.</p>`;put(e,[h,HELP])}
+function list(){const e=q('[data-pg="list"]'),a=lst().slice().sort((x,y)=>(y.v||0)-(x.v||0));const L1=`<h4>My scripts</h4>${a.length?a.map(s=>`<div class="rw"><span><b>${esc(s.n)}</b><small>${s.kind=="strategy"?"Strategy":"Indicator"} · ${s.ov?"on the price chart":"small chart"} · ${new Date(s.v).toLocaleDateString()}</small></span><button class="chip" data-so="${s.id}">Open</button><button class="chip" data-sd="${s.id}">Delete</button></div>`).join(""):`<p class="nt">Nothing saved yet. Write or paste a script and press Save.</p>`}<h4 style="margin-top:16px">Examples to start from</h4>${EXS.map((x,i)=>`<div class="rw"><span><b>${x[0]}</b><small>${x[1]}</small></span><button class="chip" data-se="${i}">Open</button></div>`).join("")}`;put(e,[L1,HELP])}
+function ask(t,b,f){const e=q(".ask");e.innerHTML=`<span>${esc(t)}</span>${b.map((x,i)=>`<button class="chip ${i?"":"on"}" data-ak="${i}">${x}</button>`).join("")}`;e.classList.add("on");e._f=f}
+function leave(f){if(!dirty()||cur.src===START&&!cur.id||EXS.some(x=>x[2]===cur.src)&&!cur.id){f();return}ask("“"+cur.n+"” has changes that are not saved.",["Save","Do not save","Cancel"],i=>{if(i==2)return;if(i==0&&!save())return;f()})}
+function load(s,nw){cur={id:nw?null:s.id,n:s.n,src:s.src};if(nw)base="";else mark();ta.value=cur.src;q(".sh input").value=cur.n;ta.scrollTop=ta.scrollLeft=0;ta.setSelectionRange(0,0);err=null;MSG=null;show("code");touch();draw();run()}
+function title(){const m=/\b(?:indicator|strategy|study)\s*\(\s*(?:title\s*=\s*)?(["'])(.*?)\1/.exec(cur.src);return m?m[2].slice(0,60):""}
+function save(meta){const a=lst().slice(),m=meta||MSG&&MSG.meta;if(cur.src.length>300000){toast("This script is too long to save.");return false}
+ if(!cur.id&&cur.n=="My script"&&title())cur.n=title();cur.n=cur.n.trim()||title()||"My script";q(".sh input").value=cur.n;
+ let s=cur.id&&a.find(x=>x.id==cur.id);if(!s&&a.length>=60){toast("You can keep up to 60 scripts. Delete one first.");return false}
+ const o={id:s?s.id:uid(),n:cur.n,src:cur.src,ov:m?!!m.ov:s?s.ov:/overlay\s*=\s*true/.test(cur.src),kind:m?m.kind:s?s.kind:/\bstrategy\s*\(/.test(cur.src)?"strategy":"indicator",v:s&&s.src===cur.src?s.v:Date.now()};
+ if(s)a[a.indexOf(s)]=o;else a.push(o);let ok=true;try{localStorage["c.pine"]=JSON.stringify(a)}catch(e){ok=false}if(!ok){toast("The browser has no room left to save this script. Delete some old scripts first.");return false}
+ cur.id=o.id;mark();IND.scripts(a);ipBuild();touch();SV("c.pined",cur);SCR.redo();page();return true}
+function add(){SCR.check(cur.src,m=>{if(!m)return;if(m.err){MSG=m;err=m.err;say();draw();if(m.err.l)goTo(m.err.l,m.err.c);toast("The script has an error. It was not put on the chart.");return}MSG=m;err=null;const was=onCh().length;if(!save(m.meta))return;if(!was){const e=IND.add("px_"+cur.id);if(e){toast(e);return}}else if(onCh().every(d=>!d.on)){const e=IND.toggle(onCh()[0].id);if(e)toast(e)}
+ btn();say();paint();if(m.meta.kind=="strategy"&&!was)show("res")})}
+function click(e){const b=e.target.closest("button,[data-gl],[data-g],.sb .m,[data-snm]");if(!b)return;const d=b.dataset;
+ if(b.classList.contains("m")){if(err&&err.l)goTo(err.l,err.c);return}
+ if(d.ak!=null){const f=q(".ask")._f;q(".ask").classList.remove("on");if(f)f(+d.ak);return}
+ if(d.gl){goTo(+d.gl,+d.gc);return}if(d.snm){IND.setNm(d.snm,b.checked);paint();return}
+ if(d.g){const r=SCR.res(onCh()[0]);if(r){V.vr=+d.g+SCR.offs(r)+V.n*.6;V.man=null;clampView();paint()}return}
+ if(d.st){show(d.st);if(d.st=="code"){draw();ta.focus()}return}
+ if(d.se!=null){leave(()=>load({n:EXS[d.se][0],src:EXS[d.se][2]},1));return}if(d.so){const s=lst().find(x=>x.id==d.so);if(s){if(s.id==cur.id)show("code");else leave(()=>load(s))}return}
+ if(d.sd){const s=lst().find(x=>x.id==d.sd);if(s)ask("Delete “"+s.n+"”? It is also taken off the chart.",["Delete","Cancel"],i=>{if(i)return;IND.scripts(lst().filter(x=>x.id!=s.id));ipBuild();if(cur.id==s.id){cur.id=null;base="";touch()}show("list");paint()});return}
+ switch(d.sa){case"list":show(tabN=="list"?"code":"list");draw();break;case"new":leave(()=>load({n:"My script",src:START},1));break;case"save":if(save())toast("Saved: "+cur.n);break;case"add":add();break;case"max":R.classList.toggle("max");setTimeout(()=>{size();draw()},0);break;case"close":close()}}
+// ---------- the settings of a script (its input lines) ----------
+const SRCN=["open","high","low","close","volume","hl2","hlc3","ohlc4","hlcc4"],PTFN=[["","Chart"],["1","1m"],["3","3m"],["5","5m"],["15","15m"],["30","30m"],["60","1h"],["120","2h"],["240","4h"],["360","6h"],["480","8h"],["720","12h"],["D","1D"],["3D","3D"],["W","1W"],["M","1M"]];
+let INP=[],INW=null;const row=(l,c)=>`<div class="row"><label>${l}</label>${c}</div>`;
+function inputs(d){INW=d.id;const s=SCR.st(d.id),m=s&&s.meta,f=IND.scripts().find(x=>"px_"+x.id==d.t);const ed=`<p style="margin:12px 0 0"><button class="chip" data-pnx="edit">Open in the Script Editor</button> <button class="chip" data-pnx="reset">Back to the script's own values</button></p>`;
+ if(!m){if(f)SCR.check(f.src,q=>{if(q&&q.meta){const t=SCR.st(d.id);if(t&&!t.meta){t.meta=q.meta;if($("mbx").dataset.k=="in"&&INW==d.id)inOpen(d.id)}}});return`<p class="note">${s&&s.err?esc(s.err.m):"Reading the script…"}</p>${ed}`}
+ INP=m.inputs;let g=null,h="";const v=x=>d.in&&d.in[x.key]!==undefined?d.in[x.key]:x.d;
+ INP.forEach((x,i)=>{if((x.gr||"")!==(g||"")){g=x.gr||"";if(g)h+=`<h5>${esc(g)}</h5>`}const a=v(x),A=`data-pin="${i}"`,opt=(o,c)=>`<select ${A}>${o.map(z=>`<option value="${esc(String(z[0]))}" ${String(z[0])===String(c)?"selected":""}>${esc(String(z[1]))}</option>`).join("")}</select>`;let c;
+  if(x.op&&x.op.length)c=opt(x.op.map((z,j)=>Array.isArray(z)?z:[z,z]),a);else if(x.k=="bool")c=`<input type="checkbox" ${A} ${a?"checked":""}>`;else if(x.k=="source")c=opt(SRCN.includes(a)?SRCN.map(z=>[z,z]):[[a,a],...SRCN.map(z=>[z,z])],a);
+  else if(x.k=="tf")c=opt(PTFN.some(z=>z[0]===a)?PTFN:[[a,a],...PTFN],a);else if(x.k=="color"){const q=/^#[0-9a-f]{8}$/i.test(a)?a:"#2962ffff";c=`<input type="color" ${A} value="${q.slice(0,7)}"> <input type="number" ${A} data-al="1" min="0" max="100" value="${Math.round(parseInt(q.slice(7),16)/2.55)}" style="width:58px" title="Strength in %">`}
+  else if(x.k=="int"||x.k=="float")c=`<input type="number" ${A} value="${a}" ${x.mn!=null?`min="${x.mn}"`:""} ${x.mx!=null?`max="${x.mx}"`:""} step="${x.st||(x.k=="int"?1:"any")}">`;else if(x.k=="time")c=`<input type="datetime-local" ${A} value="${a>0?new Date(+a).toISOString().slice(0,16):""}" title="UTC">`;else c=`<input type="text" ${A} value="${esc(String(a==null?"":a))}" maxlength="300">`;
+  h+=row(`<span${x.tt?` title="${esc(x.tt)}"`:""}>${esc(x.n)}${x.tt?" ⓘ":""}</span>`,`<span>${c}</span>`)});
+ return`<div class="pn">${h||`<p class="note">This script has no inputs. Values you write as input.int(14, "Length") in the code can be changed here.</p>`}</div>${ed}<p class="note">The colours and the lines are set in the code of the script.</p>`}
+function inSet(id,i){const x=INP[+i.dataset.pin];if(!x)return;let v;if(x.k=="bool"&&i.type=="checkbox")v=i.checked;else if(x.k=="color"){const p=i.parentElement,h=p.querySelector("[type=color]").value,a=Math.max(0,Math.min(100,+p.querySelector("[data-al]").value||0));v=h+Math.round(a*2.55).toString(16).padStart(2,"0")}else if(x.k=="int"||x.k=="float"){v=parseFloat(i.value);if(!isFinite(v)){i.value=x.d;v=x.d}if(x.k=="int")v=Math.round(v);if(x.mn!=null)v=Math.max(x.mn,v);if(x.mx!=null)v=Math.min(x.mx,v);if(i.tagName!="SELECT")i.value=v}else if(x.k=="time"){v=Date.parse(i.value+"Z");if(!isFinite(v))return}else v=i.value;
+ IND.setIn(id,x.key,v===x.d?undefined:v)}
+function inClick(id,k){const d=IND.list().find(x=>x.id==id);if(!d)return;if(k=="edit"){mdlClose();edit(d.t)}else if(k=="reset"){const s=SCR.st(id);for(const n of Object.keys(d.in||{}))IND.setIn(id,n,undefined);inOpen(id)}}
+if(!PANE)$("scb").addEventListener("click",e=>{e.stopPropagation();closePops();toggle()});
+return{open,close,toggle,edit,inputs,inSet,inClick,_:{get cur(){return cur},get err(){return err},load,EXS,add,save,setSrc:s=>{ta.value=s;cur.src=s;touch();draw()}}}})();
+</script>
 <script>// Liquidation heatmap engine: an ESTIMATE of where futures positions would be liquidated, from public data only (candles and open interest of each exchange).
 // Every step (5, 15, 30 or 60 minutes): 1) price closes the positions whose liquidation price it reached, 2) when open interest fell by more than that, the rest was closed by hand: every zone gets smaller,
 // 3) the rise of open interest is new positions, opened at the price of that step, as much long as short (each contract has both sides), split over the leverages, and put at their liquidation price.
@@ -3486,7 +4276,7 @@ if(typeof module!="undefined")module.exports=OX;
 // The same estimate as on the Liquidations page (model "Real"). It is worked out from the open interest of about the last month, so older candles have no colours. Nothing is asked until the indicator is on.
 const LIQ=(()=>{
 "use strict";
-const M=6e4,R=560;
+const M=6e4,R=1000;
 // chart candles -> [step of the map, steps shown, steps before them]
 const RT=tf=>{const t=TFMS[tf];return t<=5*M?[5*M,864,288]:t<=15*M?[15*M,672,96]:t<=30*M?[30*M,624,48]:[60*M,672,24]};
 const LUT=(()=>{const S=[[0,20,18,54,0],[.07,28,26,84,60],[.2,31,69,173,125],[.33,28,143,208,140],[.45,27,176,160,150],[.58,72,196,94,165],[.7,195,218,48,185],[.82,245,191,23,205],[.92,242,112,28,222],[1,230,51,40,235]],o=new Uint32Array(256);for(let i=0;i<256;i++){const v=i/255;let j=1;while(S[j][0]<v)j++;const a=S[j-1],b=S[j],t=(v-a[0])/(b[0]-a[0]),c=[1,2,3,4].map(q=>Math.round(a[q]+(b[q]-a[q])*t));o[i]=(c[3]<<24|c[2]<<16|c[1]<<8|c[0])>>>0}return o})();
@@ -3689,7 +4479,7 @@ function layAct(f,o){const l=layCur();if(!l||DR.st().busy||!f._on||MS.rp=="pick"
  pend=null;sel.src=t.src=B.src;sel.sym=t.sym=B.sym;sel.tf=t.tf=B.tf;MS.x=null;MS.ext=null;hov=-1;
  $("cw").style.gridArea=LT[l.t].a[j];f.style.gridArea=LT[l.t].a[a];P.set(A);size();load(true);saveSel();if(o&&o.sel)DR.select(o.sel);try{window.focus()}catch(e){}return true}
 let layDT=0;function layDrw(){if(layDT||!gw||!gw._m)return;layDT=setTimeout(()=>{layDT=0;const k=dkey();layEach(P=>P.drw(k))},120)}
-let layST=0;window.onSV=k=>{HIST.set(k);if(!gw||!gw._m||!/^c\.(ap|ui|ind)$/.test(k)||layST)return;layST=setTimeout(()=>{layST=0;layEach(P=>P.style())},80)};
+let layST=0;window.onSV=k=>{HIST.set(k);if(!gw||!gw._m||!/^c\.(ap|ui|ind|pine)$/.test(k)||layST)return;layST=setTimeout(()=>{layST=0;layEach(P=>P.style())},80)};
 // the crosshair of the chart under the pointer is shown on the others too, at the same moment in time
 let layXo=false;function layXh(){if(!PANE&&!(gw&&gw._m))return;const on=K.length&&MS.x!=null&&MS.x<G.pw&&MS.y<G.ph;if(!on&&!layXo)return;layXo=!!on;
  const o=on?{t:i2t(Math.max(0,idxAt(MS.x))),p:MS.y<G.pp?py(MS.y):null,k:sel.src+sel.sym}:null;try{PANE?parent.LAYH.xh(window.frameElement,o):layXs(null,o)}catch(e){}}
@@ -4042,12 +4832,12 @@ $("ap").addEventListener("input",e=>{const i=e.target;if(!i.dataset||!i.dataset.
  if(k=="up"){if(AP.upB==old)AP.upB=i.value;if(AP.upW==old)AP.upW=i.value}else if(k=="dn"){if(AP.dnB==old)AP.dnB=i.value;if(AP.dnW==old)AP.dnW=i.value}apApply(1)});
 // ---------- indicators ----------
 const EYE='<svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/></svg>',XI='<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>';
-function ipBuild(){const T=IND.T;$("ipa").innerHTML=["ov","vol","sub","agg"].map(g=>`<div class="mut" style="width:100%;font-size:11px;margin-top:4px">${esc(IND.GN[g])}</div>`+Object.keys(T).filter(t=>T[t].g==g).map(t=>`<button class="chip" data-add="${t}">+ ${esc(T[t].n)}</button>`).join("")).join("");ipList()}
+function ipBuild(){const T=IND.T;$("ipa").innerHTML=["pine","ov","vol","sub","agg"].map(g=>`<div class="mut" style="width:100%;font-size:11px;margin-top:4px">${esc(IND.GN[g])}</div>`+Object.keys(T).filter(t=>T[t].g==g).map(t=>`<button class="chip" data-add="${t}">+ ${esc(T[t].n)}</button>`).join("")+(g=="pine"?`<button class="chip sce" data-sce="1">{ } Script Editor</button>`:"")).join("");ipList()}
 function ipList(){const T=IND.T,a=IND.list();
  $("ipl").innerHTML=a.length?a.map(d=>`<div class="irow ${d.on?"":"off"}" data-id="${d.id}"><button class="chip ic eye ${d.on?"on":""}" data-tog="1" title="Show or hide">${EYE}</button><span class="nm">${esc(T[d.t].n)}</span>
   <span class="pl">${d.p.map((v,i)=>{const q=(T[d.t].q||[])[i]||[1,500,0];return`<small>${esc(T[d.t].pn[i])}</small><input type="number" data-pi="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`}).join("")}</span>
   <span class="pl">${d.c.map((c,i)=>`<input type="color" data-ci="${i}" value="${(d.t=="vol"||T[d.t].agg)&&c==T.vol.c[i]?[AP.up,AP.dn][i]:c}" title="${d.t=="vol"?["Colour of volume on up candles","Colour of volume on down candles"][i]:"Colour"}">`).join("")}</span>
-  ${T[d.t].agg||d.t=="liq"?`<button class="chip" data-agset="1">Exchanges</button>`:""}<button class="chip ic" data-del="1" title="Remove">${XI}</button></div>`).join(""):`<div class="mut" style="padding:6px 0">No indicators yet. The chart is clean.</div>`}
+  ${T[d.t].agg||d.t=="liq"?`<button class="chip" data-agset="1">Exchanges</button>`:T[d.t].pine?`<button class="chip" data-agset="1">Settings</button>`:""}<button class="chip ic" data-del="1" title="Remove">${XI}</button></div>`).join(""):`<div class="mut" style="padding:6px 0">No indicators yet. The chart is clean.</div>`}
 IND.on(()=>{ipList();paint()});
 $("ib").onclick=e=>{e.stopPropagation();popTo("ip")};$("mib").onclick=e=>{e.stopPropagation();popTo("ip")};
 // phone: the pencil shows only the drawing tools, the dots show everything
@@ -4057,7 +4847,7 @@ $("mmb").onclick=e=>{e.stopPropagation();closePops();phMenu(document.documentEle
 $("dwb").onclick=e=>{e.stopPropagation();closePops();if(DR.st().tool!="cur"){DR.drop();return}phMenu(document.documentElement.classList.contains("md")?"":"md")};   // with a tool in use the pencil puts it away
 (matchMedia("(max-width:760px)").addEventListener||(()=>{})).call(matchMedia("(max-width:760px)"),"change",()=>{ui();setTimeout(size,60)});$("ipx").onclick=closePops;
 $("ip").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=b.closest(".irow"),id=r&&r.dataset.id;let m="";
- if(b.dataset.add)m=IND.add(b.dataset.add);else if(b.dataset.tog)m=IND.toggle(id);else if(b.dataset.del)IND.remove(id);else if(b.dataset.agset){closePops();inOpen(id,"in")}if(m)toast(m)});
+ if(b.dataset.sce){closePops();SCE.open();return}if(b.dataset.add)m=IND.add(b.dataset.add);else if(b.dataset.tog)m=IND.toggle(id);else if(b.dataset.del)IND.remove(id);else if(b.dataset.agset){closePops();inOpen(id,"in")}if(m)toast(m)});
 $("ip").addEventListener("change",e=>{const i=e.target,r=i.closest(".irow");if(!r||i.type!="number")return;IND.setP(r.dataset.id,+i.dataset.pi,i.value)});
 $("ip").addEventListener("input",e=>{const i=e.target,r=i.closest(".irow");if(!r||i.type!="color")return;IND.setC(r.dataset.id,+i.dataset.ci,i.value)});
 // ---------- alerts ----------
