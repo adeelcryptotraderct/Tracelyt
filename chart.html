@@ -1110,12 +1110,14 @@ $("ip").addEventListener("change",e=>{const i=e.target,r=i.closest(".irow");if(!
 $("ip").addEventListener("input",e=>{const i=e.target,r=i.closest(".irow");if(!r||i.type!="color")return;IND.setC(r.dataset.id,+i.dataset.ci,i.value)});
 // ---------- alerts ----------
 const modeName=it=>{const m=AL.MODES[it.k].find(x=>x[0]==it.m);return m?m[1]:""};
-function alRender(){const d=DR.st().sel,S=AL.S();let h="";
+// The window is drawn again after every price check: only what really changed is replaced, otherwise an open list closes, a choice jumps back and a click gets lost
+let alPick=null;const alPut=(id,h)=>{const e=$(id);if(e._h===h)return false;e.innerHTML=e._h=h;return true};
+function alRender(){const d=DR.st().sel,S=AL.S();let h="";if(alPick&&(!d||alPick.id!=d.id))alPick=null;
  if(d&&AL.MODES[d.k]&&!d.tmp){const it=AL.find(d.id,sel.src,sel.sym),cur=it?it.m:AL.MODES[d.k][0][0];
   h=`<div class="mut" style="margin-bottom:6px">${esc(AL.KN[d.k])} on ${esc(nm(sel.sym))}${it&&it.on?" (alert is armed)":""}</div><div class="irow" style="border:0;padding:0"><select id="al_m">${AL.MODES[d.k].map(m=>`<option value="${m[0]}" ${m[0]==cur?"selected":""}>${m[1]}</option>`).join("")}</select><button class="chip" id="al_set">${it?"Update alert":"Set alert"}</button></div>`}
  else h=`<div class="mut">Choose the Cursor, then click a horizontal line, trendline, ray, rectangle or position on the chart. Then set the alert here, or press the bell in the small bar.</div>`;
- $("al_sel").innerHTML=h;
- $("al_list").innerHTML=S.items.length?S.items.map(it=>`<div class="irow ${it.on?"":"off"}"><span class="nm"><button class="chip" data-alg="${it.id}" title="Open this coin">${esc(nm(it.sym))}${EX.isFut(it.src)?"<sup>P</sup>":""}${EX.exOf(it.src)!="binance"?`<small class="mut" style="margin-left:4px">${esc(EX.EXN[EX.exOf(it.src)])}</small>`:""}</button>${esc(it.desc)}<small class="mut">${esc(modeName(it))} · ${it.on?"armed":it.at?"fired at "+new Date(it.at).toLocaleTimeString()+", price "+nf(it.px)+(it.st?" · "+esc(it.st):""):esc(it.st||"off")}</small></span>${it.on?"":`<button class="chip" data-alr="${it.id}">Arm again</button>`}<button class="chip ic" data-alx="${it.id}" title="Remove this alert">${XI}</button></div>`).join(""):`<div class="mut">No alerts yet.</div>`;
+ if(alPut("al_sel",h)&&alPick&&$("al_m"))$("al_m").value=alPick.m;
+ alPut("al_list",S.items.length?S.items.map(it=>`<div class="irow ${it.on?"":"off"}"><span class="nm"><button class="chip" data-alg="${it.id}" title="Open this coin">${esc(nm(it.sym))}${EX.isFut(it.src)?"<sup>P</sup>":""}${EX.exOf(it.src)!="binance"?`<small class="mut" style="margin-left:4px">${esc(EX.EXN[EX.exOf(it.src)])}</small>`:""}</button>${esc(it.desc)}<small class="mut">${esc(modeName(it))} · ${it.on?"armed":it.at?"fired at "+new Date(it.at).toLocaleTimeString()+", price "+nf(it.px)+(it.st?" · "+esc(it.st):""):esc(it.st||"off")}</small></span>${it.on?"":`<button class="chip" data-alr="${it.id}">Arm again</button>`}<button class="chip ic" data-alx="${it.id}" title="Remove this alert">${XI}</button></div>`).join(""):`<div class="mut">No alerts yet.</div>`);
  if(document.activeElement!==$("al_topic"))$("al_topic").value=S.topic;$("al_br").checked=!!S.browser}
 function alBadge(){const n=AL.armed();$("alb").innerHTML="Alerts"+(n?`<span class="badge">${n}</span>`:"")}
 function showPop(id){closePops();$(id).classList.add("on")}
@@ -1123,11 +1125,12 @@ AL.on(()=>{alBadge();if($("alp").classList.contains("on"))alRender();drUI(true);
 $("alb").onclick=e=>{e.stopPropagation();const was=$("alp").classList.contains("on");closePops();if(!was){alRender();$("alp").classList.add("on")}};
 $("pba").onclick=e=>{e.stopPropagation();alRender();showPop("alp")};$("alx").onclick=closePops;
 $("alp").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;let m="";
- if(b.id=="al_set"){const d=DR.st().sel;if(d&&sel.src=="idx"){toast("Alerts work on coins. They are not available on the market charts (TOTAL, BTC.D ...).");return}if(d)m=AL.set(d,sel.src,sel.sym,$("al_m").value);if(!m)toast("Alert is armed. Price is checked about every 5 seconds.");drUI()}
+ if(b.id=="al_set"){const d=DR.st().sel;if(d&&sel.src=="idx"){toast("Alerts work on coins. They are not available on the market charts (TOTAL, BTC.D ...).");return}if(d)m=AL.set(d,sel.src,sel.sym,$("al_m").value);alPick=null;if(!m)toast("Alert is armed. Price is checked about every 5 seconds.");drUI()}
  else if(b.dataset.alx)AL.remove(b.dataset.alx);else if(b.dataset.alr)AL.rearm(b.dataset.alr);
  else if(b.dataset.alg){const it=AL.S().items.find(x=>x.id==b.dataset.alg);if(it&&(it.src!=sel.src||it.sym!=sel.sym))pickSym(it.src,it.sym)}
  else if(b.id=="al_test"){b.disabled=true;m=await AL.test();b.disabled=false}
  if(m)toast(m,7000)});
+$("al_sel").addEventListener("change",e=>{const d=DR.st().sel;if(e.target.id=="al_m"&&d)alPick={id:d.id,m:e.target.value}});
 $("al_topic").addEventListener("change",e=>{const m=AL.setTopic(e.target.value);if(m)toast(m,7000)});
 $("al_topic").addEventListener("keydown",e=>e.stopPropagation());
 // ---------- right-click menu, the + on the price scale, ranges, go to date, table view ----------
