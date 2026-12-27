@@ -1,9 +1,10 @@
-# Reads the open interest of more exchanges once an hour for the liquidation maps (public market data).
+# Reads the open interest of more exchanges, about once an hour for the liquidation maps (public market data).
 # The files go to their own branch (oi-data), so the site's code is never touched.
 name: Open interest of more exchanges
 on:
   schedule:
-    - cron: "11 * * * *"
+    # GitHub skips many of these runs, so it is asked more often than needed
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
