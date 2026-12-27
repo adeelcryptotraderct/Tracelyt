@@ -2943,9 +2943,9 @@ const $=id=>document.getElementById(id);
 let W=null,D=null,ov=null,key="",hv=null,hy=0,pt=0,raf=0,hidAt=0,sent="",t0=0,RO=null,sig="";
 const chartFut=()=>sel.src=="fut"||/:fut$/.test(sel.src);
 const fut=()=>ov&&ov.k==sel.src+sel.sym?ov.v:chartFut();
-// the coin of the chart: BTCUSDT is BTC. A contract like 1000PEPEUSDT stands for 1000 PEPE: the book is read per coin and shown in the prices of the chart
+// the coin of the chart: BTCUSDT is BTC. A contract like 1000PEPEUSDT stands for 1000 PEPE: its spot book is read as PEPE, and its prices are shown the way the chart shows them (times 1000)
 function coin(){if(sel.src=="idx")return null;const m=/^([A-Z0-9]{1,18}?)(USDT|USDC|FDUSD|USD)$/.exec(sel.sym);if(!m)return null;let b=m[1],f=1;
- if(chartFut()){const p=/^(1000000|10000|1000|1M)(?=[A-Z])/.exec(b)||/(1000)$/.exec(b);if(p&&b.length>p[1].length){b=b.replace(p[1],"");f=p[1]=="1M"?1e6:+p[1]}}
+ if(chartFut()){const p=/^(1000000|10000|1000|1M)(?=[A-Z])/.exec(b)||/(1000)$/.exec(b);if(!fut()&&p&&b.length>p[1].length){b=b.replace(p[1],"");f=p[1]=="1M"?1e6:+p[1]}}
  return{b,f}}
 const on=()=>{const o={},f=fut()?1:0;for(const e of EXL)if(e[3]==f&&S.on[e[0]])o[e[0]]=1;return o};
 const isOpen=()=>!PANE&&RPS.open&&RPS.tab=="bk";
@@ -2958,7 +2958,7 @@ function sync(){
  if(PANE)return;const o=isOpen();$("obb").classList.toggle("on",o);if(!o){stop();line(null);return}
  const c=coin(),k=sel.src+sel.sym+(fut()?1:0);if(k!==key){key=k;D=null;hv=null;t0=Date.now();line(null);tip();head();draw()}
  if(!want()){stop();if(!c)draw();return}
- const m={base:c.b,on:on(),n:rows(),sk:Math.round((+S.sk[skk()]||0)/c.f),unit:S.unit,run:1},j=JSON.stringify(m);if(j===sent&&W)return;
+ const f=fut(),m={base:c.b,on:on(),n:rows(),sk:Math.round((+S.sk[skk()]||0)/c.f),unit:S.unit,main:({binance:f?"bf":"bn",bybit:f?"yf":"by",okx:"ok",coinbase:"cb",bitget:"bg"})[EX.exOf(sel.src)]||"",run:1},j=JSON.stringify(m);if(j===sent&&W)return;
  if(!W)start();sent=j;if(W)W.postMessage(m)}
 const skk=()=>{const c=coin();return c?c.b+(fut()?"f":"s"):""};
 function got(d){const c=coin();if(!c||d.base!==c.b)return;if(d.err){console.error("orderbook",d.err);return}
@@ -2987,7 +2987,7 @@ function pop(v){const p=$("obkp");if(!p)return;p.classList.toggle("on",v);docume
 const ST_T={live:"live",conn:"connecting",limit:"waiting",retry:"reconnecting",blocked:"not reachable",nopair:"coin not listed",far:"left out: other price",off:"off"};
 function head(){if(!$("obkh"))return;const f=fut(),c=coin();
  document.querySelectorAll("#obkh .sg button").forEach(b=>{const o=(b.dataset.bk=="fut")==f;b.classList.toggle("on",o);b.setAttribute("aria-pressed",o)});
- $("obkh").style.display=c?"":"none";document.querySelector("#obkh .u").textContent=S.unit=="usd"?"USD":c?c.b.slice(0,7):"";
+ $("obkh").style.display=c?"":"none";document.querySelector("#obkh .u").textContent=S.unit=="usd"?"USD":c?c.b.slice(0,9):"";
  if($("obkp").classList.contains("on"))$("obkp").innerHTML=`<div class="ph"><b>Added together</b><button type="button" data-bk="all">Turn all on</button></div>`+EXL.filter(e=>e[3]==(f?1:0)).map(e=>`<label><input type="checkbox" data-ex="${e[0]}"${S.on[e[0]]?" checked":""}><i style="background:${e[2]}"></i><span>${e[1]}</span><em data-st="${e[0]}"></em></label>`).join("")+`<div class="ph"><b>Show</b></div><label><input type="checkbox" data-op="wall"${S.wall?" checked":""}><span>Mark big orders (Wall)</span></label><label><input type="checkbox" data-op="tot"${S.tot?" checked":""}><span>Shade the running total</span></label>`;
  stat()}
 function stat(){if(!$("obkd"))return;const o=on(),st=D&&D.st||{};
@@ -2999,7 +2999,7 @@ function stat(){if(!$("obkd"))return;const o=on(),st=D&&D.st||{};
 const UPC="47,209,139",DNC="255,92,108";
 const fq=v=>{const a=Math.abs(v),u=S.unit=="usd";return a>=1e9?(v/1e9).toFixed(2)+"B":a>=1e6?(v/1e6).toFixed(a>=1e8?0:a>=1e7?1:2)+"M":a>=1e4?(v/1e3).toFixed(a>=1e5?0:1)+"K":a>=100||u?v.toFixed(0):a>=10?v.toFixed(1):a>=.01?v.toFixed(2):a>0?v.toFixed(4):"0"};
 const cf=()=>{const c=coin();return c?c.f:1};
-const sz=v=>S.unit=="usd"?v:v/cf();
+
 function pr(v,d){const f=cf(),e=Math.max(0,d-Math.round(Math.log10(f)));return nfmt(e,e).format(v*f)}
 function walls(R,med){if(!S.wall||D.fine||R.length<8||!(med>0))return{};const o={};R.map((r,i)=>[r[1],i]).filter(x=>x[0]>=2.2*med).sort((a,b)=>b[0]-a[0]).slice(0,3).forEach(x=>{o[x[1]]=x[0]/med});return o}
 let LY=null;
@@ -3022,13 +3022,13 @@ function draw(){const b=$("obkc");if(!b||!isOpen())return;const cvs=b.firstChild
    if(wa){x.fillStyle="#ffc247";x.fillRect(0,y+2,3,R-4)}
    x.textAlign="left";x.font=(wa||!i?"700 ":"500 ")+"12px "+F;x.fillStyle=s?"#5fe0a8":"#ff8792";x.fillText(pr(r[0],D.dec),14,my);
    if(wa&&w>285){const t="Wall "+wa.toFixed(1)+"x";x.font="600 10px "+F;const tw=x.measureText(t).width+10,px=Math.max(xW,14+PW+8);if(px+tw<xS-34){x.fillStyle="#ffc247";x.beginPath();x.roundRect?x.roundRect(px,y+3,tw,R-6,4):x.rect(px,y+3,tw,R-6);x.fill();x.fillStyle="#1a1200";x.fillText(t,px+5,my)}}
-   x.textAlign="right";x.font=(wa?"700 ":"500 ")+"12px "+F;x.fillStyle=r[1]>0?"#fff":"#5a678d";x.fillText(r[1]>0?fq(sz(r[1])):"–",xS,my);x.font="12px "+F;x.fillStyle="#a9b5d6";x.fillText(fq(sz(r[2])),xT,my)}}
+   x.textAlign="right";x.font=(wa?"700 ":"500 ")+"12px "+F;x.fillStyle=r[1]>0?"#fff":"#5a678d";x.fillText(r[1]>0?fq(r[1]):"–",xS,my);x.font="12px "+F;x.fillStyle="#a9b5d6";x.fillText(fq(r[2]),xT,my)}}
  x.font="500 12px "+F;PW=Math.max(x.measureText(pr(A[A.length-1][0],D.dec)).width,x.measureText(pr(B[0][0],D.dec)).width);
  // the card in the middle: the last trade, the spread and which side is heavier
- const y=top+5,H=MID-10,p=D.tr?D.tr.p:(D.bb+D.ba)/2,sp=D.ba-D.bb,pb=D.bs/(D.bs+D.as||1)*100;
+ const y=top+5,H=MID-10,p=D.tr?D.tr.p:(D.bb+D.ba)/2,q=D.sp||[D.bb,D.ba],sp=q[1]-q[0],pb=D.bs/(D.bs+D.as||1)*100;
  x.fillStyle="#18234a";x.beginPath();x.roundRect?x.roundRect(8,y,w-16,H,10):x.rect(8,y,w-16,H);x.fill();
  x.textAlign="left";x.font="700 19px "+F;x.fillStyle=D.tr?(D.tr.s=="buy"?"#2fd18b":"#ff6b79"):"#fff";const pt2=pr(p,Math.max(D.pd,D.dec));x.fillText(pt2,20,y+19);const u=x.measureText(pt2).width;
- x.textAlign="right";x.font="11px "+F;x.fillStyle="#8793b4";const stx=sp>=0?"Spread "+pr(sp,D.pd):"Exchanges differ "+pr(-sp,D.pd);if(x.measureText(stx).width<w-52-u)x.fillText(stx,w-20,y+20);
+ x.textAlign="right";x.font="11px "+F;x.fillStyle="#8793b4";const stx=sp>=0?"Spread "+pr(sp,D.pd):"";if(x.measureText(stx).width<w-52-u)x.fillText(stx,w-20,y+20);
  const bw=w-40,l=Math.max(4,Math.min(bw-7,bw*pb/100-1.5));x.fillStyle="#2fd18b";x.fillRect(20,y+36,l,5);x.fillStyle="#ff5c6c";x.fillRect(23+l,y+36,bw-l-3,5);
  x.textAlign="left";x.fillStyle="#2fd18b";x.fillText("Bids "+pb.toFixed(0)+"%",20,y+53);x.textAlign="right";x.fillStyle="#ff6b79";x.fillText("Asks "+(100-Math.round(pb))+"%",w-20,y+53)}
 let PW=46;
@@ -3037,7 +3037,7 @@ function hov(){let q=null;if(LY){const{n,top,R}=LY;if(hy>=HD&&hy<top)q={s:0,i:Ma
  if((q&&hv&&q.s==hv.s&&q.i==hv.i)||(!q&&!hv))return;hv=q;draw();tip()}
 function tip(){const t=$("obkt");if(!t)return;const r=hv&&LY&&(hv.s?LY.B:LY.A)[hv.i];if(!r||!D||!D.ids){t.classList.remove("on");line(null);return}
  const md=(D.bb+D.ba)/2,ex=D.ids.map((id,i)=>[EXL.find(e=>e[0]==id),r[3][i]]).sort((a,b)=>b[1]-a[1]),un=S.unit=="usd"?"$":"";
- t.innerHTML=`<div class="th"><b class="${hv.s?"up":"dn"}">${pr(r[0],D.dec)}</b><span>${r[0]>=md?"+":"-"}${Math.abs((r[0]/md-1)*100).toFixed(2)}%</span></div>`+ex.map(([e,v])=>`<div><i style="background:${e[2]}"></i>${e[1]}<b>${v<0?"no data here":un+fq(sz(v))}</b></div>`).join("")+`<div class="tt">Up to here<b>${un}${fq(sz(r[2]))}</b></div>`;
+ t.innerHTML=`<div class="th"><b class="${hv.s?"up":"dn"}">${pr(r[0],D.dec)}</b><span>${r[0]>=md?"+":"-"}${Math.abs((r[0]/md-1)*100).toFixed(2)}%</span></div>`+ex.map(([e,v])=>`<div><i style="background:${e[2]}"></i>${e[1]}<b>${v<0?"no data here":un+fq(v)}</b></div>`).join("")+`<div class="tt">Up to here<b>${un}${fq(r[2])}</b></div>`;
  t.classList.add("on");const H=t.parentNode.clientHeight,y=hv.s?LY.top+MID+hv.i*LY.R:LY.top-(hv.i+1)*LY.R,th=t.offsetHeight;t.style.top=Math.max(4,y+LY.R+4+th>H?y-th-4:y+LY.R+4)+"px";line(r[0]*cf(),hv.s)}
 function line(p,s){let l=$("obkl");if(p==null||!K.length||MS.msg){if(l)l.style.display="none";return}if(!l){l=document.createElement("div");l.id="obkl";$("cw").appendChild(l)}
  const y=gy(p);if(!(y>2&&y<G.pp-2)){l.style.display="none";return}l.style.cssText="display:block;top:"+Math.round(y)+"px;width:"+G.pw+"px;border-color:rgb("+(s?UPC:DNC)+")"}
@@ -5157,6 +5157,14 @@ function startFeeds(){if(!active())return;for(const e of EXS)if(sel.on[e.id])sta
 function stopFeeds(){for(const e of EXS)stopVenue(e.id)}
 function setActive(){if(active())startFeeds();else{stopFeeds();bump()}}
 
+// OKX: the whole book by REST where the browser may ask for it, otherwise its live stream (the nearest 400 levels)
+{const REST=MKF.ok;MKF.ok=qf=>{const F=REST(qf),X=mkOkSp(qf),rest=()=>F.st=="live"&&F.book.live;
+  return{id:"ok",get qq(){return qf()},tr:null,get st(){return rest()||X.st=="live"?"live":X.st=="nopair"?"nopair":F.st=="off"?X.st:F.st=="blocked"&&X.st!="off"?X.st:F.st},get book(){return rest()?F.book:X.book},start(){F.start();X.start()},stop(){F.stop();X.stop()}}};VX.ok=[FD.ok=MKF.ok(()=>qList("ok")[0])]}
+// the chart shows 1000PEPEUSDT: look for that same contract on the other exchange, which may call it PEPE1000USDT
+{const find=pfFind;pfFind=async(id,base)=>{const m=/^(1000000|10000|1000|1M)([A-Z].*)$/.exec(base)||(x=>x&&[0,x[2],x[1]])(/^(.*[A-Z])(1000)$/.exec(base));if(!m)return find(id,base);
+  const ck=id+":"+base;if(PFM.has(ck))return PFM.get(ck);const n=m[1]=="1M"?"1000000":m[1],c=[base,n+m[2],m[2]+n].concat(n=="1000000"?["1M"+m[2]]:[]).filter((v,i,a)=>a.indexOf(v)==i);let bad=0;
+  for(const v of c){const r=await pfHas(id,v+"USDT");if(r===1){const o={sym:v+"USDT",f:1};PFM.set(ck,o);return o}if(r<0)bad=1}
+  if(bad)return;PFM.set(ck,null);return null}}
 // the price step a book really uses: the largest number that fits between all of its prices near the middle. Exchanges can differ (Bybit 0.000005, Binance 0.00001): rows finer than
 // the coarsest of them would hold the orders of that exchange only on every second row, and look like walls that are not there
 const gcd=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
@@ -5172,11 +5180,12 @@ function calc(){
  if(!sk){if(!autoSk||autoN!=C.n||Date.now()-autoAt>5000){let z=OF.autoStep(E,C.n,true);if(z<ctk)z=S.find(v=>v>=ctk&&v%ctk==0)||z;if(!autoSk||autoN!=C.n||z>autoSk*1.3||z<autoSk/1.3||autoSk<ctk)autoSk=z;autoN=C.n;autoAt=Date.now()}sk=autoSk}
  else if(!S.includes(sk))sk=S.reduce((p,v)=>Math.abs(v-sk)<Math.abs(p-sk)?v:p,S[0]);
  const r=OF.build({ex:E,mode:"agg",sk,n:C.n,unit:C.unit,ext:true});if(!r)return{base:sel.base,st};
- let t=null;const now=Date.now();for(const x of E){const v=VT(x.id);if(v&&now-v.t<6e4){t=v;break}if(v&&(!t||v.t>t.t))t=v}   // the first exchange of the list that traded in the last minute (Binance), so the price does not jump between exchanges
+ // the price in the middle and the spread belong to one market, the one on the chart when it is in the list, otherwise the first (Binance): so they do not jump between exchanges and stablecoins
+ const o=E.slice().sort((a,b)=>(b.id==C.main)-(a.id==C.main));let t=null,sp=null;for(const x of o){for(const F of vfs(x.id)){if(F.st!="live"||!F.book.live)continue;if(!sp){const b=OF.best(F.book);if(b.bb>0&&b.ba<Infinity)sp=[b.bb/OF.SC,b.ba/OF.SC]}if(F.tr&&!t)t=F.tr;if(t)break}if(t)break}
  const row=x=>[x.k/OF.SC,x.t,x.c,x.q.map((q,i)=>x.u[i]?-1:q)];
- return{base:sel.base,st,ids:E.map(x=>x.id),sk,fine:sk<ctk,auto:!C.sk,steps:S,dec:OF.stepDec(sk),pd:OF.D(),A:r.A.map(row),B:r.B.map(row),bb:r.bb/OF.SC,ba:r.ba/OF.SC,tr:t&&{p:t.p,s:t.s},bs:r.stats.bidSum,as:r.stats.askSum}}
+ return{base:sel.base,st,ids:E.map(x=>x.id),sk,fine:sk<ctk,auto:!C.sk,steps:S,dec:OF.stepDec(sk),pd:OF.D(),A:r.A.map(row),B:r.B.map(row),bb:r.bb/OF.SC,ba:r.ba/OF.SC,tr:t&&{p:t.p,s:t.s},sp,bs:r.stats.bidSum,as:r.stats.askSum}}
 function set(d){
- const base=d.base,was=run;C={n:Math.max(4,Math.min(60,d.n||15)),sk:+d.sk||0,unit:d.unit=="usd"?"usd":"coin"};run=!!d.run&&!!base;
+ const base=d.base,was=run;C={n:Math.max(4,Math.min(60,d.n||15)),sk:+d.sk||0,unit:d.unit=="usd"?"usd":"coin",main:d.main||""};run=!!d.run&&!!base;
  if(!run){if(was)stopFeeds();sel.base=base;return}
  if(base!==sel.base||!was){run=true;stopFeeds();sel.base=base;sel.on=Object.assign({},d.on);OF.resetD();autoSk=0;ctS="";startFeeds()}
  else for(const e of EXS){const o=!!sel.on[e.id],n=!!d.on[e.id];if(o&&!n){stopVenue(e.id);sel.on[e.id]=0}else if(n&&!o){sel.on[e.id]=1;startVenue(e.id)}}
