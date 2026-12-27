@@ -6081,17 +6081,17 @@ let CMP=[];
 // index <-> pixel, price <-> pixel. An index can have a fraction: 3.5 is half way between candle 3 and candle 4.
 const LG=v=>Math.log(Math.max(v,1e-12));
 // The view moves by whole pixels of the screen: candles, lines and bars then keep their distance to each other while the chart slides, and nothing shimmers.
-const gof=()=>{const s=G.sx||1;return Math.round((V.vr-V.n)*G.pw/V.n*s)/s},gx=f=>(f+.5)/V.n*G.pw-gof();
+const gof=()=>{const s=G.sx||1;return Math.round((V.vr-V.n)*G.pw/V.n*s)/s},gx=f=>(f+.5)/V.n*G.pw-gof(),gxf=f=>(f-(V.vr-V.n)+.5)/V.n*G.pw;   // gxf: not rounded, for the texts under the chart
 const gy=p=>G.log?6+(LG(G.hi)-LG(p))/(LG(G.hi)-LG(G.lo))*(G.pp-6):6+(G.hi-p)/(G.hi-G.lo)*(G.pp-6);
 const fx=x=>(x+gof())/G.pw*V.n-.5;
 const py=y=>G.log?Math.exp(LG(G.hi)-(y-6)/(G.pp-6)*(LG(G.hi)-LG(G.lo))):G.hi-(y-6)/(G.pp-6)*(G.hi-G.lo);
 const idxAt=x=>Math.round(fx(x));
 // ---- soft movement: a price range (or the last price) that changes goes to its new place in a few frames. Only what is shown moves; the numbers are always the real ones.
 // ez(name, lo, hi) gives the range for this frame. EZ.run is only set while the chart itself is drawn (not for a saved picture).
-const EZ={run:false,busy:false,dt:16,at:0,n:0,m:new Map(),k:&quot;&quot;};
+const EZ={tau:50,run:false,busy:false,dt:16,at:0,n:0,m:new Map(),k:&quot;&quot;};
 function ezBegin(on){const t=performance.now(),g=t-EZ.at;EZ.at=t;EZ.dt=g>90?16:Math.max(4,Math.min(50,g));EZ.busy=false;EZ.n++;EZ.run=on;if(g>20000)EZ.m.clear()}
 function ez(k,lo,hi,eps,tau,min){if(!EZ.run)return[lo,hi];const m=EZ.m.get(k);if(!m||m.k!==EZ.k||m.n<EZ.n-1||!isFinite(m.lo+m.hi)){EZ.m.set(k,{lo,hi,k:EZ.k,n:EZ.n});return[lo,hi]}
- m.n=EZ.n;if(min&amp;&amp;!m.go&amp;&amp;Math.abs(lo-m.lo)<min){m.lo=lo;m.hi=hi;return[lo,hi]}const e=eps||(hi-lo)*.0008,f=1-Math.exp(-EZ.dt/(tau||55));m.lo+=(lo-m.lo)*f;m.hi+=(hi-m.hi)*f;if(Math.abs(m.lo-lo)<=e&amp;&amp;Math.abs(m.hi-hi)<=e){m.lo=lo;m.hi=hi;m.go=0}else{EZ.busy=true;m.go=1}return[m.lo,m.hi]}
+ m.n=EZ.n;if(min&amp;&amp;!m.go&amp;&amp;Math.abs(lo-m.lo)<min){m.lo=lo;m.hi=hi;return[lo,hi]}const e=eps||(hi-lo)*.0008,f=1-Math.exp(-EZ.dt/(tau||EZ.tau));m.lo+=(lo-m.lo)*f;m.hi+=(hi-m.hi)*f;if(Math.abs(m.lo-lo)<=e&amp;&amp;Math.abs(m.hi-hi)<=e){m.lo=lo;m.hi=hi;m.go=0}else{EZ.busy=true;m.go=1}return[m.lo,m.hi]}
 const ezSet=(k,lo,hi)=>{if(EZ.run)EZ.m.set(k,{lo,hi,k:EZ.k,n:EZ.n})};
 // a price as text on the price scale: a percent when the scale is in percent
 const pf=p=>G.pct?(((p/G.base-1)*100).toFixed(2)+&quot;%&quot;):nf(p);
@@ -6115,8 +6115,10 @@ function fitCanvas(cv,box){const r=box.getBoundingClientRect(),d=window.devicePi
 // because saved alerts, watchlists and compared coins are checked while the page starts.
 const SRCOK=s=>s==&quot;spot&quot;||s==&quot;fut&quot;||s==&quot;idx&quot;||/^(okx|bybit|bitget|gate):(spot|fut)$/.test(s)||s==&quot;coinbase:spot&quot;;
 // snapping to the pixel grid of the screen (G.sx and G.sy: device pixels per unit, set at the start of every draw)
-const snx=v=>Math.round(v*G.sx)/G.sx,sny=v=>Math.round(v*G.sy)/G.sy;           // the edge of a device pixel
-const lnx=v=>(Math.floor(v*G.sx)+.5)/G.sx,lny=v=>(Math.floor(v*G.sy)+.5)/G.sy;  // the middle of a device pixel (a one-pixel line stays sharp there)
+// While the chart is moving (MOV) texts and grid lines are not snapped: they slide in fractions of a pixel. Standing still everything is sharp again. The candles always are.
+let MOV=false;
+const snx=v=>MOV?v:Math.round(v*G.sx)/G.sx,sny=v=>MOV?v:Math.round(v*G.sy)/G.sy;           // the edge of a device pixel
+const lnx=v=>MOV?v:(Math.floor(v*G.sx)+.5)/G.sx,lny=v=>MOV?v:(Math.floor(v*G.sy)+.5)/G.sy;  // the middle of a device pixel (a one-pixel line stays sharp there)
 const frs=(c,x,y,w,h)=>{const l=snx(x),t=sny(y);let r=snx(x+w),b=sny(y+h);if(r-l<1/G.sx)r=l+1/G.sx;if(b-t<1/G.sy)b=t+1/G.sy;c.fillRect(l,t,r-l,b-t)};
 const frr=(c,x,y,w,h,rd)=>{const l=snx(x),t=sny(y);let r=snx(x+w),b=sny(y+h);if(r-l<1/G.sx)r=l+1/G.sx;if(b-t<1/G.sy)b=t+1/G.sy;if(c.roundRect){c.beginPath();c.roundRect(l,t,r-l,b-t,rd);c.fill()}else c.fillRect(l,t,r-l,b-t)};   // the same, with rounded corners (the price and time tags)
 // the width of a candle body in device pixels, worked out like TradingView does it: when the candles are close together they touch (no gaps), around 2.5 to 4 pixels apart a body is 3 pixels,
@@ -6283,7 +6285,7 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
  c.font=fs+&quot;px system-ui,-apple-system,Segoe UI,sans-serif&quot;;
  // time axis
  {const tm=tmarks(c,i0,Math.ceil(V.vr),bw,fs);c.textAlign=&quot;center&quot;;const fam=fs+&quot;px system-ui,-apple-system,Segoe UI,sans-serif&quot;;
-  for(const m of tm){const x=gx(m.i);if(x<m.wd/2||x>G.pw-m.wd/2+8)continue;
+  for(const m of tm){const x=MOV?gxf(m.i):gx(m.i);if(x<m.wd/2||x>G.pw-m.wd/2+8)continue;
    if(AP.gridOn&amp;&amp;UI.gridV){c.strokeStyle=TH.grid;c.lineWidth=U;c.setLineDash(DSH(UI.gridS));c.beginPath();c.moveTo(lnx(x),0);c.lineTo(lnx(x),G.ph);c.stroke();c.setLineDash([])}
    const big=m.w>=60||(m.w>=50&amp;&amp;tm.fine&amp;&amp;!DAILY(MS.tf));c.font=(big?&quot;600 &quot;:&quot;&quot;)+fam;c.fillStyle=big?TH.tx:TH.mut;c.fillText(m.t,snx(x),sny(G.H-8))}c.font=fam}
  c.textAlign=&quot;left&quot;;
@@ -10009,14 +10011,18 @@ const getK=(src,sym,tf,limit,end)=>EX.k(src,sym,tf,limit,end);   // Binance goes
 let loadId=0,ws=null,wsT=0,pollT=0,liveKey=&quot;&quot;,oldBusy=0,oldDone=false,oldNext=0;
 function setLive(c,t){const e=$(&quot;live&quot;);e.className=c;$(&quot;lt&quot;).textContent=t}
 // a coin or time frame has just arrived: the chart fades in for a moment (only its opacity changes, the candles are not drawn again). Not when animations are off.
-function fadeIn(){try{if(document.documentElement.classList.contains(&quot;noanim&quot;)||!cv.animate)return;cv.animate([{opacity:.3},{opacity:1}],{duration:200,easing:&quot;ease-out&quot;})}catch(e){}}
+// Another coin or time frame: the picture of the old candles stays until the new ones are there, then it melts away. So the chart is never empty in between.
+let HOLD=null,holdT=0;
+function holdOn(){holdOff(0);try{if(!soft()||!K.length||MS.msg||!cv.width)return;const h=document.createElement(&quot;canvas&quot;);h.width=cv.width;h.height=cv.height;h.id=&quot;hold&quot;;const c=h.getContext(&quot;2d&quot;);c.drawImage(cv,0,0);h.style.cssText=&quot;position:absolute;left:0;top:0;pointer-events:none;width:&quot;+cv.clientWidth+&quot;px;height:&quot;+cv.clientHeight+&quot;px&quot;;cv.after(h);HOLD=h;holdT=setTimeout(()=>holdOff(200),6000)}catch(e){}}
+function holdOff(ms){clearTimeout(holdT);const h=HOLD;HOLD=null;if(!h)return;if(!ms||!h.animate){h.remove();return}h.animate([{opacity:1},{opacity:0}],{duration:ms,easing:&quot;ease-out&quot;,fill:&quot;forwards&quot;}).onfinish=()=>h.remove();setTimeout(()=>h.remove(),ms+200)}
+function fadeIn(){if(HOLD){paintNow();holdOff(190);return}try{if(document.documentElement.classList.contains(&quot;noanim&quot;)||!cv.animate)return;cv.animate([{opacity:.3},{opacity:1}],{duration:200,easing:&quot;ease-out&quot;})}catch(e){}}
 async function load(back){
- const id=++loadId;rpStop(1);stopLive();kinStop();const old=back===true?tabCache():null;K=[];V.man=null;MS.msg=&quot;Loading candles…&quot;;MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src==&quot;idx&quot;?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();
- if(old){K=old.K;G.pd=0;calcPD();V.n=old.n;V.vr=K.length-1+old.off;V.man=old.man;clampView();MS.msg=&quot;&quot;;cmpReload();paint()}   // a tab you were on before: its candles are shown at once, the newest ones are added below
+ const id=++loadId;rpStop(1);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];V.man=null;MS.msg=&quot;Loading candles…&quot;;MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src==&quot;idx&quot;?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();
+ if(old){holdOff(190);K=old.K;G.pd=0;calcPD();V.n=old.n;V.vr=K.length-1+old.off;V.man=old.man;clampView();MS.msg=&quot;&quot;;cmpReload();paint()}   // a tab you were on before: its candles are shown at once, the newest ones are added below
  try{const a=sel.src==&quot;idx&quot;?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;
   if(old&amp;&amp;K.length&amp;&amp;a.length){const f=a[0].t,o=K.filter(k=>k.t<f),off=V.vr-(K.length-1),man=V.man,n=V.n;if(!o.length||K[K.length-1].t>=f){K=o.concat(a);calcPD();V.n=n;V.vr=K.length-1+off;V.man=man;clampView();titleSet(1);startLive();paint();return}}
   K=a;MS.msg=&quot;&quot;;if(sel.src==&quot;idx&quot;)G.pd=0;else calcPD();fitView();applyPend();titleSet(1);startLive();cmpReload();paint();fadeIn()}
- catch(e){if(id!==loadId)return;
+ catch(e){if(id!==loadId)return;holdOff(0);
   if(sel.src==&quot;idx&quot;){MS.msg=&quot;Could not work out &quot;+IDX.name(sel.sym)+&quot;: &quot;+(e&amp;&amp;e.message||e)+&quot;. Trying again in 20 seconds…&quot;;setLive(&quot;&quot;,&quot;offline&quot;);paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},20000);return}
   if(e&amp;&amp;e.tf){MS.msg=e.message+&quot;. Pick another time frame.&quot;;setLive(&quot;&quot;,&quot;no candles&quot;);paint();return}
   if(e&amp;&amp;e.st==400){MS.msg=EX.srcName(sel.src)+&quot; has no coin called &quot;+sel.sym+(e.api&amp;&amp;e.message?&quot; (&quot;+e.message+&quot;)&quot;:&quot;&quot;)+&quot;. Search for another coin.&quot;;setLive(&quot;&quot;,&quot;not found&quot;);paint();return}
@@ -10237,13 +10243,13 @@ function paintX(){if(!VIS||need||needX)return;needX=requestAnimationFrame(()=>{n
 let lvT=0,lvAt=0;function paintL(){if(lvT)return;const w=120-(performance.now()-lvAt);if(w<=0){lvAt=performance.now();paint()}else lvT=setTimeout(()=>{lvT=0;lvAt=performance.now();paint()},w)}
 // the wheel zooms in small steps that follow each other, and a flick with the finger lets the chart run out softly (not when animations are off)
 // &quot;Smooth movement&quot; (Settings > Extras) is a switch of its own: it does not follow the animation setting of the computer, because this is the chart following your hand, not decoration
-const LOWMEM=navigator.deviceMemory>0&amp;&amp;navigator.deviceMemory<=2,soft=()=>UI.mv&amp;&amp;!LOWMEM;let zAcc=0,pAcc=0,zXf=0,zR=0,zAt=0,kinR=0;
+const LOWMEM=navigator.deviceMemory>0&amp;&amp;navigator.deviceMemory<=2,soft=()=>UI.mv&amp;&amp;!LOWMEM;let zAcc=0,pAcc=0,zXf=0,zR=0,zAt=0,kinR=0,zmT=-1e9,pnT=-1e9;
 // draw in this very frame (for steps that already run inside a frame): one picture less of delay, and never two pictures in one frame
 function paintNow(){if(!VIS){visDirty=true;return}if(need){cancelAnimationFrame(need);need=0}render();HIST.view()}
 function zApply(l,xf){const idx=V.vr-V.n+xf*V.n;V.n*=Math.exp(l);const n=V.n;clampView();V.vr=idx-xf*V.n+V.n;if(n!==V.n)zAcc=0;clampView()}
 // zAcc: how much zoom is still to come, pAcc: how much sliding is still to come (in screens). Every frame takes a share of it, by the clock, so it looks the same on a 60 and on a 144 Hz screen
 function zGo(){if(!zR){zAt=performance.now()-16;zR=requestAnimationFrame(zStep)}}
-function zStep(){zR=0;const t=performance.now(),f=1-Math.exp(-Math.max(8,Math.min(50,t-zAt))/62);zAt=t;
+function zStep(){zR=0;const t=performance.now(),f=1-Math.exp(-Math.max(8,Math.min(50,t-zAt))/72);zAt=t;
  if(zAcc){const s=Math.abs(zAcc)<.002?zAcc:zAcc*f;zAcc-=s;zApply(s,zXf)}
  if(pAcc){const s=Math.abs(pAcc)<.0005?pAcc:pAcc*f;pAcc-=s;V.vr+=s*V.n;const a=V.vr;clampView();if(Math.abs(V.vr-a)>1e-9)pAcc=0}
  if(zAcc||pAcc)zR=requestAnimationFrame(zStep);paintNow()}
@@ -10253,7 +10259,8 @@ function kinGo(v,q){kinStop();let l=performance.now();const f=()=>{kinR=0;const 
 // go to a place on the chart: n candles wide, vr at the right edge. A far place is entered from a screen away, so it never races over thousands of candles
 function goView(n1,vr1){const s=[V.n,V.vr];V.n=n1;V.vr=vr1;clampView();n1=V.n;vr1=V.vr;kinStop();if(!soft()){paint();return}const far=1.2*Math.max(n1,s[0]);let n0=s[0],v0=s[1];if(Math.abs(v0-vr1)>far)v0=vr1+(v0>vr1?far:-far);V.n=n0;V.vr=v0;const t0=performance.now()-16;
  const f=()=>{kinR=0;const x=Math.min(1,(performance.now()-t0)/280),e=1-Math.pow(1-x,3);V.n=n0*Math.pow(n1/n0,e);V.vr=v0+(vr1-v0)*e;clampView();if(x<1)kinR=requestAnimationFrame(f);paintNow()};kinR=requestAnimationFrame(f)}
-function render(){if(G.padR!==zbR){zbR=G.padR;$(&quot;zb&quot;).style.setProperty(&quot;--pr&quot;,zbR+&quot;px&quot;)}{const t0=performance.now();ezBegin(soft());try{draw(cv)}catch(e){console.error(e)}EZ.run=false;perfG(performance.now()-t0)}over();jumpBtn();{const a=V.man?&quot;&quot;:&quot;none&quot;;if(a!==autoV){autoV=a;(auE||(auE=$(&quot;auto&quot;))).style.display=a}}scSync();if(needOld())loadOlder();if(EZ.busy)paint()}
+function render(){if(G.padR!==zbR){zbR=G.padR;$(&quot;zb&quot;).style.setProperty(&quot;--pr&quot;,zbR+&quot;px&quot;)}{const t0=performance.now();const so=soft(),wb=EZ.busy;if(zAcc)zmT=t0;MOV=so&amp;&amp;!!(zAcc||pAcc||kinR||wb||t0-pnT<60);EZ.tau=t0-zmT<700&amp;&amp;t0-pnT>60&amp;&amp;!kinR?172:50;   // after a zoom the price scale follows slowly, while sliding quickly
+ ezBegin(so);try{draw(cv)}catch(e){console.error(e)}EZ.run=false;perfG(performance.now()-t0)}over();jumpBtn();{const a=V.man?&quot;&quot;:&quot;none&quot;;if(a!==autoV){autoV=a;(auE||(auE=$(&quot;auto&quot;))).style.display=a}}scSync();if(needOld())loadOlder();if(EZ.busy||MOV)paint();MOV=false}
 let VIS=true,visDirty=false;   // false while the shell shows another page: the chart keeps its data and alerts but does not redraw
 function paint(){if(!VIS){visDirty=true;return}if(need)return;need=requestAnimationFrame(()=>{need=0;render();HIST.view()})}
 function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: resizing a canvas clears it
@@ -10270,9 +10277,12 @@ $(&quot;sc&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closes
  const o=JSON.parse(JSON.stringify(UI));o.scale=UI.scale==k?&quot;auto&quot;:k;uiSet(o);saveUI();uiApply()});
 if(window.ResizeObserver){const ro=new ResizeObserver(es=>{const e=es[es.length-1],q=e.devicePixelContentBoxSize&amp;&amp;e.devicePixelContentBoxSize[0];if(q)box.__dp={d:window.devicePixelRatio||1,w:q.inlineSize,h:q.blockSize};size()});
  try{ro.observe(box,{box:&quot;device-pixel-content-box&quot;})}catch(e){ro.observe(box)}}else window.addEventListener(&quot;resize&quot;,size);
+// where a zoom holds the chart: at the newest candle while that is on the screen, otherwise at the pointer
+const liveAn=xf=>{const L=K.length;return V.vr>=L-1?Math.max(.02,Math.min(1,(L-.5-V.vr+V.n)/V.n)):xf};
 cv.addEventListener(&quot;wheel&quot;,e=>{e.preventDefault();if(!K.length||!G.pw)return;const r=cv.getBoundingClientRect(),xf=Math.max(0,Math.min(1,(e.clientX-r.left)/G.pw));
  if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){const d=(e.deltaX||e.deltaY)*(e.deltaMode==1?33:1)/G.pw;if(soft()&amp;&amp;Math.abs(d*G.pw)>=40){if(kinR)kinStop();pAcc+=d;zGo();return}V.vr+=d*V.n}
- else{if(kinR)kinStop();const l=Math.log(1.0016)*e.deltaY*(e.deltaMode==1?33:1);if(soft()&amp;&amp;Math.abs(e.deltaY)>=40||zAcc){zAcc+=l;zXf=xf;zGo();return}zApply(l,xf);paint();return}clampView();paint()},{passive:false});
+ else{if(kinR)kinStop();const l=Math.max(-.6,Math.min(.6,e.deltaY*(e.deltaMode==1?33:1)*(e.ctrlKey?.0085:.00097))),af=liveAn(xf);   // 10% for one notch of a wheel; two fingers apart on a touchpad come in with ctrl and small numbers
+  if(soft()){zAcc+=l;zXf=af;zGo();return}zApply(l,af);paint();return}clampView();paint()},{passive:false});
 // ---- zoom and move buttons, and the keys (like TradingView): + and - zoom, the arrow keys move the chart, Home and End jump to the oldest and the newest candle
 let zT=0,tax=null;
 function zoomBy(f){if(!K.length||!G.pw)return;const an=V.vr>=K.length-1?(K.length-.5-V.vr+V.n)/V.n:.5;   // the newest candle stays where it is; away from it the middle stays
@@ -10327,11 +10337,11 @@ cv.addEventListener(&quot;pointermove&quot;,e=>{const r=cv.getBoundingClientRect
   if(o.mode==&quot;tax&quot;){const d0=Math.max(24,G.pw-tax.x),d1=Math.max(24,G.pw-x);V.n=tax.n*d0/d1;clampView();MS.x=null;paint();return}
   if(o.mode==&quot;axis&quot;){const f=Math.exp((e.clientY-ax.y)/250),c=(ax.lo+ax.hi)/2,h=(ax.hi-ax.lo)/2*f;V.man={lo:c-h,hi:c+h};paint();return}
   if(o.mode==&quot;pan&quot;&amp;&amp;P.size==1&amp;&amp;LPon){if(Math.hypot(e.clientX-o.sx,e.clientY-o.sy)<=9){lastTouch=Date.now();return}LPon=false;clearTimeout(LP)}   // a small shake of the finger is not a drag while the press is still being timed
-  if(o.mode==&quot;pan&quot;&amp;&amp;P.size==1){{const n=performance.now(),dt=Math.max(1,n-(o.vt||n-16));o.v=(o.v||0)*.6+(e.clientX-o.x)/dt*.4;o.vt=n}V.vr-=(e.clientX-o.x)/G.pw*V.n;if(V.man&amp;&amp;!G.sub1){const dp=(e.clientY-o.y)/(G.pp-6)*(G.hi-G.lo);V.man={lo:V.man.lo+dp,hi:V.man.hi+dp}}o.x=e.clientX;o.y=e.clientY;clampView();if(e.pointerType==&quot;mouse&quot;)cv.style.cursor=&quot;grabbing&quot;;MS.x=null;paint();return}
+  if(o.mode==&quot;pan&quot;&amp;&amp;P.size==1){{const n=performance.now(),dt=Math.max(1,n-(o.vt||n-16));o.v=(o.v||0)*.6+(e.clientX-o.x)/dt*.4;o.vt=pnT=n}V.vr-=(e.clientX-o.x)/G.pw*V.n;if(V.man&amp;&amp;!G.sub1){const dp=(e.clientY-o.y)/(G.pp-6)*(G.hi-G.lo);V.man={lo:V.man.lo+dp,hi:V.man.hi+dp}}o.x=e.clientX;o.y=e.clientY;clampView();if(e.pointerType==&quot;mouse&quot;)cv.style.cursor=&quot;grabbing&quot;;MS.x=null;paint();return}
   P.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:&quot;pinch&quot;});if(P.size==2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0&amp;&amp;d>0){V.n*=pd/d;pd=d;clampView();paint()}}return}
  MS.x=x;MS.y=y;MS.mouse=e.pointerType==&quot;mouse&quot;;hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;const hk0=DR.hk(),dv0=G.dvh,busy=!G.sub1&amp;&amp;DR.move(e,x,y);G.dvh=dvAt(x,y,e.pointerType);
  cv.style.cursor=G.dvh>=0?&quot;ns-resize&quot;:G.sub1?&quot;crosshair&quot;:alHit(x,y,e.pointerType!=&quot;mouse&quot;)?&quot;pointer&quot;:x>=G.pw?&quot;ns-resize&quot;:(y>=G.ph&amp;&amp;y<=G.H&amp;&amp;!DR.st().busy)?&quot;ew-resize&quot;:(G.plus&amp;&amp;Math.hypot(x-G.plus.x,y-G.plus.y)<=10?&quot;pointer&quot;:DR.cursor());if(busy||DR.hk()!==hk0||G.dvh!==dv0)paint();else paintX()});
-const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;clearTimeout(LP);LPon=false;if(e.pointerType!=&quot;mouse&quot;)lastTouch=Date.now();if(e.pointerType==&quot;mouse&quot;)cv.style.cursor=DR.cursor();if(o&amp;&amp;o.mode==&quot;dv&quot;)dvEnd();if(o&amp;&amp;o.mode==&quot;pan&quot;&amp;&amp;e.type==&quot;pointerup&quot;&amp;&amp;soft()&amp;&amp;!P.size&amp;&amp;performance.now()-(o.vt||0)<(e.pointerType==&quot;mouse&quot;?45:60)&amp;&amp;Math.abs(o.v||0)>.25)kinGo(Math.max(-4,Math.min(4,o.v)),e.pointerType==&quot;mouse&quot;?.9935:.9955);if(o&amp;&amp;o.mode==&quot;dr&quot;)DR.up(e);if(P.size==1)for(const q of P.values())q.mode=&quot;pinch&quot;};
+const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;clearTimeout(LP);LPon=false;if(e.pointerType!=&quot;mouse&quot;)lastTouch=Date.now();if(e.pointerType==&quot;mouse&quot;)cv.style.cursor=DR.cursor();if(o&amp;&amp;o.mode==&quot;dv&quot;)dvEnd();if(o&amp;&amp;o.mode==&quot;pan&quot;&amp;&amp;e.type==&quot;pointerup&quot;&amp;&amp;soft()&amp;&amp;!P.size&amp;&amp;performance.now()-(o.vt||0)<(e.pointerType==&quot;mouse&quot;?45:60)&amp;&amp;Math.abs(o.v||0)>.25)kinGo(Math.max(-4,Math.min(4,o.v)),.9953);if(o&amp;&amp;o.mode==&quot;dr&quot;)DR.up(e);if(P.size==1)for(const q of P.values())q.mode=&quot;pinch&quot;};
 cv.addEventListener(&quot;pointerup&quot;,upf);cv.addEventListener(&quot;pointercancel&quot;,upf);
 cv.addEventListener(&quot;pointerleave&quot;,e=>{if(e.pointerType==&quot;mouse&quot;&amp;&amp;!P.size){MS.x=null;hov=-1;if(G.dvh>=0){G.dvh=-1;paint()}else paintX()}});
 let dbAt=0,tpA=null,mxSaid=0;
