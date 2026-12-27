@@ -104,6 +104,9 @@ body.pane #bar,body.pane #tabs,body.pane #tools,body.pane #rp,body.pane #rg,body
 #ils .ir .ia button[data-ia=del]:hover{color:#ff8e99}
 #ils .ir .ia svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 @media(hover:none){#ils .ir .ia{display:inline-flex}}
+#wmk{position:absolute;left:12px;top:-60px;height:38px;width:38px;padding:0 0 0 5px;display:flex;align-items:center;gap:7px;overflow:hidden;box-sizing:border-box;border-radius:19px;border:1px solid #34447a;background:#0d1430e6;color:#f2f5ff;font-size:15px;box-shadow:0 3px 14px #0006;z-index:3;cursor:pointer;transition:width .16s}
+#wmk svg{width:26px;height:26px;flex:none}#wmk b{opacity:0;transition:opacity .16s}#wmk.li{background:#ffffffee;border-color:#d5dbea;color:#131722;box-shadow:0 3px 14px #0002}#wmk.dr{pointer-events:none}body.pane #wmk{display:none}
+@media(hover:hover){#wmk:hover{width:118px}#wmk:hover b{opacity:1}}#wmk:focus-visible{width:118px;outline:2px solid var(--ac)}#wmk:focus-visible b{opacity:1}@media(prefers-reduced-motion:reduce){#wmk,#wmk b{transition:none}}
 #jump{position:absolute;right:80px;bottom:34px;display:none;z-index:4}
 /* the bar that appears at the bottom of the chart when the mouse is near it: move left, zoom out, zoom in, move right (like TradingView) */
 #zb{position:absolute;left:calc((100% - var(--pr,72px))/2);bottom:36px;transform:translateX(-50%);display:flex;gap:1px;padding:2px;border-radius:8px;background:rgba(30,34,45,.94);border:1px solid #363a45;box-shadow:0 2px 10px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .15s;z-index:5;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -511,7 +514,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
   </div>
  </div>
  <div id="cc2">
- <div id="cw"><canvas id="cv"></canvas><canvas id="ov"></canvas><div id="ohlc"></div><div id="altb"><span>Open it from another exchange meanwhile:</span><button class="chip" data-alt="bybit:spot">Bybit</button><button class="chip" data-alt="okx:spot">OKX</button></div><div id="ils"><div id="ilm"></div><div id="ilp"></div></div><button id="zx" title="Exit focus mode (Esc)" aria-label="Exit focus mode">✕ Exit</button>
+ <div id="cw"><canvas id="cv"></canvas><canvas id="ov"></canvas><button id="wmk" type="button" title="Tracelyt: home" aria-label="Tracelyt home page"><svg viewBox="0 0 22 22" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="wmg" x1="0" x2="1"><stop offset="0" stop-color="#ff6a1a"/><stop offset=".55" stop-color="#ff9a2a"/><stop offset="1" stop-color="#ffd24a"/></linearGradient></defs><path d="M3 16L6.7 16L9 11.4L11.6 15.1L14.4 8.6L18 6.4" stroke="url(#wmg)" stroke-width="2.3"/><circle cx="18" cy="6.4" r="1.9" fill="#ffb84a"/></svg><b>Tracelyt</b></button><div id="ohlc"></div><div id="altb"><span>Open it from another exchange meanwhile:</span><button class="chip" data-alt="bybit:spot">Bybit</button><button class="chip" data-alt="okx:spot">OKX</button></div><div id="ils"><div id="ilm"></div><div id="ilp"></div></div><button id="zx" title="Exit focus mode (Esc)" aria-label="Exit focus mode">✕ Exit</button>
   <div id="fvb"><span id="fvg" title="Drag to move this bar (double-click: back to the corner)" aria-label="Move the favourites bar">⋮⋮</span><div id="fvl"></div></div>
   <div id="cm" role="menu"></div>
   <div class="pop" id="tvp"><div class="ph"><b>Table view</b><button class="chip" id="tvx">Close</button></div><p class="mut" id="tvn" style="margin:6px 0 0"></p><div class="tw" id="tvb"></div></div>
@@ -865,10 +868,13 @@ function kinGo(v,q){kinStop();let l=performance.now();const f=()=>{kinR=0;const 
 function goView(n1,vr1){const s=[V.n,V.vr];V.n=n1;V.vr=vr1;clampView();n1=V.n;vr1=V.vr;kinStop();if(!soft()){paint();return}const far=1.2*Math.max(n1,s[0]);let n0=s[0],v0=s[1];if(Math.abs(v0-vr1)>far)v0=vr1+(v0>vr1?far:-far);V.n=n0;V.vr=v0;const t0=performance.now()-16;
  const f=()=>{kinR=0;const x=Math.min(1,(performance.now()-t0)/280),e=1-Math.pow(1-x,3);V.n=n0*Math.pow(n1/n0,e);V.vr=v0+(vr1-v0)*e;clampView();if(x<1)kinR=requestAnimationFrame(f);paintNow()};kinR=requestAnimationFrame(f)}
 function render(){if(G.padR!==zbR){zbR=G.padR;$("zb").style.setProperty("--pr",zbR+"px")}{const t0=performance.now();const so=soft(),wb=EZ.busy;if(zAcc)zmT=t0;MOV=so&&!!(zAcc||pAcc||kinR||wb||t0-pnT<60);EZ.tau=t0-zmT<700&&t0-pnT>60&&!kinR?172:50;   // after a zoom the price scale follows slowly, while sliding quickly
- ezBegin(so);try{draw(cv)}catch(e){console.error(e)}EZ.run=false;perfG(performance.now()-t0)}over();jumpBtn();{const a=V.man?"":"none";if(a!==autoV){autoV=a;(auE||(auE=$("auto"))).style.display=a}}scSync();if(needOld())loadOlder();if(EZ.busy||MOV)paint();MOV=false}
+ ezBegin(so);try{draw(cv)}catch(e){console.error(e)}EZ.run=false;perfG(performance.now()-t0)}over();jumpBtn();wmBtn();{const a=V.man?"":"none";if(a!==autoV){autoV=a;(auE||(auE=$("auto"))).style.display=a}}scSync();if(needOld())loadOlder();if(EZ.busy||MOV)paint();MOV=false}
 let VIS=true,visDirty=false;   // false while the shell shows another page: the chart keeps its data and alerts but does not redraw
 function paint(){if(!VIS){visDirty=true;return}if(need)return;need=requestAnimationFrame(()=>{need=0;render();HIST.view()})}
 function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: resizing a canvas clears it
+// the Tracelyt mark in the bottom left corner of the price chart. While you draw, clicks go through it to the chart
+let wmS="";function wmBtn(){const t=Math.round((G.sub1?G.ph:G.pe)-50),d=DR.st(),s=t+(TH.light?"l":"")+(d.tool!="cur"||d.busy||P.size?"d":"");if(s===wmS||!(G.ph>0))return;wmS=s;const e=$("wmk");e.style.top=t+"px";e.classList.toggle("li",!!TH.light);e.classList.toggle("dr",s.endsWith("d"))}
+$("wmk").onclick=()=>{if(parent!==window)parent.postMessage({t:"goto",to:"home"},"*");else location.href="/"};
 let jmV=null,autoV=null,jmE=null,auE=null;
 function jumpBtn(){const v=K.length&&V.vr<K.length-1-V.n*.15?"block":"none";if(v!==jmV){jmV=v;(jmE||(jmE=$("jump"))).style.display=v}}
 $("jump").onclick=()=>goView(V.n,K.length-1+Math.round(V.n*.08));
