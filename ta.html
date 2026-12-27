@@ -2862,7 +2862,7 @@ function moreInit(){
  $("mbx").addEventListener("input",e=>{if(!MDL)return;const t=e.target;if(MDL.k=="st"){if(t.type=="color"||t.type=="number")stInput(e)}else if(MDL.k=="in"){if(t.type=="color")inInput(e)}else if(t.type=="color"||t.type=="range")dsInput(e)});
  $("mbx").addEventListener("keydown",e=>{if(e.key=="Escape"){e.stopPropagation();mdlClose()}else if(e.target.tagName=="INPUT")e.stopPropagation()});
  $("rp").addEventListener("click",panelClick);
- $("rp").addEventListener("keydown",e=>{e.stopPropagation();if(e.target.id=="wla"){if(e.key=="Enter")wlAddSec();else if(e.key=="Escape")wlSecBox(false)}else if(e.key=="Escape")wlMenu(false)});
+ $("rp").addEventListener("keydown",e=>{if(undoKey(e))return;e.stopPropagation();if(e.target.id=="wla"){if(e.key=="Enter")wlAddSec();else if(e.key=="Escape")wlSecBox(false)}else if(e.key=="Escape")wlMenu(false)});
  $("cmp").addEventListener("click",cmpClick);$("cmp").addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Enter"&&e.target.id=="cmi")$("cma").click()});
  $("rpb").addEventListener("click",rbClick);$("rpb").addEventListener("change",e=>{if(e.target.id=="rps"){RP.sp=+e.target.value;if(RP.tm){clearInterval(RP.tm);RP.tm=setInterval(()=>rpStep(1),RP.sp)}}});
  $("rg").style.display=UI.rg?"":"none";rpShow();
@@ -2959,7 +2959,7 @@ function sync(){
  if(PANE)return;const o=isOpen();$("obb").classList.toggle("on",o);if(!o){stop();line(null);return}
  const c=coin(),k=sel.src+sel.sym+(fut()?1:0);if(k!==key){key=k;D=null;hv=null;t0=Date.now();line(null);tip();head();draw()}
  if(!want()){stop();if(!c)draw();return}
- const f=fut(),m={base:c.b,on:on(),n:rows(),sk:Math.round((+S.sk[skk()]||0)/c.f),unit:S.unit,rp:S.rp,main:({binance:f?"bf":"bn",bybit:f?"yf":"by",okx:"ok",coinbase:"cb",bitget:"bg"})[EX.exOf(sel.src)]||"",run:1},j=JSON.stringify(m);if(j===sent&&W)return;
+ const f=fut(),m={base:c.b,on:on(),n:rows(),sk:Math.round((+S.sk[skk()]||0)/c.f),unit:S.unit,rp:S.rp,hold:dr?1:0,main:({binance:f?"bf":"bn",bybit:f?"yf":"by",okx:"ok",coinbase:"cb",bitget:"bg"})[EX.exOf(sel.src)]||"",run:1},j=JSON.stringify(m);if(j===sent&&W)return;
  if(!W)start();sent=j;if(W)W.postMessage(m)}
 const skk=()=>{const c=coin();return c?c.b+(fut()?"f":"s"):""};
 function got(d){const c=coin();if(!c||d.base!==c.b)return;if(d.err){console.error("orderbook",d.err);return}
@@ -3011,10 +3011,12 @@ function walls(R,med){if(!S.wall||D.fine||R.length<8||!(med>0))return{};const o=
 let LY=null,dr=0,hot=0;
 // ---- the ruler: two dashed lines at the same distance from the price, the total between them on each side, and how far the two sides are apart
 const mid0=()=>(D.a0+D.b0)/2;
-function rulY(){if(!S.rp||!D||!D.ru||!LY)return 0;const p=dr||S.rp>0?S.rp:D.ru.p,k=(mid0()*p/100-(D.a0-D.b0)/2)/(D.sk/1e8)+1;return Math.max(.5,Math.min(LY.n,k))*LY.R}   // pixels from the first row; it stays at the last row when it is set further out
+// the distance that is really measured: less than what was asked for when the exchanges do not give orders that far
+const rpct=()=>S.rp>0&&(dr||D.ru.set!==S.rp)?S.rp:D.ru.p;
+function rulY(){if(!S.rp||!D||!D.ru||!LY)return 0;const p=rpct(),k=(mid0()*p/100-(D.a0-D.b0)/2)/(D.sk/1e8)+1;return Math.max(.5,Math.min(LY.n,LY.A.length,LY.B.length,k))*LY.R}   // pixels from the first row; it stays at the last row when it is set further out
 function grab(pad){const k=rulY();if(!k)return 0;return Math.abs(hy-(LY.top-k))<=pad?1:Math.abs(hy-(LY.top+MID+k))<=pad?2:0}
-function pull(){if(!LY||!D||!D.A)return;const k=Math.max(1,Math.min(LY.n,(dr==1?LY.top-hy:hy-LY.top-MID)/LY.R)),v=((D.a0-D.b0)/2+(k-1)*D.sk/1e8)/mid0()*100;S.rp=Math.max(.001,Math.min(20,+v.toPrecision(v<.1?2:3)));sync();draw()}
-function rulDraw(x,w,F){const k=rulY(),r=D.ru;if(!k)return;const s=r.b+r.a,im=s>0?(r.b-r.a)/s*100:0,up=im>=0,gc=up?"#2fd18b":"#ff6b79",pc=S.rp>0?S.rp:r.p;
+function pull(){if(!LY||!D||!D.A)return;const k=Math.max(1,Math.min(LY.n,LY.A.length,LY.B.length,(dr==1?LY.top-hy:hy-LY.top-MID)/LY.R)),v=((D.a0-D.b0)/2+(k-1)*D.sk/1e8)/mid0()*100;S.rp=Math.max(.001,Math.min(20,+v.toPrecision(v<.1?2:3)));sync();draw()}
+function rulDraw(x,w,F){const k=rulY(),r=D.ru;if(!k)return;const s=r.b+r.a,im=s>0?(r.b-r.a)/s*100:0,up=im>=0,gc=up?"#2fd18b":"#ff6b79",pc=rpct();
  for(const side of[0,1]){const y=Math.round(side?LY.top+MID+k:LY.top-k)+.5;
   x.strokeStyle=dr||hot?"#fff":"rgba(255,255,255,.55)";x.lineWidth=1;x.setLineDash([5,4]);x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();x.setLineDash([]);
   const seg=[[fq(side?r.b:r.a),side?"#5fe0a8":"#ff8792"],[(+pc.toPrecision(3))+"%","#a9b5d6"],[(up?"+":"−")+Math.abs(im).toFixed(Math.abs(im)<9.95?1:0)+"%",gc],[up?"▲":"▼",gc]];
@@ -3051,14 +3053,14 @@ function draw(){const b=$("obkc");if(!b||!isOpen())return;const cvs=b.firstChild
  x.textAlign="left";x.font="700 19px "+F;x.fillStyle=D.tr?(D.tr.s=="buy"?"#2fd18b":"#ff6b79"):"#fff";const pt2=pr(p,Math.max(D.pd,D.dec));x.fillText(pt2,20,y+19);const u=x.measureText(pt2).width;
  x.textAlign="right";x.font="11px "+F;x.fillStyle="#8793b4";const stx=sp>=0?"Spread "+pr(sp,D.pd):"";if(x.measureText(stx).width<w-52-u)x.fillText(stx,w-20,y+20);
  const bw=w-40,l=Math.max(4,Math.min(bw-7,bw*pb/100-1.5));x.fillStyle="#2fd18b";x.fillRect(20,y+36,l,5);x.fillStyle="#ff5c6c";x.fillRect(23+l,y+36,bw-l-3,5);
- x.textAlign="left";x.fillStyle="#2fd18b";x.fillText("Bids "+pb.toFixed(0)+"%",20,y+53);x.textAlign="right";x.fillStyle="#ff6b79";x.fillText("Asks "+(100-Math.round(pb))+"%",w-20,y+53);if(ru){x.textAlign="center";x.fillStyle="#8793b4";x.fillText("within ±"+(+(S.rp>0?S.rp:ru.p).toPrecision(3))+"%",w/2,y+53)}}
+ x.textAlign="left";x.fillStyle="#2fd18b";x.fillText("Bids "+pb.toFixed(0)+"%",20,y+53);x.textAlign="right";x.fillStyle="#ff6b79";x.fillText("Asks "+(100-Math.round(pb))+"%",w-20,y+53);if(ru){x.textAlign="center";x.fillStyle="#8793b4";x.fillText("within ±"+(+rpct().toPrecision(3))+"%",w/2,y+53)}}
 let PW=46;
 // ---- the mouse on a row: the share of every exchange, and a line on the chart at that price
 function hov(no){let q=null;if(LY&&!no){const{n,top,R}=LY;if(hy>=HD&&hy<top)q={s:0,i:Math.floor((top-hy)/R)};else if(hy>=top+MID)q={s:1,i:Math.floor((hy-top-MID)/R)};if(q&&!(q.s?LY.B:LY.A)[q.i])q=null}
  if((q&&hv&&q.s==hv.s&&q.i==hv.i)||(!q&&!hv))return;hv=q;draw();tip()}
 function tip(){const t=$("obkt");if(!t)return;
  if(hot&&LY&&D&&D.ru&&rulY()){const r=D.ru,un=S.unit=="usd"?"$":"",df=r.b-r.a,sh=Object.keys(r.sh).filter(id=>r.sh[id]<r.p*.97),k=rulY();
-  t.innerHTML=`<div class="th"><b>Ruler</b><span>within ±${+(S.rp>0?S.rp:r.p).toPrecision(3)}%</span></div><div>Bids<b class="up">${un}${fq(r.b)}</b></div><div>Asks<b class="dn">${un}${fq(r.a)}</b></div><div class="tt">${df>=0?"More bids":"More asks"}<b class="${df>=0?"up":"dn"}">${un}${fq(Math.abs(df))}</b></div>`+sh.map(id=>{const e=EXL.find(z=>z[0]==id);return`<div class="sh"><i style="background:${e[2]}"></i>${e[1]} counts only up to ${+r.sh[id].toPrecision(2)}%</div>`}).join("");
+  t.innerHTML=`<div class="th"><b>Ruler</b><span>within ±${+rpct().toPrecision(3)}%</span></div><div>Bids<b class="up">${un}${fq(r.b)}</b></div><div>Asks<b class="dn">${un}${fq(r.a)}</b></div><div class="tt">${df>=0?"More bids":"More asks"}<b class="${df>=0?"up":"dn"}">${un}${fq(Math.abs(df))}</b></div>`+(r.far&&!dr?`<div class="sh">You set ±${S.rp}%, but the exchanges give orders only up to ±${r.p}% here.</div>`:"")+sh.map(id=>{const e=EXL.find(z=>z[0]==id);return`<div class="sh"><i style="background:${e[2]}"></i>${e[1]} counts only up to ${+r.sh[id].toPrecision(2)}%</div>`}).join("");
   t.classList.add("on");line(null);const H=t.parentNode.clientHeight,y=hot==1?LY.top-k:LY.top+MID+k,th=t.offsetHeight;t.style.top=Math.max(4,y+24+th>H?y-th-24:y+24)+"px";return}
  const r=hv&&LY&&(hv.s?LY.B:LY.A)[hv.i];if(!r||!D||!D.ids){t.classList.remove("on");line(null);return}
  const md=(D.bb+D.ba)/2,ex=D.ids.map((id,i)=>[EXL.find(e=>e[0]==id),r[3][i]]).sort((a,b)=>b[1]-a[1]),un=S.unit=="usd"?"$":"";
@@ -5195,29 +5197,33 @@ function setActive(){if(active())startFeeds();else{stopFeeds();bump()}}
 const gcd=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
 function tickOf(bk){let g=0;for(const[m,s]of[[bk.bids,-1],[bk.asks,1]]){const k=[...m.keys()].sort((a,b)=>s*(a-b)).slice(0,60);for(const v of k)g=gcd(g,v)}return g||1}
 // the ruler: everything between the price and the same distance on both sides, every book around its own middle price (like the rulers of the Orderflow page). C.rp -1: by itself, at about 60% of the rows
-function ruler(E,r){const c=(r.a0+r.b0)/2,p=C.rp>0?C.rp:Math.max(.001,+(((r.a0-r.b0)/2+(Math.max(2,Math.round(C.n*.6))-1)*r.sk)/c*100).toPrecision(3)),it=[];
+// how far from the price (in %) the exchange that gives the most orders reaches on both sides: the ruler cannot measure past that
+function reachOf(E){let m=0;for(const x of E)for(const F of vfs(x.id))if(F.st=="live"&&F.book&&F.book.live){const b=OF.best(F.book),c=F.book.cover(),q=(b.bb+b.ba)/2;m=Math.max(m,Math.min(c.lo!=null?(q-c.lo)/q*100:1e9,c.hi!=null?(c.hi-q)/q*100:1e9))}return m}
+function ruler(E,r,mx){const c=(r.a0+r.b0)/2,far=C.rp>mx,p=C.rp>0?(far?Math.max(.001,+mx.toPrecision(3)):C.rp):Math.max(.001,+(((r.a0-r.b0)/2+(Math.max(2,Math.round(C.n*.6))-1)*r.sk)/c*100).toPrecision(3)),it=[];
  for(const x of E)for(const F of vfs(x.id))if(F.st=="live"&&F.book&&F.book.live)it.push({id:x.id,book:F.book});
  const d=OF.depthSet(it,p);if(!d.n)return null;const u=C.unit=="usd",sh={};for(const q of d.rows)if(!q.full)sh[q.id]=Math.min(sh[q.id]==null?1e9:sh[q.id],q.used);
- return{p,b:u?d.bu:d.bq,a:u?d.au:d.aq,sh}}
-let ctk=1,ctAt=0,ctS="";
+ return{p,set:C.rp,far,b:u?d.bu:d.bq,a:u?d.au:d.aq,sh}}
+let ctk=1,ctAt=0,ctS="",keepS="";
 function calc(){
  tkN++;const st={};for(const e of EXS)if(sel.on[e.id])st[e.id]=VS(e.id);
  let E=EXS.filter(e=>sel.on[e.id]).map(e=>({id:e.id,book:VB(e.id),on:true})).filter(OF.live);
  const mid=x=>{const b=OF.best(x.book);return(b.bb+b.ba)/2};
  if(E.length>1){const m=E.map(mid),r=E.length>2?m.slice().sort((a,b)=>a-b)[m.length>>1]:m[0];E=E.filter((x,i)=>{const ok=Math.abs(m[i]/r-1)<.03;if(!ok)st[x.id]="far";return ok})}   // another coin with the same name, or a book that stands still
  if(!E.length)return{base:sel.base,st};
- const m=mid(E[0]),S=OF.steps(m),es=E.map(e=>e.id).join();if(es!==ctS||Date.now()-ctAt>5000){if(es!==ctS)autoAt=0;ctS=es;ctAt=Date.now();ctk=Math.max(...E.map(e=>tickOf(e.book)))}let sk=C.sk;
- if(!sk){if(!autoSk||autoN!=C.n||Date.now()-autoAt>5000){let z=OF.autoStep(E,C.n,true);{const nd=Math.max(z<ctk?ctk:0,C.rp>0&&z*C.n<m*C.rp/100?m*C.rp/100/(C.n-1):0);if(nd)z=S.find(v=>v>=nd&&v%ctk==0)||S[S.length-1]}   // the rows reach at least as far as the ruler
+ const m=mid(E[0]),S=OF.steps(m),es=E.map(e=>e.id).join();if(es!==ctS||Date.now()-ctAt>5000){if(es!==ctS)autoAt=0;ctS=es;ctAt=Date.now();ctk=Math.max(...E.map(e=>tickOf(e.book)))}let sk=C.sk;const mx=reachOf(E),rd=C.rp>0?m*Math.min(C.rp,mx)/100:0;
+ // while the ruler is being dragged, and as long as it fits well in the rows, the step stays: otherwise the line would jump away from the mouse
+ const keep=autoSk&&autoN==C.n&&autoSk>=ctk&&es==keepS&&(C.hold||rd&&rd<=C.n*autoSk&&rd>=C.n*autoSk*.12&&mx/100*m>=C.n*autoSk*.6);keepS=es;
+ if(!sk){if(keep)autoAt=Date.now();else if(!autoSk||autoN!=C.n||Date.now()-autoAt>5000){let z=OF.autoStep(E,C.n,true);{const nd=Math.max(z<ctk?ctk:0,rd&&z*C.n<rd?rd/(C.n-1):0);if(nd)z=S.find(v=>v>=nd&&v%ctk==0)||S[S.length-1]}   // the rows reach at least as far as the ruler
   if(!autoSk||autoN!=C.n||z>autoSk*1.3||z<autoSk/1.3||autoSk<ctk)autoSk=z;autoN=C.n;autoAt=Date.now()}sk=autoSk}
  else if(!S.includes(sk))sk=S.reduce((p,v)=>Math.abs(v-sk)<Math.abs(p-sk)?v:p,S[0]);
  const r=OF.build({ex:E,mode:"agg",sk,n:C.n,unit:C.unit,ext:true});if(!r)return{base:sel.base,st};
  // the price in the middle and the spread belong to one market, the one on the chart when it is in the list, otherwise the first (Binance): so they do not jump between exchanges and stablecoins
  const o=E.slice().sort((a,b)=>(b.id==C.main)-(a.id==C.main));let t=null,sp=null;for(const x of o){for(const F of vfs(x.id)){if(F.st!="live"||!F.book.live)continue;if(!sp){const b=OF.best(F.book);if(b.bb>0&&b.ba<Infinity)sp=[b.bb/OF.SC,b.ba/OF.SC]}if(F.tr&&!t)t=F.tr;if(t)break}if(t)break}
- const ru=C.rp?ruler(E,r):null;
+ const ru=C.rp?ruler(E,r,mx):null;
  const row=x=>[x.k/OF.SC,x.t,x.c,x.q.map((q,i)=>x.u[i]?-1:q)];
  return{base:sel.base,st,ids:E.map(x=>x.id),sk,fine:sk<ctk,auto:!C.sk,steps:S,dec:OF.stepDec(sk),pd:OF.D(),A:r.A.map(row),B:r.B.map(row),bb:r.bb/OF.SC,ba:r.ba/OF.SC,tr:t&&{p:t.p,s:t.s},sp,ru,a0:r.a0/OF.SC,b0:r.b0/OF.SC,bs:r.stats.bidSum,as:r.stats.askSum}}
 function set(d){
- const base=d.base,was=run;C={n:Math.max(4,Math.min(60,d.n||15)),sk:+d.sk||0,unit:d.unit=="usd"?"usd":"coin",main:d.main||"",rp:+d.rp||0};run=!!d.run&&!!base;
+ const base=d.base,was=run;C={n:Math.max(4,Math.min(60,d.n||15)),sk:+d.sk||0,unit:d.unit=="usd"?"usd":"coin",main:d.main||"",rp:+d.rp||0,hold:!!d.hold};run=!!d.run&&!!base;
  if(!run){if(was)stopFeeds();sel.base=base;return}
  if(base!==sel.base||!was){run=true;stopFeeds();sel.base=base;sel.on=Object.assign({},d.on);OF.resetD();autoSk=0;ctS="";startFeeds()}
  else for(const e of EXS){const o=!!sel.on[e.id],n=!!d.on[e.id];if(o&&!n){stopVenue(e.id);sel.on[e.id]=0}else if(n&&!o){sel.on[e.id]=1;startVenue(e.id)}}
@@ -5681,7 +5687,9 @@ $("pb").addEventListener("input",e=>pbSet(e,true));$("pb").addEventListener("cha
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(false){} else if(b.dataset.tf){$("tfd").classList.remove("on");const t=b.dataset.tf;if(sel.src!="idx"&&!EX.tfOk(sel.src,t)){toast(EX.srcName(sel.src)+" does not have "+TFN[t]+" candles.");return}if(t!=sel.tf){pend=null;sel.tf=t;saveSel();load()}}});
 let rpLast=false;document.addEventListener("pointerdown",e=>{rpLast=!!(e.target.closest&&e.target.closest("#rp"))},true);   // where the last click was: in the side panel the up and down keys belong to the list, on the chart to a selected drawing
-document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;const t=e.target;if(t&&(t.tagName=="INPUT"||t.tagName=="TEXTAREA"||t.tagName=="SELECT"))return;
+// Ctrl+Z and Ctrl+Y also work while a slider, a colour, a tick box or a list has the keyboard: only a text box has an undo of its own
+function undoKey(e){const t=e.target;return(e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)&&(t.tagName=="SELECT"||t.tagName=="INPUT"&&/^(range|color|checkbox|radio)$/.test(t.type))}
+document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;const t=e.target;if(t&&(t.tagName=="INPUT"||t.tagName=="TEXTAREA"||t.tagName=="SELECT")&&!undoKey(e))return;
  const k=e.key,m=e.ctrlKey||e.metaKey;
  if(k=="Escape"){if(document.querySelector(".mdl.on")){mdlClose();e.preventDefault()}else if(document.querySelector(".pop.on,#cm.on,#tfd.on,#fly.on")){closePops();e.preventDefault()}else if(MS.rp=="pick"){rpStop(1);paint();e.preventDefault()}else if(DR.esc())e.preventDefault();else if(zenIs()){zenSet(false);e.preventDefault()}}
  else if(k=="Enter"&&!m&&!e.altKey&&DR.finishVn()){e.preventDefault()}
