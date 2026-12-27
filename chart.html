@@ -614,7 +614,7 @@ async function load(back){
  if(old){holdOff(190);K=old.K;G.pd=0;calcPD();V.n=old.n;V.vr=K.length-1+old.off;V.man=old.man;clampView();MS.msg="";cmpReload();paint()}   // a tab you were on before: its candles are shown at once, the newest ones are added below
  try{const a=sel.src=="idx"?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;
   if(old&&K.length&&a.length){const f=a[0].t,o=K.filter(k=>k.t<f),off=V.vr-(K.length-1),man=V.man,n=V.n;if(!o.length||K[K.length-1].t>=f){K=o.concat(a);calcPD();V.n=n;V.vr=K.length-1+off;V.man=man;clampView();titleSet(1);startLive();paint();return}}
-  K=a;MS.msg="";if(sel.src=="idx")G.pd=0;else calcPD();fitView();applyPend();titleSet(1);startLive();cmpReload();paint();fadeIn()}
+  K=a;MS.msg="";if(sel.src=="idx")G.pd=0;else calcPD();fitView();vwBack();applyPend();titleSet(1);startLive();cmpReload();paint();fadeIn()}
  catch(e){if(id!==loadId)return;holdOff(0);
   if(sel.src=="idx"){MS.msg="Could not work out "+IDX.name(sel.sym)+": "+(e&&e.message||e)+". Trying again in 20 seconds…";setLive("","offline");paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},20000);return}
   if(e&&e.tf){MS.msg=e.message+". Pick another time frame.";setLive("","no candles");paint();return}
@@ -860,6 +860,12 @@ function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: res
 let jmV=null,autoV=null,jmE=null,auE=null;
 function jumpBtn(){const v=K.length&&V.vr<K.length-1-V.n*.15?"block":"none";if(v!==jmV){jmV=v;(jmE||(jmE=$("jump"))).style.display=v}}
 $("jump").onclick=()=>goView(V.n,K.length-1+Math.round(V.n*.08));
+// the chart opens the way it was left: only one chart on the screen (a double-click), and how wide the candles are. Kept a moment after every change and when the page is closed
+let vwN=0,vwS="";
+function vwInit(){if(PANE)return;const o=ST("c.vw",null);if(!o||typeof o!="object")return;if(o.m=="main"||typeof o.m=="string"&&IND.list().some(d=>d.id==o.m))MX=o.m;if(o.n>=20&&o.n<=6000)vwN=o.n;vwS=JSON.stringify(o)}
+function vwBack(){if(!vwN)return;V.n=vwN;V.vr=K.length-1+Math.round(Math.min(UI.rb,vwN*.4));vwN=0;clampView()}   // once, for the first chart after opening the page
+function vwKeep(){if(PANE||!K.length||MS.msg||MS.rpOn||vwN||kinR)return;const o={m:MX||"",n:Math.round(V.n)},j=JSON.stringify(o);if(j!==vwS){vwS=j;SV("c.vw",o)}}
+setInterval(vwKeep,600);addEventListener("pagehide",vwKeep);
 const fitGo=()=>{const a=V.n,b=V.vr;fitView();const n=V.n,v=V.vr;V.n=a;V.vr=b;goView(n,v)};$("fit").onclick=fitGo;
 $("auto").onclick=()=>{V.man=null;paint()};
 // the % / log / auto buttons under the price scale
@@ -1232,7 +1238,7 @@ async function shotDo(how){closePops();if(!K.length){toast("There is no chart to
 $("sm").addEventListener("click",e=>{const b=e.target.closest("[data-sh]");if(b)shotDo(b.dataset.sh)});
 cv.addEventListener("pointerdown",closePops,true);
 // ---------- start ----------
-tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&&!PANE)AL.start();OBK.init();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();load();layInit();HIST.init();
+tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&&!PANE)AL.start();OBK.init();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();vwInit();load();layInit();HIST.init();
 // opened from the Setups page in a tab of its own: the lines of that pattern are waiting in the browser storage
 if(!PANE)try{if(parent!==window&&parent.TLU===sel.sym){parent.TLU=null;const o=(JSON.parse(localStorage["su.open"]||"[]")).filter(x=>x.sym==sel.sym&&x.tf==sel.tf&&Date.now()-x.at<36e5).pop();if(o&&Array.isArray(o.dr))DR.addSetup(o.dr)}}catch(e){console.error(e)}
 if(sel.src!="idx"&&!PANE)EX.list(sel.src).catch(()=>{});
