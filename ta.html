@@ -444,7 +444,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 #obkp .ph{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;color:var(--mut);font-size:11.5px}#obkp .ph b{font-weight:600}#obkp .ph button{background:none;border:0;color:#ffb27a;padding:2px 0}
 #obkp label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;cursor:pointer}#obkp label:hover{background:#ffffff0a}#obkp input{accent-color:#ff8a2a;margin:0}
 #obkp em{margin-left:auto;font-style:normal;font-size:11px;color:var(--mut)}#obkp em.ok{color:var(--up)}
-#obkc{flex:1;min-height:0;position:relative;overflow:hidden}#obkc canvas{display:block}
+#obkc{flex:1;min-height:0;position:relative;overflow:hidden}#obkc canvas{display:block;touch-action:none}#obkp .rl span{margin-right:auto}#obkp select{background:#17213f;border:1px solid var(--line);border-radius:7px;color:#c4cee9;padding:3px 6px}#obkp p{margin:2px 8px 4px;color:var(--mut);font-size:11.5px}
 #obkt{display:none;position:absolute;left:12px;width:190px;z-index:5;pointer-events:none;padding:8px 10px;background:#0c1330f5;border:1px solid var(--line2);border-radius:9px;box-shadow:var(--sh);font-size:12px}#obkt.on{display:block}
 #obkt div{display:flex;align-items:center;gap:7px;padding:2px 0;color:var(--mut)}#obkt div>b{margin-left:auto;color:var(--tx);font-weight:600}#obkt .th>b{margin:0;font-size:13px}#obkt .th b.up{color:var(--up)}#obkt .th b.dn{color:var(--dn)}#obkt .th span{margin-left:auto}#obkt .tt{border-top:1px solid var(--line);margin-top:4px;padding-top:5px}
 #obkl{position:absolute;left:0;height:0;border-top:1px dashed;pointer-events:none;z-index:2}
@@ -2853,7 +2853,7 @@ function moreInit(){
  $("fvl").addEventListener("click",e=>{const b=e.target.closest("[data-fvt]");if(b){closePops();DR.tool(b.dataset.fvt)}});
  $("rpb").addEventListener("pointerdown",rpDragStart);$("rpb").addEventListener("touchstart",e=>{if(!e.target.closest("button,select"))e.preventDefault()},{passive:false});   // phone: otherwise the browser takes the drag for a scroll and swallows the next tap on a button
  $("rpb").addEventListener("dblclick",e=>{if(e.target.closest("button,select"))return;RPP=null;SV("c.rpp",null);rpPlace()});
- try{new ResizeObserver(()=>rpPlace()).observe($("cw"))}catch(e){}
+ try{new ResizeObserver(()=>{fvPlace();rpPlace()}).observe($("cw"))}catch(e){}
  $("fvg").addEventListener("pointerdown",fvDragStart);$("fvg").addEventListener("touchstart",e=>e.preventDefault(),{passive:false});$("fvg").addEventListener("dblclick",()=>{if(ZEN){FVZ=null;SV("c.fvpz",null)}else{FVP=null;SV("c.fvp",null)}fvPlace()});
  addEventListener("resize",fvPlace);$("zenb").addEventListener("click",()=>zenSet(!ZEN));$("zx").addEventListener("click",()=>zenSet(false));fvBuild();
  $("mdl").addEventListener("pointerdown",e=>{if(e.target===$("mdl"))mdlClose()});
@@ -2937,7 +2937,8 @@ Object.assign(window,{RPS,rpShow,wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP
 const OBK=(()=>{"use strict";
 const EXL=[["bn","Binance","#f0b90b",0],["by","Bybit","#4cc2ff",0],["ok","OKX","#b794f6",0],["cb","Coinbase","#ff8fbf",0],["bg","Bitget","#19d3c5",0],["kr","Kraken","#ff8a3d",0],["bt","Bitstamp","#a3e635",0],["bf","Binance","#f0b90b",1],["yf","Bybit","#4cc2ff",1]];
 const DEF={bn:1,by:1,ok:1,cb:1,bg:0,kr:0,bt:0,bf:1,yf:1};
-let S=ST("c.obk",{});if(!S||typeof S!="object"||Array.isArray(S))S={};S.on=Object.assign({},DEF,S.on&&typeof S.on=="object"?S.on:{});S.unit=S.unit=="usd"?"usd":"coin";S.wall=S.wall===0?0:1;S.tot=S.tot===0?0:1;if(!S.sk||typeof S.sk!="object"||Array.isArray(S.sk))S.sk={};
+let S=ST("c.obk",{});if(!S||typeof S!="object"||Array.isArray(S))S={};S.on=Object.assign({},DEF,S.on&&typeof S.on=="object"?S.on:{});S.unit=S.unit=="usd"?"usd":"coin";S.wall=S.wall===0?0:1;S.tot=S.tot===0?0:1;if(!(S.rp>=0&&S.rp<=20))S.rp=-1;   // the ruler: -1 by itself, 0 off, otherwise its distance from the price in percent
+if(!S.sk||typeof S.sk!="object"||Array.isArray(S.sk))S.sk={};
 const save=()=>{const k=Object.keys(S.sk);while(k.length>40)delete S.sk[k.shift()];SV("c.obk",S)};
 const $=id=>document.getElementById(id);
 let W=null,D=null,ov=null,key="",hv=null,hy=0,pt=0,raf=0,hidAt=0,sent="",t0=0,RO=null,sig="";
@@ -2958,7 +2959,7 @@ function sync(){
  if(PANE)return;const o=isOpen();$("obb").classList.toggle("on",o);if(!o){stop();line(null);return}
  const c=coin(),k=sel.src+sel.sym+(fut()?1:0);if(k!==key){key=k;D=null;hv=null;t0=Date.now();line(null);tip();head();draw()}
  if(!want()){stop();if(!c)draw();return}
- const f=fut(),m={base:c.b,on:on(),n:rows(),sk:Math.round((+S.sk[skk()]||0)/c.f),unit:S.unit,main:({binance:f?"bf":"bn",bybit:f?"yf":"by",okx:"ok",coinbase:"cb",bitget:"bg"})[EX.exOf(sel.src)]||"",run:1},j=JSON.stringify(m);if(j===sent&&W)return;
+ const f=fut(),m={base:c.b,on:on(),n:rows(),sk:Math.round((+S.sk[skk()]||0)/c.f),unit:S.unit,rp:S.rp,main:({binance:f?"bf":"bn",bybit:f?"yf":"by",okx:"ok",coinbase:"cb",bitget:"bg"})[EX.exOf(sel.src)]||"",run:1},j=JSON.stringify(m);if(j===sent&&W)return;
  if(!W)start();sent=j;if(W)W.postMessage(m)}
 const skk=()=>{const c=coin();return c?c.b+(fut()?"f":"s"):""};
 function got(d){const c=coin();if(!c||d.base!==c.b)return;if(d.err){console.error("orderbook",d.err);return}
@@ -2971,10 +2972,14 @@ function frame(){const c=$("rpc");if($("obkc"))return;
  c.innerHTML=`<div id="obkh"><div class="r1"><div class="sg" role="group" aria-label="Market"><button type="button" data-bk="spot">Spot</button><button type="button" data-bk="fut">Futures</button></div><select id="obks" title="Price step: how many dollars one row covers" aria-label="Price step"></select><button type="button" class="u" data-bk="unit" title="Show the size in coins or in dollars"></button></div>
  <button type="button" class="r2" data-bk="pop" aria-haspopup="true" aria-expanded="false" title="Choose the exchanges that are added together"><b>Aggregated</b><span id="obkd"></span><span id="obkn"></span><svg viewBox="0 0 12 12"><path d="M3 4.500l3 3 3-3"/></svg></button><div id="obkp"></div></div><div id="obkc"><canvas></canvas><div id="obkt"></div></div>`;
  const b=$("obkc"),cv2=b.firstChild;
- cv2.addEventListener("pointermove",e=>{const r=cv2.getBoundingClientRect();hy=e.clientY-r.top;hov()});cv2.addEventListener("pointerdown",e=>{const r=cv2.getBoundingClientRect();hy=e.clientY-r.top;hov()});
- cv2.addEventListener("pointerleave",()=>{hv=null;tip();draw()});
+ const at=e=>{const r=cv2.getBoundingClientRect();hy=e.clientY-r.top};
+ cv2.addEventListener("pointermove",e=>{at(e);if(dr){pull();return}const g=grab(e.pointerType=="mouse"?6:15);cv2.style.cursor=g?"ns-resize":"";hot=g;hov(g)});
+ cv2.addEventListener("pointerdown",e=>{at(e);const g=grab(e.pointerType=="mouse"?6:15);if(g&&!e.button){dr=g;hot=g;hov(true);try{cv2.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault();draw();return}hov()});
+ const up=()=>{if(!dr)return;dr=0;save();sync();draw()};cv2.addEventListener("pointerup",up);cv2.addEventListener("pointercancel",up);
+ cv2.addEventListener("dblclick",e=>{at(e);if(grab(8)){S.rp=-1;save();sync()}});
+ cv2.addEventListener("pointerleave",()=>{if(dr)return;hot=0;hv=null;tip();draw()});
  $("obkh").addEventListener("click",click);$("obks").addEventListener("change",e=>{const v=+e.target.value;if(v)S.sk[skk()]=v;else delete S.sk[skk()];save();e.target.blur();sync()});
- $("obkp").addEventListener("change",e=>{const i=e.target;if(i.dataset.ex){S.on[i.dataset.ex]=i.checked?1:0;if(!Object.keys(on()).length){S.on[i.dataset.ex]=1;i.checked=true;toast("At least one exchange has to stay on.")}}else if(i.dataset.op)S[i.dataset.op]=i.checked?1:0;save();sent="";head();sync();draw()});
+ $("obkp").addEventListener("change",e=>{const i=e.target;if(i.dataset.ex){S.on[i.dataset.ex]=i.checked?1:0;if(!Object.keys(on()).length){S.on[i.dataset.ex]=1;i.checked=true;toast("At least one exchange has to stay on.")}}else if(i.dataset.op)S[i.dataset.op]=i.tagName=="SELECT"?+i.value:i.checked?1:0;save();sent="";head();sync();draw()});
  if(window.ResizeObserver){if(RO)RO.disconnect();RO=new ResizeObserver(()=>{if(!$("obkc"))return;draw();sync()});RO.observe(b)}
  sig="";head()}
 function click(e){const b=e.target.closest("[data-bk]");if(!b)return;const k=b.dataset.bk;
@@ -2984,11 +2989,12 @@ function click(e){const b=e.target.closest("[data-bk]");if(!b)return;const k=b.d
  else if(k=="all"){for(const x of EXL)if(x[3]==(fut()?1:0))S.on[x[0]]=1;save();sent="";head();sync()}
  e.stopPropagation()}
 function pop(v){const p=$("obkp");if(!p)return;p.classList.toggle("on",v);document.querySelector("#obkh .r2").setAttribute("aria-expanded",v);if(v)head()}
+const rpo=()=>{const L=[-1,0,.1,.25,.5,1,2,5];if(!L.includes(S.rp)){L.push(S.rp);L.sort((a,b)=>a-b)}return L};
 const ST_T={live:"live",conn:"connecting",limit:"waiting",retry:"reconnecting",blocked:"not reachable",nopair:"coin not listed",far:"left out: other price",off:"off"};
 function head(){if(!$("obkh"))return;const f=fut(),c=coin();
  document.querySelectorAll("#obkh .sg button").forEach(b=>{const o=(b.dataset.bk=="fut")==f;b.classList.toggle("on",o);b.setAttribute("aria-pressed",o)});
  $("obkh").style.display=c?"":"none";document.querySelector("#obkh .u").textContent=S.unit=="usd"?"USD":c?c.b.slice(0,9):"";
- if($("obkp").classList.contains("on"))$("obkp").innerHTML=`<div class="ph"><b>Added together</b><button type="button" data-bk="all">Turn all on</button></div>`+EXL.filter(e=>e[3]==(f?1:0)).map(e=>`<label><input type="checkbox" data-ex="${e[0]}"${S.on[e[0]]?" checked":""}><i style="background:${e[2]}"></i><span>${e[1]}</span><em data-st="${e[0]}"></em></label>`).join("")+`<div class="ph"><b>Show</b></div><label><input type="checkbox" data-op="wall"${S.wall?" checked":""}><span>Mark big orders (Wall)</span></label><label><input type="checkbox" data-op="tot"${S.tot?" checked":""}><span>Shade the running total</span></label>`;
+ if($("obkp").classList.contains("on"))$("obkp").innerHTML=`<div class="ph"><b>Added together</b><button type="button" data-bk="all">Turn all on</button></div>`+EXL.filter(e=>e[3]==(f?1:0)).map(e=>`<label><input type="checkbox" data-ex="${e[0]}"${S.on[e[0]]?" checked":""}><i style="background:${e[2]}"></i><span>${e[1]}</span><em data-st="${e[0]}"></em></label>`).join("")+`<div class="ph"><b>Show</b></div><label><input type="checkbox" data-op="wall"${S.wall?" checked":""}><span>Mark big orders (Wall)</span></label><label><input type="checkbox" data-op="tot"${S.tot?" checked":""}><span>Shade the running total</span></label><label class="rl"><span>Ruler</span><select data-op="rp" aria-label="Distance of the ruler from the price">${rpo().map(v=>`<option value="${v}"${S.rp==v?" selected":""}>${v<0?"Auto":v?"±"+v+"%":"Off"}</option>`).join("")}</select></label><p>Drag a dashed line in the orderbook to measure any distance.</p>`;
  stat()}
 function stat(){if(!$("obkd"))return;const o=on(),st=D&&D.st||{};
  const h=EXL.filter(e=>o[e[0]]).map(e=>`<i style="background:${e[2]};opacity:${st[e[0]]=="live"?1:.28}" title="${e[1]}: ${ST_T[st[e[0]]]||"connecting"}"></i>`).join("");if($("obkd")._h!==h)$("obkd").innerHTML=$("obkd")._h=h;
@@ -3002,7 +3008,20 @@ const cf=()=>{const c=coin();return c?c.f:1};
 
 function pr(v,d){const f=cf(),e=Math.max(0,d-Math.round(Math.log10(f)));return nfmt(e,e).format(v*f)}
 function walls(R,med){if(!S.wall||D.fine||R.length<8||!(med>0))return{};const o={};R.map((r,i)=>[r[1],i]).filter(x=>x[0]>=2.2*med).sort((a,b)=>b[0]-a[0]).slice(0,3).forEach(x=>{o[x[1]]=x[0]/med});return o}
-let LY=null;
+let LY=null,dr=0,hot=0;
+// ---- the ruler: two dashed lines at the same distance from the price, the total between them on each side, and how far the two sides are apart
+const mid0=()=>(D.a0+D.b0)/2;
+function rulY(){if(!S.rp||!D||!D.ru||!LY)return 0;const p=dr||S.rp>0?S.rp:D.ru.p,k=(mid0()*p/100-(D.a0-D.b0)/2)/(D.sk/1e8)+1;return Math.max(.5,Math.min(LY.n,k))*LY.R}   // pixels from the first row; it stays at the last row when it is set further out
+function grab(pad){const k=rulY();if(!k)return 0;return Math.abs(hy-(LY.top-k))<=pad?1:Math.abs(hy-(LY.top+MID+k))<=pad?2:0}
+function pull(){if(!LY||!D||!D.A)return;const k=Math.max(1,Math.min(LY.n,(dr==1?LY.top-hy:hy-LY.top-MID)/LY.R)),v=((D.a0-D.b0)/2+(k-1)*D.sk/1e8)/mid0()*100;S.rp=Math.max(.001,Math.min(20,+v.toPrecision(v<.1?2:3)));sync();draw()}
+function rulDraw(x,w,F){const k=rulY(),r=D.ru;if(!k)return;const s=r.b+r.a,im=s>0?(r.b-r.a)/s*100:0,up=im>=0,gc=up?"#2fd18b":"#ff6b79",pc=S.rp>0?S.rp:r.p,sh=Object.keys(r.sh).length>0;
+ for(const side of[0,1]){const y=Math.round(side?LY.top+MID+k:LY.top-k)+.5;
+  x.strokeStyle=dr||hot?"#fff":"rgba(255,255,255,.55)";x.lineWidth=1;x.setLineDash([5,4]);x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();x.setLineDash([]);
+  const seg=[[fq(side?r.b:r.a),side?"#5fe0a8":"#ff8792"],[(sh?"≤ ":"")+(+pc.toPrecision(3))+"%","#a9b5d6"],[(up?"+":"−")+Math.abs(im).toFixed(Math.abs(im)<9.95?1:0)+"%",gc],[up?"▲":"▼",gc]];
+  x.font="600 11px "+F;let W2=14;for(const g of seg){g.w=x.measureText(g[0]).width;W2+=g.w+7}
+  const px=w-W2-8,out=side?y+18<=LY.top+MID+LY.n*LY.R+4:y-18>=HD-4,py=(side?out:!out)?y:y-18;   // on the outer side of the line, so it covers no row that counts
+  x.fillStyle="#1b2750";x.strokeStyle=dr||hot?"#fff":"rgba(255,255,255,.5)";x.beginPath();x.roundRect?x.roundRect(px,py,W2,18,9):x.rect(px,py,W2,18);x.fill();x.stroke();
+  x.textAlign="left";let tx=px+10;for(const g of seg){x.fillStyle=g[1];x.fillText(g[0],tx,py+9.5);tx+=g.w+7}}}
 function draw(){const b=$("obkc");if(!b||!isOpen())return;const cvs=b.firstChild,w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;
  const d=window.devicePixelRatio||1,pw=Math.round(w*d),ph=Math.round(h*d);if(cvs.width!=pw||cvs.height!=ph){cvs.width=pw;cvs.height=ph;cvs.style.width=w+"px";cvs.style.height=h+"px"}
  const x=cvs.getContext("2d");x.setTransform(pw/w,0,0,ph/h,0,0);x.clearRect(0,0,w,h);x.textBaseline="middle";const F="system-ui,-apple-system,'Segoe UI',sans-serif",big=w>300,R=RH();
@@ -3012,28 +3031,30 @@ function draw(){const b=$("obkc");if(!b||!isOpen())return;const cvs=b.firstChild
   if(st.length&&st.every(s=>s=="nopair"||s=="blocked"||s=="far"))say(st.every(s=>s=="nopair")?"No "+(fut()?"futures":"spot")+" market found":"The exchanges cannot be reached",st.every(s=>s=="nopair")?"None of the exchanges you turned on lists "+c.b+" here. Try "+(fut()?"Spot":"Futures")+".":"Check your internet, or turn on another exchange.");
   else say("Loading the orderbook…",Date.now()-t0>12e3?"This takes longer than usual. It keeps trying by itself.":"");return}
  const n=Math.floor((h-HD-MID-4)/2/R),A=D.A.slice(0,n),B=D.B.slice(0,n),top=HD+n*R,all=A.concat(B),srt=all.map(r=>r[1]).filter(v=>v>0).sort((p,q)=>p-q),med=srt[srt.length>>1]||0,mx=srt[srt.length-1]||1,mc=Math.max(A[A.length-1][2],B[B.length-1][2])||1;
- const xT=w-12,xS=w-(big?74:62),xW=big?80:72;LY={n,top,R,A,B,w};
+ const xT=w-12,xS=w-(big?74:62),xW=big?80:72;LY={n,top,R,A,B,w};const rk=rulY();
  x.font="11px "+F;x.fillStyle="#8793b4";x.textAlign="left";x.fillText("Price",14,HD/2);x.textAlign="right";x.fillText("Size",xS,HD/2);x.fillText("Total",xT,HD/2);
  for(const s of[0,1]){const Q=s?B:A,C=s?UPC:DNC,wl=walls(Q,med);
   if(S.tot){x.fillStyle="rgba("+C+",.075)";for(let i=0;i<Q.length;i++){const y=s?top+MID+i*R:top-(i+1)*R,l=w*Q[i][2]/mc;x.fillRect(w-l,y,l,R)}}
-  for(let i=0;i<Q.length;i++){const r=Q[i],y=s?top+MID+i*R:top-(i+1)*R,my=y+R/2+.5,wa=wl[i],l=w*.54*Math.min(1,r[1]/mx);
+  for(let i=0;i<Q.length;i++){const r=Q[i],y=s?top+MID+i*R:top-(i+1)*R,my=y+R/2+.5,wa=wl[i],far=rk&&(i+.5)*R>rk,l=w*.54*Math.min(1,r[1]/mx);
+   x.globalAlpha=far?.4:1;   // outside the ruler
    if(hv&&hv.s==s&&hv.i==i){x.fillStyle="rgba(255,255,255,.08)";x.fillRect(0,y,w,R)}
    if(l>.5){x.fillStyle="rgba("+C+","+(wa?.52:.26)+")";x.beginPath();x.roundRect?x.roundRect(w-l,y+2,l,R-4,[4,0,0,4]):x.rect(w-l,y+2,l,R-4);x.fill()}
    if(wa){x.fillStyle="#ffc247";x.fillRect(0,y+2,3,R-4)}
    x.textAlign="left";x.font=(wa||!i?"700 ":"500 ")+"12px "+F;x.fillStyle=s?"#5fe0a8":"#ff8792";x.fillText(pr(r[0],D.dec),14,my);
    if(wa&&w>285){const t="Wall "+wa.toFixed(1)+"x";x.font="600 10px "+F;const tw=x.measureText(t).width+10,px=Math.max(xW,14+PW+8);if(px+tw<xS-34){x.fillStyle="#ffc247";x.beginPath();x.roundRect?x.roundRect(px,y+3,tw,R-6,4):x.rect(px,y+3,tw,R-6);x.fill();x.fillStyle="#1a1200";x.fillText(t,px+5,my)}}
-   x.textAlign="right";x.font=(wa?"700 ":"500 ")+"12px "+F;x.fillStyle=r[1]>0?"#fff":"#5a678d";x.fillText(r[1]>0?fq(r[1]):"–",xS,my);x.font="12px "+F;x.fillStyle="#a9b5d6";x.fillText(fq(r[2]),xT,my)}}
+   x.textAlign="right";x.font=(wa?"700 ":"500 ")+"12px "+F;x.fillStyle=r[1]>0?"#fff":"#5a678d";x.fillText(r[1]>0?fq(r[1]):"–",xS,my);x.font="12px "+F;x.fillStyle="#a9b5d6";x.fillText(fq(r[2]),xT,my)}x.globalAlpha=1}
+ rulDraw(x,w,F);
  x.font="500 12px "+F;PW=Math.max(x.measureText(pr(A[A.length-1][0],D.dec)).width,x.measureText(pr(B[0][0],D.dec)).width);
  // the card in the middle: the last trade, the spread and which side is heavier
- const y=top+5,H=MID-10,p=D.tr?D.tr.p:(D.bb+D.ba)/2,q=D.sp||[D.bb,D.ba],sp=q[1]-q[0],pb=D.bs/(D.bs+D.as||1)*100;
+ const y=top+5,H=MID-10,p=D.tr?D.tr.p:(D.bb+D.ba)/2,q=D.sp||[D.bb,D.ba],sp=q[1]-q[0],ru=rk?D.ru:null,pb=ru?ru.b/(ru.b+ru.a||1)*100:D.bs/(D.bs+D.as||1)*100;
  x.fillStyle="#18234a";x.beginPath();x.roundRect?x.roundRect(8,y,w-16,H,10):x.rect(8,y,w-16,H);x.fill();
  x.textAlign="left";x.font="700 19px "+F;x.fillStyle=D.tr?(D.tr.s=="buy"?"#2fd18b":"#ff6b79"):"#fff";const pt2=pr(p,Math.max(D.pd,D.dec));x.fillText(pt2,20,y+19);const u=x.measureText(pt2).width;
  x.textAlign="right";x.font="11px "+F;x.fillStyle="#8793b4";const stx=sp>=0?"Spread "+pr(sp,D.pd):"";if(x.measureText(stx).width<w-52-u)x.fillText(stx,w-20,y+20);
  const bw=w-40,l=Math.max(4,Math.min(bw-7,bw*pb/100-1.5));x.fillStyle="#2fd18b";x.fillRect(20,y+36,l,5);x.fillStyle="#ff5c6c";x.fillRect(23+l,y+36,bw-l-3,5);
- x.textAlign="left";x.fillStyle="#2fd18b";x.fillText("Bids "+pb.toFixed(0)+"%",20,y+53);x.textAlign="right";x.fillStyle="#ff6b79";x.fillText("Asks "+(100-Math.round(pb))+"%",w-20,y+53)}
+ x.textAlign="left";x.fillStyle="#2fd18b";x.fillText("Bids "+pb.toFixed(0)+"%",20,y+53);x.textAlign="right";x.fillStyle="#ff6b79";x.fillText("Asks "+(100-Math.round(pb))+"%",w-20,y+53);if(ru){x.textAlign="center";x.fillStyle="#8793b4";x.fillText("within ±"+(+(S.rp>0?S.rp:ru.p).toPrecision(3))+"%",w/2,y+53)}}
 let PW=46;
 // ---- the mouse on a row: the share of every exchange, and a line on the chart at that price
-function hov(){let q=null;if(LY){const{n,top,R}=LY;if(hy>=HD&&hy<top)q={s:0,i:Math.floor((top-hy)/R)};else if(hy>=top+MID)q={s:1,i:Math.floor((hy-top-MID)/R)};if(q&&!(q.s?LY.B:LY.A)[q.i])q=null}
+function hov(no){let q=null;if(LY&&!no){const{n,top,R}=LY;if(hy>=HD&&hy<top)q={s:0,i:Math.floor((top-hy)/R)};else if(hy>=top+MID)q={s:1,i:Math.floor((hy-top-MID)/R)};if(q&&!(q.s?LY.B:LY.A)[q.i])q=null}
  if((q&&hv&&q.s==hv.s&&q.i==hv.i)||(!q&&!hv))return;hv=q;draw();tip()}
 function tip(){const t=$("obkt");if(!t)return;const r=hv&&LY&&(hv.s?LY.B:LY.A)[hv.i];if(!r||!D||!D.ids){t.classList.remove("on");line(null);return}
  const md=(D.bb+D.ba)/2,ex=D.ids.map((id,i)=>[EXL.find(e=>e[0]==id),r[3][i]]).sort((a,b)=>b[1]-a[1]),un=S.unit=="usd"?"$":"";
@@ -5169,6 +5190,11 @@ function setActive(){if(active())startFeeds();else{stopFeeds();bump()}}
 // the coarsest of them would hold the orders of that exchange only on every second row, and look like walls that are not there
 const gcd=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
 function tickOf(bk){let g=0;for(const[m,s]of[[bk.bids,-1],[bk.asks,1]]){const k=[...m.keys()].sort((a,b)=>s*(a-b)).slice(0,60);for(const v of k)g=gcd(g,v)}return g||1}
+// the ruler: everything between the price and the same distance on both sides, every book around its own middle price (like the rulers of the Orderflow page). C.rp -1: by itself, at about 60% of the rows
+function ruler(E,r){const c=(r.a0+r.b0)/2,p=C.rp>0?C.rp:Math.max(.001,+(((r.a0-r.b0)/2+(Math.max(2,Math.round(C.n*.6))-1)*r.sk)/c*100).toPrecision(3)),it=[];
+ for(const x of E)for(const F of vfs(x.id))if(F.st=="live"&&F.book&&F.book.live)it.push({id:x.id,book:F.book});
+ const d=OF.depthSet(it,p);if(!d.n)return null;const u=C.unit=="usd",sh={};for(const q of d.rows)if(!q.full)sh[q.id]=Math.min(sh[q.id]==null?1e9:sh[q.id],q.used);
+ return{p,b:u?d.bu:d.bq,a:u?d.au:d.aq,sh}}
 let ctk=1,ctAt=0,ctS="";
 function calc(){
  tkN++;const st={};for(const e of EXS)if(sel.on[e.id])st[e.id]=VS(e.id);
@@ -5177,15 +5203,17 @@ function calc(){
  if(E.length>1){const m=E.map(mid),r=E.length>2?m.slice().sort((a,b)=>a-b)[m.length>>1]:m[0];E=E.filter((x,i)=>{const ok=Math.abs(m[i]/r-1)<.03;if(!ok)st[x.id]="far";return ok})}   // another coin with the same name, or a book that stands still
  if(!E.length)return{base:sel.base,st};
  const m=mid(E[0]),S=OF.steps(m),es=E.map(e=>e.id).join();if(es!==ctS||Date.now()-ctAt>5000){if(es!==ctS)autoAt=0;ctS=es;ctAt=Date.now();ctk=Math.max(...E.map(e=>tickOf(e.book)))}let sk=C.sk;
- if(!sk){if(!autoSk||autoN!=C.n||Date.now()-autoAt>5000){let z=OF.autoStep(E,C.n,true);if(z<ctk)z=S.find(v=>v>=ctk&&v%ctk==0)||z;if(!autoSk||autoN!=C.n||z>autoSk*1.3||z<autoSk/1.3||autoSk<ctk)autoSk=z;autoN=C.n;autoAt=Date.now()}sk=autoSk}
+ if(!sk){if(!autoSk||autoN!=C.n||Date.now()-autoAt>5000){let z=OF.autoStep(E,C.n,true);{const nd=Math.max(z<ctk?ctk:0,C.rp>0&&z*C.n<m*C.rp/100?m*C.rp/100/(C.n-1):0);if(nd)z=S.find(v=>v>=nd&&v%ctk==0)||S[S.length-1]}   // the rows reach at least as far as the ruler
+  if(!autoSk||autoN!=C.n||z>autoSk*1.3||z<autoSk/1.3||autoSk<ctk)autoSk=z;autoN=C.n;autoAt=Date.now()}sk=autoSk}
  else if(!S.includes(sk))sk=S.reduce((p,v)=>Math.abs(v-sk)<Math.abs(p-sk)?v:p,S[0]);
  const r=OF.build({ex:E,mode:"agg",sk,n:C.n,unit:C.unit,ext:true});if(!r)return{base:sel.base,st};
  // the price in the middle and the spread belong to one market, the one on the chart when it is in the list, otherwise the first (Binance): so they do not jump between exchanges and stablecoins
  const o=E.slice().sort((a,b)=>(b.id==C.main)-(a.id==C.main));let t=null,sp=null;for(const x of o){for(const F of vfs(x.id)){if(F.st!="live"||!F.book.live)continue;if(!sp){const b=OF.best(F.book);if(b.bb>0&&b.ba<Infinity)sp=[b.bb/OF.SC,b.ba/OF.SC]}if(F.tr&&!t)t=F.tr;if(t)break}if(t)break}
+ const ru=C.rp?ruler(E,r):null;
  const row=x=>[x.k/OF.SC,x.t,x.c,x.q.map((q,i)=>x.u[i]?-1:q)];
- return{base:sel.base,st,ids:E.map(x=>x.id),sk,fine:sk<ctk,auto:!C.sk,steps:S,dec:OF.stepDec(sk),pd:OF.D(),A:r.A.map(row),B:r.B.map(row),bb:r.bb/OF.SC,ba:r.ba/OF.SC,tr:t&&{p:t.p,s:t.s},sp,bs:r.stats.bidSum,as:r.stats.askSum}}
+ return{base:sel.base,st,ids:E.map(x=>x.id),sk,fine:sk<ctk,auto:!C.sk,steps:S,dec:OF.stepDec(sk),pd:OF.D(),A:r.A.map(row),B:r.B.map(row),bb:r.bb/OF.SC,ba:r.ba/OF.SC,tr:t&&{p:t.p,s:t.s},sp,ru,a0:r.a0/OF.SC,b0:r.b0/OF.SC,bs:r.stats.bidSum,as:r.stats.askSum}}
 function set(d){
- const base=d.base,was=run;C={n:Math.max(4,Math.min(60,d.n||15)),sk:+d.sk||0,unit:d.unit=="usd"?"usd":"coin",main:d.main||""};run=!!d.run&&!!base;
+ const base=d.base,was=run;C={n:Math.max(4,Math.min(60,d.n||15)),sk:+d.sk||0,unit:d.unit=="usd"?"usd":"coin",main:d.main||"",rp:+d.rp||0};run=!!d.run&&!!base;
  if(!run){if(was)stopFeeds();sel.base=base;return}
  if(base!==sel.base||!was){run=true;stopFeeds();sel.base=base;sel.on=Object.assign({},d.on);OF.resetD();autoSk=0;ctS="";startFeeds()}
  else for(const e of EXS){const o=!!sel.on[e.id],n=!!d.on[e.id];if(o&&!n){stopVenue(e.id);sel.on[e.id]=0}else if(n&&!o){sel.on[e.id]=1;startVenue(e.id)}}
@@ -5919,9 +5947,9 @@ steps:[
  rm:["Settings","Gear se settings window khulti hai. Symbol: decimals, time zone aur pichli close ke hisaab se candles ka rang. Status line: upar baayein wali line mein kya dikhe. Scales and lines: normal, logarithmic ya percent scale, aur aakhri price ki line aur labels. Canvas: background (gradient bhi), grid, crosshair, margins aur watermark. Templates: apna poora look naam se save karein aur aik click se wapas laayein."],
  ur:["سیٹنگز","گیئر سے سیٹنگز ونڈو کھلتی ہے۔ Symbol: ڈیسیمل، ٹائم زون اور پچھلی کلوز کے حساب سے کینڈلز کا رنگ۔ Status line: اوپر بائیں والی لائن میں کیا دکھے۔ Scales and lines: نارمل، logarithmic یا percent اسکیل، اور آخری قیمت کی لائن اور لیبلز۔ Canvas: بیک گراؤنڈ (گریڈیئنٹ بھی)، گرڈ، کراس ہیئر، مارجنز اور واٹر مارک۔ Templates: اپنا پورا لُک نام سے محفوظ کریں اور ایک کلک سے واپس لائیں۔"]}},
 {hole:()=>[document.getElementById("rpt")],t:{
- en:["Side panel","This button opens a panel on the right with four tabs. Orderbook: the buy and sell orders of several exchanges added together, spot or futures. A yellow Wall mark shows an order much bigger than usual, and the mouse on a row shows how much of it is on each exchange. Watchlist: your own list of coins with the change since the day opened at 05:00 AM Pakistan time (00:00 UTC), in sections you name. Click a coin to open it. To add a coin, press the + next to it in the search window, press Alt+W on the coin you are looking at, or use the buttons under the list. On a phone this list is the first thing you see when the page opens, and the button at the top right shows or hides it. Objects: every drawing, indicator and compared coin on the chart, where you can hide, lock or delete each one. Details: the numbers of the coin you are looking at, such as the change, high, low and volume of the last 24 hours."],
- rm:["Side panel","Yeh button daayein taraf aik panel kholta hai jis mein chaar tabs hain. Orderbook: kai exchanges ke buy aur sell orders jama karke, spot ya futures. Peela Wall nishan us order par lagta hai jo aam se bohat bara ho, aur kisi row par mouse le jayein to nazar aata hai ke kis exchange par kitna hai. Watchlist: aap ke apne coins ki list us din ki tabdeeli ke saath jo subah 5 baje PKT (00:00 UTC) ke daily open se shuru hoti hai, un sections mein jin ka naam aap rakhein. Coin par click karein to woh khul jata hai. Coin add karne ke liye search window mein coin ke saath + dabayein, ya jo coin dekh rahe hain us par Alt+W dabayein, ya list ke neeche wale buttons use karein. Phone par page khulte hi sab se pehle yehi list aati hai, aur top-right wala button isay dikhata ya chhupata hai. Objects: chart par maujood har drawing, indicator aur compare kiya hua coin, jin mein se har aik ko aap chhupa, lock ya delete kar sakte hain. Details: jis coin ko aap dekh rahe hain us ke numbers, jaise pichle 24 ghante ki tabdeeli, high, low aur volume."],
- ur:["سائیڈ پینل","یہ بٹن دائیں طرف ایک پینل کھولتا ہے جس میں چار ٹیب ہیں۔ Orderbook: کئی ایکسچینجز کے buy اور sell آرڈرز جمع کر کے، spot یا futures۔ پیلا Wall نشان عام سے بہت بڑے آرڈر پر لگتا ہے، اور کسی row پر ماؤس لے جائیں تو نظر آتا ہے کہ کس ایکسچینج پر کتنا ہے۔ Watchlist: آپ کے اپنے کوائنز کی فہرست اس دن کی تبدیلی کے ساتھ جو صبح 5 بجے PKT (00:00 UTC) کے ڈیلی اوپن سے شروع ہوتی ہے، ان سیکشنز میں جن کا نام آپ رکھیں۔ کوائن پر کلک کریں تو وہ کھل جاتا ہے۔ کوائن شامل کرنے کے لیے سرچ ونڈو میں کوائن کے ساتھ + دبائیں، یا جو کوائن دیکھ رہے ہیں اس پر Alt+W دبائیں، یا لسٹ کے نیچے والے بٹن استعمال کریں۔ فون پر صفحہ کھلتے ہی سب سے پہلے یہی لسٹ آتی ہے، اور اوپر دائیں والا بٹن اسے دکھاتا یا چھپاتا ہے۔ Objects: چارٹ پر موجود ہر ڈرائنگ، انڈیکیٹر اور compare کیا ہوا کوائن، جن میں سے ہر ایک کو آپ چھپا، لاک یا ڈیلیٹ کر سکتے ہیں۔ Details: جس کوائن کو آپ دیکھ رہے ہیں اس کے نمبر، جیسے پچھلے 24 گھنٹے کی تبدیلی، ہائی، لو اور والیوم۔"]}},
+ en:["Side panel","This button opens a panel on the right with four tabs. Orderbook: the buy and sell orders of several exchanges added together, spot or futures. A yellow Wall mark shows an order much bigger than usual, and the mouse on a row shows how much of it is on each exchange. The two dashed lines are the ruler: drag one, and it shows how much more is on the buy or the sell side within that distance (+ means more bids). Watchlist: your own list of coins with the change since the day opened at 05:00 AM Pakistan time (00:00 UTC), in sections you name. Click a coin to open it. To add a coin, press the + next to it in the search window, press Alt+W on the coin you are looking at, or use the buttons under the list. On a phone this list is the first thing you see when the page opens, and the button at the top right shows or hides it. Objects: every drawing, indicator and compared coin on the chart, where you can hide, lock or delete each one. Details: the numbers of the coin you are looking at, such as the change, high, low and volume of the last 24 hours."],
+ rm:["Side panel","Yeh button daayein taraf aik panel kholta hai jis mein chaar tabs hain. Orderbook: kai exchanges ke buy aur sell orders jama karke, spot ya futures. Peela Wall nishan us order par lagta hai jo aam se bohat bara ho, aur kisi row par mouse le jayein to nazar aata hai ke kis exchange par kitna hai. Do dashed lines ruler hain: kisi ko drag karein to pata chalta hai ke us faasle tak buy side zyada hai ya sell side (+ matlab bids zyada). Watchlist: aap ke apne coins ki list us din ki tabdeeli ke saath jo subah 5 baje PKT (00:00 UTC) ke daily open se shuru hoti hai, un sections mein jin ka naam aap rakhein. Coin par click karein to woh khul jata hai. Coin add karne ke liye search window mein coin ke saath + dabayein, ya jo coin dekh rahe hain us par Alt+W dabayein, ya list ke neeche wale buttons use karein. Phone par page khulte hi sab se pehle yehi list aati hai, aur top-right wala button isay dikhata ya chhupata hai. Objects: chart par maujood har drawing, indicator aur compare kiya hua coin, jin mein se har aik ko aap chhupa, lock ya delete kar sakte hain. Details: jis coin ko aap dekh rahe hain us ke numbers, jaise pichle 24 ghante ki tabdeeli, high, low aur volume."],
+ ur:["سائیڈ پینل","یہ بٹن دائیں طرف ایک پینل کھولتا ہے جس میں چار ٹیب ہیں۔ Orderbook: کئی ایکسچینجز کے buy اور sell آرڈرز جمع کر کے، spot یا futures۔ پیلا Wall نشان عام سے بہت بڑے آرڈر پر لگتا ہے، اور کسی row پر ماؤس لے جائیں تو نظر آتا ہے کہ کس ایکسچینج پر کتنا ہے۔ دو dashed لائنیں ruler ہیں: کسی کو drag کریں تو پتہ چلتا ہے کہ اس فاصلے تک buy side زیادہ ہے یا sell side (+ کا مطلب bids زیادہ)۔ Watchlist: آپ کے اپنے کوائنز کی فہرست اس دن کی تبدیلی کے ساتھ جو صبح 5 بجے PKT (00:00 UTC) کے ڈیلی اوپن سے شروع ہوتی ہے، ان سیکشنز میں جن کا نام آپ رکھیں۔ کوائن پر کلک کریں تو وہ کھل جاتا ہے۔ کوائن شامل کرنے کے لیے سرچ ونڈو میں کوائن کے ساتھ + دبائیں، یا جو کوائن دیکھ رہے ہیں اس پر Alt+W دبائیں، یا لسٹ کے نیچے والے بٹن استعمال کریں۔ فون پر صفحہ کھلتے ہی سب سے پہلے یہی لسٹ آتی ہے، اور اوپر دائیں والا بٹن اسے دکھاتا یا چھپاتا ہے۔ Objects: چارٹ پر موجود ہر ڈرائنگ، انڈیکیٹر اور compare کیا ہوا کوائن، جن میں سے ہر ایک کو آپ چھپا، لاک یا ڈیلیٹ کر سکتے ہیں۔ Details: جس کوائن کو آپ دیکھ رہے ہیں اس کے نمبر، جیسے پچھلے 24 گھنٹے کی تبدیلی، ہائی، لو اور والیوم۔"]}},
 {hole:()=>[document.getElementById("cmpb"),document.getElementById("rpy")],t:{
  en:["Compare and Replay","Compare draws up to 3 other coins on the same chart, as lines in percent, so you can see which one moved more. Replay takes you back in time: press it, click a candle, and the candles come one by one with Play, Pause and Step. Choose the speed, and press Exit replay to come back to the live chart. Replay moves one candle at a time, and your drawings and indicators stay on the chart."],
  rm:["Compare aur Replay","Compare doosre 3 coins tak isi chart par percent ki lines mein draw karta hai, taake nazar aaye ke kis ne zyada harkat ki. Replay aap ko guzre waqt mein le jata hai: dabayein, kisi candle par click karein, aur candles Play, Pause aur Step ke saath aik aik kar ke aati hain. Speed chunein, aur Exit replay se live chart par wapas aayein. Replay aik waqt mein aik candle chalta hai, aur aap ki drawings aur indicators chart par rehte hain."],
