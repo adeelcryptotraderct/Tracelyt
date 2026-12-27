@@ -590,21 +590,26 @@ function agSync(){if(!MDL||MDL.k!="in"||!INID)return;const d=IND.list().find(x=>
  const o=AGG.info(d),b=$("mbx").querySelector("#aginf"),C=esc(o.C||"This coin"),l=(t,a)=>a.length?`<div><b>${t}</b> ${a.map(esc).join(", ")}</div>`:"";if(!b)return;
  const n=o.on.length+o.none.length+o.off.length+o.wait.length,h=`<div><b>${o.on.length} of ${n} exchanges give numbers for ${C}.</b></div>`+l("Coming in:",o.on)+l(C+" is not listed on:",o.none)+l("No trade seen yet:",o.wait)+l("Cannot be reached from your connection:",o.off)+(o.since?`<div>The exchanges without history are counted since ${ttag(o.since,"1m")}.</div>`:"");if(b._h!==h){b._h=h;b.innerHTML=h}}
 setInterval(agSync,1000);
-function inBody(d,t){const T=IND.T[d.t];
+// the liquidation heatmap: its exchanges with what they hold now, and how strong the colours are
+const $m=v=>v>=1e9?"$"+(v/1e9).toFixed(2)+"B":v>=1e6?"$"+(v/1e6).toFixed(1)+"M":"$"+(v/1e3).toFixed(0)+"K";
+function lqBody(d){const i=LIQ.info(),L=i&&i.L||[],x=d.x||[],s=L.filter(e=>!x.includes(e[0])).reduce((a,b)=>a+b[1],0);
+ return row("Strength of the colours",`<input type="range" min="15" max="100" step="5" data-lqs="1" value="${d.p[0]}">`)+(L.length?`<div class="agl">${L.map(([e,v])=>`<button class="chip agx ${x.includes(e)?"":"on"}" data-agx="${e}"><i class="${x.includes(e)?"":"on"}"></i>${esc(OX.NM[e])} <small class="mut">${$m(v)}</small></button>`).join("")}</div><p class="note">${esc(i.C)}: ${L.filter(e=>!x.includes(e[0])).length} exchanges added up, ${$m(s)} of open positions now. Click an exchange to take it out or in.</p>`:`<p class="note">${esc(i&&i.msg||"Loading…")}</p>`)+`<p class="note">The brighter a line, the more futures positions could be liquidated at that price. Above the price: shorts, below it: longs. Where price has been, they are gone.</p><p class="note">This is an estimate: exchanges do not publish the liquidation prices of traders. It covers about the last 3 days on small time frames and up to 28 days on big ones. OKX, HTX, Kraken and Bitfinex are read every few hours; for the time since then we assume they moved like Binance. Price does not have to go to a bright line.</p>`}
+let lqK="";setInterval(()=>{if(!MDL||MDL.k!="in"||!INID)return;const d=IND.list().find(x=>x.id==INID);if(!d||d.t!="liq")return;const i=LIQ.info(),k=i?i.msg+i.L.map(e=>e[0]).join():"";if(k!=lqK){lqK=k;inOpen(INID)}},900);
+function inBody(d,t){const T=IND.T[d.t];if(T.liq)return lqBody(d);
  if(t=="in"&&T.agg){setTimeout(agSync,0);return row("Count in",`<span class="agu"><button class="chip ${d.u=="usd"?"":"on"}" data-agu="coin">Coins</button> <button class="chip ${d.u=="usd"?"on":""}" data-agu="usd">US dollars</button></span>`)+`<div class="agl">${agDot(d)}</div><div id="aginf"></div><p class="note">Click an exchange to switch it off or on. A green dot means its numbers are coming in.</p><p class="note">${AGNOTE[d.t]}</p>`}
  if(t=="in"){if(!T.p.length)return`<p class="note">${esc(T.n)} has no numbers to change.</p>`;
   return d.p.map((v,i)=>{const q=(T.q||[])[i]||[1,500,0];return row(T.pn[i],`<input type="number" data-ip="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`)}).join("")}
  const nm=ICN[d.t]||(d.c.length>1?d.c.map((x,i)=>"Line "+(i+1)):["Line colour"]),cols=d.t=="vol"?IND.volCols():T.agg?IND.aggCols(d):d.c;
  return nm.slice(0,d.c.length).map((n,i)=>row(n,`<input type="color" data-ic="${i}" value="${cols[i]}">`)).join("")+`<p class="note">These are only numbers worked out from the candles. They are not signals.</p>`}
 function inOpen(id,tab){const d=IND.list().find(x=>x.id==id);if(!d)return;INID=id;if(tab)INTAB=tab;
- const T=IND.T[d.t],tabs=[["in","Inputs"],["st","Style"]];
+ const T=IND.T[d.t],tabs=T.liq?[["in","Inputs"]]:[["in","Inputs"],["st","Style"]];if(T.liq)INTAB="in";
  mdlShow(`<div class="mh"><b>${esc(IND.label(d))}</b><button class="chip" data-mx="1">Close</button></div><div class="mb"><div class="mt">${tabs.map(t=>`<button data-int="${t[0]}" class="${t[0]==INTAB?"on":""}">${t[1]}</button>`).join("")}</div><div class="mc">${inBody(d,INTAB)}</div></div><div class="mf"><span><button class="chip" data-inx="tog">${d.on?"Hide":"Show"}</button> <button class="chip del" data-inx="del">Remove</button></span><button class="chip on" data-mx="1">Done</button></div>`,"in")}
 function inClick(e){const b=e.target.closest("button");if(!b||!INID)return;const d=b.dataset;
  if(d.mx){mdlClose();return}
  if(d.int){INTAB=d.int;inOpen(INID);return}
  if(d.agx){const m=IND.setX(INID,d.agx);if(m)toast(m);inOpen(INID);return}if(d.agu){IND.setU(INID,d.agu);inOpen(INID);return}
  if(d.inx=="del"){IND.remove(INID);mdlClose()}else if(d.inx=="tog"){const m=IND.toggle(INID);if(m)toast(m);else inOpen(INID)}}
-function inInput(e){const i=e.target,id=INID,d=id&&IND.list().find(x=>x.id==id);if(!d)return;
+function inInput(e){const i=e.target,id=INID,d=id&&IND.list().find(x=>x.id==id);if(!d)return;if(i.dataset.lqs){IND.setP(id,0,+i.value);return}
  if(i.dataset.ip!=null){if(e.type=="input"||i.value==="")return;const n=+i.dataset.ip;IND.setP(id,n,i.value);i.value=d.p[n];const h=$("mbx").querySelector(".mh b");if(h)h.textContent=IND.label(d)}
  else if(i.dataset.ic!=null){if(HEXC.test(i.value))IND.setC(id,+i.dataset.ic,i.value)}}
 
