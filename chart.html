@@ -517,6 +517,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
    <div class="sec">Where to send</div>
    <input id="al_topic" type="text" maxlength="64" placeholder="ntfy topic, a long random name" autocomplete="off" spellcheck="false" style="width:100%">
    <div class="opts" style="margin-top:6px"><button class="chip" id="al_test">Send test</button><label class="chip" style="cursor:pointer"><input type="checkbox" id="al_br"> Also in this browser</label></div>
+   <div class="opts" style="margin-top:6px"><label class="chip" style="cursor:pointer" title="A short sound when an alert comes, also when this tab is in the background"><input type="checkbox" id="al_sn"> Sound</label><label class="chip" style="cursor:pointer" title="The alert is read out loud, also when this tab is in the background"><input type="checkbox" id="al_vo"> Voice</label><button class="chip" id="al_vt">Test sound and voice</button></div>
    <p class="mut" style="margin:10px 0 0;font-size:12px">The topic is the same one you use for the alerts on the Binance Spot page, and it is filled in if you already set it up there. The price is checked about every 5 seconds, and only while Tracelyt is open in a browser tab. A very short spike between two checks can be missed. An alert fires once, then you can arm it again.</p>
   </div>
   <div class="pop" id="ip">
@@ -1125,7 +1126,7 @@ function alRender(){const d=DR.st().sel,S=AL.S();let h="";if(alPick&&(!d||alPick
  else h=`<div class="mut">Choose the Cursor, then click a horizontal line, trendline, ray, rectangle or position on the chart. Then set the alert here, or press the bell in the small bar.</div>`;
  if(alPut("al_sel",h)&&alPick&&$("al_m"))$("al_m").value=alPick.m;
  alPut("al_list",S.items.length?S.items.map(it=>`<div class="irow ${it.on?"":"off"}"><span class="nm"><button class="chip" data-alg="${it.id}" title="Open this coin">${esc(nm(it.sym))}${EX.isFut(it.src)?"<sup>P</sup>":""}${EX.exOf(it.src)!="binance"?`<small class="mut" style="margin-left:4px">${esc(EX.EXN[EX.exOf(it.src)])}</small>`:""}</button>${esc(it.desc)}<small class="mut">${esc(modeName(it))} · ${it.on?"armed":it.at?"fired at "+new Date(it.at).toLocaleTimeString()+", price "+nf(it.px)+(it.st?" · "+esc(it.st):""):esc(it.st||"off")}</small></span>${it.on?"":`<button class="chip" data-alr="${it.id}">Arm again</button>`}<button class="chip ic" data-alx="${it.id}" title="Remove this alert">${XI}</button></div>`).join(""):`<div class="mut">No alerts yet.</div>`);
- if(document.activeElement!==$("al_topic"))$("al_topic").value=S.topic;$("al_br").checked=!!S.browser}
+ if(document.activeElement!==$("al_topic"))$("al_topic").value=S.topic;$("al_br").checked=!!S.browser;const av=AV.get();$("al_sn").checked=av.snd;$("al_vo").checked=av.voc}
 function alBadge(){const n=AL.armed();$("alb").innerHTML="Alerts"+(n?`<span class="badge">${n}</span>`:"")}
 function showPop(id){closePops();$(id).classList.add("on")}
 AL.on(()=>{alBadge();if($("alp").classList.contains("on"))alRender();drUI(true);paint()});AL.say(m=>toast(m,15000));
@@ -1210,6 +1211,7 @@ $("gdt").addEventListener("keydown",e=>e.stopPropagation());
 // the time left on the candle: repaint once a second
 setInterval(()=>{if(K.length&&!document.hidden&&!K[K.length-1].x)paint()},1000);
 
+$("al_sn").addEventListener("change",e=>AV.put({snd:e.target.checked}));$("al_vo").addEventListener("change",e=>AV.put({voc:e.target.checked}));$("al_vt").onclick=()=>{const o=AV.get();if(!o.snd&&!o.voc)toast("Sound and voice are both off.");else AV.test()};
 $("al_br").addEventListener("change",async e=>{const m=await AL.setBrowser(e.target.checked);if(m)toast(m,8000);alRender()});
 // ---------- a picture of the chart ----------
 function shotCanvas(){const dpr=G.dpr,W=G.W,H=G.H,HEAD=36,HD=Math.round(HEAD*dpr),tmp=document.createElement("canvas");tmp.width=G.dw;tmp.height=G.dh;

@@ -415,7 +415,7 @@ html.mn #st{margin-bottom:8px}
 <details class="box" id="al"><summary>Alerts (ntfy) <button type="button" class="chip agq" data-ag title="Step-by-step guide to set up alerts">❓ How to set alerts</button></summary>
 <div class="agbn"><span>New to alerts? Set up phone alerts in about 2 minutes. The guide works in English, Roman Urdu and Urdu.</span><button type="button" class="chip on" data-ag>Start easy guide</button></div>
 <div class="sub">Alerts are checked only while this tab is open. Free ntfy.sh allows roughly 250 messages a day, so all hits of a rule in one check go into a single message.</div>
-<div class="row"><input id="alt" placeholder="ntfy topic, a long random name"><label><input type="checkbox" id="alon"> Alerts on</label><button class="chip" id="tst">Send test</button><label>Phone priority <select id="alp"><option value="3">Normal</option><option value="4">High</option><option value="5">Max (loud)</option></select></label><button class="chip" id="addr">+ Rule</button></div>
+<div class="row"><input id="alt" placeholder="ntfy topic, a long random name"><label><input type="checkbox" id="alon"> Alerts on</label><button class="chip" id="tst">Send test</button><label>Phone priority <select id="alp"><option value="3">Normal</option><option value="4">High</option><option value="5">Max (loud)</option></select></label><label title="A short sound on this computer when an alert comes, also when this tab is in the background"><input type="checkbox" id="avs"> Sound</label><label title="The alert is read out loud, also when this tab is in the background"><input type="checkbox" id="avv"> Voice</label><button class="chip" id="avt">Test sound</button><button class="chip" id="addr">+ Rule</button></div>
 <div id="alr"></div><div id="sys" class="sub"></div></details>
 <details class="box" id="hist" open><summary>Alert history (<span id="hn">0</span>)</summary>
 <div class="row"><button class="chip" id="hclr">Clear all</button></div><div id="hl"></div></details>
@@ -943,6 +943,31 @@ function histUI(){
 }
 function logA(t){$("sys").textContent=new Date().toLocaleTimeString()+"  "+t}
 const okT=t=>/^[A-Za-z0-9_-]{1,64}$/.test(t);let warned=0;
+//@voice-start
+// The sound and the spoken words of an alert. The switches are shared by every page of Tracelyt in this browser (tl.av).
+// A browser only lets a page make a sound after you have clicked on it once. So the outer page speaks (any click counts for it),
+// and when this tab was never clicked, another open Tracelyt tab that was clicked does it.
+const AV=(()=>{let W=window,AC=null,bc=null,q=[],qT=0,gap=0;try{if(top.document)W=top}catch(e){}
+const get=()=>{let o={};try{o=JSON.parse(localStorage["tl.av"])||{}}catch(e){}return{snd:o.snd!==false,voc:o.voc!==false,vol:o.vol>=.1&&o.vol<=1?+o.vol:1}};
+const put=p=>{try{localStorage["tl.av"]=JSON.stringify(Object.assign(get(),p))}catch(e){}};
+const able=()=>{try{const u=W.navigator.userActivation;return!u||u.hasBeenActive}catch(e){return true}};
+function chime(v){try{const A=W.AudioContext||W.webkitAudioContext;AC=AC||new A();if(AC.state=="suspended")AC.resume();const t=AC.currentTime+.03;
+  [[659,0],[880,.16],[1175,.32]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.5*v,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.5);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.55)})}catch(e){}}
+// words that are easy to follow when they are read out: no brackets, no thousands commas, a short pause after the coin
+const words=t=>String(t).replace(/(\d),(?=\d{3})/g,"$1").replace(/\bUSDT\b/g,"").replace(/[()\[\]"*_#|]/g," ").replace(/[·\n]+/g,". ").replace(/\s+/g," ").trim().slice(0,240);
+function tell(t,o){const sy=W.speechSynthesis;if(!sy)return;try{const u=new W.SpeechSynthesisUtterance("Tracelyt alert. "+words(t));u.lang="en-US";u.rate=.95;u.volume=o.vol;
+  const vs=sy.getVoices().filter(v=>/^en/i.test(v.lang)),v=vs.find(v=>/Google US English|Samantha|Aria|Jenny|Zira/i.test(v.name))||vs.find(v=>/^en[-_]US/i.test(v.lang))||vs[0];if(v)u.voice=v;AV._u=u;sy.speak(u)}catch(e){}}   // kept in AV._u: Chrome can drop a sentence nobody holds on to
+function flush(){qT=0;const a=q;q=[];if(!a.length)return;const o=get();if(o.snd)chime(o.vol);if(o.voc)setTimeout(()=>{a.slice(0,3).forEach(t=>tell(t,o));if(a.length>3)tell("and "+(a.length-3)+" more alerts",o)},o.snd?950:0)}
+const push=t=>{q.push(t);if(!qT)qT=setTimeout(flush,120)};
+function on(t){const o=get();if(!o.snd&&!o.voc)return;if(able()){push(t);return}
+ if(bc)bc.postMessage({t,id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)})}
+try{bc=new BroadcastChannel("tl.av");bc.onmessage=e=>{const m=e.data;if(!m||typeof m.t!="string"||!able())return;
+  setTimeout(()=>{try{if(localStorage["tl.avs"]===m.id)return;localStorage["tl.avs"]=m.id}catch(x){}push(m.t)},Math.random()*300)}}catch(e){}   // only the first of the other tabs speaks
+try{W.speechSynthesis&&W.speechSynthesis.getVoices()}catch(e){}
+return{get,put,on,able,words,test(){q=[];push("Bitcoin price crossed up through 100,000. This is a test.")}}})();
+// a clock that keeps its time in a tab that is in the background: a browser slows the normal timers of such a tab down to once a minute
+function bgEvery(ms,f){try{const u=URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),"+ms+")"],{type:"text/javascript"})),w=new Worker(u);let ok=0,t=setInterval(()=>{if(!ok)f()},ms);w.onmessage=()=>{if(!ok){ok=1;clearInterval(t)}f()};w.onerror=()=>{};return w}catch(e){return setInterval(f,ms)}}
+//@voice-end
 //@relay-start
 // ntfy.sh now refuses messages that come from another website (403 "blocked"), so the browser may not be able to send directly.
 // Try ntfy.sh first. If the browser could not send, use the Tracelyt relay (a small server that passes the message on), when one is set.
@@ -975,19 +1000,20 @@ function checkAlerts(A){
  warned=0;const now=Date.now();
  for(const r of al.rules){
   if(!r.on||!r.c.length)continue;
-  const out=[],keys=[],hits=new Set();
+  const out=[],keys=[],nw=[],hits=new Set();
   for(const c of A){
    const k=r.id+"|"+c.s;if(now-(fired[k]||0)<r.cd*6e4)continue;
    const v=[];let hit=1;   // open interest change reads the 5-minute OI history, so its period does not need to be in the table
    for(const d of r.c){const dm=NPM.has(d.m),oc=d.m=="oic",s=dm||oc?null:stats(c,d.p),x=dm?(d.m=="oip"?oiPct(c):c.dep?c.dep[d.m]:null):oc?oiChg(c,d.p):(s&&s[d.m]);if(x==null||!(d.o==">="?x>=d.v:x<=d.v)){hit=0;break}v.push(lab(d)+" "+fv(d.m,x))}
    if(!hit)continue;
    hits.add(k);const px=pr(c.k[c.k.length-1][4]/c.m);
-   if(!pend.has(k)){const id=nid();fresh.add(id);hist.unshift({id,t:now,r:r.name,c:c.s+" "+px,v:v.join(", "),s:"wait"});pend.set(k,id);toast(c.s,r.name,px)}
+   if(!pend.has(k)){const id=nid();fresh.add(id);hist.unshift({id,t:now,r:r.name,c:c.s+" "+px,v:v.join(", "),s:"wait"});pend.set(k,id);toast(c.s,r.name,px);nw.push(c.s+", price "+px)}
    keys.push(k);out.push(`${c.s} ${px}: ${v.join(", ")}`);
   }
   for(const[k,id]of pend)if(k.startsWith(r.id+"|")&&!hits.has(k)){pend.delete(k);setS(id,"fail")}
   if(!out.length||now<hold)continue;
   const ids=keys.map(k=>pend.get(k));
+  if(nw.length)AV.on(`${FUT?"Futures. ":BY?"Bybit. ":""}${r.name}. `+nw.slice(0,3).join(". ")+(nw.length>3?`. And ${nw.length-3} more coins`:""));   // only what is new: a message that is sent again to the phone is not read out again
   notify(`${r.name}: ${out.length} coin${out.length>1?"s":""}`,out.slice(0,15).join("\n")+(out.length>15?`\n+${out.length-15} more`:"")).then(why=>{const ok=!why;
    ids.forEach(id=>{setS(id,ok?"ok":"fail");const x=hist.find(y=>y.id===id);if(x){if(ok)delete x.w;else x.w=why}});
    if(ok)keys.forEach(k=>{fired[k]=Date.now();pend.delete(k)});else hold=Date.now()+6e4;
@@ -1005,7 +1031,7 @@ function alUI(){
   +r.c.map((c,j)=>`<div class="row"><select data-r="${i}" data-j="${j}" data-f="p">${opt(PER,c.p)}</select><select data-r="${i}" data-j="${j}" data-f="m">${opt(MET.concat(DEPM),c.m)}</select><select data-r="${i}" data-j="${j}" data-f="o">${opt([[">=","≥"],["<=","≤"]],c.o)}</select><input type="number" step="any" style="width:90px" data-r="${i}" data-j="${j}" data-f="v" value="${c.v}"> ${unit(c.m)}<button class="chip" data-delc="${i}.${j}">×</button></div>`).join("")
   +`<div class="row"><button class="chip" data-addc="${i}">+ Condition</button></div></div>`).join("");
 }
-$("alt").value=al.topic;$("alon").checked=al.on;$("alp").value=al.pri||5;alUI();histUI();
+$("avs").checked=AV.get().snd;$("avv").checked=AV.get().voc;$("avs").onchange=e=>AV.put({snd:e.target.checked});$("avv").onchange=e=>AV.put({voc:e.target.checked});$("avt").onclick=()=>{AV.test()};$("alt").value=al.topic;$("alon").checked=al.on;$("alp").value=al.pri||5;alUI();histUI();
 document.addEventListener("change",e=>{
  const t=e.target,f=t.dataset.f;
  if(t.id=="alt"){al.topic=t.value.trim();saveAl()}

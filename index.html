@@ -1018,7 +1018,7 @@ html.mn #st{margin-bottom:8px}
 <details class=&quot;box&quot; id=&quot;al&quot;><summary>Alerts (ntfy) <button type=&quot;button&quot; class=&quot;chip agq&quot; data-ag title=&quot;Step-by-step guide to set up alerts&quot;>❓ How to set alerts</button></summary>
 <div class=&quot;agbn&quot;><span>New to alerts? Set up phone alerts in about 2 minutes. The guide works in English, Roman Urdu and Urdu.</span><button type=&quot;button&quot; class=&quot;chip on&quot; data-ag>Start easy guide</button></div>
 <div class=&quot;sub&quot;>Alerts are checked only while this tab is open. Free ntfy.sh allows roughly 250 messages a day, so all hits of a rule in one check go into a single message.</div>
-<div class=&quot;row&quot;><input id=&quot;alt&quot; placeholder=&quot;ntfy topic, a long random name&quot;><label><input type=&quot;checkbox&quot; id=&quot;alon&quot;> Alerts on</label><button class=&quot;chip&quot; id=&quot;tst&quot;>Send test</button><label>Phone priority <select id=&quot;alp&quot;><option value=&quot;3&quot;>Normal</option><option value=&quot;4&quot;>High</option><option value=&quot;5&quot;>Max (loud)</option></select></label><button class=&quot;chip&quot; id=&quot;addr&quot;>+ Rule</button></div>
+<div class=&quot;row&quot;><input id=&quot;alt&quot; placeholder=&quot;ntfy topic, a long random name&quot;><label><input type=&quot;checkbox&quot; id=&quot;alon&quot;> Alerts on</label><button class=&quot;chip&quot; id=&quot;tst&quot;>Send test</button><label>Phone priority <select id=&quot;alp&quot;><option value=&quot;3&quot;>Normal</option><option value=&quot;4&quot;>High</option><option value=&quot;5&quot;>Max (loud)</option></select></label><label title=&quot;A short sound on this computer when an alert comes, also when this tab is in the background&quot;><input type=&quot;checkbox&quot; id=&quot;avs&quot;> Sound</label><label title=&quot;The alert is read out loud, also when this tab is in the background&quot;><input type=&quot;checkbox&quot; id=&quot;avv&quot;> Voice</label><button class=&quot;chip&quot; id=&quot;avt&quot;>Test sound</button><button class=&quot;chip&quot; id=&quot;addr&quot;>+ Rule</button></div>
 <div id=&quot;alr&quot;></div><div id=&quot;sys&quot; class=&quot;sub&quot;></div></details>
 <details class=&quot;box&quot; id=&quot;hist&quot; open><summary>Alert history (<span id=&quot;hn&quot;>0</span>)</summary>
 <div class=&quot;row&quot;><button class=&quot;chip&quot; id=&quot;hclr&quot;>Clear all</button></div><div id=&quot;hl&quot;></div></details>
@@ -1546,6 +1546,31 @@ function histUI(){
 }
 function logA(t){$(&quot;sys&quot;).textContent=new Date().toLocaleTimeString()+&quot;  &quot;+t}
 const okT=t=>/^[A-Za-z0-9_-]{1,64}$/.test(t);let warned=0;
+//@voice-start
+// The sound and the spoken words of an alert. The switches are shared by every page of Tracelyt in this browser (tl.av).
+// A browser only lets a page make a sound after you have clicked on it once. So the outer page speaks (any click counts for it),
+// and when this tab was never clicked, another open Tracelyt tab that was clicked does it.
+const AV=(()=>{let W=window,AC=null,bc=null,q=[],qT=0,gap=0;try{if(top.document)W=top}catch(e){}
+const get=()=>{let o={};try{o=JSON.parse(localStorage[&quot;tl.av&quot;])||{}}catch(e){}return{snd:o.snd!==false,voc:o.voc!==false,vol:o.vol>=.1&amp;&amp;o.vol<=1?+o.vol:1}};
+const put=p=>{try{localStorage[&quot;tl.av&quot;]=JSON.stringify(Object.assign(get(),p))}catch(e){}};
+const able=()=>{try{const u=W.navigator.userActivation;return!u||u.hasBeenActive}catch(e){return true}};
+function chime(v){try{const A=W.AudioContext||W.webkitAudioContext;AC=AC||new A();if(AC.state==&quot;suspended&quot;)AC.resume();const t=AC.currentTime+.03;
+  [[659,0],[880,.16],[1175,.32]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=&quot;sine&quot;;o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.5*v,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.5);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.55)})}catch(e){}}
+// words that are easy to follow when they are read out: no brackets, no thousands commas, a short pause after the coin
+const words=t=>String(t).replace(/(\d),(?=\d{3})/g,&quot;$1&quot;).replace(/\bUSDT\b/g,&quot;&quot;).replace(/[()\[\]&quot;*_#|]/g,&quot; &quot;).replace(/[·\n]+/g,&quot;. &quot;).replace(/\s+/g,&quot; &quot;).trim().slice(0,240);
+function tell(t,o){const sy=W.speechSynthesis;if(!sy)return;try{const u=new W.SpeechSynthesisUtterance(&quot;Tracelyt alert. &quot;+words(t));u.lang=&quot;en-US&quot;;u.rate=.95;u.volume=o.vol;
+  const vs=sy.getVoices().filter(v=>/^en/i.test(v.lang)),v=vs.find(v=>/Google US English|Samantha|Aria|Jenny|Zira/i.test(v.name))||vs.find(v=>/^en[-_]US/i.test(v.lang))||vs[0];if(v)u.voice=v;AV._u=u;sy.speak(u)}catch(e){}}   // kept in AV._u: Chrome can drop a sentence nobody holds on to
+function flush(){qT=0;const a=q;q=[];if(!a.length)return;const o=get();if(o.snd)chime(o.vol);if(o.voc)setTimeout(()=>{a.slice(0,3).forEach(t=>tell(t,o));if(a.length>3)tell(&quot;and &quot;+(a.length-3)+&quot; more alerts&quot;,o)},o.snd?950:0)}
+const push=t=>{q.push(t);if(!qT)qT=setTimeout(flush,120)};
+function on(t){const o=get();if(!o.snd&amp;&amp;!o.voc)return;if(able()){push(t);return}
+ if(bc)bc.postMessage({t,id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)})}
+try{bc=new BroadcastChannel(&quot;tl.av&quot;);bc.onmessage=e=>{const m=e.data;if(!m||typeof m.t!=&quot;string&quot;||!able())return;
+  setTimeout(()=>{try{if(localStorage[&quot;tl.avs&quot;]===m.id)return;localStorage[&quot;tl.avs&quot;]=m.id}catch(x){}push(m.t)},Math.random()*300)}}catch(e){}   // only the first of the other tabs speaks
+try{W.speechSynthesis&amp;&amp;W.speechSynthesis.getVoices()}catch(e){}
+return{get,put,on,able,words,test(){q=[];push(&quot;Bitcoin price crossed up through 100,000. This is a test.&quot;)}}})();
+// a clock that keeps its time in a tab that is in the background: a browser slows the normal timers of such a tab down to once a minute
+function bgEvery(ms,f){try{const u=URL.createObjectURL(new Blob([&quot;setInterval(()=>postMessage(0),&quot;+ms+&quot;)&quot;],{type:&quot;text/javascript&quot;})),w=new Worker(u);let ok=0,t=setInterval(()=>{if(!ok)f()},ms);w.onmessage=()=>{if(!ok){ok=1;clearInterval(t)}f()};w.onerror=()=>{};return w}catch(e){return setInterval(f,ms)}}
+//@voice-end
 //@relay-start
 // ntfy.sh now refuses messages that come from another website (403 &quot;blocked&quot;), so the browser may not be able to send directly.
 // Try ntfy.sh first. If the browser could not send, use the Tracelyt relay (a small server that passes the message on), when one is set.
@@ -1578,19 +1603,20 @@ function checkAlerts(A){
  warned=0;const now=Date.now();
  for(const r of al.rules){
   if(!r.on||!r.c.length)continue;
-  const out=[],keys=[],hits=new Set();
+  const out=[],keys=[],nw=[],hits=new Set();
   for(const c of A){
    const k=r.id+&quot;|&quot;+c.s;if(now-(fired[k]||0)<r.cd*6e4)continue;
    const v=[];let hit=1;   // open interest change reads the 5-minute OI history, so its period does not need to be in the table
    for(const d of r.c){const dm=NPM.has(d.m),oc=d.m==&quot;oic&quot;,s=dm||oc?null:stats(c,d.p),x=dm?(d.m==&quot;oip&quot;?oiPct(c):c.dep?c.dep[d.m]:null):oc?oiChg(c,d.p):(s&amp;&amp;s[d.m]);if(x==null||!(d.o==&quot;>=&quot;?x>=d.v:x<=d.v)){hit=0;break}v.push(lab(d)+&quot; &quot;+fv(d.m,x))}
    if(!hit)continue;
    hits.add(k);const px=pr(c.k[c.k.length-1][4]/c.m);
-   if(!pend.has(k)){const id=nid();fresh.add(id);hist.unshift({id,t:now,r:r.name,c:c.s+&quot; &quot;+px,v:v.join(&quot;, &quot;),s:&quot;wait&quot;});pend.set(k,id);toast(c.s,r.name,px)}
+   if(!pend.has(k)){const id=nid();fresh.add(id);hist.unshift({id,t:now,r:r.name,c:c.s+&quot; &quot;+px,v:v.join(&quot;, &quot;),s:&quot;wait&quot;});pend.set(k,id);toast(c.s,r.name,px);nw.push(c.s+&quot;, price &quot;+px)}
    keys.push(k);out.push(`${c.s} ${px}: ${v.join(&quot;, &quot;)}`);
   }
   for(const[k,id]of pend)if(k.startsWith(r.id+&quot;|&quot;)&amp;&amp;!hits.has(k)){pend.delete(k);setS(id,&quot;fail&quot;)}
   if(!out.length||now<hold)continue;
   const ids=keys.map(k=>pend.get(k));
+  if(nw.length)AV.on(`${FUT?&quot;Futures. &quot;:BY?&quot;Bybit. &quot;:&quot;&quot;}${r.name}. `+nw.slice(0,3).join(&quot;. &quot;)+(nw.length>3?`. And ${nw.length-3} more coins`:&quot;&quot;));   // only what is new: a message that is sent again to the phone is not read out again
   notify(`${r.name}: ${out.length} coin${out.length>1?&quot;s&quot;:&quot;&quot;}`,out.slice(0,15).join(&quot;\n&quot;)+(out.length>15?`\n+${out.length-15} more`:&quot;&quot;)).then(why=>{const ok=!why;
    ids.forEach(id=>{setS(id,ok?&quot;ok&quot;:&quot;fail&quot;);const x=hist.find(y=>y.id===id);if(x){if(ok)delete x.w;else x.w=why}});
    if(ok)keys.forEach(k=>{fired[k]=Date.now();pend.delete(k)});else hold=Date.now()+6e4;
@@ -1608,7 +1634,7 @@ function alUI(){
   +r.c.map((c,j)=>`<div class=&quot;row&quot;><select data-r=&quot;${i}&quot; data-j=&quot;${j}&quot; data-f=&quot;p&quot;>${opt(PER,c.p)}</select><select data-r=&quot;${i}&quot; data-j=&quot;${j}&quot; data-f=&quot;m&quot;>${opt(MET.concat(DEPM),c.m)}</select><select data-r=&quot;${i}&quot; data-j=&quot;${j}&quot; data-f=&quot;o&quot;>${opt([[&quot;>=&quot;,&quot;≥&quot;],[&quot;<=&quot;,&quot;≤&quot;]],c.o)}</select><input type=&quot;number&quot; step=&quot;any&quot; style=&quot;width:90px&quot; data-r=&quot;${i}&quot; data-j=&quot;${j}&quot; data-f=&quot;v&quot; value=&quot;${c.v}&quot;> ${unit(c.m)}<button class=&quot;chip&quot; data-delc=&quot;${i}.${j}&quot;>×</button></div>`).join(&quot;&quot;)
   +`<div class=&quot;row&quot;><button class=&quot;chip&quot; data-addc=&quot;${i}&quot;>+ Condition</button></div></div>`).join(&quot;&quot;);
 }
-$(&quot;alt&quot;).value=al.topic;$(&quot;alon&quot;).checked=al.on;$(&quot;alp&quot;).value=al.pri||5;alUI();histUI();
+$(&quot;avs&quot;).checked=AV.get().snd;$(&quot;avv&quot;).checked=AV.get().voc;$(&quot;avs&quot;).onchange=e=>AV.put({snd:e.target.checked});$(&quot;avv&quot;).onchange=e=>AV.put({voc:e.target.checked});$(&quot;avt&quot;).onclick=()=>{AV.test()};$(&quot;alt&quot;).value=al.topic;$(&quot;alon&quot;).checked=al.on;$(&quot;alp&quot;).value=al.pri||5;alUI();histUI();
 document.addEventListener(&quot;change&quot;,e=>{
  const t=e.target,f=t.dataset.f;
  if(t.id==&quot;alt&quot;){al.topic=t.value.trim();saveAl()}
@@ -6032,6 +6058,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
    <div class=&quot;sec&quot;>Where to send</div>
    <input id=&quot;al_topic&quot; type=&quot;text&quot; maxlength=&quot;64&quot; placeholder=&quot;ntfy topic, a long random name&quot; autocomplete=&quot;off&quot; spellcheck=&quot;false&quot; style=&quot;width:100%&quot;>
    <div class=&quot;opts&quot; style=&quot;margin-top:6px&quot;><button class=&quot;chip&quot; id=&quot;al_test&quot;>Send test</button><label class=&quot;chip&quot; style=&quot;cursor:pointer&quot;><input type=&quot;checkbox&quot; id=&quot;al_br&quot;> Also in this browser</label></div>
+   <div class=&quot;opts&quot; style=&quot;margin-top:6px&quot;><label class=&quot;chip&quot; style=&quot;cursor:pointer&quot; title=&quot;A short sound when an alert comes, also when this tab is in the background&quot;><input type=&quot;checkbox&quot; id=&quot;al_sn&quot;> Sound</label><label class=&quot;chip&quot; style=&quot;cursor:pointer&quot; title=&quot;The alert is read out loud, also when this tab is in the background&quot;><input type=&quot;checkbox&quot; id=&quot;al_vo&quot;> Voice</label><button class=&quot;chip&quot; id=&quot;al_vt&quot;>Test sound and voice</button></div>
    <p class=&quot;mut&quot; style=&quot;margin:10px 0 0;font-size:12px&quot;>The topic is the same one you use for the alerts on the Binance Spot page, and it is filled in if you already set it up there. The price is checked about every 5 seconds, and only while Tracelyt is open in a browser tab. A very short spike between two checks can be missed. An alert fires once, then you can arm it again.</p>
   </div>
   <div class=&quot;pop&quot; id=&quot;ip&quot;>
@@ -6224,7 +6251,8 @@ function haCalc(){const L=K.length;if(!L){HA=[];return}const key=L+&quot;|&quot;
 // the candles that are shown (the real ones, or Heikin Ashi)
 const shown=i=>(AP.ct==&quot;ha&quot;&amp;&amp;HA[i])||K[i];
 // up or down: the close against the open, or against the close before it when &quot;colour bars based on previous close&quot; is on
-const upOf=(S,i)=>{const k=S[i];return UI.pc&amp;&amp;i>0?k.c>=S[i-1].c:k.c>=k.o};
+// (hollow candles always take their colour from the close before: hollow or filled already tells open against close)
+const upOf=(S,i,v)=>{const k=S[i];return(UI.pc||AP.ct==&quot;hollow&quot;&amp;&amp;!v)&amp;&amp;i>0?k.c>=S[i-1].c:k.c>=k.o};
 function series(c,S,i0,i1,bw){const ct=AP.ct,L=S.length;
  if(isLine(ct)){const a=Math.max(0,i0-1),b=Math.min(L-1,i1+1);if(b<a)return;
   const pts=[];for(let i=a;i<=b;i++)pts.push([gx(i),gy(S[i].c)]);
@@ -6247,14 +6275,18 @@ function series(c,S,i0,i1,bw){const ct=AP.ct,L=S.length;
  const one=(xc,yh,yl,yo,yc,up)=>{if(pl){const a=B[up?0:1],b=B[up?2:3];if(yl-yh>Math.abs(yo-yc))a.push(xc,yh,yl-yh);b.push(xc-half,Math.min(yo,yc),Math.max(1,Math.abs(yo-yc)));return}
   if(ct==&quot;hilo&quot;){c.fillStyle=up?AP.up:AP.dn;R(xc-half,yh,bwD,Math.max(1,yl-yh));return}
   if(ct==&quot;bars&quot;){c.fillStyle=up?AP.up:AP.dn;R(xc,yh,1,Math.max(1,yl-yh));R(xc-tickD,yo,tickD,1);R(xc+1,yc,tickD,1);return}
-  c.fillStyle=up?AP.upW:AP.dnW;R(xc,yh,1,Math.max(1,yl-yh));
   const x0=xc-half,y0=Math.min(yo,yc),hh=Math.max(1,Math.abs(yo-yc));
-  if(ct==&quot;hollow&quot;&amp;&amp;up){c.fillStyle=AP.upB;if(bwD>=3&amp;&amp;hh>=3){R(x0,y0,bwD,1);R(x0,y0+hh-1,bwD,1);R(x0,y0+1,1,hh-2);R(x0+bwD-1,y0+1,1,hh-2)}else R(x0,y0,bwD,hh)}
-  else{if(sb&amp;&amp;bwD>=5&amp;&amp;hh>=3){c.fillStyle=up?AP.upB:AP.dnB;R(x0,y0,bwD,hh);c.fillStyle=up?AP.up:AP.dn;R(x0+1,y0+1,bwD-2,hh-2)}else{c.fillStyle=up?AP.up:AP.dn;R(x0,y0,bwD,hh)}}};
+  // hollow candles: closed above the open = only the outline (nothing inside, also no wick), closed below the open = filled. Green or red: above or below the close before
+  if(ct==&quot;hollow&quot;){const bd=bwD>=7?Math.max(1,Math.floor(SX)):1,ho=yc<yo&amp;&amp;bwD>=3&amp;&amp;hh>2*bd;c.fillStyle=up?AP.upW:AP.dnW;
+   if(!ho)R(xc,yh,1,Math.max(1,yl-yh));else{if(y0>yh)R(xc,yh,1,y0-yh);if(yl>y0+hh)R(xc,y0+hh,1,yl-y0-hh)}
+   c.fillStyle=up?AP.upB:AP.dnB;if(ho){R(x0,y0,bwD,bd);R(x0,y0+hh-bd,bwD,bd);R(x0,y0+bd,bd,hh-2*bd);R(x0+bwD-bd,y0+bd,bd,hh-2*bd)}
+   else{R(x0,y0,bwD,hh);if(sb&amp;&amp;bwD>=5&amp;&amp;hh>=3){c.fillStyle=up?AP.up:AP.dn;R(x0+1,y0+1,bwD-2,hh-2)}}return}
+  c.fillStyle=up?AP.upW:AP.dnW;R(xc,yh,1,Math.max(1,yl-yh));
+  {if(sb&amp;&amp;bwD>=5&amp;&amp;hh>=3){c.fillStyle=up?AP.upB:AP.dnB;R(x0,y0,bwD,hh);c.fillStyle=up?AP.up:AP.dn;R(x0+1,y0+1,bwD-2,hh-2)}else{c.fillStyle=up?AP.up:AP.dn;R(x0,y0,bwD,hh)}}};
  // zoomed far out (more than one candle in a pixel column): the candles of a column are joined into one (first open, highest high, lowest low, last close), so the picture stays clean and is quicker to draw
  const dense=bw*SX<1.6,BC=window.SCR?SCR.bars():null;let gx0=null,gh=0,gl=0,go=0,gc=0,gu=true;
  for(let i=i0;i<=i1;i++){const k=S[i];if(!k)continue;const xc=Math.round(gx(i)*SX),up=upOf(S,i),yh=Math.round(gy(k.h)*SY),yl=Math.round(gy(k.l)*SY),yo=Math.round(gy(k.o)*SY),yc=Math.round(gy(k.c)*SY);
-  if(dense){if(gx0===xc){gh=Math.min(gh,yh);gl=Math.max(gl,yl);gc=yc;gu=UI.pc?up:gc<=go;continue}
+  if(dense){if(gx0===xc){gh=Math.min(gh,yh);gl=Math.max(gl,yl);gc=yc;gu=UI.pc||ct==&quot;hollow&quot;?up:gc<=go;continue}
    if(gx0!==null)one(gx0,gh,gl,go,gc,gu);gx0=xc;gh=yh;gl=yl;go=yo;gc=yc;gu=up;continue}
   const bcl=BC&amp;&amp;BC(i);if(bcl){c.fillStyle=bcl;R(xc,yh,1,Math.max(1,yl-yh));if(ct==&quot;bars&quot;){R(xc-tickD,yo,tickD,1);R(xc+1,yc,tickD,1)}else R(xc-half,Math.min(yo,yc),bwD,Math.max(1,Math.abs(yo-yc)));continue}
   one(xc,yh,yl,yo,yc,up)}
@@ -6331,7 +6363,7 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
  // the volume bars: half see-through, as wide as the candles, on the pixel grid (on the price chart itself, like TradingView, or in a strip of their own)
  if(volH)vm=ez(&quot;v&quot;,0,vm)[1];G.vm=vm;
  if(volH){const vc=IND.volCols(),cu=hexA(vc[0],.42),cd=hexA(vc[1],.42),SXv=G.sx,SYv=G.sy,wv=candW(bw,SXv),hv=Math.floor((wv-1)/2),yb=Math.round(G.pe*SYv);
-  for(let i=i0;i<=i1;i++){const k=K[i],h=vm?Math.round(k.v/vm*volH*SYv):0;if(h<1)continue;c.fillStyle=upOf(K,i)?cu:cd;c.fillRect((Math.round(gx(i)*SXv)-hv)/SXv,(yb-h)/SYv,wv/SXv,h/SYv)}}
+  for(let i=i0;i<=i1;i++){const k=K[i],h=vm?Math.round(k.v/vm*volH*SYv):0;if(h<1)continue;c.fillStyle=upOf(K,i,1)?cu:cd;c.fillRect((Math.round(gx(i)*SXv)-hv)/SXv,(yb-h)/SYv,wv/SXv,h/SYv)}}
  if(volH&amp;&amp;IND.drawVol)IND.drawVol(c,i0,i1);
  if(window.SCR)SCR.back(c,i0,i1);if(window.LIQ)LIQ.draw(c);   // the liquidation heatmap lies under the candles
  // candles (clipped, so a price range set by hand never paints over the axis)
@@ -7639,6 +7671,31 @@ return{
 // You choose a line, ray, trendline, rectangle or position you drew and ask for an alert. The price of that coin is checked about every 5 seconds
 // (and on every live tick of the coin that is open). A message goes to your phone with ntfy and, if you allow it, to the browser.
 // Alerts only run while Tracelyt is open in a browser tab. They fire once, then you can arm them again. Saved in this browser (c.al).
+//@voice-start
+// The sound and the spoken words of an alert. The switches are shared by every page of Tracelyt in this browser (tl.av).
+// A browser only lets a page make a sound after you have clicked on it once. So the outer page speaks (any click counts for it),
+// and when this tab was never clicked, another open Tracelyt tab that was clicked does it.
+const AV=(()=>{let W=window,AC=null,bc=null,q=[],qT=0,gap=0;try{if(top.document)W=top}catch(e){}
+const get=()=>{let o={};try{o=JSON.parse(localStorage[&quot;tl.av&quot;])||{}}catch(e){}return{snd:o.snd!==false,voc:o.voc!==false,vol:o.vol>=.1&amp;&amp;o.vol<=1?+o.vol:1}};
+const put=p=>{try{localStorage[&quot;tl.av&quot;]=JSON.stringify(Object.assign(get(),p))}catch(e){}};
+const able=()=>{try{const u=W.navigator.userActivation;return!u||u.hasBeenActive}catch(e){return true}};
+function chime(v){try{const A=W.AudioContext||W.webkitAudioContext;AC=AC||new A();if(AC.state==&quot;suspended&quot;)AC.resume();const t=AC.currentTime+.03;
+  [[659,0],[880,.16],[1175,.32]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=&quot;sine&quot;;o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.5*v,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.5);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.55)})}catch(e){}}
+// words that are easy to follow when they are read out: no brackets, no thousands commas, a short pause after the coin
+const words=t=>String(t).replace(/(\d),(?=\d{3})/g,&quot;$1&quot;).replace(/\bUSDT\b/g,&quot;&quot;).replace(/[()\[\]&quot;*_#|]/g,&quot; &quot;).replace(/[·\n]+/g,&quot;. &quot;).replace(/\s+/g,&quot; &quot;).trim().slice(0,240);
+function tell(t,o){const sy=W.speechSynthesis;if(!sy)return;try{const u=new W.SpeechSynthesisUtterance(&quot;Tracelyt alert. &quot;+words(t));u.lang=&quot;en-US&quot;;u.rate=.95;u.volume=o.vol;
+  const vs=sy.getVoices().filter(v=>/^en/i.test(v.lang)),v=vs.find(v=>/Google US English|Samantha|Aria|Jenny|Zira/i.test(v.name))||vs.find(v=>/^en[-_]US/i.test(v.lang))||vs[0];if(v)u.voice=v;AV._u=u;sy.speak(u)}catch(e){}}   // kept in AV._u: Chrome can drop a sentence nobody holds on to
+function flush(){qT=0;const a=q;q=[];if(!a.length)return;const o=get();if(o.snd)chime(o.vol);if(o.voc)setTimeout(()=>{a.slice(0,3).forEach(t=>tell(t,o));if(a.length>3)tell(&quot;and &quot;+(a.length-3)+&quot; more alerts&quot;,o)},o.snd?950:0)}
+const push=t=>{q.push(t);if(!qT)qT=setTimeout(flush,120)};
+function on(t){const o=get();if(!o.snd&amp;&amp;!o.voc)return;if(able()){push(t);return}
+ if(bc)bc.postMessage({t,id:Date.now().toString(36)+Math.random().toString(36).slice(2,7)})}
+try{bc=new BroadcastChannel(&quot;tl.av&quot;);bc.onmessage=e=>{const m=e.data;if(!m||typeof m.t!=&quot;string&quot;||!able())return;
+  setTimeout(()=>{try{if(localStorage[&quot;tl.avs&quot;]===m.id)return;localStorage[&quot;tl.avs&quot;]=m.id}catch(x){}push(m.t)},Math.random()*300)}}catch(e){}   // only the first of the other tabs speaks
+try{W.speechSynthesis&amp;&amp;W.speechSynthesis.getVoices()}catch(e){}
+return{get,put,on,able,words,test(){q=[];push(&quot;Bitcoin price crossed up through 100,000. This is a test.&quot;)}}})();
+// a clock that keeps its time in a tab that is in the background: a browser slows the normal timers of such a tab down to once a minute
+function bgEvery(ms,f){try{const u=URL.createObjectURL(new Blob([&quot;setInterval(()=>postMessage(0),&quot;+ms+&quot;)&quot;],{type:&quot;text/javascript&quot;})),w=new Worker(u);let ok=0,t=setInterval(()=>{if(!ok)f()},ms);w.onmessage=()=>{if(!ok){ok=1;clearInterval(t)}f()};w.onerror=()=>{};return w}catch(e){return setInterval(f,ms)}}
+//@voice-end
 const AL=(()=>{
 const KN={px:&quot;Price alert&quot;,hl:&quot;Horizontal line&quot;,tl:&quot;Trendline&quot;,ray:&quot;Ray&quot;,rect:&quot;Rectangle&quot;,pos:&quot;Position&quot;};
 const MODES={px:[[&quot;up&quot;,&quot;Price goes up to it&quot;],[&quot;down&quot;,&quot;Price comes down to it&quot;]],
@@ -7710,14 +7767,14 @@ async function ntfyPost(o){let w=await ntfyPost1(o);for(const d of[3e3,8e3]){if(
 async function ntfy(title,msg){if(!OKT.test(S.topic))return&quot;no topic&quot;;
  return ntfyPost({topic:S.topic,title,message:msg,priority:5,tags:[&quot;chart_with_upwards_trend&quot;]})}
 async function fire(it,txt){
- say(txt);
+ say(txt);AV.on(txt);
  if(S.browser&amp;&amp;window.Notification&amp;&amp;Notification.permission==&quot;granted&quot;){try{new Notification(&quot;Tracelyt alert&quot;,{body:txt})}catch(e){}}
  const e=await ntfy(&quot;Tracelyt alert&quot;,txt);it.st=OKT.test(S.topic)?(e?&quot;not sent to phone (&quot;+e+&quot;)&quot;:&quot;sent to phone&quot;):&quot;no phone topic set&quot;;save();cb()}
 // ---- prices
 async function price(src,sym){if(EX.exOf(src)!=&quot;binance&quot;)return EX.price(src,sym);for(const h of HOSTS[src]){try{const r=await fetch(h+&quot;/ticker/price?symbol=&quot;+sym);if(!r.ok)continue;let j=await r.json();if(Array.isArray(j))j=j.find(x=>x.symbol==sym);const p=j&amp;&amp;+j.price;if(p>0)return p}catch(e){}}return 0}
 async function poll(){if(busy)return;const arm=S.items.filter(i=>i.on);if(!arm.length)return;busy=true;
  try{const seen=new Set();for(const it of arm){const k=it.src+it.sym;if(seen.has(k))continue;seen.add(k);const p=await price(it.src,it.sym);if(p)check(it.src,it.sym,p)}}finally{busy=false}}
-function start(){if(!timer)timer=setInterval(poll,5000);setTimeout(poll,800)}
+function start(){if(!timer)timer=bgEvery(5000,poll);setTimeout(poll,800)}
 // ---- changes made in the panel
 function find(did,src,sym){return S.items.find(i=>i.did==did&amp;&amp;i.src==src&amp;&amp;i.sym==sym)}
 function set(d,src,sym,mode){if(!d||!MODES[d.k])return&quot;This drawing cannot have an alert.&quot;;
@@ -7737,7 +7794,7 @@ async function setBrowser(on){if(on){if(!window.Notification)return&quot;This br
  S.browser=!!on;save();cb();return&quot;&quot;}
 async function test(){if(!OKT.test(S.topic))return&quot;Write your ntfy topic first.&quot;;const e=await ntfy(&quot;Tracelyt alert test&quot;,&quot;Tracelyt alert test. If you see this on your phone, alerts work.&quot;);return e?&quot;The test was not delivered (&quot;+e+&quot;). Check the topic name.&quot;:&quot;Test message sent. Look at the ntfy app on your phone.&quot;}
 // a message of a script (Script Editor): the same ways as the other alerts
-async function send(txt){say(txt);if(S.browser&amp;&amp;window.Notification&amp;&amp;Notification.permission==&quot;granted&quot;){try{new Notification(&quot;Tracelyt alert&quot;,{body:txt})}catch(e){}}return OKT.test(S.topic)?(await ntfy(&quot;Tracelyt alert&quot;,txt)||&quot;sent to phone&quot;):&quot;no phone topic set&quot;}
+async function send(txt){say(txt);AV.on(txt);if(S.browser&amp;&amp;window.Notification&amp;&amp;Notification.permission==&quot;granted&quot;){try{new Notification(&quot;Tracelyt alert&quot;,{body:txt})}catch(e){}}return OKT.test(S.topic)?(await ntfy(&quot;Tracelyt alert&quot;,txt)||&quot;sent to phone&quot;):&quot;no phone topic set&quot;}
 return{KN,MODES,send,S:()=>S,find,set,setPrice,remove,rearm,setTopic,setBrowser,test,start,tick:check,armed:()=>S.items.filter(i=>i.on).length,on:f=>{cb=f},say:f=>{say=f},poll}})();
 </script>
 <script>// Tracelyt Technical Analysis: the extra windows and panels.
@@ -11308,7 +11365,7 @@ function alRender(){const d=DR.st().sel,S=AL.S();let h=&quot;&quot;;if(alPick&am
  else h=`<div class=&quot;mut&quot;>Choose the Cursor, then click a horizontal line, trendline, ray, rectangle or position on the chart. Then set the alert here, or press the bell in the small bar.</div>`;
  if(alPut(&quot;al_sel&quot;,h)&amp;&amp;alPick&amp;&amp;$(&quot;al_m&quot;))$(&quot;al_m&quot;).value=alPick.m;
  alPut(&quot;al_list&quot;,S.items.length?S.items.map(it=>`<div class=&quot;irow ${it.on?&quot;&quot;:&quot;off&quot;}&quot;><span class=&quot;nm&quot;><button class=&quot;chip&quot; data-alg=&quot;${it.id}&quot; title=&quot;Open this coin&quot;>${esc(nm(it.sym))}${EX.isFut(it.src)?&quot;<sup>P</sup>&quot;:&quot;&quot;}${EX.exOf(it.src)!=&quot;binance&quot;?`<small class=&quot;mut&quot; style=&quot;margin-left:4px&quot;>${esc(EX.EXN[EX.exOf(it.src)])}</small>`:&quot;&quot;}</button>${esc(it.desc)}<small class=&quot;mut&quot;>${esc(modeName(it))} · ${it.on?&quot;armed&quot;:it.at?&quot;fired at &quot;+new Date(it.at).toLocaleTimeString()+&quot;, price &quot;+nf(it.px)+(it.st?&quot; · &quot;+esc(it.st):&quot;&quot;):esc(it.st||&quot;off&quot;)}</small></span>${it.on?&quot;&quot;:`<button class=&quot;chip&quot; data-alr=&quot;${it.id}&quot;>Arm again</button>`}<button class=&quot;chip ic&quot; data-alx=&quot;${it.id}&quot; title=&quot;Remove this alert&quot;>${XI}</button></div>`).join(&quot;&quot;):`<div class=&quot;mut&quot;>No alerts yet.</div>`);
- if(document.activeElement!==$(&quot;al_topic&quot;))$(&quot;al_topic&quot;).value=S.topic;$(&quot;al_br&quot;).checked=!!S.browser}
+ if(document.activeElement!==$(&quot;al_topic&quot;))$(&quot;al_topic&quot;).value=S.topic;$(&quot;al_br&quot;).checked=!!S.browser;const av=AV.get();$(&quot;al_sn&quot;).checked=av.snd;$(&quot;al_vo&quot;).checked=av.voc}
 function alBadge(){const n=AL.armed();$(&quot;alb&quot;).innerHTML=&quot;Alerts&quot;+(n?`<span class=&quot;badge&quot;>${n}</span>`:&quot;&quot;)}
 function showPop(id){closePops();$(id).classList.add(&quot;on&quot;)}
 AL.on(()=>{alBadge();if($(&quot;alp&quot;).classList.contains(&quot;on&quot;))alRender();drUI(true);paint()});AL.say(m=>toast(m,15000));
@@ -11393,6 +11450,7 @@ $(&quot;gdt&quot;).addEventListener(&quot;keydown&quot;,e=>e.stopPropagation());
 // the time left on the candle: repaint once a second
 setInterval(()=>{if(K.length&amp;&amp;!document.hidden&amp;&amp;!K[K.length-1].x)paint()},1000);
 
+$(&quot;al_sn&quot;).addEventListener(&quot;change&quot;,e=>AV.put({snd:e.target.checked}));$(&quot;al_vo&quot;).addEventListener(&quot;change&quot;,e=>AV.put({voc:e.target.checked}));$(&quot;al_vt&quot;).onclick=()=>{const o=AV.get();if(!o.snd&amp;&amp;!o.voc)toast(&quot;Sound and voice are both off.&quot;);else AV.test()};
 $(&quot;al_br&quot;).addEventListener(&quot;change&quot;,async e=>{const m=await AL.setBrowser(e.target.checked);if(m)toast(m,8000);alRender()});
 // ---------- a picture of the chart ----------
 function shotCanvas(){const dpr=G.dpr,W=G.W,H=G.H,HEAD=36,HD=Math.round(HEAD*dpr),tmp=document.createElement(&quot;canvas&quot;);tmp.width=G.dw;tmp.height=G.dh;
