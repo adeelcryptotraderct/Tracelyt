@@ -428,6 +428,30 @@ html:not(.noanim) :where(#pb.on,#rpb.on,#fvb.on,#rp.on,.mdl.on){animation:tlfd .
 html:not(.noanim) .mdl.on .mbx{animation:tlin .18s ease-out}
 html:not(.noanim) .toast{animation:tlsl .22s ease-out}
 html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm button,#fly button.fli,.mbx .mt button,#zb button,input,select){transition:background-color .12s,border-color .12s,color .12s,box-shadow .12s}
+/* the Orderbook tab (chart-ob.js) */
+#rpc.bk{overflow:hidden;padding:0;display:flex;flex-direction:column}
+#obkh{flex:none;position:relative;padding:9px 12px 7px;border-bottom:1px solid var(--line)}
+#obkh .r1{display:flex;gap:7px;align-items:center}
+#obkh button{font:inherit;cursor:pointer}
+#obkh .sg{display:flex;background:#0a1024;border-radius:8px;padding:2px;margin-right:auto}
+#obkh .sg button{border:0;background:none;color:var(--mut);padding:4px 10px;border-radius:6px}#obkh .sg button.on{background:#26335f;color:#fff}
+#obkh select,#obkh .u{background:#17213f;border:1px solid transparent;border-radius:8px;color:#c4cee9;padding:4px 8px;font-size:12px;max-width:112px}
+#obkh .u:hover,#obkh select:hover{border-color:#34447f}
+#obkh .r2{display:flex;align-items:center;gap:8px;width:100%;margin-top:7px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:#ffffff05;color:var(--mut);text-align:left}
+#obkh .r2:hover{border-color:#34447f}#obkh .r2 b{color:var(--tx);font-weight:600}#obkh .r2 svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5}
+#obkd{display:flex;gap:4px}#obkd i,#obkp i,#obkt i{width:8px;height:8px;border-radius:50%;flex:none}#obkn{margin-left:auto;font-size:11px}
+#obkp{display:none;position:absolute;left:12px;right:12px;top:calc(100% - 3px);z-index:9;padding:8px;background:var(--pn);border:1px solid var(--line2);border-radius:10px;box-shadow:var(--sh)}#obkp.on{display:block}
+#obkp .ph{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;color:var(--mut);font-size:11.5px}#obkp .ph b{font-weight:600}#obkp .ph button{background:none;border:0;color:#ffb27a;padding:2px 0}
+#obkp label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;cursor:pointer}#obkp label:hover{background:#ffffff0a}#obkp input{accent-color:#ff8a2a;margin:0}
+#obkp em{margin-left:auto;font-style:normal;font-size:11px;color:var(--mut)}#obkp em.ok{color:var(--up)}
+#obkc{flex:1;min-height:0;position:relative;overflow:hidden}#obkc canvas{display:block}
+#obkt{display:none;position:absolute;left:12px;width:190px;z-index:5;pointer-events:none;padding:8px 10px;background:#0c1330f5;border:1px solid var(--line2);border-radius:9px;box-shadow:var(--sh);font-size:12px}#obkt.on{display:block}
+#obkt div{display:flex;align-items:center;gap:7px;padding:2px 0;color:var(--mut)}#obkt div>b{margin-left:auto;color:var(--tx);font-weight:600}#obkt .th>b{margin:0;font-size:13px}#obkt .th b.up{color:var(--up)}#obkt .th b.dn{color:var(--dn)}#obkt .th span{margin-left:auto}#obkt .tt{border-top:1px solid var(--line);margin-top:4px;padding-top:5px}
+#obkl{position:absolute;left:0;height:0;border-top:1px dashed;pointer-events:none;z-index:2}
+#obb{position:absolute;top:9px;right:50px}
+@media(max-width:760px){#obb{display:none}#obkh button,#obkh select{min-height:34px}#obkp label{padding:10px 8px}}
+@media(min-width:761px){html:not(.big) #obb{top:5px}}
+@media(min-width:761px) and (max-width:1440px),(min-width:761px) and (max-height:720px){html:not(.big) #obb{top:4px;right:46px}}
 </style>
 </head>
 <body>
@@ -441,7 +465,8 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
  <button class="chip ic" id="mib" type="button" title="Indicators" aria-label="Indicators"><svg viewBox="0 0 20 20"><path d="M2.5 13.5l4-5 3.5 3 4-6 3.5 4"/><path d="M2.5 17h15"/></svg></button>
  <button class="chip ic" id="dwb" type="button" title="Drawing tools" aria-label="Drawing tools"><svg viewBox="0 0 20 20"><path d="M3.500 16.500l.9-3.900 8.700-8.700a1.700 1.700 0 012.400 0l.6.6a1.700 1.700 0 010 2.400l-8.700 8.700z"/><path d="M11.400 5.600l3 3"/></svg></button>
  <button class="chip ic" id="mmb" type="button" title="More: tools, alerts, compare, replay, picture, settings and the range bar" aria-label="More"><svg viewBox="0 0 20 20"><circle cx="4.5" cy="10" r="1.3"/><circle cx="10" cy="10" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/></svg></button>
- <button class="chip ic" id="rpt" title="Favourites and side panel: your watchlist, the objects on the chart and coin details" aria-label="Favourites and side panel"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M12.5 4v12"/></svg></button>
+ <button class="chip" id="obb" title="Orderbook: the orders of several exchanges added together, next to the chart">Orderbook</button>
+ <button class="chip ic" id="rpt" title="Favourites and side panel: the orderbook, your watchlist, the objects on the chart and coin details" aria-label="Favourites and side panel"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M12.5 4v12"/></svg></button>
  <div class="grp" id="acts">
   <button class="chip ic" id="un" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 20 20"><path d="M7 4L3.5 7.5 7 11M3.5 7.5H12a4 4 0 010 8H8"/></svg></button>
   <button class="chip ic" id="re" title="Redo (Ctrl+Y)" aria-label="Redo"><svg viewBox="0 0 20 20"><path d="M13 4l3.5 3.5L13 11M16.5 7.5H8a4 4 0 000 8h4"/></svg></button>
@@ -513,7 +538,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
  <div id="rg"><button class="chip" id="scb" title="Write your own indicator or strategy, or paste one written in Pine Script">{ } Script Editor</button><button class="chip" data-rg="1D" title="Last day (5 minute candles)">1D</button><button class="chip" data-rg="5D" title="Last 5 days (30 minute candles)">5D</button><button class="chip" data-rg="1M" title="Last month (2 hour candles)">1M</button><button class="chip" data-rg="3M" title="Last 3 months (6 hour candles)">3M</button><button class="chip" data-rg="6M" title="Last 6 months (12 hour candles)">6M</button><button class="chip" data-rg="YTD" title="This year so far (daily candles)">YTD</button><button class="chip" data-rg="1Y" title="Last year (daily candles)">1Y</button><button class="chip" data-rg="5Y" title="Last 5 years (weekly candles)">5Y</button><button class="chip" data-rg="All" title="All the history (monthly candles)">All</button>
   <span class="gt"><span id="live"><i></i><span id="lt">connecting</span></span><span class="sc" id="sc"><button class="chip" data-sc="pct" title="Percent scale: 0% is the first candle on the screen">%</button><button class="chip" data-sc="log" title="Logarithmic price scale">log</button><button class="chip" data-sc="auto" title="Auto scale: the price scale fits the candles on the screen">auto</button></span><label for="gdt">Go to</label><input type="date" id="gdt" title="Pick a date and the chart jumps there"></span></div>
  </div>
- <div id="rp"><div class="tabs"><button data-rt="wl">Watchlist</button><button data-rt="ob">Objects</button><button data-rt="dt">Details</button></div><div id="rpc"></div></div>
+ <div id="rp"><div class="tabs"><button data-rt="bk">Orderbook</button><button data-rt="wl">Watchlist</button><button data-rt="ob">Objects</button><button data-rt="dt">Details</button></div><div id="rpc"></div></div>
 </div>
 <div id="fly"></div>
 <div class="mdl" id="mdl"><div class="mbx" id="mbx"></div></div>
@@ -2362,7 +2387,7 @@ function stInput(e){
  else if(i.dataset.ap&&HEXC.test(i.value)){AP[i.dataset.ap]=i.value;apApply(1)}}
 
 // ================= side panel =================
-let RPS=ST("c.rps",{open:false,tab:"wl"});if(!RPS||typeof RPS!="object")RPS={open:false,tab:"wl"};if(!["wl","ob","dt"].includes(RPS.tab))RPS.tab="wl";if(PANE)RPS.open=false;
+let RPS=ST("c.rps",{open:false,tab:"wl"});if(!RPS||typeof RPS!="object")RPS={open:false,tab:"wl"};if(!["bk","wl","ob","dt"].includes(RPS.tab))RPS.tab="wl";if(PANE)RPS.open=false;
 const DEFWL=["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","DOGEUSDT"];
 let WL=[];
 const saveWL=()=>SV("c.wl",WL);
@@ -2379,9 +2404,9 @@ function wlAddCur(){
 function rpFav(){if(innerWidth>760)return;let deep=false;try{deep=!!sessionStorage["c.deep"];sessionStorage.removeItem("c.deep")}catch(e){}if(deep)return;RPS.open=true;RPS.tab="wl";rpShow()}
 function rpShow(){const p=$("rp");p.classList.toggle("on",!!RPS.open);$("rpt").classList.toggle("on",!!RPS.open);
  document.querySelectorAll("#rp [data-rt]").forEach(b=>b.classList.toggle("on",b.dataset.rt==RPS.tab));
- if(RPS.open){rpRender();if(RPS.tab=="wl")wlFetch();else if(RPS.tab=="dt")dtFetch()}
+ OBK.show();if(RPS.open){rpRender();if(RPS.tab=="wl")wlFetch();else if(RPS.tab=="dt")dtFetch()}
  wlLiveSync();setTimeout(size,30)}
-function rpRender(){if(!RPS.open)return;if(RPS.tab=="wl")rpWlFrame();else if(RPS.tab=="ob")rpOb();else rpDt()}
+function rpRender(){if(!RPS.open||RPS.tab=="bk")return;if(RPS.tab=="wl")rpWlFrame();else if(RPS.tab=="ob")rpOb();else rpDt()}
 function rpWlFrame(){const c=$("rpc");
  if(!$("wll")){c.innerHTML=`<div class="wt"><span id="wtn">My list</span><button type="button" data-wla="find" title="Add a coin to the list" aria-label="Add a coin to the list"><svg viewBox="0 0 18 18"><path d="M9 3.500v11M3.500 9h11"/></svg></button><button type="button" id="wtm" data-wla="menu" title="More" aria-label="More" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.300"/><circle cx="9" cy="9" r="1.300"/><circle cx="14" cy="9" r="1.300"/></svg></button><div id="wtp" role="menu"></div></div><div class="wa" id="wsb" style="display:none"><input type="text" id="wla" maxlength="24" placeholder="Section name" aria-label="Section name" autocomplete="off" spellcheck="false"><button class="chip" data-wla="sec">Add</button></div><div id="wll"></div>`;wlDragInit($("wll"))}
  rpWl()}
@@ -2904,8 +2929,124 @@ const CPK=(()=>{
  document.addEventListener("keydown",e=>{if(e.key=="Escape"&&S&&EL&&EL.classList.contains("on")){close();e.preventDefault();e.stopPropagation()}},true);
  addEventListener("resize",close);
  return{open,list,close,pal:PALC,isOpen:()=>!!(EL&&EL.classList.contains("on"))}})();
-Object.assign(window,{wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpSet,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+Object.assign(window,{RPS,rpShow,wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpSet,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
 })();
+</script>
+<script>// The Orderbook tab of the side panel: the books of several exchanges added together, next to the chart.
+// All the work (connections, adding up, grouping) is done in a worker (chart-obw.js); this file only draws what it sends, up to 5 times a second, and waits while the chart is being moved.
+const OBK=(()=>{"use strict";
+const EXL=[["bn","Binance","#f0b90b",0],["by","Bybit","#4cc2ff",0],["ok","OKX","#b794f6",0],["cb","Coinbase","#ff8fbf",0],["bg","Bitget","#19d3c5",0],["kr","Kraken","#ff8a3d",0],["bt","Bitstamp","#a3e635",0],["bf","Binance","#f0b90b",1],["yf","Bybit","#4cc2ff",1]];
+const DEF={bn:1,by:1,ok:1,cb:1,bg:0,kr:0,bt:0,bf:1,yf:1};
+let S=ST("c.obk",{});if(!S||typeof S!="object"||Array.isArray(S))S={};S.on=Object.assign({},DEF,S.on&&typeof S.on=="object"?S.on:{});S.unit=S.unit=="usd"?"usd":"coin";S.wall=S.wall===0?0:1;S.tot=S.tot===0?0:1;if(!S.sk||typeof S.sk!="object"||Array.isArray(S.sk))S.sk={};
+const save=()=>{const k=Object.keys(S.sk);while(k.length>40)delete S.sk[k.shift()];SV("c.obk",S)};
+const $=id=>document.getElementById(id);
+let W=null,D=null,ov=null,key="",hv=null,hy=0,pt=0,raf=0,hidAt=0,sent="",t0=0,RO=null,sig="";
+const chartFut=()=>sel.src=="fut"||/:fut$/.test(sel.src);
+const fut=()=>ov&&ov.k==sel.src+sel.sym?ov.v:chartFut();
+// the coin of the chart: BTCUSDT is BTC. A contract like 1000PEPEUSDT stands for 1000 PEPE: the book is read per coin and shown in the prices of the chart
+function coin(){if(sel.src=="idx")return null;const m=/^([A-Z0-9]{1,18}?)(USDT|USDC|FDUSD|USD)$/.exec(sel.sym);if(!m)return null;let b=m[1],f=1;
+ if(chartFut()){const p=/^(1000000|10000|1000|1M)(?=[A-Z])/.exec(b)||/(1000)$/.exec(b);if(p&&b.length>p[1].length){b=b.replace(p[1],"");f=p[1]=="1M"?1e6:+p[1]}}
+ return{b,f}}
+const on=()=>{const o={},f=fut()?1:0;for(const e of EXL)if(e[3]==f&&S.on[e[0]])o[e[0]]=1;return o};
+const isOpen=()=>!PANE&&RPS.open&&RPS.tab=="bk";
+const want=()=>isOpen()&&VIS&&!!coin()&&!(hidAt&&Date.now()-hidAt>6e4);
+const RH=()=>innerWidth<=760?22:20,HD=22,MID=74;
+function rows(){const b=$("obkc");return b&&b.clientHeight?Math.max(4,Math.min(60,Math.floor((b.clientHeight-HD-MID-4)/2/RH()))):15}
+function start(){try{const u=URL.createObjectURL(new Blob([$("obwsrc").textContent],{type:"text/javascript"}));W=new Worker(u);setTimeout(()=>URL.revokeObjectURL(u),5e3);W.onmessage=e=>got(e.data);W.onerror=e=>{console.error("orderbook",e.message)}}catch(e){W=null}}
+function stop(){if(W){W.terminate();W=null}sent=""}
+function sync(){
+ if(PANE)return;const o=isOpen();$("obb").classList.toggle("on",o);if(!o){stop();line(null);return}
+ const c=coin(),k=sel.src+sel.sym+(fut()?1:0);if(k!==key){key=k;D=null;hv=null;t0=Date.now();line(null);tip();head();draw()}
+ if(!want()){stop();if(!c)draw();return}
+ const m={base:c.b,on:on(),n:rows(),sk:Math.round((+S.sk[skk()]||0)/c.f),unit:S.unit,run:1},j=JSON.stringify(m);if(j===sent&&W)return;
+ if(!W)start();sent=j;if(W)W.postMessage(m)}
+const skk=()=>{const c=coin();return c?c.b+(fut()?"f":"s"):""};
+function got(d){const c=coin();if(!c||d.base!==c.b)return;if(d.err){console.error("orderbook",d.err);return}
+ if(!d.A&&D&&D.A&&Date.now()-D.at<4000){D.st=d.st;return}   // a short break in the connection: the last book stays for a moment
+ d.at=Date.now();D=d;stat();ask()}
+// while the chart is being moved or zoomed the orderbook waits (at most 0.7 s), so it never costs the chart a frame
+function ask(){if(raf||pt)return;const go=n=>{pt=0;if(MOV&&n<7){pt=setTimeout(go,100,n+1);return}raf=requestAnimationFrame(()=>{raf=0;draw();tip()})};go(0)}
+// ---- the frame around the canvas
+function frame(){const c=$("rpc");if($("obkc"))return;
+ c.innerHTML=`<div id="obkh"><div class="r1"><div class="sg" role="group" aria-label="Market"><button type="button" data-bk="spot">Spot</button><button type="button" data-bk="fut">Futures</button></div><select id="obks" title="Price step: how many dollars one row covers" aria-label="Price step"></select><button type="button" class="u" data-bk="unit" title="Show the size in coins or in dollars"></button></div>
+ <button type="button" class="r2" data-bk="pop" aria-haspopup="true" aria-expanded="false" title="Choose the exchanges that are added together"><b>Aggregated</b><span id="obkd"></span><span id="obkn"></span><svg viewBox="0 0 12 12"><path d="M3 4.500l3 3 3-3"/></svg></button><div id="obkp"></div></div><div id="obkc"><canvas></canvas><div id="obkt"></div></div>`;
+ const b=$("obkc"),cv2=b.firstChild;
+ cv2.addEventListener("pointermove",e=>{const r=cv2.getBoundingClientRect();hy=e.clientY-r.top;hov()});cv2.addEventListener("pointerdown",e=>{const r=cv2.getBoundingClientRect();hy=e.clientY-r.top;hov()});
+ cv2.addEventListener("pointerleave",()=>{hv=null;tip();draw()});
+ $("obkh").addEventListener("click",click);$("obks").addEventListener("change",e=>{const v=+e.target.value;if(v)S.sk[skk()]=v;else delete S.sk[skk()];save();e.target.blur();sync()});
+ $("obkp").addEventListener("change",e=>{const i=e.target;if(i.dataset.ex){S.on[i.dataset.ex]=i.checked?1:0;if(!Object.keys(on()).length){S.on[i.dataset.ex]=1;i.checked=true;toast("At least one exchange has to stay on.")}}else if(i.dataset.op)S[i.dataset.op]=i.checked?1:0;save();sent="";head();sync();draw()});
+ if(window.ResizeObserver){if(RO)RO.disconnect();RO=new ResizeObserver(()=>{if(!$("obkc"))return;draw();sync()});RO.observe(b)}
+ sig="";head()}
+function click(e){const b=e.target.closest("[data-bk]");if(!b)return;const k=b.dataset.bk;
+ if(k=="spot"||k=="fut"){ov={k:sel.src+sel.sym,v:k=="fut"};pop(false);sync()}
+ else if(k=="unit"){S.unit=S.unit=="usd"?"coin":"usd";D&&(D.A=null);save();head();sync()}
+ else if(k=="pop")pop(!$("obkp").classList.contains("on"));
+ else if(k=="all"){for(const x of EXL)if(x[3]==(fut()?1:0))S.on[x[0]]=1;save();sent="";head();sync()}
+ e.stopPropagation()}
+function pop(v){const p=$("obkp");if(!p)return;p.classList.toggle("on",v);document.querySelector("#obkh .r2").setAttribute("aria-expanded",v);if(v)head()}
+const ST_T={live:"live",conn:"connecting",limit:"waiting",retry:"reconnecting",blocked:"not reachable",nopair:"coin not listed",far:"left out: other price",off:"off"};
+function head(){if(!$("obkh"))return;const f=fut(),c=coin();
+ document.querySelectorAll("#obkh .sg button").forEach(b=>{const o=(b.dataset.bk=="fut")==f;b.classList.toggle("on",o);b.setAttribute("aria-pressed",o)});
+ $("obkh").style.display=c?"":"none";document.querySelector("#obkh .u").textContent=S.unit=="usd"?"USD":c?c.b.slice(0,7):"";
+ if($("obkp").classList.contains("on"))$("obkp").innerHTML=`<div class="ph"><b>Added together</b><button type="button" data-bk="all">Turn all on</button></div>`+EXL.filter(e=>e[3]==(f?1:0)).map(e=>`<label><input type="checkbox" data-ex="${e[0]}"${S.on[e[0]]?" checked":""}><i style="background:${e[2]}"></i><span>${e[1]}</span><em data-st="${e[0]}"></em></label>`).join("")+`<div class="ph"><b>Show</b></div><label><input type="checkbox" data-op="wall"${S.wall?" checked":""}><span>Mark big orders (Wall)</span></label><label><input type="checkbox" data-op="tot"${S.tot?" checked":""}><span>Shade the running total</span></label>`;
+ stat()}
+function stat(){if(!$("obkd"))return;const o=on(),st=D&&D.st||{};
+ const h=EXL.filter(e=>o[e[0]]).map(e=>`<i style="background:${e[2]};opacity:${st[e[0]]=="live"?1:.28}" title="${e[1]}: ${ST_T[st[e[0]]]||"connecting"}"></i>`).join("");if($("obkd")._h!==h)$("obkd").innerHTML=$("obkd")._h=h;
+ const n=Object.keys(o).length,l=Object.keys(o).filter(k=>st[k]=="live").length,t=l+" of "+n+" live";if($("obkn").textContent!==t)$("obkn").textContent=t;
+ document.querySelectorAll("#obkp [data-st]").forEach(e=>{const k=e.dataset.st,t=o[k]?ST_T[st[k]]||"connecting":"";if(e.textContent!==t)e.textContent=t;e.className=st[k]=="live"&&o[k]?"ok":""});
+ const s=$("obks");if(D&&D.steps&&document.activeElement!==s){const f=coin().f,cur=+S.sk[skk()]||0,g=D.steps.filter(v=>v>=D.sk/60&&v<=D.sk*60||v*f==cur),q=skk()+g.join()+cur+(D.auto?D.sk:"")+f;if(q!==sig){sig=q;const tx=v=>String(+(v*f/1e8).toPrecision(6));s.innerHTML=`<option value="0">Auto${D.auto?" ("+tx(D.sk)+")":""}</option>`+g.map(v=>`<option value="${v*f}">${tx(v)}</option>`).join("");s.value=String(g.some(v=>v*f==cur)?cur:0)}}}
+// ---- drawing
+const UPC="47,209,139",DNC="255,92,108";
+const fq=v=>{const a=Math.abs(v),u=S.unit=="usd";return a>=1e9?(v/1e9).toFixed(2)+"B":a>=1e6?(v/1e6).toFixed(a>=1e8?0:a>=1e7?1:2)+"M":a>=1e4?(v/1e3).toFixed(a>=1e5?0:1)+"K":a>=100||u?v.toFixed(0):a>=10?v.toFixed(1):a>=.01?v.toFixed(2):a>0?v.toFixed(4):"0"};
+const cf=()=>{const c=coin();return c?c.f:1};
+const sz=v=>S.unit=="usd"?v:v/cf();
+function pr(v,d){const f=cf(),e=Math.max(0,d-Math.round(Math.log10(f)));return nfmt(e,e).format(v*f)}
+function walls(R,med){if(!S.wall||R.length<8||!(med>0))return{};const o={};R.map((r,i)=>[r[1],i]).filter(x=>x[0]>=2.2*med).sort((a,b)=>b[0]-a[0]).slice(0,3).forEach(x=>{o[x[1]]=x[0]/med});return o}
+let LY=null;
+function draw(){const b=$("obkc");if(!b||!isOpen())return;const cvs=b.firstChild,w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;
+ const d=window.devicePixelRatio||1,pw=Math.round(w*d),ph=Math.round(h*d);if(cvs.width!=pw||cvs.height!=ph){cvs.width=pw;cvs.height=ph;cvs.style.width=w+"px";cvs.style.height=h+"px"}
+ const x=cvs.getContext("2d");x.setTransform(pw/w,0,0,ph/h,0,0);x.clearRect(0,0,w,h);x.textBaseline="middle";const F="system-ui,-apple-system,'Segoe UI',sans-serif",big=w>300,R=RH();
+ const say=(a,b2)=>{LY=null;x.textAlign="center";x.fillStyle="#c4cee9";x.font="600 13px "+F;x.fillText(a,w/2,h*.42);if(b2){x.fillStyle="#8793b4";x.font="12px "+F;let l="",y=h*.42+22;for(const q of b2.split(" ")){if(x.measureText(l+q).width>w-50){x.fillText(l,w/2,y);y+=17;l=""}l+=q+" "}x.fillText(l,w/2,y)}};
+ const c=coin();if(!c){say("No orderbook for this one","The orderbook works for coins priced in dollars, like BTCUSDT.");return}
+ if(!D||!D.A||!D.A.length||!D.B.length){const st=D&&D.st?Object.values(D.st):[];
+  if(st.length&&st.every(s=>s=="nopair"||s=="blocked"||s=="far"))say(st.every(s=>s=="nopair")?"No "+(fut()?"futures":"spot")+" market found":"The exchanges cannot be reached",st.every(s=>s=="nopair")?"None of the exchanges you turned on lists "+c.b+" here. Try "+(fut()?"Spot":"Futures")+".":"Check your internet, or turn on another exchange.");
+  else say("Loading the orderbook…",Date.now()-t0>12e3?"This takes longer than usual. It keeps trying by itself.":"");return}
+ const n=Math.floor((h-HD-MID-4)/2/R),A=D.A.slice(0,n),B=D.B.slice(0,n),top=HD+n*R,all=A.concat(B),srt=all.map(r=>r[1]).filter(v=>v>0).sort((p,q)=>p-q),med=srt[srt.length>>1]||0,mx=srt[srt.length-1]||1,mc=Math.max(A[A.length-1][2],B[B.length-1][2])||1;
+ const xT=w-12,xS=w-(big?74:62),xW=big?80:72;LY={n,top,R,A,B,w};
+ x.font="11px "+F;x.fillStyle="#8793b4";x.textAlign="left";x.fillText("Price",14,HD/2);x.textAlign="right";x.fillText("Size",xS,HD/2);x.fillText("Total",xT,HD/2);
+ for(const s of[0,1]){const Q=s?B:A,C=s?UPC:DNC,wl=walls(Q,med);
+  if(S.tot){x.fillStyle="rgba("+C+",.075)";for(let i=0;i<Q.length;i++){const y=s?top+MID+i*R:top-(i+1)*R,l=w*Q[i][2]/mc;x.fillRect(w-l,y,l,R)}}
+  for(let i=0;i<Q.length;i++){const r=Q[i],y=s?top+MID+i*R:top-(i+1)*R,my=y+R/2+.5,wa=wl[i],l=w*.54*Math.min(1,r[1]/mx);
+   if(hv&&hv.s==s&&hv.i==i){x.fillStyle="rgba(255,255,255,.08)";x.fillRect(0,y,w,R)}
+   if(l>.5){x.fillStyle="rgba("+C+","+(wa?.52:.26)+")";x.beginPath();x.roundRect?x.roundRect(w-l,y+2,l,R-4,[4,0,0,4]):x.rect(w-l,y+2,l,R-4);x.fill()}
+   if(wa){x.fillStyle="#ffc247";x.fillRect(0,y+2,3,R-4)}
+   x.textAlign="left";x.font=(wa||!i?"700 ":"500 ")+"12px "+F;x.fillStyle=s?"#5fe0a8":"#ff8792";x.fillText(pr(r[0],D.dec),14,my);
+   if(wa&&w>285){const t="Wall "+wa.toFixed(1)+"x";x.font="600 10px "+F;const tw=x.measureText(t).width+10,px=Math.max(xW,14+PW+8);if(px+tw<xS-34){x.fillStyle="#ffc247";x.beginPath();x.roundRect?x.roundRect(px,y+3,tw,R-6,4):x.rect(px,y+3,tw,R-6);x.fill();x.fillStyle="#1a1200";x.fillText(t,px+5,my)}}
+   x.textAlign="right";x.font=(wa?"700 ":"500 ")+"12px "+F;x.fillStyle=r[1]>0?"#fff":"#5a678d";x.fillText(r[1]>0?fq(sz(r[1])):"–",xS,my);x.font="12px "+F;x.fillStyle="#a9b5d6";x.fillText(fq(sz(r[2])),xT,my)}}
+ x.font="500 12px "+F;PW=Math.max(x.measureText(pr(A[A.length-1][0],D.dec)).width,x.measureText(pr(B[0][0],D.dec)).width);
+ // the card in the middle: the last trade, the spread and which side is heavier
+ const y=top+5,H=MID-10,p=D.tr?D.tr.p:(D.bb+D.ba)/2,sp=D.ba-D.bb,pb=D.bs/(D.bs+D.as||1)*100;
+ x.fillStyle="#18234a";x.beginPath();x.roundRect?x.roundRect(8,y,w-16,H,10):x.rect(8,y,w-16,H);x.fill();
+ x.textAlign="left";x.font="700 19px "+F;x.fillStyle=D.tr?(D.tr.s=="buy"?"#2fd18b":"#ff6b79"):"#fff";const pt2=pr(p,Math.max(D.pd,D.dec));x.fillText(pt2,20,y+19);const u=x.measureText(pt2).width;
+ x.textAlign="right";x.font="11px "+F;x.fillStyle="#8793b4";const stx=sp>=0?"Spread "+pr(sp,D.pd):"Exchanges differ "+pr(-sp,D.pd);if(x.measureText(stx).width<w-52-u)x.fillText(stx,w-20,y+20);
+ const bw=w-40,l=Math.max(4,Math.min(bw-7,bw*pb/100-1.5));x.fillStyle="#2fd18b";x.fillRect(20,y+36,l,5);x.fillStyle="#ff5c6c";x.fillRect(23+l,y+36,bw-l-3,5);
+ x.textAlign="left";x.fillStyle="#2fd18b";x.fillText("Bids "+pb.toFixed(0)+"%",20,y+53);x.textAlign="right";x.fillStyle="#ff6b79";x.fillText("Asks "+(100-Math.round(pb))+"%",w-20,y+53)}
+let PW=46;
+// ---- the mouse on a row: the share of every exchange, and a line on the chart at that price
+function hov(){let q=null;if(LY){const{n,top,R}=LY;if(hy>=HD&&hy<top)q={s:0,i:Math.floor((top-hy)/R)};else if(hy>=top+MID)q={s:1,i:Math.floor((hy-top-MID)/R)};if(q&&!(q.s?LY.B:LY.A)[q.i])q=null}
+ if((q&&hv&&q.s==hv.s&&q.i==hv.i)||(!q&&!hv))return;hv=q;draw();tip()}
+function tip(){const t=$("obkt");if(!t)return;const r=hv&&LY&&(hv.s?LY.B:LY.A)[hv.i];if(!r||!D||!D.ids){t.classList.remove("on");line(null);return}
+ const md=(D.bb+D.ba)/2,ex=D.ids.map((id,i)=>[EXL.find(e=>e[0]==id),r[3][i]]).sort((a,b)=>b[1]-a[1]),un=S.unit=="usd"?"$":"";
+ t.innerHTML=`<div class="th"><b class="${hv.s?"up":"dn"}">${pr(r[0],D.dec)}</b><span>${r[0]>=md?"+":"-"}${Math.abs((r[0]/md-1)*100).toFixed(2)}%</span></div>`+ex.map(([e,v])=>`<div><i style="background:${e[2]}"></i>${e[1]}<b>${v<0?"no data here":un+fq(sz(v))}</b></div>`).join("")+`<div class="tt">Up to here<b>${un}${fq(sz(r[2]))}</b></div>`;
+ t.classList.add("on");const H=t.parentNode.clientHeight,y=hv.s?LY.top+MID+hv.i*LY.R:LY.top-(hv.i+1)*LY.R,th=t.offsetHeight;t.style.top=Math.max(4,y+LY.R+4+th>H?y-th-4:y+LY.R+4)+"px";line(r[0]*cf(),hv.s)}
+function line(p,s){let l=$("obkl");if(p==null||!K.length||MS.msg){if(l)l.style.display="none";return}if(!l){l=document.createElement("div");l.id="obkl";$("cw").appendChild(l)}
+ const y=gy(p);if(!(y>2&&y<G.pp-2)){l.style.display="none";return}l.style.cssText="display:block;top:"+Math.round(y)+"px;width:"+G.pw+"px;border-color:rgb("+(s?UPC:DNC)+")"}
+function show(){const c=$("rpc"),b=RPS.open&&RPS.tab=="bk";c.classList.toggle("bk",b);if(!b){if($("obkc")){if(RO)RO.disconnect();c.innerHTML=""}sync();return}frame();sync();draw()}
+function toggle(){if(RPS.open&&RPS.tab=="bk"){rpToggle();return}RPS.tab="bk";RPS.open=true;if(innerWidth>760)SV("c.rps",RPS);rpShow()}
+function init(){if(PANE)return;$("obb").onclick=e=>{e.stopPropagation();closePops();toggle()};
+ document.addEventListener("visibilitychange",()=>{hidAt=document.hidden?Date.now():0;sync()});document.addEventListener("pointerdown",e=>{if($("obkp")&&!e.target.closest("#obkh"))pop(false)});
+ setInterval(()=>{if(!isOpen())return;sync();if(D&&D.A&&Date.now()-D.at>15e3){D=null;t0=Date.now()}if(!D||!D.A)draw()},1000)}
+return{show,sync,init,toggle,_:{got,coin,get D(){return D},get W(){return W},get S(){return S},rows,want}}})();
 </script>
 <script>// Tracelyt Technical Analysis: crypto market charts (TOTAL, TOTAL2, TOTAL3, OTHERS and the dominance charts BTC.D, ETH.D, USDT.D ...).
 // No free feed gives these as candles, so Tracelyt works them out itself: the circulating supply of the 125 biggest coins (CoinGecko, or CoinPaprika
@@ -4467,6 +4608,576 @@ function info(){const q=Q;if(!q)return null;return{msg:q.msg,st:q.st,cols:q.cols
 return{axis,at,hover,NAME,IV,draw,sync,info,val:()=>"",_:()=>Q}})();
 window.LIQ=LIQ;
 </script>
+<script type="text/plain" id="obwsrc">// Tracelyt Orderflow engine: local order books for Binance and Bybit spot, price grouping, cross-exchange aggregation and depth delta.
+// No page code in here, so it can be tested on its own (node) and is placed inside orderflow.html by build.py.
+(function(root){
+"use strict";
+const SC=1e8;                                   // a price is kept as round(price*1e8): whole numbers, so grouping is exact
+const key=p=>Math.round(+p*SC);
+const MULT=[1,2,5,10,20,50,100,200,500,1000];   // grouping steps, as multiples of the smallest price step (tick)
+let D=0;                                        // decimals of the finest price seen for this coin
+const noteDec=(arr)=>{for(let i=0;i<arr.length&&i<400;i++){const d=decOf(arr[i][0]);if(d>D)D=d}};
+function decOf(s){s=String(s);if(/e/i.test(s))s=(+s).toFixed(10);const i=s.indexOf(".");if(i<0)return 0;let e=s.length;while(e>i+1&&s[e-1]=="0")e--;return Math.min(8,e-i-1)}
+const tickKey=()=>Math.pow(10,8-D);
+function niceUp(x){if(!(x>0))return 1;const e=Math.pow(10,Math.floor(Math.log10(x))),m=x/e;return(m<=1.0000001?1:m<=2.0000001?2:m<=5.0000001?5:10)*e}
+function niceDown(x){if(!(x>0))return 1;const e=Math.pow(10,Math.floor(Math.log10(x))),m=x/e;return(m>=5-1e-7?5:m>=2-1e-7?2:1)*e}
+const stepDec=sk=>decOf((sk/SC).toFixed(8));
+function fmtP(k,dec){const s=(k/SC).toFixed(dec),i=s.indexOf(".");const a=i<0?s:s.slice(0,i),b=i<0?"":s.slice(i);return a.replace(/\B(?=(\d{3})+(?!\d))/g,",")+b}
+function fmtQ(v){if(!(v>0))return"0";if(v>=1e9)return(v/1e9).toFixed(2)+"B";if(v>=1e6)return(v/1e6).toFixed(2)+"M";if(v>=1e4)return(v/1e3).toFixed(1)+"K";if(v>=1e3)return v.toFixed(0);if(v>=100)return v.toFixed(1);if(v>=1)return v.toFixed(2);if(v>=0.01)return v.toFixed(4);return v.toPrecision(2)}
+
+// ---------- a contract that stands for many coins (1000PEPEUSDT is 1000 PEPE): its prices are divided and its sizes multiplied so it lines up with the spot books ----------
+// Several contract prices can land on one price key, so the sizes are kept per contract price and added up per key.
+function scaler(f){
+ const S={f,raw:[new Map(),new Map()],tot:[new Map(),new Map()]};
+ const rk=p=>Math.round(+p*1e10),sk=(p,i)=>{const v=+p/f*SC;return i?Math.ceil(v-1e-6):Math.floor(v+1e-6)};   // a bid is rounded down and an ask up, so that the best bid and the best ask never fall on one key
+ S.reset=()=>{S.raw=[new Map(),new Map()];S.tot=[new Map(),new Map()]};
+ // i: 0 bids, 1 asks. Applies a list of [price,size] and returns [price,new total] for each price key it touched
+ S.diff=(arr,i)=>{const t=new Map();for(const x of arr||[]){const r=rk(x[0]),k=sk(x[0],i),nq=+x[1]>0?+x[1]:0,old=S.raw[i].get(r)||0;
+   if(nq>0)S.raw[i].set(r,nq);else S.raw[i].delete(r);
+   let v=(S.tot[i].get(k)||0)+(nq-old)*f;if(v<f*1e-9)v=0;if(v>0)S.tot[i].set(k,v);else S.tot[i].delete(k);t.set(k,v)}
+  const o=[];for(const[k,v]of t)o.push([(k/SC).toFixed(8),v]);return o};
+ // the same, without applying it
+ S.peek=(arr,i)=>{const t=new Map(),seen=new Map();for(const x of arr||[]){const r=rk(x[0]),k=sk(x[0],i),nq=+x[1]>0?+x[1]:0,old=seen.has(r)?seen.get(r):(S.raw[i].get(r)||0);seen.set(r,nq);t.set(k,(t.has(k)?t.get(k):(S.tot[i].get(k)||0))+(nq-old)*f)}
+  const o=[];for(const[k,v]of t)o.push([(k/SC).toFixed(8),v<f*1e-9?0:v]);return o};
+ return S}
+
+// ---------- Binance: REST snapshot plus the diff stream, kept in step the way the exchange describes ----------
+// Events are buffered until the snapshot arrives; events older than the snapshot are dropped; every later event must continue
+// the last one, otherwise something was missed and the book has to be rebuilt.
+// Spot: the next event starts right after the last one (U == last u + 1). Perpetual (futures): each event carries pu, the last id of the one before it.
+function BnBook(fut){this.fut=!!fut;this.reset()}
+BnBook.prototype={
+ reset(){this.bids=new Map();this.asks=new Map();this.buf=[];this.last=0;this.live=false;this.lo=null;this.hi=null;this.started=false},
+ ev(U,u,b,a,pu){const e={U:+U,u:+u,b,a,pu:+pu};if(!this.live){this.buf.push(e);if(this.buf.length>3000)this.buf.shift();return"buf"}return this._ap(e)},
+ _ap(e){
+  if(this.fut){
+   if(e.u<this.last)return"skip";
+   if(!this.started){if(!((e.U<=this.last&&e.u>=this.last)||e.pu===this.last))return"gap";this.started=true}
+   else if(e.pu!==this.last)return"gap";
+  }else{if(e.u<=this.last)return"skip";if(e.U>this.last+1)return"gap"}
+  let b=e.b,a=e.a;if(this.S){b=this.S.diff(b,0);a=this.S.diff(a,1)}
+  this._lv(this.bids,b,this.lo,true);this._lv(this.asks,a,this.hi,false);this.last=e.u;return"ok"},
+ // a level outside the snapshot's range is ignored: only part of the book was downloaded, so a lone level out there would be wrong
+ _lv(m,arr,lim,bid){for(let i=0;i<arr.length;i++){const k=key(arr[i][0]);if(lim!=null&&(bid?k<lim:k>lim))continue;const q=+arr[i][1];if(q>0)m.set(k,q);else m.delete(k)}},
+ snap(id,bids,asks,limit){
+  if(this.buf.length&&id<this.buf[0].U)return"retry";          // the snapshot is older than the first event we hold: fetch a newer one
+  let lb=limit,la=limit;
+  if(this.S){this.S.reset();const nb=this.S.diff(bids,0),na=this.S.diff(asks,1);if(bids.length>=limit)lb=Math.min(limit,nb.length);if(asks.length>=limit)la=Math.min(limit,na.length);bids=nb;asks=na}
+  noteDec(bids);noteDec(asks);
+  this.bids=new Map();this.asks=new Map();let lo=Infinity,hi=-Infinity;
+  for(const x of bids){const q=+x[1],k=key(x[0]);if(q>0){this.bids.set(k,q);if(k<lo)lo=k}}
+  for(const x of asks){const q=+x[1],k=key(x[0]);if(q>0){this.asks.set(k,q);if(k>hi)hi=k}}
+  this.lo=bids.length>=lb&&lo<Infinity?lo:null;this.hi=asks.length>=la&&hi>-Infinity?hi:null;   // a side with fewer levels than asked for is complete
+  this.last=+id;this.started=false;const rest=this.buf;this.buf=[];
+  for(const e of rest){if(this._ap(e)=="gap"){this.live=false;return"retry"}}
+  this.live=true;return"ok"},
+ cover(){return{lo:this.lo,hi:this.hi}}
+};
+
+// ---------- Bybit: the stream sends a snapshot first, then changes; a new snapshot replaces the book ----------
+function ByBook(depth){this.depth=depth||1000;this.reset()}
+ByBook.prototype={
+ reset(){this.bids=new Map();this.asks=new Map();this.live=false},
+ msg(type,d){
+  if(!d)return false;
+  if(type=="snapshot"||d.u===1){this.bids=new Map();this.asks=new Map();this.live=true;if(this.S)this.S.reset()}
+  else if(!this.live)return false;
+  let b=d.b||[],a=d.a||[];if(this.S){b=this.S.diff(b,0);a=this.S.diff(a,1)}
+  noteDec(b);noteDec(a);
+  this._lv(this.bids,b);this._lv(this.asks,a);return true},
+ _lv(m,arr){for(let i=0;i<arr.length;i++){const k=key(arr[i][0]),q=+arr[i][1];if(q>0)m.set(k,q);else m.delete(k)}},
+ // the stream carries only the nearest N levels per side; when a side is full its farthest level is the edge of what is known
+cover(){let lo=null,hi=null;const f=this.depth*.9,nb=this.S?this.S.raw[0].size:this.bids.size,na=this.S?this.S.raw[1].size:this.asks.size;
+  if(nb>=f){lo=Infinity;for(const k of this.bids.keys())if(k<lo)lo=k}
+  if(na>=f){hi=-Infinity;for(const k of this.asks.keys())if(k>hi)hi=k}
+  return{lo,hi}}
+};
+
+// ---------- books that arrive whole: Coinbase sends every level then changes, OKX sends up to a few thousand levels per side each time ----------
+function FullBook(){this.reset()}
+FullBook.prototype={
+ reset(){this.bids=new Map();this.asks=new Map();this.live=false;this.lo=null;this.hi=null},
+ // limit > 0: the request asked for that many levels per side, so a side that came back full is cut off at its farthest level (nothing is known beyond it)
+ set(bids,asks,limit){
+  noteDec(bids);noteDec(asks);this.bids=new Map();this.asks=new Map();let lo=Infinity,hi=-Infinity;
+  for(const x of bids){const q=+x[1],k=key(x[0]);if(q>0){this.bids.set(k,q);if(k<lo)lo=k}}
+  for(const x of asks){const q=+x[1],k=key(x[0]);if(q>0){this.asks.set(k,q);if(k>hi)hi=k}}
+  this.lo=limit>0&&bids.length>=limit&&lo<Infinity?lo:null;this.hi=limit>0&&asks.length>=limit&&hi>-Infinity?hi:null;this.live=true},
+ upd(bid,price,qty){const m=bid?this.bids:this.asks,k=key(price),q=+qty;if(q>0)m.set(k,q);else m.delete(k)},
+ cover(){return{lo:this.lo,hi:this.hi}}
+};
+
+function best(book){let bb=-1,ba=Infinity;for(const k of book.bids.keys())if(k>bb)bb=k;for(const k of book.asks.keys())if(k<ba)ba=k;return{bb,ba}}
+
+// the grouping sizes on offer: 1, 2, 2.5, 4, 5 times a power of ten, only the ones that are a whole number of ticks, from one tick up to 10% of the price
+function steps(mid){
+ const tk=tickKey(),cap=Math.max(tk,mid*.1),out=[];
+ for(let n=-8;n<=8;n++)for(const f of [1,2,2.5,4,5]){const k=Math.round(f*Math.pow(10,n)*SC);if(k<tk||k>cap)continue;const r=k/tk;if(Math.abs(r-Math.round(r))>1e-6)continue;out.push(k)}
+ out.sort((a,b)=>a-b);return out.filter((v,i)=>i==0||v!==out[i-1])}
+
+// a grouping step that fills about n rows inside the chosen range (1% of price, or what the exchanges cover if that is less)
+// wide: the range is what the best-covered exchange reaches (the others simply drop out of the far rows); default: what the narrowest one reaches
+function autoStep(E,n,wide){
+ let bb=-1,ba=Infinity,cov=Infinity,cw=0;const tk=tickKey();
+ for(const e of E){const b=best(e.book),c=e.book.cover();if(b.bb>bb)bb=b.bb;if(b.ba<ba)ba=b.ba;let d=Infinity;
+  if(c.lo!=null){cov=Math.min(cov,b.bb-c.lo);d=Math.min(d,b.bb-c.lo)}if(c.hi!=null){cov=Math.min(cov,c.hi-b.ba);d=Math.min(d,c.hi-b.ba)}if(d>cw)cw=d}
+ const mid=(bb+ba)/2,R=Math.min(mid*.01,wide?cw:cov);
+ if(wide){const st=steps(mid);let pick=st[0]||tk;for(const v of st)if(v<=R/n+1e-9)pick=v;return Math.max(tk,pick)}
+ return Math.max(tk,Math.floor(niceDown(R/n)/tk+1e-9)*tk)}
+
+const live=e=>e.on&&e.book&&e.book.live&&e.book.bids.size>0&&e.book.asks.size>0;
+
+// where the first ask row and the first bid row sit: right at the best ask / best bid of the books given (or around a chosen price)
+function anchors(E,sk,pivot){
+ let bb=-1,ba=Infinity;for(const e of E){const b=best(e.book);if(b.bb>bb)bb=b.bb;if(b.ba<ba)ba=b.ba}
+ let a0,b0;
+ if(pivot!=null){b0=Math.floor(pivot/sk)*sk;a0=Math.ceil(pivot/sk)*sk;if(a0<=b0)a0=b0+sk;return{a0,b0}}
+ a0=Math.ceil(ba/sk)*sk;b0=Math.floor(bb/sk)*sk;
+ if(a0<=b0){const pv=Math.floor((bb+ba)/2/sk)*sk;b0=pv;a0=pv+sk}   // venues crossed for a moment: put the centre between them
+ return{a0,b0}}
+
+// o: {ex:[{id,book,on}], mode:"agg"|"sep", sk (step, price*1e8), n (rows per side), unit:"coin"|"usd", heat:"x"|"i",
+//     ka, kb (the two depth rulers: how many rows from the price count, default all), a0/b0 (use these rows) or pivot (centre on this price)}
+function build(o){
+ const E=o.ex.filter(live);if(!E.length)return null;
+ const sk=o.sk,n=o.n,nx=o.ex.length,agg=o.mode!="sep"||E.length<2;
+ const ext=agg&&!!o.ext;   // added together, but keep going past the shortest feed: rows where some exchange is blind are marked (row.p) and count only what is known
+ let bb=-1,ba=Infinity;const per=[];
+ for(const e of E){const b=best(e.book),c=e.book.cover();if(b.bb>bb)bb=b.bb;if(b.ba<ba)ba=b.ba;per.push({id:e.id,bb:b.bb,ba:b.ba,cov:c})}
+ let a0,b0;if(o.a0!=null&&o.b0!=null){a0=o.a0;b0=o.b0}else{const an=anchors(E,sk,o.pivot);a0=an.a0;b0=an.b0}
+ const rowsA=[],rowsB=[];
+ for(const e of E){const c=e.book.cover();
+  rowsA.push(c.hi==null?n:Math.max(0,Math.min(n,Math.floor((c.hi-a0)/sk)+1)));
+  rowsB.push(c.lo==null?n:Math.max(0,Math.min(n,Math.floor((b0-c.lo)/sk)+1)))}
+ // added together: a feed counts as far as it reaches on BOTH sides. A feed that reaches further on the bid side than on the ask side would otherwise add bids that have no asks to match
+ if(agg)for(let j=0;j<rowsA.length;j++){const m=Math.min(rowsA[j],rowsB[j]);rowsA[j]=rowsB[j]=m}
+ const nA=agg&&!ext?Math.min(...rowsA):Math.max(...rowsA),nB=agg&&!ext?Math.min(...rowsB):Math.max(...rowsB);
+ const mk=(r,price)=>({k:price,q:new Array(nx).fill(0),t:0,c:0,cq:new Array(nx).fill(0),u:new Array(nx).fill(false),p:false});
+ const A=[],B=[];for(let r=0;r<nA;r++)A.push(mk(r,a0+r*sk));for(let r=0;r<nB;r++)B.push(mk(r,b0-r*sk));
+ const usd=o.unit=="usd";
+ E.forEach((e,j)=>{const xi=o.ex.indexOf(e);
+  for(const[k,q]of e.book.asks){const r=(Math.ceil(k/sk)*sk-a0)/sk;if(r<0||r>=nA)continue;A[r].q[xi]+=usd?q*k/SC:q}
+  for(const[k,q]of e.book.bids){const r=(b0-Math.floor(k/sk)*sk)/sk;if(r<0||r>=nB)continue;B[r].q[xi]+=usd?q*k/SC:q}
+  if(!agg||ext){for(let r=0;r<nA;r++)if(r>=rowsA[j])A[r].u[xi]=true;for(let r=0;r<nB;r++)if(r>=rowsB[j])B[r].u[xi]=true}});
+ if(ext){const ix=E.map(e=>o.ex.indexOf(e));for(const R of [A,B])for(const row of R)row.p=ix.some(i=>row.u[i])}
+ // an exchange that is off or has no data yet is unknown in every row (it is only shown in side-by-side mode)
+ o.ex.forEach((e,xi)=>{if(!E.includes(e)){for(const row of A)row.u[xi]=true;for(const row of B)row.u[xi]=true}});
+ const fin=(R)=>{const cq=new Array(nx).fill(0);let c=0;for(const row of R){let t=0;for(let i=0;i<nx;i++){if(!row.u[i]){t+=row.q[i];cq[i]+=row.q[i]}}row.t=t;c+=t;row.c=c;row.cq=cq.slice()}};
+ fin(A);fin(B);
+ // the two rulers: only the rows between the price and a ruler count for the heat scale, the totals and the depth delta
+ const sy=Math.min(nA,nB);   // the totals look equally far on both sides, so the ratio is never tilted by one side being known further out
+ const ia=Math.max(0,Math.min(o.ka>0?o.ka:n,nA,sy)),ib=Math.max(0,Math.min(o.kb>0?o.kb:n,nB,sy));
+ let mx=0,mc=0;const mxe=new Array(nx).fill(0);
+ const scan=(row)=>{if(row.t>mx)mx=row.t;for(let i=0;i<nx;i++)if(row.q[i]>mxe[i])mxe[i]=row.q[i]};
+ for(let r=0;r<ia;r++)scan(A[r]);for(let r=0;r<ib;r++)scan(B[r]);
+ let mxx=0;for(const v of mxe)if(v>mxx)mxx=v;
+ const bidSum=ib?B[ib-1].c:0,askSum=ia?A[ia-1].c:0;mc=Math.max(bidSum,askSum);
+ return{agg,sk,a0,b0,A,B,nA,nB,ia,ib,mx:agg?mx:mxx,mxe,mc,bb,ba,per,live:E.map(e=>o.ex.indexOf(e)),
+  cqa:ia?A[ia-1].cq:new Array(nx).fill(0),cqb:ib?B[ib-1].cq:new Array(nx).fill(0),
+  stats:{bidSum,askSum,delta:bidSum-askSum,imb:bidSum+askSum>0?bidSum/(bidSum+askSum):.5}}}
+
+// ---------- fixed range: bids and asks within +-R% of a book's own price, in USD (the way depth tables such as CoinGlass's count) ----------
+// Every book is measured around its own middle price. A feed that stops short of R on one side is counted only as far as it reaches on BOTH sides,
+// so one side can never look heavier just because the feed happens to reach further out on it.
+function depthIn(book,R){
+ const b=best(book);if(!(b.bb>0&&b.ba<Infinity))return null;
+ const mid=(b.bb+b.ba)/2,c=book.cover();
+ const rb=c.lo!=null?(mid-c.lo)/mid*100:Infinity,ra=c.hi!=null?(c.hi-mid)/mid*100:Infinity;
+ const u=Math.max(0,Math.min(R,rb,ra)),lo=mid*(1-u/100),hi=mid*(1+u/100);
+ let bu=0,au=0,bq=0,aq=0;
+ for(const[k,q]of book.bids){if(k<lo)continue;bu+=q*k/SC;bq+=q}
+ for(const[k,q]of book.asks){if(k>hi)continue;au+=q*k/SC;aq+=q}
+ return{mid:mid/SC,used:u,reach:Math.min(rb,ra),full:u>=R-1e-9,bu,au,bq,aq}}
+// items: [{id,name,perp,book}]. Returns the rows (one per book) and their total
+function depthSet(items,R){
+ const rows=[];let bu=0,au=0,bq=0,aq=0,full=true;
+ for(const it of items){const d=depthIn(it.book,R);if(!d)continue;rows.push(Object.assign({id:it.id,name:it.name,perp:!!it.perp},d));bu+=d.bu;au+=d.au;bq+=d.bq;aq+=d.aq;if(!d.full)full=false}
+ return{R,rows,n:rows.length,bu,au,bq,aq,full,share:bu+au>0?bu/(bu+au):.5,delta:bu-au}}
+
+const api={SC,key,MULT,depthIn,depthSet,decOf,niceUp,niceDown,stepDec,fmtP,fmtQ,scaler,BnBook,ByBook,FullBook,best,steps,autoStep,anchors,build,live,
+ tickKey,D:()=>D,resetD:()=>{D=0}};
+if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.OF=api;
+})(typeof window!=="undefined"?window:globalThis);
+
+"use strict";
+const EXS=["bn","by","ok","cb","bg","kr","bt","bf","yf"].map(id=>({id}));
+let sel={base:"",q:"ALL",on:{}},run=false,dirty=false,tkN=0,C={n:15,sk:0,unit:"coin"},autoSk=0,autoAt=0,autoN=0;
+const active=()=>run,bump=()=>{dirty=true},sleep=ms=>new Promise(r=>setTimeout(r,ms)),spPerp=id=>id=="bf"||id=="yf";
+const tsMk=()=>{},spPre=()=>null,spPost=()=>{},spTrade=()=>{},spTrades=()=>{},spReset=()=>{},spApply=(F,b,a,fn)=>fn();
+const QL={bn:["USDT","USDC","FDUSD"],by:["USDT","USDC"],ok:["USDT","USDC"],cb:["USD","USDC"],bg:["USDT","USDC"],kr:["USD","USDT","USDC"],bt:["USD","USDT","USDC"]};
+const WSB=["wss://stream.binance.com:9443","wss://data-stream.binance.vision"],RB=["https://api.binance.com/api/v3","https://data-api.binance.vision/api/v3"];
+function covDist(bk){const b=OF.best(bk),c=bk.cover();let d=Infinity;if(c.lo!=null)d=Math.min(d,b.bb-c.lo);if(c.hi!=null)d=Math.min(d,c.hi-b.ba);return d}
+function bkTrunc(B){const D=B.depth;for(const bid of [true,false]){const m=bid?B.bids:B.asks;let ex=m.size-D;while(ex-->0){let w=null;for(const k of m.keys())if(w==null||(bid?k<w:k>w))w=k;m.delete(w)}}}
+// ---- perpetual contracts that stand for many coins. Binance and Bybit list a cheap coin as 1000PEPEUSDT, SHIB1000USDT, 1000000MOGUSDT ...
+// The name is looked up on the exchange, and the multiplier is read from the name. A contract that does not exist gives null, a failed request undefined.
+const PFM=new Map(),PFC=[["",1,0],["1000",1e3,0],["1000",1e3,1],["10000",1e4,0],["1000000",1e6,0],["1M",1e6,0],["10000000",1e7,0]],BYH=["https://api.bybit.com","https://api.bytick.com"];
+async function pfHas(id,sym){   // 1 exists, 0 does not, -1 could not ask
+ if(id=="bf"){try{const r=await fetch("https://fapi.binance.com/fapi/v1/ticker/price?symbol="+sym);return r.ok?1:r.status==400?0:-1}catch(e){return -1}}
+ for(const h of BYH){try{const r=await fetch(h+"/v5/market/instruments-info?category=linear&symbol="+sym);if(!r.ok)continue;const j=await r.json();if(!j)continue;
+  return j.retCode===0&&j.result&&j.result.list&&j.result.list.length&&(!j.result.list[0].status||j.result.list[0].status=="Trading")?1:0}catch(e){}}
+ return -1}
+async function pfFind(id,base){
+ const ck=id+":"+base;if(PFM.has(ck))return PFM.get(ck);
+ const c=PFC.map(([t,f,after])=>({sym:(after?base+t:t+base)+"USDT",f})).filter((x,i,a)=>a.findIndex(z=>z.sym===x.sym)===i);
+ const first=await pfHas(id,c[0].sym);let res;
+ if(first===1)res=c[0];
+ else{const r=await Promise.all(c.slice(1).map(x=>pfHas(id,x.sym)));const i=r.indexOf(1);
+  res=i>=0?c[i+1]:(first===-1&&r.every(v=>v===-1)?undefined:null)}
+ if(res!==undefined)PFM.set(ck,res);return res}
+
+function mkBn(id,o,qf=()=>sel.q){
+ const F={id,book:new OF.BnBook(o.fut),st:"off",ws:null,ws2:null,qq:"",f:1,gen:0,tries:0,hi:0,tr:null,snapAt:0,cov0:Infinity,snapG:0,rt:0,nextSnap:0,uw:0,uwT:0,sym:"",lim:o.lim0||o.lim};
+ F.stop=function(keep){F.gen++;clearTimeout(F.rt);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}const w2=F.ws2;F.ws2=null;if(w2){w2.onopen=w2.onmessage=w2.onclose=w2.onerror=null;try{w2.close()}catch(e){}}F.book.reset();F.tr=null;F.sp=null;if(!keep)F.st="off";bump()};
+ F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&&active()&&sel.on[id]){F.hi++;F.start()}},Math.min(30000,1500*(++F.tries)))};
+ F.start=function(){
+  F.stop();const g=F.gen;
+  if(!o.fut)return F.run(g,sel.base+qf(),1);
+  const r=PFM.get(id+":"+sel.base);if(r!==undefined)return F.run(g,r?r.sym:sel.base+"USDT",r?r.f:1);
+  F.st="conn";bump();
+  pfFind(id,sel.base).then(x=>{if(g!==F.gen||!active()||!sel.on[id])return;F.run(g,x?x.sym:sel.base+"USDT",x?x.f:1)})};
+ F.run=function(g,sym,f){
+  const s=sym.toLowerCase();F.sym=sym;F.f=f;F.book.S=f>1?OF.scaler(f):null;F.qq=o.fut?"USDT":qf();F.st="conn";F.lim=o.lim0||o.lim;F.tw(g,s);
+  let w;try{w=new WebSocket(o.ws(F.hi,s))}catch(e){F.st="retry";return F.retry(g)}
+  F.ws=w;
+  w.onopen=()=>{if(g!==F.gen)return;F.tries=0;F.snap(g,sym)};
+  w.onmessage=e=>{if(g!==F.gen)return;let m;try{m=JSON.parse(e.data)}catch(x){return}const d=m.data||m;
+   if(d.e=="depthUpdate"){let pre=null;try{const S=F.book.S;pre=spPre(F,S?{b:S.peek(d.b,0),a:S.peek(d.a,1)}:d)}catch(x){}const r=F.book.ev(d.U,d.u,d.b,d.a,d.pu);if(r=="gap")F.resync(g,sym);else{if(pre&&r=="ok")try{spPost(F,pre)}catch(x){}bump()}}
+   else if(d.e=="aggTrade"){F.trd(d)}};
+  w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st="retry";F.book.reset();bump();F.retry(g)};
+  w.onerror=()=>{try{w.close()}catch(e){}}};
+ // the perpetual: depth and trades live on different paths of the exchange, so the trades (needed to tell a pulled wall from an eaten one) come on a second connection
+ F.trd=function(d){const f=F.f||1,p=+d.p/f;F.tr={p,t:+d.T,s:d.m?"sell":"buy"};tsMk(F,p,+d.q*f,d.m?-1:1);try{const v=p*1e8;spTrade(F,{p:f>1?(d.m?Math.floor(v+1e-6):Math.ceil(v-1e-6))/1e8:p,q:+d.q*f,m:d.m})}catch(x){}bump()};
+ F.tw=function(g,s){if(!o.wt||g!==F.gen)return;let w2;try{w2=new WebSocket(o.wt(s))}catch(e){return}
+  F.ws2=w2;
+  w2.onmessage=e=>{if(g!==F.gen)return;let m;try{m=JSON.parse(e.data)}catch(x){return}const d=m.data||m;
+   if(d.e=="aggTrade")F.trd(d)};
+  w2.onclose=()=>{if(g!==F.gen||F.ws2!==w2)return;F.ws2=null;setTimeout(()=>{if(g===F.gen&&active()&&sel.on[id])F.tw(g,s)},3000)};
+  w2.onerror=()=>{try{w2.close()}catch(e){}}};
+ F.resync=function(g,sym){if(g!==F.gen||F.snapG===g)return;F.book.reset();F.st="conn";bump();F.snap(g,sym)};
+ F.get=async function(sym){let last;for(const u of o.rest(sym,F.lim)){try{const r=await fetch(u);
+  try{const x=r.headers.get("x-mbx-used-weight-1m");if(x!=null&&x!==""&&isFinite(+x)){F.uw=+x;F.uwT=Date.now()}}catch(e){}return r}catch(e){last=e}}throw last};
+ F.snap=async function(g,sym){
+  if(F.snapG===g)return;F.snapG=g;
+  try{for(let i=0;i<8&&g===F.gen;i++){
+   let w=Math.max(0,F.nextSnap-Date.now());
+   if(F.uw+o.w>o.cap&&Date.now()-F.uwT<60000)w=Math.max(w,60500-(Date.now()-F.uwT));   // keep clear of the request limit shared with the scanner pages
+   if(w>0){F.st=w>5000?"limit":"conn";bump();await sleep(w);if(g!==F.gen)return}
+   F.nextSnap=Date.now()+2000;
+   let r;try{r=await F.get(sym)}catch(e){await sleep(2500);continue}
+   if(g!==F.gen)return;
+   if(r.status==400){F.st="nopair";F.stop(true);return}
+   if(r.status==429||r.status==418){F.nextSnap=Date.now()+((+r.headers.get("retry-after")||30)*1000)+500;F.st="limit";bump();continue}
+   if(!r.ok){await sleep(2500);continue}
+   let j;try{j=await r.json()}catch(e){continue}
+   if(g!==F.gen)return;if(!j||!j.bids||!j.asks)continue;
+   if(F.lim<o.lim&&(j.bids.length>=F.lim||j.asks.length>=F.lim)){F.lim=o.lim;F.nextSnap=0;continue}   // a book that fills 1000 levels is asked for again in full
+   const res=F.book.snap(j.lastUpdateId,j.bids,j.asks,F.lim);
+   if(res=="ok"){F.st="live";F.snapAt=Date.now();F.cov0=covDist(F.book);bump();return}
+   await sleep(600)}
+   if(g===F.gen){F.st="retry";try{F.ws&&F.ws.close()}catch(e){}}
+  }finally{if(F.snapG===g)F.snapG=0}};
+ return F}
+
+// ---------- Bybit: orderbook topic (snapshot, then changes), spot and perpetual ----------
+function mkBy(id,o,qf=()=>sel.q){
+ const F={id,book:new OF.ByBook(o.depths[0]),st:"off",ws:null,gen:0,tries:0,di:0,tr:null,pg:0,rt:0,sym:"",qq:"",f:1,snapAt:0};
+ F.stop=function(keep){F.gen++;clearTimeout(F.rt);clearInterval(F.pg);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book=new OF.ByBook(o.depths[F.di]);if(F.f>1)F.book.S=OF.scaler(F.f);F.tr=null;F.sp=null;if(!keep)F.st="off";bump()};
+ F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&&active()&&sel.on[id])F.start(true)},Math.min(30000,1500*(++F.tries)))};
+ F.sub=function(){try{F.ws.send(JSON.stringify({op:"subscribe",req_id:"ob",args:["orderbook."+o.depths[F.di]+"."+F.sym]}))}catch(e){}};
+ F.start=function(keepDepth){
+  if(!keepDepth)F.di=0;F.stop();const g=F.gen;
+  if(!o.perp)return F.run(g,sel.base+qf(),1);
+  const r=PFM.get(id+":"+sel.base);if(r!==undefined)return F.run(g,r?r.sym:sel.base+"USDT",r?r.f:1);
+  F.st="conn";bump();
+  pfFind(id,sel.base).then(x=>{if(g!==F.gen||!active()||!sel.on[id])return;F.run(g,x?x.sym:sel.base+"USDT",x?x.f:1)})};
+ F.run=function(g,sym,f){
+  F.sym=sym;F.f=f;F.book=new OF.ByBook(o.depths[F.di]);if(f>1)F.book.S=OF.scaler(f);F.qq=o.perp?"USDT":qf();F.st="conn";
+  let w;try{w=new WebSocket(o.url)}catch(e){F.st="retry";return F.retry(g)}
+  F.ws=w;
+  w.onopen=()=>{if(g!==F.gen)return;F.tries=0;F.sub();try{w.send(JSON.stringify({op:"subscribe",req_id:"tr",args:["publicTrade."+sym]}))}catch(e){}
+   F.pg=setInterval(()=>{try{w.readyState===1&&w.send('{"op":"ping"}')}catch(e){}},2e4)};
+  w.onmessage=e=>{if(g!==F.gen)return;let m;try{m=JSON.parse(e.data)}catch(x){return}
+   if(m.op=="subscribe"||m.ret_msg=="subscribe"||m.success===false){
+    // a depth the exchange does not offer for this market is refused: try the next smaller one, and only call the coin unlisted after the last
+    if(m.success===false&&m.req_id=="ob"){if(F.di<o.depths.length-1){F.di++;F.book=new OF.ByBook(o.depths[F.di]);F.sub()}else{F.st="nopair";F.stop(true);bump()}}return}
+   const t=m.topic||"";
+   if(t.indexOf("orderbook.")==0&&m.data){const d=m.data,S=F.book.S;
+    if(m.type=="snapshot"||d.u===1){F.snapAt=Date.now();if(F.book.msg(m.type,d)){if(!S)bkTrunc(F.book);F.st="live";spReset(F);bump()}}
+    else{let ok=false;spApply(F,S?S.peek(d.b,0):d.b,S?S.peek(d.a,1):d.a,()=>{ok=F.book.msg(m.type,d)});if(ok){if(!S)bkTrunc(F.book);F.st="live";bump()}}}
+   else if(t.indexOf("publicTrade.")==0&&m.data&&m.data.length){const f=F.f||1;for(const y of m.data)spTrades(F,+y.p/f,+y.v*f,y.S=="Buy"?1:-1);const x=m.data[m.data.length-1];F.tr={p:+x.p/f,t:+x.T,s:x.S=="Buy"?"buy":"sell"};bump()}};
+  w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st="retry";F.book.reset();bump();F.retry(g)};
+  w.onerror=()=>{try{w.close()}catch(e){}}};
+ return F}
+
+// ---------- OKX: the whole book from the public REST endpoint, asked again every few seconds ----------
+const OKH=["https://www.okx.com","https://aws.okx.com"];
+function mkOk(id,qf=()=>sel.q){
+ const F={id,book:new OF.FullBook(),st:"off",gen:0,tm:0,vi:0,hi:0,fails:0,tr:null,spf:null};
+ F.stop=function(keep){F.gen++;clearTimeout(F.tm);F.book.reset();F.tr=null;if(F.spf)F.spf.stop();if(!keep)F.st="off";bump()};
+ F.start=function(){F.stop();F.fails=0;F.st="conn";F.poll(F.gen)};
+ // the full-book request first; if the exchange refuses that size, a smaller one, and last the 400-level book
+ const V=[["books-full",5000],["books-full",1000],["books",400]];
+ F.poll=async function(g){
+  const inst=sel.base+"-"+qf();let res=null,net=false;
+  for(let n=0;n<V.length&&!res;n++){const vi=(F.vi+n)%V.length,ep=V[vi][0],sz=V[vi][1];let r;
+   try{r=await fetch(OKH[F.hi%OKH.length]+"/api/v5/market/"+ep+"?instId="+inst+"&sz="+sz)}catch(e){net=true;break}
+   if(g!==F.gen)return;
+   let j;try{j=await r.json()}catch(e){continue}
+   if(g!==F.gen)return;
+   if(j&&j.code==="51001"){F.st="nopair";F.stop(true);F.st="nopair";bump();return}   // no such market on OKX
+   const d=j&&j.code==="0"&&j.data&&j.data[0];
+   if(d&&d.bids&&d.asks&&d.bids.length&&d.asks.length)res={d,sz,vi}}
+  if(g!==F.gen)return;
+  if(res){F.vi=res.vi;F.fails=0;F.book.set(res.d.bids,res.d.asks,res.sz);F.st="live";bump();F.tm=setTimeout(()=>{if(g===F.gen&&active()&&sel.on[id])F.poll(g)},3000);return}
+  F.fails++;if(net)F.hi++;if(F.fails>=2){F.book.reset();bump()}
+  if(F.fails>=4){F.st="blocked";bump();return}    // give up until the switch is turned off and on, or the coin changes
+  F.st="retry";bump();F.tm=setTimeout(()=>{if(g===F.gen&&active()&&sel.on[id])F.poll(g)},3000*F.fails)};
+ return F}
+
+// OKX gives its whole book only by REST, asked every few seconds: too slow to see a wall come and go. So the spoof watch has a stream of its own,
+// the books channel (the nearest 400 levels, pushed as they change) and the trades, which is not shown anywhere else.
+const OKW=["wss://ws.okx.com/ws/v5/public","wss://wsaws.okx.com/ws/v5/public"];
+function mkOkSp(qf){
+ const S={id:"ok",book:new OF.ByBook(400),st:"off",ws:null,gen:0,tries:0,rt:0,hi:0,sym:"",qq:"",snapAt:0,last:0,pg:0};
+ S.stop=function(){S.gen++;clearTimeout(S.rt);clearInterval(S.pg);const w=S.ws;S.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}S.book.reset();S.sp=null;S.st="off";S.last=0};
+ S.retry=function(g){clearTimeout(S.rt);S.rt=setTimeout(()=>{if(g===S.gen&&active()&&sel.on.ok){S.hi++;S.start()}},Math.min(30000,2000*(++S.tries)))};
+ S.start=function(){
+  S.stop();const g=S.gen,q=qf(),inst=sel.base+"-"+q;S.sym=sel.base+q;S.qq=q;S.st="conn";
+  let w;try{w=new WebSocket(OKW[S.hi%OKW.length])}catch(e){return S.retry(g)}
+  S.ws=w;
+  w.onopen=()=>{if(g!==S.gen)return;S.tries=0;try{w.send(JSON.stringify({op:"subscribe",args:[{channel:"books",instId:inst},{channel:"trades",instId:inst}]}))}catch(e){}
+   S.pg=setInterval(()=>{try{w.readyState===1&&w.send("ping")}catch(e){}},20000)};
+  w.onmessage=e=>{if(g!==S.gen)return;if(e.data==="pong")return;let m;try{m=JSON.parse(e.data)}catch(x){return}
+   if(m.event){if(m.event=="error"&&m.arg&&m.arg.channel=="books"){S.stop();S.st="nopair"}return}
+   const ch=m.arg&&m.arg.channel,d=m.data&&m.data[0];
+   if(ch=="books"&&d){
+    if(m.action=="snapshot"){S.snapAt=Date.now();if(S.book.msg("snapshot",{b:d.bids||[],a:d.asks||[]})){S.last=+d.seqId||0;bkTrunc(S.book);S.st="live";spReset(S)}}
+    else{if(S.last&&d.prevSeqId!=null&&+d.prevSeqId!==S.last){S.start();return}   // a change was missed: start again
+     let ok=false;spApply(S,d.bids,d.asks,()=>{ok=S.book.msg("delta",{b:d.bids||[],a:d.asks||[]})});if(ok){S.last=+d.seqId||S.last;bkTrunc(S.book)}}}
+   else if(ch=="trades"&&m.data){for(const y of m.data)spTrades(S,y.px,y.sz,y.side=="buy"?1:y.side=="sell"?-1:0)}};
+  w.onclose=()=>{if(g!==S.gen)return;S.ws=null;S.st="retry";S.book.reset();S.sp=null;S.retry(g)};
+  w.onerror=()=>{try{w.close()}catch(e){}}};
+ return S}
+
+// ---------- Coinbase: the level2 channel sends every level, then the changes ----------
+function mkCb(id,qf=()=>sel.q){
+ const F={id,book:new OF.FullBook(),st:"off",ws:null,gen:0,tries:0,rt:0,wd:0,tr:null,snapAt:0,qq:"",sym:""};
+ F.stop=function(keep){F.gen++;clearTimeout(F.rt);clearTimeout(F.wd);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book.reset();F.tr=null;F.sp=null;if(!keep)F.st="off";bump()};
+ F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&&active()&&sel.on[id])F.start()},Math.min(30000,1500*(++F.tries)))};
+ F.start=function(){
+  F.stop();const g=F.gen,pid=sel.base+"-"+(qf()=="USDT"?"USD":qf());F.sym=pid;F.qq=qf();F.st="conn";
+  let w;try{w=new WebSocket("wss://advanced-trade-ws.coinbase.com")}catch(e){F.st="retry";return F.retry(g)}
+  F.ws=w;
+  w.onopen=()=>{if(g!==F.gen)return;F.tries=0;
+   try{w.send(JSON.stringify({type:"subscribe",product_ids:[pid],channel:"level2"}));w.send(JSON.stringify({type:"subscribe",product_ids:[pid],channel:"market_trades"}));w.send(JSON.stringify({type:"subscribe",channel:"heartbeats"}))}catch(e){}
+   // the channel closes by itself if it is quiet, and a product that does not exist may only stay silent
+   F.wd=setTimeout(()=>{if(g===F.gen&&F.st!="live"){F.st="nopair";F.stop(true);F.st="nopair";bump()}},25000)};
+  w.onmessage=e=>{if(g!==F.gen)return;let m;try{m=JSON.parse(e.data)}catch(x){return}
+   if(m.type=="error"){if(/product|subscribe|invalid/i.test(String(m.message||"")+String(m.reason||""))){F.st="nopair";F.stop(true);F.st="nopair";bump()}return}
+   if(m.channel=="l2_data"){
+    for(const ev of m.events||[]){
+     if(ev.type=="snapshot"){const b=[],a=[];for(const u of ev.updates||[])(u.side=="bid"?b:a).push([u.price_level,u.new_quantity]);F.book.set(b,a,0);F.snapAt=Date.now();F.st="live";clearTimeout(F.wd);spReset(F)}
+     else if(ev.type=="update"&&F.book.live){const b=[],a=[];for(const u of ev.updates||[])(u.side=="bid"?b:a).push([u.price_level,u.new_quantity]);spApply(F,b,a,()=>{for(const u of ev.updates||[])F.book.upd(u.side=="bid",u.price_level,u.new_quantity)})}}
+    bump()}
+   else if(m.channel=="market_trades"){/* Coinbase gives the MAKER side: BUY means a seller took the bid (taker sold) */for(const e2 of m.events||[])for(const t2 of e2.trades||[])spTrades(F,t2.price,t2.size,String(t2.side).toUpperCase()=="BUY"?-1:1);const ev=(m.events||[])[0],t=ev&&ev.trades&&ev.trades[0];if(t){F.tr={p:+t.price,t:Date.parse(t.time)||Date.now(),s:String(t.side).toUpperCase()=="BUY"?"sell":"buy"};bump()}}};
+  w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st="retry";F.book.reset();bump();F.retry(g)};
+  w.onerror=()=>{try{w.close()}catch(e){}}};
+ return F}
+
+// A feed that finds out its market does not exist says so the same way everywhere
+const noPair=(F,g)=>{if(g!==F.gen)return;F.st="nopair";F.stop(true);F.st="nopair";bump()};
+
+// ---------- Bitget: the books channel sends every level, then the changes ----------
+function mkBg(id,qf=()=>sel.q){
+ const F={id,book:new OF.FullBook(),st:"off",ws:null,gen:0,tries:0,rt:0,wd:0,pg:0,tr:null,snapAt:0,cov0:Infinity,sym:"",qq:""};
+ F.stop=function(keep){F.gen++;clearTimeout(F.rt);clearTimeout(F.wd);clearInterval(F.pg);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book.reset();F.tr=null;F.sp=null;if(!keep)F.st="off";bump()};
+ F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&&active()&&sel.on[id])F.start()},Math.min(30000,1500*(++F.tries)))};
+ F.resync=function(){F.start()};
+ F.start=function(){
+  F.stop();const g=F.gen,sym=sel.base+qf();F.sym=sym;F.qq=qf();F.st="conn";
+  let w;try{w=new WebSocket("wss://ws.bitget.com/v2/ws/public")}catch(e){F.st="retry";return F.retry(g)}
+  F.ws=w;
+  w.onopen=()=>{if(g!==F.gen)return;F.tries=0;
+   try{w.send(JSON.stringify({op:"subscribe",args:[{instType:"SPOT",channel:"books",instId:sym},{instType:"SPOT",channel:"trade",instId:sym}]}))}catch(e){}
+   F.pg=setInterval(()=>{try{w.readyState===1&&w.send("ping")}catch(e){}},25000);
+   F.wd=setTimeout(()=>{if(g===F.gen&&F.st!="live")noPair(F,g)},25000)};
+  w.onmessage=e=>{if(g!==F.gen)return;if(e.data==="pong")return;let m;try{m=JSON.parse(e.data)}catch(x){return}
+   if(m.event=="error"){if(!m.arg||m.arg.channel!="trade")noPair(F,g);return}
+   const ch=m.arg&&m.arg.channel,d=m.data&&m.data[0];
+   if(ch=="books"&&d&&d.bids&&d.asks){
+    if(m.action=="snapshot"){const n=Math.min(d.bids.length,d.asks.length);F.book.set(d.bids,d.asks,n);F.st="live";F.snapAt=Date.now();F.cov0=covDist(F.book);clearTimeout(F.wd);spReset(F)}   // the farthest level it sent is the edge of what is known
+    else if(F.book.live){spApply(F,d.bids,d.asks,()=>{for(const x of d.bids)F.book.upd(true,x[0],x[1]);for(const x of d.asks)F.book.upd(false,x[0],x[1])})}
+    bump()}
+   else if(ch=="trade"&&m.data&&m.data.length){for(const y of m.data)spTrades(F,y.price,y.size,String(y.side).toLowerCase()=="buy"?1:-1);const x=m.data[m.data.length-1];F.tr={p:+x.price,t:+x.ts||Date.now(),s:String(x.side).toLowerCase()=="buy"?"buy":"sell"};bump()}};
+  w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st="retry";F.book.reset();bump();F.retry(g)};
+  w.onerror=()=>{try{w.close()}catch(e){}}};
+ return F}
+
+// ---------- Kraken: the book channel (nearest 1000 levels per side), snapshot then changes ----------
+// A level that drops out of the subscribed depth is not deleted by the exchange, so the book is cut back to its depth after every message.
+function mkKr(id,qf=()=>sel.q){
+ const DEP=[1000,500,100];
+ const F={id,book:null,st:"off",ws:null,gen:0,tries:0,rt:0,wd:0,di:0,tr:null,snapAt:0,cov0:Infinity,sym:"",qq:"",pair:"",fb:false,fa:false};
+ // a side that came back full at the snapshot is known only as far as its farthest level (also when it later gets a little thinner); a side that did not is whole
+ const mkBook=d=>{const b=new OF.ByBook(d);b.cover=function(){let lo=null,hi=null;
+  if(F.fb){lo=Infinity;for(const k of this.bids.keys())if(k<lo)lo=k;if(lo===Infinity)lo=null}
+  if(F.fa){hi=-Infinity;for(const k of this.asks.keys())if(k>hi)hi=k;if(hi===-Infinity)hi=null}
+  return{lo,hi}};return b};
+ F.book=mkBook(DEP[0]);
+ F.stop=function(keep){F.gen++;clearTimeout(F.rt);clearTimeout(F.wd);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book=mkBook(DEP[F.di]);F.fb=F.fa=false;F.tr=null;F.sp=null;if(!keep)F.st="off";bump()};
+ F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&&active()&&sel.on[id])F.start(true)},Math.min(30000,1500*(++F.tries)))};
+ F.resync=function(){F.start(true)};
+ F.sub=function(){try{F.ws.send(JSON.stringify({method:"subscribe",params:{channel:"book",symbol:[F.pair],depth:DEP[F.di]},req_id:11}))}catch(e){}};
+ F.trunc=function(){const D=F.book.depth;for(const bid of [true,false]){const m=bid?F.book.bids:F.book.asks;let ex=m.size-D;
+  while(ex-->0){let w=null;for(const k of m.keys())if(w==null||(bid?k<w:k>w))w=k;m.delete(w)}}};
+ const lv=a=>{const o=[];for(const x of a||[])o.push([x.price,x.qty]);return o};
+ F.start=function(keepDepth){
+  if(!keepDepth)F.di=0;F.stop();const g=F.gen,pair=sel.base+"/"+qf();F.pair=pair;F.sym=pair;F.qq=qf();F.st="conn";
+  let w;try{w=new WebSocket("wss://ws.kraken.com/v2")}catch(e){F.st="retry";return F.retry(g)}
+  F.ws=w;
+  w.onopen=()=>{if(g!==F.gen)return;F.tries=0;F.sub();
+   try{w.send(JSON.stringify({method:"subscribe",params:{channel:"trade",symbol:[pair],snapshot:false},req_id:12}))}catch(e){}
+   F.wd=setTimeout(()=>{if(g===F.gen&&F.st!="live")noPair(F,g)},25000)};
+  w.onmessage=e=>{if(g!==F.gen)return;let m;try{m=JSON.parse(e.data)}catch(x){return}
+   if(m.method=="subscribe"&&m.success===false){
+    if(m.req_id==12)return;
+    // a depth it does not offer: try a smaller one; anything else means the pair does not exist there
+    if(/depth/i.test(String(m.error||""))&&F.di<DEP.length-1){F.di++;F.book=mkBook(DEP[F.di]);F.sub()}else noPair(F,g);return}
+   const d=m.data&&m.data[0];
+   if(m.channel=="book"&&d){
+    if(m.type=="snapshot"){F.fb=(d.bids||[]).length>=DEP[F.di]*.9;F.fa=(d.asks||[]).length>=DEP[F.di]*.9}
+    {const snap=m.type=="snapshot",bl=lv(d.bids),al=lv(d.asks);let ok=false;
+     if(snap)ok=F.book.msg("snapshot",{b:bl,a:al});else spApply(F,bl,al,()=>{ok=F.book.msg("delta",{b:bl,a:al})});
+     if(ok){F.trunc();if(snap){F.st="live";F.snapAt=Date.now();F.cov0=covDist(F.book);clearTimeout(F.wd);spReset(F)}bump()}}}
+   else if(m.channel=="trade"&&m.data&&m.data.length){for(const y of m.data)spTrades(F,y.price,y.qty,y.side=="buy"?1:-1);const x=m.data[m.data.length-1];F.tr={p:+x.price,t:Date.parse(x.timestamp)||Date.now(),s:x.side=="buy"?"buy":"sell"};bump()}};
+  w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st="retry";F.book=mkBook(DEP[F.di]);F.fb=F.fa=false;bump();F.retry(g)};
+  w.onerror=()=>{try{w.close()}catch(e){}}};
+ return F}
+
+// ---------- Bitstamp: the whole book from its public REST endpoint, kept in step with the diff channel ----------
+// The diffs are kept for a while. After each REST download, the ones that came later than the download (microtimestamp) are applied on top of it.
+// The book is downloaded again every 90 seconds, so a missed change cannot stay for long.
+function mkBt(id,qf=()=>sel.q){
+ const F={id,book:new OF.FullBook(),st:"off",ws:null,gen:0,tries:0,rt:0,wd:0,sn:0,snB:0,tr:null,buf:[],snapAt:0,spAt:0,cov0:Infinity,sym:"",qq:""};
+ F.stop=function(keep){F.gen++;clearTimeout(F.rt);clearTimeout(F.wd);clearInterval(F.sn);const w=F.ws;F.ws=null;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close()}catch(e){}}F.book.reset();F.buf=[];F.tr=null;F.sp=null;if(!keep)F.st="off";bump()};
+ F.retry=function(g){clearTimeout(F.rt);F.rt=setTimeout(()=>{if(g===F.gen&&active()&&sel.on[id])F.start()},Math.min(30000,1500*(++F.tries)))};
+ F.ap=function(x){for(const l of x.b)F.book.upd(true,l[0],l[1]);for(const l of x.a)F.book.upd(false,l[0],l[1])};
+ F.snap=async function(g,pr){
+  if(F.snB===g)return;F.snB=g;
+  try{let blocked=true;
+   for(let i=0;i<4&&g===F.gen;i++){
+    let r;try{r=await fetch("https://www.bitstamp.net/api/v2/order_book/"+pr+"/")}catch(e){await sleep(2500);continue}
+    blocked=false;if(g!==F.gen)return;
+    if(r.status==404||r.status==400){noPair(F,g);return}
+    if(!r.ok){await sleep(2500);continue}
+    let j;try{j=await r.json()}catch(e){continue}
+    if(g!==F.gen)return;if(!j||!j.bids||!j.asks)continue;
+    F.book.set(j.bids,j.asks,0);
+    const mt=+j.microtimestamp||(+j.timestamp*1e6)||0,rest=F.buf.filter(x=>x.t>mt);
+    for(const x of rest)F.ap(x);
+    F.st="live";F.snapAt=Date.now();clearTimeout(F.wd);bump();return}
+   if(g===F.gen&&F.st!="live"){F.st=blocked?"blocked":"retry";bump();if(!blocked)F.retry(g)}
+  }finally{if(F.snB===g)F.snB=0}};
+ F.start=function(){
+  F.stop();const g=F.gen,pr=(sel.base+qf()).toLowerCase();F.sym=pr;F.qq=qf();F.spAt=Date.now();F.st="conn";
+  let w;try{w=new WebSocket("wss://ws.bitstamp.net")}catch(e){F.st="retry";return F.retry(g)}
+  F.ws=w;
+  w.onopen=()=>{if(g!==F.gen)return;F.tries=0;
+   try{w.send(JSON.stringify({event:"bts:subscribe",data:{channel:"diff_order_book_"+pr}}));w.send(JSON.stringify({event:"bts:subscribe",data:{channel:"live_trades_"+pr}}))}catch(e){}
+   F.snap(g,pr);F.sn=setInterval(()=>{if(F.st=="live")F.snap(g,pr)},90000)};
+  w.onmessage=e=>{if(g!==F.gen)return;let m;try{m=JSON.parse(e.data)}catch(x){return}
+   const ev=m.event,ch=String(m.channel||"");
+   if(ev=="data"&&ch.indexOf("diff_order_book_")==0&&m.data){const d=m.data;
+    const x={t:+d.microtimestamp||(+d.timestamp*1e6)||0,at:Date.now(),b:d.bids||[],a:d.asks||[]};
+    if(F.book.live)spApply(F,x.b,x.a,()=>F.ap(x));
+    F.buf.push(x);const old=x.at-30000;while(F.buf.length&&(F.buf[0].at<old||F.buf.length>5000))F.buf.shift();
+    if(F.book.live)bump()}
+   else if(ev=="trade"&&m.data){const d=m.data;spTrades(F,d.price,d.amount);F.tr={p:+d.price,t:+(d.microtimestamp/1000)||Date.now(),s:d.type==0?"buy":"sell"};bump()}
+   else if(ev=="bts:error"&&ch.indexOf("diff_order_book_")==0)noPair(F,g);
+   else if(ev=="bts:request_reconnect"){F.stop(true);F.st="retry";F.retry(F.gen)}};
+  w.onclose=()=>{if(g!==F.gen)return;F.ws=null;F.st="retry";F.book.reset();bump();F.retry(g)};
+  w.onerror=()=>{try{w.close()}catch(e){}}};
+ return F}
+
+const MKF={
+ bn:qf=>mkBn("bn",{fut:0,lim:5000,lim0:1000,cap:6000,w:260,ws:(hi,s)=>WSB[hi%2]+"/stream?streams="+s+"@depth@100ms/"+s+"@aggTrade",rest:(sym,lim)=>RB.map(h=>h+"/depth?symbol="+sym+"&limit="+lim)},qf),
+ by:qf=>mkBy("by",{url:"wss://stream.bybit.com/v5/public/spot",depths:[1000,200,50]},qf),
+ // perpetual books: Binance USD-M futures (depth lives on the /public path) and Bybit linear
+ bf:qf=>mkBn("bf",{fut:1,lim:1000,cap:2400,w:30,ws:(hi,s)=>"wss://fstream.binance.com/public/stream?streams="+s+"@depth@100ms",wt:s=>"wss://fstream.binance.com/market/stream?streams="+s+"@aggTrade",rest:sym=>["https://fapi.binance.com/fapi/v1/depth?symbol="+sym+"&limit=1000"]},qf),
+ yf:qf=>mkBy("yf",{url:"wss://stream.bybit.com/v5/public/linear",depths:[1000,200,50],perp:1},qf),
+ ok:qf=>mkOk("ok",qf),cb:qf=>mkCb("cb",qf),bg:qf=>mkBg("bg",qf),kr:qf=>mkKr("kr",qf),bt:qf=>mkBt("bt",qf)};
+// An exchange has one feed per stable pair. The first one is FD[id]; the others only exist (and only run) while Quote is All stables.
+const qList=id=>sel.q=="ALL"&&QL[id]?QL[id]:[sel.q];
+const FD={},VX={};
+for(const id in MKF){FD[id]=MKF[id](()=>qList(id)[0]);VX[id]=[FD[id]]}
+const nOf=id=>qList(id).length;
+const vf=(id,k)=>VX[id][k]||(VX[id][k]=MKF[id](()=>qList(id)[k]));
+const vfs=id=>{const a=[];for(let k=0;k<nOf(id);k++)a.push(vf(id,k));return a};
+const XT={},MG={};
+const stopT=id=>{for(const t of XT[id]||[])clearTimeout(t);XT[id]=[]};
+function startVenue(id){stopT(id);const n=nOf(id);MG[id]=null;
+ for(let k=n;k<VX[id].length;k++)if(VX[id][k])VX[id][k].stop();
+ vf(id,0).start();
+ for(let k=1;k<n;k++){const F=vf(id,k);XT[id].push(setTimeout(()=>{if(active()&&sel.on[id]&&k<nOf(id)&&F.st=="off")F.start()},350*k))}}   // the extra pairs load a little later, so the requests do not all arrive together
+function stopVenue(id){stopT(id);MG[id]=null;for(const F of VX[id])F.stop()}
+// what an exchange shows as one: its best state, its latest trade, and its books added together
+const SP=["live","limit","conn","retry","blocked","nopair","off"];
+function VS(id){let b="off",bi=SP.length;for(const F of vfs(id)){const i=SP.indexOf(F.st);if(i>=0&&i<bi){bi=i;b=F.st}}return b}
+function VT(id){let t=null;for(const F of vfs(id))if(F.tr&&(!t||F.tr.t>t.t)){const x=fxOf(F.qq);t=x==1?F.tr:{p:Math.round(F.tr.p*x*OF.SC/OF.tickKey())*OF.tickKey()/OF.SC,t:F.tr.t,s:F.tr.s}}return t}
+// A USDC or FDUSD is not worth exactly one USDT (FDUSD was 0.998 on 25 Dec 2026, so BTC/FDUSD stood about 100 dollars above BTC/USDT). Added together as they are, the middle of the ladder
+// sat between the pairs and not at the price. So with All stables every USDC and FDUSD price is turned into USDT first. The rate comes from the books themselves (the middle of the USDT book
+// divided by the middle of the other one, on the same exchange, both with a small spread, smoothed), and before that from the USDC/USDT and FDUSD/USDT pairs. USD is left as it is.
+const FXR={USDC:1,FDUSD:1},FXS={USDC:0,FDUSD:0};let fxAt=0;
+try{const o=JSON.parse(localStorage["o.fx"]);if(o&&Date.now()-o.t<864e5)for(const q in FXR)if(o[q]>.97&&o[q]<1.03)FXR[q]=o[q]}catch(e){}
+const fxOf=q=>sel.q=="ALL"&&FXR[q]||1;
+function fxMid(F){if(!F||F.st!="live"||!OF.live({on:true,book:F.book}))return 0;const b=OF.best(F.book);return b.bb>0&&b.ba<Infinity&&b.ba>b.bb&&(b.ba-b.bb)/b.bb<8e-4?(b.bb+b.ba)/2:0}
+function fxTick(){
+ if(!active()||sel.q!="ALL")return;const now=Date.now();
+ for(const q in FXR){for(const id in VX){if(spPerp(id)||!sel.on[id])continue;const o=vfs(id).find(F=>F.qq==q);if(!o)continue;const u=vfs(id).find(F=>F.qq=="USDT"),a=fxMid(u),b=a&&fxMid(o);if(!b)continue;
+   const r=a/b;if(!(r>.97&&r<1.03))continue;const j=!FXS[q]||now-FXS[q]>3e4;FXR[q]=j?r:FXR[q]+(r-FXR[q])*.25;FXS[q]=now;break}}
+ if(now-fxAt>6e4){fxAt=now;try{localStorage["o.fx"]=JSON.stringify({t:now,USDC:FXR.USDC,FDUSD:FXR.FDUSD})}catch(e){}
+  if(!FXS.USDC||now-FXS.USDC>1e4||!FXS.FDUSD||now-FXS.FDUSD>1e4)fetch(RB[1]+'/ticker/bookTicker?symbols='+encodeURIComponent('["USDCUSDT","FDUSDUSDT"]')).then(r=>r.ok?r.json():[]).then(l=>{for(const x of l){const q=String(x.symbol).slice(0,-4),r=(+x.bidPrice+ +x.askPrice)/2;if(q in FXR&&r>.97&&r<1.03&&Date.now()-FXS[q]>1e4)FXR[q]=r}bump()}).catch(()=>{})}}
+setInterval(()=>{try{fxTick()}catch(e){}},1000);
+// Added together: the same price from two pairs is summed. The sum is only complete as far as the shortest feed that is cut off reaches
+function VB(id){
+ const fs=vfs(id);if(fs.length==1)return fs[0].book;
+ const m=MG[id];if(m&&m.tk===tkN)return m.book;
+ const b={bids:new Map(),asks:new Map(),live:false,lo:null,hi:null,cover(){return{lo:this.lo,hi:this.hi}}};
+ for(const F of fs){if(F.st!="live"||!OF.live({on:true,book:F.book}))continue;const s=F.book;
+  const fx=fxOf(F.qq),c=Object.assign({},s.cover());
+  if(fx==1){for(const[k,q]of s.bids)b.bids.set(k,(b.bids.get(k)||0)+q);
+   for(const[k,q]of s.asks)b.asks.set(k,(b.asks.get(k)||0)+q)}
+  else{const tk=OF.tickKey();   // back on the price step of the coin: a bid down, an ask up
+   for(const[k,q]of s.bids){const z=Math.floor(k*fx/tk)*tk;b.bids.set(z,(b.bids.get(z)||0)+q)}
+   for(const[k,q]of s.asks){const z=Math.ceil(k*fx/tk)*tk;b.asks.set(z,(b.asks.get(z)||0)+q)}
+   if(c.lo!=null)c.lo=Math.ceil(c.lo*fx);if(c.hi!=null)c.hi=Math.floor(c.hi*fx)}
+  if(c.lo!=null)b.lo=b.lo==null?c.lo:Math.max(b.lo,c.lo);if(c.hi!=null)b.hi=b.hi==null?c.hi:Math.min(b.hi,c.hi);b.live=true}
+ MG[id]={tk:tkN,book:b};return b}
+function startFeeds(){if(!active())return;for(const e of EXS)if(sel.on[e.id])startVenue(e.id)}
+function stopFeeds(){for(const e of EXS)stopVenue(e.id)}
+function setActive(){if(active())startFeeds();else{stopFeeds();bump()}}
+
+function calc(){
+ tkN++;const st={};for(const e of EXS)if(sel.on[e.id])st[e.id]=VS(e.id);
+ let E=EXS.filter(e=>sel.on[e.id]).map(e=>({id:e.id,book:VB(e.id),on:true})).filter(OF.live);
+ const mid=x=>{const b=OF.best(x.book);return(b.bb+b.ba)/2};
+ if(E.length>1){const m=E.map(mid),r=E.length>2?m.slice().sort((a,b)=>a-b)[m.length>>1]:m[0];E=E.filter((x,i)=>{const ok=Math.abs(m[i]/r-1)<.03;if(!ok)st[x.id]="far";return ok})}   // another coin with the same name, or a book that stands still
+ if(!E.length)return{base:sel.base,st};
+ const m=mid(E[0]),S=OF.steps(m);let sk=C.sk;
+ if(!sk){if(!autoSk||autoN!=C.n||Date.now()-autoAt>5000){const z=OF.autoStep(E,C.n,true);if(!autoSk||autoN!=C.n||z>autoSk*1.3||z<autoSk/1.3)autoSk=z;autoN=C.n;autoAt=Date.now()}sk=autoSk}
+ else if(!S.includes(sk))sk=S.reduce((p,v)=>Math.abs(v-sk)<Math.abs(p-sk)?v:p,S[0]);
+ const r=OF.build({ex:E,mode:"agg",sk,n:C.n,unit:C.unit,ext:true});if(!r)return{base:sel.base,st};
+ let t=null;for(const x of E){const v=VT(x.id);if(v&&(!t||v.t>t.t))t=v}
+ const row=x=>[x.k/OF.SC,x.t,x.c,x.q.map((q,i)=>x.u[i]?-1:q)];
+ return{base:sel.base,st,ids:E.map(x=>x.id),sk,auto:!C.sk,steps:S,dec:OF.stepDec(sk),pd:OF.D(),A:r.A.map(row),B:r.B.map(row),bb:r.bb/OF.SC,ba:r.ba/OF.SC,tr:t&&{p:t.p,s:t.s},bs:r.stats.bidSum,as:r.stats.askSum}}
+function set(d){
+ const base=d.base,was=run;C={n:Math.max(4,Math.min(60,d.n||15)),sk:+d.sk||0,unit:d.unit=="usd"?"usd":"coin"};run=!!d.run&&!!base;
+ if(!run){if(was)stopFeeds();sel.base=base;return}
+ if(base!==sel.base||!was){run=true;stopFeeds();sel.base=base;sel.on=Object.assign({},d.on);OF.resetD();autoSk=0;startFeeds()}
+ else for(const e of EXS){const o=!!sel.on[e.id],n=!!d.on[e.id];if(o&&!n){stopVenue(e.id);sel.on[e.id]=0}else if(n&&!o){sel.on[e.id]=1;startVenue(e.id)}}
+ bump()}
+if(typeof postMessage=="function"){onmessage=e=>set(e.data);let at=0;setInterval(()=>{if(!run||!dirty&&Date.now()-at<3000)return;dirty=false;at=Date.now();try{postMessage(calc())}catch(e){postMessage({base:sel.base,err:String(e)})}},200)}
+</script>
 <script>
 "use strict";
 // ---------- settings ----------
@@ -4517,7 +5228,7 @@ function holdOn(){holdOff(0);try{if(!soft()||!K.length||MS.msg||!cv.width)return
 function holdOff(ms){clearTimeout(holdT);const h=HOLD;HOLD=null;if(!h)return;if(!ms||!h.animate){h.remove();return}h.animate([{opacity:1},{opacity:0}],{duration:ms,easing:"ease-out",fill:"forwards"}).onfinish=()=>h.remove();setTimeout(()=>h.remove(),ms+200)}
 function fadeIn(){if(HOLD){paintNow();holdOff(190);return}try{if(document.documentElement.classList.contains("noanim")||!cv.animate)return;cv.animate([{opacity:.3},{opacity:1}],{duration:200,easing:"ease-out"})}catch(e){}}
 async function load(back){
- const id=++loadId;rpStop(1);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src=="idx"?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();
+ const id=++loadId;rpStop(1);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src=="idx"?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();OBK.sync();
  if(old){holdOff(190);K=old.K;G.pd=0;calcPD();V.n=old.n;V.vr=K.length-1+old.off;V.man=old.man;clampView();MS.msg="";cmpReload();paint()}   // a tab you were on before: its candles are shown at once, the newest ones are added below
  try{const a=sel.src=="idx"?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;
   if(old&&K.length&&a.length){const f=a[0].t,o=K.filter(k=>k.t<f),off=V.vr-(K.length-1),man=V.man,n=V.n;if(!o.length||K[K.length-1].t>=f){K=o.concat(a);calcPD();V.n=n;V.vr=K.length-1+off;V.man=man;clampView();titleSet(1);startLive();paint();return}}
@@ -4955,7 +5666,7 @@ window.addEventListener("resize",padSoon);padBar();
 // the Video button: opens the video window of the Tracelyt page around this one (it is hidden on this page at the top right, so it lives here)
 if(parent!==window){const lb=$("lrnb");lb.style.display="";lb.addEventListener("click",()=>{try{parent.document.getElementById("lrn").click()}catch(e){}})}
 if(parent!==window){$("mnb").style.display="";$("mnb").addEventListener("click",()=>{try{parent.postMessage({t:"side"},"*")}catch(e){}})}   // inside the Tracelyt page: the button opens its menu (which is hidden here)
-window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="vis"&&e.source===parent){const v=!!d.on;if(v!==VIS){VIS=v;layEach(P=>P.vis(v));if(window.wlVis)wlVis(v);if(v&&visDirty){visDirty=false;paint()}}}else if(d&&d.t=="zenoff"&&zenIs())zenSet(false);else if(d&&d.t=="coin"&&e.source===parent&&typeof d.sym=="string"){tabOpen(String(d.src),d.sym.toUpperCase(),d.tf);if(Array.isArray(d.dr)&&sel.sym==d.sym.toUpperCase()&&sel.src==d.src)try{DR.addSetup(d.dr)}catch(x){console.error(x)}}else if(d&&d.t=="fav"){rpFav()}else if(d&&d.t=="key"&&typeof d.k=="string"&&d.k.length==1)EX.typed(d.k)});
+window.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="vis"&&e.source===parent){const v=!!d.on;if(v!==VIS){VIS=v;layEach(P=>P.vis(v));if(window.wlVis)wlVis(v);OBK.sync();if(v&&visDirty){visDirty=false;paint()}}}else if(d&&d.t=="zenoff"&&zenIs())zenSet(false);else if(d&&d.t=="coin"&&e.source===parent&&typeof d.sym=="string"){tabOpen(String(d.src),d.sym.toUpperCase(),d.tf);if(Array.isArray(d.dr)&&sel.sym==d.sym.toUpperCase()&&sel.src==d.src)try{DR.addSetup(d.dr)}catch(x){console.error(x)}}else if(d&&d.t=="fav"){rpFav()}else if(d&&d.t=="key"&&typeof d.k=="string"&&d.k.length==1)EX.typed(d.k)});
    // the page around the chart asked for the normal view back
 // ---------- chart look: chart type and colours ----------
 const PRESETS=[
@@ -5133,7 +5844,7 @@ async function shotDo(how){closePops();if(!K.length){toast("There is no chart to
 $("sm").addEventListener("click",e=>{const b=e.target.closest("[data-sh]");if(b)shotDo(b.dataset.sh)});
 cv.addEventListener("pointerdown",closePops,true);
 // ---------- start ----------
-tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&&!PANE)AL.start();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();load();layInit();HIST.init();
+tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&&!PANE)AL.start();OBK.init();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();load();layInit();HIST.init();
 // opened from the Setups page in a tab of its own: the lines of that pattern are waiting in the browser storage
 if(!PANE)try{if(parent!==window&&parent.TLU===sel.sym){parent.TLU=null;const o=(JSON.parse(localStorage["su.open"]||"[]")).filter(x=>x.sym==sel.sym&&x.tf==sel.tf&&Date.now()-x.at<36e5).pop();if(o&&Array.isArray(o.dr))DR.addSetup(o.dr)}}catch(e){console.error(e)}
 if(sel.src!="idx"&&!PANE)EX.list(sel.src).catch(()=>{});
@@ -5194,9 +5905,9 @@ steps:[
  rm:["Settings","Gear se settings window khulti hai. Symbol: decimals, time zone aur pichli close ke hisaab se candles ka rang. Status line: upar baayein wali line mein kya dikhe. Scales and lines: normal, logarithmic ya percent scale, aur aakhri price ki line aur labels. Canvas: background (gradient bhi), grid, crosshair, margins aur watermark. Templates: apna poora look naam se save karein aur aik click se wapas laayein."],
  ur:["سیٹنگز","گیئر سے سیٹنگز ونڈو کھلتی ہے۔ Symbol: ڈیسیمل، ٹائم زون اور پچھلی کلوز کے حساب سے کینڈلز کا رنگ۔ Status line: اوپر بائیں والی لائن میں کیا دکھے۔ Scales and lines: نارمل، logarithmic یا percent اسکیل، اور آخری قیمت کی لائن اور لیبلز۔ Canvas: بیک گراؤنڈ (گریڈیئنٹ بھی)، گرڈ، کراس ہیئر، مارجنز اور واٹر مارک۔ Templates: اپنا پورا لُک نام سے محفوظ کریں اور ایک کلک سے واپس لائیں۔"]}},
 {hole:()=>[document.getElementById("rpt")],t:{
- en:["Side panel","This button opens a panel on the right with three tabs. Watchlist: your own list of coins with the change since the day opened at 05:00 AM Pakistan time (00:00 UTC), in sections you name. Click a coin to open it. To add a coin, press the + next to it in the search window, press Alt+W on the coin you are looking at, or use the buttons under the list. On a phone this list is the first thing you see when the page opens, and the button at the top right shows or hides it. Objects: every drawing, indicator and compared coin on the chart, where you can hide, lock or delete each one. Details: the numbers of the coin you are looking at, such as the change, high, low and volume of the last 24 hours."],
- rm:["Side panel","Yeh button daayein taraf aik panel kholta hai jis mein teen tabs hain. Watchlist: aap ke apne coins ki list us din ki tabdeeli ke saath jo subah 5 baje PKT (00:00 UTC) ke daily open se shuru hoti hai, un sections mein jin ka naam aap rakhein. Coin par click karein to woh khul jata hai. Coin add karne ke liye search window mein coin ke saath + dabayein, ya jo coin dekh rahe hain us par Alt+W dabayein, ya list ke neeche wale buttons use karein. Phone par page khulte hi sab se pehle yehi list aati hai, aur top-right wala button isay dikhata ya chhupata hai. Objects: chart par maujood har drawing, indicator aur compare kiya hua coin, jin mein se har aik ko aap chhupa, lock ya delete kar sakte hain. Details: jis coin ko aap dekh rahe hain us ke numbers, jaise pichle 24 ghante ki tabdeeli, high, low aur volume."],
- ur:["سائیڈ پینل","یہ بٹن دائیں طرف ایک پینل کھولتا ہے جس میں تین ٹیب ہیں۔ Watchlist: آپ کے اپنے کوائنز کی فہرست اس دن کی تبدیلی کے ساتھ جو صبح 5 بجے PKT (00:00 UTC) کے ڈیلی اوپن سے شروع ہوتی ہے، ان سیکشنز میں جن کا نام آپ رکھیں۔ کوائن پر کلک کریں تو وہ کھل جاتا ہے۔ کوائن شامل کرنے کے لیے سرچ ونڈو میں کوائن کے ساتھ + دبائیں، یا جو کوائن دیکھ رہے ہیں اس پر Alt+W دبائیں، یا لسٹ کے نیچے والے بٹن استعمال کریں۔ فون پر صفحہ کھلتے ہی سب سے پہلے یہی لسٹ آتی ہے، اور اوپر دائیں والا بٹن اسے دکھاتا یا چھپاتا ہے۔ Objects: چارٹ پر موجود ہر ڈرائنگ، انڈیکیٹر اور compare کیا ہوا کوائن، جن میں سے ہر ایک کو آپ چھپا، لاک یا ڈیلیٹ کر سکتے ہیں۔ Details: جس کوائن کو آپ دیکھ رہے ہیں اس کے نمبر، جیسے پچھلے 24 گھنٹے کی تبدیلی، ہائی، لو اور والیوم۔"]}},
+ en:["Side panel","This button opens a panel on the right with four tabs. Orderbook: the buy and sell orders of several exchanges added together, spot or futures. A yellow Wall mark shows an order much bigger than usual, and the mouse on a row shows how much of it is on each exchange. Watchlist: your own list of coins with the change since the day opened at 05:00 AM Pakistan time (00:00 UTC), in sections you name. Click a coin to open it. To add a coin, press the + next to it in the search window, press Alt+W on the coin you are looking at, or use the buttons under the list. On a phone this list is the first thing you see when the page opens, and the button at the top right shows or hides it. Objects: every drawing, indicator and compared coin on the chart, where you can hide, lock or delete each one. Details: the numbers of the coin you are looking at, such as the change, high, low and volume of the last 24 hours."],
+ rm:["Side panel","Yeh button daayein taraf aik panel kholta hai jis mein chaar tabs hain. Orderbook: kai exchanges ke buy aur sell orders jama karke, spot ya futures. Peela Wall nishan us order par lagta hai jo aam se bohat bara ho, aur kisi row par mouse le jayein to nazar aata hai ke kis exchange par kitna hai. Watchlist: aap ke apne coins ki list us din ki tabdeeli ke saath jo subah 5 baje PKT (00:00 UTC) ke daily open se shuru hoti hai, un sections mein jin ka naam aap rakhein. Coin par click karein to woh khul jata hai. Coin add karne ke liye search window mein coin ke saath + dabayein, ya jo coin dekh rahe hain us par Alt+W dabayein, ya list ke neeche wale buttons use karein. Phone par page khulte hi sab se pehle yehi list aati hai, aur top-right wala button isay dikhata ya chhupata hai. Objects: chart par maujood har drawing, indicator aur compare kiya hua coin, jin mein se har aik ko aap chhupa, lock ya delete kar sakte hain. Details: jis coin ko aap dekh rahe hain us ke numbers, jaise pichle 24 ghante ki tabdeeli, high, low aur volume."],
+ ur:["سائیڈ پینل","یہ بٹن دائیں طرف ایک پینل کھولتا ہے جس میں چار ٹیب ہیں۔ Orderbook: کئی ایکسچینجز کے buy اور sell آرڈرز جمع کر کے، spot یا futures۔ پیلا Wall نشان عام سے بہت بڑے آرڈر پر لگتا ہے، اور کسی row پر ماؤس لے جائیں تو نظر آتا ہے کہ کس ایکسچینج پر کتنا ہے۔ Watchlist: آپ کے اپنے کوائنز کی فہرست اس دن کی تبدیلی کے ساتھ جو صبح 5 بجے PKT (00:00 UTC) کے ڈیلی اوپن سے شروع ہوتی ہے، ان سیکشنز میں جن کا نام آپ رکھیں۔ کوائن پر کلک کریں تو وہ کھل جاتا ہے۔ کوائن شامل کرنے کے لیے سرچ ونڈو میں کوائن کے ساتھ + دبائیں، یا جو کوائن دیکھ رہے ہیں اس پر Alt+W دبائیں، یا لسٹ کے نیچے والے بٹن استعمال کریں۔ فون پر صفحہ کھلتے ہی سب سے پہلے یہی لسٹ آتی ہے، اور اوپر دائیں والا بٹن اسے دکھاتا یا چھپاتا ہے۔ Objects: چارٹ پر موجود ہر ڈرائنگ، انڈیکیٹر اور compare کیا ہوا کوائن، جن میں سے ہر ایک کو آپ چھپا، لاک یا ڈیلیٹ کر سکتے ہیں۔ Details: جس کوائن کو آپ دیکھ رہے ہیں اس کے نمبر، جیسے پچھلے 24 گھنٹے کی تبدیلی، ہائی، لو اور والیوم۔"]}},
 {hole:()=>[document.getElementById("cmpb"),document.getElementById("rpy")],t:{
  en:["Compare and Replay","Compare draws up to 3 other coins on the same chart, as lines in percent, so you can see which one moved more. Replay takes you back in time: press it, click a candle, and the candles come one by one with Play, Pause and Step. Choose the speed, and press Exit replay to come back to the live chart. Replay moves one candle at a time, and your drawings and indicators stay on the chart."],
  rm:["Compare aur Replay","Compare doosre 3 coins tak isi chart par percent ki lines mein draw karta hai, taake nazar aaye ke kis ne zyada harkat ki. Replay aap ko guzre waqt mein le jata hai: dabayein, kisi candle par click karein, aur candles Play, Pause aur Step ke saath aik aik kar ke aati hain. Speed chunein, aur Exit replay se live chart par wapas aayein. Replay aik waqt mein aik candle chalta hai, aur aap ki drawings aur indicators chart par rehte hain."],
