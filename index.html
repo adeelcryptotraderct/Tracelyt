@@ -1559,7 +1559,7 @@ function chime(v){try{const A=W.AudioContext||W.webkitAudioContext;AC=AC||new A(
 // words that are easy to follow when they are read out: no brackets, no thousands commas, a short pause after the coin
 const words=t=>String(t).replace(/(\d),(?=\d{3})/g,&quot;$1&quot;).replace(/\bUSDT\b/g,&quot;&quot;).replace(/[()\[\]&quot;*_#|]/g,&quot; &quot;).replace(/[·\n]+/g,&quot;. &quot;).replace(/\s+/g,&quot; &quot;).trim().slice(0,110);
 // the coin as a word, not letter by letter: the full name of the big ones, the others written like a word (PEPE is read as Pepe)
-const CN={BTC:&quot;Bitcoin&quot;,ETH:&quot;Ethereum&quot;,SOL:&quot;Solana&quot;,XRP:&quot;X R P&quot;,BNB:&quot;B N B&quot;,DOGE:&quot;Doge coin&quot;,ADA:&quot;Cardano&quot;,AVAX:&quot;Avalanche&quot;,LINK:&quot;Chainlink&quot;,DOT:&quot;Polkadot&quot;,LTC:&quot;Litecoin&quot;,BCH:&quot;Bitcoin Cash&quot;,TRX:&quot;Tron&quot;,TON:&quot;Toncoin&quot;,NEAR:&quot;Near&quot;,ATOM:&quot;Cosmos&quot;,ETC:&quot;Ethereum Classic&quot;,XLM:&quot;Stellar&quot;,HBAR:&quot;Hedera&quot;,UNI:&quot;Uniswap&quot;,AAVE:&quot;Ah vay&quot;,FIL:&quot;Filecoin&quot;,ICP:&quot;Internet Computer&quot;,INJ:&quot;Injective&quot;,ARB:&quot;Arbitrum&quot;,OP:&quot;Optimism&quot;,APT:&quot;Aptos&quot;,SUI:&quot;Sooey&quot;,SEI:&quot;Say&quot;,TIA:&quot;Celestia&quot;,HYPE:&quot;Hype&quot;,SHIB:&quot;Shiba&quot;,WIF:&quot;Dog wif hat&quot;,FTM:&quot;Fantom&quot;,POL:&quot;Polygon&quot;,ALGO:&quot;Algorand&quot;,VET:&quot;Vechain&quot;,JUP:&quot;Jupiter&quot;,LDO:&quot;Lido&quot;,ENA:&quot;Ethena&quot;,ZEC:&quot;Zcash&quot;,XMR:&quot;Monero&quot;,DASH:&quot;Dash&quot;,GALA:&quot;Gala&quot;,SAND:&quot;Sandbox&quot;,MANA:&quot;Decentraland&quot;,FET:&quot;Fetch&quot;,RUNE:&quot;Thorchain&quot;,WLD:&quot;World coin&quot;,TAO:&quot;Bit tensor&quot;,ONDO:&quot;Ondo&quot;,XAUT:&quot;Tether Gold&quot;,PAXG:&quot;Pax Gold&quot;};
+const CN={XAU:&quot;Gold&quot;,XAG:&quot;Silver&quot;,BTC:&quot;Bitcoin&quot;,ETH:&quot;Ethereum&quot;,SOL:&quot;Solana&quot;,XRP:&quot;X R P&quot;,BNB:&quot;B N B&quot;,DOGE:&quot;Doge coin&quot;,ADA:&quot;Cardano&quot;,AVAX:&quot;Avalanche&quot;,LINK:&quot;Chainlink&quot;,DOT:&quot;Polkadot&quot;,LTC:&quot;Litecoin&quot;,BCH:&quot;Bitcoin Cash&quot;,TRX:&quot;Tron&quot;,TON:&quot;Toncoin&quot;,NEAR:&quot;Near&quot;,ATOM:&quot;Cosmos&quot;,ETC:&quot;Ethereum Classic&quot;,XLM:&quot;Stellar&quot;,HBAR:&quot;Hedera&quot;,UNI:&quot;Uniswap&quot;,AAVE:&quot;Ah vay&quot;,FIL:&quot;Filecoin&quot;,ICP:&quot;Internet Computer&quot;,INJ:&quot;Injective&quot;,ARB:&quot;Arbitrum&quot;,OP:&quot;Optimism&quot;,APT:&quot;Aptos&quot;,SUI:&quot;Sooey&quot;,SEI:&quot;Say&quot;,TIA:&quot;Celestia&quot;,HYPE:&quot;Hype&quot;,SHIB:&quot;Shiba&quot;,WIF:&quot;Dog wif hat&quot;,FTM:&quot;Fantom&quot;,POL:&quot;Polygon&quot;,ALGO:&quot;Algorand&quot;,VET:&quot;Vechain&quot;,JUP:&quot;Jupiter&quot;,LDO:&quot;Lido&quot;,ENA:&quot;Ethena&quot;,ZEC:&quot;Zcash&quot;,XMR:&quot;Monero&quot;,DASH:&quot;Dash&quot;,GALA:&quot;Gala&quot;,SAND:&quot;Sandbox&quot;,MANA:&quot;Decentraland&quot;,FET:&quot;Fetch&quot;,RUNE:&quot;Thorchain&quot;,WLD:&quot;World coin&quot;,TAO:&quot;Bit tensor&quot;,ONDO:&quot;Ondo&quot;,XAUT:&quot;Tether Gold&quot;,PAXG:&quot;Pax Gold&quot;};
 const coin=s=>{s=String(s).toUpperCase().replace(/(USDT|USDC|USD)$/,&quot;&quot;).replace(/^(1000000|10000|1000|1M)(?=[A-Z])/,&quot;&quot;);return CN[s]||s.charAt(0)+s.slice(1).toLowerCase()};
 const pr=p=>p>=100?&quot; &quot;+Math.round(p):p>=1?&quot; &quot;+ +p.toFixed(2):p>=.01?&quot; &quot;+ +p.toPrecision(2):&quot;&quot;;   // from 0.01 up two digits that count (0.45, 0.012). A smaller price is only a row of zeros when it is read out, so it is left out
 function tell(t,o){const sy=W.speechSynthesis;if(!sy)return;try{const u=new W.SpeechSynthesisUtterance(words(t));u.lang=&quot;en-US&quot;;u.rate=.95;u.volume=o.vol;
@@ -6195,7 +6195,7 @@ function fitCanvas(cv,box){const r=box.getBoundingClientRect(),d=window.devicePi
  cv.width=G.dw;cv.height=G.dh;cv.style.width=dw>=mw?&quot;100%&quot;:G.W+&quot;px&quot;;cv.style.height=dh>=mh?&quot;100%&quot;:G.H+&quot;px&quot;}
 // where a symbol can come from: Binance (&quot;spot&quot;, &quot;fut&quot;), our own calculation (&quot;idx&quot;) or &quot;<exchange>:<spot|fut>&quot;. Known at once, before the exchange list is loaded,
 // because saved alerts, watchlists and compared coins are checked while the page starts.
-const SRCOK=s=>s==&quot;spot&quot;||s==&quot;fut&quot;||s==&quot;idx&quot;||/^(okx|bybit|bitget|gate):(spot|fut)$/.test(s)||s==&quot;coinbase:spot&quot;;
+const SRCOK=s=>s==&quot;spot&quot;||s==&quot;fut&quot;||s==&quot;idx&quot;||/^(okx|bybit|bitget|gate):(spot|fut)$/.test(s)||s==&quot;coinbase:spot&quot;||s==&quot;fx:spot&quot;;
 // snapping to the pixel grid of the screen (G.sx and G.sy: device pixels per unit, set at the start of every draw)
 // While the chart is moving (MOV) texts and grid lines are not snapped: they slide in fractions of a pixel. Standing still everything is sharp again. The candles always are.
 let MOV=false;
@@ -7703,7 +7703,7 @@ function chime(v){try{const A=W.AudioContext||W.webkitAudioContext;AC=AC||new A(
 // words that are easy to follow when they are read out: no brackets, no thousands commas, a short pause after the coin
 const words=t=>String(t).replace(/(\d),(?=\d{3})/g,&quot;$1&quot;).replace(/\bUSDT\b/g,&quot;&quot;).replace(/[()\[\]&quot;*_#|]/g,&quot; &quot;).replace(/[·\n]+/g,&quot;. &quot;).replace(/\s+/g,&quot; &quot;).trim().slice(0,110);
 // the coin as a word, not letter by letter: the full name of the big ones, the others written like a word (PEPE is read as Pepe)
-const CN={BTC:&quot;Bitcoin&quot;,ETH:&quot;Ethereum&quot;,SOL:&quot;Solana&quot;,XRP:&quot;X R P&quot;,BNB:&quot;B N B&quot;,DOGE:&quot;Doge coin&quot;,ADA:&quot;Cardano&quot;,AVAX:&quot;Avalanche&quot;,LINK:&quot;Chainlink&quot;,DOT:&quot;Polkadot&quot;,LTC:&quot;Litecoin&quot;,BCH:&quot;Bitcoin Cash&quot;,TRX:&quot;Tron&quot;,TON:&quot;Toncoin&quot;,NEAR:&quot;Near&quot;,ATOM:&quot;Cosmos&quot;,ETC:&quot;Ethereum Classic&quot;,XLM:&quot;Stellar&quot;,HBAR:&quot;Hedera&quot;,UNI:&quot;Uniswap&quot;,AAVE:&quot;Ah vay&quot;,FIL:&quot;Filecoin&quot;,ICP:&quot;Internet Computer&quot;,INJ:&quot;Injective&quot;,ARB:&quot;Arbitrum&quot;,OP:&quot;Optimism&quot;,APT:&quot;Aptos&quot;,SUI:&quot;Sooey&quot;,SEI:&quot;Say&quot;,TIA:&quot;Celestia&quot;,HYPE:&quot;Hype&quot;,SHIB:&quot;Shiba&quot;,WIF:&quot;Dog wif hat&quot;,FTM:&quot;Fantom&quot;,POL:&quot;Polygon&quot;,ALGO:&quot;Algorand&quot;,VET:&quot;Vechain&quot;,JUP:&quot;Jupiter&quot;,LDO:&quot;Lido&quot;,ENA:&quot;Ethena&quot;,ZEC:&quot;Zcash&quot;,XMR:&quot;Monero&quot;,DASH:&quot;Dash&quot;,GALA:&quot;Gala&quot;,SAND:&quot;Sandbox&quot;,MANA:&quot;Decentraland&quot;,FET:&quot;Fetch&quot;,RUNE:&quot;Thorchain&quot;,WLD:&quot;World coin&quot;,TAO:&quot;Bit tensor&quot;,ONDO:&quot;Ondo&quot;,XAUT:&quot;Tether Gold&quot;,PAXG:&quot;Pax Gold&quot;};
+const CN={XAU:&quot;Gold&quot;,XAG:&quot;Silver&quot;,BTC:&quot;Bitcoin&quot;,ETH:&quot;Ethereum&quot;,SOL:&quot;Solana&quot;,XRP:&quot;X R P&quot;,BNB:&quot;B N B&quot;,DOGE:&quot;Doge coin&quot;,ADA:&quot;Cardano&quot;,AVAX:&quot;Avalanche&quot;,LINK:&quot;Chainlink&quot;,DOT:&quot;Polkadot&quot;,LTC:&quot;Litecoin&quot;,BCH:&quot;Bitcoin Cash&quot;,TRX:&quot;Tron&quot;,TON:&quot;Toncoin&quot;,NEAR:&quot;Near&quot;,ATOM:&quot;Cosmos&quot;,ETC:&quot;Ethereum Classic&quot;,XLM:&quot;Stellar&quot;,HBAR:&quot;Hedera&quot;,UNI:&quot;Uniswap&quot;,AAVE:&quot;Ah vay&quot;,FIL:&quot;Filecoin&quot;,ICP:&quot;Internet Computer&quot;,INJ:&quot;Injective&quot;,ARB:&quot;Arbitrum&quot;,OP:&quot;Optimism&quot;,APT:&quot;Aptos&quot;,SUI:&quot;Sooey&quot;,SEI:&quot;Say&quot;,TIA:&quot;Celestia&quot;,HYPE:&quot;Hype&quot;,SHIB:&quot;Shiba&quot;,WIF:&quot;Dog wif hat&quot;,FTM:&quot;Fantom&quot;,POL:&quot;Polygon&quot;,ALGO:&quot;Algorand&quot;,VET:&quot;Vechain&quot;,JUP:&quot;Jupiter&quot;,LDO:&quot;Lido&quot;,ENA:&quot;Ethena&quot;,ZEC:&quot;Zcash&quot;,XMR:&quot;Monero&quot;,DASH:&quot;Dash&quot;,GALA:&quot;Gala&quot;,SAND:&quot;Sandbox&quot;,MANA:&quot;Decentraland&quot;,FET:&quot;Fetch&quot;,RUNE:&quot;Thorchain&quot;,WLD:&quot;World coin&quot;,TAO:&quot;Bit tensor&quot;,ONDO:&quot;Ondo&quot;,XAUT:&quot;Tether Gold&quot;,PAXG:&quot;Pax Gold&quot;};
 const coin=s=>{s=String(s).toUpperCase().replace(/(USDT|USDC|USD)$/,&quot;&quot;).replace(/^(1000000|10000|1000|1M)(?=[A-Z])/,&quot;&quot;);return CN[s]||s.charAt(0)+s.slice(1).toLowerCase()};
 const pr=p=>p>=100?&quot; &quot;+Math.round(p):p>=1?&quot; &quot;+ +p.toFixed(2):p>=.01?&quot; &quot;+ +p.toPrecision(2):&quot;&quot;;   // from 0.01 up two digits that count (0.45, 0.012). A smaller price is only a row of zeros when it is read out, so it is left out
 function tell(t,o){const sy=W.speechSynthesis;if(!sy)return;try{const u=new W.SpeechSynthesisUtterance(words(t));u.lang=&quot;en-US&quot;;u.rate=.95;u.volume=o.vol;
@@ -8879,8 +8879,8 @@ return{syms,quote,has:s=>KIND[s]!=null,name:s=>NAME[s]||s,desc:s=>DESC[s]||&quot
 // &quot;fut&quot; always means a perpetual contract. A coin keeps its plain name (BTCUSDT) and is shown as BTCUSDT.P on a perpetual.
 (function(){
 &quot;use strict&quot;;
-const EXN={binance:&quot;Binance&quot;,okx:&quot;OKX&quot;,bybit:&quot;Bybit&quot;,coinbase:&quot;Coinbase&quot;,bitget:&quot;Bitget&quot;,gate:&quot;Gate&quot;},EXO=Object.keys(EXN);
-const SUP={binance:[&quot;spot&quot;,&quot;fut&quot;],okx:[&quot;spot&quot;,&quot;fut&quot;],bybit:[&quot;spot&quot;,&quot;fut&quot;],coinbase:[&quot;spot&quot;],bitget:[&quot;spot&quot;,&quot;fut&quot;],gate:[&quot;spot&quot;,&quot;fut&quot;]};
+const EXN={binance:&quot;Binance&quot;,okx:&quot;OKX&quot;,bybit:&quot;Bybit&quot;,coinbase:&quot;Coinbase&quot;,bitget:&quot;Bitget&quot;,gate:&quot;Gate&quot;,fx:&quot;Forex&quot;},EXO=Object.keys(EXN);
+const SUP={binance:[&quot;spot&quot;,&quot;fut&quot;],okx:[&quot;spot&quot;,&quot;fut&quot;],bybit:[&quot;spot&quot;,&quot;fut&quot;],coinbase:[&quot;spot&quot;],bitget:[&quot;spot&quot;,&quot;fut&quot;],gate:[&quot;spot&quot;,&quot;fut&quot;],fx:[&quot;spot&quot;]};
 const mk=(ex,ty)=>ex==&quot;binance&quot;?ty:ex+&quot;:&quot;+ty,SRCS=[];for(const ex of EXO)for(const ty of SUP[ex])SRCS.push(mk(ex,ty));
 const exOf=s=>s==&quot;idx&quot;?&quot;idx&quot;:s.indexOf(&quot;:&quot;)<0?&quot;binance&quot;:s.split(&quot;:&quot;)[0],tyOf=s=>s==&quot;idx&quot;?&quot;idx&quot;:/fut$/.test(s)?&quot;fut&quot;:&quot;spot&quot;,isFut=s=>tyOf(s)==&quot;fut&quot;,ok=s=>s==&quot;idx&quot;||SRCS.includes(s);   // (SRCOK in chart-core.js is the same list, known before this file loads)
 const srcName=s=>s==&quot;idx&quot;?&quot;Tracelyt market charts&quot;:EXN[exOf(s)]+(isFut(s)?&quot; Perpetual&quot;:&quot; Spot&quot;);
@@ -8955,6 +8955,46 @@ AD[&quot;coinbase:spot&quot;]={tfm:{&quot;1m&quot;:60,&quot;5m&quot;:300,&quot;1
   return fin(out,tf,limit)},
  async list(){const j=await jf(CBH+&quot;/products&quot;);if(!Array.isArray(j))throw apiErr(j&amp;&amp;j.message);
   return j.filter(x=>x.status==&quot;online&quot;&amp;&amp;!x.trading_disabled&amp;&amp;!x.cancel_only&amp;&amp;/^[A-Z0-9]+$/.test(x.base_currency+x.quote_currency)).map(x=>({s:x.base_currency+x.quote_currency,b:x.base_currency,q:x.quote_currency}))}};
+// ---------- gold and silver in US dollars, on forex hours ----------
+// The contracts of the exchanges (XAUUSDT.P) are priced in USDT and trade at the weekend, so they are some dollars away from forex gold.
+// Here the index price behind the contract (Binance builds it from the quotes of several data providers) is turned into dollars with the USDT price of Coinbase,
+// and the hours in which the forex market is closed are left out. Days start at 17:00 New York, like on forex charts. No volume: nobody can count it for forex.
+const FXS={XAUUSD:&quot;Gold&quot;,XAGUSD:&quot;Silver&quot;},FXH=&quot;https://fapi.binance.com/fapi/v1&quot;,HR=36e5,DY=864e5;
+const nyO=t=>{const y=new Date(t).getUTCFullYear(),a=Date.UTC(y,2,1),b=Date.UTC(y,10,1),s=a+((7-new Date(a).getUTCDay())%7+7)*DY+7*HR,e=b+((7-new Date(b).getUTCDay())%7)*DY+6*HR;return t>=s&amp;&amp;t<e?4*HR:5*HR};   // New York: hours behind UTC
+const easter=y=>{const a=y%19,b=y/100|0,c=y%100,d=b>>2,e=b%4,f=(b+8)/25|0,g=(b-f+1)/3|0,h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114;return Date.UTC(y,(n/31|0)-1,n%31+1)};
+function fxShut(t){const n=t-nyO(t),d=new Date(n),w=d.getUTCDay(),h=d.getUTCHours()+d.getUTCMinutes()/60,md=(d.getUTCMonth()+1)*100+d.getUTCDate();
+ if(w==6||w==5&amp;&amp;h>=17||w==0&amp;&amp;h<18||h>=17&amp;&amp;h<18)return true;
+ if(md==1224&amp;&amp;h>=13.75||md==1225&amp;&amp;h<18||md==1231&amp;&amp;h>=17||md==101&amp;&amp;h<18)return true;   // Christmas and New Year
+ const g=easter(d.getUTCFullYear())-2*DY,q=Math.floor(n/DY)*DY;return q==g||q==g-DY&amp;&amp;h>=17}   // Good Friday
+const fxDay=t=>{const n=t-nyO(t);return Math.floor((n+7*HR)/DY)*DY};   // the trading day (17:00 to 17:00 New York), as a date
+function fxBar(t,tf){const d=fxDay(t);if(tf==&quot;1d&quot;)return d;if(tf==&quot;1w&quot;)return d-(new Date(d).getUTCDay()+6)%7*DY;if(tf==&quot;1M&quot;){const x=new Date(d);return Date.UTC(x.getUTCFullYear(),x.getUTCMonth(),1)}
+ const s=d-7*HR+nyO(t),m=TFMS[tf];return s+Math.floor((t-s)/m)*m}
+const RT={},RTP={};let fxR=+ST(&quot;c.fxr&quot;,0)||.9992;   // the USDT price in dollars: RT[size][start in seconds]=close
+async function fxRates(g,a,b){const S=300*g,jobs=[],M=RT[g]||(RT[g]=new Map());
+ for(let c=Math.floor(a/1e3/S);c<=Math.floor(b/1e3/S);c++){const key=g+&quot;|&quot;+c,old=(c+1)*S*1e3<Date.now()-6e4;
+  if(RTP[key]&amp;&amp;(old||Date.now()-RTP[key].at<45e3)){jobs.push(RTP[key].p);continue}
+  const p=jf(CBH+&quot;/products/USDT-USD/candles?granularity=&quot;+g+&quot;&amp;start=&quot;+new Date(c*S*1e3).toISOString()+&quot;&amp;end=&quot;+new Date(((c+1)*S-g)*1e3).toISOString()).then(j=>{if(Array.isArray(j))for(const x of j)if(x[4]>.9&amp;&amp;x[4]<1.1)M.set(+x[0],+x[4])}).catch(()=>{delete RTP[key]});
+  RTP[key]={at:Date.now(),p};jobs.push(p)}
+ await Promise.all(jobs);
+ if(g==300&amp;&amp;M.size){const t=Math.max(...M.keys());if(t*1e3>Date.now()-36e5){fxR=M.get(t);SV(&quot;c.fxr&quot;,fxR)}}}
+function fxRate(g,t){const M=RT[g];let x=Math.floor(t/1e3/g)*g;if(M)for(let i=0;i<48;i++,x-=g)if(M.has(x))return M.get(x);return fxR}
+const FXTF={&quot;2h&quot;:1,&quot;4h&quot;:1,&quot;6h&quot;:1,&quot;8h&quot;:1,&quot;12h&quot;:1,&quot;1d&quot;:1,&quot;1w&quot;:1,&quot;1M&quot;:1};
+AD[&quot;fx:spot&quot;]={tfm:{&quot;1m&quot;:&quot;1m&quot;,&quot;3m&quot;:&quot;3m&quot;,&quot;5m&quot;:&quot;5m&quot;,&quot;15m&quot;:&quot;15m&quot;,&quot;30m&quot;:&quot;30m&quot;,&quot;1h&quot;:&quot;1h&quot;,&quot;2h&quot;:&quot;1h&quot;,&quot;4h&quot;:&quot;1h&quot;,&quot;6h&quot;:&quot;1h&quot;,&quot;8h&quot;:&quot;1h&quot;,&quot;12h&quot;:&quot;1h&quot;,&quot;1d&quot;:&quot;1h&quot;,&quot;1w&quot;:&quot;1h&quot;,&quot;1M&quot;:&quot;1h&quot;},poll:2000,
+ async k(sym,tf,limit,end){if(!FXS[sym])throw apiErr(&quot;unknown symbol&quot;);const iv=this.tfm[tf],ms=TFMS[iv],agg=!!FXTF[tf],g=agg?21600:ms>=9e5?3600:300;
+  const rd=fxRd(sym);let e=end||Date.now();for(let i=0;i<900&amp;&amp;fxShut(e);i++)e-=9e5;if(e<(end||Date.now()))while(!fxShut(e+6e4))e+=6e4;   // closed now: go back to the last open moment, not through a whole weekend of empty minutes
+  if(!end||e<end)e+=ms;const out=[],need=agg?limit*TFMS[tf]/HR:limit;let to=e,more=true;
+  for(let i=0;i<9&amp;&amp;out.length<need;i++){const n=Math.min(1500,Math.max(limit<9?(agg?Math.min(1500,Math.ceil(need*1.6)+4):limit+2):1500,3)),a=await jf(FXH+&quot;/indexPriceKlines?pair=&quot;+sym+&quot;T&amp;interval=&quot;+iv+&quot;&amp;limit=&quot;+n+&quot;&amp;endTime=&quot;+to);
+   if(!Array.isArray(a))throw apiErr(a&amp;&amp;a.msg);if(!a.length){more=false;break}for(let j=a.length-1;j>=0;j--)if(!fxShut(+a[j][0]))out.push(a[j]);to=+a[0][0]-1;if(a.length<n){more=false;break}if(limit<9)break}
+  if(!out.length)return[];out.reverse();await fxRates(g,+out[0][0],+out[out.length-1][0]);
+  const L=out.map(x=>{const t=+x[0],r=fxRate(g,t);return{t,o:rd(x[1]*r),h:rd(x[2]*r),l:rd(x[3]*r),c:rd(x[4]*r),bv:0,v:0}});
+  const last=L[L.length-1];if(!fxShut(Date.now())&amp;&amp;Date.now()-last.t<ms&amp;&amp;g!=300){await fxRates(300,Date.now()-6e5,Date.now());const q=fxR/fxRate(g,last.t);last.c=rd(last.c*q);last.h=Math.max(last.h,last.c);last.l=Math.min(last.l,last.c)}   // the newest candle gets the newest dollar price
+  if(!agg)return fin(L,tf,limit);
+  const o=[];let b=null;for(const k of L){const t=fxBar(k.t,tf);if(!b||b.t!=t){b={t,o:k.o,h:k.h,l:k.l,c:k.c,bv:0,v:0};o.push(b)}else{b.h=Math.max(b.h,k.h);b.l=Math.min(b.l,k.l);b.c=k.c}}
+  if(more&amp;&amp;o.length>1)o.shift();   // the oldest one may have missed its first hours
+  return fin(o,tf,limit)},
+ async list(){return Promise.all(Object.keys(FXS).map(async s=>{const r={s,b:s.slice(0,3),q:&quot;USD&quot;};try{const a=await this.k(s,&quot;1d&quot;,2),k=a[a.length-1];r.p=k.c;r.h=k.h;r.l=k.l;if(a.length>1)r.c=(k.c/a[a.length-2].c-1)*100}catch(e){}return r}))}};
+const fxRd=s=>{const m=s==&quot;XAUUSD&quot;?100:1e3;return v=>Math.round(v*m)/m};   // gold in cents, silver in tenths of a cent
+const fxOpen=()=>!fxShut(Date.now());
 // ---------- timeframes of one source ----------
 const tfOk=(src,tf)=>!!(AD[src]&amp;&amp;AD[src].tfm[tf]);
 function nearTf(src,tf){if(tfOk(src,tf))return tf;const t=TFMS[tf]||6e4;let best=null,d=1/0;
@@ -8993,6 +9033,10 @@ for(const ty of[&quot;spot&quot;,&quot;fut&quot;]){const src=&quot;gate:&quot;+t
 WSP[&quot;coinbase:spot&quot;]={u:[&quot;wss://ws-feed.exchange.coinbase.com&quot;],px:1,   // Coinbase has no candle stream: only the price comes live, the candle volume still comes from the slower REST check
  hello:(s,sym)=>{const[b,q]=bq(s,sym);return[{type:&quot;subscribe&quot;,product_ids:[b+&quot;-&quot;+q],channels:[&quot;ticker&quot;,&quot;heartbeat&quot;]}]},
  parse(d){const j=JSON.parse(d);if(j.type!=&quot;ticker&quot;||!(+j.price>0))return[];return[{p:+j.price,ts:Date.parse(j.time)||Date.now()}]}};
+// the index price comes every second in the mark price stream of Binance
+WSP[&quot;fx:spot&quot;]={u:[&quot;wss://fstream.binance.com/market/stream&quot;],px:1,
+ hello:(s,sym)=>fxOpen()&amp;&amp;FXS[sym]?[{method:&quot;SUBSCRIBE&quot;,params:[sym.toLowerCase()+&quot;t@markPrice@1s&quot;],id:1}]:null,
+ parse(d){const j=JSON.parse(d),x=j.data;if(!x||!(+x.i>0)||!fxOpen())return[];if(Date.now()-(RTP.at||0)>45e3){RTP.at=Date.now();fxRates(300,Date.now()-6e5,Date.now()).catch(()=>{})}return[{p:fxRd(String(x.s).slice(0,6))(+x.i*fxR),ts:+x.E||Date.now()}]}};
 // live(src,sym,tf,{k:candle=>..,p:(price,time)=>..,up:(isLive,priceOnly)=>..}) returns a stop function, or null when this market has no stream
 function live(src,sym,tf,cb){const sp=WSP[src];if(!sp||typeof WebSocket==&quot;undefined&quot;)return null;let hs=null;try{hs=sp.hello(src,sym,tf)}catch(e){}if(!hs)return null;
  let dead=0,w=null,rt=0,pt=0,wd=0,nd=0,tries=0,ui=0,dud=0,got=0,lpT=0,lpE=null,lpM=0;
@@ -9052,11 +9096,11 @@ function sdFind(S){
  if(wantIdx)for(const s of IDX.syms){const n=IDX.name(s).replace(/[^A-Z0-9]/g,&quot;&quot;),d=IDX.desc(s).toUpperCase();let sc=n==q||s==q?0:n.startsWith(q)||s.startsWith(q)?2:n.includes(q)||s.includes(q)||d.includes(raw)?3:9;if(sc<9)m.push({src:&quot;idx&quot;,sym:s,b:IDX.name(s),q:&quot;&quot;,sc,ty:0,qr:0,xr:-1,l:s.length})}
  if(ty!=&quot;idx&quot;)for(let xi=0;xi<EXO.length;xi++){const ex=EXO[xi];if(exf!=&quot;all&quot;&amp;&amp;exf!=ex)continue;
   for(const t of SUP[ex]){if(ty!=&quot;all&quot;&amp;&amp;ty!=t)continue;const src=mk(ex,t),L=LIST[src];if(!L)continue;
-   for(let i=0;i<L.length;i++){const s=L[i];let sc=9;if(s==q)sc=0;else if(s.indexOf(q)==0)sc=2;else if(s.indexOf(q)>0)sc=3;
+   for(let i=0;i<L.length;i++){const s=L[i];let sc=9;if(s==q)sc=0;else if(s.indexOf(q)==0)sc=2;else if(s.indexOf(q)>0)sc=3;if(ex==&quot;fx&quot;&amp;&amp;FXS[s]&amp;&amp;q.length>1&amp;&amp;(FXS[s].toUpperCase().indexOf(q)==0||s.indexOf(q)==0))sc=0;
     const bqp=NB[src]&amp;&amp;NB[src][s]||split(s);if(sc>1&amp;&amp;bqp[0]==q)sc=1;if(sc==9)continue;
     m.push({src,sym:s,b:bqp[0],q:bqp[1],sc,ty:t==&quot;fut&quot;?1:0,qr:QR[bqp[1]]==null?20:QR[bqp[1]],xr:xi,l:s.length})}}}
  m.sort((a,b)=>a.sc-b.sc||a.ty-b.ty||a.qr-b.qr||a.xr-b.xr||a.l-b.l);return m}
-function sdRow(r,i,hi){const idx=r.src==&quot;idx&quot;,fut=!idx&amp;&amp;isFut(r.src),name=idx?IDX.name(r.sym):r.sym+(fut?&quot;.P&quot;:&quot;&quot;),sub=idx?IDX.desc(r.sym):((r.b&amp;&amp;r.q)?r.b+&quot; / &quot;+r.q:r.sym)+&quot; · &quot;+(fut?&quot;perpetual&quot;:&quot;spot&quot;)+&quot; crypto&quot;;
+function sdRow(r,i,hi){const idx=r.src==&quot;idx&quot;,fut=!idx&amp;&amp;isFut(r.src),name=idx?IDX.name(r.sym):r.sym+(fut?&quot;.P&quot;:&quot;&quot;),sub=idx?IDX.desc(r.sym):FXS[r.sym]&amp;&amp;exOf(r.src)==&quot;fx&quot;?FXS[r.sym]+&quot; in US dollars · forex hours&quot;:((r.b&amp;&amp;r.q)?r.b+&quot; / &quot;+r.q:r.sym)+&quot; · &quot;+(fut?&quot;perpetual&quot;:&quot;spot&quot;)+&quot; crypto&quot;;
  return`<button type=&quot;button&quot; class=&quot;sdr${i==hi?&quot; hi&quot;:&quot;&quot;}&quot; data-sdi=&quot;${i}&quot; role=&quot;option&quot;><i class=&quot;ci&quot; style=&quot;background:${hue(r.b||name)}&quot;>${esc(String(r.b||name).slice(0,2))}</i><span class=&quot;sm&quot;><b>${esc(name)}</b><small>${esc(sub)}</small></span><span class=&quot;ex&quot;>${idx?&quot;Tracelyt&quot;:esc(EXN[exOf(r.src)])}</span>${(wlHas(r.src,r.sym)?`<span class=&quot;sdp on&quot; data-sda=&quot;${i}&quot; role=&quot;button&quot; title=&quot;In your list. Press to remove it&quot; aria-label=&quot;Remove from your list&quot;>✓</span>`:`<span class=&quot;sdp&quot; data-sda=&quot;${i}&quot; role=&quot;button&quot; title=&quot;Add to your list of favourites&quot; aria-label=&quot;Add to your list&quot;>+</span>`)}</button>`}
 function sdDraw(keepScroll){const S=SDS,l=$(&quot;sdl&quot;);if(!l)return;const top=keepScroll?l.scrollTop:0,n=Math.min(S.res.length,S.n);
  l.innerHTML=n?S.res.slice(0,n).map((r,i)=>sdRow(r,i,S.hi)).join(&quot;&quot;):`<div class=&quot;sdz&quot;>${S.ld?&quot;Loading the coin lists ...&quot;:&quot;No symbol found. Check the name, or pick another exchange.&quot;}</div>`;l.scrollTop=top;
@@ -9118,7 +9162,7 @@ document.addEventListener(&quot;keydown&quot;,e=>{if(e.defaultPrevented||e.ctrlK
  const t=e.target;if(t&amp;&amp;(t.tagName==&quot;INPUT&quot;||t.tagName==&quot;TEXTAREA&quot;||t.tagName==&quot;SELECT&quot;||t.isContentEditable))return;
  if(typed(e.key))e.preventDefault()});
 sdEvents();tdEvents();
-window.EX={SRCS,EXN,EXO,SUP,ok,exOf,tyOf,isFut,srcName,lbl,split,bq,k,tfOk,nearTf,poll,live,price,list,ticks,tick,openSearch:sdOpen,openTf:tdOpen,typed,tfParse,mk,AD};
+window.EX={SRCS,EXN,EXO,SUP,ok,exOf,tyOf,isFut,srcName,lbl,split,bq,k,tfOk,nearTf,poll,live,price,list,ticks,tick,openSearch:sdOpen,openTf:tdOpen,typed,tfParse,mk,AD,fxOpen,fxShut};
 })();
 </script>
 <script>// ================= All exchanges together: spot volume, spot CVD, futures CVD and open interest for the coin on the chart =================
@@ -10875,7 +10919,7 @@ if(typeof postMessage==&quot;function&quot;){onmessage=e=>set(e.data);let at=0;s
 <script>
 &quot;use strict&quot;;
 // ---------- settings ----------
-const NAMES={XAUUSDT:&quot;Gold&quot;};
+const NAMES={XAUUSDT:&quot;Gold&quot;,XAUUSD:&quot;Gold USD&quot;,XAGUSD:&quot;Silver USD&quot;};
 const srcTitle=s=>s==&quot;idx&quot;?&quot;Crypto market charts: TOTAL, TOTAL2, BTC.D ... calculated by Tracelyt&quot;:EX.srcName(s);
 const HOSTS={spot:[&quot;https://api.binance.com/api/v3&quot;,&quot;https://data-api.binance.vision/api/v3&quot;],fut:[&quot;https://fapi.binance.com/fapi/v1&quot;]};
 const WSU={spot:&quot;wss://stream.binance.com:9443/stream&quot;,fut:&quot;wss://fstream.binance.com/market/stream&quot;};
@@ -10947,6 +10991,7 @@ function startLive(){
   const askNow=async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}};
   const pollOn=(m,cls,txt)=>{clearInterval(pollT);setLive(cls,txt);pollT=setInterval(askNow,m)};
   const back=()=>{up=0;pollOn(ms,&quot;poll&quot;,&quot;polling (&quot;+ms/1000+&quot;s)&quot;)};
+  if(EX.exOf(src)==&quot;fx&quot;&amp;&amp;!EX.fxOpen()){setLive(&quot;&quot;,&quot;market closed&quot;);pollT=setInterval(()=>{if(EX.fxOpen()&amp;&amp;liveKey===key){stopLive();startLive()}},15000);return}   // forex sleeps: nothing to ask until it opens again
   back();
   exStop=EX.live(src,sym,tf,{
    k:e=>{if(liveKey!==key)return;lastEv=Date.now();const last=K[K.length-1];if(!last)return;const P=TFMS[tf];

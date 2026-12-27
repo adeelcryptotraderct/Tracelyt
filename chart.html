@@ -578,7 +578,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 <script>
 "use strict";
 // ---------- settings ----------
-const NAMES={XAUUSDT:"Gold"};
+const NAMES={XAUUSDT:"Gold",XAUUSD:"Gold USD",XAGUSD:"Silver USD"};
 const srcTitle=s=>s=="idx"?"Crypto market charts: TOTAL, TOTAL2, BTC.D ... calculated by Tracelyt":EX.srcName(s);
 const HOSTS={spot:["https://api.binance.com/api/v3","https://data-api.binance.vision/api/v3"],fut:["https://fapi.binance.com/fapi/v1"]};
 const WSU={spot:"wss://stream.binance.com:9443/stream",fut:"wss://fstream.binance.com/market/stream"};
@@ -650,6 +650,7 @@ function startLive(){
   const askNow=async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}};
   const pollOn=(m,cls,txt)=>{clearInterval(pollT);setLive(cls,txt);pollT=setInterval(askNow,m)};
   const back=()=>{up=0;pollOn(ms,"poll","polling ("+ms/1000+"s)")};
+  if(EX.exOf(src)=="fx"&&!EX.fxOpen()){setLive("","market closed");pollT=setInterval(()=>{if(EX.fxOpen()&&liveKey===key){stopLive();startLive()}},15000);return}   // forex sleeps: nothing to ask until it opens again
   back();
   exStop=EX.live(src,sym,tf,{
    k:e=>{if(liveKey!==key)return;lastEv=Date.now();const last=K[K.length-1];if(!last)return;const P=TFMS[tf];
