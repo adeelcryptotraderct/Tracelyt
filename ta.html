@@ -762,9 +762,9 @@ function draw(cv){const c=cv.getContext("2d"),L=K.length;G.sx=cv.width/G.W;G.sy=
  if(UI.wm&&MS.wmt&&!G.sub1){c.save();c.fillStyle=TH.light?"rgba(0,0,0,.07)":"rgba(255,255,255,.06)";c.font="700 "+Math.round(Math.max(24,Math.min(G.pw/Math.max(6,MS.wmt.length*.62),96)))+"px system-ui";c.textAlign="center";c.textBaseline="middle";c.fillText(MS.wmt,G.pw/2,G.pp/2);c.restore()}
  // grid and price axis
  c.font=fs+"px system-ui,-apple-system,Segoe UI,sans-serif";c.textAlign="left";
- if(window.LIQ&&!G.sub1)LIQ.axis(c);
+ const lqx=!G.sub1&&!!window.LIQ&&LIQ.axis(c)&&!TH.light;
  if(!G.sub1)for(const q of tk){const y=lny(gy(q.y));if(y<0||y>G.pp+4)continue;if(AP.gridOn&&UI.gridH){c.strokeStyle=TH.grid;c.lineWidth=U;c.setLineDash(DSH(UI.gridS));c.beginPath();c.moveTo(0,y);c.lineTo(G.pw,y);c.stroke();c.setLineDash([])}
-  c.font=(q.m?"600 ":"")+fs+"px system-ui,-apple-system,Segoe UI,sans-serif";c.fillStyle=q.m?TH.tx:TH.mut;c.fillText(q.t,snx(G.pw+6),sny(y+3.5))}
+  c.font=(q.m?"600 ":"")+fs+"px system-ui,-apple-system,Segoe UI,sans-serif";c.fillStyle=q.m?TH.tx:lqx?hexA(TH.tx,.86):TH.mut;c.fillText(q.t,snx(G.pw+6),sny(y+3.5))}
  c.font=fs+"px system-ui,-apple-system,Segoe UI,sans-serif";
  // time axis
  {const tm=tmarks(c,i0,Math.ceil(V.vr),bw,fs);c.textAlign="center";const fam=fs+"px system-ui,-apple-system,Segoe UI,sans-serif";
@@ -4401,7 +4401,7 @@ function pic(q,d){const L=act(q,d),k=L.join();if(q.mk==k)return;q.mk=k;const n=q
 // on a logarithmic scale the picture is laid down in thin strips
 function strips(q,hi,lo,f){const N=G.log?48:1;for(let i=0;i<N;i++){const y0=gy(hi-(hi-lo)*i/N),y1=gy(hi-(hi-lo)*(i+1)/N);if(y1<0||y0>G.pp)continue;f(R*i/N,R/N,y0,y1-y0+(N>1?.6:0))}}
 // the price scale: the colours run on behind the numbers and fade out, so the map does not stop at a black strip
-function axis(c){const d=ind(),q=Q;if(!d||!K.length||MS.msg||!q||q.k!=key()||!q.G||!q.vc||!q.mk||q.md!=(d.m||3))return;const f=q.mu,x=G.pw,w=G.W-x;c.save();c.beginPath();c.rect(x,0,w,G.pp);c.clip();c.globalAlpha=(d.p[0]||75)/100;strips(q,q.G.hi/f,q.G.lo/f,(s0,sh,y0,h)=>c.drawImage(q.cv,q.vc-1,s0,1,sh,x,y0,w,h));c.globalAlpha=1;const g=c.createLinearGradient(x,0,G.W,0);for(const[p,a]of[[0,.3],[.1,.72],[.55,.84],[1,.93]])g.addColorStop(p,hexA(AP.bg,a));c.fillStyle=g;c.fillRect(x,0,w,G.pp);c.fillStyle="rgba(255,255,255,.14)";c.fillRect(x,0,1/G.sx,G.pp);c.restore()}
+function axis(c){const d=ind(),q=Q;if(!d||!K.length||MS.msg||!q||q.k!=key()||!q.G||!q.vc||!q.mk||q.md!=(d.m||3))return false;const f=q.mu,x=G.pw,w=G.W-x;c.save();c.beginPath();c.rect(x,0,w,G.pp);c.clip();c.globalAlpha=(d.p[0]||75)/100;strips(q,q.G.hi/f,q.G.lo/f,(s0,sh,y0,h)=>c.drawImage(q.cv,q.vc-1,s0,1,sh,x,y0,w,h));c.globalAlpha=1;const g=c.createLinearGradient(x,0,G.W,0);for(const[p,a]of[[0,.1],[.09,.5],[.6,.62],[1,.74]])g.addColorStop(p,hexA(AP.bg,a));c.fillStyle=g;c.fillRect(x,0,w,G.pp);c.fillStyle="rgba(255,255,255,.14)";c.fillRect(x,0,1/G.sx,G.pp);c.restore();return true}
 function draw(c){const d=ind();if(!d||G.sub1||!K.length||MS.msg)return;const q=Q;if(!q||q.k!=key()||!q.G){if(sel.src!="idx"){const t=q&&q.k==key()?q.msg:"Loading the liquidation map…";if(t){c.save();c.fillStyle=TH.mut;c.font="12px system-ui,-apple-system,Segoe UI,sans-serif";c.textAlign="center";c.fillText(t,G.pw/2,G.pp-14);c.restore()}}return}
  if(q.md!=(d.m||3))build(q);pic(q,d);const f=q.mu,hi=q.G.hi/f,lo=q.G.lo/f,T=q.t0+q.fi*q.st,half=G.pw/V.n/2,X=t=>gx(tf2i(t))-half;
  // in a replay only what was known at the last candle
