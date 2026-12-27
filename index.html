@@ -8356,7 +8356,7 @@ function moreInit(){
  $(&quot;fvl&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;[data-fvt]&quot;);if(b){closePops();DR.tool(b.dataset.fvt)}});
  $(&quot;rpb&quot;).addEventListener(&quot;pointerdown&quot;,rpDragStart);$(&quot;rpb&quot;).addEventListener(&quot;touchstart&quot;,e=>{if(!e.target.closest(&quot;button,select&quot;))e.preventDefault()},{passive:false});   // phone: otherwise the browser takes the drag for a scroll and swallows the next tap on a button
  $(&quot;rpb&quot;).addEventListener(&quot;dblclick&quot;,e=>{if(e.target.closest(&quot;button,select&quot;))return;RPP=null;SV(&quot;c.rpp&quot;,null);rpPlace()});
- try{new ResizeObserver(()=>rpPlace()).observe($(&quot;cw&quot;))}catch(e){}
+ try{new ResizeObserver(()=>{fvPlace();rpPlace()}).observe($(&quot;cw&quot;))}catch(e){}
  $(&quot;fvg&quot;).addEventListener(&quot;pointerdown&quot;,fvDragStart);$(&quot;fvg&quot;).addEventListener(&quot;touchstart&quot;,e=>e.preventDefault(),{passive:false});$(&quot;fvg&quot;).addEventListener(&quot;dblclick&quot;,()=>{if(ZEN){FVZ=null;SV(&quot;c.fvpz&quot;,null)}else{FVP=null;SV(&quot;c.fvp&quot;,null)}fvPlace()});
  addEventListener(&quot;resize&quot;,fvPlace);$(&quot;zenb&quot;).addEventListener(&quot;click&quot;,()=>zenSet(!ZEN));$(&quot;zx&quot;).addEventListener(&quot;click&quot;,()=>zenSet(false));fvBuild();
  $(&quot;mdl&quot;).addEventListener(&quot;pointerdown&quot;,e=>{if(e.target===$(&quot;mdl&quot;))mdlClose()});
