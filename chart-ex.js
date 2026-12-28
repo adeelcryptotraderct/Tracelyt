@@ -28,7 +28,7 @@ const tfSec=tf=>Math.round((TFMS[tf]||6e4)/1e3);
 // ---------- the adapters ----------
 const AD={};
 const ALL={};TFS.forEach(t=>ALL[t]=t);
-for(const ty of["spot","fut"])AD[ty]={tfm:ALL,k:(sym,tf,l,e)=>getKB(ty,sym,tf,l,e),list:async()=>{await loadList(ty);return[]}};   // Binance: the page's own code
+for(const ty of["spot","fut"])AD[ty]={tfm:ty=="spot"?ALL:Object.assign({},ALL,{"1s":undefined}),k:(sym,tf,l,e)=>getKB(ty,sym,tf,l,e),list:async()=>{await loadList(ty);return[]}};   // Binance: the page's own code
 const BYH=["https://api.bybit.com/v5","https://api.bytick.com/v5"];
 for(const ty of["spot","fut"]){const cat=ty=="spot"?"spot":"linear";
  AD["bybit:"+ty]={tfm:{"1m":"1","3m":"3","5m":"5","15m":"15","30m":"30","1h":"60","2h":"120","4h":"240","6h":"360","12h":"720","1d":"D","1w":"W","1M":"M"},poll:3000,
@@ -122,12 +122,12 @@ const fxOpen=()=>!fxShut(Date.now());
 // ---------- timeframes of one source ----------
 const has=(src,tf)=>!!(AD[src]&&AD[src].tfm[tf]),custom=tf=>!TFB.includes(tf);
 const baseOf=(src,tf)=>src=="fx:spot"&&tfMs(tf)>=DY?"":tfBase(tf,x=>has(src,x));
-const tfOk=(src,tf)=>src=="idx"?TFB.includes(tf):custom(tf)?!!(AD[src]&&baseOf(src,tf)):has(src,tf);
+const tfOk=(src,tf)=>src=="idx"?TFB.includes(tf)&&tf!="1s":custom(tf)?!!(AD[src]&&baseOf(src,tf)):has(src,tf);
 // candles of your own size: added up from smaller ones
 const startOf=(src,tf)=>{const ms=tfMs(tf);return src=="fx:spot"?t=>fxBar(t,tf):t=>Math.floor(t/ms)*ms};
 function addUp(a,src,tf){const at=startOf(src,tf),ms=tfMs(tf),o=[],now=Date.now();let b=null;for(const k of a){const t=at(k.t);if(!b||b.t!==t){b={t,o:k.o,h:k.h,l:k.l,c:k.c,v:k.v||0,bv:k.bv||0,ct:t+ms-1,x:false,f:k.t};if(k.tb!=null){b.tb=k.tb;b.n=k.n||0}o.push(b)}else{if(k.h>b.h)b.h=k.h;if(k.l<b.l)b.l=k.l;b.c=k.c;b.v+=k.v||0;b.bv+=k.bv||0;if(b.tb!=null){b.tb+=k.tb||0;b.n+=k.n||0}}}for(const k of o)k.x=k.ct<now;return o}
 async function kOwn(src,sym,tf,limit,end){const b=baseOf(src,tf);if(!b){const e=new Error(srcName(src)+" has no "+(TFN[tf]||tf)+" candles");e.tf=1;throw e}
- const bm=TFMS[b],r=tfMs(tf)/bm,need=limit*r+r,pg=Math.max(1,Math.min(5,Math.ceil(need/1000))),n=pg>1?1000:Math.min(1000,Math.ceil(need)),M=new Map(),put=a=>{for(const k of a)M.set(k.t,k)};
+ const bm=TFMS[b],r=tfMs(tf)/bm,need=limit*r+r,pg=Math.max(1,Math.min(b=="1s"?10:5,Math.ceil(need/1000))),n=pg>1?1000:Math.min(1000,Math.ceil(need)),M=new Map(),put=a=>{for(const k of a)M.set(k.t,k)};
  if(pg>1&&exOf(src)=="binance"){const e0=end||Date.now();(await Promise.all(Array.from({length:pg},(_,i)=>k(src,sym,b,n,i||end?e0-i*n*bm:undefined)))).forEach(put)}
  else{let e=end;for(let i=0;i<pg;i++){const a=await k(src,sym,b,n,e);if(!a.length)break;put(a);if(i&&a[0].t>=e)break;e=a[0].t-1}}
  const o=addUp([...M.values()].sort((x,y)=>x.t-y.t),src,tf);if(o.length&&o[0].f!==o[0].t)o.shift();   // the oldest one may have missed its first minutes
@@ -283,18 +283,18 @@ function sdEvents(){const mb=$("mbx");
 // ---------- the interval box: type a number and press Enter ----------
 const MIN2TF={1:"1m",3:"3m",5:"5m",15:"15m",30:"30m",60:"1h",120:"2h",240:"4h",360:"6h",480:"8h",720:"12h",1440:"1d",4320:"3d",10080:"1w",43200:"1M"};
 const TFLONG={"1m":"1 minute","3m":"3 minutes","5m":"5 minutes","15m":"15 minutes","30m":"30 minutes","1h":"1 hour","2h":"2 hours","4h":"4 hours","6h":"6 hours","8h":"8 hours","12h":"12 hours","1d":"1 day","3d":"3 days","1w":"1 week","1M":"1 month"};
-function tfParse(s){const m=/^\s*(\d{1,4})\s*([a-zA-Z]?)\s*$/.exec(s||"");if(!m)return null;const n=+m[1],u=m[2];if(!n)return null;let min;
+function tfParse(s){const m=/^\s*(\d{1,4})\s*([a-zA-Z]?)\s*$/.exec(s||"");if(!m)return null;const n=+m[1],u=m[2];if(!n)return null;let min;if(u=="s"||u=="S")return n%60?tfFrom(n/60)||null:tfParse(String(n/60));
  if(!u||u=="m")min=n;else if(u=="h"||u=="H")min=n*60;else if(u=="d"||u=="D")min=n*1440;else if(u=="w"||u=="W")min=n*10080;else if(u=="M")min=n*43200;else return null;return MIN2TF[min]||tfFrom(min)||null}
-const tfLong=t=>TFLONG[t]||(t=>{const m=/^(\d+)(.)$/.exec(t)||[0,t,""];return m[1]+" "+({m:"minutes",h:"hours",d:"days"})[m[2]]})(t);
+const tfLong=t=>TFLONG[t]||(t=>{const m=/^(\d+)(.)$/.exec(t)||[0,t,""];return m[1]+" "+({s:m[1]=="1"?"second":"seconds",m:"minutes",h:"hours",d:"days"})[m[2]]})(t);
 let TDO=false;const tdAlive=()=>TDO&&kind()=="td";
 function tdPreview(){const v=$("tdq").value,t=tfParse(v),p=$("tdp");
  if(!v.trim()){p.className="tdp";p.textContent="Type a number.";return}
  if(!t){p.className="tdp bad";const m=/^\s*(\d{1,4})\s*m?\s*$/.exec(v),q=m&&+m[1]>1&&+m[1]<1440?+m[1]:0;let a=q,b=q;while(a>1&&1440%a)a--;while(b&&b<1440&&1440%b)b++;p.textContent=q?q+" minutes do not fit evenly into a day. Try "+a+" or "+b+".":"Not a time frame. Try 5, 45, 90, 3h, 2D or 1W.";return}
- if(!tfOk(sel.src,t)){p.className="tdp bad";p.textContent=tfLong(t)+": "+srcName(sel.src)+" does not have this candle size.";return}
+ if(!tfOk(sel.src,t)){p.className="tdp bad";p.textContent=tfLong(t)+": "+srcName(sel.src)+" does not have this candle size."+(secTf(t)?" Seconds are there on Binance Spot.":"");return}
  p.className="tdp good";p.textContent=tfLong(t)+(t==sel.tf?" (you are on it)":"")+(custom(t)?". Made from "+TFN[baseOf(sel.src,t)]+" candles":"")+". Press Enter."}
 function tdGo(){const t=tfParse($("tdq").value);if(!t||!tfOk(sel.src,t)){tdPreview();return}tfAdd(t);mdlClose();TDO=false;if(t!=sel.tf){pend=null;sel.tf=t;saveSel();load()}else ui()}
 function tdOpen(first){TDO=false;if(typeof closePops=="function")closePops();
- mdlShow(`<div class="tdw"><div class="tdh">Change interval</div><input id="tdq" type="text" maxlength="6" autocomplete="off" spellcheck="false" aria-label="Interval"><div class="tdp" id="tdp"></div><div class="tdn">A number is minutes: 5 = 5 minutes, 60 = 1 hour. Add h, D, W or M (month): 4h, 1D, 1W, 1M. Your own sizes work too: 10, 45, 90, 3h, 2D.</div><button class="chip on" id="tdk" type="button" style="margin-top:10px">Show it</button></div>`,"td");
+ mdlShow(`<div class="tdw"><div class="tdh">Change interval</div><input id="tdq" type="text" maxlength="6" autocomplete="off" spellcheck="false" aria-label="Interval"><div class="tdp" id="tdp"></div><div class="tdn">A number is minutes: 5 = 5 minutes, 60 = 1 hour. Add s, h, D, W or M (month): 5s, 4h, 1D, 1W, 1M. Seconds work on Binance Spot. Your own sizes work too: 10, 45, 90, 3h, 2D.</div><button class="chip on" id="tdk" type="button" style="margin-top:10px">Show it</button></div>`,"td");
  $("mbx").classList.add("sm");TDO=true;const q=$("tdq");q.value=first||"";q.focus();tdPreview()}
 function tdEvents(){const mb=$("mbx");
  mb.addEventListener("input",e=>{if(tdAlive()&&e.target.id=="tdq")tdPreview()});
