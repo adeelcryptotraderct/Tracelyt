@@ -125,7 +125,7 @@ const baseOf=(src,tf)=>src=="fx:spot"&&tfMs(tf)>=DY?"":tfBase(tf,x=>has(src,x));
 const tfOk=(src,tf)=>src=="idx"?TFB.includes(tf):custom(tf)?!!(AD[src]&&baseOf(src,tf)):has(src,tf);
 // candles of your own size: added up from smaller ones
 const startOf=(src,tf)=>{const ms=tfMs(tf);return src=="fx:spot"?t=>fxBar(t,tf):t=>Math.floor(t/ms)*ms};
-function addUp(a,src,tf){const at=startOf(src,tf),ms=tfMs(tf),o=[],now=Date.now();let b=null;for(const k of a){const t=at(k.t);if(!b||b.t!==t){b={t,o:k.o,h:k.h,l:k.l,c:k.c,v:k.v||0,bv:k.bv||0,ct:t+ms-1,x:false,f:k.t};o.push(b)}else{if(k.h>b.h)b.h=k.h;if(k.l<b.l)b.l=k.l;b.c=k.c;b.v+=k.v||0;b.bv+=k.bv||0}}for(const k of o)k.x=k.ct<now;return o}
+function addUp(a,src,tf){const at=startOf(src,tf),ms=tfMs(tf),o=[],now=Date.now();let b=null;for(const k of a){const t=at(k.t);if(!b||b.t!==t){b={t,o:k.o,h:k.h,l:k.l,c:k.c,v:k.v||0,bv:k.bv||0,ct:t+ms-1,x:false,f:k.t};if(k.tb!=null){b.tb=k.tb;b.n=k.n||0}o.push(b)}else{if(k.h>b.h)b.h=k.h;if(k.l<b.l)b.l=k.l;b.c=k.c;b.v+=k.v||0;b.bv+=k.bv||0;if(b.tb!=null){b.tb+=k.tb||0;b.n+=k.n||0}}}for(const k of o)k.x=k.ct<now;return o}
 async function kOwn(src,sym,tf,limit,end){const b=baseOf(src,tf);if(!b){const e=new Error(srcName(src)+" has no "+(TFN[tf]||tf)+" candles");e.tf=1;throw e}
  const bm=TFMS[b],r=tfMs(tf)/bm,need=limit*r+r,pg=Math.max(1,Math.min(5,Math.ceil(need/1000))),n=pg>1?1000:Math.min(1000,Math.ceil(need)),M=new Map(),put=a=>{for(const k of a)M.set(k.t,k)};
  if(pg>1&&exOf(src)=="binance"){const e0=end||Date.now();(await Promise.all(Array.from({length:pg},(_,i)=>k(src,sym,b,n,i||end?e0-i*n*bm:undefined)))).forEach(put)}

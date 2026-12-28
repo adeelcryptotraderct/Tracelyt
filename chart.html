@@ -224,6 +224,9 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 #rp .tabs{display:flex;border-bottom:1px solid var(--line)}
 #rp .tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:9px 4px;cursor:pointer}
 #rp .tabs button.on{color:var(--tx);border-bottom-color:var(--ac)}
+.tph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;font-size:12px}.tph label{color:var(--mut)}#tps{color:var(--mut);font-size:11.5px;text-align:right}
+.tpw{display:grid;grid-template-columns:62px 1.2fr 1fr 1fr;padding:3px 12px;font-size:12px;font-variant-numeric:tabular-nums}.tpw span+span{text-align:right}.tpw.tpk{color:var(--mut);font-size:11px;border-bottom:1px solid var(--line)}
+.tpw.b,.tpw.s{--c:#22c997;background:linear-gradient(270deg,color-mix(in srgb,var(--c) 26%,transparent) var(--w),transparent var(--w))}.tpw.s{--c:#f6465d}.tpw.b span:nth-child(2),.tpw.b span:last-child,.tpw.s span:nth-child(2),.tpw.s span:last-child{color:var(--c)}.tpw.b span:first-child,.tpw.s span:first-child{color:var(--mut)}
 #rpc{flex:1;min-height:0;overflow-y:auto;padding:4px 0 10px}
 .wl{display:flex;align-items:center;gap:6px;padding:5px 8px 5px 10px;cursor:pointer;border-left:2px solid transparent}
 .wl:hover{background:#ffffff08}.wl.on{background:#ff8a2a14;border-left-color:var(--ac)}
@@ -554,7 +557,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
  <div id="rg"><button class="chip" id="scb" title="Write your own indicator or strategy, or paste one written in Pine Script">{ } Script Editor</button><button class="chip" data-rg="1D" title="Last day (5 minute candles)">1D</button><button class="chip" data-rg="5D" title="Last 5 days (30 minute candles)">5D</button><button class="chip" data-rg="1M" title="Last month (2 hour candles)">1M</button><button class="chip" data-rg="3M" title="Last 3 months (6 hour candles)">3M</button><button class="chip" data-rg="6M" title="Last 6 months (12 hour candles)">6M</button><button class="chip" data-rg="YTD" title="This year so far (daily candles)">YTD</button><button class="chip" data-rg="1Y" title="Last year (daily candles)">1Y</button><button class="chip" data-rg="5Y" title="Last 5 years (weekly candles)">5Y</button><button class="chip" data-rg="All" title="All the history (monthly candles)">All</button>
   <span class="gt"><span id="live"><i></i><span id="lt">connecting</span></span><span class="sc" id="sc"><button class="chip" data-sc="pct" title="Percent scale: 0% is the first candle on the screen">%</button><button class="chip" data-sc="log" title="Logarithmic price scale">log</button><button class="chip" data-sc="auto" title="Auto scale: the price scale fits the candles on the screen">auto</button></span><label for="gdt">Go to</label><input type="date" id="gdt" title="Pick a date and the chart jumps there"></span></div>
  </div>
- <div id="rp"><div class="tabs"><button data-rt="bk">Orderbook</button><button data-rt="wl">Watchlist</button><button data-rt="ob">Objects</button><button data-rt="dt">Details</button></div><div id="rpc"></div></div>
+ <div id="rp"><div class="tabs"><button data-rt="bk">Orderbook</button><button data-rt="wl">Watchlist</button><button data-rt="tp" title="The trades as they happen">Tape</button><button data-rt="ob">Objects</button><button data-rt="dt">Details</button></div><div id="rpc"></div></div>
 </div>
 <div id="fly"></div>
 <div class="mdl" id="mdl"><div class="mbx" id="mbx"></div></div>
@@ -575,6 +578,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 <script>@@SCE@@</script>
 <script id="lqsrc">@@LQENG@@</script><script>@@OXENG@@</script>
 <script>@@LIQ@@</script>
+<script>@@OFL@@</script>
 <script type="text/plain" id="obwsrc">@@OBW@@</script>
 <script>
 "use strict";
@@ -614,7 +618,7 @@ async function getKB(src,sym,tf,limit,end){
   const r=await fetch(h+"/klines?symbol="+sym+"&interval="+tf+"&limit="+limit+(end?"&endTime="+end:""));
   if(!r.ok){if(src=="spot"&&(r.status==418||r.status==429)){await banSet(r);throw Object.assign(new Error(banMsg()),{st:r.status,ban:1})}err=new Error("HTTP "+r.status);err.st=r.status;if(r.status==400)break;continue}
   const a=await r.json(),now=Date.now();if(!Array.isArray(a))throw new Error("bad data");
-  return a.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[7]||0,bv:+x[5]||0,ct:+x[6],x:+x[6]<=now}))}catch(e){err=e}}
+  return a.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[7]||0,bv:+x[5]||0,tb:+x[9]||0,n:+x[8]||0,ct:+x[6],x:+x[6]<=now}))}catch(e){err=e}}
  throw err||new Error("no host")}
 const getK=(src,sym,tf,limit,end)=>EX.k(src,sym,tf,limit,end);   // Binance goes through getKB, the other exchanges through their own adapter (chart-ex.js)
 let loadId=0,ws=null,wsT=0,pollT=0,liveKey="",oldBusy=0,oldDone=false,oldNext=0;
@@ -677,7 +681,7 @@ function startLive(){
  const poll=()=>{if(pollT)return;setLive("poll","polling (5s)");pollT=setInterval(async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}},5000)};
  const open=()=>{if(liveKey!==key)return;let w;try{w=new WebSocket(WSU[src])}catch(e){return poll()}ws=w;const own=TFX[tf]?EX.baseOf(src,tf):"",put=own?EX.joiner(src,sym,tf,k=>{if(liveKey===key)feed(k)}):feed;
   w.onopen=()=>{clearInterval(pollT);pollT=0;tries=0;setLive("ok","live");w.send(JSON.stringify({method:"SUBSCRIBE",params:[sym.toLowerCase()+"@kline_"+(own||tf)],id:1}))};
-  w.onmessage=m=>{try{const d=JSON.parse(m.data),k=d.data&&d.data.k;if(!k)return;put({t:+k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.q,bv:+k.v,ct:+k.T,x:!!k.x})}catch(e){}};
+  w.onmessage=m=>{try{const d=JSON.parse(m.data),k=d.data&&d.data.k;if(!k)return;put({t:+k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.q,bv:+k.v,tb:+k.V||0,n:+k.n||0,ct:+k.T,x:!!k.x})}catch(e){}};
   w.onclose=()=>{if(liveKey!==key)return;ws=null;poll();wsT=setTimeout(open,Math.min(30000,3000*(++tries)))};w.onerror=()=>{try{w.close()}catch(e){}}};
  open()}
 let need=0;
@@ -689,7 +693,7 @@ function titleSet(now){if(PANE)return;const n=Date.now();if(!now&&n-ttAt<1000){i
  const L=K.length,p=L?dayPct():null,t=nm(sel.sym)+(L?" "+nf(K[L-1].c)+(p==null?"":" "+(p>=0?"▲":"▼")+Math.abs(p).toFixed(2)+"%"):"")+" | Tracelyt";if(t===ttL)return;ttL=t;
  try{if(parent!==window)parent.postMessage({t:"title",s:t},"*");else document.title=t}catch(e){}}
 // Renko and Line Break: the candle goes to the real candles, and the bricks are made again when one has closed
-function feedB(k){const R=RW,L=R.length,last=R[L-1];if(k.t==last.t){R[L-1]=k;const m=bricks(R.slice(-1)),z=K[K.length-1],w=K[K.length-2],p=m[0],hi=w?Math.max(w.o,w.c):p.o,lo=w?Math.min(w.o,w.c):p.o;p.o=k.c>hi?hi:k.c<lo?lo:w&&w.c<w.o?lo:hi;p.h=Math.max(p.o,p.c);p.l=Math.min(p.o,p.c);p.v+=Math.max(0,z.v-(last.v||0));K[K.length-1]=p}
+function feedB(k){const R=RW,L=R.length,last=R[L-1];if(k.t==last.t){R[L-1]=k;const m=bricks(R.slice(-1)),z=K[K.length-1],w=K[K.length-2],p=m[0],hi=w?Math.max(w.o,w.c):p.o,lo=w?Math.min(w.o,w.c):p.o;p.o=k.c>hi?hi:k.c<lo?lo:w&&w.c<w.o?lo:hi;p.h=Math.max(p.o,p.c);p.l=Math.min(p.o,p.c);p.v+=Math.max(0,z.v-(last.v||0));if(p.tb!=null){p.tb+=Math.max(0,(z.tb||0)-(last.tb||0));p.n+=Math.max(0,(z.n||0)-(last.n||0))}p.bv+=Math.max(0,z.bv-(last.bv||0));K[K.length-1]=p}
  else{const n=K.length,end=V.vr>=n-1&&V.vr<=n+Math.round(V.n*.3)+1;if(k.t>last.t){last.x=true;R.push(k)}else{let f=0;for(let i=L-2;i>=Math.max(0,L-4);i--)if(R[i].t==k.t){R[i]=k;f=1;break}if(!f)return}K=bricks(R);if(end)V.vr+=K.length-n}
  titleSet();if(!PANE&&AL.armed()&&sel.src!="idx"&&k.t>=last.t)AL.tick(sel.src,sel.sym,k.c);paintL()}
 function feed(k){const L=K.length;if(!L||MS.rpOn)return;if(RW){feedB(k);return}const last=K[L-1];
@@ -900,7 +904,7 @@ function jumpBtn(){const v=K.length&&V.vr<K.length-1-V.n*.15?"block":"none";if(v
 $("jump").onclick=()=>goView(V.n,K.length-1+Math.round(V.n*.08));
 // the chart opens the way it was left: only one chart on the screen (a double-click), and how wide the candles are. Kept a moment after every change and when the page is closed
 let vwN=0,vwS="";
-function vwInit(){if(PANE)return;const o=ST("c.vw",null);if(!o||typeof o!="object")return;if(o.m=="main"||typeof o.m=="string"&&IND.list().some(d=>d.id==o.m))MX=o.m;if(o.n>=20&&o.n<=6000)vwN=o.n;vwS=JSON.stringify(o)}
+function vwInit(){if(PANE)return;const o=ST("c.vw",null);if(!o||typeof o!="object")return;if(o.m=="main"||typeof o.m=="string"&&IND.list().some(d=>d.id==o.m))MX=o.m;if(o.n>=3&&o.n<=6000)vwN=o.n;vwS=JSON.stringify(o)}
 function vwBack(){if(!vwN)return;V.n=vwN;V.vr=K.length-1+Math.round(Math.min(UI.rb,vwN*.4));vwN=0;clampView()}   // once, for the first chart after opening the page
 function vwKeep(){if(PANE||!K.length||MS.msg||MS.rpOn||vwN||kinR)return;const o={m:MX||"",n:Math.round(V.n)},j=JSON.stringify(o);if(j!==vwS){vwS=j;SV("c.vw",o)}}
 setInterval(vwKeep,600);addEventListener("pagehide",vwKeep);
@@ -1149,13 +1153,13 @@ $("ap").addEventListener("input",e=>{const i=e.target;if(!i.dataset||!i.dataset.
  if(k=="up"){if(AP.upB==old)AP.upB=i.value;if(AP.upW==old)AP.upW=i.value}else if(k=="dn"){if(AP.dnB==old)AP.dnB=i.value;if(AP.dnW==old)AP.dnW=i.value}apApply(1)});
 // ---------- indicators ----------
 const EYE='<svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/></svg>',XI='<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>';
-function ipBuild(){const T=IND.T,q=$("ipq").value,F=IND.search(q);$("ipa").innerHTML=["pine","ov","vol","sub","agg"].map(g=>{const a=F.filter(t=>T[t].g==g);if(!a.length&&(q||g!="pine"))return"";return`<div class="mut" style="width:100%;font-size:11px;margin-top:4px">${esc(IND.GN[g])}</div>`+a.map(t=>`<button class="chip" data-add="${t}" title="${esc(T[t].f||T[t].n)}">+ ${esc(T[t].n)}</button>`).join("")+(g=="pine"&&!q?`<button class="chip sce" data-sce="1">{ } Script Editor</button>`:"")}).join("")||`<p class="mut" style="margin:8px 0">Nothing found for "${esc(q)}". You can also write it yourself in the <button class="chip sce" data-sce="1">{ } Script Editor</button></p>`;ipList()}
+function ipBuild(){const T=IND.T,q=$("ipq").value,F=IND.search(q);$("ipa").innerHTML=["pine","of","ov","vol","sub","agg"].map(g=>{const a=F.filter(t=>T[t].g==g);if(!a.length&&(q||g!="pine"))return"";return`<div class="mut" style="width:100%;font-size:11px;margin-top:4px">${esc(IND.GN[g])}</div>`+a.map(t=>`<button class="chip" data-add="${t}" title="${esc(T[t].f||T[t].n)}">+ ${esc(T[t].n)}</button>`).join("")+(g=="pine"&&!q?`<button class="chip sce" data-sce="1">{ } Script Editor</button>`:"")}).join("")||`<p class="mut" style="margin:8px 0">Nothing found for "${esc(q)}". You can also write it yourself in the <button class="chip sce" data-sce="1">{ } Script Editor</button></p>`;ipList()}
 $("ipq").addEventListener("input",ipBuild);$("ipq").addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Escape"){if(e.target.value){e.target.value="";ipBuild()}else{e.target.blur();closePops()}}else if(e.key=="Enter"){const b=$("ipa").querySelector("[data-add]");if(b&&e.target.value){const m=IND.add(b.dataset.add);toast(m||IND.T[b.dataset.add].n+" added.")}}});
 function ipOpen(){$("ipq").value="";ipBuild();closePops();popTo("ip");$("ip").scrollTop=0;if(MS.mouse!==false&&matchMedia("(hover:hover)").matches)$("ipq").focus({preventScroll:true})}
 function ipList(){const T=IND.T,a=IND.list();
  $("ipl").innerHTML=a.length?a.map(d=>`<div class="irow ${d.on?"":"off"}" data-id="${d.id}"><button class="chip ic eye ${d.on?"on":""}" data-tog="1" title="Show or hide">${EYE}</button><span class="nm">${esc(T[d.t].n)}</span>
-  <span class="pl">${d.p.map((v,i)=>{const q=(T[d.t].q||[])[i]||[1,500,0];return`<small>${esc(T[d.t].pn[i])}</small><input type="number" data-pi="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`}).join("")}</span>
-  <span class="pl">${d.c.map((c,i)=>`<input type="color" data-ci="${i}" value="${(d.t=="vol"||T[d.t].agg)&&c==T.vol.c[i]?[AP.up,AP.dn][i]:c}" title="${d.t=="vol"?["Colour of volume on up candles","Colour of volume on down candles"][i]:"Colour"}">`).join("")}</span>
+  <span class="pl">${d.p.map((v,i)=>{const q=(T[d.t].q||[])[i]||[1,500,0];const sl=(T[d.t].sl||{})[i];return`<small>${esc(T[d.t].pn[i])}</small>`+(sl?`<select data-pi="${i}">${sl.map((x,j)=>`<option value="${j}" ${j==v?"selected":""}>${x}</option>`).join("")}</select>`:`<input type="number" data-pi="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`)}).join("")}</span>
+  <span class="pl">${d.c.map((c,i)=>`<input type="color" data-ci="${i}" value="${(d.t=="vol"||T[d.t].agg||T[d.t].of)&&c==T.vol.c[i]?[AP.up,AP.dn][i]:c}" title="${d.t=="vol"?["Colour of volume on up candles","Colour of volume on down candles"][i]:"Colour"}">`).join("")}</span>
   ${T[d.t].agg||d.t=="liq"?`<button class="chip" data-agset="1">Exchanges</button>`:T[d.t].pine?`<button class="chip" data-agset="1">Settings</button>`:""}<button class="chip ic" data-del="1" title="Remove">${XI}</button></div>`).join(""):`<div class="mut" style="padding:6px 0">No indicators yet. The chart is clean.</div>`}
 IND.on(()=>{ipList();paint()});
 $("ib").onclick=e=>{e.stopPropagation();if($("ip").classList.contains("on"))closePops();else ipOpen()};$("mib").onclick=e=>{e.stopPropagation();popTo("ip")};
@@ -1167,7 +1171,7 @@ $("dwb").onclick=e=>{e.stopPropagation();closePops();if(DR.st().tool!="cur"){DR.
 (matchMedia("(max-width:760px)").addEventListener||(()=>{})).call(matchMedia("(max-width:760px)"),"change",()=>{ui();setTimeout(size,60)});$("ipx").onclick=closePops;
 $("ip").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=b.closest(".irow"),id=r&&r.dataset.id;let m="";
  if(b.dataset.sce){closePops();SCE.open();return}if(b.dataset.add)m=IND.add(b.dataset.add);else if(b.dataset.tog)m=IND.toggle(id);else if(b.dataset.del)IND.remove(id);else if(b.dataset.agset){closePops();inOpen(id,"in")}if(m)toast(m)});
-$("ip").addEventListener("change",e=>{const i=e.target,r=i.closest(".irow");if(!r||i.type!="number")return;IND.setP(r.dataset.id,+i.dataset.pi,i.value)});
+$("ip").addEventListener("change",e=>{const i=e.target,r=i.closest(".irow");if(!r||i.dataset.pi==null)return;IND.setP(r.dataset.id,+i.dataset.pi,i.value)});
 $("ip").addEventListener("input",e=>{const i=e.target,r=i.closest(".irow");if(!r||i.type!="color")return;IND.setC(r.dataset.id,+i.dataset.ci,i.value)});
 // ---------- alerts ----------
 // The window is drawn again after every price check: only what really changed is replaced, otherwise a click gets lost
