@@ -112,7 +112,7 @@ const LSTY=[[0,"Solid"],[1,"Dashed"],[2,"Dotted"]];
 function stBody(t){
  if(t=="sym")return`<h4>Numbers</h4>`+opt("prec","Decimals on the price scale",[[-1,"Automatic"]].concat([0,1,2,3,4,5,6,7,8].map(n=>[n,String(n)])),UI.prec)+
   `<h4>Time</h4>`+opt("tz","Time zone",TZS,UI.tz)+`<p class="note">The time zone changes the times under the chart and the daily reset of VWAP. The candles themselves do not move.</p>`+
-  `<h4>Candles</h4>`+chk("pc","Colour the candles by the previous close (green when the close is above the close of the candle before)",UI.pc)+
+  `<h4>Candles</h4>`+chk("pc","Colour the candles by the previous close (green when the close is above the close of the candle before)",UI.pc)+opt("rbS","Size of a Renko brick",RBS,UI.rbS)+
   `<p class="note">Chart type, colours and themes are in <a href="#" data-go="look" style="color:#ffb27a">Chart look</a>.</p>`;
  if(t=="sl")return`<h4>What the line at the top left shows</h4>`+[["name","Coin, timeframe and market"],["ohlc","Open, high, low, close"],["chg","Change of the candle"],["vol","Volume"],["ind","Indicator values"]].map(r=>row(r[1],`<input type="checkbox" data-us="${r[0]}" ${UI.sl[r[0]]?"checked":""}>`)).join("");
  if(t=="sc")return`<h4>Price scale</h4>`+opt("scale","Scale type",[["auto","Normal"],["log","Logarithmic"],["pct","Percent"]],UI.scale)+
@@ -399,7 +399,7 @@ function cmpMore(){const gen=cmpGen;for(const m of CMP)cmpFill(m,gen)}   // olde
 async function cmpPoll(){if(!CMP.length||!K.length||document.hidden||MS.rpOn)return;const gen=cmpGen;
  for(const m of CMP){try{const a=await getK(m.src,m.sym,sel.tf,2);if(gen!==cmpGen)return;for(const k of a)m.map.set(k.t,k.c)}catch(e){}}paint()}
 function cmpText(i){const k=K[i];if(!k||!CMP.length)return"";let h="";
- for(const m of CMP){const v=m.map.get(k.t);h+=`<br><span style="color:${m.col}">${esc(nm(m.sym))}${EX.isFut(m.src)?".P":""} <b>${v!=null?nfc(v):m.err?"no data":"…"}</b></span>`}return h}
+ for(const m of CMP){const v=m.map.get(k.rt||k.t);h+=`<br><span style="color:${m.col}">${esc(nm(m.sym))}${EX.isFut(m.src)?".P":""} <b>${v!=null?nfc(v):m.err?"no data":"…"}</b></span>`}return h}
 function cmpRender(){const p=$("cmp");
  p.innerHTML=`<div class="ph"><b>Compare</b><button class="chip" id="cmx">Close</button></div>
   <p class="mut" style="margin:8px 0 2px">Draw other coins on the same chart. The scale changes to percent, so you can see which coin moved more.</p>
