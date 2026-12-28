@@ -5292,7 +5292,7 @@ function res(t){data();if(NO.has(t))return null;if(!(t in RR)){try{RR[t]=IND.pre
 const ok=v=>v===v&&v!=null&&isFinite(v);
 // one picture: candles with what belongs on the price, and a strip for everything that has its own chart. p: how much of it is drawn (0 to 1)
 // off: how many candles back in time (with a part of a candle), M: remembers the scale, so that it glides while the picture is moving
-function scene(cv,ts,p,n,off,M){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const q=Math.min(2,devicePixelRatio||1);if(cv.width!=Math.round(w*q)||cv.height!=Math.round(h*q)){cv.width=Math.round(w*q);cv.height=Math.round(h*q)}
+function scene(cv,ts,p,n,off,M){if(cv._iw!==innerWidth||!cv._w){cv._w=cv.clientWidth;cv._h=cv.clientHeight;cv._iw=innerWidth}const w=cv._w,h=cv._h;if(!w||!h)return;const q=Math.min(2,devicePixelRatio||1);if(cv.width!=Math.round(w*q)||cv.height!=Math.round(h*q)){cv.width=Math.round(w*q);cv.height=Math.round(h*q)}
  const c=cv.getContext("2d",{willReadFrequently:true});c.setTransform(q,0,0,q,0,0);c.clearRect(0,0,w,h);const A=data(),of=off||0,fl=Math.floor(of),fr=of-fl,a0=Math.max(0,A.length-n-Math.ceil(of)),V=A.slice(a0,A.length-fl),T=IND.T,main=ts.filter(t=>!T[t].sub&&T[t].g!="vol"),sub=ts.filter(t=>T[t].sub||T[t].g=="vol"),pad=4,mh=main.length?sub.length?h*.58:h:0;
  const bw=(w-pad*2)/n,X=i=>pad+(i+.5-(fr?1-fr:0))*bw,tip=pad+(w-pad*2)*p,up=AP.up,dn=AP.dn;
  c.save();c.beginPath();c.rect(0,0,tip+(p<1?0:pad),h);c.clip();
@@ -5333,13 +5333,13 @@ function strip(c,t,V,a0,X,bw,y0,h,w){const n=V.length,up=AP.up,dn=AP.dn,T=IND.T[
  L.forEach((a,i)=>poly(c,a,0,n,X,Y,T.c[Math.min(i,T.c.length-1)]||"#4cc9f0",1.5))}
 // ---------- movement. A picture is painted ONCE, and only uncovered from left to right: that costs almost nothing, also on a slow phone.
 // Only the one under the mouse (or the large open one) really moves: it walks through the last candles and shows how the indicator lives with the price
-const run=new Map();let raf=0,live=null;
+const run=new Map(),pool=[];let raf=0,live=null;
 const opened=()=>$("ip").classList.contains("on");
-function paint1(cv){scene(cv,cv.dataset.pv.split(" "),1,+cv.dataset.n||38);cv._ok=1}
+function paint1(cv){scene(cv,cv.dataset.pv.split(" "),1,+cv.dataset.n||38);cv._ok=data()&&key}
 function tick(now){raf=0;if(!opened()){run.clear();live=null;return}
- for(const[cv,o]of run){if(!cv.isConnected){run.delete(cv);continue}if(now<o.t0)continue;if(!o.b){paint1(cv);o.b=document.createElement("canvas");o.b.width=cv.width;o.b.height=cv.height;if(!cv.width){run.delete(cv);continue}o.b.getContext("2d",{willReadFrequently:true}).drawImage(cv,0,0)}
+ for(const[cv,o]of run){if(!cv.isConnected){run.delete(cv);continue}if(now<o.t0)continue;if(!o.b){paint1(cv);o.b=pool.pop()||document.createElement("canvas");o.b.width=cv.width;o.b.height=cv.height;if(!cv.width){run.delete(cv);continue}o.b.getContext("2d",{willReadFrequently:true}).drawImage(cv,0,0)}
   const x=Math.min(1,(now-o.t0)/o.d),p=1-Math.pow(1-x,2.6),c=cv.getContext("2d"),W=cv.width,H=cv.height,w=Math.max(1,Math.round(W*p));c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.drawImage(o.b,0,0,w,H,0,0,w,H);
-  if(x>=1)run.delete(cv);else{c.globalAlpha=1-x*.6;const g=c.createLinearGradient(w-W*.16,0,w,0);g.addColorStop(0,"#ff8a2a00");g.addColorStop(1,"#ff8a2a55");c.fillStyle=g;c.fillRect(w-W*.16,0,W*.16,H);c.fillStyle="#ffb070";c.fillRect(w-2,0,2,H);c.globalAlpha=1}}
+  if(x>=1){run.delete(cv);if(pool.length<14)pool.push(o.b)}else{c.globalAlpha=1-x*.6;const g=c.createLinearGradient(w-W*.16,0,w,0);g.addColorStop(0,"#ff8a2a00");g.addColorStop(1,"#ff8a2a55");c.fillStyle=g;c.fillRect(w-W*.16,0,W*.16,H);c.fillStyle="#ffb070";c.fillRect(w-2,0,2,H);c.globalAlpha=1}}
  if(live){const o=live,cv=o.cv;if(!cv.isConnected)live=null;else if(!run.has(cv)){const dt=Math.min(50,now-(o.l||now));o.l=now;const B=Math.max(1,Math.min(o.back,data().length-(+cv.dataset.n||38)-2));
    if(o.end){o.off-=dt*Math.max(.03,o.off/260);if(o.off<=0){paint1(cv);live=null}}
    else if(o.go){o.off=Math.min(B,o.off+dt*Math.max(.02,(B-o.off)/170));if(o.off>=B-.05)o.go=0}   // quickly back in time ...
@@ -5352,24 +5352,30 @@ function start(cv,big){if(calm()||live&&live.cv===cv&&!live.end)return;if(live&&
 function leave(){if(live&&!live.keep)live.end=1}
 // What is in sight when the list opens is uncovered with the animation. Everything further down is painted a little before it scrolls
 // into sight, at most one picture in a frame, so that scrolling is never held up
-let io=null;const later=[];let lr=0;
-function some(){lr=0;if(!opened()){later.length=0;return}const t=performance.now();while(later.length){const c=later.shift();if(c.isConnected&&!c._ok)paint1(c);if(performance.now()-t>2)break}if(later.length)lr=requestAnimationFrame(some)}
-function watch(root){if(io)io.disconnect();run.clear();live=null;later.length=0;const H=root.getBoundingClientRect(),all=[...root.querySelectorAll("canvas[data-pv]")],q=[];let k=0;for(const c of all){if(k>=0&&k<14){const r=c.getBoundingClientRect();if(r.top<H.bottom&&r.right>H.left&&r.left<H.right){play(c,k++*40);continue}if(r.top>=H.bottom)k=-1-k}q.push(c)}
+let io=null;const later=[],stale=c=>c._ok!==(data()&&key)||!c.width;let lr=0;
+function some(){lr=0;if(!opened()){later.length=0;return}const t=performance.now();while(later.length){const c=later.shift();if(c.isConnected&&stale(c))paint1(c);if(performance.now()-t>2)break}if(later.length)lr=requestAnimationFrame(some)}
+function watch(root){if(io)io.disconnect();run.clear();live=null;later.length=0;const H=root.getBoundingClientRect(),all=[...root.querySelectorAll("canvas[data-pv]")],q=[];let k=0;for(const c of all){if(k>=0&&k<14){const r=c.getBoundingClientRect();if(r.top<H.bottom&&r.right>H.left&&r.left<H.right){play(c,k++*40);continue}if(r.top>=H.bottom)k=-1-k}if(stale(c))q.push(c)}
  io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);later.push(e.target)}if(later.length&&!lr)lr=requestAnimationFrame(some)},{root,rootMargin:"500px 200px"});q.forEach(c=>io.observe(c))}
-const more=x=>{if(io)for(const e of x){const c=e.querySelector("canvas");if(c)io.observe(c)}};
+const more=x=>{if(io)for(const e of x){const c=e.querySelector("canvas");if(c&&stale(c))io.observe(c)}};
 return{more,scene,play,start,leave,watch,add:c=>{if(io)io.observe(c)},stop:()=>{if(io)io.disconnect();run.clear()},calm,_:{res,data,run,live:()=>live}}})();
 const IPI={star:'<svg viewBox="0 0 20 20"><path d="M10 2.800l2.200 4.600 5 .7-3.600 3.500.9 5L10 14.200l-4.500 2.400.9-5L2.800 8.100l5-.7z"/></svg>',x:'<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>',s:'<svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.200"/><path d="M13 13l4 4"/></svg>'};
 const ipOnN=t=>IND.list().filter(d=>d.t==t).length;
 function ipRow(t){const T=IND.T[t],f=ipFav.includes(t),d=IPD[t]||T.f||(T.pine?"Your own script.":"");
  return`<div class="ipr" data-k="${t}"><button class="ipf ${f?"on":""}" data-fav="${t}" aria-pressed="${f}" title="Favourite" aria-label="Favourite: ${esc(T.n)}">${IPI.star}</button>${T.pine?`<span class="ipp">{ }</span>`:`<canvas data-pv="${t}" data-n="${T.sub?46:32}" aria-hidden="true"></canvas>`}<button class="ipn" data-inf="${t}" aria-expanded="false" title="Show more"><b>${esc(T.n)}</b><small>${esc(d)}</small></button><span class="ipon"></span><button class="ipad" data-add="${t}" aria-label="Add ${esc(T.n)}"><i>+</i><span>Add</span></button><div class="ipm"><div></div></div></div>`}
 function ipSets(){return`<div class="iph">Ready-made sets</div><div class="ipsets">`+IPS.map(s=>`<button class="ipset" data-set="${s.k}"><canvas data-pv="${s.t.join(" ")}" data-n="46" aria-hidden="true"></canvas><b>${s.n}</b><small>${s.d}</small><em>${s.t.map(t=>esc(IND.T[t].n.replace(/ \(.*/,""))).join(", ")}</em><span class="go">Add this set</span></button>`).join("")+`</div>`}
-let ipBn=0;
+let ipBn=0,ipSE=null;const ipEs=new Map();
+function ipEl(t){const T=IND.T[t],k=T.pine?t+T.n+(T.f||""):t;let e=ipEs.get(t);if(!e||e._k!==k){const m=document.createElement("template");m.innerHTML=ipRow(t);e=m.content.firstElementChild;e._k=k;ipEs.set(t,e)}
+ const f=ipFav.includes(t),b=e.querySelector(".ipf");b.classList.toggle("on",f);b.setAttribute("aria-pressed",f);e.classList.remove("open","in");e.querySelector(".ipn").setAttribute("aria-expanded",false);return e}
 function ipMark(r){if(!r.dataset.k)return;const k=ipOnN(r.dataset.k);r.querySelector(".ipon").textContent=k?k>1?k+" on the chart":"On the chart":"";r.classList.toggle("has",k>0)}
 function ipBuild(){const T=IND.T,q=$("ipq").value,c=q?"all":ipCat;let F=IND.search(q);if(c=="fav")F=F.filter(t=>ipFav.includes(t));else if(c!="all"&&c!="on")F=F.filter(t=>T[t].g==c);
- const sce=`<button class="chip sce" data-sce="1">{ } Script Editor</button>`;let i=0;
- const tmp=document.createElement("template");tmp.innerHTML=c=="on"?"":(c=="all"&&!q?ipSets():"")+(["pine","of","agg","ov","vol","sub"].map(g=>{const a=F.filter(t=>T[t].g==g);if(!a.length&&!(g=="pine"&&!q&&(c=="all"||c=="pine")))return"";return`<div class="iph">${esc(IND.GN[g])}</div>`+a.map(ipRow).join("")+(g=="pine"&&!q?`<div class="ipe">${a.length?"":"Write your own indicator in the "}${sce}</div>`:"")}).join("")||(c=="fav"&&!q?`<p class="ipno">No favourites yet. Press the star next to an indicator and it stays here.</p>`:`<p class="ipno">Nothing found for "${esc(q)}". You can also write it yourself in the ${sce}</p>`));
+ const sce=`<button class="chip sce" data-sce="1">{ } Script Editor</button>`;
+ // rows are made once and used again in every group: opening the window ten times makes nothing new
+ const R=[],put=h=>{const e=document.createElement("template");e.innerHTML=h;R.push(...e.content.children)};
+ if(c!="on"){if(c=="all"&&!q){if(!ipSE){const e=document.createElement("template");e.innerHTML=ipSets();ipSE=[...e.content.children]}R.push(...ipSE)}
+  for(const g of["pine","of","agg","ov","vol","sub"]){const a=F.filter(t=>T[t].g==g),own=g=="pine"&&!q&&(c=="all"||c=="pine");if(!a.length&&!own)continue;put(`<div class="iph">${esc(IND.GN[g])}</div>`);for(const t of a)R.push(ipEl(t));if(own)put(`<div class="ipe">${a.length?"":"Write your own indicator in the "}${sce}</div>`)}
+  if(!R.length)put(c=="fav"&&!q?`<p class="ipno">No favourites yet. Press the star next to an indicator and it stays here.</p>`:`<p class="ipno">Nothing found for "${esc(q)}". You can also write it yourself in the ${sce}</p>`)}
  // the part you see comes at once, the rest a few rows in every frame: opening the window never holds up the page
- const id=++ipBn,A=$("ipa"),R=[...tmp.content.children],first=innerWidth<=760?16:12;A.replaceChildren(...R.splice(0,first));
+ const id=++ipBn,A=$("ipa"),first=innerWidth<=760?16:12;A.replaceChildren(...R.splice(0,first));
  const more=()=>{if(id!==ipBn)return;const x=R.splice(0,8);A.append(...x);x.forEach(ipMark);IPV.more(x);if(R.length)requestAnimationFrame(more)};if(R.length)requestAnimationFrame(()=>requestAnimationFrame(more));
  $("ipl").style.display=c=="on"?"":"none";$("ipls").style.display=c=="on"?"":"none";ipList();ipSync();
  if(!IPV.calm()&&!q)[...A.children].slice(0,14).forEach((e,j)=>{e.style.setProperty("--d",j*22+"ms");e.classList.add("in")});
@@ -5390,7 +5396,7 @@ function ipClick(b){const d=b.dataset;
  if(d.add){const m=IND.add(d.add);if(m)toast(m);else{ipDone(b,"Added");ipFly(b)}ipSync();return true}
  if(d.set){const s=IPS.find(x=>x.k==d.set);let m="",n=0;for(const t of s.t)if(!ipOnN(t)){const r=IND.add(t);if(r){m=r;break}n++}toast(m||(n?s.n.replace("?","")+": "+n+" added to the chart.":"All of them are on the chart already."));ipSync();return true}
  if(d.inf){const r=b.closest(".ipr"),o=!r.classList.contains("open"),T=IND.T[d.inf],m=r.querySelector(".ipm>div");document.querySelectorAll("#ipa .ipr.open").forEach(x=>{if(x!==r){x.classList.remove("open");x.querySelector(".ipn").setAttribute("aria-expanded",false)}});r.classList.toggle("open",o);b.setAttribute("aria-expanded",o);
-  if(o){const own=!["liq","aspv","ascvd","afcvd","aoi","fund","lsr","fp","sess"].includes(d.inf);if(!m.firstChild)m.innerHTML=(T.pine?"":`<canvas data-pv="${d.inf}" data-n="90" aria-hidden="true"></canvas>`)+`<p>${esc(IPD[d.inf]||T.f||"")}</p><p class="s"><span>${T.sub?"In its own chart below the price":T.g=="vol"?"At the bottom of the price chart":"On the price chart"}</span>${(T.pn||[]).map((x,i)=>`<span>${esc(x)}: ${esc(String((T.sl||{})[i]?T.sl[i][T.p[i]]:T.p[i]))}</span>`).join("")}</p>${T.pine?"":`<p class="h">${own?"Drawn with the last candles of "+esc(nm(sel.sym))+".":"An example picture. The real data loads when you add it."}</p>`}`;const c=m.querySelector("canvas");if(c)setTimeout(()=>{IPV.play(c,0,800);IPV.start(c,1)},60)}else IPV.leave();return true}
+  if(o){const own=!["liq","aspv","ascvd","afcvd","aoi","fund","lsr","fp","sess"].includes(d.inf);if(!m.firstChild||m._s!==sel.src+sel.sym)m._s=sel.src+sel.sym,m.innerHTML=(T.pine?"":`<canvas data-pv="${d.inf}" data-n="90" aria-hidden="true"></canvas>`)+`<p>${esc(IPD[d.inf]||T.f||"")}</p><p class="s"><span>${T.sub?"In its own chart below the price":T.g=="vol"?"At the bottom of the price chart":"On the price chart"}</span>${(T.pn||[]).map((x,i)=>`<span>${esc(x)}: ${esc(String((T.sl||{})[i]?T.sl[i][T.p[i]]:T.p[i]))}</span>`).join("")}</p>${T.pine?"":`<p class="h">${own?"Drawn with the last candles of "+esc(nm(sel.sym))+".":"An example picture. The real data loads when you add it."}</p>`}`;const c=m.querySelector("canvas");if(c)setTimeout(()=>{IPV.play(c,0,800);IPV.start(c,1)},60)}else IPV.leave();return true}
  return false}
 </script>
 <script type="text/plain" id="obwsrc">// Tracelyt Orderflow engine: local order books for Binance and Bybit spot, price grouping, cross-exchange aggregation and depth delta.
