@@ -5334,9 +5334,10 @@ function strip(c,t,V,a0,X,bw,y0,h,w){const n=V.length,up=AP.up,dn=AP.dn,T=IND.T[
 // ---------- movement. A picture is painted ONCE, and only uncovered from left to right: that costs almost nothing, also on a slow phone.
 // Only the one under the mouse (or the large open one) really moves: it walks through the last candles and shows how the indicator lives with the price
 const run=new Map(),pool=[];let raf=0,live=null;
+const drop=()=>{for(const o of run.values())if(o.b&&pool.length<14)pool.push(o.b);run.clear()};
 const opened=()=>$("ip").classList.contains("on");
 function paint1(cv){scene(cv,cv.dataset.pv.split(" "),1,+cv.dataset.n||38);cv._ok=data()&&key}
-function tick(now){raf=0;if(!opened()){run.clear();live=null;return}
+function tick(now){raf=0;if(!opened()){drop();live=null;return}
  for(const[cv,o]of run){if(!cv.isConnected){run.delete(cv);continue}if(now<o.t0)continue;if(!o.b){paint1(cv);o.b=pool.pop()||document.createElement("canvas");o.b.width=cv.width;o.b.height=cv.height;if(!cv.width){run.delete(cv);continue}o.b.getContext("2d",{willReadFrequently:true}).drawImage(cv,0,0)}
   const x=Math.min(1,(now-o.t0)/o.d),p=1-Math.pow(1-x,2.6),c=cv.getContext("2d"),W=cv.width,H=cv.height,w=Math.max(1,Math.round(W*p));c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.drawImage(o.b,0,0,w,H,0,0,w,H);
   if(x>=1){run.delete(cv);if(pool.length<14)pool.push(o.b)}else{c.globalAlpha=1-x*.6;const g=c.createLinearGradient(w-W*.16,0,w,0);g.addColorStop(0,"#ff8a2a00");g.addColorStop(1,"#ff8a2a55");c.fillStyle=g;c.fillRect(w-W*.16,0,W*.16,H);c.fillStyle="#ffb070";c.fillRect(w-2,0,2,H);c.globalAlpha=1}}
@@ -5354,10 +5355,10 @@ function leave(){if(live&&!live.keep)live.end=1}
 // into sight, at most one picture in a frame, so that scrolling is never held up
 let io=null;const later=[],stale=c=>c._ok!==(data()&&key)||!c.width;let lr=0;
 function some(){lr=0;if(!opened()){later.length=0;return}const t=performance.now();while(later.length){const c=later.shift();if(c.isConnected&&stale(c))paint1(c);if(performance.now()-t>2)break}if(later.length)lr=requestAnimationFrame(some)}
-function watch(root){if(io)io.disconnect();run.clear();live=null;later.length=0;const H=root.getBoundingClientRect(),all=[...root.querySelectorAll("canvas[data-pv]")],q=[];let k=0;for(const c of all){if(k>=0&&k<14){const r=c.getBoundingClientRect();if(r.top<H.bottom&&r.right>H.left&&r.left<H.right){play(c,k++*40);continue}if(r.top>=H.bottom)k=-1-k}if(stale(c))q.push(c)}
+function watch(root){if(io)io.disconnect();drop();live=null;later.length=0;const H=root.getBoundingClientRect(),all=[...root.querySelectorAll("canvas[data-pv]")],q=[];let k=0;for(const c of all){if(k>=0&&k<14){const r=c.getBoundingClientRect();if(r.top<H.bottom&&r.right>H.left&&r.left<H.right){play(c,k++*40);continue}if(r.top>=H.bottom)k=-1-k}if(stale(c))q.push(c)}
  io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);later.push(e.target)}if(later.length&&!lr)lr=requestAnimationFrame(some)},{root,rootMargin:"500px 200px"});q.forEach(c=>io.observe(c))}
 const more=x=>{if(io)for(const e of x){const c=e.querySelector("canvas");if(c&&stale(c))io.observe(c)}};
-return{more,scene,play,start,leave,watch,add:c=>{if(io)io.observe(c)},stop:()=>{if(io)io.disconnect();run.clear()},calm,_:{res,data,run,live:()=>live}}})();
+return{more,scene,play,start,leave,watch,add:c=>{if(io)io.observe(c)},stop:()=>{if(io)io.disconnect();drop()},calm,_:{res,data,run,live:()=>live}}})();
 const IPI={star:'<svg viewBox="0 0 20 20"><path d="M10 2.800l2.200 4.600 5 .7-3.600 3.500.9 5L10 14.200l-4.500 2.400.9-5L2.800 8.100l5-.7z"/></svg>',x:'<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>',s:'<svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.200"/><path d="M13 13l4 4"/></svg>'};
 const ipOnN=t=>IND.list().filter(d=>d.t==t).length;
 function ipRow(t){const T=IND.T[t],f=ipFav.includes(t),d=IPD[t]||T.f||(T.pine?"Your own script.":"");
