@@ -330,6 +330,13 @@ html.wdg,html.wdg *{cursor:grabbing!important;user-select:none!important}
 .mc .tfs{display:flex;flex-wrap:wrap;gap:4px;padding:4px 0}
 .mc .note{color:var(--mut);font-size:12px;margin:8px 0 0}
 .mc .cc{display:flex;align-items:center;gap:8px}
+.mdl.see{background:none;pointer-events:none}.mdl.see .mbx{pointer-events:auto}.mdl.see .mh{cursor:move;touch-action:none;user-select:none}
+.mc input[type=number]{background:#0a1124;color:var(--tx);border:1px solid #222e58;border-radius:8px;padding:5px 8px;font:inherit}.mc input[type=number]:focus{outline:0;border-color:var(--ac)}.mc input[type=checkbox]:not(:checked){appearance:none;background:#0a1124;border:1px solid #3a4a80;border-radius:4px;margin:0}
+.mc .isr{display:flex;align-items:center;gap:10px;padding:5px 0;min-height:38px}.mc .isr>.n{flex:1;min-width:0;display:flex;align-items:center;gap:9px;cursor:pointer}.mc .isr>.n input{flex:none}.mc .isr.off>.n span{color:var(--mut)}.mc .isr.off>.cc{opacity:.45}
+.mc .isr .cc input[type=range].hid{display:none}.mc .isr input[type=number]{width:74px}
+.mc .lnb{width:52px;height:28px;padding:0;border:1px solid var(--line2);border-radius:7px;background:none;cursor:pointer;display:grid;place-items:center;color:var(--tx)}.mc .lnb:hover,.mc .lnb.on{border-color:var(--ac);background:#ff8a2a14}.mc .lnb svg{width:38px;height:18px;display:block}
+.mc .lnx{display:grid;grid-template-columns:76px minmax(0,1fr);gap:7px 10px;align-items:center;margin:2px 0 8px 25px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#ffffff05;font-size:13px}.mc .lnx>span{color:var(--mut)}.mc .lnx>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.mc .lnx .lnb{width:44px}
+.mc .cc select{max-width:100%}.mc h4:first-child{margin-top:4px}
 .mc .pc{min-width:38px;text-align:right;font-weight:500;color:var(--mut);font-size:12px}
 .mc .fvs{display:flex;flex-direction:column;gap:6px;padding:6px 0}
 .mc .fv{display:flex;align-items:center;gap:10px}
@@ -604,6 +611,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 <div class="mdl" id="mdl"><div class="mbx" id="mbx"></div></div>
 <div id="toasts"></div>
 <script>@@CORE@@</script>
+<script>@@ISET@@</script>
 <script>@@IND@@</script>
 <script>@@TOOLS@@</script>
 <script>@@HIST@@</script>
@@ -1205,10 +1213,10 @@ $("ap").addEventListener("input",e=>{const i=e.target;if(!i.dataset||!i.dataset.
 const EYE='<svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/></svg>',XI='<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>';
 $("ipq").addEventListener("input",ipBuild);$("ipq").addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Escape"){if(e.target.value){e.target.value="";ipBuild()}else{e.target.blur();closePops()}}else if(e.key=="Enter"){const b=$("ipa").querySelector("[data-add]");if(b&&e.target.value){const m=IND.add(b.dataset.add);toast(m||IND.T[b.dataset.add].n+" added.")}}});
 function ipList(){const T=IND.T,a=IND.list();
- $("ipl").innerHTML=a.length?a.map(d=>`<div class="irow ${d.on?"":"off"}" data-id="${d.id}"><button class="chip ic eye ${d.on?"on":""}" data-tog="1" title="Show or hide">${EYE}</button><span class="nm">${esc(T[d.t].n)}</span>
+ $("ipl").innerHTML=a.length?a.map(d=>`<div class="irow ${d.on?"":"off"}" data-id="${d.id}"><button class="chip ic eye ${d.on?"on":""}" data-tog="1" title="Show or hide">${EYE}</button><span class="nm">${esc(T[d.t].n)}${d.on&&!IND.vis(d)?` <small class="mut">not on ${TFN[sel.tf]||sel.tf}</small>`:""}</span>
   <span class="pl">${d.p.map((v,i)=>{const q=(T[d.t].q||[])[i]||[1,500,0];const sl=(T[d.t].sl||{})[i];return`<small>${esc(T[d.t].pn[i])}</small>`+(sl?`<select data-pi="${i}">${sl.map((x,j)=>`<option value="${j}" ${j==v?"selected":""}>${x}</option>`).join("")}</select>`:`<input type="number" data-pi="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`)}).join("")}</span>
   <span class="pl">${d.c.map((c,i)=>`<input type="color" data-ci="${i}" value="${(d.t=="vol"||T[d.t].agg||T[d.t].of)&&c==T.vol.c[i]?[AP.up,AP.dn][i]:c}" title="${d.t=="vol"?["Colour of volume on up candles","Colour of volume on down candles"][i]:"Colour"}">`).join("")}</span>
-  ${T[d.t].agg||d.t=="liq"?`<button class="chip" data-agset="1">Exchanges</button>`:T[d.t].pine?`<button class="chip" data-agset="1">Settings</button>`:""}<button class="chip ic" data-del="1" title="Remove">${XI}</button></div>`).join(""):`<div class="mut" style="padding:6px 0">No indicators yet. The chart is clean.</div>`}
+  <button class="chip" data-agset="1">${T[d.t].agg||d.t=="liq"?"Exchanges":"Settings"}</button><button class="chip ic" data-del="1" title="Remove">${XI}</button></div>`).join(""):`<div class="mut" style="padding:6px 0">No indicators yet. The chart is clean.</div>`}
 IND.on(()=>{ipList();if($("ip").classList.contains("on"))ipSync();paint()});
 $("ib").onclick=e=>{e.stopPropagation();if($("ip").classList.contains("on"))closePops();else ipOpen()};$("mib").onclick=e=>{e.stopPropagation();ipOpen()};
 // phone: the pencil shows only the drawing tools, the dots show everything
