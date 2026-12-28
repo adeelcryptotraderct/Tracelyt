@@ -116,7 +116,7 @@ function stBody(t){
   `<p class="note">Chart type, colours and themes are in <a href="#" data-go="look" style="color:#ffb27a">Chart look</a>.</p>`;
  if(t=="sl")return`<h4>What the line at the top left shows</h4>`+[["name","Coin, timeframe and market"],["ohlc","Open, high, low, close"],["chg","Change of the candle"],["vol","Volume"],["ind","Indicator values"]].map(r=>row(r[1],`<input type="checkbox" data-us="${r[0]}" ${UI.sl[r[0]]?"checked":""}>`)).join("");
  if(t=="sc")return`<h4>Price scale</h4>`+opt("scale","Scale type",[["auto","Normal"],["log","Logarithmic"],["pct","Percent"]],UI.scale)+
-  `<p class="note">Percent shows the change from the first candle on the screen. It is switched on by itself while you compare coins.</p>`+
+  chk("inv","Upside down (invert the scale, Alt+I)",UI.inv)+`<p class="note">Percent shows the change from the first candle on the screen. It is switched on by itself while you compare coins.</p>`+
   `<h4>Lines and labels</h4>`+chk("lastLine","Line at the last price",UI.lastLine)+chk("lastLbl","Label of the last price",UI.lastLbl)+chk("cd","Time left on the candle",UI.cd)+chk("pcl","Line at the previous close",UI.pcl)+chk("hl","High and low price labels",UI.hl)+chk("alLine","Thin dashed line at price alerts (the bell tag on the price scale is always shown)",UI.alLine);
  if(t=="cv")return`<h4>Background</h4>`+opt("bgG","Type",[[0,"Solid"],[1,"Gradient (top to bottom)"]],UI.bgG?1:0)+col("bg","Colour",AP.bg,"data-ap")+(UI.bgG?col("bg2","Second colour",UI.bg2):"")+
   `<h4>Grid</h4>`+chk("gridV","Vertical lines",UI.gridV)+chk("gridH","Horizontal lines",UI.gridH)+opt("gridS","Line style",LSTY,UI.gridS)+col("grid","Grid colour",AP.grid,"data-ap")+
@@ -146,7 +146,7 @@ function stClick(e){
  if(b.dataset.str){uiSet({});saveUI();AP=Object.assign({},AP0);apApply(1);uiApply();stOpen();toast("Settings are back to the default.");return}
  if(b.dataset.tps){const n=($("tpn").value||"").trim().slice(0,30),T=ST("c.tpl",{});if(!n){toast("Type a name for the template first.");return}
   if(!T[n]&&Object.keys(T).length>=20){toast("You can keep up to 20 templates.");return}
-  T[n]={ap:Object.assign({},AP),ui:JSON.parse(JSON.stringify(UI)),ind:IND.list().map(d=>({t:d.t,on:d.on,p:d.p.slice(),c:d.c.slice(),h:d.h,x:d.x,u:d.u,m:d.m,iv:d.iv,nh:d.nh,in:d.in,nm:d.nm,ps:d.ps}))};SV("c.tpl",T);stOpen();toast("Template saved: "+n);return}
+  T[n]={ap:Object.assign({},AP),ui:JSON.parse(JSON.stringify(UI)),ind:IND.list().map(d=>({t:d.t,on:d.on,p:d.p.slice(),c:d.c.slice(),h:d.h,x:d.x,u:d.u,m:d.m,iv:d.iv,nh:d.nh,s:d.s,itf:d.itf,in:d.in,nm:d.nm,ps:d.ps}))};SV("c.tpl",T);stOpen();toast("Template saved: "+n);return}
  if(b.dataset.tpa){tplApply(b.dataset.tpa);toast("Template used: "+b.dataset.tpa);return}
  if(b.dataset.tpd){const T=ST("c.tpl",{});delete T[b.dataset.tpd];SV("c.tpl",T);stOpen();return}}
 function stInput(e){
@@ -375,7 +375,7 @@ let cmpId=0,cmpGen=0;
 async function cmpFill(m,gen){   // fetch the closes of the compared coin so they cover the candles on the screen
  try{let a=await getK(m.src,m.sym,sel.tf,1000);if(gen!==cmpGen)return;for(const k of a)m.map.set(k.t,k.c);
   let first=a.length?a[0].t:0,pages=0;
-  while(first>K[0].t&&pages<30&&a.length>=999){a=await getK(m.src,m.sym,sel.tf,1000,first-1);if(gen!==cmpGen||!a.length)break;for(const k of a)m.map.set(k.t,k.c);first=a[0].t;pages++}
+  while(first>K[0].t&&pages<30&&(a.length>=999||TFX[sel.tf]&&a.length)){a=await getK(m.src,m.sym,sel.tf,1000,first-1);if(gen!==cmpGen||!a.length)break;for(const k of a)m.map.set(k.t,k.c);first=a[0].t;pages++}
   m.err=false}catch(e){m.err=true}
  if(gen===cmpGen)paint()}
 function cmpAdd(src,sym){sym=(sym||"").toUpperCase().replace(/\.P$/,"").replace(/[^A-Z0-9]/g,"");if(!EX.split(sym)[1])sym+="USDT";
@@ -598,8 +598,10 @@ function lqBody(d){const i=LIQ.info(),L=i&&i.L||[],x=d.x||[],s=L.filter(e=>!x.in
 let lqK="";setInterval(()=>{if(!MDL||MDL.k!="in"||!INID)return;const d=IND.list().find(x=>x.id==INID);if(!d||d.t!="liq")return;const i=LIQ.info(),k=i?i.msg+i.st+i.L.map(e=>e[0]).join():"";if(k!=lqK){lqK=k;inOpen(INID)}},900);
 function inBody(d,t){const T=IND.T[d.t];if(T.pine)return t=="st"?SCE.style(d):SCE.inputs(d);if(T.liq)return lqBody(d);
  if(t=="in"&&T.agg){setTimeout(agSync,0);return row("Count in",`<span class="agu"><button class="chip ${d.u=="usd"?"":"on"}" data-agu="coin">Coins</button> <button class="chip ${d.u=="usd"?"on":""}" data-agu="usd">US dollars</button></span>`)+`<div class="agl">${agDot(d)}</div><div id="aginf"></div><p class="note">Click an exchange to switch it off or on. A green dot means its numbers are coming in.</p><p class="note">${AGNOTE[d.t]}</p>`}
- if(t=="in"){if(!T.p.length)return`<p class="note">${esc(T.n)} has no numbers to change.</p>`;
-  return d.p.map((v,i)=>{const q=(T.q||[])[i]||[1,500,0];return row(T.pn[i],`<input type="number" data-ip="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`)}).join("")}
+ if(t=="in"){if(!T.p.length&&!IND.hasTf(d.t))return`<p class="note">${esc(T.n)} has no numbers to change.</p>`;
+  const xt=(IND.hasSrc(d.t)?row("Source",`<select data-isrc="1">${IND.SRC.map(x=>`<option value="${x[0]}" ${(d.s||"c")==x[0]?"selected":""}>${x[1]}</option>`).join("")}</select>`):"")+(IND.hasTf(d.t)?row("Timeframe",`<select data-itf="1"><option value="">Same as chart</option>${TFS.filter(f=>sel.src=="idx"||EX.tfOk(sel.src,f)||f==d.itf).map(f=>`<option value="${f}" ${d.itf==f?"selected":""}>${TFN[f]}</option>`).join("")}</select>`)+(d.itf?`<p class="note">${IND.htUse(d)?"Worked out on "+TFN[d.itf]+" candles. The line moves when a "+TFN[d.itf]+" candle has closed, so it does not change afterwards.":"The chart is not on a smaller time frame than "+TFN[d.itf]+" now, so the candles of the chart are used."}</p>`:""):"");
+  return xt0(d,T)+xt}
+ function xt0(d,T){return d.p.map((v,i)=>{const q=(T.q||[])[i]||[1,500,0];return row(T.pn[i],`<input type="number" data-ip="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`)}).join("")}
  const nm=T.cn||ICN[d.t]||(d.c.length>1?d.c.map((x,i)=>"Line "+(i+1)):["Line colour"]),cols=d.t=="vol"?IND.volCols():T.agg?IND.aggCols(d):d.c;
  return nm.slice(0,d.c.length).map((n,i)=>row(n,`<input type="color" data-ic="${i}" value="${cols[i]}">`)).join("")+`<p class="note">These are only numbers worked out from the candles. They are not signals.</p>`}
 function inOpen(id,tab){const d=IND.list().find(x=>x.id==id);if(!d)return;INID=id;if(tab)INTAB=tab;
@@ -610,7 +612,7 @@ function inClick(e){const b=e.target.closest("button");if(!b||!INID)return;const
  if(d.int){INTAB=d.int;inOpen(INID);return}
  if(d.agx){const m=IND.setX(INID,d.agx);if(m)toast(m);inOpen(INID);return}if(d.agu){IND.setU(INID,d.agu);inOpen(INID);return}
  if(d.inx=="del"){IND.remove(INID);mdlClose()}else if(d.inx=="tog"){const m=IND.toggle(INID);if(m)toast(m);else inOpen(INID)}}
-function inInput(e){const i=e.target,id=INID,d=id&&IND.list().find(x=>x.id==id);if(!d)return;if(i.dataset.pin!=null){SCE.inSet(id,i);return}if(i.dataset.pps!=null){SCE.stSet(id,i,e);return}if(i.dataset.lqh){if(e.type=="change")IND.setL(id,"nh",i.checked?0:1);return}if(i.dataset.lqi){if(e.type=="change"){IND.setL(id,"iv",i.value);inOpen(id)}return}if(i.dataset.lqs){IND.setP(id,0,+i.value);return}
+function inInput(e){const i=e.target,id=INID,d=id&&IND.list().find(x=>x.id==id);if(!d)return;if(i.dataset.pin!=null){SCE.inSet(id,i);return}if(i.dataset.pps!=null){SCE.stSet(id,i,e);return}if(i.dataset.lqh){if(e.type=="change")IND.setL(id,"nh",i.checked?0:1);return}if(i.dataset.lqi){if(e.type=="change"){IND.setL(id,"iv",i.value);inOpen(id)}return}if(i.dataset.lqs){IND.setP(id,0,+i.value);return}if(i.dataset.isrc||i.dataset.itf){if(e.type=="change"){IND.setS(id,i.dataset.isrc?"s":"itf",i.value);inOpen(id)}return}
  if(i.dataset.ip!=null){if(e.type=="input"||i.value==="")return;const n=+i.dataset.ip;IND.setP(id,n,i.value);i.value=d.p[n];const h=$("mbx").querySelector(".mh b");if(h)h.textContent=IND.label(d)}
  else if(i.dataset.ic!=null){if(HEXC.test(i.value))IND.setC(id,+i.dataset.ic,i.value)}}
 

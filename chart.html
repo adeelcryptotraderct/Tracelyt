@@ -588,11 +588,11 @@ const BASIC=["BTC","ETH","BNB","SOL","XRP","DOGE","ADA","LINK","AVAX","TON","TRX
 const okSym=s=>/^[A-Z0-9]{3,20}$/.test(s);
 let sel=Object.assign({src:"spot",sym:"BTCUSDT",tf:"15m"},ST("c.sel",{}));if(PANE)try{Object.assign(sel,parent.LAYH.init(window.frameElement))}catch(e){}
 // coming from the old Technical page: Gold (XAUUSDT) lived on Futures
-if(!localStorage["c.sel"]){const o=ST("t.sel",null);if(o&&okSym(o.sym)){sel.sym=o.sym;sel.src=o.sym=="XAUUSDT"?"fut":"spot";if(TFS.includes(o.tf))sel.tf=o.tf}}
+if(!localStorage["c.sel"]){const o=ST("t.sel",null);if(o&&okSym(o.sym)){sel.sym=o.sym;sel.src=o.sym=="XAUUSDT"?"fut":"spot";if(tfReg(o.tf))sel.tf=o.tf}}
 try{localStorage.removeItem("c.oanda")}catch(e){}
 if(sel.src=="oanda"){sel.src="spot";sel.sym="BTCUSDT"}
-if(sel.src=="idx"){if(!IDX.has(sel.sym))sel.sym="TOTAL"}else{if(!EX.ok(sel.src)){sel.src="spot";sel.sym="BTCUSDT"}if(!okSym(sel.sym))sel.sym="BTCUSDT"}if(!TFS.includes(sel.tf))sel.tf="15m";
-if(sel.src!="idx"&&!EX.tfOk(sel.src,sel.tf))sel.tf=EX.nearTf(sel.src,sel.tf);
+if(sel.src=="idx"){if(!IDX.has(sel.sym))sel.sym="TOTAL"}else{if(!EX.ok(sel.src)){sel.src="spot";sel.sym="BTCUSDT"}if(!okSym(sel.sym))sel.sym="BTCUSDT"}if(!tfReg(sel.tf))sel.tf="15m";
+if(!EX.tfOk(sel.src,sel.tf))sel.tf=EX.nearTf(sel.src,sel.tf);
 const LASTC=Object.assign({coin:{src:"spot",sym:"BTCUSDT"},idx:"TOTAL"},ST("c.lastc",{}));
 if(sel.src!="idx")LASTC.coin={src:sel.src,sym:sel.sym};else LASTC.idx=sel.sym;
 let REC=ST("c.rec",[{src:"spot",sym:"BTCUSDT"},{src:"spot",sym:"ETHUSDT"},{src:"fut",sym:"XAUUSDT"}]);
@@ -631,7 +631,7 @@ function kPut(k,a){KC.delete(k);KC.set(k,{K:a.slice(-3000),at:Date.now()});while
 function kGet(k,tf){const o=KC.get(k);if(!o||!o.K.length)return null;return Date.now()-o.K[o.K.length-1].t<=40*(TFMS[tf]||26e8)?o:null}
 // one request for each coin and time frame: when it is already on its way (you pointed at the button), that one is used
 function kFetch(src,sym,tf){const k=kkey(src,sym,tf),f=KF.get(k);if(f&&Date.now()-f.at<4000)return f.p;const p=getK(src,sym,tf,1000);KF.set(k,{at:Date.now(),p});p.then(a=>{if(k!==CURK||!K.length)kPut(k,a)},()=>{}).finally(()=>{const x=KF.get(k);if(x&&x.p===p)setTimeout(()=>{if(KF.get(k)===x)KF.delete(k)},1500)});return p}
-const preOk=tf=>!PANE&&sel.src!="idx"&&tf!=sel.tf&&TFMS[tf]&&EX.tfOk(sel.src,tf)&&!(sel.src=="spot"&&banLeft()>0);
+const preOk=tf=>!PANE&&!TFX[tf]&&sel.src!="idx"&&tf!=sel.tf&&TFMS[tf]&&EX.tfOk(sel.src,tf)&&!(sel.src=="spot"&&banLeft()>0);
 function preTf(tf,age){if(!preOk(tf))return null;const o=KC.get(kkey(sel.src,sel.sym,tf));if(o&&Date.now()-o.at<age)return null;return kFetch(sel.src,sel.sym,tf).catch(()=>{})}
 // a moment after a chart has opened, the time frames on the bar are fetched one by one, so that the next click has nothing to wait for
 function preAll(){clearTimeout(preT);const key=CURK;preT=setTimeout(async()=>{let L=[...document.querySelectorAll("#bar [data-tf]")].filter(b=>b.offsetParent).map(b=>b.dataset.tf);if(L.length<3)L=["15m","1h","4h","5m","1d"];const c=TFS.indexOf(sel.tf);L.sort((x,y)=>Math.abs(TFS.indexOf(x)-c)-Math.abs(TFS.indexOf(y)-c));   // the ones next to the time frame of now come first
@@ -675,9 +675,9 @@ function startLive(){
    up:(ok,px)=>{if(liveKey!==key)return;if(ok&&!up){   /* a quiet coin: when the stream has said nothing for 8 s, ask by REST as before */ up=1;pxo=px?1:0;if(px)pollOn(8000,"ok","live (price)");else{clearInterval(pollT);setLive("ok","live");pollT=setInterval(()=>{if(Date.now()-lastEv>8000)askNow()},5000)}}else if(!ok&&up)back()}})||null;
   return}
  const poll=()=>{if(pollT)return;setLive("poll","polling (5s)");pollT=setInterval(async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}},5000)};
- const open=()=>{if(liveKey!==key)return;let w;try{w=new WebSocket(WSU[src])}catch(e){return poll()}ws=w;
-  w.onopen=()=>{clearInterval(pollT);pollT=0;tries=0;setLive("ok","live");w.send(JSON.stringify({method:"SUBSCRIBE",params:[sym.toLowerCase()+"@kline_"+tf],id:1}))};
-  w.onmessage=m=>{try{const d=JSON.parse(m.data),k=d.data&&d.data.k;if(!k)return;feed({t:+k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.q,bv:+k.v,ct:+k.T,x:!!k.x})}catch(e){}};
+ const open=()=>{if(liveKey!==key)return;let w;try{w=new WebSocket(WSU[src])}catch(e){return poll()}ws=w;const own=TFX[tf]?EX.baseOf(src,tf):"",put=own?EX.joiner(src,sym,tf,k=>{if(liveKey===key)feed(k)}):feed;
+  w.onopen=()=>{clearInterval(pollT);pollT=0;tries=0;setLive("ok","live");w.send(JSON.stringify({method:"SUBSCRIBE",params:[sym.toLowerCase()+"@kline_"+(own||tf)],id:1}))};
+  w.onmessage=m=>{try{const d=JSON.parse(m.data),k=d.data&&d.data.k;if(!k)return;put({t:+k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.q,bv:+k.v,ct:+k.T,x:!!k.x})}catch(e){}};
   w.onclose=()=>{if(liveKey!==key)return;ws=null;poll();wsT=setTimeout(open,Math.min(30000,3000*(++tries)))};w.onerror=()=>{try{w.close()}catch(e){}}};
  open()}
 let need=0;
@@ -711,7 +711,7 @@ async function loadList(src){if(src=="idx"||EX.exOf(src)!="binance")return;const
 const sq=$("sq");
 function pickSym(src,sym){if(!EX.ok(src)||(src=="idx"?!IDX.has(sym):!okSym(sym)))return;rpClose();if(TAB.nw){TAB.nw=0;tabNew()}   // on a phone the list covers the chart: close it whenever a coin is picked, from the search window too
  pend=null;const was=sel.src+sel.sym;sel.src=src;sel.sym=sym;
- if(src!="idx"&&!EX.tfOk(src,sel.tf)){const t=EX.nearTf(src,sel.tf);toast(EX.srcName(src)+" has no "+TFN[sel.tf]+" candles. Showing "+TFN[t]+" instead.");sel.tf=t}
+ if(!EX.tfOk(src,sel.tf)){const t=EX.nearTf(src,sel.tf);toast(EX.srcName(src)+" has no "+TFN[sel.tf]+" candles. Showing "+TFN[t]+" instead.");sel.tf=t}
  if(src=="idx")LASTC.idx=sym;else LASTC.coin={src,sym};SV("c.lastc",LASTC);REC=REC.filter(r=>!(r.src==src&&r.sym==sym));REC.unshift({src,sym});REC=REC.slice(0,6);SV("c.rec",REC);saveSel();if(was==src+sym&&K.length&&!TAB.fresh){ui();return}TAB.fresh=0;ui();load();if(src!="idx")EX.list(src).catch(()=>{})}
 // ---------- layout: 2, 3 or 4 charts on one screen ----------
 // The chart you work on is always this page itself, with all its tools. The others are small copies of it in frames that only show their coin (they move, zoom and run live).
@@ -723,7 +723,7 @@ const layCur=()=>{const t=TAB.L[TAB.c];return !PANE&&gw&&innerWidth>760&&window.
 function layEach(f){for(const e of FR){if(!e._on)continue;try{const P=e.contentWindow.LAYP;if(P)f(P,e)}catch(x){}}}
 // a new coin or time frame on the active chart, passed on to the others when they are linked
 function layLink(t){const l=t.lay;if(!l)return;l.s[l.a]={src:sel.src,sym:sel.sym,tf:sel.tf};
- if(LX.t&&t.tf!=sel.tf)for(const q of l.s)if(q.src=="idx"||EX.tfOk(q.src,sel.tf))q.tf=sel.tf;
+ if(LX.t&&t.tf!=sel.tf)for(const q of l.s)if(EX.tfOk(q.src,sel.tf))q.tf=sel.tf;
  if(LX.s&&(t.sym!=sel.sym||t.src!=sel.src))for(const q of l.s){q.src=sel.src;q.sym=sel.sym;if(sel.src!="idx"&&!EX.tfOk(q.src,q.tf))q.tf=sel.tf}}
 function layShow(){if(PANE||!gw)return;const l=layCur(),T=l&&LT[l.t];
  gw.classList.toggle("multi",!!l);
@@ -762,7 +762,7 @@ function layInit(){
  if(PANE){document.body.classList.add("pane");
   const go=o=>{let r=false;try{r=parent.LAYH.act(window.frameElement,o)}catch(e){}return r};
   window.LAYP={get:()=>({src:sel.src,sym:sel.sym,tf:sel.tf,K:sel.src!="idx"&&K.length&&!MS.msg?K.slice(-3000):null,n:V.n,off:V.vr-(K.length-1),man:V.man}),
-   set(o){if(o.K)TABC.set(tabK(o),{K:o.K,n:o.n,off:o.off,man:o.man,at:Date.now()});sel.src=o.src;sel.sym=o.sym;sel.tf=o.tf;MS.x=null;MS.ext=null;hov=-1;DR.select(null);load(true)},
+   set(o){if(o.K)TABC.set(tabK(o),{K:o.K,n:o.n,off:o.off,man:o.man,at:Date.now()});sel.src=o.src;sel.sym=o.sym;tfReg(o.tf);sel.tf=o.tf;MS.x=null;MS.ext=null;hov=-1;DR.select(null);load(true)},
    show(s){if(s.src!=sel.src||s.sym!=sel.sym||s.tf!=sel.tf)this.set(s)},
    drw(k){if(k==dkey()&&!DR.st().busy){DR.setSym(k);paint()}},style(){apLoad();uiSet(ST("c.ui",{}));IND.setAll(ST("c.ind",[]));apApply();animSync();paint()},
    vis(v){VIS=v;if(v&&visDirty){visDirty=false;paint()}},xh:xhExt};
@@ -783,7 +783,7 @@ function layInit(){
  let rz=0;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(layShow,150)});layShow()}
 // ---------- tabs: several coins open in this page. Only the tab you look at loads and streams, so ten tabs cost Binance no more than one ----------
 const TAB={L:[],c:0,nw:0,fresh:0},TABC=new Map(),TABMAX=15,tabK=t=>t.src+"|"+t.sym+"|"+t.tf;let TDEEP=false;try{TDEEP=!!parent.TLD}catch(e){}
-const tabOk=t=>t&&typeof t.sym=="string"&&EX.ok(t.src)&&(t.src=="idx"?IDX.has(t.sym):okSym(t.sym))&&TFS.includes(t.tf);
+const tabOk=t=>t&&typeof t.sym=="string"&&EX.ok(t.src)&&(t.src=="idx"?IDX.has(t.sym):okSym(t.sym))&&tfReg(t.tf);
 (function(){if(PANE){TAB.L=[{src:sel.src,sym:sel.sym,tf:sel.tf}];return}let o=null;try{o=JSON.parse(sessionStorage["c.tabs"]||"null")}catch(e){}if(!o&&!TDEEP)o=ST("c.tabs",null);
  const L=o&&Array.isArray(o.L)?o.L.filter(tabOk).slice(0,TABMAX).map(t=>({src:t.src,sym:t.sym,tf:t.tf,lay:layOk(t.lay)})):[];let c=o?Math.max(0,Math.min(L.length-1,o.c|0)):0;
  const i=L.findIndex(t=>t.src==sel.src&&t.sym==sel.sym);
@@ -795,7 +795,7 @@ function tabKeep(){const t=TAB.L[TAB.c];if(!t||!K.length||MS.rpOn||MS.msg||sel.s
 function tabCache(){const o=TABC.get(tabK(sel));return o&&Date.now()-o.at<6*36e5?o:null}
 function tabGo(i){const t=TAB.L[i];if(!t||i==TAB.c)return;tabKeep();rpClose();pend=null;TAB.c=i;sel.src=t.src;sel.sym=t.sym;sel.tf=t.tf;saveSel();load(true)}
 function tabNew(){if(TAB.L.length>=TABMAX){toast("You can keep up to "+TABMAX+" tabs. The coin opens in this one.");return}tabKeep();TAB.L.splice(TAB.c+1,0,{src:sel.src,sym:sel.sym,tf:sel.tf});TAB.c++;TAB.fresh=1}
-function tabOpen(src,sym,tf){if(!EX.ok(src)||!okSym(sym))return;tf=TFS.includes(tf)?tf:null;rpClose();const i=TAB.L.findIndex(t=>t.src==src&&t.sym==sym);if(i==TAB.c){if(tf&&sel.tf!=tf){pend=null;sel.tf=tf;saveSel();load()}return}if(i>=0){if(tf){TAB.L[i].tf=tf;const l=TAB.L[i].lay;if(l)l.s[l.a].tf=tf}tabGo(i);return}tabNew();if(tf)sel.tf=tf;pickSym(src,sym)}
+function tabOpen(src,sym,tf){if(!EX.ok(src)||!okSym(sym))return;tf=tfReg(tf)?tf:null;rpClose();const i=TAB.L.findIndex(t=>t.src==src&&t.sym==sym);if(i==TAB.c){if(tf&&sel.tf!=tf){pend=null;sel.tf=tf;saveSel();load()}return}if(i>=0){if(tf){TAB.L[i].tf=tf;const l=TAB.L[i].lay;if(l)l.s[l.a].tf=tf}tabGo(i);return}tabNew();if(tf)sel.tf=tf;pickSym(src,sym)}
 function tabClose(i){if(TAB.L.length<2)return;const cur=i==TAB.c;TABC.delete(tabK(TAB.L[i]));TAB.L.splice(i,1);
  if(!cur){if(i<TAB.c)TAB.c--;tabSave();tabDraw();return}
  const n=Math.min(i,TAB.L.length-1),t=TAB.L[n];TAB.c=n;pend=null;sel.src=t.src;sel.sym=t.sym;sel.tf=t.tf;saveSel();load(true)}
@@ -817,11 +817,12 @@ sq.addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Enter"||e.key==
 // ---------- the top bar ----------
 // your favourite timeframes: these are on the bar, all of them are in the list behind the small arrow
 let TFFAV=ST("c.tff",null);TFFAV=Array.isArray(TFFAV)?TFS.filter(t=>TFFAV.includes(t)):TFMAIN.slice();
+document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("#tfown,[data-tfx]");if(!c)return;if(c.id=="tfown"){$("tfd").classList.remove("on");EX.openTf("");return}const t=c.dataset.tfx;if(t==sel.tf||TAB.L.some(x=>x.tf==t)){toast(TFN[t]+" is open right now. Go to another time frame first.");return}tfDel(t);TFFAV=TFFAV.filter(x=>x!=t);SV("c.tff",TFFAV);ui()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tfs]");if(!b)return;const t=b.dataset.tfs;TFFAV=TFS.filter(x=>x==t?!TFFAV.includes(t):TFFAV.includes(x));SV("c.tff",TFFAV);const y=$("tfd").scrollTop;ui();$("tfd").scrollTop=y});
 function ui(){
- {const na=t=>sel.src!="idx"&&!EX.tfOk(sel.src,t),tb=t=>`<button data-tf="${t}" class="${t==sel.tf?"on":""}${na(t)?" na":""}"${na(t)?` title="${esc(EX.srcName(sel.src))} does not have ${TFN[t]} candles"`:""}>${TFN[t]}</button>`;
+ {const na=t=>!EX.tfOk(sel.src,t),tb=t=>`<button data-tf="${t}" class="${t==sel.tf?"on":""}${na(t)?" na":""}"${na(t)?` title="${esc(EX.srcName(sel.src))} does not have ${TFN[t]} candles"`:""}>${TFN[t]}</button>`;
   $("tf").innerHTML=TFFAV.map(tb).join("")+(TFFAV.includes(sel.tf)?"":tb(sel.tf))+`<span id="tfw"><button id="tfmb" class="chip" title="All timeframes. The star puts one on the bar or takes it off" aria-label="More timeframes">▾</button></span>`;
-  $("tfd").innerHTML=TFS.map(t=>{const f=TFFAV.includes(t),l=f?"Take "+TFN[t]+" off the bar":"Put "+TFN[t]+" on the bar";return`<div class="tfr">${tb(t)}<button class="tfs ${f?"on":""}" data-tfs="${t}" title="${l}" aria-label="${l}">${f?"★":"☆"}</button></div>`}).join("");$("tfq").textContent=TFN[sel.tf]+" ▾"}
+  $("tfd").innerHTML=TFS.map(t=>{const f=TFFAV.includes(t),l=f?"Take "+TFN[t]+" off the bar":"Put "+TFN[t]+" on the bar";return`<div class="tfr">${tb(t)}<button class="tfs ${f?"on":""}" data-tfs="${t}" title="${l}" aria-label="${l}">${f?"★":"☆"}</button>${TFX[t]?`<button class="tfs" data-tfx="${t}" title="Remove ${TFN[t]} from the list" aria-label="Remove ${TFN[t]} from the list">×</button>`:""}</div>`}).join("")+`<div class="tfr"><button class="tfs" id="tfown" title="10m, 45m, 90m, 3h, 2D …" style="flex:1;text-align:left;padding:6px 9px;white-space:nowrap;color:var(--tx);opacity:1">+ Your own</button></div>`;$("tfq").textContent=TFN[sel.tf]+" ▾"}
  sq.value=EX.lbl(sel.src,sel.sym);$("sxl").textContent=sel.src=="idx"?"Tracelyt":EX.EXN[EX.exOf(sel.src)];sq.title=srcTitle(sel.src)+": click to search any coin on any exchange (or just start typing on the chart)";MS.wmt=nm(sel.sym)+" · "+TFN[sel.tf];if(!K.length)titleSet(1)}
 const pc=(a,b)=>((a-b)/b*100).toFixed(2)+"%";
 const VNF=new Intl.NumberFormat();let ohH=null;   // the legend is only written to the page when its text has changed
@@ -971,7 +972,7 @@ cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect(),x=e.cli
   if(o.mode=="xh"){lastTouch=Date.now();xhAt(x,y);paintX();return}
   if(o.mode=="tax"){const d0=Math.max(24,G.pw-tax.x),d1=Math.max(24,G.pw-x);V.n=tax.n*d0/d1;clampView();MS.x=null;paint();return}
   if(o.mode=="axis"){const f=Math.exp((e.clientY-ax.y)/250),c=(ax.lo+ax.hi)/2,h=(ax.hi-ax.lo)/2*f;V.man={lo:c-h,hi:c+h};paint();return}
-  if(o.mode=="pan"&&P.size==1){{const n=performance.now(),dt=Math.max(1,n-(o.vt||n-16));o.v=(o.v||0)*.6+(e.clientX-o.x)/dt*.4;o.vt=pnT=n}V.vr-=(e.clientX-o.x)/G.pw*V.n;if(V.man&&!G.sub1){const dp=(e.clientY-o.y)/(G.pp-6)*(G.hi-G.lo);V.man={lo:V.man.lo+dp,hi:V.man.hi+dp}}o.x=e.clientX;o.y=e.clientY;clampView();if(e.pointerType=="mouse")cv.style.cursor="grabbing";MS.x=null;paint();return}
+  if(o.mode=="pan"&&P.size==1){{const n=performance.now(),dt=Math.max(1,n-(o.vt||n-16));o.v=(o.v||0)*.6+(e.clientX-o.x)/dt*.4;o.vt=pnT=n}V.vr-=(e.clientX-o.x)/G.pw*V.n;if(V.man&&!G.sub1){const dp=(UI.inv?-1:1)*(e.clientY-o.y)/(G.pp-6)*(G.hi-G.lo);V.man={lo:V.man.lo+dp,hi:V.man.hi+dp}}o.x=e.clientX;o.y=e.clientY;clampView();if(e.pointerType=="mouse")cv.style.cursor="grabbing";MS.x=null;paint();return}
   P.set(e.pointerId,{x:e.clientX,y:e.clientY,mode:"pinch"});if(P.size==2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0&&d>0){V.n*=pd/d;pd=d;clampView();paint()}}return}
  MS.x=x;MS.y=y;MS.mouse=e.pointerType=="mouse";hov=x<G.pw?Math.max(0,Math.min(K.length-1,idxAt(x))):-1;const hk0=DR.hk(),dv0=G.dvh,busy=!G.sub1&&DR.move(e,x,y);G.dvh=dvAt(x,y,e.pointerType);
  cv.style.cursor=G.dvh>=0?"ns-resize":G.sub1?"crosshair":alHit(x,y,e.pointerType!="mouse")?"pointer":x>=G.pw?"ns-resize":(y>=G.ph&&y<=G.H&&!DR.st().busy)?"ew-resize":(G.plus&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10?"pointer":DR.cursor());if(busy||DR.hk()!==hk0||G.dvh!==dv0)paint();else paintX()});
@@ -1060,7 +1061,7 @@ const pbSet=(e,quiet)=>{const t=e.target,s=DR.st().sel;if(!s||!t.id)return;
 $("pb").addEventListener("input",e=>pbSet(e,true));$("pb").addEventListener("change",e=>pbSet(e,false));
 // the top bar
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(false){} else if(b.dataset.tf){$("tfd").classList.remove("on");const t=b.dataset.tf;if(sel.src!="idx"&&!EX.tfOk(sel.src,t)){toast(EX.srcName(sel.src)+" does not have "+TFN[t]+" candles.");return}if(t!=sel.tf){pend=null;sel.tf=t;saveSel();load()}}});
+ if(false){} else if(b.dataset.tf){$("tfd").classList.remove("on");const t=b.dataset.tf;if(!EX.tfOk(sel.src,t)){toast(EX.srcName(sel.src)+" does not have "+TFN[t]+" candles.");return}if(t!=sel.tf){pend=null;sel.tf=t;saveSel();load()}}});
 let rpLast=false;document.addEventListener("pointerdown",e=>{rpLast=!!(e.target.closest&&e.target.closest("#rp"))},true);   // where the last click was: in the side panel the up and down keys belong to the list, on the chart to a selected drawing
 // Ctrl+Z and Ctrl+Y also work while a slider, a colour, a tick box or a list has the keyboard: only a text box has an undo of its own
 function undoKey(e){const t=e.target;return(e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)&&(t.tagName=="SELECT"||t.tagName=="INPUT"&&/^(range|color|checkbox|radio)$/.test(t.type))}
@@ -1071,6 +1072,7 @@ document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;
  else if(!m&&!e.altKey&&k=="/"){e.preventDefault();ipOpen()}
  else if(e.altKey&&!m&&e.code=="KeyL"){e.preventDefault();$("sc").querySelector('[data-sc="log"]').click()}
  else if(e.altKey&&!m&&e.code=="KeyP"){e.preventDefault();$("sc").querySelector('[data-sc="pct"]').click()}
+ else if(e.altKey&&!m&&e.code=="KeyI"){e.preventDefault();uiSet(Object.assign(JSON.parse(JSON.stringify(UI)),{inv:!UI.inv}));saveUI();paint();toast(UI.inv?"The scale is upside down. Alt + I turns it back.":"The scale is normal again.")}
  else if(e.altKey&&!m&&e.code=="KeyS"){e.preventDefault();$("sm").querySelector('[data-sh="save"]').click()}
  else if(e.altKey&&!m&&e.code=="KeyG"){e.preventDefault();const g=document.querySelector("#rg input");if(g){g.focus();try{g.showPicker()}catch(x){}}}
  else if(e.altKey&&m&&e.code=="KeyH"){e.preventDefault();$("hd").click()}

@@ -120,10 +120,28 @@ AD["fx:spot"]={tfm:{"1m":"1m","3m":"3m","5m":"5m","15m":"15m","30m":"30m","1h":"
 const fxRd=s=>{const m=s=="XAUUSD"?100:1e3;return v=>Math.round(v*m)/m};   // gold in cents, silver in tenths of a cent
 const fxOpen=()=>!fxShut(Date.now());
 // ---------- timeframes of one source ----------
-const tfOk=(src,tf)=>!!(AD[src]&&AD[src].tfm[tf]);
+const has=(src,tf)=>!!(AD[src]&&AD[src].tfm[tf]),custom=tf=>!TFB.includes(tf);
+const baseOf=(src,tf)=>src=="fx:spot"&&tfMs(tf)>=DY?"":tfBase(tf,x=>has(src,x));
+const tfOk=(src,tf)=>src=="idx"?TFB.includes(tf):custom(tf)?!!(AD[src]&&baseOf(src,tf)):has(src,tf);
+// candles of your own size: added up from smaller ones
+const startOf=(src,tf)=>{const ms=tfMs(tf);return src=="fx:spot"?t=>fxBar(t,tf):t=>Math.floor(t/ms)*ms};
+function addUp(a,src,tf){const at=startOf(src,tf),ms=tfMs(tf),o=[],now=Date.now();let b=null;for(const k of a){const t=at(k.t);if(!b||b.t!==t){b={t,o:k.o,h:k.h,l:k.l,c:k.c,v:k.v||0,bv:k.bv||0,ct:t+ms-1,x:false,f:k.t};o.push(b)}else{if(k.h>b.h)b.h=k.h;if(k.l<b.l)b.l=k.l;b.c=k.c;b.v+=k.v||0;b.bv+=k.bv||0}}for(const k of o)k.x=k.ct<now;return o}
+async function kOwn(src,sym,tf,limit,end){const b=baseOf(src,tf);if(!b){const e=new Error(srcName(src)+" has no "+(TFN[tf]||tf)+" candles");e.tf=1;throw e}
+ const bm=TFMS[b],r=tfMs(tf)/bm,need=limit*r+r,pg=Math.max(1,Math.min(5,Math.ceil(need/1000))),n=pg>1?1000:Math.min(1000,Math.ceil(need)),M=new Map(),put=a=>{for(const k of a)M.set(k.t,k)};
+ if(pg>1&&exOf(src)=="binance"){const e0=end||Date.now();(await Promise.all(Array.from({length:pg},(_,i)=>k(src,sym,b,n,i||end?e0-i*n*bm:undefined)))).forEach(put)}
+ else{let e=end;for(let i=0;i<pg;i++){const a=await k(src,sym,b,n,e);if(!a.length)break;put(a);if(i&&a[0].t>=e)break;e=a[0].t-1}}
+ const o=addUp([...M.values()].sort((x,y)=>x.t-y.t),src,tf);if(o.length&&o[0].f!==o[0].t)o.shift();   // the oldest one may have missed its first minutes
+ for(const x of o)delete x.f;return o.length>limit&&limit<9?o.slice(-limit):o}
+// the live candle: every message of the smaller candle is put into the one that is forming
+function joiner(src,sym,tf,emit){const b=baseOf(src,tf),bm=TFMS[b],ms=tfMs(tf),at=startOf(src,tf);let M=null,P=new Map(),cur=0,busy=0,last=0,no=0;
+ const go=()=>{const a=[...M.values()].sort((x,y)=>x.t-y.t);if(!a.length)return;const k=addUp(a,src,tf).pop(),z=a[a.length-1];delete k.f;k.x=!!z.x&&z.t+bm>=k.t+ms;emit(k)};
+ const seed=()=>{if(busy||Date.now()<no)return;busy=1;const c=cur;k(src,sym,b,Math.min(1000,Math.ceil(ms/bm)+2)).then(a=>{if(c!==cur)return;const o=M||P;M=new Map();for(const x of a)if(at(x.t)===cur)M.set(x.t,x);for(const[t,x]of o)M.set(t,x);go()}).catch(()=>{no=Date.now()+4000}).finally(()=>{busy=0})};
+ return e=>{const s=at(e.t);if(s<cur)return;if(s>cur){const first=!cur;cur=s;M=!first&&e.t===s?new Map():null;P=new Map();last=0}
+  if(M&&last&&e.t>last+bm){M.set(e.t,e);last=e.t;seed();return}   // something was missed: ask for it
+  last=Math.max(last,e.t);if(!M){P.set(e.t,e);seed();return}M.set(e.t,e);go()}}
 function nearTf(src,tf){if(tfOk(src,tf))return tf;const t=TFMS[tf]||6e4;let best=null,d=1/0;
  for(const x of TFS)if(tfOk(src,x)){const e=Math.abs(Math.log(TFMS[x]/t));if(e<d){d=e;best=x}}return best||"15m"}
-function k(src,sym,tf,limit,end){const a=AD[src];if(!a)return Promise.reject(new Error("unknown market "+src));
+function k(src,sym,tf,limit,end){const a=AD[src];if(!a)return Promise.reject(new Error("unknown market "+src));if(custom(tf))return kOwn(src,sym,tf,limit,end);
  if(!a.tfm[tf]){const e=new Error(srcName(src)+" has no "+TFN[tf]+" candles");e.tf=1;return Promise.reject(e)}return a.k(sym,tf,limit,end)}
 const poll=src=>(AD[src]&&AD[src].poll)||3000;
 async function price(src,sym){try{const a=await k(src,sym,"1m",1);return a.length?a[a.length-1].c:0}catch(e){return 0}}
@@ -162,7 +180,8 @@ WSP["fx:spot"]={u:["wss://fstream.binance.com/market/stream"],px:1,
  hello:(s,sym)=>fxOpen()&&FXS[sym]?[{method:"SUBSCRIBE",params:[sym.toLowerCase()+"t@markPrice@1s"],id:1}]:null,
  parse(d){const j=JSON.parse(d),x=j.data;if(!x||!(+x.i>0)||!fxOpen())return[];if(Date.now()-(RTP.at||0)>45e3){RTP.at=Date.now();fxRates(300,Date.now()-6e5,Date.now()).catch(()=>{})}return[{p:fxRd(String(x.s).slice(0,6))(+x.i*fxR),ts:+x.E||Date.now()}]}};
 // live(src,sym,tf,{k:candle=>..,p:(price,time)=>..,up:(isLive,priceOnly)=>..}) returns a stop function, or null when this market has no stream
-function live(src,sym,tf,cb){const sp=WSP[src];if(!sp||typeof WebSocket=="undefined")return null;let hs=null;try{hs=sp.hello(src,sym,tf)}catch(e){}if(!hs)return null;
+function live(src,sym,tf,cb){if(custom(tf)){const b=baseOf(src,tf);return b?live1(src,sym,b,{k:joiner(src,sym,tf,cb.k),p:cb.p,up:cb.up}):null}return live1(src,sym,tf,cb)}
+function live1(src,sym,tf,cb){const sp=WSP[src];if(!sp||typeof WebSocket=="undefined")return null;let hs=null;try{hs=sp.hello(src,sym,tf)}catch(e){}if(!hs)return null;
  let dead=0,w=null,rt=0,pt=0,wd=0,nd=0,tries=0,ui=0,dud=0,got=0,lpT=0,lpE=null,lpM=0;
  const clr=()=>{clearInterval(pt);clearTimeout(wd);clearTimeout(nd)};
  const px=e=>{const n=Date.now();if(n-lpT>=120){lpT=n;cb.p(e.p,e.ts)}else{lpE=e;if(!lpM)lpM=setTimeout(()=>{lpM=0;if(!dead&&lpE){lpT=Date.now();const x=lpE;lpE=null;cb.p(x.p,x.ts)}},120-(n-lpT))}};   // at most about 8 price updates a second
@@ -265,20 +284,22 @@ function sdEvents(){const mb=$("mbx");
 const MIN2TF={1:"1m",3:"3m",5:"5m",15:"15m",30:"30m",60:"1h",120:"2h",240:"4h",360:"6h",480:"8h",720:"12h",1440:"1d",4320:"3d",10080:"1w",43200:"1M"};
 const TFLONG={"1m":"1 minute","3m":"3 minutes","5m":"5 minutes","15m":"15 minutes","30m":"30 minutes","1h":"1 hour","2h":"2 hours","4h":"4 hours","6h":"6 hours","8h":"8 hours","12h":"12 hours","1d":"1 day","3d":"3 days","1w":"1 week","1M":"1 month"};
 function tfParse(s){const m=/^\s*(\d{1,4})\s*([a-zA-Z]?)\s*$/.exec(s||"");if(!m)return null;const n=+m[1],u=m[2];if(!n)return null;let min;
- if(!u||u=="m")min=n;else if(u=="h"||u=="H")min=n*60;else if(u=="d"||u=="D")min=n*1440;else if(u=="w"||u=="W")min=n*10080;else if(u=="M")min=n*43200;else return null;return MIN2TF[min]||null}
+ if(!u||u=="m")min=n;else if(u=="h"||u=="H")min=n*60;else if(u=="d"||u=="D")min=n*1440;else if(u=="w"||u=="W")min=n*10080;else if(u=="M")min=n*43200;else return null;return MIN2TF[min]||tfFrom(min)||null}
+const tfLong=t=>TFLONG[t]||(t=>{const m=/^(\d+)(.)$/.exec(t)||[0,t,""];return m[1]+" "+({m:"minutes",h:"hours",d:"days"})[m[2]]})(t);
 let TDO=false;const tdAlive=()=>TDO&&kind()=="td";
 function tdPreview(){const v=$("tdq").value,t=tfParse(v),p=$("tdp");
  if(!v.trim()){p.className="tdp";p.textContent="Type a number.";return}
- if(!t){p.className="tdp bad";p.textContent="Not a time frame. Try 5, 15, 60, 4h, 1D or 1W.";return}
- if(!tfOk(sel.src,t)){p.className="tdp bad";p.textContent=TFLONG[t]+": "+srcName(sel.src)+" does not have this candle size.";return}
- p.className="tdp good";p.textContent=TFLONG[t]+(t==sel.tf?" (you are on it)":"")+". Press Enter."}
+ if(!t){p.className="tdp bad";const m=/^\s*(\d{1,4})\s*m?\s*$/.exec(v),q=m&&+m[1]>1&&+m[1]<1440?+m[1]:0;let a=q,b=q;while(a>1&&1440%a)a--;while(b&&b<1440&&1440%b)b++;p.textContent=q?q+" minutes do not fit evenly into a day. Try "+a+" or "+b+".":"Not a time frame. Try 5, 45, 90, 3h, 2D or 1W.";return}
+ if(!tfOk(sel.src,t)){p.className="tdp bad";p.textContent=tfLong(t)+": "+srcName(sel.src)+" does not have this candle size.";return}
+ p.className="tdp good";p.textContent=tfLong(t)+(t==sel.tf?" (you are on it)":"")+(custom(t)?". Made from "+TFN[baseOf(sel.src,t)]+" candles":"")+". Press Enter."}
+function tdGo(){const t=tfParse($("tdq").value);if(!t||!tfOk(sel.src,t)){tdPreview();return}tfAdd(t);mdlClose();TDO=false;if(t!=sel.tf){pend=null;sel.tf=t;saveSel();load()}else ui()}
 function tdOpen(first){TDO=false;if(typeof closePops=="function")closePops();
- mdlShow(`<div class="tdw"><div class="tdh">Change interval</div><input id="tdq" type="text" maxlength="6" autocomplete="off" spellcheck="false" aria-label="Interval"><div class="tdp" id="tdp"></div><div class="tdn">A number is minutes: 5 = 5 minutes, 60 = 1 hour. Add h, D, W or M (month): 4h, 1D, 1W, 1M.</div></div>`,"td");
+ mdlShow(`<div class="tdw"><div class="tdh">Change interval</div><input id="tdq" type="text" maxlength="6" autocomplete="off" spellcheck="false" aria-label="Interval"><div class="tdp" id="tdp"></div><div class="tdn">A number is minutes: 5 = 5 minutes, 60 = 1 hour. Add h, D, W or M (month): 4h, 1D, 1W, 1M. Your own sizes work too: 10, 45, 90, 3h, 2D.</div><button class="chip on" id="tdk" type="button" style="margin-top:10px">Show it</button></div>`,"td");
  $("mbx").classList.add("sm");TDO=true;const q=$("tdq");q.value=first||"";q.focus();tdPreview()}
 function tdEvents(){const mb=$("mbx");
  mb.addEventListener("input",e=>{if(tdAlive()&&e.target.id=="tdq")tdPreview()});
- mb.addEventListener("keydown",e=>{if(!tdAlive()||e.target.id!="tdq")return;if(e.key=="Enter"){e.preventDefault();const t=tfParse(e.target.value);if(!t||!tfOk(sel.src,t)){tdPreview();return}
-  mdlClose();TDO=false;if(t!=sel.tf){pend=null;sel.tf=t;saveSel();load()}}})}
+ mb.addEventListener("keydown",e=>{if(!tdAlive()||e.target.id!="tdq")return;if(e.key=="Enter"){e.preventDefault();tdGo()}});
+ mb.addEventListener("click",e=>{if(tdAlive()&&e.target.id=="tdk")tdGo()})}
 // ---------- typing anywhere on the chart ----------
 function typed(ch){if(!/^[A-Za-z0-9]$/.test(ch))return false;if(document.querySelector(".mdl.on"))return false;if(document.getElementById("cc"))return false;
  /\d/.test(ch)?tdOpen(ch):sdOpen(ch.toUpperCase());return true}
@@ -286,5 +307,5 @@ document.addEventListener("keydown",e=>{if(e.defaultPrevented||e.ctrlKey||e.meta
  const t=e.target;if(t&&(t.tagName=="INPUT"||t.tagName=="TEXTAREA"||t.tagName=="SELECT"||t.isContentEditable))return;
  if(typed(e.key))e.preventDefault()});
 sdEvents();tdEvents();
-window.EX={SRCS,EXN,EXO,SUP,ok,exOf,tyOf,isFut,srcName,lbl,split,bq,k,tfOk,nearTf,poll,live,price,list,ticks,tick,openSearch:sdOpen,openTf:tdOpen,typed,tfParse,mk,AD,fxOpen,fxShut,fxNow:()=>fxR};
+window.EX={SRCS,EXN,EXO,SUP,ok,exOf,tyOf,isFut,srcName,lbl,split,bq,k,tfOk,nearTf,baseOf,joiner,poll,live,price,list,ticks,tick,openSearch:sdOpen,openTf:tdOpen,typed,tfParse,mk,AD,fxOpen,fxShut,fxNow:()=>fxR};
 })();
