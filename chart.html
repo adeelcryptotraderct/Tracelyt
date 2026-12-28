@@ -143,7 +143,7 @@ body.zen #zb{display:none}
 .crow.sub{padding-left:10px}
 .crow label{color:var(--tx)}
 #sm{width:auto;min-width:210px}
-#ip{width:360px}#alp{width:390px}
+#alp{width:390px}
 .alt{display:flex;gap:16px;border-bottom:1px solid var(--line);margin:8px 0 4px}.alt button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:6px 0;cursor:pointer}.alt button.on{color:var(--tx);border-color:var(--ac)}
 .alv{display:flex;gap:8px;align-items:center;margin-top:10px}.swb{flex:1;display:flex;align-items:center;gap:8px;background:none;border:1px solid var(--line);border-radius:9px;color:var(--mut);padding:7px 10px;cursor:pointer;white-space:nowrap}.swb b{margin-left:auto;font-weight:600}.swb i{width:28px;height:16px;border-radius:9px;background:#39456d;position:relative;flex:none;transition:background .15s}.swb i::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s}.swb.on{color:var(--tx)}.swb.on i{background:#2fd18b}.swb.on i::after{left:14px}
 .al1{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.al1>i{width:8px;height:8px;border-radius:50%;background:#2fd18b;flex:none;margin-top:6px}.al1.off>i{background:#6b769b}.al1.off .t{color:var(--mut)}
@@ -168,6 +168,48 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 .irow .eye.on{color:#ffd2a8;border-color:#ff8a2a77}
 #sm button{display:block;width:100%;text-align:left;margin:3px 0}
 @media(max-width:760px){.pop{right:8px;left:8px;width:auto}}
+/* the Indicators window */
+#ip{position:fixed;inset:0;margin:auto;width:min(900px,calc(100vw - 32px));height:min(640px,calc(100dvh - 40px));max-height:none;padding:0;overflow:hidden;border-radius:14px;border-color:var(--line2,#27345f);background:#0d1429;box-shadow:0 24px 60px #000c;z-index:60}
+#ipz{display:none;position:fixed;inset:0;z-index:59;background:#04070fa8}#ip.on+#ipz{display:block}html:not(.noanim) #ip.on+#ipz{animation:ipz .18s}@keyframes ipz{from{opacity:0}}
+.ipfl{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--ac);box-shadow:0 0 14px 3px #ff8a2a99;pointer-events:none;z-index:3}
+#ip.on{display:grid;grid-template-columns:196px minmax(0,1fr)}
+html:not(.noanim) #ip.on{animation:ipin .2s cubic-bezier(.2,.8,.3,1)}@keyframes ipin{from{opacity:0;transform:translateY(10px) scale(.985)}}
+#ip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#ip :focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+#ipc{background:#0a1022;border-right:1px solid var(--line);padding:16px 10px;overflow-y:auto}#ipc .h{display:block;font-size:16px;padding:0 10px 12px}
+#ipc .cats{position:relative;display:flex;flex-direction:column;gap:2px}
+#ipc [data-cat]{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;border-radius:8px;color:var(--mut);padding:9px 10px;font-size:13px;text-align:left;cursor:pointer;white-space:nowrap;transition:color .15s}
+#ipc [data-cat]:hover{color:var(--tx)}#ipc [data-cat].on{color:#fff}#ipc [data-cat] i{font-style:normal;font-size:11.5px;font-variant-numeric:tabular-nums;opacity:.75}
+#ippl{position:absolute;left:0;top:0;border-radius:8px;background:linear-gradient(90deg,#ff8a2a33,#ff8a2a14);box-shadow:inset 2px 0 0 var(--ac);transition:transform .24s cubic-bezier(.3,.9,.3,1),width .24s,height .24s,opacity .15s}
+#ipc i.bump{animation:ipbump .45s}@keyframes ipbump{35%{transform:scale(1.55);color:var(--ac);opacity:1}}
+#ipw{display:flex;flex-direction:column;min-width:0;min-height:0}
+.ipt{display:flex;gap:10px;padding:14px 16px 10px}.ipt label{flex:1;display:flex;align-items:center;gap:8px;border:1px solid var(--line2,#27345f);border-radius:9px;background:#0a1022;padding:0 11px;color:var(--mut);transition:border-color .15s}.ipt label:focus-within{border-color:var(--ac)}
+#ip #ipq{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);height:38px;font-size:14px;padding:0;box-shadow:none}
+#ipx{width:40px;border:1px solid var(--line2,#27345f);border-radius:9px;background:none;color:var(--mut);cursor:pointer;display:grid;place-items:center}#ipx:hover{color:#fff;background:#ffffff0d}
+#ipb{flex:1;min-height:0;overflow-y:auto;padding:0 16px 18px;overscroll-behavior:contain}
+.iph{font-size:12.5px;font-weight:600;color:var(--mut);padding:16px 0 7px}
+.ipsets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ipset{display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left;padding:0 0 11px;border:1px solid var(--line);border-radius:11px;background:#111a36;color:var(--tx);cursor:pointer;overflow:hidden;transition:border-color .18s,transform .18s}
+.ipset canvas{width:100%;height:104px;background:#080d1c;margin-bottom:8px;display:block}.ipset>:not(canvas){padding:0 11px}.ipset b{font-size:13.5px}.ipset small{color:var(--mut);font-size:12px;line-height:1.4}.ipset em{font-style:normal;font-size:11.5px;color:#a9b6d8;line-height:1.4;margin-top:3px}.ipset .go{margin-top:auto;padding-top:7px;color:var(--ac);font-size:12.5px;font-weight:600}
+.ipset:hover{border-color:#ff8a2a88;transform:translateY(-2px)}.ipset:active{transform:none}
+.ipr{content-visibility:auto;contain-intrinsic-size:auto 56px;display:grid;grid-template-columns:28px 92px minmax(0,1fr) auto auto;align-items:center;gap:0 10px;padding:6px 8px 6px 2px;border-radius:9px;transition:background-color .12s}
+.ipr:hover,.ipr.open{background:#ffffff0a}
+.ipr>canvas,.ipp{width:92px;height:44px;border-radius:7px;background:#080d1c;display:block}.ipp{display:grid;place-items:center;color:var(--ac);font-weight:700}
+.ipf{background:none;border:0;padding:5px;color:#56648f;cursor:pointer;display:grid;border-radius:6px}.ipf:hover{color:var(--tx)}.ipf.on{color:#ffc53d}.ipf.on svg{fill:currentColor!important}html:not(.noanim) .ipf.on svg{animation:ipstar .35s}@keyframes ipstar{40%{transform:scale(1.4) rotate(-14deg)}}
+.ipn{background:none;border:0;color:var(--tx);text-align:left;cursor:pointer;padding:3px 0;min-width:0;border-radius:6px}.ipn b{display:block;font-size:13.5px;font-weight:600}.ipn small{display:block;color:var(--mut);font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ipr.open .ipn small{opacity:0}
+.ipon{font-size:11.5px;color:var(--up);white-space:nowrap}
+.ipad{display:flex;align-items:center;justify-content:center;gap:6px;min-width:80px;height:32px;border:1px solid var(--line2,#27345f);border-radius:8px;background:#ffffff0a;color:var(--tx);font-weight:600;font-size:12.5px;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}.ipad i{font-style:normal}.ipr:hover .ipad{border-color:#ff8a2a80}.ipad:hover{background:var(--ac);color:#150a00}.ipad.ok{background:var(--up)!important;border-color:var(--up)!important;color:#04130c}html:not(.noanim) .ipad.ok i{animation:ipbump2 .35s}@keyframes ipbump2{0%{transform:scale(.2)}60%{transform:scale(1.4)}}
+.ipm{grid-column:1/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s cubic-bezier(.3,.9,.3,1)}.ipm>div{overflow:hidden;min-height:0;padding:0 6px 0 38px}.ipr.open .ipm{grid-template-rows:1fr}.ipm canvas{width:100%;height:150px;border-radius:9px;background:#080d1c;display:block;margin:8px 0 10px}.ipm p{margin:0 0 8px;font-size:13px;line-height:1.5}.ipm .s{display:flex;flex-wrap:wrap;gap:6px}.ipm .s span{font-size:11.5px;color:#a9b6d8;border:1px solid var(--line);border-radius:6px;padding:2px 7px}.ipm .h{color:var(--mut);font-size:12px}
+.ipe,.ipno{padding:6px 2px;color:var(--mut);font-size:13px}#ip #ipl{font-size:13px}#ip #ipl input[type=number],#ip #ipl select{background:#0a1022;color:var(--tx);border:1px solid var(--line2,#27345f);border-radius:7px;padding:5px 7px}
+.in{animation:iprow .26s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:var(--d,0ms)}@keyframes iprow{from{opacity:0;transform:translateY(7px)}}
+html.noanim #ip *,html.noanim #ip{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#ip,#ip *{animation:none!important;transition:none!important}}
+@media(max-width:760px){#ip{inset:0;left:0;right:0;width:100%;height:100dvh;border:0;border-radius:0}#ip.on{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+#ipc{border-right:0;border-bottom:1px solid var(--line);padding:12px 0 8px;overflow:hidden}#ipc .h{padding:0 14px 8px}#ipc .cats{flex-direction:row;overflow-x:auto;padding:0 10px;scrollbar-width:none}#ippl{box-shadow:inset 0 -2px 0 var(--ac)}#ipc [data-cat]{padding:10px 11px;flex:none}
+.ipt{padding:10px 12px 8px}#ip #ipq{font-size:16px;height:42px}#ipx{width:44px}#ipb{padding:0 12px 24px}
+.ipsets{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px;padding:0 12px 4px;scrollbar-width:none}.ipset{flex:0 0 220px;scroll-snap-align:center}
+.ipr{grid-template-columns:32px 70px minmax(0,1fr) auto;gap:0 8px;padding:7px 0}.ipr>canvas,.ipp{width:70px;height:42px}.ipon{display:none}.ipr.has .ipn b::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--up);margin-left:6px;vertical-align:middle}.ipad{min-width:44px;width:44px;height:40px}.ipad span{display:none}.ipm>div{padding:0 2px}.ipn small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
+
 @media(max-width:760px){
  #main{flex-direction:column}
  #tools{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--line);padding:6px 8px;overflow-x:auto;overflow-y:hidden}
@@ -537,13 +579,12 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
    <div class="opts" style="margin-top:6px"><button class="chip" id="al_test">Send test</button><label class="chip" style="cursor:pointer"><input type="checkbox" id="al_br"> Browser message</label></div>
    <p class="mut" style="margin:10px 0 0;font-size:12px">The topic is the same one you use for the alerts on the Binance Spot page, and it is filled in if you already set it up there. The price is checked about every 5 seconds, and only while Tracelyt is open in a browser tab (it may be in the background). A very short spike between two checks can be missed.</p>
   </div>
-  <div class="pop" id="ip">
-   <div class="ph"><b>Indicators</b><button class="chip" id="ipx">Close</button></div>
-   <p class="mut" style="margin:8px 0 2px">Nothing is added for you. Add only what you want. These are lines and numbers worked out from the candles, not signals.</p>
-   <input type="text" id="ipq" placeholder="Search, for example: RSI, volume profile, sessions" autocomplete="off" spellcheck="false" aria-label="Search indicators" style="width:100%;margin:6px 0 2px">
-   <div class="opts" id="ipa"></div>
-   <div class="sec">On this chart</div><div id="ipl"></div>
+  <div class="pop" id="ip" role="dialog" aria-label="Indicators">
+   <div id="ipc"><b class="h">Indicators</b><div class="cats"><span id="ippl"></span><button data-cat="all">All<i></i></button><button data-cat="fav">Favourites<i></i></button><button data-cat="on">On this chart<i></i></button><button data-cat="of">Orderflow<i></i></button><button data-cat="agg">All exchanges<i></i></button><button data-cat="ov">On the price<i></i></button><button data-cat="vol">Volume<i></i></button><button data-cat="sub">Below the chart<i></i></button><button data-cat="pine">My scripts<i></i></button></div></div>
+   <div id="ipw"><div class="ipt"><label><svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.200"/><path d="M13 13l4 4"/></svg><input type="text" id="ipq" placeholder="Search: RSI, volume profile, sessions" autocomplete="off" spellcheck="false" aria-label="Search indicators"></label><button id="ipx" title="Close" aria-label="Close"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+   <div id="ipb"><div id="ipa"></div><div class="iph" id="ipls">On this chart</div><div id="ipl"></div></div></div>
   </div>
+  <div id="ipz"></div>
   <div class="pop" id="sm"><button class="chip" data-sh="save">Save picture (PNG)</button><button class="chip" data-sh="copy">Copy picture</button></div>
   <div class="pop" id="ap">
    <div class="ph"><b>Chart look</b><button class="chip" id="apx">Close</button></div>
@@ -579,6 +620,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 <script id="lqsrc">@@LQENG@@</script><script>@@OXENG@@</script>
 <script>@@LIQ@@</script>
 <script>@@OFL@@</script>
+<script>@@IPW@@</script>
 <script type="text/plain" id="obwsrc">@@OBW@@</script>
 <script>
 "use strict";
@@ -1161,16 +1203,14 @@ $("ap").addEventListener("input",e=>{const i=e.target;if(!i.dataset||!i.dataset.
  if(k=="up"){if(AP.upB==old)AP.upB=i.value;if(AP.upW==old)AP.upW=i.value}else if(k=="dn"){if(AP.dnB==old)AP.dnB=i.value;if(AP.dnW==old)AP.dnW=i.value}apApply(1)});
 // ---------- indicators ----------
 const EYE='<svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/></svg>',XI='<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>';
-function ipBuild(){const T=IND.T,q=$("ipq").value,F=IND.search(q);$("ipa").innerHTML=["pine","of","ov","vol","sub","agg"].map(g=>{const a=F.filter(t=>T[t].g==g);if(!a.length&&(q||g!="pine"))return"";return`<div class="mut" style="width:100%;font-size:11px;margin-top:4px">${esc(IND.GN[g])}</div>`+a.map(t=>`<button class="chip" data-add="${t}" title="${esc(T[t].f||T[t].n)}">+ ${esc(T[t].n)}</button>`).join("")+(g=="pine"&&!q?`<button class="chip sce" data-sce="1">{ } Script Editor</button>`:"")}).join("")||`<p class="mut" style="margin:8px 0">Nothing found for "${esc(q)}". You can also write it yourself in the <button class="chip sce" data-sce="1">{ } Script Editor</button></p>`;ipList()}
 $("ipq").addEventListener("input",ipBuild);$("ipq").addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Escape"){if(e.target.value){e.target.value="";ipBuild()}else{e.target.blur();closePops()}}else if(e.key=="Enter"){const b=$("ipa").querySelector("[data-add]");if(b&&e.target.value){const m=IND.add(b.dataset.add);toast(m||IND.T[b.dataset.add].n+" added.")}}});
-function ipOpen(){$("ipq").value="";ipBuild();closePops();popTo("ip");$("ip").scrollTop=0;if(MS.mouse!==false&&matchMedia("(hover:hover)").matches)$("ipq").focus({preventScroll:true})}
 function ipList(){const T=IND.T,a=IND.list();
  $("ipl").innerHTML=a.length?a.map(d=>`<div class="irow ${d.on?"":"off"}" data-id="${d.id}"><button class="chip ic eye ${d.on?"on":""}" data-tog="1" title="Show or hide">${EYE}</button><span class="nm">${esc(T[d.t].n)}</span>
   <span class="pl">${d.p.map((v,i)=>{const q=(T[d.t].q||[])[i]||[1,500,0];const sl=(T[d.t].sl||{})[i];return`<small>${esc(T[d.t].pn[i])}</small>`+(sl?`<select data-pi="${i}">${sl.map((x,j)=>`<option value="${j}" ${j==v?"selected":""}>${x}</option>`).join("")}</select>`:`<input type="number" data-pi="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`)}).join("")}</span>
   <span class="pl">${d.c.map((c,i)=>`<input type="color" data-ci="${i}" value="${(d.t=="vol"||T[d.t].agg||T[d.t].of)&&c==T.vol.c[i]?[AP.up,AP.dn][i]:c}" title="${d.t=="vol"?["Colour of volume on up candles","Colour of volume on down candles"][i]:"Colour"}">`).join("")}</span>
   ${T[d.t].agg||d.t=="liq"?`<button class="chip" data-agset="1">Exchanges</button>`:T[d.t].pine?`<button class="chip" data-agset="1">Settings</button>`:""}<button class="chip ic" data-del="1" title="Remove">${XI}</button></div>`).join(""):`<div class="mut" style="padding:6px 0">No indicators yet. The chart is clean.</div>`}
-IND.on(()=>{ipList();paint()});
-$("ib").onclick=e=>{e.stopPropagation();if($("ip").classList.contains("on"))closePops();else ipOpen()};$("mib").onclick=e=>{e.stopPropagation();popTo("ip")};
+IND.on(()=>{ipList();if($("ip").classList.contains("on"))ipSync();paint()});
+$("ib").onclick=e=>{e.stopPropagation();if($("ip").classList.contains("on"))closePops();else ipOpen()};$("mib").onclick=e=>{e.stopPropagation();ipOpen()};
 // phone: the pencil shows only the drawing tools, the dots show everything
 function phMenu(m){const h=document.documentElement.classList;if((h.contains("mm")?"mm":h.contains("md")?"md":"")==m)return;h.toggle("mm",m=="mm");h.toggle("md",m=="md");$("mmb").classList.toggle("on",m=="mm");dwSync();size()}
 function dwSync(){$("dwb").classList.toggle("on",document.documentElement.classList.contains("md")||DR.st().tool!="cur")}
@@ -1178,7 +1218,8 @@ $("mmb").onclick=e=>{e.stopPropagation();closePops();phMenu(document.documentEle
 $("dwb").onclick=e=>{e.stopPropagation();closePops();if(DR.st().tool!="cur"){DR.drop();return}phMenu(document.documentElement.classList.contains("md")?"":"md")};   // with a tool in use the pencil puts it away
 (matchMedia("(max-width:760px)").addEventListener||(()=>{})).call(matchMedia("(max-width:760px)"),"change",()=>{ui();setTimeout(size,60)});$("ipx").onclick=closePops;
 $("ip").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=b.closest(".irow"),id=r&&r.dataset.id;let m="";
- if(b.dataset.sce){closePops();SCE.open();return}if(b.dataset.add)m=IND.add(b.dataset.add);else if(b.dataset.tog)m=IND.toggle(id);else if(b.dataset.del)IND.remove(id);else if(b.dataset.agset){closePops();inOpen(id,"in")}if(m)toast(m)});
+ if(b.dataset.sce){closePops();SCE.open();return}if(ipClick(b))return;if(b.dataset.tog)m=IND.toggle(id);else if(b.dataset.del)IND.remove(id);else if(b.dataset.agset){closePops();inOpen(id,"in")}if(m)toast(m)});
+$("ip").addEventListener("pointerover",e=>{if(e.pointerType!="mouse")return;const r=e.target.closest(".ipr,.ipset");if(r===$("ip")._h)return;$("ip")._h=r;const o=document.querySelector("#ipa .ipr.open .ipm canvas"),c=r&&r.querySelector("canvas")||o;if(c)IPV.start(o&&(!r||r.contains(o))?o:c,c===o);else IPV.leave()});$("ip").addEventListener("pointerleave",()=>{$("ip")._h=null;if(!document.querySelector("#ipa .ipr.open"))IPV.leave()});$("ipz").onclick=e=>{e.stopPropagation();closePops()};
 $("ip").addEventListener("change",e=>{const i=e.target,r=i.closest(".irow");if(!r||i.dataset.pi==null)return;IND.setP(r.dataset.id,+i.dataset.pi,i.value)});
 $("ip").addEventListener("input",e=>{const i=e.target,r=i.closest(".irow");if(!r||i.type!="color")return;IND.setC(r.dataset.id,+i.dataset.ci,i.value)});
 // ---------- alerts ----------
