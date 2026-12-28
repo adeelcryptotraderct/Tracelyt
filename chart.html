@@ -624,13 +624,26 @@ function setLive(c,t){const e=$("live");e.className=c;$("lt").textContent=t}
 let HOLD=null,holdT=0;
 function holdOn(){holdOff(0);try{if(!soft()||!K.length||MS.msg||!cv.width)return;const h=document.createElement("canvas");h.width=cv.width;h.height=cv.height;h.id="hold";const c=h.getContext("2d");c.drawImage(cv,0,0);h.style.cssText="position:absolute;left:0;top:0;pointer-events:none;width:"+cv.clientWidth+"px;height:"+cv.clientHeight+"px";cv.after(h);HOLD=h;holdT=setTimeout(()=>holdOff(200),6000)}catch(e){}}
 function holdOff(ms){clearTimeout(holdT);const h=HOLD;HOLD=null;if(!h)return;if(!ms||!h.animate){h.remove();return}h.animate([{opacity:1},{opacity:0}],{duration:ms,easing:"ease-out",fill:"forwards"}).onfinish=()=>h.remove();setTimeout(()=>h.remove(),ms+200)}
-function fadeIn(){if(HOLD){paintNow();holdOff(190);return}try{if(document.documentElement.classList.contains("noanim")||!cv.animate)return;cv.animate([{opacity:.3},{opacity:1}],{duration:200,easing:"ease-out"})}catch(e){}}
+function fadeIn(){if(HOLD){paintNow();holdOff(110);return}try{if(document.documentElement.classList.contains("noanim")||!cv.animate)return;cv.animate([{opacity:.3},{opacity:1}],{duration:200,easing:"ease-out"})}catch(e){}}
+// ---- candles that are already here: a time frame you looked at before, or that was fetched ahead, is on the screen at once. The newest candles are asked at the same moment and put on top
+const KC=new Map(),KF=new Map(),kkey=(s,y,t)=>s+"|"+y+"|"+t;let CURK="",preT=0;
+function kPut(k,a){KC.delete(k);KC.set(k,{K:a.slice(-3000),at:Date.now()});while(KC.size>40)KC.delete(KC.keys().next().value)}
+function kGet(k,tf){const o=KC.get(k);if(!o||!o.K.length)return null;return Date.now()-o.K[o.K.length-1].t<=40*(TFMS[tf]||26e8)?o:null}
+// one request for each coin and time frame: when it is already on its way (you pointed at the button), that one is used
+function kFetch(src,sym,tf){const k=kkey(src,sym,tf),f=KF.get(k);if(f&&Date.now()-f.at<4000)return f.p;const p=getK(src,sym,tf,1000);KF.set(k,{at:Date.now(),p});p.then(a=>{if(k!==CURK||!K.length)kPut(k,a)},()=>{}).finally(()=>{const x=KF.get(k);if(x&&x.p===p)setTimeout(()=>{if(KF.get(k)===x)KF.delete(k)},1500)});return p}
+const preOk=tf=>!PANE&&sel.src!="idx"&&tf!=sel.tf&&TFMS[tf]&&EX.tfOk(sel.src,tf)&&!(sel.src=="spot"&&banLeft()>0);
+function preTf(tf,age){if(!preOk(tf))return null;const o=KC.get(kkey(sel.src,sel.sym,tf));if(o&&Date.now()-o.at<age)return null;return kFetch(sel.src,sel.sym,tf).catch(()=>{})}
+// a moment after a chart has opened, the time frames on the bar are fetched one by one, so that the next click has nothing to wait for
+function preAll(){clearTimeout(preT);const key=CURK;preT=setTimeout(async()=>{let L=[...document.querySelectorAll("#bar [data-tf]")].filter(b=>b.offsetParent).map(b=>b.dataset.tf);if(L.length<3)L=["15m","1h","4h","5m","1d"];const c=TFS.indexOf(sel.tf);L.sort((x,y)=>Math.abs(TFS.indexOf(x)-c)-Math.abs(TFS.indexOf(y)-c));   // the ones next to the time frame of now come first
+ for(const t of L){if(CURK!==key||!VIS||document.hidden||MS.rpOn||MS.msg)return;const p=preTf(t,3e5);if(p){await p;await new Promise(r=>setTimeout(r,120))}}},1200)}
+for(const t of["pointerover","pointerdown"])document.addEventListener(t,e=>{const b=e.target.closest&&e.target.closest("[data-tf]");if(b)preTf(b.dataset.tf,8e3)},{passive:true});
 async function load(back){
- const id=++loadId;rpStop(1);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src=="idx"?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();OBK.sync();LIQ.sync();
+ const rp0=MS.rpOn;if(CURK&&K.length&&!MS.msg&&!rp0)kPut(CURK,K);const id=++loadId;rpStop(1);CURK=sel.src=="idx"?"":kkey(sel.src,sel.sym,sel.tf);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src=="idx"?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();OBK.sync();LIQ.sync();
  if(old){holdOff(190);K=old.K;G.pd=0;calcPD();V.n=old.n;V.vr=K.length-1+old.off;V.man=old.man;clampView();MS.msg="";cmpReload();paint()}   // a tab you were on before: its candles are shown at once, the newest ones are added below
- try{const a=sel.src=="idx"?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await getK(sel.src,sel.sym,sel.tf,1000);if(id!==loadId)return;
-  if(old&&K.length&&a.length){const f=a[0].t,o=K.filter(k=>k.t<f),off=V.vr-(K.length-1),man=V.man,n=V.n;if(!o.length||K[K.length-1].t>=f){K=o.concat(a);calcPD();V.n=n;V.vr=K.length-1+off;V.man=man;clampView();titleSet(1);startLive();paint();return}}
-  K=a;MS.msg="";if(sel.src=="idx")G.pd=0;else calcPD();fitView();vwBack();applyPend();titleSet(1);startLive();cmpReload();paint();fadeIn()}
+ let hot=old;if(!old&&CURK){const c=kGet(CURK,sel.tf);if(c){hot=c;K=c.K.slice();MS.msg="";G.pd=0;calcPD();fitView();vwBack();applyPend();titleSet(1);cmpReload();paint();fadeIn();AGG.sync()}}
+ try{const a=sel.src=="idx"?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await kFetch(sel.src,sel.sym,sel.tf);if(id!==loadId)return;preAll();
+  if(hot&&K.length&&a.length){const f=a[0].t,o=K.filter(k=>k.t<f),off=V.vr-(K.length-1),man=V.man,n=V.n;if(!o.length||K[K.length-1].t>=f){K=o.concat(a);calcPD();V.n=n;V.vr=K.length-1+off;V.man=man;clampView();titleSet(1);startLive();paint();return}}
+  K=a;MS.msg="";if(sel.src=="idx")G.pd=0;else calcPD();fitView();vwBack();applyPend();titleSet(1);startLive();cmpReload();paint();fadeIn();AGG.sync()}
  catch(e){if(id!==loadId)return;holdOff(0);
   if(sel.src=="idx"){MS.msg="Could not work out "+IDX.name(sel.sym)+": "+(e&&e.message||e)+". Trying again in 20 seconds…";setLive("","offline");paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},20000);return}
   if(e&&e.tf){MS.msg=e.message+". Pick another time frame.";setLive("","no candles");paint();return}
