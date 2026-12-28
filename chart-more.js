@@ -600,7 +600,7 @@ function inBody(d,t){const T=IND.T[d.t];if(T.pine)return t=="st"?SCE.style(d):SC
  if(t=="in"&&T.agg){setTimeout(agSync,0);return row("Count in",`<span class="agu"><button class="chip ${d.u=="usd"?"":"on"}" data-agu="coin">Coins</button> <button class="chip ${d.u=="usd"?"on":""}" data-agu="usd">US dollars</button></span>`)+`<div class="agl">${agDot(d)}</div><div id="aginf"></div><p class="note">Click an exchange to switch it off or on. A green dot means its numbers are coming in.</p><p class="note">${AGNOTE[d.t]}</p>`}
  if(t=="in"){if(!T.p.length)return`<p class="note">${esc(T.n)} has no numbers to change.</p>`;
   return d.p.map((v,i)=>{const q=(T.q||[])[i]||[1,500,0];return row(T.pn[i],`<input type="number" data-ip="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`)}).join("")}
- const nm=ICN[d.t]||(d.c.length>1?d.c.map((x,i)=>"Line "+(i+1)):["Line colour"]),cols=d.t=="vol"?IND.volCols():T.agg?IND.aggCols(d):d.c;
+ const nm=T.cn||ICN[d.t]||(d.c.length>1?d.c.map((x,i)=>"Line "+(i+1)):["Line colour"]),cols=d.t=="vol"?IND.volCols():T.agg?IND.aggCols(d):d.c;
  return nm.slice(0,d.c.length).map((n,i)=>row(n,`<input type="color" data-ic="${i}" value="${cols[i]}">`)).join("")+`<p class="note">These are only numbers worked out from the candles. They are not signals.</p>`}
 function inOpen(id,tab){const d=IND.list().find(x=>x.id==id);if(!d)return;INID=id;if(tab)INTAB=tab;
  const T=IND.T[d.t],tabs=T.liq?[["in","Inputs"]]:[["in","Inputs"],["st","Style"]];if(T.liq)INTAB="in";

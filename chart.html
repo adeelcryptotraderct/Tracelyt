@@ -537,7 +537,8 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
   <div class="pop" id="ip">
    <div class="ph"><b>Indicators</b><button class="chip" id="ipx">Close</button></div>
    <p class="mut" style="margin:8px 0 2px">Nothing is added for you. Add only what you want. These are lines and numbers worked out from the candles, not signals.</p>
-   <div class="sec">Add</div><div class="opts" id="ipa"></div>
+   <input type="text" id="ipq" placeholder="Search, for example: RSI, volume profile, sessions" autocomplete="off" spellcheck="false" aria-label="Search indicators" style="width:100%;margin:6px 0 2px">
+   <div class="opts" id="ipa"></div>
    <div class="sec">On this chart</div><div id="ipl"></div>
   </div>
   <div class="pop" id="sm"><button class="chip" data-sh="save">Save picture (PNG)</button><button class="chip" data-sh="copy">Copy picture</button></div>
@@ -1054,6 +1055,12 @@ document.addEventListener("keydown",e=>{if(document.getElementById("cc"))return;
  const k=e.key,m=e.ctrlKey||e.metaKey;
  if(k=="Escape"){if(document.querySelector(".mdl.on")){mdlClose();e.preventDefault()}else if(document.querySelector(".pop.on,#cm.on,#tfd.on,#fly.on")){closePops();e.preventDefault()}else if(MS.rp=="pick"){rpStop(1);paint();e.preventDefault()}else if(DR.esc())e.preventDefault();else if(zenIs()){zenSet(false);e.preventDefault()}}
  else if(k=="Enter"&&!m&&!e.altKey&&DR.finishVn()){e.preventDefault()}
+ else if(!m&&!e.altKey&&k=="/"){e.preventDefault();ipOpen()}
+ else if(e.altKey&&!m&&e.code=="KeyL"){e.preventDefault();$("sc").querySelector('[data-sc="log"]').click()}
+ else if(e.altKey&&!m&&e.code=="KeyP"){e.preventDefault();$("sc").querySelector('[data-sc="pct"]').click()}
+ else if(e.altKey&&!m&&e.code=="KeyS"){e.preventDefault();$("sm").querySelector('[data-sh="save"]').click()}
+ else if(e.altKey&&!m&&e.code=="KeyG"){e.preventDefault();const g=document.querySelector("#rg input");if(g){g.focus();try{g.showPicker()}catch(x){}}}
+ else if(e.altKey&&m&&e.code=="KeyH"){e.preventDefault();$("hd").click()}
  else if(e.altKey&&e.code=="KeyR"){e.preventDefault();fitView();paint()}
  else if(e.altKey&&e.code=="KeyZ"){e.preventDefault();zenSet(!zenIs())}
  else if(e.altKey&&e.code=="KeyW"){e.preventDefault();wlAddCur()}
@@ -1121,14 +1128,16 @@ $("ap").addEventListener("input",e=>{const i=e.target;if(!i.dataset||!i.dataset.
  if(k=="up"){if(AP.upB==old)AP.upB=i.value;if(AP.upW==old)AP.upW=i.value}else if(k=="dn"){if(AP.dnB==old)AP.dnB=i.value;if(AP.dnW==old)AP.dnW=i.value}apApply(1)});
 // ---------- indicators ----------
 const EYE='<svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/></svg>',XI='<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>';
-function ipBuild(){const T=IND.T;$("ipa").innerHTML=["pine","ov","vol","sub","agg"].map(g=>`<div class="mut" style="width:100%;font-size:11px;margin-top:4px">${esc(IND.GN[g])}</div>`+Object.keys(T).filter(t=>T[t].g==g).map(t=>`<button class="chip" data-add="${t}">+ ${esc(T[t].n)}</button>`).join("")+(g=="pine"?`<button class="chip sce" data-sce="1">{ } Script Editor</button>`:"")).join("");ipList()}
+function ipBuild(){const T=IND.T,q=$("ipq").value,F=IND.search(q);$("ipa").innerHTML=["pine","ov","vol","sub","agg"].map(g=>{const a=F.filter(t=>T[t].g==g);if(!a.length&&(q||g!="pine"))return"";return`<div class="mut" style="width:100%;font-size:11px;margin-top:4px">${esc(IND.GN[g])}</div>`+a.map(t=>`<button class="chip" data-add="${t}" title="${esc(T[t].f||T[t].n)}">+ ${esc(T[t].n)}</button>`).join("")+(g=="pine"&&!q?`<button class="chip sce" data-sce="1">{ } Script Editor</button>`:"")}).join("")||`<p class="mut" style="margin:8px 0">Nothing found for "${esc(q)}". You can also write it yourself in the <button class="chip sce" data-sce="1">{ } Script Editor</button></p>`;ipList()}
+$("ipq").addEventListener("input",ipBuild);$("ipq").addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Escape"){if(e.target.value){e.target.value="";ipBuild()}else{e.target.blur();closePops()}}else if(e.key=="Enter"){const b=$("ipa").querySelector("[data-add]");if(b&&e.target.value){const m=IND.add(b.dataset.add);toast(m||IND.T[b.dataset.add].n+" added.")}}});
+function ipOpen(){$("ipq").value="";ipBuild();closePops();popTo("ip");$("ip").scrollTop=0;if(MS.mouse!==false&&matchMedia("(hover:hover)").matches)$("ipq").focus({preventScroll:true})}
 function ipList(){const T=IND.T,a=IND.list();
  $("ipl").innerHTML=a.length?a.map(d=>`<div class="irow ${d.on?"":"off"}" data-id="${d.id}"><button class="chip ic eye ${d.on?"on":""}" data-tog="1" title="Show or hide">${EYE}</button><span class="nm">${esc(T[d.t].n)}</span>
   <span class="pl">${d.p.map((v,i)=>{const q=(T[d.t].q||[])[i]||[1,500,0];return`<small>${esc(T[d.t].pn[i])}</small><input type="number" data-pi="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`}).join("")}</span>
   <span class="pl">${d.c.map((c,i)=>`<input type="color" data-ci="${i}" value="${(d.t=="vol"||T[d.t].agg)&&c==T.vol.c[i]?[AP.up,AP.dn][i]:c}" title="${d.t=="vol"?["Colour of volume on up candles","Colour of volume on down candles"][i]:"Colour"}">`).join("")}</span>
   ${T[d.t].agg||d.t=="liq"?`<button class="chip" data-agset="1">Exchanges</button>`:T[d.t].pine?`<button class="chip" data-agset="1">Settings</button>`:""}<button class="chip ic" data-del="1" title="Remove">${XI}</button></div>`).join(""):`<div class="mut" style="padding:6px 0">No indicators yet. The chart is clean.</div>`}
 IND.on(()=>{ipList();paint()});
-$("ib").onclick=e=>{e.stopPropagation();popTo("ip")};$("mib").onclick=e=>{e.stopPropagation();popTo("ip")};
+$("ib").onclick=e=>{e.stopPropagation();if($("ip").classList.contains("on"))closePops();else ipOpen()};$("mib").onclick=e=>{e.stopPropagation();popTo("ip")};
 // phone: the pencil shows only the drawing tools, the dots show everything
 function phMenu(m){const h=document.documentElement.classList;if((h.contains("mm")?"mm":h.contains("md")?"md":"")==m)return;h.toggle("mm",m=="mm");h.toggle("md",m=="md");$("mmb").classList.toggle("on",m=="mm");dwSync();size()}
 function dwSync(){$("dwb").classList.toggle("on",document.documentElement.classList.contains("md")||DR.st().tool!="cur")}

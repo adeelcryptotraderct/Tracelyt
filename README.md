@@ -2,7 +2,7 @@
 
 **Free Crypto Charts + Trading Terminal + Trade Journal**
 
-Chart any coin with 60+ drawing tools and 28 indicators, track real-time Binance coins, detect category momentum, set powerful multi-condition alerts, and journal your trades with psychology tracking — all in one clean tool.
+Chart any coin with 60+ drawing tools and 70 indicators, track real-time Binance coins, detect category momentum, set powerful multi-condition alerts, and journal your trades with psychology tracking — all in one clean tool.
 
 🔗 **Live Tool:** [https://tracelyt.pro/](https://tracelyt.pro/)
 
@@ -18,7 +18,7 @@ Tracelyt gives you both, next to a full technical analysis chart — plus catego
 #### 1. Technical Analysis Charts
 - Live candles from Binance, Bybit and more, spot and futures, 15 timeframes (1m to 1M)
 - More than 60 drawing tools: trendlines, channels, Fibonacci, patterns, long and short boxes
-- 28 indicators, plus spot volume, CVD and open interest from several exchanges
+- 70 indicators, plus spot volume, CVD and open interest from several exchanges
 - Bar Replay, multi-chart layouts, Script Editor
 - Alerts on your own lines and zones
 - Liquidation heatmap and an aggregated orderbook next to the chart
