@@ -224,6 +224,9 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 #rp .tabs{display:flex;border-bottom:1px solid var(--line)}
 #rp .tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:9px 4px;cursor:pointer}
 #rp .tabs button.on{color:var(--tx);border-bottom-color:var(--ac)}
+.tph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;font-size:12px}.tph label{color:var(--mut)}#tps{color:var(--mut);font-size:11.5px;text-align:right}
+.tpw{display:grid;grid-template-columns:62px 1.2fr 1fr 1fr;padding:3px 12px;font-size:12px;font-variant-numeric:tabular-nums}.tpw span+span{text-align:right}.tpw.tpk{color:var(--mut);font-size:11px;border-bottom:1px solid var(--line)}
+.tpw.b,.tpw.s{--c:#22c997;background:linear-gradient(270deg,color-mix(in srgb,var(--c) 26%,transparent) var(--w),transparent var(--w))}.tpw.s{--c:#f6465d}.tpw.b span:nth-child(2),.tpw.b span:last-child,.tpw.s span:nth-child(2),.tpw.s span:last-child{color:var(--c)}.tpw.b span:first-child,.tpw.s span:first-child{color:var(--mut)}
 #rpc{flex:1;min-height:0;overflow-y:auto;padding:4px 0 10px}
 .wl{display:flex;align-items:center;gap:6px;padding:5px 8px 5px 10px;cursor:pointer;border-left:2px solid transparent}
 .wl:hover{background:#ffffff08}.wl.on{background:#ff8a2a14;border-left-color:var(--ac)}
@@ -554,7 +557,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
  <div id="rg"><button class="chip" id="scb" title="Write your own indicator or strategy, or paste one written in Pine Script">{ } Script Editor</button><button class="chip" data-rg="1D" title="Last day (5 minute candles)">1D</button><button class="chip" data-rg="5D" title="Last 5 days (30 minute candles)">5D</button><button class="chip" data-rg="1M" title="Last month (2 hour candles)">1M</button><button class="chip" data-rg="3M" title="Last 3 months (6 hour candles)">3M</button><button class="chip" data-rg="6M" title="Last 6 months (12 hour candles)">6M</button><button class="chip" data-rg="YTD" title="This year so far (daily candles)">YTD</button><button class="chip" data-rg="1Y" title="Last year (daily candles)">1Y</button><button class="chip" data-rg="5Y" title="Last 5 years (weekly candles)">5Y</button><button class="chip" data-rg="All" title="All the history (monthly candles)">All</button>
   <span class="gt"><span id="live"><i></i><span id="lt">connecting</span></span><span class="sc" id="sc"><button class="chip" data-sc="pct" title="Percent scale: 0% is the first candle on the screen">%</button><button class="chip" data-sc="log" title="Logarithmic price scale">log</button><button class="chip" data-sc="auto" title="Auto scale: the price scale fits the candles on the screen">auto</button></span><label for="gdt">Go to</label><input type="date" id="gdt" title="Pick a date and the chart jumps there"></span></div>
  </div>
- <div id="rp"><div class="tabs"><button data-rt="bk">Orderbook</button><button data-rt="wl">Watchlist</button><button data-rt="ob">Objects</button><button data-rt="dt">Details</button></div><div id="rpc"></div></div>
+ <div id="rp"><div class="tabs"><button data-rt="bk">Orderbook</button><button data-rt="wl">Watchlist</button><button data-rt="tp" title="The trades as they happen">Tape</button><button data-rt="ob">Objects</button><button data-rt="dt">Details</button></div><div id="rpc"></div></div>
 </div>
 <div id="fly"></div>
 <div class="mdl" id="mdl"><div class="mbx" id="mbx"></div></div>
@@ -2688,7 +2691,7 @@ function stInput(e){
  else if(i.dataset.ap&&HEXC.test(i.value)){AP[i.dataset.ap]=i.value;apApply(1)}}
 
 // ================= side panel =================
-let RPS=ST("c.rps",{open:false,tab:"wl"});if(!RPS||typeof RPS!="object")RPS={open:false,tab:"wl"};if(!["bk","wl","ob","dt"].includes(RPS.tab))RPS.tab="wl";if(PANE)RPS.open=false;
+let RPS=ST("c.rps",{open:false,tab:"wl"});if(!RPS||typeof RPS!="object")RPS={open:false,tab:"wl"};if(!["bk","wl","tp","ob","dt"].includes(RPS.tab))RPS.tab="wl";if(PANE)RPS.open=false;
 const DEFWL=["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","DOGEUSDT"];
 let WL=[];
 const saveWL=()=>SV("c.wl",WL);
@@ -2707,7 +2710,7 @@ function rpShow(){const p=$("rp");p.classList.toggle("on",!!RPS.open);$("rpt").c
  document.querySelectorAll("#rp [data-rt]").forEach(b=>b.classList.toggle("on",b.dataset.rt==RPS.tab));
  OBK.show();if(RPS.open){rpRender();if(RPS.tab=="wl")wlFetch();else if(RPS.tab=="dt")dtFetch()}
  wlLiveSync();setTimeout(size,30)}
-function rpRender(){if(!RPS.open||RPS.tab=="bk")return;if(RPS.tab=="wl")rpWlFrame();else if(RPS.tab=="ob")rpOb();else rpDt()}
+function rpRender(){if(!RPS.open||RPS.tab=="bk")return;if(RPS.tab=="wl")rpWlFrame();else if(RPS.tab=="ob")rpOb();else if(RPS.tab=="tp")OF.tape();else rpDt()}
 function rpWlFrame(){const c=$("rpc");
  if(!$("wll")){c.innerHTML=`<div class="wt"><span id="wtn">My list</span><button type="button" data-wla="find" title="Add a coin to the list" aria-label="Add a coin to the list"><svg viewBox="0 0 18 18"><path d="M9 3.500v11M3.500 9h11"/></svg></button><button type="button" id="wtm" data-wla="menu" title="More" aria-label="More" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.300"/><circle cx="9" cy="9" r="1.300"/><circle cx="14" cy="9" r="1.300"/></svg></button><div id="wtp" role="menu"></div></div><div class="wa" id="wsb" style="display:none"><input type="text" id="wla" maxlength="24" placeholder="Section name" aria-label="Section name" autocomplete="off" spellcheck="false"><button class="chip" data-wla="sec">Add</button></div><div id="wll"></div>`;wlDragInit($("wll"))}
  rpWl()}
@@ -5055,7 +5058,7 @@ function info(){const q=Q;if(!q)return null;return{msg:q.msg,st:q.st,cols:q.cols
 return{axis,at,hover,NAME,IV,draw,sync,info,val:()=>"",_:()=>Q}})();
 window.LIQ=LIQ;
 </script>
-<script>// ================= Orderflow on the chart: footprint, volume bubbles, session volume profile, TPO profile, candle statistics, funding and long/short ratio =================
+<script>// ================= Orderflow on the chart: footpwint, volume bubbles, session volume profile, TPO profile, candle statistics, funding and long/short ratio =================
 // Buys and sells are the real ones: Binance counts for every second (spot) or every minute (futures) how much was bought and how much was sold by takers.
 // The seconds are put on the price rows of a candle; from the moment the page is open the live trades are used one by one.
 // Nothing is asked before one of these indicators is on, and only for the candles on the screen.
@@ -5098,12 +5101,12 @@ let tries=0,lvT=0;
 function liveStop(){clearTimeout(lvT);const w=LV.w;LV.w=null;LV.x=[];LV.from=0;LV.k="";if(w){w.onmessage=w.onclose=w.onopen=null;try{w.close()}catch(e){}}}
 function liveGo(){const k=SK;LV.k=k;let w;try{w=new WebSocket(sel.src=="fut"?"wss://fstream.binance.com/market/stream?streams="+sel.sym.toLowerCase()+"@aggTrade":"wss://data-stream.binance.vision/stream?streams="+sel.sym.toLowerCase()+"@aggTrade")}catch(e){return}
  LV.w=w;w.onopen=()=>{tries=0;LV.x=[];LV.from=Date.now()+300};
- w.onmessage=m=>{if(LV.w!==w)return;let d;try{d=JSON.parse(m.data).data}catch(e){return}if(d&&d.e=="aggTrade")put(+d.T,+d.p,+d.q,!d.m)};
+ w.onmessage=m=>{if(LV.w!==w)return;let d;try{d=JSON.parse(m.data).data}catch(e){return}if(d&&d.e=="aggTrade"){put(+d.T,+d.p,+d.q,!d.m);tpAdd(+d.T,+d.p,+d.q,!d.m)}};
  w.onclose=()=>{if(LV.w!==w)return;LV.w=null;LV.from=0;LV.x=[];ver++;lvT=setTimeout(()=>{LV.k=""},Math.min(30000,2000*++tries))}}
 let lpT=0;function put(t,p,q,buy){if(!(p>0&&q>0))return;const s=Math.floor(t/1e3)*1e3,x=LV.x,l=x[x.length-1];LV.n++;if(l&&l[0]===s){if(p>l[1])l[1]=p;if(p<l[2])l[2]=p;l[3]+=q;if(buy)l[4]+=q}else if(!l||s>l[0]){x.push([s,p,p,q,buy?q:0]);if(x.length>30000){x.splice(0,5000);LV.from=x[0][0]+6e4}}else{const o=x[lb(x,s)];if(o&&o[0]===s){o[3]+=q;if(buy)o[4]+=q}}
  if(!lpT)lpT=setTimeout(()=>{lpT=0;paint()},250)}
 const fine=()=>has("fp")||has("bub");
-function sync(){reset();const on=!!(fine()&&mkt()&&K.length&&!MS.msg&&!MS.rpOn);if(!on){if(LV.k)liveStop();return}if(LV.k!==SK){liveStop();liveGo()}}
+function sync(){reset();const on=!!((fine()||tapeOn())&&mkt()&&K.length&&!MS.msg&&!MS.rpOn);if(!on){if(LV.k)liveStop();return}if(LV.k!==SK){liveStop();liveGo()}}
 setInterval(()=>{try{sync()}catch(e){console.error(e)}},1000);
 // ---------- price rows
 const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return+((m<=1.001?1:m<=2.001?2:m<=2.501?2.5:m<=5.001?5:10)*p).toPrecision(3)};
@@ -5113,7 +5116,7 @@ const RS={};function rowStep(k,px,max){const at=(G.hi+G.lo)/2,o=RS[k],id=sel.sym
 // the value area: the part of the volume around the busiest row
 function area(v,pc){let poc=0,tot=0;for(let i=0;i<v.length;i++){tot+=v[i];if(v[i]>v[poc])poc=i}let l=poc,h=poc,s=v[poc];while(s<tot*pc/100&&(l>0||h<v.length-1)){const x=h<v.length-1?v[h+1]:-1,y=l>0?v[l-1]:-1;if(x>=y){h++;s+=x}else{l--;s+=y}}return{poc,l,h,tot}}
 const cells=new Map();
-// the footprint of candle i with rows of rs: {r0, s:[sold], b:[bought], ...}
+// the footpwint of candle i with rows of rs: {r0, s:[sold], b:[bought], ...}
 function cell(i,rs,st,d){const k=K[i],e=endOf(i),live=e>LV.cut(st)&&LV.from,key=k.t+"|"+rs+"|"+st+"|"+d.p.slice(1,4)+"|"+MS.tf,sig=ver+(live?"|"+LV.n+"|"+LV.from:"");let o=cells.get(key);if(o&&o.sig===sig)return o;
  const r=v=>Math.floor(v/rs+1e-7),bars=[];let lo=1/0,hi=-1/0;const ok=each(st,k.t,e,x=>{bars.push(x);if(x[2]<lo)lo=x[2];if(x[1]>hi)hi=x[1]});
  o={sig,ok,n:0};if(bars.length){const r0=r(lo),n=Math.min(4000,r(hi)-r0+1),s=new Float64Array(n),b=new Float64Array(n);let cd=0,mxD=-1/0,mnD=1/0;
@@ -5125,7 +5128,7 @@ function cell(i,rs,st,d){const k=K[i],e=endOf(i),live=e>LV.cut(st)&&LV.from,key=
   o={sig,ok,n,r0,s,b,v,mx,m1,im,z,d:cd,mxD,mnD,tot:v.reduce((a,x)=>a+x,0),va:area(v,d.p[3])}}
  cells.set(key,o);if(cells.size>900)cells.delete(cells.keys().next().value);return o}
 const sh=v=>{const a=Math.abs(v),g=v<0?"-":"";return a>=1e9?g+(a/1e9).toFixed(1)+"B":a>=1e6?g+(a/1e6).toFixed(a>=1e7?0:1)+"M":a>=1e4?g+(a/1e3).toFixed(0)+"K":a>=1e3?g+(a/1e3).toFixed(1)+"K":a>=100?g+a.toFixed(0):a>=10?g+a.toFixed(1):a>=.005?g+a.toFixed(2):a?g+"0.0":"0"};
-// ---------- the footprint. Takes the place of the candles while they are wide enough to be read
+// ---------- the footpwint. Takes the place of the candles while they are wide enough to be read
 const FPMIN=30;let fpS="";
 function fp(c,i0,i1,bw){const d=has("fp");fpS="";if(!d||isBrick(AP.ct))return false;if(!mkt()){fpS=why();return false}if(bw<FPMIN){fpS="zoom in to see it";return false}
  reset();const a=Math.max(0,i0),b=Math.min(K.length-1,i1);if(b<a)return false;const st=step(a,b),rs=d.p[4]>0?Math.max(d.p[4],(G.hi-G.lo)/400):rowStep("fp",13.5,27),miss=want(st,K[a].t,endOf(b));fpS=miss?"loading":"";
@@ -5140,7 +5143,7 @@ function fp(c,i0,i1,bw){const d=has("fp");fpS="";if(!d||isBrick(AP.ct))return fa
    else if(md==1){c.fillStyle=hexA(dl>=0?up:dn,.08+.62*Math.min(1,Math.abs(dl)/o.m1));c.fillRect(X,y,W,hh)}
    else{c.fillStyle=hexA(TH.tx,.06);c.fillRect(X,y,W,hh);const w=W*o.v[q]/o.mx,u=w*B/o.v[q];c.fillStyle=hexA(up,in_?.6:.32);c.fillRect(X,y,u,hh);c.fillStyle=hexA(dn,in_?.6:.32);c.fillRect(X+u,y,w-u,hh)}
    if(q==o.va.poc){c.strokeStyle=pc;c.lineWidth=1.2;c.strokeRect(X+.5,y+.5,W-1,hh-1)}
-   if(txt){const yy=y+hh/2+.5;c.font=(m?"700 ":"")+fs+"px "+F;c.fillStyle=TH.tx;if(md==0){{c.textAlign="right";c.fillText(sh(s),X+W/2-4,yy,W/2-5);c.textAlign="left";c.fillText(sh(B),X+W/2+4,yy,W/2-5)}}else{c.textAlign="center";c.fillText(sh(md==1?dl:o.v[q]),X+W/2,yy,W-3)}}}
+   if(txt){const yy=y+hh/2+.5;const fb="700 "+fs+"px "+F,fn=fs+"px "+F;c.fillStyle=TH.tx;if(md==0){{c.font=m<0?fb:fn;c.textAlign="right";c.fillText(sh(s),X+W/2-4,yy,W/2-5);c.font=m>0?fb:fn;c.textAlign="left";c.fillText(sh(B),X+W/2+4,yy,W/2-5)}}else{c.font=m?fb:fn;c.textAlign="center";c.fillText(sh(md==1?dl:o.v[q]),X+W/2,yy,W-3)}}}
   // the value area: a line at the right side
   {const y1=gy((o.r0+o.va.h+1)*rs),y2=gy((o.r0+o.va.l)*rs);c.fillStyle=hexA(pc,.8);c.fillRect(L+bw-2,Math.min(y1,y2),1.5,Math.abs(y2-y1))}
   // under the candle: delta and volume
@@ -5194,7 +5197,7 @@ function tpo(c,d){const A=small("30m");if(!A||!A.length)return;const m=d.p[0],br
   // the first hour: the initial balance
   c.fillStyle=co[2];const a=gy(P.ib[1]),b=gy(P.ib[0]);c.fillRect(x0+1.5,Math.min(a,b),2.5,Math.abs(a-b))}
  c.textAlign="left"}
-// ---------- before the candles: the profiles. Instead of them: the footprint. After them: the bubbles
+// ---------- before the candles: the profiles. Instead of them: the footpwint. After them: the bubbles
 function back(c){if(!K.length||MS.msg||isBrick(AP.ct))return;const a=has("svp"),b=has("tpo");if(!a&&!b)return;c.save();c.beginPath();c.rect(0,0,G.pw,G.pp+6);c.clip();if(a)svp(c,a);if(b)tpo(c,b);c.restore()}
 function front(c,i0,i1){const d=has("bub");if(d&&K.length&&!MS.msg)bubbles(c,d,i0,i1)}
 // ---------- the table under the chart
@@ -5213,9 +5216,18 @@ function serie(kind){const S=futs();if(!S.length||!K.length)return null;const tf
  return o}
 // the last value that was known when a candle closed
 function onK(kind){const n=K.length,r=new Array(n).fill(NaN),o=serie(kind);if(!o||!o.a.length)return r;const a=o.a,mx=kind=="fund"?9*36e5:Math.max(3*(TFMS[MS.tf]||0),36e5);let j=-1;for(let i=0;i<n;i++){const e=endOf(i);while(j+1<a.length&&a[j+1][0]<e)j++;if(j>=0&&e-a[j][0]<=mx+(TFMS[MS.tf]||0))r[i]=a[j][1]}return r}
+// ---------- the tape: the trades as they happen, in the side panel. Fills of one order in the same moment are one line
+const TMIN=[0,1e3,1e4,5e4,1e5,5e5,1e6];let TP={k:"",a:[],b:0,s:0,t0:0},tmin=ST("c.tape",1e4),tpT=0,tpN=0;if(!TMIN.includes(tmin))tmin=1e4;
+const tapeOn=()=>RPS.open&&RPS.tab=="tp";
+function tpAdd(t,p,q,buy,old){const l=TP.a[0],v=p*q;if(!old){if(buy)TP.b+=v;else TP.s+=v}if(l&&l.t===t&&l.buy===buy){l.v+=v;l.q+=q;l.p=p}else{TP.a.unshift({t,p,q,v,buy});if(TP.a.length>4000)TP.a.length=3000}if(!old&&!tpT&&tapeOn())tpT=setTimeout(()=>{tpT=0;tpDraw()},200)}
+async function tpLoad(){const k=SK,m=mkt();TP={k,a:[],b:0,s:0,t0:Date.now()};if(!m)return;try{const r=await fetch((m=="fut"?"https://fapi.binance.com/fapi/v1":"https://data-api.binance.vision/api/v3")+"/aggTrades?limit=1000&symbol="+sel.sym),j=await r.json();if(k!==TP.k||!Array.isArray(j))return;const n=TP.a.slice().reverse(),f=n.length?n[0].t:1/0;TP.a=[];for(const x of j)if(x.T<f)tpAdd(x.T,+x.p,+x.q,!x.m,1);for(const x of n)TP.a.unshift(x);tpDraw()}catch(e){}}
+function tape(){const c=document.getElementById("rpc");reset();if(TP.k!==SK)tpLoad();if(!document.getElementById("tpl")){c.innerHTML=`<div class="tph"><label>From <select id="tpm">${TMIN.map(v=>`<option value="${v}" ${v==tmin?"selected":""}>${v?"$"+sh(v).replace(/\.0(?=\D|$)/,""):"All trades"}</option>`).join("")}</select></label><span id="tps"></span></div><div class="tpw tpk"><span>Time</span><span>Price</span><span>Coins</span><span>Dollars</span></div><div id="tpl"></div>`;document.getElementById("tpm").onchange=e=>{tmin=+e.target.value;SV("c.tape",tmin);tpDraw()}}sync();tpDraw()}
+function tpDraw(){const l=document.getElementById("tpl");if(!l||!tapeOn())return;if(!mkt()){l.innerHTML=`<p class="mut" style="padding:10px 12px">${why()}.</p>`;return}
+ const a=[];let mx=0;for(const x of TP.a){if(x.v<tmin)continue;a.push(x);mx=Math.max(mx,x.v);if(a.length>=80)break}const t=x=>{const q=tzp(x);return[q.h,q.m,q.s!=null?q.s:Math.floor(x/1e3)%60].map(v=>String(v).padStart(2,"0")).join(":")};
+ l.innerHTML=a.map(x=>`<div class="tpw ${x.buy?"b":"s"}" style="--w:${Math.round(Math.sqrt(x.v/mx)*100)}%"><span>${t(x.t)}</span><span>${nf(x.p)}</span><span>${sh(x.q)}</span><span>$${sh(x.v)}</span></div>`).join("")||`<p class="mut" style="padding:10px 12px">No trade of this size yet. Waiting…</p>`;
+ const s=document.getElementById("tps"),n=TP.b+TP.s;s.innerHTML=n?`<b class="pos">$${sh(TP.b)}</b> bought · <b class="neg">$${sh(TP.s)}</b> sold`:"";s.title="All trades since this list was opened ("+t(TP.t0)+")"}
 const val=d=>d.t=="fp"?fpS:d.t=="bub"?mkt()?bbS:why():"";
-const LAB=["Footprint","fp"];
-return{fp,back,front,table,onK,why,mkt,val,zoomIn,sync,sh,ver:()=>fv,_:()=>({S,LV,cells,BB,Q,FD,step,want,each,cell,put,rowStep,prof,tpoOf,groups,area,stV,RS,small})}})();
+return{tape,fp,back,front,table,onK,why,mkt,val,zoomIn,sync,sh,ver:()=>fv,_:()=>({S,LV,cells,TP:()=>TP,tpAdd,BB,Q,FD,step,want,each,cell,put,rowStep,prof,tpoOf,groups,area,stV,RS,small})}})();
 window.OF=OF;
 </script>
 <script type="text/plain" id="obwsrc">// Tracelyt Orderflow engine: local order books for Binance and Bybit spot, price grouping, cross-exchange aggregation and depth delta.
