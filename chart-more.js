@@ -410,12 +410,7 @@ function cmpClick(e){const b=e.target.closest("button");if(!b)return;
  if(b.id=="cmx")closePops();else if(b.id=="cma"){const v=$("cmi").value.trim();if(v)cmpAdd($("cms").value,v)}else if(b.dataset.cmd)cmpDel(b.dataset.cmd)}
 
 // ================= Replay =================
-const RP={full:null,i:0,tm:0,sp:1000};
-function rpBar(){const b=$("rpb");
- if(!MS.rpOn){b.classList.remove("on");b.innerHTML="";return}
- const t=K.length?fmtDT(K[K.length-1].t):"";
- b.innerHTML=`<span id="rpg" title="Drag to move this bar (double-click: back to its place)" aria-hidden="true">⋮⋮</span><b>Replay</b><span class="mut" id="rpt2">${esc(t)}</span><button class="chip ic" data-rb="back" title="One candle back" aria-label="Back"><svg viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6M5 4v12"/></svg></button><button class="chip ic" data-rb="play" title="Play or pause" aria-label="Play">${RP.tm?'<svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12"/></svg>':'<svg viewBox="0 0 20 20"><path d="M6 4l9 6-9 6z"/></svg>'}</button><button class="chip ic" data-rb="fwd" title="One candle forward" aria-label="Forward"><svg viewBox="0 0 20 20"><path d="M8 4l6 6-6 6M15 4v12"/></svg></button><select id="rps" title="Speed"><option value="2000">1 candle / 2 s</option><option value="1000">1 candle / s</option><option value="330">3 candles / s</option><option value="100">10 candles / s</option></select><button class="chip" data-rb="exit">Exit replay</button>`;
- $("rps").value=String(RP.sp);b.classList.add("on");rpPlace()}
+// the replay itself is in chart-rep.js. Here: where its bar stands
 // the bar can be dragged anywhere on the chart, by the dots or by any empty part of it. The place is kept (as a share of the free room, so it stays on the chart when the window changes).
 // Without a chosen place it stands in the middle above the time scale, and above the favourites bar if that is there
 let RPP=ST("c.rpp",null);if(RPP&&!(RPP.x>=0&&RPP.x<=1&&RPP.y>=0&&RPP.y<=1))RPP=null;
@@ -427,35 +422,13 @@ function rpPlace(){
   const f=$("fvb");if(f&&f.classList.contains("on")&&f.offsetWidth){const l=f.offsetLeft,t=f.offsetTop;if(l<x+b.offsetWidth+6&&l+f.offsetWidth>x-6&&t<y+b.offsetHeight+6&&t+f.offsetHeight>y-6)y=t>=b.offsetHeight+8?t-b.offsetHeight-8:Math.min(H,t+f.offsetHeight+8)}}
  b.style.left=Math.round(x)+"px";b.style.top=Math.round(y)+"px"}
 function rpDragStart(e){
- const b=$("rpb"),w=$("cw");if(e.button>0||e.target.closest("button,select"))return;
+ const b=$("rpb"),w=$("cw");if(e.button>0||e.target.closest("button,select,input,label,.rpl"))return;
  const r=b.getBoundingClientRect(),c=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top,x0=e.clientX,y0=e.clientY;let on=false;
  try{b.setPointerCapture(e.pointerId)}catch(x){}
  const mv=ev=>{if(!on&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<4)return;on=true;b.classList.add("mv");const W=Math.max(1,c.width-b.offsetWidth),H=Math.max(1,c.height-b.offsetHeight);
   RPP={x:Math.min(1,Math.max(0,(ev.clientX-c.left-dx)/W)),y:Math.min(1,Math.max(0,(ev.clientY-c.top-dy)/H))};rpPlace()};
  const up=()=>{b.classList.remove("mv");b.removeEventListener("pointermove",mv);b.removeEventListener("pointerup",up);b.removeEventListener("pointercancel",up);if(on)SV("c.rpp",RPP)};
  b.addEventListener("pointermove",mv);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);e.preventDefault()}
-function rpStart(){
- if(MS.rpOn||MS.rp=="pick"){rpStop();return}
- if(!K.length){toast("Wait until the candles are loaded.");return}
- closePops();MS.rp="pick";paint();toast("Replay: click the candle where the replay should start. Press Esc to cancel.",6000)}
-function rpPick(x){
- const i=Math.round(fx(x));if(i<5||i>K.length-2){toast(i>K.length-2?"Pick an earlier candle. The replay goes forward from there.":"Pick a candle that has a few candles before it.");return}
- stopLive();RP.full=K.slice();K=RP.full.slice(0,i+1).map(k=>Object.assign({},k,{x:true}));RP.i=i;MS.rp="";MS.rpOn=true;V.man=null;V.vr=K.length-1+Math.round(V.n*.15);rpBar();paint();drUI(true)}
-function rpStep(d){
- if(!MS.rpOn)return;
- if(d>0){if(RP.i>=RP.full.length-1){rpPause();toast("The replay reached the latest candle.");return}
-  const L=K.length;RP.i++;K.push(Object.assign({},RP.full[RP.i],{x:true}));if(V.vr>=L-1&&V.vr<=L+Math.round(V.n*.3)+1)V.vr+=1}
- else{if(K.length<8)return;K.pop();RP.i--;if(V.vr>K.length+Math.round(V.n*.3))V.vr=K.length-1+Math.round(V.n*.15)}
- const t=$("rpt2");if(t&&K.length)t.textContent=fmtDT(K[K.length-1].t);paint()}
-function rpPause(){clearInterval(RP.tm);RP.tm=0;if(MS.rpOn)rpBar()}
-function rpPlay(){if(RP.tm){rpPause();return}RP.tm=setInterval(()=>rpStep(1),RP.sp);rpBar()}
-function rpStop(silent){   // silent: the page is loading another coin or timeframe anyway
- const was=MS.rpOn;clearInterval(RP.tm);RP.tm=0;
- if(MS.rp=="pick")MS.rp="";
- if(was){MS.rpOn=false;K=RP.full||K;RP.full=null;rpBar();if(!silent){load();return}}
- paint()}
-function rbClick(e){const b=e.target.closest("[data-rb]");if(!b)return;const a=b.dataset.rb;
- if(a=="back"){rpPause();rpStep(-1)}else if(a=="fwd"){rpPause();rpStep(1)}else if(a=="play")rpPlay();else if(a=="exit")rpStop()}
 
 // ================= settings window of one drawing =================
 let DSID=null,DSTAB="st";
@@ -672,8 +645,8 @@ function moreInit(){
   if(b.dataset.ft){const k=b.dataset.ft;closePops();if(DR.st().tool!==k)DR.tool(k);toolHint()}
   else if(b.dataset.emo){DR.emoji(b.dataset.emo);closePops();if(DR.st().tool!=="emoji")DR.tool("emoji");toolHint()}});
  $("fvl").addEventListener("click",e=>{const b=e.target.closest("[data-fvt]");if(b){closePops();DR.tool(b.dataset.fvt)}});
- $("rpb").addEventListener("pointerdown",rpDragStart);$("rpb").addEventListener("touchstart",e=>{if(!e.target.closest("button,select"))e.preventDefault()},{passive:false});   // phone: otherwise the browser takes the drag for a scroll and swallows the next tap on a button
- $("rpb").addEventListener("dblclick",e=>{if(e.target.closest("button,select"))return;RPP=null;SV("c.rpp",null);rpPlace()});
+ $("rpb").addEventListener("pointerdown",rpDragStart);$("rpb").addEventListener("touchstart",e=>{if(!e.target.closest("button,select,input,label,.rpl"))e.preventDefault()},{passive:false});   // phone: otherwise the browser takes the drag for a scroll and swallows the next tap on a button
+ $("rpb").addEventListener("dblclick",e=>{if(e.target.closest("button,select,input,label,.rpl"))return;RPP=null;SV("c.rpp",null);rpPlace()});
  try{new ResizeObserver(()=>{fvPlace();rpPlace()}).observe($("cw"))}catch(e){}
  $("fvg").addEventListener("pointerdown",fvDragStart);$("fvg").addEventListener("touchstart",e=>e.preventDefault(),{passive:false});$("fvg").addEventListener("dblclick",()=>{if(ZEN){FVZ=null;SV("c.fvpz",null)}else{FVP=null;SV("c.fvp",null)}fvPlace()});
  addEventListener("resize",fvPlace);$("zenb").addEventListener("click",()=>zenSet(!ZEN));$("zx").addEventListener("click",()=>zenSet(false));fvBuild();
@@ -687,7 +660,7 @@ function moreInit(){
  $("rp").addEventListener("click",panelClick);
  $("rp").addEventListener("keydown",e=>{if(undoKey(e))return;e.stopPropagation();if(e.target.id=="wla"){if(e.key=="Enter")wlAddSec();else if(e.key=="Escape")wlSecBox(false)}else if(e.key=="Escape")wlMenu(false)});
  $("cmp").addEventListener("click",cmpClick);$("cmp").addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Enter"&&e.target.id=="cmi")$("cma").click()});
- $("rpb").addEventListener("click",rbClick);$("rpb").addEventListener("change",e=>{if(e.target.id=="rps"){RP.sp=+e.target.value;if(RP.tm){clearInterval(RP.tm);RP.tm=setInterval(()=>rpStep(1),RP.sp)}}});
+ $("rpb").addEventListener("click",REP.click);$("rpb").addEventListener("change",REP.change);$("rpb").addEventListener("keydown",e=>{if(e.target.tagName=="INPUT")e.stopPropagation()});REP.init();
  $("rg").style.display=UI.rg?"":"none";rpShow();
  setInterval(()=>{if(RPS.open&&!document.hidden&&VIS){if(RPS.tab=="wl"){wlLiveSync();wlFetch();for(const k of["spot","fut"]){const w=WLV.ws[k];if(w&&w.readyState===1&&Date.now()-(WLV.lt[k]||0)>25000){try{w.close()}catch(e){}}}}else if(RPS.tab=="dt")dtFetch()}},6000);
  document.addEventListener("visibilitychange",()=>{wlLiveSync();if(!document.hidden&&RPS.open&&RPS.tab=="wl")wlFetch()});addEventListener("online",()=>{wlLiveSync();if(RPS.open&&RPS.tab=="wl")wlFetch()});
@@ -752,5 +725,5 @@ const CPK=(()=>{
  document.addEventListener("keydown",e=>{if(e.key=="Escape"&&S&&EL&&EL.classList.contains("on")){close();e.preventDefault();e.stopPropagation()}},true);
  addEventListener("resize",close);
  return{open,list,close,pal:PALC,isOpen:()=>!!(EL&&EL.classList.contains("on"))}})();
-Object.assign(window,{RPS,rpShow,wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpSet,cmpReload,cmpMore,cmpText,rpStart,rpStop,rpPick,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+Object.assign(window,{RPS,rpShow,wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpSet,cmpReload,cmpMore,cmpText,rpPlace,rpMoved:()=>!!RPP,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
 })();
