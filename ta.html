@@ -313,7 +313,7 @@ input[type=color]{-webkit-appearance:none;appearance:none}input[type=color]::-we
 #cpk.dl button:hover{background:#ffffff14}#cpk.dl button.on{background:#ff8a2a22;color:#ffd2a8}
 #cpk.dl svg{width:42px;height:12px;flex:none}
 @media(max-width:560px){.mc input[type=range]{width:90px}.mc .fv{gap:6px}.mc .fv input[type=number]{width:80px}.mbx .mb{flex-direction:column}.mbx .mt{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;flex:none}}
-#rpb{position:absolute;left:8px;top:8px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;display:none;align-items:center;gap:6px;background:#111830f2;border:1px solid #34447a;border-radius:12px;padding:6px 10px;z-index:7;box-shadow:0 8px 30px #0008;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px)}
+#rpb{position:absolute;left:8px;top:8px;width:max-content;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;display:none;align-items:center;gap:6px;background:#111830f2;border:1px solid #34447a;border-radius:12px;padding:6px 10px;z-index:7;box-shadow:0 8px 30px #0008;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px)}
 #rpb.on{display:flex}
 #rpb.mv{cursor:grabbing}#rpb.mv *{cursor:grabbing}#rpg{color:var(--mut);font-size:14px;letter-spacing:-2px;padding:4px 4px 4px 0;line-height:1}#rpb:hover #rpg{color:var(--tx)}
 #rpb b{color:#ffd2a8;margin-right:4px}
@@ -544,7 +544,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
   <div class="pop" id="sm"><button class="chip" data-sh="save">Save picture (PNG)</button><button class="chip" data-sh="copy">Copy picture</button></div>
   <div class="pop" id="ap">
    <div class="ph"><b>Chart look</b><button class="chip" id="apx">Close</button></div>
-   <div class="sec">Chart type</div><div class="opts" id="apt"></div>
+   <div class="sec">Chart type</div><div class="opts" id="apt"></div><div id="aprb" style="display:none;margin:6px 0 2px"></div>
    <div class="sec">Colour themes</div><div class="opts" id="app"></div>
    <div class="sec">Colours</div><div id="apc"></div>
    <div class="sec">Show</div><div class="opts" id="aps"></div>
@@ -569,7 +569,7 @@ const ST=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},S
 // the starting colours are the Tracelyt night theme (the same navy as the bars around the chart). The TradingView dark colours are still in the theme list.
 const AP0={ct:"candles",bg:"#0b1120",grid:"#151e36",tx:"#8793b4",up:"#22c997",dn:"#f6465d",upB:"#22c997",dnB:"#f6465d",upW:"#22c997",dnW:"#f6465d",line:"#4cc9f0",gridOn:true};
 const AP_TV={bg:"#131722",grid:"#2a2e39",tx:"#b2b5be",up:"#089981",dn:"#f23645",line:"#2962ff"};   // the colours of earlier versions (TradingView dark)
-const CTS=["candles","hollow","ha","bars","hilo","cols","line","linemk","step","area","base"],HEXC=/^#[0-9a-fA-F]{6}$/;
+const CTS=["candles","hollow","ha","bars","hilo","cols","line","linemk","step","area","base","renko","lb"],HEXC=/^#[0-9a-fA-F]{6}$/;
 const isLine=t=>t=="line"||t=="linemk"||t=="step"||t=="area"||t=="base"||t=="cols";
 let AP=Object.assign({},AP0),TH={};
 const lum=h=>{const n=parseInt(h.slice(1),16);return(.2126*(n>>16&255)+.7152*(n>>8&255)+.0722*(n&255))/255};
@@ -584,10 +584,10 @@ try{if(ST("c.apv",0)<2){for(const k of["up","dn","upB","dnB","upW","dnW"])AP[k]=
 // one time: if the colours are still exactly the TradingView dark ones of earlier versions (nothing was chosen by hand), the chart moves to the Tracelyt night colours. Anything you changed stays as it was.
 try{if(ST("c.apv",0)<3){if(AP.bg==AP_TV.bg&&AP.grid==AP_TV.grid&&AP.tx==AP_TV.tx&&AP.up==AP_TV.up&&AP.dn==AP_TV.dn&&AP.upB==AP_TV.up&&AP.dnB==AP_TV.dn&&AP.upW==AP_TV.up&&AP.dnW==AP_TV.dn&&AP.line==AP_TV.line){for(const k of["bg","grid","tx","up","dn","line"])AP[k]=AP0[k];for(const k of["upB","upW"])AP[k]=AP0.up;for(const k of["dnB","dnW"])AP[k]=AP0.dn;apTheme();apSave()}SV("c.apv",3)}}catch(e){}
 // ---- small chart settings (c.ui): scale, lines, grid, cursor, status line, margins, time zone, number of decimals
-const UI0={cmp:true,inv:false,volOv:true,snapX:false,prec:-1,tz:"",pc:false,scale:"auto",lastLine:true,lastLbl:true,cd:true,pcl:false,hl:false,gridV:true,gridH:true,gridS:0,cs:1,cc:"",wm:false,fs:11,top:6,bot:6,rb:10,rg:true,alLine:false,shotLogo:true,bgG:false,bg2:"#05080f",anim:true,mv:true,
+const UI0={cmp:true,inv:false,rbS:0,volOv:true,snapX:false,prec:-1,tz:"",pc:false,scale:"auto",lastLine:true,lastLbl:true,cd:true,pcl:false,hl:false,gridV:true,gridH:true,gridS:0,cs:1,cc:"",wm:false,fs:11,top:6,bot:6,rb:10,rg:true,alLine:false,shotLogo:true,bgG:false,bg2:"#05080f",anim:true,mv:true,
  sl:{name:true,ohlc:true,chg:true,vol:true,ind:true}};
 const UI=JSON.parse(JSON.stringify(UI0));
-const UIR={prec:[-1,8],fs:[8,18],top:[0,40],bot:[0,40],rb:[0,60],gridS:[0,2],cs:[0,2]};
+const UIR={rbS:[0,2000],prec:[-1,8],fs:[8,18],top:[0,40],bot:[0,40],rb:[0,60],gridS:[0,2],cs:[0,2]};
 function uiSet(o){o=o&&typeof o=="object"?o:{};
  for(const k in UI0){const d=UI0[k],v=o[k];
   if(k=="sl"){UI.sl=Object.assign({},d);if(v&&typeof v=="object")for(const q in d)if(typeof v[q]=="boolean")UI.sl[q]=v[q];continue}
@@ -732,6 +732,27 @@ function tmarks(c,i0,ie,bw,fs){const L=K.length;if(!L)return[];
 // the time tag that follows the crosshair on the time axis
 function ttag(t,tf){const d=tzp(t);return DAILY(tf)?MON[d.M]+" "+d.D+", "+d.Y:MON[d.M]+" "+d.D+" "+two(d.h)+":"+two(d.m)}
 
+// ---- Renko and Line Break: K holds the bricks, RW the real candles they are made of. Everything that comes from or goes to the exchange uses RW (rawK()).
+// A brick is only final when its candle has closed. The last one is the price now, on its way to the next brick.
+const RBS=[[0,"Automatic (ATR 14)"]].concat([5,10,20,30,50,100,200,300,500].map(n=>[n,n/100+"% of the price"]));
+const isBrick=t=>t=="renko"||t=="lb";let RW=null,RWS="",BX=0;
+const rawK=()=>RW||K,brickSig=()=>isBrick(AP.ct)?AP.ct+(AP.ct=="renko"?UI.rbS:""):"";
+// the size of a Renko brick: the average true range of 14 candles, or a part of the price. It stays the same until another chart is opened
+function brickSize(R){const n=R.length,p=R[n-1].c;let v=0;if(UI.rbS)v=p*UI.rbS/1e4;else{let a=0,k=0;for(let i=1;i<n-1;i++){const x=R[i],c=R[i-1].c,t=Math.max(x.h-x.l,Math.abs(x.h-c),Math.abs(x.l-c));k<14?a=(a*k+t)/++k:a=(a*13+t)/14}v=a}
+ if(!(v>p*1e-5))v=p*1e-3;return+v.toPrecision(3)}
+function bricks(R){const n=R.length,o=[];if(!n)return o;const lb=AP.ct=="lb",per=(TFMS[MS.tf]||6e4);if(!lb&&!BX)BX=brickSize(R);
+ let s=BX,hi,lo,dir=0,mx=-1/0,mn=1/0,v=0,bv=0;if(!lb){lo=hi=Math.round(R[0].o/s)*s}else lo=hi=R[0].o;
+ const add=(k,a,c,j)=>{const up=c>a,b={t:k.t+Math.min(j,per-1),rt:k.t,o:a,c,h:Math.max(a,c),l:Math.min(a,c),v:0,bv:0,ct:k.ct,x:true};if(up)b.l=Math.min(b.l,mn);else b.h=Math.max(b.h,mx);o.push(b);dir=up?1:-1;lo=Math.min(a,c);hi=Math.max(a,c)};
+ for(let i=0;i<n-1;i++){const k=R[i],c=k.c;v+=k.v;bv+=k.bv||0;mx=Math.max(mx,k.h);mn=Math.min(mn,k.l);const a0=o.length;
+  if(lb){let H=hi,L=lo;for(let q=o.length-1;q>=Math.max(0,o.length-3);q--){H=Math.max(H,o[q].o,o[q].c);L=Math.min(L,o[q].o,o[q].c)}if(c>H)add(k,hi,c,0);else if(c<L)add(k,lo,c,0)}
+  else{const e=s*1e-9;let j=0;while(c>=hi+s-e&&j<5000)add(k,hi,Math.round(hi/s+1)*s,j++),mn=1/0;while(c<=lo-s+e&&j<5000)add(k,lo,Math.round(lo/s-1)*s,j++),mx=-1/0}
+  const m=o.length-a0;if(m){for(let q=a0;q<o.length;q++){o[q].v=v/m;o[q].bv=bv/m}v=bv=0;mx=-1/0;mn=1/0}
+  if(o.length>60000&&!lb){BX*=4;return bricks(R)}}
+ const k=R[n-1],a=k.c>hi?hi:k.c<lo?lo:dir<0?lo:hi;o.push({t:k.t,rt:k.t,o:a,c:k.c,h:Math.max(a,k.c),l:Math.min(a,k.c),v:v+k.v,bv:bv+(k.bv||0),ct:k.ct,x:false});return o}
+// every new list of candles goes through here
+function setK(a){if(isBrick(AP.ct)){RW=a;RWS=brickSig();K=bricks(a)}else{RW=null;RWS="";K=a}}
+// after another chart type or brick size was chosen
+function brickSync(){if(MS.rpOn||!K.length||MS.msg||RWS===brickSig())return;const off=V.vr-(K.length-1),R=rawK();BX=0;setK(R);V.vr=K.length-1+(off>=0?off:Math.round(V.n*.08));V.man=null;clampView()}
 // Heikin Ashi candles are worked out from the real ones. Only the last one is worked out again while the price moves.
 let HA=[],haKey="";
 function haCalc(){const L=K.length;if(!L){HA=[];return}const key=L+"|"+K[0].t;let s=L-1;
@@ -758,7 +779,7 @@ function series(c,S,i0,i1,bw){const ct=AP.ct,L=S.length;
   return}
  // The candles are placed on the pixel grid of the screen (like TradingView does): the body has an odd number of device pixels so the wick
  // sits exactly in its middle, and every edge is a whole pixel. That is what keeps them sharp, also at 110%, 125% or 150% screen scaling.
- const SX=G.sx,SY=G.sy,px=1/SX,py1=1/SY;let bwD=candW(bw,SX);const half=Math.floor((bwD-1)/2),tickD=Math.max(1,Math.floor(bw*SX*.34)),sb=AP.upB!=AP.up||AP.dnB!=AP.dn;
+ const SX=G.sx,SY=G.sy,px=1/SX,py1=1/SY;let bwD=isBrick(ct)?Math.max(1,Math.floor(bw*SX)-(bw*SX>=6?1:0)):candW(bw,SX);const half=Math.floor((bwD-1)/2),tickD=Math.max(1,Math.floor(bw*SX*.34)),sb=AP.upB!=AP.up||AP.dnB!=AP.dn;
  const R=(l,t,w,h)=>c.fillRect(l/SX,t/SY,w/SX,h/SY);   // a rectangle given in whole device pixels
  const pl=!sb&&ct!="hollow"&&ct!="hilo"&&ct!="bars",B=[[],[],[],[]];   // plain candles: first all wicks, then all bodies, one colour at a time (changing the colour for every candle is what costs time)
  const one=(xc,yh,yl,yo,yc,up)=>{if(pl){const a=B[up?0:1],b=B[up?2:3];if(yl-yh>Math.abs(yo-yc))a.push(xc,yh,yl-yh);b.push(xc-half,Math.min(yo,yc),Math.max(1,Math.abs(yo-yc)));return}
@@ -787,7 +808,7 @@ function cdTxt(k){let t=Math.floor(((k.ct||0)+1-Date.now())/1000);if(!(t>0))retu
 const dsh=a=>a.map(v=>Math.max(1,Math.round(v*G.sx))/G.sx);   // dashes of whole device pixels
 const DSH=s=>dsh(s==1?[3,3]:s==2?[1,3]:[]);
 // the close of the last candle of the day before (for the "previous close" line)
-function prevClose(){const L=K.length;if(L<2)return null;const dk=t=>{const p=tzp(t);return p.Y*10000+p.M*100+p.D},d0=dk(K[L-1].t);for(let i=L-2;i>=0;i--)if(dk(K[i].t)!=d0)return K[i].c;return null}
+function prevClose(){const K=rawK(),L=K.length;if(L<2)return null;const dk=t=>{const p=tzp(t);return p.Y*10000+p.M*100+p.D},d0=dk(K[L-1].t);for(let i=L-2;i>=0;i--)if(dk(K[i].t)!=d0)return K[i].c;return null}
 // the line between the price chart and each small chart (and above the volume bars): clear to see, and a grip appears when the pointer is on it
 function drawDv(c){if(!G.dv||!G.dv.length)return;const U=1/G.sx;
  for(let i=0;i<G.dv.length;i++){const d=G.dv[i],on=G.dvh===i||G.dvd===i,v=d.k=="v",y=lny(d.y),x1=v?G.pw:G.W;
@@ -816,9 +837,9 @@ function draw(cv){const c=cv.getContext("2d"),L=K.length;G.sx=cv.width/G.W;G.sy=
  const i0=Math.max(0,Math.floor(V.vr-V.n)),i1=Math.min(L-1,Math.ceil(V.vr));let lo=1/0,hi=-1/0,vm=0;
  // percent scale (also used when you compare with other coins): 0% is the close of the first candle on the screen
  G.pct=UI.scale=="pct"||CMP.length>0;G.base=K[Math.min(i0,L-1)].c||1;
- for(const m of CMP){m.cb=null;for(let i=i0;i<=i1;i++){const v=m.map.get(K[i].t);if(v!=null){m.cb=v;break}}}
+ for(const m of CMP){m.cb=null;for(let i=i0;i<=i1;i++){const v=m.map.get(K[i].rt||K[i].t);if(v!=null){m.cb=v;break}}}
  for(let i=i0;i<=i1;i++){const k=S[i];lo=Math.min(lo,oneLine?k.c:k.l);hi=Math.max(hi,oneLine?k.c:k.h);vm=Math.max(vm,K[i].v);
-  for(const m of CMP){const v=m.map.get(K[i].t);if(v!=null&&m.cb){const e=G.base*v/m.cb;lo=Math.min(lo,e);hi=Math.max(hi,e)}}}
+  for(const m of CMP){const v=m.map.get(K[i].rt||K[i].t);if(v!=null&&m.cb){const e=G.base*v/m.cb;lo=Math.min(lo,e);hi=Math.max(hi,e)}}}
  if(!isFinite(lo)){lo=S[L-1].l;hi=S[L-1].h}
  G.log=UI.scale=="log"&&!G.pct&&lo>0;
  if(V.man){G.lo=V.man.lo;G.hi=V.man.hi;if(G.log&&G.lo<=0)G.log=false}
@@ -859,7 +880,7 @@ function draw(cv){const c=cv.getContext("2d"),L=K.length;G.sx=cv.width/G.W;G.sy=
  c.save();c.beginPath();c.rect(0,0,G.pw,G.pp+6);c.clip();
  // the last price glides to its new place: only the picture of the last candle and the price line, not the numbers
  const lr=K[L-1],lz=ez("c",lr.c,lr.c,(G.hi-G.lo)/Math.max(50,G.pp)*.35,45,(G.hi-G.lo)/Math.max(50,G.pp)*1.6)[0];if(lz!==lr.c&&S===K&&V.vr>=L-2){K[L-1]=Object.assign({},lr,{c:Math.max(lr.l,Math.min(lr.h,lz))});try{series(c,S,i0,i1,bw)}finally{K[L-1]=lr}}else series(c,S,i0,i1,bw);
- for(const m of CMP){if(!m.cb)continue;c.beginPath();let pen=false;for(let i=Math.max(0,i0-1);i<=Math.min(L-1,i1+1);i++){const v=m.map.get(K[i].t);if(v==null){pen=false;continue}const x=gx(i),y=gy(G.base*v/m.cb);pen?c.lineTo(x,y):c.moveTo(x,y);pen=true}c.strokeStyle=m.col;c.lineWidth=1.8;c.lineJoin="round";c.stroke()}
+ for(const m of CMP){if(!m.cb)continue;c.beginPath();let pen=false;for(let i=Math.max(0,i0-1);i<=Math.min(L-1,i1+1);i++){const v=m.map.get(K[i].rt||K[i].t);if(v==null){pen=false;continue}const x=gx(i),y=gy(G.base*v/m.cb);pen?c.lineTo(x,y):c.moveTo(x,y);pen=true}c.strokeStyle=m.col;c.lineWidth=1.8;c.lineJoin="round";c.stroke()}
  if(IND.any())IND.drawMain(c,i0,i1);c.restore();
  // high and low of what is on the screen
  if(UI.hl&&!oneLine||UI.hl&&AP.ct=="hilo"){let mh=-1/0,ml=1/0,ih=i0,il=i0;for(let i=i0;i<=i1;i++){const k=S[i];if(k.h>mh){mh=k.h;ih=i}if(k.l<ml){ml=k.l;il=i}}
@@ -2600,7 +2621,7 @@ const LSTY=[[0,"Solid"],[1,"Dashed"],[2,"Dotted"]];
 function stBody(t){
  if(t=="sym")return`<h4>Numbers</h4>`+opt("prec","Decimals on the price scale",[[-1,"Automatic"]].concat([0,1,2,3,4,5,6,7,8].map(n=>[n,String(n)])),UI.prec)+
   `<h4>Time</h4>`+opt("tz","Time zone",TZS,UI.tz)+`<p class="note">The time zone changes the times under the chart and the daily reset of VWAP. The candles themselves do not move.</p>`+
-  `<h4>Candles</h4>`+chk("pc","Colour the candles by the previous close (green when the close is above the close of the candle before)",UI.pc)+
+  `<h4>Candles</h4>`+chk("pc","Colour the candles by the previous close (green when the close is above the close of the candle before)",UI.pc)+opt("rbS","Size of a Renko brick",RBS,UI.rbS)+
   `<p class="note">Chart type, colours and themes are in <a href="#" data-go="look" style="color:#ffb27a">Chart look</a>.</p>`;
  if(t=="sl")return`<h4>What the line at the top left shows</h4>`+[["name","Coin, timeframe and market"],["ohlc","Open, high, low, close"],["chg","Change of the candle"],["vol","Volume"],["ind","Indicator values"]].map(r=>row(r[1],`<input type="checkbox" data-us="${r[0]}" ${UI.sl[r[0]]?"checked":""}>`)).join("");
  if(t=="sc")return`<h4>Price scale</h4>`+opt("scale","Scale type",[["auto","Normal"],["log","Logarithmic"],["pct","Percent"]],UI.scale)+
@@ -2887,7 +2908,7 @@ function cmpMore(){const gen=cmpGen;for(const m of CMP)cmpFill(m,gen)}   // olde
 async function cmpPoll(){if(!CMP.length||!K.length||document.hidden||MS.rpOn)return;const gen=cmpGen;
  for(const m of CMP){try{const a=await getK(m.src,m.sym,sel.tf,2);if(gen!==cmpGen)return;for(const k of a)m.map.set(k.t,k.c)}catch(e){}}paint()}
 function cmpText(i){const k=K[i];if(!k||!CMP.length)return"";let h="";
- for(const m of CMP){const v=m.map.get(k.t);h+=`<br><span style="color:${m.col}">${esc(nm(m.sym))}${EX.isFut(m.src)?".P":""} <b>${v!=null?nfc(v):m.err?"no data":"…"}</b></span>`}return h}
+ for(const m of CMP){const v=m.map.get(k.rt||k.t);h+=`<br><span style="color:${m.col}">${esc(nm(m.sym))}${EX.isFut(m.src)?".P":""} <b>${v!=null?nfc(v):m.err?"no data":"…"}</b></span>`}return h}
 function cmpRender(){const p=$("cmp");
  p.innerHTML=`<div class="ph"><b>Compare</b><button class="chip" id="cmx">Close</button></div>
   <p class="mut" style="margin:8px 0 2px">Draw other coins on the same chart. The scale changes to percent, so you can see which coin moved more.</p>
@@ -3896,7 +3917,7 @@ const OLDD=new Map();let bw=null;function binLive(q){binStop();const L=[];if(nee
  for(const[kind,u,s]of L){let tries=0;const go=()=>{if(o.dead)return;const w=new WebSocket(u+s.toLowerCase()+"@kline_"+q.tf);o.w.push(w);w.onopen=()=>tries=0;w.onmessage=e=>{if(q!==D)return;try{const k=JSON.parse(e.data).data.k,H=q.h[kind+":binance"];if(k&&H){{const mf=mul(q,s);H.set(+k.t,[+k.Q,Math.max(0,k.q-k.Q),k.V*mf,Math.max(0,k.v-k.V)*mf])};ver++}}catch(x){}};w.onclose=()=>{if(!o.dead)setTimeout(go,Math.min(30000,3000*++tries))}};go()}}
 function binStop(){if(bw){bw.dead=1;for(const w of bw.w)try{w.onclose=null;w.close()}catch(e){}bw=null}}
 // ---------- start, stop, follow the chart ----------
-const key=()=>sel.src=="idx"||!K.length?"":sel.src+"|"+sel.sym+"|"+sel.tf;
+const key=()=>sel.src=="idx"||isBrick(AP.ct)||!K.length?"":sel.src+"|"+sel.sym+"|"+sel.tf;
 function sync(){const on=IND.list().filter(d=>d.on&&isA(d.t)),n={};for(const d of on){n[KIND[d.t]]=1;if(d.t=="aspv")n.vol=1}const k=on.length?key():"";
  const live=[];if(k){for(const kind of["spot","fut"])if(n[kind])for(const ex of LS[kind])if(ex!="binance"&&on.some(d=>KIND[d.t]==kind&&!(d.x||[]).includes(ex)))live.push(kind+":"+ex)}
  const C=k?core(EX.bq?EX.bq(sel.src,sel.sym)[0]:sel.sym.replace(/USD[TC]?$/,"")):"";
@@ -3943,7 +3964,7 @@ function axis(c,d,r,m,ty,h,upC,dnC){c.textAlign="left";c.font="10.5px system-ui,
 const vals=(d,r,i)=>{const v=r.L[0][i];return(v===v?sh(v):"-")+(d.u=="usd"?" $":"")};
 // for the settings window: the exchanges by what they give, and since when the live ones are counted
 function info(d){const o={on:[],none:[],off:[],wait:[]};for(const e of LS[KIND[d.t]]){if((d.x||[]).includes(e))continue;o[o[state(d,e)]?state(d,e):"wait"].push(NM[e])}const r=get(d);o.since=r&&r.start>=0&&K[r.start]?K[r.start].t:0;o.C=D?D.C:"";return o}
-const why=d=>{if(sel.src=="idx")return"Works on coins only, not on the market charts";const q=D;if(!q||Date.now()-q.t0<15000)return"Loading from the exchanges…";if(d.t=="ascvd"||d.t=="aspv")return"No spot market found for this coin yet";return"No numbers for this coin and time frame yet"};
+const why=d=>{if(sel.src=="idx")return"Works on coins only, not on the market charts";if(isBrick(AP.ct))return"Needs candles with a fixed time: not on Renko and Line break";const q=D;if(!q||Date.now()-q.t0<15000)return"Loading from the exchanges…";if(d.t=="ascvd"||d.t=="aspv")return"No spot market found for this coin yet";return"No numbers for this coin and time frame yet"};
 const state=(d,ex)=>{const kind=KIND[d.t];if(d.t=="aspv"&&D&&D.v[ex])return"on";if(kind=="oi")return D&&D.oi[ex]&&D.oi[ex].size?"on":"wait";const k=kind+":"+ex;return D&&D.h[k]&&D.h[k].size||st[k]&&st[k].s=="on"?"on":st[k]?st[k].s:"wait"};
 return{NM,LS,KIND,isA,get,draw,axis,vals,count,state,info,why,sync,sh,_:()=>({D,st,LV,socks,X,put,CT})}})();
 </script>
@@ -4719,7 +4740,7 @@ function results(){const e=q('[data-pg="res"]'),d=onCh()[0],r=d&&SCR.res(d);if(!
  const c=[["Net profit",`<b class="${cl(s.net)}">${m2(s.net)}</b> <span class="${cl(s.net)}">${m2(s.net/s.cap*100)}%</span>`],["Closed trades",`<b>${n}</b>`],["Winning trades",`<b>${n?m2(s.win/n*100,1)+"%":"–"}</b>`],["Profit factor",`<b>${s.gl>0?m2(s.gp/s.gl):s.gp>0?"only wins":"–"}</b>`],["Biggest fall",`<b>${m2(s.dd)}</b> ${m2(s.ddp)}%`],["Fees paid",`<b>${m2(s.fee)}</b>`],["Average trade",`<b class="${cl(s.net)}">${n?m2((s.gp-s.gl)/n):"–"}</b>`],["Best / worst",n?`<b class="pos">${m2(Math.max(...s.done.map(t=>t.pnl)))}</b> <b class="neg">${m2(Math.min(...s.done.map(t=>t.pnl)))}</b>`:"<b>–</b>"],["Losses in a row",`<b>${lr}</b>`],["Long / short",`<b class="${cl(ls[0])}">${m2(ls[0])}</b> <b class="${cl(ls[1])}">${m2(ls[1])}</b>`],["Only holding the coin",`<b class="${cl(bh)}">${m2(bh)}%</b>`],["Open now",s.pos?`<b class="${cl(s.open)}">${m2(s.open)}</b>`:"<b>no trade</b>"]];
  put(e,[`<div class="kp">${c.map(x=>`<div><small>${x[0]}</small>${x[1]}</div>`).join("")}</div><div style="border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:10px"><small class="mut">Balance, start ${m2(s.cap)}</small><svg viewBox="0 0 600 100" preserveAspectRatio="none" style="display:block;width:100%;height:90px"><line x1="0" x2="600" y1="${Y(s.cap)}" y2="${Y(s.cap)}" stroke="#8b97b8" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><polyline points="${eq.map((v,i)=>X(i)+","+Y(v)).join(" ")}" fill="none" stroke="${lastE>=s.cap?"var(--up)":"var(--dn)"}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg></div>`,`<p class="nt"><label style="cursor:pointer"><input type="checkbox" data-snm="${d.id}" ${d.nm?"":"checked"}> Show the buys and sells on the chart</label><br>Counted on the ${r.n} candles loaded on this chart (${dt(T(0).t)} to now), with the fees and money written in the script. An order is filled at the open of the next candle; a stop or a target when the price touches it. The past does not say what comes next.</p>`,`<div class="fl"><span class="mut">Test on</span>${[3000,5000,10000,20000].map(x=>`<button class="chip" data-mc="${x}" ${K.length>=x?"disabled":""}>${x.toLocaleString("en-US")} candles</button>`).join("")}<span class="mut">${LDM}</span>${n?`<button class="chip" data-csv="${d.id}">Save the trades (CSV)</button>`:""}</div>`,mo.size>1?`<h4>By month</h4><div class="ox"><table style="margin-bottom:14px"><tr><th>Month</th><th>Trades</th><th>Won</th><th>Result</th></tr>${[...mo].reverse().slice(0,36).map(x=>`<tr><td>${x[0]}</td><td>${x[1][1]}</td><td>${m2(x[1][2]/x[1][1]*100,0)}%</td><td class="${cl(x[1][0])}">${m2(x[1][0])}</td></tr>`).join("")}</table></div>`:"",`${n?`<div class="ox"><table><tr><th>#</th><th>Trade</th><th>Opened / closed</th><th>Price in</th><th>Price out</th><th>Size</th><th>Result</th></tr>${s.done.slice(-150).reverse().map((t,i)=>`<tr data-g="${t.i}" title="Show it on the chart"><td>${n-i}</td><td>${t.d>0?"Long":"Short"} · ${esc(t.id)}<br><small class="mut">${esc(t.x)}</small></td><td>${dt(T(t.i).t)}<br><small class="mut">${dt(T(t.xi).t)}</small></td><td>${nf(t.p)}</td><td>${nf(t.xp)}</td><td>${+t.q.toPrecision(6)}</td><td class="${cl(t.pnl)}">${m2(t.pnl)}<br><small>${m2((t.pnl)/(t.p*t.q)*100)}%</small></td></tr>`).join("")}</table></div>${n>150?`<p class="nt">The newest 150 of ${n} trades.</p>`:""}`:`<p class="nt">No closed trades on these candles.</p>`}`])}
 let LDM="";
-async function more(n){if(sel.src=="idx"&&n>5000){toast("The market charts can load up to 5,000 candles here.");n=5000}const k=sel.src+sel.sym+sel.tf;let bad=0;while(K.length&&K.length<n&&k==sel.src+sel.sym+sel.tf&&bad<4){if(oldDone){toast("There are no older candles for this coin: "+K.length.toLocaleString("en-US")+" is all.");break}if(oldBusy){await new Promise(r=>setTimeout(r,120));continue}LDM="Loading: "+K.length.toLocaleString("en-US")+" of "+n.toLocaleString("en-US");page();const a=K.length;await loadOlder();if(K.length==a&&!oldDone){bad++;await new Promise(r=>setTimeout(r,1500))}else await new Promise(r=>setTimeout(r,150))}LDM=bad>=4?"The exchange did not send more candles. Try again in a minute.":"";page();paint()}
+async function more(n){if(sel.src=="idx"&&n>5000){toast("The market charts can load up to 5,000 candles here.");n=5000}const k=sel.src+sel.sym+sel.tf;let bad=0;while(rawK().length&&rawK().length<n&&k==sel.src+sel.sym+sel.tf&&bad<4){if(oldDone){toast("There are no older candles for this coin: "+rawK().length.toLocaleString("en-US")+" is all.");break}if(oldBusy){await new Promise(r=>setTimeout(r,120));continue}LDM="Loading: "+rawK().length.toLocaleString("en-US")+" of "+n.toLocaleString("en-US");page();const a=rawK().length;await loadOlder();if(rawK().length==a&&!oldDone){bad++;await new Promise(r=>setTimeout(r,1500))}else await new Promise(r=>setTimeout(r,150))}LDM=bad>=4?"The exchange did not send more candles. Try again in a minute.":"";page();paint()}
 function dl(n,t,ty){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:ty}));a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function csv(id){const d=IND.list().find(x=>x.id==id),r=d&&SCR.res(d);if(!r||!r.st)return;const o=SCR.offs(r),T=i=>new Date(K[i+o].t).toISOString().slice(0,16).replace("T"," "),x=v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';dl("trades-"+sel.sym+"-"+sel.tf+".csv","number,side,name,closed by,opened (UTC),closed (UTC),price in,price out,size,fees,result\n"+r.st.done.map((t,i)=>[i+1,t.d>0?"long":"short",x(t.id),x(t.x),T(t.i),T(t.xi),t.p,t.xp,t.q,t.fee,t.pnl].join(",")).join("\n"),"text/csv")}
 // ---------- find settings: the strategy is run again and again with other values of its inputs ----------
@@ -4903,7 +4924,7 @@ const DY=1440*M,IV=["5m","15m","30m","1h","4h","12h","1d"],stOf=(tf,d)=>Math.min
 const LUT=(()=>{const S=[[0,20,18,54,0],[.07,28,26,84,60],[.2,31,69,173,125],[.33,28,143,208,140],[.45,27,176,160,150],[.58,72,196,94,165],[.7,195,218,48,185],[.82,245,191,23,205],[.92,242,112,28,222],[1,230,51,40,235]],o=new Uint32Array(256);for(let i=0;i<256;i++){const v=i/255;let j=1;while(S[j][0]<v)j++;const a=S[j-1],b=S[j],t=(v-a[0])/(b[0]-a[0]),c=[1,2,3,4].map(q=>Math.round(a[q]+(b[q]-a[q])*t));o[i]=(c[3]<<24|c[2]<<16|c[1]<<8|c[0])>>>0}return o})();
 const ind=()=>IND.list().find(d=>d.t=="liq"&&d.on);
 let Q=null,seq=0;   // Q: what is loaded: {k, sym, st, n, fi, t0, D, G, H, cv, msg, at}
-const key=()=>sel.src=="idx"?"":core()+"|"+stOf(sel.tf,ind());
+const key=()=>sel.src=="idx"||isBrick(AP.ct)?"":core()+"|"+stOf(sel.tf,ind());
 const core=()=>OX.core(EX.bq(sel.src,sel.sym)[0]+"USDT");
 // maps of the coins you looked at before: shown again at once, and then brought up to date. Only the picture and the numbers it was made from are kept
 const OLD=new Map();
@@ -4978,7 +4999,7 @@ function col(q){const i=q.n-1,o=(q.cols-1)*R,d=ind(),L=act(q,d||{}),S=q.S;S.fill
  const T=tone(q.md),u=new Uint32Array(R);for(let r=0;r<R;r++)u[r]=T[Math.min(2048,S[o+r]/q.mx*1024+.5|0)];q.cv.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(u.buffer),1,R),q.cols-1,0)}
 // the price scale: the colours run on behind the numbers and fade out, so the map does not stop at a black strip
 function axis(c){const d=ind(),q=Q;if(!d||!K.length||MS.msg||!q||q.k!=key()||!q.G||!q.vc||!q.mk)return false;const f=q.mu,x=G.pw,w=G.W-x;c.save();c.beginPath();c.rect(x,0,w,G.pp);c.clip();c.globalAlpha=(d.p[0]||75)/100;turn(c);strips(q,q.G.hi/f,q.G.lo/f,(s0,sh,y0,h)=>c.drawImage(q.cv,q.vc-1,s0,1,sh,x,y0,w,h));c.globalAlpha=1;const g=c.createLinearGradient(x,0,G.W,0);for(const[p,a]of[[0,.1],[.09,.5],[.6,.62],[1,.74]])g.addColorStop(p,hexA(AP.bg,a));c.fillStyle=g;c.fillRect(x,0,w,G.pp);c.fillStyle="rgba(255,255,255,.14)";c.fillRect(x,0,1/G.sx,G.pp);c.restore();return true}
-function draw(c){const d=ind();if(!d||G.sub1||!K.length||MS.msg)return;const q=Q;if(!q||q.k!=key()||!q.G){if(sel.src!="idx"){const t=q&&q.k==key()?q.msg:"Loading the liquidation map…";if(t){c.save();c.fillStyle=TH.mut;c.font="12px system-ui,-apple-system,Segoe UI,sans-serif";c.textAlign="center";c.fillText(t,G.pw/2,G.pp-14);c.restore()}}return}
+function draw(c){const d=ind();if(!d||G.sub1||!K.length||MS.msg)return;const q=Q;if(!q||q.k!=key()||!q.G){if(sel.src!="idx"){const t=isBrick(AP.ct)?"The liquidation heatmap needs candles with a fixed time: it is hidden on Renko and Line break.":q&&q.k==key()?q.msg:"Loading the liquidation map…";if(t){c.save();c.fillStyle=TH.mut;c.font="12px system-ui,-apple-system,Segoe UI,sans-serif";c.textAlign="center";c.fillText(t,G.pw/2,G.pp-14);c.restore()}}return}
  if(q.want!=(d.m||3))build(q);pic(q,d);const f=q.mu,hi=q.G.hi/f,lo=q.G.lo/f,T=q.mt+q.fi*q.st,half=G.pw/V.n/2,X=t=>gx(tf2i(t))-half;
  // in a replay only what was known at the last candle
  const now=MS.rpOn?K[K.length-1].t+TFMS[MS.tf]:1/0,cols=Math.max(0,Math.min(q.cols,Math.floor((now-T)/q.st)));if(!cols)return;q.vc=cols;const x0=X(T),x1=X(T+cols*q.st);
@@ -5671,21 +5692,21 @@ function preAll(){clearTimeout(preT);const key=CURK;preT=setTimeout(async()=>{le
  for(const t of L){if(CURK!==key||!VIS||document.hidden||MS.rpOn||MS.msg)return;const p=preTf(t,3e5);if(p){await p;await new Promise(r=>setTimeout(r,120))}}},1200)}
 for(const t of["pointerover","pointerdown"])document.addEventListener(t,e=>{const b=e.target.closest&&e.target.closest("[data-tf]");if(b)preTf(b.dataset.tf,8e3)},{passive:true});
 async function load(back){
- const rp0=MS.rpOn;if(CURK&&K.length&&!MS.msg&&!rp0)kPut(CURK,K);const id=++loadId;rpStop(1);CURK=sel.src=="idx"?"":kkey(sel.src,sel.sym,sel.tf);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src=="idx"?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();OBK.sync();LIQ.sync();
- if(old){holdOff(190);K=old.K;G.pd=0;calcPD();V.n=old.n;V.vr=K.length-1+old.off;V.man=old.man;clampView();MS.msg="";cmpReload();paint()}   // a tab you were on before: its candles are shown at once, the newest ones are added below
- let hot=old;if(!old&&CURK){const c=kGet(CURK,sel.tf);if(c){hot=c;K=c.K.slice();MS.msg="";G.pd=0;calcPD();fitView();vwBack();applyPend();titleSet(1);cmpReload();paint();fadeIn();AGG.sync()}}
+ const rp0=MS.rpOn;if(CURK&&K.length&&!MS.msg&&!rp0)kPut(CURK,rawK());const id=++loadId;rpStop(1);CURK=sel.src=="idx"?"":kkey(sel.src,sel.sym,sel.tf);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];RW=null;RWS="";BX=0;V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src=="idx"?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();OBK.sync();LIQ.sync();
+ if(old){holdOff(190);setK(old.K);G.pd=0;calcPD();V.n=old.n;V.vr=K.length-1+old.off;V.man=old.man;clampView();MS.msg="";cmpReload();paint()}   // a tab you were on before: its candles are shown at once, the newest ones are added below
+ let hot=old;if(!old&&CURK){const c=kGet(CURK,sel.tf);if(c){hot=c;setK(c.K.slice());MS.msg="";G.pd=0;calcPD();fitView();vwBack();applyPend();titleSet(1);cmpReload();paint();fadeIn();AGG.sync()}}
  try{const a=sel.src=="idx"?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await kFetch(sel.src,sel.sym,sel.tf);if(id!==loadId)return;preAll();
-  if(hot&&K.length&&a.length){const f=a[0].t,o=K.filter(k=>k.t<f),off=V.vr-(K.length-1),man=V.man,n=V.n;if(!o.length||K[K.length-1].t>=f){K=o.concat(a);calcPD();V.n=n;V.vr=K.length-1+off;V.man=man;clampView();titleSet(1);startLive();paint();return}}
-  K=a;MS.msg="";if(sel.src=="idx")G.pd=0;else calcPD();fitView();vwBack();applyPend();titleSet(1);startLive();cmpReload();paint();fadeIn();AGG.sync()}
+  if(hot&&K.length&&a.length){const f=a[0].t,R=rawK(),o=R.filter(k=>k.t<f),off=V.vr-(K.length-1),man=V.man,n=V.n;if(!o.length||R[R.length-1].t>=f){setK(o.concat(a));calcPD();V.n=n;V.vr=K.length-1+off;V.man=man;clampView();titleSet(1);startLive();paint();return}}
+  setK(a);MS.msg="";if(sel.src=="idx")G.pd=0;else calcPD();fitView();vwBack();applyPend();titleSet(1);startLive();cmpReload();paint();fadeIn();AGG.sync()}
  catch(e){if(id!==loadId)return;holdOff(0);
   if(sel.src=="idx"){MS.msg="Could not work out "+IDX.name(sel.sym)+": "+(e&&e.message||e)+". Trying again in 20 seconds…";setLive("","offline");paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},20000);return}
   if(e&&e.tf){MS.msg=e.message+". Pick another time frame.";setLive("","no candles");paint();return}
   if(e&&e.st==400){MS.msg=EX.srcName(sel.src)+" has no coin called "+sel.sym+(e.api&&e.message?" ("+e.message+")":"")+". Search for another coin.";setLive("","not found");paint();return}
   const bl=sel.src=="spot"?banLeft():0;MS.msg="Could not reach "+EX.srcName(sel.src)+" ("+(e&&e.message||e)+"). "+(bl>0?"Trying again at about "+hhmm(Date.now()+bl)+".":"Retrying in 15 seconds…");setLive("","offline");paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},Math.max(15000,bl>0?bl+1500:0))}}
 // when you move to the left edge, older candles are loaded (1000 at a time)
-function needOld(){return K.length&&!MS.rpOn&&!oldBusy&&!oldDone&&K.length<30000&&V.vr-V.n<8&&!MS.msg&&Date.now()>oldNext}
+function needOld(){return K.length&&!MS.rpOn&&!oldBusy&&!oldDone&&rawK().length<(RW?12000:30000)&&V.vr-V.n<8&&!MS.msg&&Date.now()>oldNext}
 async function loadOlder(){oldBusy=1;const id=loadId;
- try{const a=sel.src=="idx"?await IDX.older(sel.sym,sel.tf):await getK(sel.src,sel.sym,sel.tf,1000,K[0].t-1);if(id!==loadId)return;const f=a.filter(k=>k.t<K[0].t);if(!f.length)oldDone=true;else{K=f.concat(K);V.vr+=f.length;cmpMore()}}
+ try{const a=sel.src=="idx"?await IDX.older(sel.sym,sel.tf):await getK(sel.src,sel.sym,sel.tf,1000,rawK()[0].t-1);if(id!==loadId)return;const R=rawK(),f=a.filter(k=>k.t<R[0].t);if(!f.length)oldDone=true;else{const n=K.length;setK(f.concat(R));V.vr+=K.length-n;cmpMore()}}
  catch(e){oldNext=Date.now()+10000}
  finally{oldBusy=0;if(id===loadId)paint()}}
 let idxStop=null,exStop=null,fxT=0,lpAt=0,lpP=0;
@@ -5700,7 +5721,7 @@ function startLive(){
   if(EX.exOf(src)=="fx"&&!EX.fxOpen()){setLive("","market closed");pollT=setInterval(()=>{if(EX.fxOpen()&&liveKey===key){stopLive();startLive()}},15000);return}   // forex sleeps: nothing to ask until it opens again
   back();
   exStop=EX.live(src,sym,tf,{
-   k:e=>{if(liveKey!==key)return;lastEv=Date.now();const last=K[K.length-1];if(!last)return;const P=TFMS[tf];
+   k:e=>{if(liveKey!==key)return;lastEv=Date.now();const R=rawK(),last=R[R.length-1];if(!last)return;const P=TFMS[tf];
     if(tf!="1M"&&P&&(e.t-last.t)%P){if(exStop){exStop();exStop=null}back();return}   // this stream cuts the candles at other times than the list does: go back to asking
     if(!e.x&&lpP>0&&Date.now()-lpAt<1500){e.c=lpP;if(lpP>e.h)e.h=lpP;if(lpP<e.l)e.l=lpP}   // the exchange's price stream is a little faster than its candle stream: do not jump back
     feed(e)},
@@ -5717,18 +5738,22 @@ let need=0;
 // the browser tab shows the coin, its live price and the change since the day opened (00:00 UTC), also while you are on another tab.
 // It is written when a price comes in (at most once a second), not with the drawing of the chart, because a browser does not draw hidden tabs.
 let ttAt=0,ttL="",ttT=0;
-function dayPct(){const L=K.length,D=864e5;if(!L||!((TFMS[sel.tf]||9e9)<=D))return null;const d=Math.floor(K[L-1].t/D)*D;if(K[0].t>d)return null;let i=L-1;while(i>0&&K[i-1].t>=d)i--;return K[i].o>0?(K[L-1].c/K[i].o-1)*100:null}
+function dayPct(){const K=rawK(),L=K.length,D=864e5;if(!L||!((TFMS[sel.tf]||9e9)<=D))return null;const d=Math.floor(K[L-1].t/D)*D;if(K[0].t>d)return null;let i=L-1;while(i>0&&K[i-1].t>=d)i--;return K[i].o>0?(K[L-1].c/K[i].o-1)*100:null}
 function titleSet(now){if(PANE)return;const n=Date.now();if(!now&&n-ttAt<1000){if(!ttT)ttT=setTimeout(()=>{ttT=0;titleSet(1)},1000-(n-ttAt));return}ttAt=n;
  const L=K.length,p=L?dayPct():null,t=nm(sel.sym)+(L?" "+nf(K[L-1].c)+(p==null?"":" "+(p>=0?"▲":"▼")+Math.abs(p).toFixed(2)+"%"):"")+" | Tracelyt";if(t===ttL)return;ttL=t;
  try{if(parent!==window)parent.postMessage({t:"title",s:t},"*");else document.title=t}catch(e){}}
-function feed(k){const L=K.length;if(!L||MS.rpOn)return;const last=K[L-1];
+// Renko and Line Break: the candle goes to the real candles, and the bricks are made again when one has closed
+function feedB(k){const R=RW,L=R.length,last=R[L-1];if(k.t==last.t){R[L-1]=k;const m=bricks(R.slice(-1)),z=K[K.length-1],w=K[K.length-2],p=m[0],hi=w?Math.max(w.o,w.c):p.o,lo=w?Math.min(w.o,w.c):p.o;p.o=k.c>hi?hi:k.c<lo?lo:w&&w.c<w.o?lo:hi;p.h=Math.max(p.o,p.c);p.l=Math.min(p.o,p.c);p.v+=Math.max(0,z.v-(last.v||0));K[K.length-1]=p}
+ else{const n=K.length,end=V.vr>=n-1&&V.vr<=n+Math.round(V.n*.3)+1;if(k.t>last.t){last.x=true;R.push(k)}else{let f=0;for(let i=L-2;i>=Math.max(0,L-4);i--)if(R[i].t==k.t){R[i]=k;f=1;break}if(!f)return}K=bricks(R);if(end)V.vr+=K.length-n}
+ titleSet();if(!PANE&&AL.armed()&&sel.src!="idx"&&k.t>=last.t)AL.tick(sel.src,sel.sym,k.c);paintL()}
+function feed(k){const L=K.length;if(!L||MS.rpOn)return;if(RW){feedB(k);return}const last=K[L-1];
  if(k.t==last.t){K[L-1]=k;titleSet()}
  else if(k.t>last.t){last.x=true;K.push(k);titleSet();if(V.vr>=L-1&&V.vr<=L+Math.round(V.n*.3)+1){if(soft()&&VIS&&!document.hidden&&!P.size&&!kinR){pAcc+=1/V.n;zGo()}else V.vr+=1}}
  else{for(let i=L-2;i>=Math.max(0,L-4);i--)if(K[i].t==k.t){K[i]=k;break}if(sel.src!="idx"){paint();return}}   // an older candle (the one that just closed) gets its final numbers
  if(!PANE&&AL.armed()&&sel.src!="idx")AL.tick(sel.src,sel.sym,k.c);
  paintL()}
 // a new price from an exchange's live stream: move the close of the forming candle (and open the next candle when the time has come)
-function livePrice(p,ts,pxo){const L=K.length;if(!L||MS.rpOn||!(p>0))return;const last=K[L-1];if(Math.abs(p/last.c-1)>.2)return;lpAt=Date.now();lpP=p;
+function livePrice(p,ts,pxo){const K=rawK(),L=K.length;if(!L||MS.rpOn||!(p>0))return;const last=K[L-1];if(Math.abs(p/last.c-1)>.2)return;lpAt=Date.now();lpP=p;
  const P=TFMS[sel.tf],dl=pxo?0:2500;   // an exchange with candle messages opens the next candle itself: wait a moment for that first
  if(sel.tf!="1M"&&P&&ts>=last.t+P+dl){const one=ts<last.t+2*P+dl;if(one)feed({t:last.t+P,o:p,h:p,l:p,c:p,v:0,bv:0,ct:last.t+2*P-1,x:false});fixTail(one?1500:0);return}
  if(p==last.c)return;const k=Object.assign({},last);k.c=p;if(p>k.h)k.h=p;if(p<k.l)k.l=p;feed(k)}
@@ -5776,7 +5801,7 @@ function laySet(t){const b=TAB.L[TAB.c];if(!b)return;if(!LT[t])delete b.lay;else
  tabSave();layShow();layMenu()}
 // change places with a frame
 function layAct(f,o){const l=layCur();if(!l||DR.st().busy||!f._on||MS.rp=="pick")return false;let P=null;try{P=f.contentWindow.LAYP}catch(e){}if(!P)return false;const j=f._c,a=l.a,B=P.get(),t=TAB.L[TAB.c];
- const A={src:sel.src,sym:sel.sym,tf:sel.tf,K:sel.src!="idx"&&K.length&&!MS.msg&&!MS.rpOn?K.slice(-3000):null,n:V.n,off:V.vr-(K.length-1),man:V.man};
+ const A={src:sel.src,sym:sel.sym,tf:sel.tf,K:sel.src!="idx"&&K.length&&!MS.msg&&!MS.rpOn?rawK().slice(-3000):null,n:V.n,off:V.vr-(K.length-1),man:V.man};
  closePops();DR.select(null);l.s[a]={src:A.src,sym:A.sym,tf:A.tf};l.s[j]={src:B.src,sym:B.sym,tf:B.tf};l.a=j;f._c=a;
  if(B.K)TABC.set(tabK(B),{K:B.K,n:B.n,off:B.off,man:B.man,at:Date.now()});
  pend=null;sel.src=t.src=B.src;sel.sym=t.sym=B.sym;sel.tf=t.tf=B.tf;MS.x=null;MS.ext=null;hov=-1;
@@ -5794,7 +5819,7 @@ function layMenu(){const l=layCur(),c=l?l.t:"1",b=(k,d,t)=>`<button class="ly ${
 function layInit(){
  if(PANE){document.body.classList.add("pane");
   const go=o=>{let r=false;try{r=parent.LAYH.act(window.frameElement,o)}catch(e){}return r};
-  window.LAYP={get:()=>({src:sel.src,sym:sel.sym,tf:sel.tf,K:sel.src!="idx"&&K.length&&!MS.msg?K.slice(-3000):null,n:V.n,off:V.vr-(K.length-1),man:V.man}),
+  window.LAYP={get:()=>({src:sel.src,sym:sel.sym,tf:sel.tf,K:sel.src!="idx"&&K.length&&!MS.msg&&!MS.rpOn?rawK().slice(-3000):null,n:V.n,off:V.vr-(K.length-1),man:V.man}),
    set(o){if(o.K)TABC.set(tabK(o),{K:o.K,n:o.n,off:o.off,man:o.man,at:Date.now()});sel.src=o.src;sel.sym=o.sym;tfReg(o.tf);sel.tf=o.tf;MS.x=null;MS.ext=null;hov=-1;DR.select(null);load(true)},
    show(s){if(s.src!=sel.src||s.sym!=sel.sym||s.tf!=sel.tf)this.set(s)},
    drw(k){if(k==dkey()&&!DR.st().busy){DR.setSym(k);paint()}},style(){apLoad();uiSet(ST("c.ui",{}));IND.setAll(ST("c.ind",[]));apApply();animSync();paint()},
@@ -5824,7 +5849,7 @@ const tabOk=t=>t&&typeof t.sym=="string"&&EX.ok(t.src)&&(t.src=="idx"?IDX.has(t.
  TAB.L=L;TAB.c=c;if(TDEEP)sel.tf=L[c].tf})();
 function tabSave(){if(PANE)return;const o={L:TAB.L,c:TAB.c};try{sessionStorage["c.tabs"]=JSON.stringify(o)}catch(e){}if(!TDEEP)SV("c.tabs",o)}
 function tabSync(){const t=TAB.L[TAB.c];if(!t)return;if(!PANE)layLink(t);t.src=sel.src;t.sym=sel.sym;t.tf=sel.tf;tabSave();tabDraw();layShow()}
-function tabKeep(){const t=TAB.L[TAB.c];if(!t||!K.length||MS.rpOn||MS.msg||sel.src=="idx")return;const k=K.length>3000?K.slice(-3000):K;TABC.set(tabK(t),{K:k,n:V.n,off:V.vr-(K.length-1),man:V.man,at:Date.now()});if(TABC.size>TABMAX)TABC.delete(TABC.keys().next().value)}
+function tabKeep(){const t=TAB.L[TAB.c];if(!t||!K.length||MS.rpOn||MS.msg||sel.src=="idx")return;const R=rawK(),k=R.length>3000?R.slice(-3000):R;TABC.set(tabK(t),{K:k,n:V.n,off:V.vr-(K.length-1),man:V.man,at:Date.now()});if(TABC.size>TABMAX)TABC.delete(TABC.keys().next().value)}
 function tabCache(){const o=TABC.get(tabK(sel));return o&&Date.now()-o.at<6*36e5?o:null}
 function tabGo(i){const t=TAB.L[i];if(!t||i==TAB.c)return;tabKeep();rpClose();pend=null;TAB.c=i;sel.src=t.src;sel.sym=t.sym;sel.tf=t.tf;saveSel();load(true)}
 function tabNew(){if(TAB.L.length>=TABMAX){toast("You can keep up to "+TABMAX+" tabs. The coin opens in this one.");return}tabKeep();TAB.L.splice(TAB.c+1,0,{src:sel.src,sym:sel.sym,tf:sel.tf});TAB.c++;TAB.fresh=1}
@@ -5917,7 +5942,7 @@ function kinGo(v,q){kinStop();let l=performance.now();const f=()=>{kinR=0;const 
 function goView(n1,vr1){const s=[V.n,V.vr];V.n=n1;V.vr=vr1;clampView();n1=V.n;vr1=V.vr;kinStop();if(!soft()){paint();return}const far=1.2*Math.max(n1,s[0]);let n0=s[0],v0=s[1];if(Math.abs(v0-vr1)>far)v0=vr1+(v0>vr1?far:-far);V.n=n0;V.vr=v0;const t0=performance.now()-16;
  const f=()=>{kinR=0;const x=Math.min(1,(performance.now()-t0)/280),e=1-Math.pow(1-x,3);V.n=n0*Math.pow(n1/n0,e);V.vr=v0+(vr1-v0)*e;clampView();if(x<1)kinR=requestAnimationFrame(f);paintNow()};kinR=requestAnimationFrame(f)}
 function render(){if(G.padR!==zbR){zbR=G.padR;$("zb").style.setProperty("--pr",zbR+"px")}{const t0=performance.now();const so=soft(),wb=EZ.busy;if(zAcc)zmT=t0;MOV=so&&!!(zAcc||pAcc||kinR||wb||t0-pnT<60);EZ.tau=t0-zmT<700&&t0-pnT>60&&!kinR?172:50;   // after a zoom the price scale follows slowly, while sliding quickly
- ezBegin(so);try{draw(cv)}catch(e){console.error(e)}EZ.run=false;perfG(performance.now()-t0)}over();jumpBtn();wmBtn();{const a=V.man?"":"none";if(a!==autoV){autoV=a;(auE||(auE=$("auto"))).style.display=a}}scSync();if(needOld())loadOlder();if(EZ.busy||MOV)paint();MOV=false}
+ brickSync();ezBegin(so);try{draw(cv)}catch(e){console.error(e)}EZ.run=false;perfG(performance.now()-t0)}over();jumpBtn();wmBtn();{const a=V.man?"":"none";if(a!==autoV){autoV=a;(auE||(auE=$("auto"))).style.display=a}}scSync();if(needOld())loadOlder();if(EZ.busy||MOV)paint();MOV=false}
 let VIS=true,visDirty=false;   // false while the shell shows another page: the chart keeps its data and alerts but does not redraw
 function paint(){if(!VIS){visDirty=true;return}if(need)return;need=requestAnimationFrame(()=>{need=0;render();HIST.view()})}
 function size(){fitCanvas(cv,box);clampView();render()}   // redraw at once: resizing a canvas clears it
@@ -6148,14 +6173,16 @@ const PRESETS=[
  {n:"Blue and orange",c:{bg:"#0b1220",grid:"#17233b",tx:"#8b97b8",up:"#3b9bff",dn:"#ff9a3c",line:"#3b9bff"}},
  {n:"Grey",c:{bg:"#121212",grid:"#1f1f1f",tx:"#8d8d8d",up:"#d9d9d9",dn:"#6e6e6e",line:"#d9d9d9"}}];
 const CROWS=[["bg","Background",0],["grid","Grid lines",0],["tx","Axis text",0],["up","Up candle: body",0],["upB","border",1],["upW","wick",1],["dn","Down candle: body",0],["dnB","border",1],["dnW","wick",1],["line","Line and Area chart",0]];
-const CTN={candles:"Candles",hollow:"Hollow candles",ha:"Heikin Ashi",bars:"Bars",hilo:"High-low",cols:"Columns",line:"Line",linemk:"Line with markers",step:"Step line",area:"Area",base:"Baseline"};
+const CTN={candles:"Candles",hollow:"Hollow candles",ha:"Heikin Ashi",bars:"Bars",hilo:"High-low",cols:"Columns",line:"Line",linemk:"Line with markers",step:"Step line",area:"Area",base:"Baseline",renko:"Renko",lb:"Line break"};
 function toast(m,ms){const e=document.createElement("div");e.className="toast";e.textContent=m;$("toasts").appendChild(e);setTimeout(()=>e.remove(),ms||4200)}
 function apBuild(){
  $("apt").innerHTML=CTS.map(t=>`<button class="chip" data-ct="${t}">${CTN[t]}</button>`).join("");
  $("app").innerHTML=PRESETS.map((p,i)=>`<button class="chip pre" data-pr="${i}"><i style="background:${p.c.bg}"></i><b style="background:${p.c.up}"></b><b style="background:${p.c.dn}"></b>${p.n}</button>`).join("");
  $("apc").innerHTML=CROWS.map(r=>`<div class="crow ${r[2]?"sub":""}"><label for="ak_${r[0]}">${r[1]}</label><input type="color" id="ak_${r[0]}" data-ak="${r[0]}"></div>`).join("");
+ $("aprb").innerHTML=`<label>Brick size <select id="aprs">${RBS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}</select></label>`;$("aprs").onchange=e=>{UI.rbS=+e.target.value;saveUI();paint()};
  $("aps").innerHTML=`<button class="chip" data-tg="gridOn">Grid lines</button>`}
 function apSync(){
+ $("aprb").style.display=AP.ct=="renko"?"":"none";$("aprs").value=String(UI.rbS);
  document.querySelectorAll("#apt [data-ct]").forEach(b=>b.classList.toggle("on",b.dataset.ct==AP.ct));
  document.querySelectorAll("#apc [data-ak]").forEach(i=>{if(i.value!==AP[i.dataset.ak])i.value=AP[i.dataset.ak]});
  document.querySelectorAll("#aps [data-tg]").forEach(b=>b.classList.toggle("on",!!AP[b.dataset.tg]));
@@ -6306,7 +6333,7 @@ $("tvx").onclick=closePops;
 // range buttons: show the last day, week, month ... and pick candles that fit it
 const RANGES={"1D":{tf:"5m",ms:864e5},"5D":{tf:"30m",ms:5*864e5},"1M":{tf:"2h",ms:30*864e5},"3M":{tf:"6h",ms:91*864e5},"6M":{tf:"12h",ms:182*864e5},"YTD":{tf:"1d",ytd:1},"1Y":{tf:"1d",ms:365*864e5},"5Y":{tf:"1w",ms:5*365*864e5},"All":{tf:"1M",all:1}};
 function applyPend(){if(!pend||!K.length)return;const p=pend;pend=null;let n;
- if(p.all)n=K.length;else n=Math.ceil(p.ms/TFMS[sel.tf]);n=Math.max(20,Math.min(n,K.length));V.n=n;V.vr=K.length-1+Math.round(n*.04);V.man=null;clampView();paint()}
+ if(p.all)n=K.length;else if(RW){const t=K[K.length-1].t-p.ms;n=K.filter(k=>k.t>=t).length}else n=Math.ceil(p.ms/TFMS[sel.tf]);n=Math.max(20,Math.min(n,K.length));V.n=n;V.vr=K.length-1+Math.round(n*.04);V.man=null;clampView();paint()}
 $("rg").addEventListener("click",e=>{const b=e.target.closest("[data-rg]");if(!b)return;const r=RANGES[b.dataset.rg];if(!r)return;
  const ms=r.ytd?Date.now()-new Date(new Date().getFullYear(),0,1).getTime():r.ms;pend={ms,all:r.all};
  const rt=sel.src=="idx"?r.tf:EX.nearTf(sel.src,r.tf);if(sel.tf!=rt){sel.tf=rt;saveSel();load()}else applyPend()});
