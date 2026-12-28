@@ -618,7 +618,7 @@ async function getKB(src,sym,tf,limit,end){
   const r=await fetch(h+"/klines?symbol="+sym+"&interval="+tf+"&limit="+limit+(end?"&endTime="+end:""));
   if(!r.ok){if(src=="spot"&&(r.status==418||r.status==429)){await banSet(r);throw Object.assign(new Error(banMsg()),{st:r.status,ban:1})}err=new Error("HTTP "+r.status);err.st=r.status;if(r.status==400)break;continue}
   const a=await r.json(),now=Date.now();if(!Array.isArray(a))throw new Error("bad data");
-  return a.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[7]||0,bv:+x[5]||0,tb:+x[9]||0,n:+x[8]||0,ct:+x[6],x:+x[6]<=now}))}catch(e){err=e}}
+  return a.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[7]||0,bv:+x[5]||0,tb:+x[9]||0,n:+x[8]||0,ct:+x[6],x:+x[6]<=xnow()}))}catch(e){err=e}}
  throw err||new Error("no host")}
 const getK=(src,sym,tf,limit,end)=>EX.k(src,sym,tf,limit,end);   // Binance goes through getKB, the other exchanges through their own adapter (chart-ex.js)
 let loadId=0,ws=null,wsT=0,pollT=0,liveKey="",oldBusy=0,oldDone=false,oldNext=0;
@@ -694,19 +694,27 @@ function titleSet(now){if(PANE)return;const n=Date.now();if(!now&&n-ttAt<1000){i
  try{if(parent!==window)parent.postMessage({t:"title",s:t},"*");else document.title=t}catch(e){}}
 // Renko and Line Break: the candle goes to the real candles, and the bricks are made again when one has closed
 function feedB(k){const R=RW,L=R.length,last=R[L-1];if(k.t==last.t){R[L-1]=k;const m=bricks(R.slice(-1)),z=K[K.length-1],w=K[K.length-2],p=m[0],hi=w?Math.max(w.o,w.c):p.o,lo=w?Math.min(w.o,w.c):p.o;p.o=k.c>hi?hi:k.c<lo?lo:w&&w.c<w.o?lo:hi;p.h=Math.max(p.o,p.c);p.l=Math.min(p.o,p.c);p.v+=Math.max(0,z.v-(last.v||0));if(p.tb!=null){p.tb+=Math.max(0,(z.tb||0)-(last.tb||0));p.n+=Math.max(0,(z.n||0)-(last.n||0))}p.bv+=Math.max(0,z.bv-(last.bv||0));K[K.length-1]=p}
- else{const n=K.length,end=V.vr>=n-1&&V.vr<=n+Math.round(V.n*.3)+1;if(k.t>last.t){last.x=true;R.push(k)}else{let f=0;for(let i=L-2;i>=Math.max(0,L-4);i--)if(R[i].t==k.t){R[i]=k;f=1;break}if(!f)return}K=bricks(R);if(end)V.vr+=K.length-n}
+ else{const n=K.length,end=V.vr>=n-1&&V.vr<=n+Math.round(V.n*.3)+1;if(k.t>last.t){last.x=true;if(last.g)R.pop();R.push(k)}else{let f=0;for(let i=L-2;i>=Math.max(0,L-4);i--)if(R[i].t==k.t){R[i]=k;f=1;break}if(!f&&!late(R,k))return;guess(R,k)}K=bricks(R);if(end)V.vr+=K.length-n}
  titleSet();if(!PANE&&AL.armed()&&sel.src!="idx"&&k.t>=last.t)AL.tick(sel.src,sel.sym,k.c);paintL()}
 function feed(k){const L=K.length;if(!L||MS.rpOn)return;if(RW){feedB(k);return}const last=K[L-1];
  if(k.t==last.t){K[L-1]=k;titleSet()}
- else if(k.t>last.t){last.x=true;K.push(k);titleSet();if(V.vr>=L-1&&V.vr<=L+Math.round(V.n*.3)+1){if(soft()&&VIS&&!document.hidden&&!P.size&&!kinR){pAcc+=1/V.n;zGo()}else V.vr+=1}}
- else{for(let i=L-2;i>=Math.max(0,L-4);i--)if(K[i].t==k.t){K[i]=k;break}if(sel.src!="idx"){paint();return}}   // an older candle (the one that just closed) gets its final numbers
+ else if(k.t>last.t){last.x=true;if(last.g){K[L-1]=k;titleSet();paintL();return}K.push(k);titleSet();if(V.vr>=L-1&&V.vr<=L+Math.round(V.n*.3)+1){if(soft()&&VIS&&!document.hidden&&!P.size&&!kinR){pAcc+=1/V.n;zGo()}else V.vr+=1}}
+ else{let f=0;for(let i=L-2;i>=Math.max(0,L-4);i--)if(K[i].t==k.t){K[i]=k;f=1;break}if(!f&&late(K,k))V.vr+=1;guess(K,k);if(sel.src!="idx"){paint();return}}   // an older candle (the one that just closed) gets its final numbers
  if(!PANE&&AL.armed()&&sel.src!="idx")AL.tick(sel.src,sel.sym,k.c);
  paintL()}
+// ---- The next candle opens when its time has come, not when somebody trades: on a quiet coin the first trade can take half a minute.
+// It is flat, at the last price (exactly what the exchanges write for a minute without trades), marked g, and the first real message takes its place
+const late=(A,k)=>{const n=A.length;for(let i=n-2;i>=Math.max(0,n-4);i--)if(A[i].t<k.t){if(k.t<A[i+1].t){A.splice(i+1,0,k);return true}return false}return false};
+const guess=(A,k)=>{const l=A[A.length-1];if(l&&l.g&&k.t==A[A.length-2].t&&k.c!==l.c)A[A.length-1]=Object.assign({},l,{o:k.c,h:k.c,l:k.c,c:k.c})};
+function nextC(){const A=rawK(),L=A.length;if(!L||MS.rpOn||MS.msg||sel.tf=="1M"||liveKey!==sel.src+sel.sym+"|"+sel.tf)return;const l=A[L-1],P=TFMS[sel.tf],n=xnow(),e=l.t+P;if(!P||n<e+350)return;
+ if(EX.exOf(sel.src)=="fx"&&!EX.fxOpen())return;if(n>=e+P){if(n-nxA>8000&&sel.src!="idx"){nxA=n;fixTail(0)}return}   // a longer hole (the page was asleep): ask for the real candles
+ const k={t:e,o:l.c,h:l.c,l:l.c,c:l.c,v:0,bv:0,ct:e+P-1,x:false,g:1};if(l.tb!=null){k.tb=0;k.n=0}feed(k);if(sel.src!="idx"){nxA=n;fixTail(1500)}}
+let nxA=0;setInterval(nextC,250);clkAsk();setInterval(clkAsk,6e5);document.addEventListener("visibilitychange",()=>{if(!document.hidden)clkAsk()});
 // a new price from an exchange's live stream: move the close of the forming candle (and open the next candle when the time has come)
 function livePrice(p,ts,pxo){const K=rawK(),L=K.length;if(!L||MS.rpOn||!(p>0))return;const last=K[L-1];if(Math.abs(p/last.c-1)>.2)return;lpAt=Date.now();lpP=p;
  const P=TFMS[sel.tf],dl=pxo?0:2500;   // an exchange with candle messages opens the next candle itself: wait a moment for that first
  if(sel.tf!="1M"&&P&&ts>=last.t+P+dl){const one=ts<last.t+2*P+dl;if(one)feed({t:last.t+P,o:p,h:p,l:p,c:p,v:0,bv:0,ct:last.t+2*P-1,x:false});fixTail(one?1500:0);return}
- if(p==last.c)return;const k=Object.assign({},last);k.c=p;if(p>k.h)k.h=p;if(p<k.l)k.l=p;feed(k)}
+ if(p==last.c)return;const k=Object.assign({},last);if(k.g){delete k.g;k.o=k.h=k.l=p}k.c=p;if(p>k.h)k.h=p;if(p<k.l)k.l=p;feed(k)}
 function fixTail(ms){const key=liveKey,src=sel.src,sym=sel.sym,tf=sel.tf;clearTimeout(fxT);fxT=setTimeout(async()=>{try{const a=await getK(src,sym,tf,4);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}},ms)}   // after a candle was opened by a price: ask the exchange for the exact numbers
 // ---------- the coin list ----------
 const LC=ST("c.ls2",{});let LIST={spot:(LC.spot&&LC.spot.v)||[],fut:(LC.fut&&LC.fut.v)||[],idx:IDX.syms};for(const s of EX.SRCS)if(!LIST[s])LIST[s]=[];
@@ -1304,7 +1312,7 @@ $("gdt").max=(d=>d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate()))(n
 $("gdt").addEventListener("change",e=>{const v=e.target.value;if(!/^\d{4}-\d\d-\d\d$/.test(v))return;const t=new Date(v+"T00:00:00").getTime();if(t>0)goDate(t)});
 $("gdt").addEventListener("keydown",e=>e.stopPropagation());
 // the time left on the candle: repaint once a second
-setInterval(()=>{if(K.length&&!document.hidden&&!K[K.length-1].x)paint()},1000);
+setInterval(()=>{if(K.length&&!document.hidden&&K[K.length-1].ct>=xnow()-1500)paint()},1000);
 
 $("al_sn").onclick=()=>{AV.put({snd:!AV.get().snd});alRender()};$("al_vo").onclick=()=>{const v=!AV.get().voc;AV.put({voc:v});if(!v)AV.hush();alRender()};$("al_vt").onclick=()=>{const o=AV.get();if(!o.snd&&!o.voc)toast("Voice and tone are both off.");else AV.test()};
 $("al_br").addEventListener("change",async e=>{const m=await AL.setBrowser(e.target.checked);if(m)toast(m,8000);alRender()});

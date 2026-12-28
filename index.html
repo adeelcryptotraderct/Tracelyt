@@ -6362,7 +6362,10 @@ function series(c,S,i0,i1,bw){const ct=AP.ct,L=S.length;
  if(pl){const C=[AP.upW,AP.dnW,AP.up,AP.dn];for(let q=0;q<4;q++){const a=B[q],w=(q<2?1:bwD)/SX;if(!a.length)continue;c.fillStyle=C[q];for(let i=0;i<a.length;i+=3)c.fillRect(a[i]/SX,a[i+1]/SY,w,a[i+2]/SY)}}}
 
 // time left until the last candle closes: mm:ss, hh:mm:ss, or days and hours
-function cdTxt(k){let t=Math.floor(((k.ct||0)+1-Date.now())/1000);if(!(t>0))return&quot;&quot;;const d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),s=t%60;return d?d+&quot;d &quot;+two(h)+&quot;:&quot;+two(m):h?two(h)+&quot;:&quot;+two(m)+&quot;:&quot;+two(s):two(m)+&quot;:&quot;+two(s)}
+// The clock of the exchange: a phone or computer can be half a minute wrong, and then the countdown would end too early or too late
+let CLK=0;const xnow=()=>Date.now()+CLK;
+async function clkAsk(){for(const u of[&quot;https://data-api.binance.vision/api/v3/time&quot;,&quot;https://fapi.binance.com/fapi/v1/time&quot;])try{const a=Date.now(),p=performance.now(),r=await fetch(u,{cache:&quot;no-store&quot;}),j=await r.json(),d=performance.now()-p;if(!(j.serverTime>0)||d>4000)continue;const o=j.serverTime-(a+d/2);CLK=Math.abs(o)<Math.max(400,d/2)?0:Math.round(o);return}catch(e){}}
+function cdTxt(k){let t=Math.floor(((k.ct||0)+1-xnow())/1000);if(!(t>0))return&quot;&quot;;const d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),s=t%60;return d?d+&quot;d &quot;+two(h)+&quot;:&quot;+two(m):h?two(h)+&quot;:&quot;+two(m)+&quot;:&quot;+two(s):two(m)+&quot;:&quot;+two(s)}
 const dsh=a=>a.map(v=>Math.max(1,Math.round(v*G.sx))/G.sx);   // dashes of whole device pixels
 const DSH=s=>dsh(s==1?[3,3]:s==2?[1,3]:[]);
 // the close of the last candle of the day before (for the &quot;previous close&quot; line)
@@ -6455,11 +6458,11 @@ function draw(cv){const c=cv.getContext(&quot;2d&quot;),L=K.length;G.sx=cv.width
  // last price
  const lk=K[L-1],lp=lk.c,ly=gy(lz),lc=upOf(K,L-1)?AP.up:AP.dn;if(ly>0&amp;&amp;ly<G.pp){
   if(UI.lastLine){c.strokeStyle=lc;c.lineWidth=U;c.setLineDash(dsh([2,3]));c.beginPath();c.moveTo(0,lny(ly));c.lineTo(G.pw,lny(ly));c.stroke();c.setLineDash([])}
-  if(UI.lastLbl){const cd=UI.cd&amp;&amp;!lk.x&amp;&amp;!MS.rpOn?cdTxt(lk):&quot;&quot;,tc=lum(lc)>.6?&quot;#0a0f1e&quot;:&quot;#ffffff&quot;;c.fillStyle=lc;const ty=sny(ly-9);frr(c,G.pw+1,ty,G.padR-2,cd?30:18,4);c.fillStyle=tc;c.font=&quot;700 11px system-ui&quot;;c.textAlign=&quot;left&quot;;c.fillText(pf(lp),snx(G.pw+5),ty+13);if(cd){c.font=&quot;10px system-ui&quot;;c.fillText(cd,snx(G.pw+5),ty+28)}}}
+  if(UI.lastLbl){const cd=UI.cd&amp;&amp;!MS.rpOn?cdTxt(lk):&quot;&quot;,tc=lum(lc)>.6?&quot;#0a0f1e&quot;:&quot;#ffffff&quot;;c.fillStyle=lc;const ty=sny(ly-9);frr(c,G.pw+1,ty,G.padR-2,cd?30:18,4);c.fillStyle=tc;c.font=&quot;700 11px system-ui&quot;;c.textAlign=&quot;left&quot;;c.fillText(pf(lp),snx(G.pw+5),ty+13);if(cd){c.font=&quot;10px system-ui&quot;;c.fillText(cd,snx(G.pw+5),ty+28)}}}
 }
 // labels on the price scale never cover each other: the label of the last price keeps its place, the others move up or down until they are free
 let LBX=[];
-function lblReset(){LBX=[];const L=K.length;if(!L||!UI.lastLbl)return;const k=K[L-1],y=gy(k.c);if(y>0&amp;&amp;y<G.pp)LBX.push([y-9,y-9+(UI.cd&amp;&amp;!k.x&amp;&amp;!MS.rpOn&amp;&amp;cdTxt(k)?30:18),y])}
+function lblReset(){LBX=[];const L=K.length;if(!L||!UI.lastLbl)return;const k=K[L-1],y=gy(k.c);if(y>0&amp;&amp;y<G.pp)LBX.push([y-9,y-9+(UI.cd&amp;&amp;!MS.rpOn&amp;&amp;cdTxt(k)?30:18),y])}
 // ys: the wanted centres. Gives the centres that are free (18 px high). Above the last price they go up, below it they go down; the order of the prices stays
 function lblFree(ys){const o=ys.slice(),F=LBX[0],mid=F?F[2]:-1e9,ix=ys.map((_,i)=>i),up=ix.filter(i=>ys[i]<=mid).sort((a,b)=>ys[b]-ys[a]),dn=ix.filter(i=>ys[i]>mid).sort((a,b)=>ys[a]-ys[b]),fit=(y,d)=>{for(let n=0;n<60;n++){const b=LBX.find(q=>y+9>q[0]&amp;&amp;y-9<q[1]);if(!b)break;y=d<0?b[0]-9:b[1]+9}return y};for(const[l,d]of[[up,-1],[dn,1]])for(const i of l){const y=fit(ys[i],d);o[i]=y;LBX.push([y-9,y+9,y])}return o}
 // what follows the pointer (crosshair, its price and time, the replay line) has a picture of its own on top of the chart. Moving the pointer then never draws the candles again.
@@ -11415,7 +11418,7 @@ async function getKB(src,sym,tf,limit,end){
   const r=await fetch(h+&quot;/klines?symbol=&quot;+sym+&quot;&amp;interval=&quot;+tf+&quot;&amp;limit=&quot;+limit+(end?&quot;&amp;endTime=&quot;+end:&quot;&quot;));
   if(!r.ok){if(src==&quot;spot&quot;&amp;&amp;(r.status==418||r.status==429)){await banSet(r);throw Object.assign(new Error(banMsg()),{st:r.status,ban:1})}err=new Error(&quot;HTTP &quot;+r.status);err.st=r.status;if(r.status==400)break;continue}
   const a=await r.json(),now=Date.now();if(!Array.isArray(a))throw new Error(&quot;bad data&quot;);
-  return a.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[7]||0,bv:+x[5]||0,tb:+x[9]||0,n:+x[8]||0,ct:+x[6],x:+x[6]<=now}))}catch(e){err=e}}
+  return a.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[7]||0,bv:+x[5]||0,tb:+x[9]||0,n:+x[8]||0,ct:+x[6],x:+x[6]<=xnow()}))}catch(e){err=e}}
  throw err||new Error(&quot;no host&quot;)}
 const getK=(src,sym,tf,limit,end)=>EX.k(src,sym,tf,limit,end);   // Binance goes through getKB, the other exchanges through their own adapter (chart-ex.js)
 let loadId=0,ws=null,wsT=0,pollT=0,liveKey=&quot;&quot;,oldBusy=0,oldDone=false,oldNext=0;
@@ -11491,19 +11494,27 @@ function titleSet(now){if(PANE)return;const n=Date.now();if(!now&amp;&amp;n-ttAt
  try{if(parent!==window)parent.postMessage({t:&quot;title&quot;,s:t},&quot;*&quot;);else document.title=t}catch(e){}}
 // Renko and Line Break: the candle goes to the real candles, and the bricks are made again when one has closed
 function feedB(k){const R=RW,L=R.length,last=R[L-1];if(k.t==last.t){R[L-1]=k;const m=bricks(R.slice(-1)),z=K[K.length-1],w=K[K.length-2],p=m[0],hi=w?Math.max(w.o,w.c):p.o,lo=w?Math.min(w.o,w.c):p.o;p.o=k.c>hi?hi:k.c<lo?lo:w&amp;&amp;w.c<w.o?lo:hi;p.h=Math.max(p.o,p.c);p.l=Math.min(p.o,p.c);p.v+=Math.max(0,z.v-(last.v||0));if(p.tb!=null){p.tb+=Math.max(0,(z.tb||0)-(last.tb||0));p.n+=Math.max(0,(z.n||0)-(last.n||0))}p.bv+=Math.max(0,z.bv-(last.bv||0));K[K.length-1]=p}
- else{const n=K.length,end=V.vr>=n-1&amp;&amp;V.vr<=n+Math.round(V.n*.3)+1;if(k.t>last.t){last.x=true;R.push(k)}else{let f=0;for(let i=L-2;i>=Math.max(0,L-4);i--)if(R[i].t==k.t){R[i]=k;f=1;break}if(!f)return}K=bricks(R);if(end)V.vr+=K.length-n}
+ else{const n=K.length,end=V.vr>=n-1&amp;&amp;V.vr<=n+Math.round(V.n*.3)+1;if(k.t>last.t){last.x=true;if(last.g)R.pop();R.push(k)}else{let f=0;for(let i=L-2;i>=Math.max(0,L-4);i--)if(R[i].t==k.t){R[i]=k;f=1;break}if(!f&amp;&amp;!late(R,k))return;guess(R,k)}K=bricks(R);if(end)V.vr+=K.length-n}
  titleSet();if(!PANE&amp;&amp;AL.armed()&amp;&amp;sel.src!=&quot;idx&quot;&amp;&amp;k.t>=last.t)AL.tick(sel.src,sel.sym,k.c);paintL()}
 function feed(k){const L=K.length;if(!L||MS.rpOn)return;if(RW){feedB(k);return}const last=K[L-1];
  if(k.t==last.t){K[L-1]=k;titleSet()}
- else if(k.t>last.t){last.x=true;K.push(k);titleSet();if(V.vr>=L-1&amp;&amp;V.vr<=L+Math.round(V.n*.3)+1){if(soft()&amp;&amp;VIS&amp;&amp;!document.hidden&amp;&amp;!P.size&amp;&amp;!kinR){pAcc+=1/V.n;zGo()}else V.vr+=1}}
- else{for(let i=L-2;i>=Math.max(0,L-4);i--)if(K[i].t==k.t){K[i]=k;break}if(sel.src!=&quot;idx&quot;){paint();return}}   // an older candle (the one that just closed) gets its final numbers
+ else if(k.t>last.t){last.x=true;if(last.g){K[L-1]=k;titleSet();paintL();return}K.push(k);titleSet();if(V.vr>=L-1&amp;&amp;V.vr<=L+Math.round(V.n*.3)+1){if(soft()&amp;&amp;VIS&amp;&amp;!document.hidden&amp;&amp;!P.size&amp;&amp;!kinR){pAcc+=1/V.n;zGo()}else V.vr+=1}}
+ else{let f=0;for(let i=L-2;i>=Math.max(0,L-4);i--)if(K[i].t==k.t){K[i]=k;f=1;break}if(!f&amp;&amp;late(K,k))V.vr+=1;guess(K,k);if(sel.src!=&quot;idx&quot;){paint();return}}   // an older candle (the one that just closed) gets its final numbers
  if(!PANE&amp;&amp;AL.armed()&amp;&amp;sel.src!=&quot;idx&quot;)AL.tick(sel.src,sel.sym,k.c);
  paintL()}
+// ---- The next candle opens when its time has come, not when somebody trades: on a quiet coin the first trade can take half a minute.
+// It is flat, at the last price (exactly what the exchanges write for a minute without trades), marked g, and the first real message takes its place
+const late=(A,k)=>{const n=A.length;for(let i=n-2;i>=Math.max(0,n-4);i--)if(A[i].t<k.t){if(k.t<A[i+1].t){A.splice(i+1,0,k);return true}return false}return false};
+const guess=(A,k)=>{const l=A[A.length-1];if(l&amp;&amp;l.g&amp;&amp;k.t==A[A.length-2].t&amp;&amp;k.c!==l.c)A[A.length-1]=Object.assign({},l,{o:k.c,h:k.c,l:k.c,c:k.c})};
+function nextC(){const A=rawK(),L=A.length;if(!L||MS.rpOn||MS.msg||sel.tf==&quot;1M&quot;||liveKey!==sel.src+sel.sym+&quot;|&quot;+sel.tf)return;const l=A[L-1],P=TFMS[sel.tf],n=xnow(),e=l.t+P;if(!P||n<e+350)return;
+ if(EX.exOf(sel.src)==&quot;fx&quot;&amp;&amp;!EX.fxOpen())return;if(n>=e+P){if(n-nxA>8000&amp;&amp;sel.src!=&quot;idx&quot;){nxA=n;fixTail(0)}return}   // a longer hole (the page was asleep): ask for the real candles
+ const k={t:e,o:l.c,h:l.c,l:l.c,c:l.c,v:0,bv:0,ct:e+P-1,x:false,g:1};if(l.tb!=null){k.tb=0;k.n=0}feed(k);if(sel.src!=&quot;idx&quot;){nxA=n;fixTail(1500)}}
+let nxA=0;setInterval(nextC,250);clkAsk();setInterval(clkAsk,6e5);document.addEventListener(&quot;visibilitychange&quot;,()=>{if(!document.hidden)clkAsk()});
 // a new price from an exchange's live stream: move the close of the forming candle (and open the next candle when the time has come)
 function livePrice(p,ts,pxo){const K=rawK(),L=K.length;if(!L||MS.rpOn||!(p>0))return;const last=K[L-1];if(Math.abs(p/last.c-1)>.2)return;lpAt=Date.now();lpP=p;
  const P=TFMS[sel.tf],dl=pxo?0:2500;   // an exchange with candle messages opens the next candle itself: wait a moment for that first
  if(sel.tf!=&quot;1M&quot;&amp;&amp;P&amp;&amp;ts>=last.t+P+dl){const one=ts<last.t+2*P+dl;if(one)feed({t:last.t+P,o:p,h:p,l:p,c:p,v:0,bv:0,ct:last.t+2*P-1,x:false});fixTail(one?1500:0);return}
- if(p==last.c)return;const k=Object.assign({},last);k.c=p;if(p>k.h)k.h=p;if(p<k.l)k.l=p;feed(k)}
+ if(p==last.c)return;const k=Object.assign({},last);if(k.g){delete k.g;k.o=k.h=k.l=p}k.c=p;if(p>k.h)k.h=p;if(p<k.l)k.l=p;feed(k)}
 function fixTail(ms){const key=liveKey,src=sel.src,sym=sel.sym,tf=sel.tf;clearTimeout(fxT);fxT=setTimeout(async()=>{try{const a=await getK(src,sym,tf,4);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}},ms)}   // after a candle was opened by a price: ask the exchange for the exact numbers
 // ---------- the coin list ----------
 const LC=ST(&quot;c.ls2&quot;,{});let LIST={spot:(LC.spot&amp;&amp;LC.spot.v)||[],fut:(LC.fut&amp;&amp;LC.fut.v)||[],idx:IDX.syms};for(const s of EX.SRCS)if(!LIST[s])LIST[s]=[];
@@ -12101,7 +12112,7 @@ $(&quot;gdt&quot;).max=(d=>d.getFullYear()+&quot;-&quot;+two(d.getMonth()+1)+&qu
 $(&quot;gdt&quot;).addEventListener(&quot;change&quot;,e=>{const v=e.target.value;if(!/^\d{4}-\d\d-\d\d$/.test(v))return;const t=new Date(v+&quot;T00:00:00&quot;).getTime();if(t>0)goDate(t)});
 $(&quot;gdt&quot;).addEventListener(&quot;keydown&quot;,e=>e.stopPropagation());
 // the time left on the candle: repaint once a second
-setInterval(()=>{if(K.length&amp;&amp;!document.hidden&amp;&amp;!K[K.length-1].x)paint()},1000);
+setInterval(()=>{if(K.length&amp;&amp;!document.hidden&amp;&amp;K[K.length-1].ct>=xnow()-1500)paint()},1000);
 
 $(&quot;al_sn&quot;).onclick=()=>{AV.put({snd:!AV.get().snd});alRender()};$(&quot;al_vo&quot;).onclick=()=>{const v=!AV.get().voc;AV.put({voc:v});if(!v)AV.hush();alRender()};$(&quot;al_vt&quot;).onclick=()=>{const o=AV.get();if(!o.snd&amp;&amp;!o.voc)toast(&quot;Voice and tone are both off.&quot;);else AV.test()};
 $(&quot;al_br&quot;).addEventListener(&quot;change&quot;,async e=>{const m=await AL.setBrowser(e.target.checked);if(m)toast(m,8000);alRender()});
