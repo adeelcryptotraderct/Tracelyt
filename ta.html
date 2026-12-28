@@ -143,7 +143,7 @@ body.zen #zb{display:none}
 .crow.sub{padding-left:10px}
 .crow label{color:var(--tx)}
 #sm{width:auto;min-width:210px}
-#ip{width:360px}#alp{width:390px}
+#alp{width:390px}
 .alt{display:flex;gap:16px;border-bottom:1px solid var(--line);margin:8px 0 4px}.alt button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:6px 0;cursor:pointer}.alt button.on{color:var(--tx);border-color:var(--ac)}
 .alv{display:flex;gap:8px;align-items:center;margin-top:10px}.swb{flex:1;display:flex;align-items:center;gap:8px;background:none;border:1px solid var(--line);border-radius:9px;color:var(--mut);padding:7px 10px;cursor:pointer;white-space:nowrap}.swb b{margin-left:auto;font-weight:600}.swb i{width:28px;height:16px;border-radius:9px;background:#39456d;position:relative;flex:none;transition:background .15s}.swb i::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s}.swb.on{color:var(--tx)}.swb.on i{background:#2fd18b}.swb.on i::after{left:14px}
 .al1{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.al1>i{width:8px;height:8px;border-radius:50%;background:#2fd18b;flex:none;margin-top:6px}.al1.off>i{background:#6b769b}.al1.off .t{color:var(--mut)}
@@ -168,6 +168,48 @@ select{background:#0a0f1e;border:1px solid var(--line);border-radius:8px;padding
 .irow .eye.on{color:#ffd2a8;border-color:#ff8a2a77}
 #sm button{display:block;width:100%;text-align:left;margin:3px 0}
 @media(max-width:760px){.pop{right:8px;left:8px;width:auto}}
+/* the Indicators window */
+#ip{position:fixed;inset:0;margin:auto;width:min(900px,calc(100vw - 32px));height:min(640px,calc(100dvh - 40px));max-height:none;padding:0;overflow:hidden;border-radius:14px;border-color:var(--line2,#27345f);background:#0d1429;box-shadow:0 24px 60px #000c;z-index:60}
+#ipz{display:none;position:fixed;inset:0;z-index:59;background:#04070fa8}#ip.on+#ipz{display:block}html:not(.noanim) #ip.on+#ipz{animation:ipz .18s}@keyframes ipz{from{opacity:0}}
+.ipfl{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--ac);box-shadow:0 0 14px 3px #ff8a2a99;pointer-events:none;z-index:3}
+#ip.on{display:grid;grid-template-columns:196px minmax(0,1fr)}
+html:not(.noanim) #ip.on{animation:ipin .2s cubic-bezier(.2,.8,.3,1)}@keyframes ipin{from{opacity:0;transform:translateY(10px) scale(.985)}}
+#ip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#ip :focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+#ipc{background:#0a1022;border-right:1px solid var(--line);padding:16px 10px;overflow-y:auto}#ipc .h{display:block;font-size:16px;padding:0 10px 12px}
+#ipc .cats{position:relative;display:flex;flex-direction:column;gap:2px}
+#ipc [data-cat]{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;border-radius:8px;color:var(--mut);padding:9px 10px;font-size:13px;text-align:left;cursor:pointer;white-space:nowrap;transition:color .15s}
+#ipc [data-cat]:hover{color:var(--tx)}#ipc [data-cat].on{color:#fff}#ipc [data-cat] i{font-style:normal;font-size:11.5px;font-variant-numeric:tabular-nums;opacity:.75}
+#ippl{position:absolute;left:0;top:0;border-radius:8px;background:linear-gradient(90deg,#ff8a2a33,#ff8a2a14);box-shadow:inset 2px 0 0 var(--ac);transition:transform .24s cubic-bezier(.3,.9,.3,1),width .24s,height .24s,opacity .15s}
+#ipc i.bump{animation:ipbump .45s}@keyframes ipbump{35%{transform:scale(1.55);color:var(--ac);opacity:1}}
+#ipw{display:flex;flex-direction:column;min-width:0;min-height:0}
+.ipt{display:flex;gap:10px;padding:14px 16px 10px}.ipt label{flex:1;display:flex;align-items:center;gap:8px;border:1px solid var(--line2,#27345f);border-radius:9px;background:#0a1022;padding:0 11px;color:var(--mut);transition:border-color .15s}.ipt label:focus-within{border-color:var(--ac)}
+#ip #ipq{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);height:38px;font-size:14px;padding:0;box-shadow:none}
+#ipx{width:40px;border:1px solid var(--line2,#27345f);border-radius:9px;background:none;color:var(--mut);cursor:pointer;display:grid;place-items:center}#ipx:hover{color:#fff;background:#ffffff0d}
+#ipb{flex:1;min-height:0;overflow-y:auto;padding:0 16px 18px;overscroll-behavior:contain}
+.iph{font-size:12.5px;font-weight:600;color:var(--mut);padding:16px 0 7px}
+.ipsets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ipset{display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left;padding:0 0 11px;border:1px solid var(--line);border-radius:11px;background:#111a36;color:var(--tx);cursor:pointer;overflow:hidden;transition:border-color .18s,transform .18s}
+.ipset canvas{width:100%;height:104px;background:#080d1c;margin-bottom:8px;display:block}.ipset>:not(canvas){padding:0 11px}.ipset b{font-size:13.5px}.ipset small{color:var(--mut);font-size:12px;line-height:1.4}.ipset em{font-style:normal;font-size:11.5px;color:#a9b6d8;line-height:1.4;margin-top:3px}.ipset .go{margin-top:auto;padding-top:7px;color:var(--ac);font-size:12.5px;font-weight:600}
+.ipset:hover{border-color:#ff8a2a88;transform:translateY(-2px)}.ipset:active{transform:none}
+.ipr{content-visibility:auto;contain-intrinsic-size:auto 56px;display:grid;grid-template-columns:28px 92px minmax(0,1fr) auto auto;align-items:center;gap:0 10px;padding:6px 8px 6px 2px;border-radius:9px;transition:background-color .12s}
+.ipr:hover,.ipr.open{background:#ffffff0a}
+.ipr>canvas,.ipp{width:92px;height:44px;border-radius:7px;background:#080d1c;display:block}.ipp{display:grid;place-items:center;color:var(--ac);font-weight:700}
+.ipf{background:none;border:0;padding:5px;color:#56648f;cursor:pointer;display:grid;border-radius:6px}.ipf:hover{color:var(--tx)}.ipf.on{color:#ffc53d}.ipf.on svg{fill:currentColor!important}html:not(.noanim) .ipf.on svg{animation:ipstar .35s}@keyframes ipstar{40%{transform:scale(1.4) rotate(-14deg)}}
+.ipn{background:none;border:0;color:var(--tx);text-align:left;cursor:pointer;padding:3px 0;min-width:0;border-radius:6px}.ipn b{display:block;font-size:13.5px;font-weight:600}.ipn small{display:block;color:var(--mut);font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ipr.open .ipn small{opacity:0}
+.ipon{font-size:11.5px;color:var(--up);white-space:nowrap}
+.ipad{display:flex;align-items:center;justify-content:center;gap:6px;min-width:80px;height:32px;border:1px solid var(--line2,#27345f);border-radius:8px;background:#ffffff0a;color:var(--tx);font-weight:600;font-size:12.5px;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}.ipad i{font-style:normal}.ipr:hover .ipad{border-color:#ff8a2a80}.ipad:hover{background:var(--ac);color:#150a00}.ipad.ok{background:var(--up)!important;border-color:var(--up)!important;color:#04130c}html:not(.noanim) .ipad.ok i{animation:ipbump2 .35s}@keyframes ipbump2{0%{transform:scale(.2)}60%{transform:scale(1.4)}}
+.ipm{grid-column:1/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s cubic-bezier(.3,.9,.3,1)}.ipm>div{overflow:hidden;min-height:0;padding:0 6px 0 38px}.ipr.open .ipm{grid-template-rows:1fr}.ipm canvas{width:100%;height:150px;border-radius:9px;background:#080d1c;display:block;margin:8px 0 10px}.ipm p{margin:0 0 8px;font-size:13px;line-height:1.5}.ipm .s{display:flex;flex-wrap:wrap;gap:6px}.ipm .s span{font-size:11.5px;color:#a9b6d8;border:1px solid var(--line);border-radius:6px;padding:2px 7px}.ipm .h{color:var(--mut);font-size:12px}
+.ipe,.ipno{padding:6px 2px;color:var(--mut);font-size:13px}#ip #ipl{font-size:13px}#ip #ipl input[type=number],#ip #ipl select{background:#0a1022;color:var(--tx);border:1px solid var(--line2,#27345f);border-radius:7px;padding:5px 7px}
+.in{animation:iprow .26s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:var(--d,0ms)}@keyframes iprow{from{opacity:0;transform:translateY(7px)}}
+html.noanim #ip *,html.noanim #ip{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#ip,#ip *{animation:none!important;transition:none!important}}
+@media(max-width:760px){#ip{inset:0;left:0;right:0;width:100%;height:100dvh;border:0;border-radius:0}#ip.on{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+#ipc{border-right:0;border-bottom:1px solid var(--line);padding:12px 0 8px;overflow:hidden}#ipc .h{padding:0 14px 8px}#ipc .cats{flex-direction:row;overflow-x:auto;padding:0 10px;scrollbar-width:none}#ippl{box-shadow:inset 0 -2px 0 var(--ac)}#ipc [data-cat]{padding:10px 11px;flex:none}
+.ipt{padding:10px 12px 8px}#ip #ipq{font-size:16px;height:42px}#ipx{width:44px}#ipb{padding:0 12px 24px}
+.ipsets{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px;padding:0 12px 4px;scrollbar-width:none}.ipset{flex:0 0 220px;scroll-snap-align:center}
+.ipr{grid-template-columns:32px 70px minmax(0,1fr) auto;gap:0 8px;padding:7px 0}.ipr>canvas,.ipp{width:70px;height:42px}.ipon{display:none}.ipr.has .ipn b::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--up);margin-left:6px;vertical-align:middle}.ipad{min-width:44px;width:44px;height:40px}.ipad span{display:none}.ipm>div{padding:0 2px}.ipn small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
+
 @media(max-width:760px){
  #main{flex-direction:column}
  #tools{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--line);padding:6px 8px;overflow-x:auto;overflow-y:hidden}
@@ -537,13 +579,12 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
    <div class="opts" style="margin-top:6px"><button class="chip" id="al_test">Send test</button><label class="chip" style="cursor:pointer"><input type="checkbox" id="al_br"> Browser message</label></div>
    <p class="mut" style="margin:10px 0 0;font-size:12px">The topic is the same one you use for the alerts on the Binance Spot page, and it is filled in if you already set it up there. The price is checked about every 5 seconds, and only while Tracelyt is open in a browser tab (it may be in the background). A very short spike between two checks can be missed.</p>
   </div>
-  <div class="pop" id="ip">
-   <div class="ph"><b>Indicators</b><button class="chip" id="ipx">Close</button></div>
-   <p class="mut" style="margin:8px 0 2px">Nothing is added for you. Add only what you want. These are lines and numbers worked out from the candles, not signals.</p>
-   <input type="text" id="ipq" placeholder="Search, for example: RSI, volume profile, sessions" autocomplete="off" spellcheck="false" aria-label="Search indicators" style="width:100%;margin:6px 0 2px">
-   <div class="opts" id="ipa"></div>
-   <div class="sec">On this chart</div><div id="ipl"></div>
+  <div class="pop" id="ip" role="dialog" aria-label="Indicators">
+   <div id="ipc"><b class="h">Indicators</b><div class="cats"><span id="ippl"></span><button data-cat="all">All<i></i></button><button data-cat="fav">Favourites<i></i></button><button data-cat="on">On this chart<i></i></button><button data-cat="of">Orderflow<i></i></button><button data-cat="agg">All exchanges<i></i></button><button data-cat="ov">On the price<i></i></button><button data-cat="vol">Volume<i></i></button><button data-cat="sub">Below the chart<i></i></button><button data-cat="pine">My scripts<i></i></button></div></div>
+   <div id="ipw"><div class="ipt"><label><svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.200"/><path d="M13 13l4 4"/></svg><input type="text" id="ipq" placeholder="Search: RSI, volume profile, sessions" autocomplete="off" spellcheck="false" aria-label="Search indicators"></label><button id="ipx" title="Close" aria-label="Close"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+   <div id="ipb"><div id="ipa"></div><div class="iph" id="ipls">On this chart</div><div id="ipl"></div></div></div>
   </div>
+  <div id="ipz"></div>
   <div class="pop" id="sm"><button class="chip" data-sh="save">Save picture (PNG)</button><button class="chip" data-sh="copy">Copy picture</button></div>
   <div class="pop" id="ap">
    <div class="ph"><b>Chart look</b><button class="chip" id="apx">Close</button></div>
@@ -682,7 +723,7 @@ const frr=(c,x,y,w,h,rd)=>{const l=snx(x),t=sny(y);let r=snx(x+w),b=sny(y+h);if(
 function candW(bw,P){let w;if(bw>=2.5&&bw<=4)w=Math.floor(3*P);else{const co=1-.2*Math.atan(Math.max(4,bw)-4)/1.5708;w=Math.min(Math.floor(bw*co*P),Math.floor(bw*P))}
  w=Math.max(Math.floor(P)||1,w);if(w>2&&w%2==0)w--;return w}
 function fitView(){const L=K.length;V.n=Math.min(130,Math.max(30,L));V.vr=L-1+UI.rb;V.man=null}
-function clampView(){const L=K.length;V.n=Math.max(20,Math.min(V.n,Math.max(40,L+60),6000));V.vr=Math.max(Math.min(V.n*.4,L-1),Math.min(V.vr,L-1+V.n*.5))}
+function clampView(){const L=K.length;V.n=Math.max(window.OF&&OF.on()?3:20,Math.min(V.n,Math.max(40,L+60),6000));V.vr=Math.max(Math.min(V.n*.4,L-1),Math.min(V.vr,L-1+V.n*.5))}
 
 function niceTicks(lo,hi,n){const r=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(r))),f=r/m,s=(f<1.5?1:f<3?2:f<7?5:10)*m,o=[];if(!(s>0)||!isFinite(s)){o.step=1;return o}for(let v=Math.ceil(lo/s)*s,i=0;v<=hi&&i<60;v+=s,i++)o.push(v);o.step=s;return o}
 // ticks for a log scale: 1, 2, 5 of every power of ten (more of them when the range is small)
@@ -1192,6 +1233,8 @@ function calc(){const n=K.length;if(!n){R={};ck="";return}
    default:r=T[d.t].pine||T[d.t].agg||T[d.t].liq||T[d.t].bars||T[d.t].of?null:T[d.t].ofs?calcOf(d):calc2(d,H,Lw,C,Vb)}
   if(r)R[d.id]=r}}
 
+// the numbers of an indicator that is not on the chart, for its small picture in the Indicators window. k: the candles
+function prev(t,k){const L0=L,R0=R,c0=ck,K0=K;try{K=k;ck="";L=[{id:"pv",t,on:true,p:T[t].p.slice(),c:T[t].c.slice()}];calc();return R.pv||null}finally{L=L0;R=R0;ck=c0;K=K0}}
 // orderflow numbers of one candle: Binance gives with every candle how much of it was bought by takers, and how many trades it had
 function calcOf(d){const t=d.t,n=K.length,g=f=>K.map(k=>k.tb==null?NaN:f(k));if(t=="fund")return{L:[],h:OF.onK("fund")};if(t=="lsr")return{L:[OF.onK("lsg"),OF.onK("lst")]};
  if(t=="vd")return{L:[],h:g(k=>2*k.tb-k.bv)};if(t=="trd")return{L:[],h:g(k=>k.n)};if(t=="ats")return{L:[g(k=>k.n?k.bv/k.n:NaN)]};
@@ -1317,7 +1360,7 @@ function setL(id,k,v){const d=get(id);if(!d||!T[d.t].liq)return;if(k=="m"&&(v==1
 function setU(id,u){const d=get(id);if(!d||!T[d.t].agg)return;if(u=="usd")d.u="usd";else delete d.u;save();ck="";cb()}
 function setS(id,k,v){const d=get(id);if(!d)return;if(k=="s"){if(v&&v!="c")d.s=v;else delete d.s}else if(v)d.itf=v;else delete d.itf;const m=norm(d);if(!m.s)delete d.s;if(!m.itf)delete d.itf;save();ck="";cb()}
 function setC(id,i,v){const d=get(id);if(!d||!HEXC.test(v))return;d.c[i]=v;save();cb()}
-return{T,GN,SRC,hasSrc,hasTf,htUse,setS,setL,scripts,setIn,setNm,setPs,label,list:()=>L,subs,subsAll,hasVol,volInd,volCols,aggCols,setX,setU,setH,resetH,persist:save,raw:(id,i)=>{calc();const r=R[id];return r?(r.L.length?r.L:[r.h||[]]).map(a=>a[i]===a[i]?a[i]:null):null},rawAll:id=>{calc();return R[id]},search:q=>{q=q.trim().toLowerCase();return Object.keys(T).filter(t=>!q||(T[t].n+" "+(T[t].f||"")+" "+t).toLowerCase().includes(q))},any:()=>L.some(x=>x.on&&!T[x.t].vol)||L.some(x=>x.on&&T[x.t].vol),drawMain,drawSub,drawVol,text,rows,add,remove,toggle,setP,setC,lim,setAll:a=>{setAll(a);save();cb()},on:f=>{cb=f}}})();
+return{prev,T,GN,SRC,hasSrc,hasTf,htUse,setS,setL,scripts,setIn,setNm,setPs,label,list:()=>L,subs,subsAll,hasVol,volInd,volCols,aggCols,setX,setU,setH,resetH,persist:save,raw:(id,i)=>{calc();const r=R[id];return r?(r.L.length?r.L:[r.h||[]]).map(a=>a[i]===a[i]?a[i]:null):null},rawAll:id=>{calc();return R[id]},search:q=>{q=q.trim().toLowerCase();return Object.keys(T).filter(t=>!q||(T[t].n+" "+(T[t].f||"")+" "+t).toLowerCase().includes(q))},any:()=>L.some(x=>x.on&&!T[x.t].vol)||L.some(x=>x.on&&T[x.t].vol),drawMain,drawSub,drawVol,text,rows,add,remove,toggle,setP,setC,lim,setAll:a=>{setAll(a);save();cb()},on:f=>{cb=f}}})();
 </script>
 <script>// Tracelyt Technical Analysis: more drawing tools. Each tool is a short description: how many points it has, how it is drawn and where a click counts as a hit.
 // chart-draw.js (DR) places the points, keeps them, moves them, saves them and calls draw() here. A point is {t: time, p: price}.
@@ -5106,7 +5149,7 @@ function liveGo(){const k=SK;LV.k=k;let w;try{w=new WebSocket(sel.src=="fut"?"ws
 let lpT=0;function put(t,p,q,buy){if(!(p>0&&q>0))return;const s=Math.floor(t/1e3)*1e3,x=LV.x,l=x[x.length-1];LV.n++;if(l&&l[0]===s){if(p>l[1])l[1]=p;if(p<l[2])l[2]=p;l[3]+=q;if(buy)l[4]+=q}else if(!l||s>l[0]){x.push([s,p,p,q,buy?q:0]);if(x.length>30000){x.splice(0,5000);LV.from=x[0][0]+6e4}}else{const o=x[lb(x,s)];if(o&&o[0]===s){o[3]+=q;if(buy)o[4]+=q}}
  if(!lpT)lpT=setTimeout(()=>{lpT=0;paint()},250)}
 const fine=()=>has("fp")||has("bub");
-function sync(){reset();const on=!!((fine()||tapeOn())&&mkt()&&K.length&&!MS.msg&&!MS.rpOn);if(!on){if(LV.k)liveStop();return}if(LV.k!==SK){liveStop();liveGo()}}
+function sync(){reset();if(tapeOn()&&TP.k!==SK){tape();return}const on=!!((fine()||tapeOn())&&mkt()&&K.length&&!MS.msg&&!MS.rpOn);if(!on){if(LV.k)liveStop();return}if(LV.k!==SK){liveStop();liveGo()}}
 setInterval(()=>{try{sync()}catch(e){console.error(e)}},1000);
 // ---------- price rows
 const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return+((m<=1.001?1:m<=2.001?2:m<=2.501?2.5:m<=5.001?5:10)*p).toPrecision(3)};
@@ -5152,7 +5195,7 @@ function fp(c,i0,i1,bw){const d=has("fp");fpS="";if(!d||isBrick(AP.ct))return fa
  // stacked imbalances: a zone to the right until the price comes back to it
  for(const[i,l,h,s]of zs){let j=i+1;while(j<K.length&&!(s>0?K[j].l<=h:K[j].h>=l))j++;const x0=gx(i)+hb,x1=j<K.length?gx(j)-hb:G.pw;if(x1<=x0+1||x1<0)continue;const y=Math.min(gy(l),gy(h));c.fillStyle=hexA(s>0?up:dn,.13);c.fillRect(x0,y,x1-x0,Math.abs(gy(l)-gy(h)));c.strokeStyle=hexA(s>0?up:dn,.5);c.lineWidth=U;c.strokeRect(x0,y,x1-x0,Math.abs(gy(l)-gy(h)))}
  return true}
-function zoomIn(){if(!K.length||!G.pw)return;const n=Math.max(4,Math.round(G.pw/(G.pw<600?78:100)));if(V.n>G.pw/44)goView(n,K.length-1+Math.max(.6,n*.06))}
+function zoomIn(){if(!K.length||!G.pw)return;const n=Math.max(4,Math.round(G.pw/(G.pw<600?66:100)));if(V.n>G.pw/44)goView(n,K.length-1+Math.max(1.1,n*.08))}
 // ---------- the largest volumes on the screen, as bubbles
 let BB={k:"",at:0,a:[]};
 function bubbles(c,d,i0,i1){if(!mkt()||isBrick(AP.ct))return;reset();const a=Math.max(0,i0),b=Math.min(K.length-1,i1);if(b<a)return;const st=step(a,b);bbS=want(st,K[a].t,endOf(b))?"loading":"";
@@ -5227,8 +5270,117 @@ function tpDraw(){const l=document.getElementById("tpl");if(!l||!tapeOn())return
  l.innerHTML=a.map(x=>`<div class="tpw ${x.buy?"b":"s"}" style="--w:${Math.round(Math.sqrt(x.v/mx)*100)}%"><span>${t(x.t)}</span><span>${nf(x.p)}</span><span>${sh(x.q)}</span><span>$${sh(x.v)}</span></div>`).join("")||`<p class="mut" style="padding:10px 12px">No trade of this size yet. Waiting…</p>`;
  const s=document.getElementById("tps"),n=TP.b+TP.s;s.innerHTML=n?`<b class="pos">$${sh(TP.b)}</b> bought · <b class="neg">$${sh(TP.s)}</b> sold`:"";s.title="All trades since this list was opened ("+t(TP.t0)+")"}
 const val=d=>d.t=="fp"?fpS:d.t=="bub"?mkt()?bbS:why():"";
-return{tape,fp,back,front,table,onK,why,mkt,val,zoomIn,sync,sh,ver:()=>fv,_:()=>({S,LV,cells,TP:()=>TP,tpAdd,BB,Q,FD,step,want,each,cell,put,rowStep,prof,tpoOf,groups,area,stV,RS,small})}})();
+return{on:()=>!!has("fp"),tape,fp,back,front,table,onK,why,mkt,val,zoomIn,sync,sh,ver:()=>fv,_:()=>({S,LV,cells,TP:()=>TP,tpAdd,BB,Q,FD,step,want,each,cell,put,rowStep,prof,tpoOf,groups,area,stV,RS,small})}})();
 window.OF=OF;
+</script>
+<script>// ================= The Indicators window: groups, ready-made sets, and a small living picture of every indicator =================
+// The pictures are not stock images: they are worked out from the candles of the coin that is open. Only what cannot be worked out
+// without asking an exchange (many exchanges added up, liquidations, funding) is a drawing. Nothing is asked for this window.
+const IPD={ma:"The average price of the last candles, every candle counts the same.",ema:"An average that follows the newest candles faster.",wma:"An average in which newer candles count more, step by step.",hma:"A very fast average with little delay.",bb:"An average with two bands: they get wide when the price moves a lot.",kc:"Bands around an average, as wide as the usual size of a candle.",dc:"The highest high and the lowest low of the last candles.",vwap:"The average price of the day, weighted by volume.",st:"One line that changes side when the trend turns.",psar:"Dots that follow the price and jump over when it turns.",ichi:"Five lines and a cloud: trend, support and resistance in one.",smma:"A slow, calm average.",dema:"An EMA with less delay.",tema:"An EMA with even less delay.",vwma:"An average in which candles with more volume count more.",kama:"An average that goes slow in a range and fast in a trend.",lsma:"The end of a straight line fitted through the last candles.",rib:"Four EMAs together: spread out means trend, tangled means range.",env:"Two lines at a fixed percent from the average.",vwb:"VWAP with bands that show how far the price is stretched.",chx:"A stop line that trails behind the highs or the lows.",zz:"Only the important swings, without the noise between them.",frac:"Marks every small high and low that both sides confirm.",pivp:"The classic levels P, R1 to R3 and S1 to S3.",pdhl:"High and low of yesterday and of last week.",sess:"Boxes for the Tokyo, London and New York hours.",vpvr:"At which prices the most volume was traded, for what you see.",liq:"Where liquidations of longs and shorts are waiting, from many exchanges.",vol:"How much was traded in every candle.",volma:"The average of the volume.",rsi:"0 to 100: how strong the last ups were against the downs.",macd:"The distance between two averages, and how it changes.",stoch:"Where the close is inside the range of the last candles.",atr:"The usual size of a candle. Handy for a stop.",obv:"Volume added on up candles and taken off on down candles.",adx:"How strong a trend is, and who is leading it.",cci:"How far the price is from its usual place.",wpr:"Where the close is under the highest high.",mfi:"An RSI that also counts volume.",roc:"How many percent the price moved in some candles.",srsi:"The RSI measured by its own range: faster signals.",rsim:"RSI together with its average.",rdiv:"Marks where price and RSI go different ways.",sqz:"Shows when the market gets quiet, and the push that follows.",wt:"Two waves that show stretched moves and turns.",ao:"A fast against a slow average of the middle prices.",aroon:"How long ago the last high and the last low were.",cmf:"Whether closes are near the high or the low, with volume.",cho:"The speed of accumulation and distribution.",adl:"Money flow added up, candle after candle.",efi:"Price change times volume: the power behind a move.",mom:"The price now minus the price some candles ago.",ppo:"MACD in percent, so coins can be compared.",tsi:"A smooth momentum line with a signal line.",uo:"Momentum of three lengths in one line.",trix:"The change of an average that was smoothed three times.",dpo:"The price without its trend: shows the cycles.",fish:"Makes turns in the price sharp and easy to see.",vtx:"Two lines: which direction has the power.",bbp:"How far the candle is above or below its average.",pctb:"Where the price is between the Bollinger Bands.",bbw:"How wide the Bollinger Bands are. Very narrow: a move may come.",chop:"High: sideways. Low: trending.",sd:"How far prices spread around their average.",hv:"How much the price moves in a year at this pace, in percent.",rvol:"Volume against its own average. 2 means twice as much.",fp:"Every price inside a candle: how much was sold and how much was bought.",bub:"The moments with the most volume on the screen, as bubbles.",svp:"The volume at every price, a new profile for each day.",tpo:"How long the price stayed at every level, in letters.",bst:"A table under the chart: volume, delta, CVD and trades of each candle.",vd:"Bought minus sold volume of every candle.",cvd:"Bought minus sold, added up. Compare its direction with the price.",trd:"How many trades each candle had.",ats:"The size of a usual trade. A jump can mean large players.",fund:"What longs pay shorts, or the other way round.",lsr:"How many accounts are long for each one that is short.",aspv:"The spot volume of all exchanges in one chart.",ascvd:"Bought minus sold on the spot markets of all exchanges.",afcvd:"Bought minus sold on the futures markets of all exchanges.",aoi:"How many contracts are open. Rising: new money comes in."};
+const IPS=[{k:"ctl",n:"Buyers or sellers?",d:"The largest trades and who was more aggressive, candle by candle.",t:["bub","vd","cvd"]},{k:"stp",n:"Where stops are waiting",d:"Liquidation levels, open positions and what they pay.",t:["liq","aoi","fund"]},{k:"trd",n:"Follow the trend",d:"Direction, a line to trail behind it, and its strength.",t:["rib","st","adx"]},{k:"lvl",n:"Levels of the day",d:"Yesterday's high and low, the volume of each day and VWAP.",t:["pdhl","svp","vwap"]}];
+const IPC=[["all","All"],["fav","Favourites"],["on","On this chart"],["of","Orderflow"],["agg","All exchanges"],["ov","On the price"],["vol","Volume"],["sub","Below the chart"],["pine","My scripts"]];
+let ipCat="all",ipFav=ST("c.ipf",[]);if(!Array.isArray(ipFav))ipFav=[];
+const IPV=(()=>{
+"use strict";
+let key="",KK=[],RR={};
+const calm=()=>document.documentElement.classList.contains("noanim")||matchMedia("(prefers-reduced-motion:reduce)").matches;
+// without a chart (still loading): a made-up walk, so that the window is never empty
+function walk(){const o=[];let p=100,s=7;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<360;i++){const c=p+(r()-.49)*1.6+Math.sin(i/17)*.35,v=40+r()*60;o.push({t:Date.now()-(360-i)*9e5,o:p,c,h:Math.max(p,c)+r()*.7,l:Math.min(p,c)-r()*.7,v:v*c,bv:v,tb:v*(c>p?.6:.4),n:Math.round(v*3),ct:0,x:true});p=c}return o}
+function data(){const k=K.length>60?sel.src+sel.sym+MS.tf+K.length+K[K.length-1].t:"w";if(k!==key){key=k;RR={};KK=k=="w"?walk():K.slice(-360)}return KK}
+const NO=new Set(["liq","aspv","ascvd","afcvd","aoi","fund","lsr","fp","bub","svp","tpo","bst","vol","vpvr"]);
+function res(t){data();if(NO.has(t))return null;if(!(t in RR)){try{RR[t]=IND.prev(t,KK)}catch(e){RR[t]=null}}return RR[t]}
+const ok=v=>v===v&&v!=null&&isFinite(v);
+// one picture: candles with what belongs on the price, and a strip for everything that has its own chart. p: how much of it is drawn (0 to 1)
+// off: how many candles back in time (with a part of a candle), M: remembers the scale, so that it glides while the picture is moving
+function scene(cv,ts,p,n,off,M){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const q=Math.min(2,devicePixelRatio||1);if(cv.width!=Math.round(w*q)||cv.height!=Math.round(h*q)){cv.width=Math.round(w*q);cv.height=Math.round(h*q)}
+ const c=cv.getContext("2d");c.setTransform(q,0,0,q,0,0);c.clearRect(0,0,w,h);const A=data(),of=off||0,fl=Math.floor(of),fr=of-fl,a0=Math.max(0,A.length-n-Math.ceil(of)),V=A.slice(a0,A.length-fl),T=IND.T,main=ts.filter(t=>!T[t].sub&&T[t].g!="vol"),sub=ts.filter(t=>T[t].sub||T[t].g=="vol"),pad=4,mh=main.length?sub.length?h*.58:h:0;
+ const bw=(w-pad*2)/n,X=i=>pad+(i+.5-(fr?1-fr:0))*bw,tip=pad+(w-pad*2)*p,up=AP.up,dn=AP.dn;
+ c.save();c.beginPath();c.rect(0,0,tip+(p<1?0:pad),h);c.clip();
+ RG=M?(k,lo,hi)=>{const m=M[k];if(!m)return M[k]=[lo,hi];m[0]+=(lo-m[0])*.14;m[1]+=(hi-m[1])*.14;return m}:null;
+ if(main.length){let lo=1/0,hi=-1/0;for(const k of V){lo=Math.min(lo,k.l);hi=Math.max(hi,k.h)}if(RG)[lo,hi]=RG("m",lo,hi);const Y=v=>pad+(hi-v)/(hi-lo||1)*(mh-pad*2);under(c,main,V,X,Y,bw,lo,hi,w,mh);
+  if(!main.includes("fp"))V.forEach((k,i)=>{const g=k.c>=k.o;c.fillStyle=hexA(g?up:dn,main.some(t=>["ma","ema"].includes(t)||1)&&n<50?.75:.8);c.fillRect(X(i)-.5,Y(k.h),1,Math.max(1,Y(k.l)-Y(k.h)));const b=Math.max(1,bw*.62);c.fillRect(X(i)-b/2,Math.min(Y(k.o),Y(k.c)),b,Math.max(1,Math.abs(Y(k.o)-Y(k.c))))});
+  for(const t of main){over(c,t,res(t),V,a0,X,Y,bw,w,mh)}}
+ sub.forEach((t,j)=>{const sh=(h-mh)/sub.length,y0=mh+j*sh;if(mh||j){c.fillStyle=hexA("#8b97b8",.22);c.fillRect(0,y0,w,.75)}strip(c,t,V,a0,X,bw,y0+2,sh-4,w)});
+ c.restore();
+ if(p>0&&p<1){c.fillStyle=hexA("#ff8a2a",.75);c.fillRect(tip-.75,2,1.5,h-4)}}
+function poly(c,a,a0,n,X,Y,col,lw){c.beginPath();let pen=0;for(let i=0;i<n;i++){const v=a[a0+i];if(!ok(v)){pen=0;continue}pen?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v));pen=1}c.strokeStyle=col;c.lineWidth=lw;c.lineJoin="round";c.stroke()}
+function rows(V,lo,hi,n){const s=new Float64Array(n),b=new Float64Array(n),st=(hi-lo)/n||1;for(const k of V){const x=Math.max(0,Math.floor((k.l-lo)/st)),y=Math.min(n-1,Math.floor((k.h-lo)/st)),v=k.bv||0,B=k.tb!=null?k.tb:k.c>=k.o?v*.6:v*.4;for(let q=x;q<=y;q++){b[q]+=B/(y-x+1);s[q]+=(v-B)/(y-x+1)}}let mx=0;for(let q=0;q<n;q++)mx=Math.max(mx,s[q]+b[q]);return{s,b,st,mx:mx||1}}
+const HEAT=["#1b2a6b","#1f6f8b","#2fa36b","#ffd166","#ff6b35"];
+function under(c,ts,V,X,Y,bw,lo,hi,w,h){const up=AP.up,dn=AP.dn;
+ if(ts.includes("liq")){const L=[];const R=(i,k)=>{const s=Math.sin(i*12.9898+k*78.233)*43758.5453;return s-Math.floor(s)};for(let i=0;i<14;i++)L.push([lo+(hi-lo)*(i+.5)/14,R(i,1),Math.floor(R(i,2)*V.length*.5)]);for(const[y,s,a]of L){let e=a;while(e<V.length&&!(e>a+2&&V[e].l<=y&&V[e].h>=y))e++;c.fillStyle=hexA(HEAT[Math.min(4,Math.floor(s*5))],.3+.5*s);c.fillRect(X(a)-bw/2,Y(y)-h/34,X(e-1)-X(a)+bw,h/17)}}
+ if(ts.includes("svp")){const m=Math.floor(V.length/2);for(const[a,b]of[[0,m],[m,V.length]]){const P=rows(V.slice(a,b),lo,hi,18),W=(b-a)*bw*.6;let pc=0;for(let q=0;q<18;q++){const t=P.b[q]+P.s[q];if(t>P.b[pc]+P.s[pc])pc=q;const y=Y(lo+(q+1)*P.st),hh=Math.max(1,Y(lo+q*P.st)-y-.6),x=X(a)-bw/2,u=W*P.b[q]/P.mx,z=W*P.s[q]/P.mx;c.fillStyle=hexA(up,.45);c.fillRect(x,y,u,hh);c.fillStyle=hexA(dn,.45);c.fillRect(x+u,y,z,hh)}c.fillStyle="#ffd166";c.fillRect(X(a)-bw/2,Y(lo+(pc+.5)*P.st)-.6,(b-a)*bw,1.2)}}
+ if(ts.includes("tpo")){const n=Math.max(8,Math.min(14,Math.floor(h/5))),st=(hi-lo)/n,cw=Math.max(3,h/n),br=Math.max(2,Math.floor(V.length/9));const R=Array.from({length:n},(_,q)=>{let k=0;for(let i=0;i<V.length;i+=br){const g=V.slice(i,i+br),l=Math.min(...g.map(x=>x.l)),H=Math.max(...g.map(x=>x.h));if(H>=lo+q*st&&l<lo+(q+1)*st)k++}return k}),mx=Math.max(...R),pc=R.indexOf(mx);R.forEach((k,q)=>{for(let j=0;j<k;j++){c.fillStyle=hexA(q==pc?"#ffd166":k>mx*.55?"#4cc9f0":"#7c8ab0",.55);c.fillRect(4+j*(w*.5/mx),Y(lo+(q+1)*st)+.5,w*.5/mx-1,h/n-1)}})}
+ if(ts.includes("sess")){const m=V.length/3;["#b388ff","#4cc9f0","#ff8a2a"].forEach((q,i)=>{const g=V.slice(Math.floor(i*m),Math.floor((i+1)*m)-1);if(!g.length)return;const l=Math.min(...g.map(k=>k.l)),H=Math.max(...g.map(k=>k.h));c.fillStyle=hexA(q,.2);c.strokeStyle=hexA(q,.7);c.lineWidth=.8;const a=[X(Math.floor(i*m))-bw/2,Y(H),g.length*bw,Y(l)-Y(H)];c.fillRect(...a);c.strokeRect(...a)})}}
+function over(c,t,r,V,a0,X,Y,bw,w,h){const T=IND.T[t],n=V.length,up=AP.up,dn=AP.dn,lw=h>80?1.7:1.4;
+ if(t=="fp"){const m=Math.max(3,Math.round(w/ (h>80?46:24))),W=V.slice(-m),x0=w/m;let lo=1/0,hi=-1/0;for(const k of W){lo=Math.min(lo,k.l);hi=Math.max(hi,k.h)}const N=Math.max(5,Math.floor(h/(h>80?11:7))),y=v=>3+(hi-v)/(hi-lo||1)*(h-6);W.forEach((k,i)=>{const P=rows([k],lo,hi,N);let mx=0;for(let q=0;q<N;q++)mx=Math.max(mx,P.b[q],P.s[q]);const g=Math.sin(i*7+3);for(let q=0;q<N;q++){if(!P.b[q]&&!P.s[q])continue;const z=y(lo+(q+1)*P.st),hh=y(lo+q*P.st)-z-1,s=.25+.6*Math.abs(Math.sin(i*3.1+q*1.7)),b=.25+.6*Math.abs(Math.cos(i*2.3+q*1.9+g));c.fillStyle=hexA(dn,s);c.fillRect(i*x0+2,z,x0/2-3,hh);c.fillStyle=hexA(up,b);c.fillRect(i*x0+x0/2,z,x0/2-3,hh)}});return}
+ if(t=="bub"){const a=V.map((k,i)=>[i,k.v,k]).sort((x,y)=>y[1]-x[1]).slice(0,h>80?12:6),mx=a.length?a[0][1]:1;for(const[i,v,k]of a){const g=k.tb!=null?k.tb*2>=k.bv:k.c>=k.o,q=Math.max(2,Math.sqrt(v/mx)*Math.min(13,h/5));c.beginPath();c.arc(X(i),Y((k.h+k.l)/2),q,0,6.3);c.fillStyle=hexA(g?up:dn,.4);c.fill();c.strokeStyle=g?up:dn;c.lineWidth=1;c.stroke()}return}
+ if(t=="vpvr"){let lo=1/0,hi=-1/0;for(const k of V){lo=Math.min(lo,k.l);hi=Math.max(hi,k.h)}const N=16,P=rows(V,lo,hi,N);for(let q=0;q<N;q++){const y=Y(lo+(q+1)*P.st),hh=Math.max(1,Y(lo+q*P.st)-y-.7),u=w*.42*P.b[q]/P.mx,z=w*.42*P.s[q]/P.mx;c.fillStyle=hexA(up,.55);c.fillRect(w-u,y,u,hh);c.fillStyle=hexA(dn,.55);c.fillRect(w-u-z,y,z,hh)}return}
+ if(!r)return;
+ if(t=="zz"){c.beginPath();let pen=0;for(const[i,v]of r.zz){pen?c.lineTo(X(i-a0),Y(v)):c.moveTo(X(i-a0),Y(v));pen=1}c.strokeStyle=T.c[0];c.lineWidth=lw;c.stroke();return}
+ if(t=="frac"){const s=h>80?3.5:2.4,m=(i,v,k,q)=>{if(i<0)return;const y=Y(v)+k*4;c.fillStyle=q;c.beginPath();c.moveTo(X(i),y+k*s*1.4);c.lineTo(X(i)-s,y);c.lineTo(X(i)+s,y);c.fill()};for(const i of r.up)m(i-a0,KK[i].h,-1,dn);for(const i of r.dn)m(i-a0,KK[i].l,1,up);return}
+ if(t=="psar"){const s=h>80?1.7:1.2;for(let i=0;i<n;i++){const v=r.L[0][a0+i];if(!ok(v))continue;c.fillStyle=v<V[i].c?up:dn;c.beginPath();c.arc(X(i),Y(v),s,0,6.3);c.fill()}return}
+ if(t=="bb"||t=="kc"||t=="dc"||t=="env"){c.beginPath();let f=1;for(let i=0;i<n;i++){const v=r.L[1][a0+i];if(ok(v)){f?c.moveTo(X(i),Y(v)):c.lineTo(X(i),Y(v));f=0}}for(let i=n-1;i>=0;i--){const v=r.L[2][a0+i];if(ok(v))c.lineTo(X(i),Y(v))}c.fillStyle=hexA(T.c[0],.14);c.fill()}
+ r.L.forEach((a,i)=>poly(c,a,a0,n,X,Y,t=="pivp"?T.c[i?i<4?1:2:0]:t=="pdhl"?T.c[i>>1]||T.c[0]:T.c[t=="bb"||t=="kc"||t=="dc"||t=="env"?0:t=="vwb"?i?i<3?1:2:0:Math.min(i,T.c.length-1)]||"#ffd166",lw))}
+let RG=null;const wave=(i,k)=>Math.sin(i/7+k)*.6+Math.sin(i/2.7+k*2)*.25+Math.sin(i/19)*.5;
+function strip(c,t,V,a0,X,bw,y0,h,w){const n=V.length,up=AP.up,dn=AP.dn,T=IND.T[t],b=Math.max(1,bw*.68);
+ if(t=="bst"){const R=V.map(k=>{const v=k.bv||0,d=k.tb!=null?2*k.tb-v:k.c-k.o;return[v,d,v?d/v:0,k.n||v]}),mx=[0,1,2,3].map(q=>Math.max(1e-12,...R.map(r=>Math.abs(r[q]))));R.forEach((r,i)=>{for(let q=0;q<4;q++){c.fillStyle=hexA(q==0||q==3?"#3b9bff":r[q]>=0?up:dn,.12+.75*Math.abs(r[q])/mx[q]);c.fillRect(X(i)-bw/2+.4,y0+q*h/4,Math.max(1,bw-.8),h/4-1)}});return}
+ if(t=="vol"||t=="aspv"||t=="volma"){const mx=Math.max(...V.map(k=>k.v))||1;V.forEach((k,i)=>{const z=k.v/mx*h;c.fillStyle=hexA(k.c>=k.o?up:dn,t=="volma"?.35:.8);c.fillRect(X(i)-b/2,y0+h-z,b,z)});if(t=="volma"){const r=res(t);if(r)poly(c,r.L[0],a0,n,X,v=>y0+h-v/mx*h,T.c[0],1.5)}return}
+ if(t=="ascvd"||t=="afcvd"||t=="aoi"){let s=0;const C=V.map((k,i)=>{const o=s;s+=t=="aoi"?wave(i,2)*.4+.12:t=="afcvd"?wave(i,1)*.5:(k.tb!=null?2*k.tb-k.bv:k.c-k.o);return[o,s]});let lo=1/0,hi=-1/0;for(const[o,q]of C){lo=Math.min(lo,o,q);hi=Math.max(hi,o,q)}if(RG)[lo,hi]=RG(t,lo,hi);const Y=v=>y0+(hi-v)/(hi-lo||1)*h;C.forEach(([o,q],i)=>{c.fillStyle=q>=o?up:dn;c.fillRect(X(i)-b/2,Math.min(Y(o),Y(q)),b,Math.max(1.2,Math.abs(Y(o)-Y(q))))});return}
+ let L=[],H=null;if(t=="fund")H=V.map((k,i)=>wave(Math.floor(i/4)*4,3)+.45);else if(t=="lsr")L=[V.map((k,i)=>wave(i,0)),V.map((k,i)=>wave(i,1.2)*.7+.5)];else{const r=res(t);if(!r)return;L=(r.L||[]).map(a=>a.slice(a0));H=r.h&&r.h.length?r.h.slice(a0):null}
+ let lo=1/0,hi=-1/0;for(const a of H?L.concat([H]):L)for(const v of a)if(ok(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}if(!(hi>=lo))return;if(H){lo=Math.min(lo,0);hi=Math.max(hi,0)}if(T.mm){lo=Math.min(lo,T.mm[0]);hi=Math.max(hi,T.mm[1])}if(RG)[lo,hi]=RG(t,lo,hi);const Y=v=>y0+(hi-v)/(hi-lo||1)*h;
+ for(const g of T.gl||[])if(g>lo&&g<hi){c.fillStyle=hexA("#8b97b8",.3);c.fillRect(0,Y(g),w,.75)}
+ if(H)H.forEach((v,i)=>{if(!ok(v))return;c.fillStyle=hexA(v>=0?up:dn,T.hist==3||t=="rvol"||t=="trd"?.7:.8);c.fillRect(X(i)-b/2,Math.min(Y(v),Y(0)),b,Math.max(1,Math.abs(Y(v)-Y(0))))});
+ L.forEach((a,i)=>poly(c,a,0,n,X,Y,T.c[Math.min(i,T.c.length-1)]||"#4cc9f0",1.5))}
+// ---------- movement. A picture is painted ONCE, and only uncovered from left to right: that costs almost nothing, also on a slow phone.
+// Only the one under the mouse (or the large open one) really moves: it walks through the last candles and shows how the indicator lives with the price
+const run=new Map();let raf=0,live=null;
+const opened=()=>$("ip").classList.contains("on");
+function paint1(cv){scene(cv,cv.dataset.pv.split(" "),1,+cv.dataset.n||38);cv._ok=1}
+function tick(now){raf=0;if(!opened()){run.clear();live=null;return}
+ for(const[cv,o]of run){if(!cv.isConnected){run.delete(cv);continue}if(now<o.t0)continue;if(!o.b){paint1(cv);o.b=document.createElement("canvas");o.b.width=cv.width;o.b.height=cv.height;if(!cv.width){run.delete(cv);continue}o.b.getContext("2d").drawImage(cv,0,0)}
+  const x=Math.min(1,(now-o.t0)/o.d),p=1-Math.pow(1-x,2.6),c=cv.getContext("2d"),W=cv.width,H=cv.height,w=Math.max(1,Math.round(W*p));c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.drawImage(o.b,0,0,w,H,0,0,w,H);
+  if(x>=1)run.delete(cv);else{c.globalAlpha=1-x*.6;const g=c.createLinearGradient(w-W*.16,0,w,0);g.addColorStop(0,"#ff8a2a00");g.addColorStop(1,"#ff8a2a55");c.fillStyle=g;c.fillRect(w-W*.16,0,W*.16,H);c.fillStyle="#ffb070";c.fillRect(w-2,0,2,H);c.globalAlpha=1}}
+ if(live){const o=live,cv=o.cv;if(!cv.isConnected)live=null;else if(!run.has(cv)){const dt=Math.min(50,now-(o.l||now));o.l=now;const B=Math.max(1,Math.min(o.back,data().length-(+cv.dataset.n||38)-2));
+   if(o.end){o.off-=dt*Math.max(.03,o.off/260);if(o.off<=0){paint1(cv);live=null}}
+   else if(o.go){o.off=Math.min(B,o.off+dt*Math.max(.02,(B-o.off)/170));if(o.off>=B-.05)o.go=0}   // quickly back in time ...
+   else{o.off-=dt*o.v;if(o.off<=0){o.off=0;o.w=(o.w||0)+dt;if(o.w>900){o.w=0;o.go=1}}}      // ... then candle by candle to now, a short stop, and again
+   if(live)scene(cv,o.ts,1,o.n,Math.max(0,o.off),o.M)}}
+ if(run.size||live)raf=requestAnimationFrame(tick)}
+const wake=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+function play(cv,delay,d){if(calm()){paint1(cv);return}if(run.has(cv))return;run.set(cv,{t0:performance.now()+(delay||0),d:d||640,b:null});wake()}
+function start(cv,big){if(calm()||live&&live.cv===cv&&!live.end)return;if(live&&live.cv!==cv&&live.cv.isConnected)paint1(live.cv);const n=+cv.dataset.n||38;live={cv,ts:cv.dataset.pv.split(" "),n,off:0,go:1,back:big?90:60,v:big?.011:.014,M:{}};wake()}
+function leave(){if(live&&!live.keep)live.end=1}
+let io=null;function watch(root){if(io)io.disconnect();run.clear();live=null;let k=0,kt=0;io=new IntersectionObserver(es=>{const now=performance.now();if(now-kt>200){k=0;kt=now}for(const e of es)if(e.isIntersecting){io.unobserve(e.target);play(e.target,Math.min(k++,9)*45)}},{root});root.querySelectorAll("canvas[data-pv]").forEach(c=>io.observe(c))}
+return{scene,play,start,leave,watch,add:c=>{if(io)io.observe(c)},stop:()=>{if(io)io.disconnect();run.clear()},calm,_:{res,data,run,live:()=>live}}})();
+const IPI={star:'<svg viewBox="0 0 20 20"><path d="M10 2.800l2.200 4.600 5 .7-3.600 3.500.9 5L10 14.200l-4.500 2.400.9-5L2.800 8.100l5-.7z"/></svg>',x:'<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>',s:'<svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.200"/><path d="M13 13l4 4"/></svg>'};
+const ipOnN=t=>IND.list().filter(d=>d.t==t).length;
+function ipRow(t){const T=IND.T[t],f=ipFav.includes(t),d=IPD[t]||T.f||(T.pine?"Your own script.":"");
+ return`<div class="ipr" data-k="${t}"><button class="ipf ${f?"on":""}" data-fav="${t}" aria-pressed="${f}" title="Favourite" aria-label="Favourite: ${esc(T.n)}">${IPI.star}</button>${T.pine?`<span class="ipp">{ }</span>`:`<canvas data-pv="${t}" data-n="${T.sub?46:32}" aria-hidden="true"></canvas>`}<button class="ipn" data-inf="${t}" aria-expanded="false" title="Show more"><b>${esc(T.n)}</b><small>${esc(d)}</small></button><span class="ipon"></span><button class="ipad" data-add="${t}" aria-label="Add ${esc(T.n)}"><i>+</i><span>Add</span></button><div class="ipm"><div></div></div></div>`}
+function ipSets(){return`<div class="iph">Ready-made sets</div><div class="ipsets">`+IPS.map(s=>`<button class="ipset" data-set="${s.k}"><canvas data-pv="${s.t.join(" ")}" data-n="46" aria-hidden="true"></canvas><b>${s.n}</b><small>${s.d}</small><em>${s.t.map(t=>esc(IND.T[t].n.replace(/ \(.*/,""))).join(", ")}</em><span class="go">Add this set</span></button>`).join("")+`</div>`}
+function ipBuild(){const T=IND.T,q=$("ipq").value,c=q?"all":ipCat;let F=IND.search(q);if(c=="fav")F=F.filter(t=>ipFav.includes(t));else if(c!="all"&&c!="on")F=F.filter(t=>T[t].g==c);
+ const sce=`<button class="chip sce" data-sce="1">{ } Script Editor</button>`;let i=0;
+ $("ipa").innerHTML=c=="on"?"":(c=="all"&&!q?ipSets():"")+(["pine","of","agg","ov","vol","sub"].map(g=>{const a=F.filter(t=>T[t].g==g);if(!a.length&&!(g=="pine"&&!q&&(c=="all"||c=="pine")))return"";return`<div class="iph">${esc(IND.GN[g])}</div>`+a.map(ipRow).join("")+(g=="pine"&&!q?`<div class="ipe">${a.length?"":"Write your own indicator in the "}${sce}</div>`:"")}).join("")||(c=="fav"&&!q?`<p class="ipno">No favourites yet. Press the star next to an indicator and it stays here.</p>`:`<p class="ipno">Nothing found for "${esc(q)}". You can also write it yourself in the ${sce}</p>`));
+ $("ipl").style.display=c=="on"?"":"none";$("ipls").style.display=c=="on"?"":"none";ipList();ipSync();
+ const A=$("ipa");if(!IPV.calm()&&!q)[...A.children].slice(0,14).forEach((e,j)=>{e.style.setProperty("--d",j*22+"ms");e.classList.add("in")});
+ if($("ip").classList.contains("on"))IPV.watch($("ipb"))}
+// numbers and marks, without building the list again
+function ipSync(){const T=IND.T,A=Object.keys(T),n=IND.list().length,q=$("ipq").value;document.querySelectorAll("#ipc [data-cat]").forEach(b=>{const c=b.dataset.cat,v=c=="all"?A.length:c=="fav"?ipFav.filter(t=>T[t]).length:c=="on"?n:A.filter(t=>T[t].g==c).length,e=b.querySelector("i"),o=e.textContent;e.textContent=v;b.classList.toggle("on",!q&&c==ipCat);b.setAttribute("aria-current",!q&&c==ipCat);if(o!==""&&o!=v&&!IPV.calm()){e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump")}});
+ document.querySelectorAll("#ipa .ipr").forEach(r=>{const k=ipOnN(r.dataset.k);r.querySelector(".ipon").textContent=k?k>1?k+" on the chart":"On the chart":"";r.classList.toggle("has",k>0)});ipPill()}
+function ipPill(){const p=$("ippl"),b=document.querySelector("#ipc [data-cat].on");p.style.opacity=b?1:0;if(b){p.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`;p.style.width=b.offsetWidth+"px";p.style.height=b.offsetHeight+"px"}}
+function ipOpen(){$("ipq").value="";closePops();popTo("ip");ipBuild();$("ipb").scrollTop=0;if(matchMedia("(hover:hover)").matches)$("ipq").focus({preventScroll:true})}
+function ipGo(c){ipCat=c;$("ipq").value="";ipBuild();$("ipb").scrollTop=0;const b=document.querySelector("#ipc [data-cat].on");if(b&&b.scrollIntoView&&innerWidth<=760)b.parentNode.scrollTo({left:b.offsetLeft-60,behavior:IPV.calm()?"auto":"smooth"})}
+function ipDone(b,t){const s=b.querySelector("span"),i=b.querySelector("i");if(!s)return;const o=b._o||(b._o=[s.textContent,i?i.textContent:""]);s.textContent=t;if(i)i.textContent="✓";b.classList.add("ok");clearTimeout(b._t);b._t=setTimeout(()=>{s.textContent=o[0];if(i)i.textContent=o[1];b.classList.remove("ok")},1300)}
+// a small light flies from the button to "On this chart" (moved by the graphics card only)
+function ipFly(b){if(IPV.calm()||!b.animate)return;const t=document.querySelector('#ipc [data-cat="on"] i').getBoundingClientRect(),f=b.getBoundingClientRect(),w=$("ip").getBoundingClientRect();if(t.left>w.right-10||t.right<w.left+10)return;const e=document.createElement("span");e.className="ipfl";e.style.left=f.left+f.width/2-w.left-5+"px";e.style.top=f.top+f.height/2-w.top-5+"px";$("ip").appendChild(e);const x=t.left+t.width/2-f.left-f.width/2,y=t.top+t.height/2-f.top-f.height/2;e.animate([{transform:"none",opacity:1},{transform:`translate(${x*.5}px,${y*.5-60}px) scale(1.500)`,opacity:1,offset:.5},{transform:`translate(${x}px,${y}px) scale(.5)`,opacity:.3}],{duration:520,easing:"cubic-bezier(.4,0,.3,1)"}).onfinish=()=>e.remove()}
+// a click inside the window. true: it was one of ours
+function ipClick(b){const d=b.dataset;
+ if(d.cat){ipGo(d.cat);return true}
+ if(d.fav){const i=ipFav.indexOf(d.fav);i<0?ipFav.push(d.fav):ipFav.splice(i,1);SV("c.ipf",ipFav);b.classList.toggle("on",i<0);b.setAttribute("aria-pressed",i<0);ipSync();return true}
+ if(d.add){const m=IND.add(d.add);if(m)toast(m);else{ipDone(b,"Added");ipFly(b)}ipSync();return true}
+ if(d.set){const s=IPS.find(x=>x.k==d.set);let m="",n=0;for(const t of s.t)if(!ipOnN(t)){const r=IND.add(t);if(r){m=r;break}n++}toast(m||(n?s.n.replace("?","")+": "+n+" added to the chart.":"All of them are on the chart already."));ipSync();return true}
+ if(d.inf){const r=b.closest(".ipr"),o=!r.classList.contains("open"),T=IND.T[d.inf],m=r.querySelector(".ipm>div");document.querySelectorAll("#ipa .ipr.open").forEach(x=>{if(x!==r){x.classList.remove("open");x.querySelector(".ipn").setAttribute("aria-expanded",false)}});r.classList.toggle("open",o);b.setAttribute("aria-expanded",o);
+  if(o){const own=!["liq","aspv","ascvd","afcvd","aoi","fund","lsr","fp","sess"].includes(d.inf);if(!m.firstChild)m.innerHTML=(T.pine?"":`<canvas data-pv="${d.inf}" data-n="90" aria-hidden="true"></canvas>`)+`<p>${esc(IPD[d.inf]||T.f||"")}</p><p class="s"><span>${T.sub?"In its own chart below the price":T.g=="vol"?"At the bottom of the price chart":"On the price chart"}</span>${(T.pn||[]).map((x,i)=>`<span>${esc(x)}: ${esc(String((T.sl||{})[i]?T.sl[i][T.p[i]]:T.p[i]))}</span>`).join("")}</p>${T.pine?"":`<p class="h">${own?"Drawn with the last candles of "+esc(nm(sel.sym))+".":"An example picture. The real data loads when you add it."}</p>`}`;const c=m.querySelector("canvas");if(c)setTimeout(()=>{IPV.play(c,0,800);IPV.start(c,1)},60)}else IPV.leave();return true}
+ return false}
 </script>
 <script type="text/plain" id="obwsrc">// Tracelyt Orderflow engine: local order books for Binance and Bybit spot, price grouping, cross-exchange aggregation and depth delta.
 // No page code in here, so it can be tested on its own (node) and is placed inside orderflow.html by build.py.
@@ -6149,7 +6301,7 @@ function jumpBtn(){const v=K.length&&V.vr<K.length-1-V.n*.15?"block":"none";if(v
 $("jump").onclick=()=>goView(V.n,K.length-1+Math.round(V.n*.08));
 // the chart opens the way it was left: only one chart on the screen (a double-click), and how wide the candles are. Kept a moment after every change and when the page is closed
 let vwN=0,vwS="";
-function vwInit(){if(PANE)return;const o=ST("c.vw",null);if(!o||typeof o!="object")return;if(o.m=="main"||typeof o.m=="string"&&IND.list().some(d=>d.id==o.m))MX=o.m;if(o.n>=20&&o.n<=6000)vwN=o.n;vwS=JSON.stringify(o)}
+function vwInit(){if(PANE)return;const o=ST("c.vw",null);if(!o||typeof o!="object")return;if(o.m=="main"||typeof o.m=="string"&&IND.list().some(d=>d.id==o.m))MX=o.m;if(o.n>=3&&o.n<=6000)vwN=o.n;vwS=JSON.stringify(o)}
 function vwBack(){if(!vwN)return;V.n=vwN;V.vr=K.length-1+Math.round(Math.min(UI.rb,vwN*.4));vwN=0;clampView()}   // once, for the first chart after opening the page
 function vwKeep(){if(PANE||!K.length||MS.msg||MS.rpOn||vwN||kinR)return;const o={m:MX||"",n:Math.round(V.n)},j=JSON.stringify(o);if(j!==vwS){vwS=j;SV("c.vw",o)}}
 setInterval(vwKeep,600);addEventListener("pagehide",vwKeep);
@@ -6398,16 +6550,14 @@ $("ap").addEventListener("input",e=>{const i=e.target;if(!i.dataset||!i.dataset.
  if(k=="up"){if(AP.upB==old)AP.upB=i.value;if(AP.upW==old)AP.upW=i.value}else if(k=="dn"){if(AP.dnB==old)AP.dnB=i.value;if(AP.dnW==old)AP.dnW=i.value}apApply(1)});
 // ---------- indicators ----------
 const EYE='<svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/></svg>',XI='<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>';
-function ipBuild(){const T=IND.T,q=$("ipq").value,F=IND.search(q);$("ipa").innerHTML=["pine","of","ov","vol","sub","agg"].map(g=>{const a=F.filter(t=>T[t].g==g);if(!a.length&&(q||g!="pine"))return"";return`<div class="mut" style="width:100%;font-size:11px;margin-top:4px">${esc(IND.GN[g])}</div>`+a.map(t=>`<button class="chip" data-add="${t}" title="${esc(T[t].f||T[t].n)}">+ ${esc(T[t].n)}</button>`).join("")+(g=="pine"&&!q?`<button class="chip sce" data-sce="1">{ } Script Editor</button>`:"")}).join("")||`<p class="mut" style="margin:8px 0">Nothing found for "${esc(q)}". You can also write it yourself in the <button class="chip sce" data-sce="1">{ } Script Editor</button></p>`;ipList()}
 $("ipq").addEventListener("input",ipBuild);$("ipq").addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Escape"){if(e.target.value){e.target.value="";ipBuild()}else{e.target.blur();closePops()}}else if(e.key=="Enter"){const b=$("ipa").querySelector("[data-add]");if(b&&e.target.value){const m=IND.add(b.dataset.add);toast(m||IND.T[b.dataset.add].n+" added.")}}});
-function ipOpen(){$("ipq").value="";ipBuild();closePops();popTo("ip");$("ip").scrollTop=0;if(MS.mouse!==false&&matchMedia("(hover:hover)").matches)$("ipq").focus({preventScroll:true})}
 function ipList(){const T=IND.T,a=IND.list();
  $("ipl").innerHTML=a.length?a.map(d=>`<div class="irow ${d.on?"":"off"}" data-id="${d.id}"><button class="chip ic eye ${d.on?"on":""}" data-tog="1" title="Show or hide">${EYE}</button><span class="nm">${esc(T[d.t].n)}</span>
   <span class="pl">${d.p.map((v,i)=>{const q=(T[d.t].q||[])[i]||[1,500,0];const sl=(T[d.t].sl||{})[i];return`<small>${esc(T[d.t].pn[i])}</small>`+(sl?`<select data-pi="${i}">${sl.map((x,j)=>`<option value="${j}" ${j==v?"selected":""}>${x}</option>`).join("")}</select>`:`<input type="number" data-pi="${i}" value="${v}" min="${q[0]}" max="${q[1]}" step="${q[2]?Math.pow(10,-q[2]):1}">`)}).join("")}</span>
   <span class="pl">${d.c.map((c,i)=>`<input type="color" data-ci="${i}" value="${(d.t=="vol"||T[d.t].agg||T[d.t].of)&&c==T.vol.c[i]?[AP.up,AP.dn][i]:c}" title="${d.t=="vol"?["Colour of volume on up candles","Colour of volume on down candles"][i]:"Colour"}">`).join("")}</span>
   ${T[d.t].agg||d.t=="liq"?`<button class="chip" data-agset="1">Exchanges</button>`:T[d.t].pine?`<button class="chip" data-agset="1">Settings</button>`:""}<button class="chip ic" data-del="1" title="Remove">${XI}</button></div>`).join(""):`<div class="mut" style="padding:6px 0">No indicators yet. The chart is clean.</div>`}
-IND.on(()=>{ipList();paint()});
-$("ib").onclick=e=>{e.stopPropagation();if($("ip").classList.contains("on"))closePops();else ipOpen()};$("mib").onclick=e=>{e.stopPropagation();popTo("ip")};
+IND.on(()=>{ipList();if($("ip").classList.contains("on"))ipSync();paint()});
+$("ib").onclick=e=>{e.stopPropagation();if($("ip").classList.contains("on"))closePops();else ipOpen()};$("mib").onclick=e=>{e.stopPropagation();ipOpen()};
 // phone: the pencil shows only the drawing tools, the dots show everything
 function phMenu(m){const h=document.documentElement.classList;if((h.contains("mm")?"mm":h.contains("md")?"md":"")==m)return;h.toggle("mm",m=="mm");h.toggle("md",m=="md");$("mmb").classList.toggle("on",m=="mm");dwSync();size()}
 function dwSync(){$("dwb").classList.toggle("on",document.documentElement.classList.contains("md")||DR.st().tool!="cur")}
@@ -6415,7 +6565,8 @@ $("mmb").onclick=e=>{e.stopPropagation();closePops();phMenu(document.documentEle
 $("dwb").onclick=e=>{e.stopPropagation();closePops();if(DR.st().tool!="cur"){DR.drop();return}phMenu(document.documentElement.classList.contains("md")?"":"md")};   // with a tool in use the pencil puts it away
 (matchMedia("(max-width:760px)").addEventListener||(()=>{})).call(matchMedia("(max-width:760px)"),"change",()=>{ui();setTimeout(size,60)});$("ipx").onclick=closePops;
 $("ip").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=b.closest(".irow"),id=r&&r.dataset.id;let m="";
- if(b.dataset.sce){closePops();SCE.open();return}if(b.dataset.add)m=IND.add(b.dataset.add);else if(b.dataset.tog)m=IND.toggle(id);else if(b.dataset.del)IND.remove(id);else if(b.dataset.agset){closePops();inOpen(id,"in")}if(m)toast(m)});
+ if(b.dataset.sce){closePops();SCE.open();return}if(ipClick(b))return;if(b.dataset.tog)m=IND.toggle(id);else if(b.dataset.del)IND.remove(id);else if(b.dataset.agset){closePops();inOpen(id,"in")}if(m)toast(m)});
+$("ip").addEventListener("pointerover",e=>{if(e.pointerType!="mouse")return;const r=e.target.closest(".ipr,.ipset");if(r===$("ip")._h)return;$("ip")._h=r;const o=document.querySelector("#ipa .ipr.open .ipm canvas"),c=r&&r.querySelector("canvas")||o;if(c)IPV.start(o&&(!r||r.contains(o))?o:c,c===o);else IPV.leave()});$("ip").addEventListener("pointerleave",()=>{$("ip")._h=null;if(!document.querySelector("#ipa .ipr.open"))IPV.leave()});$("ipz").onclick=e=>{e.stopPropagation();closePops()};
 $("ip").addEventListener("change",e=>{const i=e.target,r=i.closest(".irow");if(!r||i.dataset.pi==null)return;IND.setP(r.dataset.id,+i.dataset.pi,i.value)});
 $("ip").addEventListener("input",e=>{const i=e.target,r=i.closest(".irow");if(!r||i.type!="color")return;IND.setC(r.dataset.id,+i.dataset.ci,i.value)});
 // ---------- alerts ----------
