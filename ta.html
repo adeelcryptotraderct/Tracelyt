@@ -6342,6 +6342,8 @@ function mkBn(id,o,qf=()=>sel.q){
   try{const x=r.headers.get("x-mbx-used-weight-1m");if(x!=null&&x!==""&&isFinite(+x)){F.uw=+x;F.uwT=Date.now()}}catch(e){}return r}catch(e){last=e}}throw last};
  F.snap=async function(g,sym){
   if(F.snapG===g)return;F.snapG=g;
+  for(let q=0;q<10&&g===F.gen&&!F.book.buf.length;q++)await sleep(40);   // the copy has to be newer than the first message of the stream, otherwise it is thrown away and asked for again
+  if(g!==F.gen)return;
   try{for(let i=0;i<8&&g===F.gen;i++){
    let w=Math.max(0,F.nextSnap-Date.now());
    if(F.uw+o.w>o.cap&&Date.now()-F.uwT<60000)w=Math.max(w,60500-(Date.now()-F.uwT));   // keep clear of the request limit shared with the scanner pages
