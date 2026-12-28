@@ -5293,7 +5293,7 @@ const ok=v=>v===v&&v!=null&&isFinite(v);
 // one picture: candles with what belongs on the price, and a strip for everything that has its own chart. p: how much of it is drawn (0 to 1)
 // off: how many candles back in time (with a part of a candle), M: remembers the scale, so that it glides while the picture is moving
 function scene(cv,ts,p,n,off,M){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const q=Math.min(2,devicePixelRatio||1);if(cv.width!=Math.round(w*q)||cv.height!=Math.round(h*q)){cv.width=Math.round(w*q);cv.height=Math.round(h*q)}
- const c=cv.getContext("2d");c.setTransform(q,0,0,q,0,0);c.clearRect(0,0,w,h);const A=data(),of=off||0,fl=Math.floor(of),fr=of-fl,a0=Math.max(0,A.length-n-Math.ceil(of)),V=A.slice(a0,A.length-fl),T=IND.T,main=ts.filter(t=>!T[t].sub&&T[t].g!="vol"),sub=ts.filter(t=>T[t].sub||T[t].g=="vol"),pad=4,mh=main.length?sub.length?h*.58:h:0;
+ const c=cv.getContext("2d",{willReadFrequently:true});c.setTransform(q,0,0,q,0,0);c.clearRect(0,0,w,h);const A=data(),of=off||0,fl=Math.floor(of),fr=of-fl,a0=Math.max(0,A.length-n-Math.ceil(of)),V=A.slice(a0,A.length-fl),T=IND.T,main=ts.filter(t=>!T[t].sub&&T[t].g!="vol"),sub=ts.filter(t=>T[t].sub||T[t].g=="vol"),pad=4,mh=main.length?sub.length?h*.58:h:0;
  const bw=(w-pad*2)/n,X=i=>pad+(i+.5-(fr?1-fr:0))*bw,tip=pad+(w-pad*2)*p,up=AP.up,dn=AP.dn;
  c.save();c.beginPath();c.rect(0,0,tip+(p<1?0:pad),h);c.clip();
  RG=M?(k,lo,hi)=>{const m=M[k];if(!m)return M[k]=[lo,hi];m[0]+=(lo-m[0])*.14;m[1]+=(hi-m[1])*.14;return m}:null;
@@ -5337,7 +5337,7 @@ const run=new Map();let raf=0,live=null;
 const opened=()=>$("ip").classList.contains("on");
 function paint1(cv){scene(cv,cv.dataset.pv.split(" "),1,+cv.dataset.n||38);cv._ok=1}
 function tick(now){raf=0;if(!opened()){run.clear();live=null;return}
- for(const[cv,o]of run){if(!cv.isConnected){run.delete(cv);continue}if(now<o.t0)continue;if(!o.b){paint1(cv);o.b=document.createElement("canvas");o.b.width=cv.width;o.b.height=cv.height;if(!cv.width){run.delete(cv);continue}o.b.getContext("2d").drawImage(cv,0,0)}
+ for(const[cv,o]of run){if(!cv.isConnected){run.delete(cv);continue}if(now<o.t0)continue;if(!o.b){paint1(cv);o.b=document.createElement("canvas");o.b.width=cv.width;o.b.height=cv.height;if(!cv.width){run.delete(cv);continue}o.b.getContext("2d",{willReadFrequently:true}).drawImage(cv,0,0)}
   const x=Math.min(1,(now-o.t0)/o.d),p=1-Math.pow(1-x,2.6),c=cv.getContext("2d"),W=cv.width,H=cv.height,w=Math.max(1,Math.round(W*p));c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.drawImage(o.b,0,0,w,H,0,0,w,H);
   if(x>=1)run.delete(cv);else{c.globalAlpha=1-x*.6;const g=c.createLinearGradient(w-W*.16,0,w,0);g.addColorStop(0,"#ff8a2a00");g.addColorStop(1,"#ff8a2a55");c.fillStyle=g;c.fillRect(w-W*.16,0,W*.16,H);c.fillStyle="#ffb070";c.fillRect(w-2,0,2,H);c.globalAlpha=1}}
  if(live){const o=live,cv=o.cv;if(!cv.isConnected)live=null;else if(!run.has(cv)){const dt=Math.min(50,now-(o.l||now));o.l=now;const B=Math.max(1,Math.min(o.back,data().length-(+cv.dataset.n||38)-2));
@@ -5350,7 +5350,12 @@ const wake=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 function play(cv,delay,d){if(calm()){paint1(cv);return}if(run.has(cv))return;run.set(cv,{t0:performance.now()+(delay||0),d:d||640,b:null});wake()}
 function start(cv,big){if(calm()||live&&live.cv===cv&&!live.end)return;if(live&&live.cv!==cv&&live.cv.isConnected)paint1(live.cv);const n=+cv.dataset.n||38;live={cv,ts:cv.dataset.pv.split(" "),n,off:0,go:1,back:big?90:60,v:big?.011:.014,M:{}};wake()}
 function leave(){if(live&&!live.keep)live.end=1}
-let io=null;function watch(root){if(io)io.disconnect();run.clear();live=null;let k=0,kt=0;io=new IntersectionObserver(es=>{const now=performance.now();if(now-kt>200){k=0;kt=now}for(const e of es)if(e.isIntersecting){io.unobserve(e.target);play(e.target,Math.min(k++,9)*45)}},{root});root.querySelectorAll("canvas[data-pv]").forEach(c=>io.observe(c))}
+// What is in sight when the list opens is uncovered with the animation. Everything further down is painted a little before it scrolls
+// into sight, at most one picture in a frame, so that scrolling is never held up
+let io=null;const later=[];let lr=0;
+function some(){lr=0;if(!opened()){later.length=0;return}const t=performance.now();while(later.length){const c=later.shift();if(c.isConnected&&!c._ok)paint1(c);if(performance.now()-t>2)break}if(later.length)lr=requestAnimationFrame(some)}
+function watch(root){if(io)io.disconnect();run.clear();live=null;later.length=0;const H=root.getBoundingClientRect(),all=[...root.querySelectorAll("canvas[data-pv]")],q=[];let k=0;for(const c of all){if(k>=0&&k<14){const r=c.getBoundingClientRect();if(r.top<H.bottom&&r.right>H.left&&r.left<H.right){play(c,k++*40);continue}if(r.top>=H.bottom)k=-1-k}q.push(c)}
+ io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);later.push(e.target)}if(later.length&&!lr)lr=requestAnimationFrame(some)},{root,rootMargin:"500px 200px"});q.forEach(c=>io.observe(c))}
 return{scene,play,start,leave,watch,add:c=>{if(io)io.observe(c)},stop:()=>{if(io)io.disconnect();run.clear()},calm,_:{res,data,run,live:()=>live}}})();
 const IPI={star:'<svg viewBox="0 0 20 20"><path d="M10 2.800l2.200 4.600 5 .7-3.600 3.500.9 5L10 14.200l-4.500 2.400.9-5L2.800 8.100l5-.7z"/></svg>',x:'<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>',s:'<svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.200"/><path d="M13 13l4 4"/></svg>'};
 const ipOnN=t=>IND.list().filter(d=>d.t==t).length;
