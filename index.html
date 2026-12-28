@@ -9412,7 +9412,7 @@ function flow(kind,off,coin){const e=coin?2:0,lm=coin&amp;&amp;D?1/D.m:1;const n
   const m=(LV[q.C]||{})[kk];if(m)for(const[mi,v]of m){const t=mi*MINS;if(t<t0||t>=K[last].t+ms)continue;let i=Math.min(last,Math.floor((t-t0)/ms));while(i>0&amp;&amp;K[i].t>t)i--;while(i<last&amp;&amp;K[i+1].t<=t)i++;if(done.has(i))continue;B[i]+=v[e]*lm;S[i]+=v[e+1]*lm;any=1;if(!H&amp;&amp;(start<0||i<start))start=i}}
  return any?{B,S,start}:null}
 const MEM={};   // worked out at most about once a second, not on every repaint
-function get(d){if(!D||!K.length)return null;const k=D.k+&quot;|&quot;+(d.x||[]).join()+&quot;|&quot;+d.u+&quot;|&quot;+K.length+&quot;|&quot;+K[0].t,m=MEM[d.id],now=Date.now();if(m&amp;&amp;m.k==k&amp;&amp;(m.v===ver||now-m.at<900))return m.r;const r=calc(d);MEM[d.id]={k,v:ver,at:now,r};return r}
+function get(d){if(!D||!K.length)return null;const k=D.k+&quot;|&quot;+(d.x||[]).join()+&quot;|&quot;+d.u+&quot;|&quot;+K.length+&quot;|&quot;+K[0].t,m=MEM[d.id],now=Date.now();if(m&amp;&amp;m.k==k&amp;&amp;(m.v===ver||now-m.at<(m.r&amp;&amp;now-D.t0>4e3?900:120)))return m.r;const r=calc(d);MEM[d.id]={k,v:ver,at:now,r};return r}
 function calc(d){const q=D,n=K.length;if(!q||!n)return null;const off=d.x||[],coin=d.u!=&quot;usd&quot;,e0=coin?2:0,lm=coin?1/q.m:1;
  if(d.t==&quot;aoi&quot;){const P=LS.oi.filter(e=>!off.includes(e)&amp;&amp;q.oi[e]&amp;&amp;q.oi[e].size);if(!P.length)return null;const ms=TFMS[q.tf],cl=new Array(n).fill(NaN),op=new Array(n).fill(NaN),A=P.map(e=>[...q.oi[e]].sort((a,b)=>a[0]-b[0])),ix=A.map(()=>-1);let pv=NaN;
   // a time stamp is the moment of the count: a candle ends with the last count inside it. A sum only where every chosen exchange has one, otherwise the line would jump
