@@ -963,6 +963,8 @@ cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect(),x=e.cli
  cv.style.cursor=G.dvh>=0?"ns-resize":G.sub1?"crosshair":alHit(x,y,e.pointerType!="mouse")?"pointer":x>=G.pw?"ns-resize":(y>=G.ph&&y<=G.H&&!DR.st().busy)?"ew-resize":(G.plus&&Math.hypot(x-G.plus.x,y-G.plus.y)<=10?"pointer":DR.cursor());if(busy||DR.hk()!==hk0||G.dvh!==dv0)paint();else paintX()});
 // the bell on the price scale: a click opens the alert, a drag moves it to another price
 function aldEnd(ok){const D=G.ald;G.ald=null;AL.hold("");if(D&&ok){if(D.go){const p=+p1(py(D.y));AL.move(D.id,D.w,p,K[K.length-1].c);toast("Alert moved to "+nf(p)+".")}else alOpen({id:D.id})}paint()}
+// Shift pressed or let go while a line is being drawn: the line changes at once, also when the mouse stands still
+for(const t of["keydown","keyup"])addEventListener(t,e=>{if(e.key=="Shift"&&!e.repeat&&DR.st().busy&&MS.x!=null){DR.move({shiftKey:t=="keydown",pointerType:"mouse"},MS.x,MS.y);paint()}});
 const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;clearTimeout(LP);LPon=false;if(e.pointerType!="mouse")lastTouch=Date.now();if(e.pointerType=="mouse")cv.style.cursor=DR.cursor();if(o&&o.mode=="dv")dvEnd();if(o&&o.mode=="alt")aldEnd(e.type=="pointerup");if(o&&o.mode=="pan"&&e.type=="pointerup"&&soft()&&!P.size&&performance.now()-(o.vt||0)<(e.pointerType=="mouse"?45:60)&&Math.abs(o.v||0)>.25)kinGo(Math.max(-4,Math.min(4,o.v)),.9953);if(o&&o.mode=="dr")DR.up(e);if(P.size==1)for(const q of P.values())q.mode="pinch"};
 cv.addEventListener("pointerup",upf);cv.addEventListener("pointercancel",upf);
 cv.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse"&&!P.size){MS.x=null;hov=-1;if(G.dvh>=0){G.dvh=-1;paint()}else paintX()}});

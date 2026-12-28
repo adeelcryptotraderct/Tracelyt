@@ -5035,21 +5035,27 @@ const LQ=(()=>{
  function parts(m){const o=[];if(m.model==2){for(let d=.45;d<11.2;d+=.1){let k=1;while(CURVE[k][0]<d)k++;const a=CURVE[k-1],b=CURVE[k],l=100/d;if(m.max<100&amp;&amp;l>m.max*1.02)continue;o.push([l>=75?3:l>=35?2:l>=15?1:0,d/100,a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0])])}}
   else for(let i=0;i<4;i++)if(i==3?m.max>50:LEV[i]<=m.max+.01)o.push([i,dist(i,m),m.model==1?W1[i]:1]);
   const s=o.reduce((a,b)=>a+b[2],0)||1;for(const x of o)x[2]/=s;return o}
+ // One step. z: {raw: the open positions (one list of rows for each leverage), g: their common factor, oi: the open interest before}. x: {o,h,l,c,oi,pc: the close before}. hit(leverage, row, amount): what the price closed
+ function step(z,x,G,P,m,hit){const raw=z.raw,R=G.R,st=(G.hi-G.lo)/R,L=LEV.length,row=p=>(G.hi-p)/st;
+  const add=(j,d0,p,usd)=>{const r=row(p),sg=Math.max(.8,Math.min(.05*d0,.0007)*p/st),m=Math.ceil(sg*2.6),r0=Math.round(r-.5);let s=0;for(let d=-m;d<=m;d++)s+=Math.exp(-d*d/(2*sg*sg));const a=raw[j],u=usd/z.g/s;for(let d=-m;d<=m;d++){const q=r0+d;if(q>=0&amp;&amp;q<R)a[q]+=u*Math.exp(-d*d/(2*sg*sg))}};
+  const a=Math.max(0,Math.floor(row(Math.max(x.h,x.pc)))),b=Math.min(R-1,Math.floor(row(Math.min(x.l,x.pc))));let swept=0;
+  for(let j=0;j<L;j++){const w=raw[j];for(let q=a;q<=b;q++)if(w[q]){const v=w[q]*z.g;swept+=v;if(hit)hit(j,q,v);w[q]=0}}
+  const o=x.oi,p=(x.h+x.l+x.c)/3;let fresh=0;
+  if(o>0){if(z.oi>0){const d=(o-z.oi)*p,full=z.oi*p;if(d>0)fresh=d;else if(m.model==3){const left=-d-swept/2;if(left>0)z.g*=Math.max(.05,1-left/full)}}z.oi=o}
+  if(z.g<1e-6){for(const w of raw)for(let q=0;q<R;q++)w[q]*=z.g;z.g=1}
+  if(fresh>0)for(const[j,f,w]of P){const u=fresh*w;add(j,f,p*(1-f),u);add(j,f,p*(1+f),u)}}   // new positions cannot lie inside the range that the price has just been through
+ // the newest step worked out again while it is still forming. ck: the state before that step, from run(). Gives a list of rows for each leverage
+ function last(ck,x,G,m){m={max:125,mmr:.005,model:2,...m};const z={raw:ck.raw.map(r=>r.slice()),g:ck.g,oi:ck.oi};step(z,{pc:ck.pc>0?ck.pc:x.o,...x},G,parts(m),m);return z.raw.map(r=>Float32Array.from(r,v=>v*z.g))}
  // D: n steps; o,h,l,c prices, oi open interest in coins (NaN: not known). G: lo, hi, R rows (row 0 is the highest price), first: the first step that is shown
- function run(D,G,m){m={max:125,mmr:.005,model:2,...m};const P=parts(m);const n=D.c.length,R=G.R,st=(G.hi-G.lo)/R,cols=n-G.first,L=LEV.length,heat=[],up=[],dn=[],raw=[],sc=1;
+ function run(D,G,m){m={max:125,mmr:.005,model:2,...m};const P=parts(m);const n=D.c.length,R=G.R,st=(G.hi-G.lo)/R,cols=n-G.first,L=LEV.length,heat=[],up=[],dn=[],raw=[];
   for(let j=0;j<L;j++){heat.push(new Float32Array(cols*R));up.push(new Float32Array(cols));dn.push(new Float32Array(cols));raw.push(new Float64Array(R))}
-  let g=1,oi=NaN;const row=p=>(G.hi-p)/st;
-  const add=(j,d0,p,usd)=>{const r=row(p),sg=Math.max(.8,Math.min(.05*d0,.0007)*p/st),m=Math.ceil(sg*2.6),r0=Math.round(r-.5);let s=0;for(let d=-m;d<=m;d++)s+=Math.exp(-d*d/(2*sg*sg));const a=raw[j],u=usd/g/s;for(let d=-m;d<=m;d++){const q=r0+d;if(q>=0&amp;&amp;q<R)a[q]+=u*Math.exp(-d*d/(2*sg*sg))}};
-  for(let i=m.model!=3?Math.max(0,G.first-1):0;i<n;i++){const c=D.c[i],k=i-G.first;if(!(c>0)){if(k>0)for(let j=0;j<L;j++)heat[j].copyWithin(k*R,(k-1)*R,k*R);continue}
-   const pc=i&amp;&amp;D.c[i-1]>0?D.c[i-1]:D.o[i],mid=row(pc),a=Math.max(0,Math.floor(row(Math.max(D.h[i],pc)))),b=Math.min(R-1,Math.floor(row(Math.min(D.l[i],pc))));let swept=0;
-   for(let j=0;j<L;j++){const z=raw[j];for(let q=a;q<=b;q++)if(z[q]){const v=z[q]*g;swept+=v;if(k>=0)(q+.5<mid?up:dn)[j][k]+=v;z[q]=0}}
-   const o=D.oi[i],p=(D.h[i]+D.l[i]+c)/3;let fresh=0;
-   if(o>0){if(oi>0){const d=(o-oi)*p,full=oi*p;if(d>0)fresh=d;else if(m.model==3){const left=-d-swept/2;if(left>0)g*=Math.max(.05,1-left/full)}}oi=o}
-   if(g<1e-6){for(const z of raw)for(let q=0;q<R;q++)z[q]*=g;g=1}
-   if(fresh>0)for(const[j,f,w]of P){const u=fresh*w;add(j,f,p*(1-f),u);add(j,f,p*(1+f),u)}
-   // new positions of this step cannot lie inside the range that the price has just been through
-   if(k>=0)for(let j=0;j<L;j++){const z=raw[j],h=heat[j],s=k*R;for(let q=0;q<R;q++)h[s+q]=z[q]*g}}
-  return{heat,up,dn,cols}}
+  const z={raw,g:1,oi:NaN},row=p=>(G.hi-p)/st;let ck=null;
+  for(let i=m.model!=3?Math.max(0,G.first-1):0;i<n;i++){const c=D.c[i],k=i-G.first,pc=i&amp;&amp;D.c[i-1]>0?D.c[i-1]:D.o[i];
+   if(i==n-1)ck={raw:raw.map(r=>r.slice()),g:z.g,oi:z.oi,pc};
+   if(!(c>0)){if(k>0)for(let j=0;j<L;j++)heat[j].copyWithin(k*R,(k-1)*R,k*R);continue}
+   const mid=row(pc);step(z,{o:D.o[i],h:D.h[i],l:D.l[i],c,oi:D.oi[i],pc},G,P,m,k>=0?(j,q,v)=>{(q+.5<mid?up:dn)[j][k]+=v}:null);
+   if(k>=0)for(let j=0;j<L;j++){const w=raw[j],h=heat[j],s=k*R;for(let q=0;q<R;q++)h[s+q]=w[q]*z.g}}
+  return{heat,up,dn,cols,ck}}
  function grid(ds,first,R){let lo=1/0,hi=0;for(const D of ds)for(let i=0;i<D.c.length;i++)if(D.c[i]>0){if(i>=first){if(D.l[i]<lo)lo=D.l[i];if(D.h[i]>hi)hi=D.h[i]}}return{lo:lo*.885,hi:hi*1.115,R,first}}
  // the strongest separate zones above and below the price in one column. m: the summed heat of that column
  function zones(m,G,p,n){const st=(G.hi-G.lo)/G.R,bw=Math.max(2,Math.round(p*.0007/st)),out={up:[],dn:[]},cs=new Float64Array(G.R+1);for(let q=0;q<G.R;q++)cs[q+1]=cs[q]+m[q];
@@ -5057,7 +5063,7 @@ const LQ=(()=>{
   for(const k of[&quot;up&quot;,&quot;dn&quot;]){const L=[];for(let q=1;q<G.R-1;q++){const pr=G.hi-(q+.5)*st;if(k==&quot;up&quot;?pr<=p*1.002:pr>=p*.998)continue;const v=s(q);if(v>0&amp;&amp;v>=s(q-1)&amp;&amp;v>s(q+1))L.push({q,p:pr,v,up:k==&quot;up&quot;})}
    L.sort((a,b)=>b.v-a.v);const gap=Math.max(3*bw,Math.round(p*.008/st));for(const z of L)if(out[k].length<n&amp;&amp;out[k].every(w=>Math.abs(w.q-z.q)>gap))out[k].push(z)}
   return out}
- return{LEV,CURVE,lev,dist,parts,run,grid,zones}})();
+ return{LEV,CURVE,lev,dist,parts,run,last,grid,zones}})();
 </script><script>// The open interest of more exchanges for the liquidation maps. Gate answers a browser itself. OKX, HTX, Kraken and Bitfinex do not, and Bitget, MEXC and Hyperliquid only tell the value of now:
 // those are read every hour or few hours by a job on GitHub (tools/oi.mjs) that keeps a small file for each coin. After the last reading the value follows the open interest of Binance (or Bybit) until the next one.
 const OX=(()=>{
@@ -5088,9 +5094,13 @@ const OX=(()=>{
  async function bf(sym,T0,ST,N){const d=blank(N),F=&quot;https://fapi.binance.com/&quot;,[iv,,[pn,ps]]=BI[ST],e=T0+N*ST-1,a=Math.max(T0-ps,Date.now()-MON),P=[];await Promise.all([...cuts(T0,e,1e3*ST).map(c=>J(F+&quot;fapi/v1/klines?symbol=&quot;+sym+&quot;&amp;interval=&quot;+iv+&quot;&amp;limit=1000&amp;startTime=&quot;+c[0]+&quot;&amp;endTime=&quot;+c[1]).then(j=>{for(const x of j||[])put(d,T0,ST,x[0],x[1],x[2],x[3],x[4])})),...cuts(a,Math.min(Date.now(),e+ps),500*ps).map(c=>J(F+&quot;futures/data/openInterestHist?symbol=&quot;+sym+&quot;&amp;period=&quot;+pn+&quot;&amp;limit=500&amp;startTime=&quot;+c[0]+&quot;&amp;endTime=&quot;+c[1]).then(j=>{for(const x of j||[])P.push([+x.timestamp,+x.sumOpenInterest])}))]);d.oi=oiS(P,T0,ST,N,2*ps);return d.c.some(v=>v>0)&amp;&amp;d.oi.some(v=>v>0)?d:null}
  const B=async p=>{const j=await J(&quot;https://api.bybit.com/v5/market/&quot;+p);return j&amp;&amp;j.retCode===0?j.result:null};
  async function by(sym,T0,ST,N){const d=blank(N),e=T0+N*ST-1,[,k,,[o,ps]]=BI[ST],P=[];await Promise.all([...(k?cuts(T0,e,1e3*ST):[]).map(c=>B(&quot;kline?category=linear&amp;symbol=&quot;+sym+&quot;&amp;interval=&quot;+k+&quot;&amp;limit=1000&amp;start=&quot;+c[0]+&quot;&amp;end=&quot;+c[1]).then(j=>{for(const x of j&amp;&amp;j.list||[])put(d,T0,ST,+x[0],x[1],x[2],x[3],x[4])})),...cuts(T0-ps,Math.min(Date.now(),e+ps),200*ps).map(c=>B(&quot;open-interest?category=linear&amp;symbol=&quot;+sym+&quot;&amp;intervalTime=&quot;+o+&quot;&amp;limit=200&amp;startTime=&quot;+c[0]+&quot;&amp;endTime=&quot;+c[1]).then(j=>{for(const x of j&amp;&amp;j.list||[])P.push([+x.timestamp,+x.singleOpenInterest>0?+x.singleOpenInterest:x.openInterest/2])}))]);d.oi=oiS(P,T0,ST,N,2*ps);return(!k||d.c.some(v=>v>0))&amp;&amp;d.oi.some(v=>v>0)?d:null}
+ // the values of this moment: the last candles of Binance and the open interest of Binance and Bybit
+ const ivOf=ST=>BI[ST][0];
+ async function now(sym,ST){const F=&quot;https://fapi.binance.com/fapi/v1/&quot;,[k,o,t]=await Promise.all([J(F+&quot;klines?symbol=&quot;+sym+&quot;&amp;interval=&quot;+ivOf(ST)+&quot;&amp;limit=2&quot;).catch(()=>null),J(F+&quot;openInterest?symbol=&quot;+sym).catch(()=>null),B(&quot;tickers?category=linear&amp;symbol=&quot;+sym).catch(()=>null)]),b=t&amp;&amp;t.list&amp;&amp;t.list[0];
+  return{k:Array.isArray(k)?k.map(x=>[+x[0],+x[1],+x[2],+x[3],+x[4]]):[],bf:o?+o.openInterest||0:0,by:b?(+b.singleOpenInterest>0?+b.singleOpenInterest:b.openInterest/2)||0:0,byP:b?+b.lastPrice||0:0}}
  // before the first value: the same way up and down as ref (Bybit keeps years of open interest, the others about a month)
  function before(o,ref){if(!ref)return o;let f=0;while(f<o.length&amp;&amp;!(o[f]>0&amp;&amp;ref[f]>0))f++;if(f<o.length)for(let i=0;i<f;i++)if(!(o[i]>0)&amp;&amp;ref[i]>0)o[i]=o[f]*ref[i]/ref[f];return o}
- return{before,MON,NM,core,mul,unpack,join,series,follow,get,gate,bf,by,B}})();
+ return{before,now,MON,NM,core,mul,unpack,join,series,follow,get,gate,bf,by,B}})();
 </script><script>// Radar engine: how far price may move next, and how likely it is to reach a price. From candles only; it never says up or down.
 // Fitted on 60 Binance Futures coins (1-hour candles, about 30 June to 31 Oct 2026, 180,900 hours) and checked on hours it had not seen (Nov-Dec 2026, 76,140 hours):
 //  the 80% range held the close in 79.7% (1h), 78.2% (4h), 77.7% (24h); &quot;30% / 50% / 70% to touch&quot; within 1h came true in 30 / 50 / 70%;
@@ -7536,18 +7546,23 @@ function editText(d,isNew,pre,key){const box=document.getElementById(&quot;cw&qu
  setTimeout(()=>{if(!done&amp;&amp;document.activeElement!==inp){inp.focus({preventScroll:true});inp.select()}},30)}   // the click that made the text is still going on: focus after it
 let ED0=0;   // the look was changed while typing: then the undo step is needed even when the words stayed the same
 
+// Shift while a line is drawn or one of its ends is moved: the line is exactly horizontal, vertical or at 45 degrees on the screen, whichever is nearest. r: the other end
+const SHK=new Set([&quot;tl&quot;,&quot;ray&quot;,&quot;arrow&quot;,&quot;ext&quot;,&quot;info&quot;,&quot;angle&quot;,&quot;chan&quot;,&quot;disj&quot;,&quot;flat&quot;,&quot;path&quot;,&quot;poly&quot;]);
+function anchS(e,x,y,r,d){const a=anchor(x,y);if(!e||!e.shiftKey||!r||!(SHK.has(d.k)||TOOLS[d.k]&amp;&amp;TOOLS[d.k].vn))return a;
+ const dx=x-X(r),dy=y-Y(r),n=Math.round(Math.atan2(dy,dx)/(Math.PI/4));if(!n||Math.abs(n)==4)return{t:a.t,p:r.p};if(Math.abs(n)==2)return{t:r.t,p:py(y)};
+ const w=X(a)-X(r);return w?{t:a.t,p:py(Y(r)+Math.abs(w)*(n>0?1:-1))}:a}
 // ---- the pointer. down() says true when the pointer is used for drawing, so the chart does not move.
 function down(e,x,y){
   if(ED){ED.end();if(x<G.pw&amp;&amp;y<G.dpb)return true}   // a click beside the text ends the typing
   if(!K.length||!G.pw||x>=G.pw||y>=G.dpb)return false;
  const t=e.pointerType==&quot;touch&quot;?14:7;
  if(act&amp;&amp;act.type==&quot;new&quot;&amp;&amp;act.placing){const d=act.d,T=TOOLS[d.k];
-  if(T&amp;&amp;T.vn){const a=anchor(x,y),pv=d.q[act.i-1];   // a path or a polyline: every click adds a point; a click on the last point (or a double click) ends it
+  if(T&amp;&amp;T.vn){const a=anchS(e,x,y,d.q[act.i-1],d),pv=d.q[act.i-1];   // a path or a polyline: every click adds a point; a click on the last point (or a double click) ends it
    if(act.i>=2&amp;&amp;pv&amp;&amp;Math.hypot(X(pv)-x,Y(pv)-y)<9){finishVn();return true}
    d.q[act.i]={t:a.t,p:a.p};act.i++;d.q[act.i]={t:a.t,p:a.p};sync(d);if(act.i+1>=MAXV)finishVn();else cb();return true}
-  if(T){const a=anchor(x,y);d.q[act.i]={t:a.t,p:a.p};act.i++;for(let j=act.i;j<T.n;j++)d.q[j]={t:a.t,p:a.p};sync(d);if(act.i>=T.n)finish();else cb();return true}
-  if(d.k==&quot;chan&quot;){if(!act.st3){d.b=anchor(x,y);act.st3=true;return true}d.o=chanO(d,x,y);finish();return true}   // a channel: the first line, then one more click for the second line
-  d.b=anchor(x,y);if(d.k==&quot;pos&quot;){d.b={t:d.b.t,p:posT(d,d.b.p)};d.sp=posSp(d)}finish();return true}
+  if(T){const a=anchS(e,x,y,act.i==1?d.q[0]:null,d);d.q[act.i]={t:a.t,p:a.p};act.i++;for(let j=act.i;j<T.n;j++)d.q[j]={t:a.t,p:a.p};sync(d);if(act.i>=T.n)finish();else cb();return true}
+  if(d.k==&quot;chan&quot;){if(!act.st3){d.b=anchS(e,x,y,d.a,d);act.st3=true;return true}d.o=chanO(d,x,y);finish();return true}   // a channel: the first line, then one more click for the second line
+  d.b=anchS(e,x,y,d.a,d);if(d.k==&quot;pos&quot;){d.b={t:d.b.t,p:posT(d,d.b.p)};d.sp=posSp(d)}finish();return true}
  if(tool==&quot;eraser&quot;){act={type:&quot;er&quot;,pre:snap(),n:0,sx:x,sy:y,moved:0};erase(x,y);return true}
  // Shift + click measures at once, without picking the tool first (like TradingView)
  if(tool==&quot;cur&quot;&amp;&amp;e.shiftKey&amp;&amp;!e.ctrlKey&amp;&amp;!e.metaKey&amp;&amp;!e.altKey&amp;&amp;e.pointerType==&quot;mouse&quot;){tool=&quot;meas&quot;;const r=begin(x,y);if(act&amp;&amp;act.type==&quot;new&quot;&amp;&amp;act.d.k==&quot;meas&quot;)act.d.sh=1;else tool=&quot;cur&quot;;return r}
@@ -7568,16 +7583,16 @@ function move(e,x,y){
   if(act.type==&quot;zoom&quot;){act.x1=Math.max(0,Math.min(G.pw,x));act.y1=Math.max(0,Math.min(G.dpb,y));cb(true);return true}
   if(act.type==&quot;er&quot;){erase(x,y);return true}
   if(act.type==&quot;new&quot;){const d=act.d,T=TOOLS[d.k];
-   if(T&amp;&amp;T.vn){const a=anchor(x,y);d.q[act.i]={t:a.t,p:a.p};sync(d);showSnap(a)}
-   else if(T){const a=anchor(x,y);for(let j=act.i;j<T.n;j++)d.q[j]={t:a.t,p:a.p};sync(d);showSnap(a)}
+   if(T&amp;&amp;T.vn){const a=anchS(e,x,y,d.q[act.i-1],d);d.q[act.i]={t:a.t,p:a.p};sync(d);showSnap(a)}
+   else if(T){const a=anchS(e,x,y,act.i==1?d.q[0]:null,d);for(let j=act.i;j<T.n;j++)d.q[j]={t:a.t,p:a.p};sync(d);showSnap(a)}
    else if(d.k==&quot;brush&quot;){const a=anchor(x,y,true),l=d.pts[d.pts.length-1];if(Math.hypot(gx(tf2i(a.t))-gx(tf2i(l[0])),gy(a.p)-gy(l[1]))>3&amp;&amp;d.pts.length<2000)d.pts.push([a.t,a.p])}
    else if(d.k==&quot;chan&quot;&amp;&amp;act.st3)d.o=chanO(d,x,y);
-   else{const a=anchor(x,y);d.b=d.k==&quot;pos&quot;?{t:a.t,p:posT(d,a.p)}:a;if(d.k==&quot;pos&quot;)d.sp=posSp(d);showSnap(a)}}
+   else{const a=anchS(e,x,y,d.a,d);d.b=d.k==&quot;pos&quot;?{t:a.t,p:posT(d,a.p)}:a;if(d.k==&quot;pos&quot;)d.sp=posSp(d);showSnap(a)}}
   else if(act.type==&quot;mv&quot;){const d=act.d,o=act.o;
    if(act.moved>2&amp;&amp;TOOLS[d.k]){const df=fx(x)-act.f0,dp=py(y)-act.p0;d.q.forEach((q,i)=>{q.t=Math.round(i2t(tf2i(o.q[i].t)+df));q.p=o.q[i].p+dp});sync(d);fixd(d)}
    else if(act.moved>2){const df=fx(x)-act.f0,dp=py(y)-act.p0,mv=(a,b)=>{if(d.k!=&quot;hl&quot;)a.t=Math.round(i2t(tf2i(b.t)+df));if(d.k!=&quot;vl&quot;)a.p=b.p+dp};mv(d.a,o.a);if(d.b&amp;&amp;o.b)mv(d.b,o.b);if(d.k==&quot;pos&quot;)d.sp=o.sp+dp;if(d.pts){d.pts=o.pts.map(q=>[Math.round(i2t(tf2i(q[0])+df)),q[1]+dp]);d.a={t:d.pts[0][0],p:d.pts[0][1]}}}}
   else if(act.type==&quot;hd&quot;&amp;&amp;act.h==&quot;w&quot;&amp;&amp;act.d.k!=&quot;pos&quot;){const d=act.d;if(d._r)d.tw=Math.max(40,Math.round(x-d._r[0]-2*txO(d).px))}   // the right edge of a text sets how wide it may get
-  else if(act.type==&quot;hd&quot;){const n=anchor(x,y),d=act.d,h=act.h;showSnap(n);
+  else if(act.type==&quot;hd&quot;){const d=act.d,h=act.h,Q=TOOLS[d.k]&amp;&amp;d.q,n=anchS(e,x,y,Q?(Q.length==2||TOOLS[d.k].vn?Q[+h?+h-1:1]:null):h==&quot;a&quot;?d.b:h==&quot;b&quot;?d.a:null,d);showSnap(n);
    if(TOOLS[d.k]){const q=d.q[+h];if(q){q.t=n.t;q.p=n.p}sync(d);fixd(d)}
    else if(d.k==&quot;rect&quot;&amp;&amp;(h==&quot;mt&quot;||h==&quot;mb&quot;||h==&quot;ml&quot;||h==&quot;mr&quot;)){   // one side of the rectangle: only that side moves
     if(!act.ax){act.ax={top:d.a.p>=d.b.p?&quot;a&quot;:&quot;b&quot;,left:d.a.t<=d.b.t?&quot;a&quot;:&quot;b&quot;}}
@@ -10178,21 +10193,27 @@ const LQ=(()=>{
  function parts(m){const o=[];if(m.model==2){for(let d=.45;d<11.2;d+=.1){let k=1;while(CURVE[k][0]<d)k++;const a=CURVE[k-1],b=CURVE[k],l=100/d;if(m.max<100&amp;&amp;l>m.max*1.02)continue;o.push([l>=75?3:l>=35?2:l>=15?1:0,d/100,a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0])])}}
   else for(let i=0;i<4;i++)if(i==3?m.max>50:LEV[i]<=m.max+.01)o.push([i,dist(i,m),m.model==1?W1[i]:1]);
   const s=o.reduce((a,b)=>a+b[2],0)||1;for(const x of o)x[2]/=s;return o}
+ // One step. z: {raw: the open positions (one list of rows for each leverage), g: their common factor, oi: the open interest before}. x: {o,h,l,c,oi,pc: the close before}. hit(leverage, row, amount): what the price closed
+ function step(z,x,G,P,m,hit){const raw=z.raw,R=G.R,st=(G.hi-G.lo)/R,L=LEV.length,row=p=>(G.hi-p)/st;
+  const add=(j,d0,p,usd)=>{const r=row(p),sg=Math.max(.8,Math.min(.05*d0,.0007)*p/st),m=Math.ceil(sg*2.6),r0=Math.round(r-.5);let s=0;for(let d=-m;d<=m;d++)s+=Math.exp(-d*d/(2*sg*sg));const a=raw[j],u=usd/z.g/s;for(let d=-m;d<=m;d++){const q=r0+d;if(q>=0&amp;&amp;q<R)a[q]+=u*Math.exp(-d*d/(2*sg*sg))}};
+  const a=Math.max(0,Math.floor(row(Math.max(x.h,x.pc)))),b=Math.min(R-1,Math.floor(row(Math.min(x.l,x.pc))));let swept=0;
+  for(let j=0;j<L;j++){const w=raw[j];for(let q=a;q<=b;q++)if(w[q]){const v=w[q]*z.g;swept+=v;if(hit)hit(j,q,v);w[q]=0}}
+  const o=x.oi,p=(x.h+x.l+x.c)/3;let fresh=0;
+  if(o>0){if(z.oi>0){const d=(o-z.oi)*p,full=z.oi*p;if(d>0)fresh=d;else if(m.model==3){const left=-d-swept/2;if(left>0)z.g*=Math.max(.05,1-left/full)}}z.oi=o}
+  if(z.g<1e-6){for(const w of raw)for(let q=0;q<R;q++)w[q]*=z.g;z.g=1}
+  if(fresh>0)for(const[j,f,w]of P){const u=fresh*w;add(j,f,p*(1-f),u);add(j,f,p*(1+f),u)}}   // new positions cannot lie inside the range that the price has just been through
+ // the newest step worked out again while it is still forming. ck: the state before that step, from run(). Gives a list of rows for each leverage
+ function last(ck,x,G,m){m={max:125,mmr:.005,model:2,...m};const z={raw:ck.raw.map(r=>r.slice()),g:ck.g,oi:ck.oi};step(z,{pc:ck.pc>0?ck.pc:x.o,...x},G,parts(m),m);return z.raw.map(r=>Float32Array.from(r,v=>v*z.g))}
  // D: n steps; o,h,l,c prices, oi open interest in coins (NaN: not known). G: lo, hi, R rows (row 0 is the highest price), first: the first step that is shown
- function run(D,G,m){m={max:125,mmr:.005,model:2,...m};const P=parts(m);const n=D.c.length,R=G.R,st=(G.hi-G.lo)/R,cols=n-G.first,L=LEV.length,heat=[],up=[],dn=[],raw=[],sc=1;
+ function run(D,G,m){m={max:125,mmr:.005,model:2,...m};const P=parts(m);const n=D.c.length,R=G.R,st=(G.hi-G.lo)/R,cols=n-G.first,L=LEV.length,heat=[],up=[],dn=[],raw=[];
   for(let j=0;j<L;j++){heat.push(new Float32Array(cols*R));up.push(new Float32Array(cols));dn.push(new Float32Array(cols));raw.push(new Float64Array(R))}
-  let g=1,oi=NaN;const row=p=>(G.hi-p)/st;
-  const add=(j,d0,p,usd)=>{const r=row(p),sg=Math.max(.8,Math.min(.05*d0,.0007)*p/st),m=Math.ceil(sg*2.6),r0=Math.round(r-.5);let s=0;for(let d=-m;d<=m;d++)s+=Math.exp(-d*d/(2*sg*sg));const a=raw[j],u=usd/g/s;for(let d=-m;d<=m;d++){const q=r0+d;if(q>=0&amp;&amp;q<R)a[q]+=u*Math.exp(-d*d/(2*sg*sg))}};
-  for(let i=m.model!=3?Math.max(0,G.first-1):0;i<n;i++){const c=D.c[i],k=i-G.first;if(!(c>0)){if(k>0)for(let j=0;j<L;j++)heat[j].copyWithin(k*R,(k-1)*R,k*R);continue}
-   const pc=i&amp;&amp;D.c[i-1]>0?D.c[i-1]:D.o[i],mid=row(pc),a=Math.max(0,Math.floor(row(Math.max(D.h[i],pc)))),b=Math.min(R-1,Math.floor(row(Math.min(D.l[i],pc))));let swept=0;
-   for(let j=0;j<L;j++){const z=raw[j];for(let q=a;q<=b;q++)if(z[q]){const v=z[q]*g;swept+=v;if(k>=0)(q+.5<mid?up:dn)[j][k]+=v;z[q]=0}}
-   const o=D.oi[i],p=(D.h[i]+D.l[i]+c)/3;let fresh=0;
-   if(o>0){if(oi>0){const d=(o-oi)*p,full=oi*p;if(d>0)fresh=d;else if(m.model==3){const left=-d-swept/2;if(left>0)g*=Math.max(.05,1-left/full)}}oi=o}
-   if(g<1e-6){for(const z of raw)for(let q=0;q<R;q++)z[q]*=g;g=1}
-   if(fresh>0)for(const[j,f,w]of P){const u=fresh*w;add(j,f,p*(1-f),u);add(j,f,p*(1+f),u)}
-   // new positions of this step cannot lie inside the range that the price has just been through
-   if(k>=0)for(let j=0;j<L;j++){const z=raw[j],h=heat[j],s=k*R;for(let q=0;q<R;q++)h[s+q]=z[q]*g}}
-  return{heat,up,dn,cols}}
+  const z={raw,g:1,oi:NaN},row=p=>(G.hi-p)/st;let ck=null;
+  for(let i=m.model!=3?Math.max(0,G.first-1):0;i<n;i++){const c=D.c[i],k=i-G.first,pc=i&amp;&amp;D.c[i-1]>0?D.c[i-1]:D.o[i];
+   if(i==n-1)ck={raw:raw.map(r=>r.slice()),g:z.g,oi:z.oi,pc};
+   if(!(c>0)){if(k>0)for(let j=0;j<L;j++)heat[j].copyWithin(k*R,(k-1)*R,k*R);continue}
+   const mid=row(pc);step(z,{o:D.o[i],h:D.h[i],l:D.l[i],c,oi:D.oi[i],pc},G,P,m,k>=0?(j,q,v)=>{(q+.5<mid?up:dn)[j][k]+=v}:null);
+   if(k>=0)for(let j=0;j<L;j++){const w=raw[j],h=heat[j],s=k*R;for(let q=0;q<R;q++)h[s+q]=w[q]*z.g}}
+  return{heat,up,dn,cols,ck}}
  function grid(ds,first,R){let lo=1/0,hi=0;for(const D of ds)for(let i=0;i<D.c.length;i++)if(D.c[i]>0){if(i>=first){if(D.l[i]<lo)lo=D.l[i];if(D.h[i]>hi)hi=D.h[i]}}return{lo:lo*.885,hi:hi*1.115,R,first}}
  // the strongest separate zones above and below the price in one column. m: the summed heat of that column
  function zones(m,G,p,n){const st=(G.hi-G.lo)/G.R,bw=Math.max(2,Math.round(p*.0007/st)),out={up:[],dn:[]},cs=new Float64Array(G.R+1);for(let q=0;q<G.R;q++)cs[q+1]=cs[q]+m[q];
@@ -10200,7 +10221,7 @@ const LQ=(()=>{
   for(const k of[&quot;up&quot;,&quot;dn&quot;]){const L=[];for(let q=1;q<G.R-1;q++){const pr=G.hi-(q+.5)*st;if(k==&quot;up&quot;?pr<=p*1.002:pr>=p*.998)continue;const v=s(q);if(v>0&amp;&amp;v>=s(q-1)&amp;&amp;v>s(q+1))L.push({q,p:pr,v,up:k==&quot;up&quot;})}
    L.sort((a,b)=>b.v-a.v);const gap=Math.max(3*bw,Math.round(p*.008/st));for(const z of L)if(out[k].length<n&amp;&amp;out[k].every(w=>Math.abs(w.q-z.q)>gap))out[k].push(z)}
   return out}
- return{LEV,CURVE,lev,dist,parts,run,grid,zones}})();
+ return{LEV,CURVE,lev,dist,parts,run,last,grid,zones}})();
 </script><script>// The open interest of more exchanges for the liquidation maps. Gate answers a browser itself. OKX, HTX, Kraken and Bitfinex do not, and Bitget, MEXC and Hyperliquid only tell the value of now:
 // those are read every hour or few hours by a job on GitHub (tools/oi.mjs) that keeps a small file for each coin. After the last reading the value follows the open interest of Binance (or Bybit) until the next one.
 const OX=(()=>{
@@ -10231,9 +10252,13 @@ const OX=(()=>{
  async function bf(sym,T0,ST,N){const d=blank(N),F=&quot;https://fapi.binance.com/&quot;,[iv,,[pn,ps]]=BI[ST],e=T0+N*ST-1,a=Math.max(T0-ps,Date.now()-MON),P=[];await Promise.all([...cuts(T0,e,1e3*ST).map(c=>J(F+&quot;fapi/v1/klines?symbol=&quot;+sym+&quot;&amp;interval=&quot;+iv+&quot;&amp;limit=1000&amp;startTime=&quot;+c[0]+&quot;&amp;endTime=&quot;+c[1]).then(j=>{for(const x of j||[])put(d,T0,ST,x[0],x[1],x[2],x[3],x[4])})),...cuts(a,Math.min(Date.now(),e+ps),500*ps).map(c=>J(F+&quot;futures/data/openInterestHist?symbol=&quot;+sym+&quot;&amp;period=&quot;+pn+&quot;&amp;limit=500&amp;startTime=&quot;+c[0]+&quot;&amp;endTime=&quot;+c[1]).then(j=>{for(const x of j||[])P.push([+x.timestamp,+x.sumOpenInterest])}))]);d.oi=oiS(P,T0,ST,N,2*ps);return d.c.some(v=>v>0)&amp;&amp;d.oi.some(v=>v>0)?d:null}
  const B=async p=>{const j=await J(&quot;https://api.bybit.com/v5/market/&quot;+p);return j&amp;&amp;j.retCode===0?j.result:null};
  async function by(sym,T0,ST,N){const d=blank(N),e=T0+N*ST-1,[,k,,[o,ps]]=BI[ST],P=[];await Promise.all([...(k?cuts(T0,e,1e3*ST):[]).map(c=>B(&quot;kline?category=linear&amp;symbol=&quot;+sym+&quot;&amp;interval=&quot;+k+&quot;&amp;limit=1000&amp;start=&quot;+c[0]+&quot;&amp;end=&quot;+c[1]).then(j=>{for(const x of j&amp;&amp;j.list||[])put(d,T0,ST,+x[0],x[1],x[2],x[3],x[4])})),...cuts(T0-ps,Math.min(Date.now(),e+ps),200*ps).map(c=>B(&quot;open-interest?category=linear&amp;symbol=&quot;+sym+&quot;&amp;intervalTime=&quot;+o+&quot;&amp;limit=200&amp;startTime=&quot;+c[0]+&quot;&amp;endTime=&quot;+c[1]).then(j=>{for(const x of j&amp;&amp;j.list||[])P.push([+x.timestamp,+x.singleOpenInterest>0?+x.singleOpenInterest:x.openInterest/2])}))]);d.oi=oiS(P,T0,ST,N,2*ps);return(!k||d.c.some(v=>v>0))&amp;&amp;d.oi.some(v=>v>0)?d:null}
+ // the values of this moment: the last candles of Binance and the open interest of Binance and Bybit
+ const ivOf=ST=>BI[ST][0];
+ async function now(sym,ST){const F=&quot;https://fapi.binance.com/fapi/v1/&quot;,[k,o,t]=await Promise.all([J(F+&quot;klines?symbol=&quot;+sym+&quot;&amp;interval=&quot;+ivOf(ST)+&quot;&amp;limit=2&quot;).catch(()=>null),J(F+&quot;openInterest?symbol=&quot;+sym).catch(()=>null),B(&quot;tickers?category=linear&amp;symbol=&quot;+sym).catch(()=>null)]),b=t&amp;&amp;t.list&amp;&amp;t.list[0];
+  return{k:Array.isArray(k)?k.map(x=>[+x[0],+x[1],+x[2],+x[3],+x[4]]):[],bf:o?+o.openInterest||0:0,by:b?(+b.singleOpenInterest>0?+b.singleOpenInterest:b.openInterest/2)||0:0,byP:b?+b.lastPrice||0:0}}
  // before the first value: the same way up and down as ref (Bybit keeps years of open interest, the others about a month)
  function before(o,ref){if(!ref)return o;let f=0;while(f<o.length&amp;&amp;!(o[f]>0&amp;&amp;ref[f]>0))f++;if(f<o.length)for(let i=0;i<f;i++)if(!(o[i]>0)&amp;&amp;ref[i]>0)o[i]=o[f]*ref[i]/ref[f];return o}
- return{before,MON,NM,core,mul,unpack,join,series,follow,get,gate,bf,by,B}})();
+ return{before,now,MON,NM,core,mul,unpack,join,series,follow,get,gate,bf,by,B}})();
 </script>
 <script>// ================= The liquidation heatmap under the candles: where futures positions could be liquidated, all exchanges added up =================
 // The same engine, the same three models, the same exchanges and the same rows as on the Liquidations page. Nothing is asked until the indicator is on.
@@ -10275,22 +10300,47 @@ let ver=0;
 // The map is worked out in a worker (up to a few hundred milliseconds of work), so the chart never stops for it. Until the new one is there the old one stays on the screen.
 let W=null,wn=0;const jobs=new Map();
 function worker(){if(W!==null)return W;try{const u=URL.createObjectURL(new Blob([document.getElementById(&quot;lqsrc&quot;).textContent+&quot;\n&quot;+pixels+`
-onmessage=e=>{const m=e.data;try{const D={};for(const k in m.D)D[k]=Object.assign({},m.P[m.D[k].p],{oi:m.D[k].oi});const G=LQ.grid(Object.values(D),m.fi,m.R);if(m.fine){G.lo*=.94/.885;G.hi*=1.06/1.115}const H={},t=[];for(const k in D){H[k]=LQ.run(D[k],G,{max:m.max,mmr:m.mmr,model:m.md}).heat;for(const h of H[k])t.push(h.buffer)}
-const S=new Float32Array(m.cols*m.R);for(const k in H)if(m.act.includes(k))for(const h of H[k])for(let i=0;i<S.length;i++)S[i]+=h[i];const u=pixels(S,G,m.R,m.cols,m.fi,m.rf,m.md,m.LUT);t.push(S.buffer,u.buffer);postMessage({id:m.id,G,H,S,u},t)}catch(x){postMessage({id:m.id,er:String(x)})}}`],{type:&quot;text/javascript&quot;}));W=new Worker(u);W.onmessage=e=>{const f=jobs.get(e.data.id);jobs.delete(e.data.id);if(f)f(e.data)};W.onerror=()=>{W=false;for(const f of jobs.values())f({er:1});jobs.clear()}}catch(e){W=false}return W}
+onmessage=e=>{const m=e.data;try{const D={};for(const k in m.D)D[k]=Object.assign({},m.P[m.D[k].p],{oi:m.D[k].oi});const G=LQ.grid(Object.values(D),m.fi,m.R);if(m.fine){G.lo*=.94/.885;G.hi*=1.06/1.115}const H={},CK={},t=[];for(const k in D){const r=LQ.run(D[k],G,{max:m.max,mmr:m.mmr,model:m.md});H[k]=r.heat;CK[k]=r.ck;for(const h of H[k])t.push(h.buffer)}
+const S=new Float32Array(m.cols*m.R);for(const k in H)if(m.act.includes(k))for(const h of H[k])for(let i=0;i<S.length;i++)S[i]+=h[i];const u=pixels(S,G,m.R,m.cols,m.fi,m.rf,m.md,m.LUT);t.push(S.buffer,u.buffer);postMessage({id:m.id,G,H,S,u,CK,mx:pixels.mx},t)}catch(x){postMessage({id:m.id,er:String(x)})}}`],{type:&quot;text/javascript&quot;}));W=new Worker(u);W.onmessage=e=>{const f=jobs.get(e.data.id);jobs.delete(e.data.id);if(f)f(e.data)};W.onerror=()=>{W=false;for(const f of jobs.values())f({er:1});jobs.clear()}}catch(e){W=false}return W}
 function here(q,md){q.lite=0;q.md=md;q.G=LQ.grid(Object.values(q.D),q.fi,R);if(q.st<5*M){q.G.lo*=.94/.885;q.G.hi*=1.06/1.115}   /* 1m and 3m candles: finer rows, for the prices up to 6% away */
- q.H={};for(const e in q.D)q.H[e]=LQ.run(q.D[e],q.G,{max:q.max,mmr:q.mmr,model:md}).heat;q.S0=null;q.mt=q.t0;q.mk=&quot;&quot;;if(!q.sh)q.sh=performance.now()}
+ q.H={};q.CK={};for(const e in q.D){const r=LQ.run(q.D[e],q.G,{max:q.max,mmr:q.mmr,model:md});q.H[e]=r.heat;q.CK[e]=r.ck}q.S0=null;q.mt=q.t0;q.mk=&quot;&quot;;if(!q.sh)q.sh=performance.now()}
 // gives a promise: done when the map is there
 function build(q){const d=ind(),md=d&amp;&amp;d.m||3,w=worker();q.want=md;if(!w){here(q,md);return Promise.resolve()}
  const id=++wn,P=[],D={},pi=new Map();for(const e in q.D){const x=q.D[e];if(!pi.has(x.c)){pi.set(x.c,P.length);P.push({o:x.o,h:x.h,l:x.l,c:x.c})}D[e]={p:pi.get(x.c),oi:x.oi}}q.job=id;const a=d?act(q,d,1):Object.keys(q.D),t0=q.t0,rf=q.D.bf||q.D.by;
- return new Promise(f=>{jobs.set(id,m=>{if(q.job!==id){f();return}if(m.er)here(q,md);else{q.lite=0;q.md=md;q.G=m.G;q.H=m.H;q.S0={k:a.join(),S:m.S,u:m.u};q.mk=&quot;&quot;;q.mt=t0;if(!q.sh)q.sh=performance.now()}f();if(Q===q)paint()});w.postMessage({id,P,D,fi:q.fi,R,cols:q.cols,fine:q.st<5*M,max:q.max,mmr:q.mmr,md,act:a,rf:P[pi.get(rf.c)],LUT})})}
+ return new Promise(f=>{jobs.set(id,m=>{if(q.job!==id){f();return}if(m.er)here(q,md);else{q.lite=0;q.md=md;q.G=m.G;q.H=m.H;q.CK=m.CK;q.mx=m.mx;q.lk=&quot;&quot;;q.S0={k:a.join(),S:m.S,u:m.u};q.mk=&quot;&quot;;q.mt=t0;if(!q.sh)q.sh=performance.now()}f();if(Q===q)paint()});w.postMessage({id,P,D,fi:q.fi,R,cols:q.cols,fine:q.st<5*M,max:q.max,mmr:q.mmr,md,act:a,rf:P[pi.get(rf.c)],LUT})})}
 // the picture: one column for each step, one row for each price step
 // S: the amounts (columns of R rows). The colours are set by the prices around the candles, in the same way as on the Liquidations page
-function pixels(S,G,R,cols,fi,rf,md,LUT){const st=(G.hi-G.lo)/R,z=md==2?.085:.045;let lo=1/0,hi=0;for(let i=fi;i<rf.c.length;i++)if(rf.c[i]>0){lo=Math.min(lo,rf.l[i]);hi=Math.max(hi,rf.h[i])}const a0=Math.max(0,Math.floor((G.hi-hi*(1+z))/st)),a1=Math.min(R,Math.ceil((G.hi-lo*(1-z))/st)),b=new Float32Array(Math.ceil(cols/2)*Math.ceil(Math.max(0,a1-a0)/2));let n=0;for(let c=0;c<cols;c+=2)for(let r=a0;r<a1;r+=2){const v=S[c*R+r];if(v>0)b[n++]=v}const a=b.subarray(0,n).sort(),mx=a[Math.floor(n*(md==2?.9995:.996))]||1,pw=md==3?1.05:md==2?.9:.72,ml=md==2?250:235,T=new Uint32Array(2049);for(let i=0;i<2049;i++)T[i]=LUT[Math.min(255,Math.pow(i/1024,pw)*ml)|0];
+function pixels(S,G,R,cols,fi,rf,md,LUT){const st=(G.hi-G.lo)/R,z=md==2?.085:.045;let lo=1/0,hi=0;for(let i=fi;i<rf.c.length;i++)if(rf.c[i]>0){lo=Math.min(lo,rf.l[i]);hi=Math.max(hi,rf.h[i])}const a0=Math.max(0,Math.floor((G.hi-hi*(1+z))/st)),a1=Math.min(R,Math.ceil((G.hi-lo*(1-z))/st)),b=new Float32Array(Math.ceil(cols/2)*Math.ceil(Math.max(0,a1-a0)/2));let n=0;for(let c=0;c<cols;c+=2)for(let r=a0;r<a1;r+=2){const v=S[c*R+r];if(v>0)b[n++]=v}const a=b.subarray(0,n).sort(),mx=a[Math.floor(n*(md==2?.9995:.996))]||1,pw=md==3?1.05:md==2?.9:.72,ml=md==2?250:235,T=new Uint32Array(2049);for(let i=0;i<2049;i++)T[i]=LUT[Math.min(255,Math.pow(i/1024,pw)*ml)|0];pixels.mx=mx;pixels.T=T;
  const u=new Uint32Array(cols*R);for(let c=0;c<cols;c++)for(let r=0;r<R;r++)u[r*cols+c]=T[Math.min(2048,S[c*R+r]/mx*1024+.5|0)];return u}
-function pic(q,d){if(q.lite)return;const L=act(q,d),k=L.join();if(q.mk==k)return;q.mk=k;let u;if(q.S0&amp;&amp;q.S0.k==k){q.S=q.S0.S;u=q.S0.u}else{const n=q.cols*R,S=q.S=new Float32Array(n);for(const e of L)for(const h of q.H[e])for(let i=0;i<n;i++)S[i]+=h[i];u=pixels(S,q.G,R,q.cols,q.fi,q.D.bf||q.D.by,q.md,LUT)}
+function pic(q,d){if(q.lite)return;const L=act(q,d),k=L.join();if(q.mk==k)return;q.mk=k;let u;if(q.S0&amp;&amp;q.S0.k==k){q.S=q.S0.S;u=q.S0.u}else{const n=q.cols*R,S=q.S=new Float32Array(n);for(const e of L)for(const h of q.H[e])for(let i=0;i<n;i++)S[i]+=h[i];u=pixels(S,q.G,R,q.cols,q.fi,q.D.bf||q.D.by,q.md,LUT);q.mx=pixels.mx}
  const cv=q.cv||(q.cv=document.createElement(&quot;canvas&quot;));if(cv.width!=q.cols||cv.height!=R){cv.width=q.cols;cv.height=R}cv.getContext(&quot;2d&quot;).putImageData(new ImageData(new Uint8ClampedArray(u.buffer),q.cols,R),0,0)}
 // on a logarithmic scale the picture is laid down in thin strips
 function strips(q,hi,lo,f){const N=G.log?48:1;for(let i=0;i<N;i++){const y0=gy(hi-(hi-lo)*i/N),y1=gy(hi-(hi-lo)*(i+1)/N);if(y1<0||y0>G.pp)continue;f(R*i/N,R/N,y0,y1-y0+(N>1?.6:0))}}
+// ---- the step that is still forming, live ----
+// Every time the price moves, only the newest column is worked out again (under a millisecond): what the price took is gone at once.
+// Every few seconds the open interest of this moment is read, so new positions show up while the candle is still open. When a new step starts the whole map is made again in the worker.
+const TT={};function tone(md){if(TT[md])return TT[md];const pw=md==3?1.05:md==2?.9:.72,ml=md==2?250:235,T=TT[md]=new Uint32Array(2049);for(let i=0;i<2049;i++)T[i]=LUT[Math.min(255,Math.pow(i/1024,pw)*ml)|0];return T}
+function roll(q,n){const seen=new Set();q.t0+=n*q.st;for(const e in q.D)for(const k in q.D[e]){const a=q.D[e][k];if(seen.has(a))continue;seen.add(a);a.copyWithin(0,n);a.fill(NaN,a.length-n)}}
+const stepsOver=q=>Math.round((Math.floor(Date.now()/q.st)*q.st-q.t0)/q.st)-q.n+1;
+let nowB=0,nowAt=0;
+async function readNow(q){nowB=1;nowAt=Date.now();try{const v=await OX.now(q.sym,q.st);if(Q!==q)return;const i=q.n-1,t=q.t0+i*q.st,kc=K.length?K[K.length-1].c*q.mu:0;
+  for(const[a,o,h,l,c]of v.k){const j=Math.round((a-q.t0)/q.st);const D=q.D.bf;if(D&amp;&amp;j>=0&amp;&amp;j<q.n&amp;&amp;c>0){D.o[j]=o;D.h[j]=j==i&amp;&amp;a==t&amp;&amp;D.h[j]>h?D.h[j]:h;D.l[j]=j==i&amp;&amp;a==t&amp;&amp;D.l[j]<l?D.l[j]:l;D.c[j]=c}}
+  const last=v.k.length?v.k[v.k.length-1][4]:0;if(kc>0){if(last>0)q.bz=sel.src==&quot;fut&quot;?1:last/kc;if(v.byP>0)q.bzY=v.byP/kc}
+  if(Date.now()<t+q.st){if(v.bf>0&amp;&amp;q.D.bf)q.D.bf.oi[i]=v.bf;if(v.by>0&amp;&amp;q.D.by)q.D.by.oi[i]=v.by}}catch(e){}finally{nowB=0}}
+function live(q){if(!q||!q.G||q.lite||!q.CK||MS.rpOn||document.hidden||!K.length||MS.msg||q.k!=key())return;
+ const n=stepsOver(q);if(n>0){if(n<=30&amp;&amp;!busy){roll(q,n);fill(q);build(q)}return}
+ if(!nowB&amp;&amp;Date.now()-nowAt>8e3)readNow(q);
+ fill(q);if(q.mt!=q.t0||jobs.has(q.job)||!q.S||!q.mk||!q.cv)return;
+ const i=q.n-1,rf=q.D.bf||q.D.by,k=[rf.h[i],rf.l[i],rf.c[i],...Object.values(q.D).map(d=>d.oi[i])].join();if(k==q.lk||!(rf.c[i]>0))return;q.lk=k;col(q);paint()}
+// the prices of the forming step from the candle on the chart (turned into the futures price), and the other exchanges follow Binance
+function fill(q){const i=q.n-1,t=q.t0+i*q.st,tf=TFMS[sel.tf],rf=q.D.bf||q.D.by;let h=0,l=1/0,c=0,o=0;
+ for(let j=K.length-1;j>=0&amp;&amp;K[j].t>=t&amp;&amp;tf<=q.st;j--){h=Math.max(h,K[j].h);l=Math.min(l,K[j].l);if(!c)c=K[j].c;o=K[j].o}
+ if(!c){c=K[K.length-1].c;h=l=o=c}   // the candle on the chart is longer than a step: only its price of now
+ for(const[D,z]of[[q.D.bf,q.bz||1],[q.D.by,q.bzY||q.bz||1]])if(D){const f=q.mu*z;D.c[i]=c*f;D.h[i]=Math.max(D.h[i]>0?D.h[i]:0,h*f);D.l[i]=Math.min(D.l[i]>0?D.l[i]:1/0,l*f);if(!(D.o[i]>0))D.o[i]=o*f}
+ for(const e in q.D)if(e!=&quot;bf&quot;&amp;&amp;e!=&quot;by&quot;){const a=q.D[e].oi;if(rf.oi[i]>0&amp;&amp;rf.oi[i-1]>0&amp;&amp;a[i-1]>0)a[i]=a[i-1]*rf.oi[i]/rf.oi[i-1]}}
+function col(q){const i=q.n-1,o=(q.cols-1)*R,d=ind(),L=act(q,d||{}),S=q.S;S.fill(0,o,o+R);
+ for(const e in q.D){const D=q.D[e],ck=q.CK[e];if(!ck||!q.H[e])continue;const C=LQ.last(ck,{o:D.o[i],h:D.h[i],l:D.l[i],c:D.c[i],oi:D.oi[i]},q.G,{max:q.max,mmr:q.mmr,model:q.md});C.forEach((c,j)=>{q.H[e][j].set(c,o);if(L.includes(e))for(let r=0;r<R;r++)S[o+r]+=c[r]})}
+ const T=tone(q.md),u=new Uint32Array(R);for(let r=0;r<R;r++)u[r]=T[Math.min(2048,S[o+r]/q.mx*1024+.5|0)];q.cv.getContext(&quot;2d&quot;).putImageData(new ImageData(new Uint8ClampedArray(u.buffer),1,R),q.cols-1,0)}
 // the price scale: the colours run on behind the numbers and fade out, so the map does not stop at a black strip
 function axis(c){const d=ind(),q=Q;if(!d||!K.length||MS.msg||!q||q.k!=key()||!q.G||!q.vc||!q.mk)return false;const f=q.mu,x=G.pw,w=G.W-x;c.save();c.beginPath();c.rect(x,0,w,G.pp);c.clip();c.globalAlpha=(d.p[0]||75)/100;strips(q,q.G.hi/f,q.G.lo/f,(s0,sh,y0,h)=>c.drawImage(q.cv,q.vc-1,s0,1,sh,x,y0,w,h));c.globalAlpha=1;const g=c.createLinearGradient(x,0,G.W,0);for(const[p,a]of[[0,.1],[.09,.5],[.6,.62],[1,.74]])g.addColorStop(p,hexA(AP.bg,a));c.fillStyle=g;c.fillRect(x,0,w,G.pp);c.fillStyle=&quot;rgba(255,255,255,.14)&quot;;c.fillRect(x,0,1/G.sx,G.pp);c.restore();return true}
 function draw(c){const d=ind();if(!d||G.sub1||!K.length||MS.msg)return;const q=Q;if(!q||q.k!=key()||!q.G){if(sel.src!=&quot;idx&quot;){const t=q&amp;&amp;q.k==key()?q.msg:&quot;Loading the liquidation map…&quot;;if(t){c.save();c.fillStyle=TH.mut;c.font=&quot;12px system-ui,-apple-system,Segoe UI,sans-serif&quot;;c.textAlign=&quot;center&quot;;c.fillText(t,G.pw/2,G.pp-14);c.restore()}}return}
@@ -10316,13 +10366,13 @@ function hover(c){if(DR.st().tool!=&quot;cur&quot;||DR.st().busy)return;const z=
  L.forEach((l,i)=>{const Y=y+20+i*18;c.textAlign=&quot;left&quot;;c.font=&quot;500&quot;+F;c.fillStyle=&quot;#93a0c4&quot;;c.fillText(l[0],x+11,Y);c.textAlign=&quot;right&quot;;c.font=(i<2?&quot;700&quot;:&quot;600&quot;)+F;c.fillStyle=l[2];c.fillText(l[1],x+w-11,Y)});c.restore()}
 // ---- keeps it up to date: a new coin or candle size loads again, otherwise the newest steps are added every minute and a half
 async function more(q){const n=Math.round((Math.floor(Date.now()/q.st)*q.st-q.t0)/q.st)-q.n+1;if(n>30)return load(q.k);q.at=Date.now();const w=Math.min(q.n,Math.max(8,Math.ceil(20*M/q.st))),t1=q.t0+(q.n-w)*q.st;
- const r=await Promise.allSettled([q.D.bf?OX.bf(q.sym,t1,q.st,w+n):0,q.D.by?OX.by(q.sym,t1,q.st,w+n):0]);if(Q!==q)return;const seen=new Set();if(n>0){q.t0+=n*q.st;for(const e in q.D)for(const k in q.D[e]){const a=q.D[e][k];if(seen.has(a))continue;seen.add(a);a.copyWithin(0,n);a.fill(NaN,a.length-n)}}
- [&quot;bf&quot;,&quot;by&quot;].forEach((e,i)=>{const v=r[i].value,D=q.D[e];if(!v||!D)return;const o=q.n-w-n;for(let j=0;j<w+n;j++)for(const k in v)if(v[k][j]>0&amp;&amp;o+j>=0)D[k][o+j]=v[k][j]});
+ const r=await Promise.allSettled([q.D.bf?OX.bf(q.sym,t1,q.st,w+n):0,q.D.by?OX.by(q.sym,t1,q.st,w+n):0]);if(Q!==q)return;{const m=stepsOver(q);if(m>0)roll(q,m)}
+ [&quot;bf&quot;,&quot;by&quot;].forEach((e,i)=>{const v=r[i].value,D=q.D[e];if(!v||!D)return;const o=Math.round((t1-q.t0)/q.st);for(let j=0;j<w+n;j++)for(const k in v)if(v[k][j]>0&amp;&amp;o+j>=0&amp;&amp;o+j<q.n)D[k][o+j]=v[k][j]});fill(q);
  const rf=q.D.bf||q.D.by,ex=Object.keys(q.D).filter(e=>e!=&quot;bf&quot;&amp;&amp;e!=&quot;by&quot;);for(const e of ex)OX.follow(q.D[e].oi,rf.oi,0,q.t0,q.st);
  if(!ex.length&amp;&amp;!q.ex)q.ex=Date.now()-14*M;if(Date.now()-(q.ex||(q.ex=Date.now()))>15*M||q.lt){q.lt=0;q.ex=Date.now();const X=await others(q).catch(()=>({}));if(Q!==q)return;for(const e in X)if(q.D[e])q.D[e].oi=X[e];else q.D[e]={o:rf.o,h:rf.h,l:rf.l,c:rf.c,oi:X[e]}}
  build(q);paint()}
 let busy=0;function sync(){const d=ind(),k=d?key():&quot;&quot;;if(!k){if(Q&amp;&amp;!d){Q=null;seq++}return}if(!Q||Q.k!=k){load(k);return}if(Q.bad&amp;&amp;Date.now()>Q.at){load(k);return}if(Q.G&amp;&amp;!busy&amp;&amp;!document.hidden&amp;&amp;Date.now()-Q.at>(Q.st<5*M?3e4:9e4)){busy=1;more(Q).catch(()=>{}).finally(()=>{busy=0})}}
-setInterval(()=>{try{sync()}catch(e){console.error(e)}},700);
+setInterval(()=>{try{sync();live(Q)}catch(e){console.error(e)}},700);
 const oiN=(q,e)=>lastOf(q.D[e].oi)*lastOf(q.D[e].c)||0;
 // for the settings window
 function info(){const q=Q;if(!q)return null;return{msg:q.msg,st:q.st,cols:q.cols,C:core(),L:q.G?Object.keys(q.D).map(e=>[e,oiN(q,e)]).sort((a,b)=>b[1]-a[1]):[]}}
@@ -11312,6 +11362,8 @@ cv.addEventListener(&quot;pointermove&quot;,e=>{const r=cv.getBoundingClientRect
  cv.style.cursor=G.dvh>=0?&quot;ns-resize&quot;:G.sub1?&quot;crosshair&quot;:alHit(x,y,e.pointerType!=&quot;mouse&quot;)?&quot;pointer&quot;:x>=G.pw?&quot;ns-resize&quot;:(y>=G.ph&amp;&amp;y<=G.H&amp;&amp;!DR.st().busy)?&quot;ew-resize&quot;:(G.plus&amp;&amp;Math.hypot(x-G.plus.x,y-G.plus.y)<=10?&quot;pointer&quot;:DR.cursor());if(busy||DR.hk()!==hk0||G.dvh!==dv0)paint();else paintX()});
 // the bell on the price scale: a click opens the alert, a drag moves it to another price
 function aldEnd(ok){const D=G.ald;G.ald=null;AL.hold(&quot;&quot;);if(D&amp;&amp;ok){if(D.go){const p=+p1(py(D.y));AL.move(D.id,D.w,p,K[K.length-1].c);toast(&quot;Alert moved to &quot;+nf(p)+&quot;.&quot;)}else alOpen({id:D.id})}paint()}
+// Shift pressed or let go while a line is being drawn: the line changes at once, also when the mouse stands still
+for(const t of[&quot;keydown&quot;,&quot;keyup&quot;])addEventListener(t,e=>{if(e.key==&quot;Shift&quot;&amp;&amp;!e.repeat&amp;&amp;DR.st().busy&amp;&amp;MS.x!=null){DR.move({shiftKey:t==&quot;keydown&quot;,pointerType:&quot;mouse&quot;},MS.x,MS.y);paint()}});
 const upf=e=>{const o=P.get(e.pointerId);P.delete(e.pointerId);pd=0;clearTimeout(LP);LPon=false;if(e.pointerType!=&quot;mouse&quot;)lastTouch=Date.now();if(e.pointerType==&quot;mouse&quot;)cv.style.cursor=DR.cursor();if(o&amp;&amp;o.mode==&quot;dv&quot;)dvEnd();if(o&amp;&amp;o.mode==&quot;alt&quot;)aldEnd(e.type==&quot;pointerup&quot;);if(o&amp;&amp;o.mode==&quot;pan&quot;&amp;&amp;e.type==&quot;pointerup&quot;&amp;&amp;soft()&amp;&amp;!P.size&amp;&amp;performance.now()-(o.vt||0)<(e.pointerType==&quot;mouse&quot;?45:60)&amp;&amp;Math.abs(o.v||0)>.25)kinGo(Math.max(-4,Math.min(4,o.v)),.9953);if(o&amp;&amp;o.mode==&quot;dr&quot;)DR.up(e);if(P.size==1)for(const q of P.values())q.mode=&quot;pinch&quot;};
 cv.addEventListener(&quot;pointerup&quot;,upf);cv.addEventListener(&quot;pointercancel&quot;,upf);
 cv.addEventListener(&quot;pointerleave&quot;,e=>{if(e.pointerType==&quot;mouse&quot;&amp;&amp;!P.size){MS.x=null;hov=-1;if(G.dvh>=0){G.dvh=-1;paint()}else paintX()}});
