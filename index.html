@@ -1002,6 +1002,46 @@ html.mn #st{margin-bottom:8px}
 .ccglow{animation:ccgl 1.2s ease-in-out infinite}
 @keyframes ccgl{0%,100%{box-shadow:0 0 0 0 #ff8a2a00}50%{box-shadow:0 0 0 4px #ff8a2a66}}
 @media(prefers-reduced-motion:reduce){#cc .cca{animation:none;stroke-dashoffset:0}#cc .ccg{animation:none;opacity:1}#cc .ccg g,#cc .cch,.ccglow{animation:none}html.mn .pop,#cc-card{animation:none}}
+/* the Volume scanner */
+#vt{display:none;gap:4px;margin:12px 0 4px;padding:4px;width:max-content;max-width:100%;border:1px solid var(--line);border-radius:12px;background:#0f1630}
+html.hvs #vt{display:flex}
+#vt button{height:32px;padding:0 15px;border:0;border-radius:9px;background:none;color:#a9b5d4;font:600 13px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+#vt button:hover{color:#fff}#vt button.on{background:#ff8a2a;color:#1a0e03}
+#vs{display:none}html.vs #vs{display:block}
+html.vs #tick,html.vs #mtbx,html.vs #dtabs,html.vs #wr,html.vs .mn-hide{display:none!important}
+#vs .vc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+#vs .vc button,#vs .vc select{height:36px;padding:0 14px;border-radius:10px;border:1px solid #26335a;background:#111830;color:#c5cee6;font:500 13px/1 inherit;font-family:inherit;cursor:pointer}
+#vs .vc button:hover{border-color:#4a5b94}#vs .vc button.on{background:#ff8a2a;border-color:#ff8a2a;color:#190c00;font-weight:650}
+#vs .vc select{color:#ffc18f;border-color:#6b4424;padding-right:8px}#vs .vc .al{margin-left:auto}
+#vs :focus-visible{outline:2px solid #ffb36b;outline-offset:2px}
+#vsh,#vsl .vr{display:grid;grid-template-columns:26px 150px minmax(120px,1fr) 62px 72px 72px 72px 104px 64px 158px;column-gap:12px;align-items:center;padding:0 14px}
+#vsh{height:34px;color:var(--mut);font-size:12px;border-bottom:1px solid var(--line)}#vsh .m{text-align:center}
+#vsl{position:relative}#vsl .vr{position:absolute;left:0;right:0;top:0;height:60px;border-bottom:1px solid #161f3a;cursor:pointer;transition:transform .45s cubic-bezier(.2,.8,.2,1),background-color .3s;background:var(--bg);font-variant-numeric:tabular-nums}
+#vsl .vr:hover{background:#111a33}#vsl .vr.sel{background:#241a19}html.lite #vsl .vr{transition:none}
+#vsl .vr.nw{animation:vsin .3s ease-out}@keyframes vsin{from{opacity:0}}
+.vr .rk{color:var(--mut);font-size:13px}.vr .co{display:grid;grid-template-columns:32px 1fr;column-gap:10px;align-items:center;min-width:0}.vr .co i{grid-row:1/3;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 14px/1 system-ui,sans-serif;color:#fff}
+.vr .co b{font-size:15px;line-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vr .co span{font-size:12px;line-height:15px;color:#a9b4d2}
+.vr .vb{height:22px;border-radius:5px;background:#121a33;overflow:hidden}.vr .vb i{display:block;height:100%;width:100%;border-radius:5px;transform-origin:0 0;transition:transform .5s}
+html.lite .vr .vb i{transition:none}.vr .vb i.a{background:linear-gradient(90deg,#c2560f,#ff8a2a 60%,#ffd08a)}.vr .vb i.b{background:linear-gradient(90deg,#8f430f,#f07d22)}.vr .vb i.c{background:#46506f}
+.vr .vx{font-size:18px;font-weight:700;color:#a9b4d2}.vr .vx.h{color:#ffb06b}
+.vr .vp{height:28px;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:600;color:#a9b4d2;background:#121a33}
+.vr .by{font-size:12px;color:#a9b4d2}.vr .by u{display:block;height:5px;margin-top:5px;border-radius:3px;background:var(--dn);overflow:hidden}.vr .by u i{display:block;height:100%;background:var(--up)}
+.vr .oi{font-size:13.5px;font-weight:600}.vr .tg{font-size:13px;color:#c5cee6}
+#vs.w1 #vsh .c-oi,#vs.w1 .vr .oi,#vs.w1 #vsh .c-5,#vs.w1 .vr .p5{display:none}#vs.w1 #vsh,#vs.w1 .vr{grid-template-columns:24px 136px minmax(90px,1fr) 58px 68px 68px 96px 150px}
+#vs.w2 #vsh{display:none}#vs.w2 #vsl .vr{height:108px;padding:0;border:0;background:none;display:block}#vs.w2 .vr>*{position:absolute}
+#vs.w2 .vr::before{content:&quot;&quot;;position:absolute;inset:0 0 10px;border:1px solid var(--line);border-radius:14px;background:#111830}#vs.w2 .vr.sel::before{border-color:#ff8a2a99}
+#vs.w2 .vr .rk,#vs.w2 .vr .p5,#vs.w2 .vr .p60,#vs.w2 .vr .by,#vs.w2 .vr .oi{display:none}
+#vs.w2 .vr .co{left:12px;top:10px;right:92px}#vs.w2 .vr .vx{right:14px;top:14px;font-size:20px}#vs.w2 .vr .vb{left:12px;right:12px;top:50px;height:12px}
+#vs.w2 .vr .tg{left:12px;top:70px}#vs.w2 .vr .p15{right:12px;top:66px;height:auto;padding:3px 9px;display:block}#vs.w2 .vr .p15::before{content:&quot;15m &quot;;font-weight:500;opacity:.8}
+#vse{padding:26px 14px;color:var(--mut);font-size:14px;line-height:1.55}#vsn{margin:12px 2px 0;color:var(--mut);font-size:12.5px;line-height:1.55;max-width:80ch}
+#vsp{position:fixed;z-index:60;right:0;top:0;bottom:0;width:min(560px,100%);background:#0e152b;border-left:1px solid #2a3866;box-shadow:-30px 0 70px #000a;padding:20px 22px;overflow:auto;transform:translateX(105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+#vsp.on{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}html.lite #vsp{transition:none}
+#vsp h2{margin:0;font-size:22px;line-height:1.2;padding-right:44px}#vsp h2 span{font-size:14px;font-weight:500;color:#a9b4d2}#vsp .s{color:#a9b4d2;font-size:13.5px;margin:4px 0 12px}
+#vsp .x{position:absolute;right:14px;top:14px;width:36px;height:36px;border:0;border-radius:10px;background:#1a2447;color:#e6ebf7;font-size:19px;line-height:1;cursor:pointer}
+#vsp canvas{display:block;width:100%;height:340px}#vsp .g{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin:16px 0 20px;font-size:13px;line-height:1.4;color:#a9b4d2;font-variant-numeric:tabular-nums}#vsp .g b{display:block;font-size:20px;color:var(--tx)}#vsp .g b.pos{color:var(--up)}#vsp .g b.neg{color:var(--dn)}
+@media(min-width:700px){#vsp{padding-top:58px}#vsp .x{top:54px}}
+#vsp .f{display:flex;gap:10px}#vsp .f button{margin:0;height:42px;padding:0 20px;border:0;border-radius:11px;background:#1a2447;color:var(--tx);font:650 14px/1 inherit;font-family:inherit;cursor:pointer}#vsp .f button.pr{background:#ff8a2a;color:#190c00}
+@media(prefers-reduced-motion:reduce){#vsl .vr,#vsp,.vr .vb i{transition:none}#vsl .vr.nw{animation:none}}
 </style>
 </head>
 <body>
@@ -1010,6 +1050,7 @@ html.mn #st{margin-bottom:8px}
 <h1><span>Tracelyt</span><button type=&quot;button&quot; id=&quot;unb&quot; role=&quot;switch&quot; aria-checked=&quot;false&quot; hidden title=&quot;What is unusual on this exchange right now&quot;>Unusual <em></em><i></i></button></h1>
 <div class=&quot;hook&quot;>Most traders see the pump late. You'll see the momentum first on Tracelyt 🔥</div>
 <div class=&quot;sub&quot; id=&quot;mk&quot;>Binance spot data. Selecting All or many categories loads a lot of data, so the first load takes longer.</div>
+<div id=&quot;vt&quot; role=&quot;tablist&quot; aria-label=&quot;View&quot;><button type=&quot;button&quot; role=&quot;tab&quot; data-vt=&quot;0&quot;>Table</button><button type=&quot;button&quot; role=&quot;tab&quot; data-vt=&quot;1&quot;>Volume scanner</button></div>
 <div id=&quot;tick&quot;><div id=&quot;tk&quot;></div></div>
 <div class=&quot;box&quot;><div class=&quot;row&quot;><input id=&quot;q&quot; placeholder=&quot;Search coin&quot;><input id=&quot;inc&quot; placeholder=&quot;Include coins, e.g. PEPE, WIF&quot;><input id=&quot;exc&quot; placeholder=&quot;Exclude coins, e.g. USDC, FDUSD&quot;><button class=&quot;chip&quot; id=&quot;lt&quot;>Effects on</button><button class=&quot;chip&quot; id=&quot;shr&quot; title=&quot;Save the current top 10 as a picture to post&quot;>📸 Share image</button></div><div id=&quot;cats&quot;></div><div id=&quot;chips&quot;></div>
 <details><summary>Categories not loading? Paste Binance products JSON</summary><textarea id=&quot;pj&quot; rows=&quot;3&quot; placeholder=&quot;Open the products link in a new tab, select all, copy, paste here&quot;></textarea><span id=&quot;pm&quot;></span></details></div>
@@ -1024,6 +1065,7 @@ html.mn #st{margin-bottom:8px}
 <div class=&quot;row&quot;><button class=&quot;chip&quot; id=&quot;hclr&quot;>Clear all</button></div><div id=&quot;hl&quot;></div></details>
 <div id=&quot;st&quot;>Loading…</div>
 <div class=&quot;wrap&quot; id=&quot;wr&quot;><table id=&quot;t&quot;></table><div id=&quot;sk&quot;></div><div id=&quot;emp&quot; class=&quot;sub&quot; style=&quot;padding:18px&quot; hidden>No coins selected yet. Pick one or more categories above, or click Show in table on a category tile, or type coins in Include.</div></div>
+<section id=&quot;vs&quot; aria-label=&quot;Volume scanner&quot;></section>
 <div class=&quot;disc&quot;>Tracelyt shows market data and is not financial advice. Trading crypto is risky.</div>
 <script>
 const MODE=&quot;spot&quot;;
@@ -1036,7 +1078,8 @@ const PER=[[1,&quot;1-Minute&quot;],[5,&quot;5-Minute&quot;],[15,&quot;15-Minute
 const MET=[[&quot;chg&quot;,&quot;Price change&quot;],[&quot;hi&quot;,&quot;Price vs. period high&quot;],[&quot;vol&quot;,&quot;Volume&quot;],[&quot;trd&quot;,&quot;Number of trades&quot;],[&quot;to&quot;,&quot;Volume Momentum&quot;],[&quot;cvd&quot;,&quot;CVD&quot;],[&quot;cvdp&quot;,&quot;CVD %&quot;]];
 const COL=[[&quot;price&quot;,&quot;Price&quot;],[&quot;upd&quot;,&quot;Updated&quot;],[&quot;mcap&quot;,&quot;Market cap&quot;],[&quot;dr&quot;,&quot;Depth ratio&quot;],[&quot;dp&quot;,&quot;Depth %&quot;]];
 const DEPM=[[&quot;dr&quot;,&quot;Depth ratio&quot;],[&quot;dp&quot;,&quot;Depth %&quot;]];
-if(FUT)DEPM.push([&quot;oip&quot;,&quot;OI / market cap&quot;]);
+if(FUT)DEPM.push([&quot;oip&quot;,&quot;OI / market cap&quot;],[&quot;rv&quot;,&quot;Volume x normal (5 min)&quot;]);
+let VSON=0;   // 1: the Volume scanner is on the screen instead of the table
 const NPM=new Set(DEPM.map(m=>m[0]));   // alert metrics that have no period: they read the current value of a coin
 if(FUT){MET.push([&quot;oic&quot;,&quot;Open interest change %&quot;]);COL.push([&quot;fund&quot;,&quot;Funding&quot;],[&quot;oi&quot;,&quot;Open interest&quot;],[&quot;oip&quot;,&quot;OI / market cap&quot;])}   // futures only: open interest change per period, funding rate and open interest columns
 if(BY)MET.splice(0,MET.length,...MET.filter(m=>![&quot;trd&quot;,&quot;cvd&quot;,&quot;cvdp&quot;].includes(m[0])));   // Bybit candles carry no trade count and no taker-buy volume, so those metrics are not offered
@@ -1206,7 +1249,7 @@ async function prem(){
 }
 // Open interest history in 5-minute steps: the first call per coin brings 4 hours, later calls only the newest points
 const OIU=&quot;https://fapi.binance.com/futures/data/openInterestHist?period=5m&amp;symbol=&quot;;
-const wantOI=()=>FUT&amp;&amp;(sel.c.includes(&quot;oi&quot;)||sel.c.includes(&quot;oip&quot;)||sel.m.includes(&quot;oic&quot;)||(al.on&amp;&amp;al.rules.some(r=>r.on&amp;&amp;r.c.some(d=>d.m==&quot;oip&quot;||d.m==&quot;oic&quot;))));
+const wantOI=()=>FUT&amp;&amp;(VSON||sel.c.includes(&quot;oi&quot;)||sel.c.includes(&quot;oip&quot;)||sel.m.includes(&quot;oic&quot;)||(al.on&amp;&amp;al.rules.some(r=>r.on&amp;&amp;r.c.some(d=>d.m==&quot;oip&quot;||d.m==&quot;oic&quot;))));
 const oiPct=c=>c.oiv!=null&amp;&amp;c.mc>0?c.oiv/c.mc*100:null;   // open interest as a share of market cap
 const oiNeed=()=>{let n=240;if(sel.m.includes(&quot;oic&quot;))for(const p of sel.p)if(p>n)n=p;for(const r of al.rules)if(r.on)for(const d of r.c)if(d.m==&quot;oic&quot;&amp;&amp;d.p>n)n=d.p;return Math.min(Math.ceil(n/5)+1,500)};   // 5-minute points needed for the longest period in use
 const oiDue=c=>{const a=Date.now()-(c.ot||0);return a>=(c.oh?285e3:6e4)||(a>=6e4&amp;&amp;(c.on||0)<oiNeed())};
@@ -1297,7 +1340,7 @@ async function kl(c,n){
 const CAP=()=>sel.p.includes(1440)?1440:720;
 function trim(c){const m=CAP();if(c.k.length>m){c.k.splice(0,c.k.length-m);if((c.full||0)>m+2)c.full=m+2}}
 async function load(c){
- const W=Math.min(1440,Math.max(...sel.p,1)+2),full=!c.k.length||(c.full||0)<W,n=full?W:Math.min(1440,Math.ceil((Date.now()-(c.rt||c.t))/6e4)+2);
+ const W=Math.min(1440,Math.max(...sel.p,vsNeed(),1)+2),full=!c.k.length||(c.full||0)<W,n=full?W:Math.min(1440,Math.ceil((Date.now()-(c.rt||c.t))/6e4)+2);
  if(!full&amp;&amp;c.rt&amp;&amp;Date.now()-c.rt<9e5&amp;&amp;covered(c))return;   // the live stream keeps this coin current (checked against Binance again every 15 minutes)
  const a=await kl(c,n);
  if(a.length){let i=c.k.length;while(i>0&amp;&amp;c.k[i-1][0]>=a[0][0])i--;c.k.length=i;c.k.push(...a);trim(c)}
@@ -1461,6 +1504,13 @@ async function depthSweep(){
 }
 setInterval(()=>{if(!dBusy&amp;&amp;all.length&amp;&amp;scanOk()&amp;&amp;wantDepth()&amp;&amp;Date.now()>=dNext)depthSweep()},3000);
 
+// ---- volume against its normal ----
+// Volume of the last 5 minutes (the running minute counts, and of the oldest one only the part that is still inside) divided by what the coin does in 5 minutes on average over the up to 8 hours before it.
+const vsNeed=()=>FUT&amp;&amp;(VSON||al.on&amp;&amp;al.rules.some(r=>r.on&amp;&amp;r.c.some(d=>d.m==&quot;rv&quot;)))?486:0;
+function rvBase(c){const k=c.k,L=k.length,t=k[L-1][0];if(c._bt===t&amp;&amp;c._bl===L)return c._bv;let v=0,n=0;for(let i=L-7;i>=0&amp;&amp;n<480;i--,n++)v+=k[i][5];c._bt=t;c._bl=L;return c._bv=n>=120&amp;&amp;v>0?v/n*5:0}
+function rvNow(c){const k=c.k,L=k.length;if(L<130)return null;const b=rvBase(c);if(!b)return null;const f=Math.max(0,Math.min(1,(Date.now()-k[L-1][0])/6e4));let v=k[L-1][5]+(1-f)*k[L-6][5];for(let i=2;i<6;i++)v+=k[L-i][5];return{x:v/b,v}}
+let VSMIN=1e5;try{const n=+localStorage[&quot;f.vsm&quot;];if(n>=0&amp;&amp;localStorage[&quot;f.vsm&quot;])VSMIN=n}catch(e){}
+const rvAlert=c=>{const r=rvNow(c);return r?r.v>=VSMIN?r.x:0:null};
 function statsAll(c,Ns){
  const k=c.k,L=k.length,out={};if(!L)return out;
  const last=k[L-1][4],mx=Math.min(Ns[Ns.length-1],L);let lo=1/0,hi=0,v=0,n=0,tb=0,j=0;
@@ -1471,6 +1521,7 @@ function statsAll(c,Ns){
  return out;
 }
 function render(){
+ if(VSON)return;   // the table is not on the screen
  const P=PER.filter(p=>sel.p.includes(p[0])),M=MET.filter(m=>sel.m.includes(m[0])),C=COL.filter(c=>sel.c.includes(c[0])),T=$(&quot;t&quot;);
  if(!P.length||!M.length){T.innerHTML=&quot;<tbody><tr><td class=l>Select at least one period and one metric.</td></tr></tbody>&quot;;curC=&quot;&quot;;rowMap.clear();RW=[];return}
  const keys=[...C.map(c=>c[0]),...P.flatMap(p=>M.map(m=>p[0]+&quot;|&quot;+m[0]))];
@@ -1520,8 +1571,8 @@ al.rules=(al.rules||[]).map(r=>{const n=(r.c||[]).length;r.c=(r.c||[]).filter(d=
 const saveAl=()=>{try{localStorage[KP+&quot;al&quot;]=JSON.stringify(al)}catch(e){}};
 const esc=s=>String(s).replace(/&amp;/g,&quot;&amp;amp;&quot;).replace(/&quot;/g,&quot;&amp;quot;&quot;).replace(/</g,&quot;&amp;lt;&quot;);
 const lab=d=>NPM.has(d.m)?DEPM.find(m=>m[0]==d.m)[1]:PER.find(p=>p[0]==d.p)[1]+&quot; &quot;+MET.find(m=>m[0]==d.m)[1];
-const fv=(m,x)=>m==&quot;dr&quot;?x.toFixed(2)+&quot;x&quot;:m==&quot;cvd&quot;?(x<0?&quot;-&quot;:&quot;+&quot;)+&quot;$&quot;+cp(Math.abs(x)):m==&quot;vol&quot;?&quot;$&quot;+cp(x):m==&quot;trd&quot;?String(Math.round(x)):x.toFixed(2)+&quot;%&quot;;
-const unit=m=>m==&quot;dr&quot;?&quot;x&quot;:m==&quot;vol&quot;||m==&quot;cvd&quot;?&quot;USDT&quot;:m==&quot;trd&quot;?&quot;trades&quot;:&quot;%&quot;;
+const fv=(m,x)=>m==&quot;rv&quot;?x.toFixed(1)+&quot;x&quot;:m==&quot;dr&quot;?x.toFixed(2)+&quot;x&quot;:m==&quot;cvd&quot;?(x<0?&quot;-&quot;:&quot;+&quot;)+&quot;$&quot;+cp(Math.abs(x)):m==&quot;vol&quot;?&quot;$&quot;+cp(x):m==&quot;trd&quot;?String(Math.round(x)):x.toFixed(2)+&quot;%&quot;;
+const unit=m=>m==&quot;dr&quot;||m==&quot;rv&quot;?&quot;x&quot;:m==&quot;vol&quot;||m==&quot;cvd&quot;?&quot;USDT&quot;:m==&quot;trd&quot;?&quot;trades&quot;:&quot;%&quot;;
 let hist=[];try{hist=JSON.parse(localStorage[KP+&quot;hist&quot;])||[]}catch(e){}
 const saveH=()=>{try{localStorage[KP+&quot;hist&quot;]=JSON.stringify(hist)}catch(e){}};
 function toast(sym,rule,px){
@@ -1611,7 +1662,7 @@ function checkAlerts(A){
   for(const c of A){
    const k=r.id+&quot;|&quot;+c.s;if(now-(fired[k]||0)<r.cd*6e4)continue;
    const v=[];let hit=1;   // open interest change reads the 5-minute OI history, so its period does not need to be in the table
-   for(const d of r.c){const dm=NPM.has(d.m),oc=d.m==&quot;oic&quot;,s=dm||oc?null:stats(c,d.p),x=dm?(d.m==&quot;oip&quot;?oiPct(c):c.dep?c.dep[d.m]:null):oc?oiChg(c,d.p):(s&amp;&amp;s[d.m]);if(x==null||!(d.o==&quot;>=&quot;?x>=d.v:x<=d.v)){hit=0;break}v.push(lab(d)+&quot; &quot;+fv(d.m,x))}
+   for(const d of r.c){const dm=NPM.has(d.m),oc=d.m==&quot;oic&quot;,s=dm||oc?null:stats(c,d.p),x=dm?(d.m==&quot;oip&quot;?oiPct(c):d.m==&quot;rv&quot;?rvAlert(c):c.dep?c.dep[d.m]:null):oc?oiChg(c,d.p):(s&amp;&amp;s[d.m]);if(x==null||!(d.o==&quot;>=&quot;?x>=d.v:x<=d.v)){hit=0;break}v.push(lab(d)+&quot; &quot;+fv(d.m,x))}
    if(!hit)continue;
    hits.add(k);const px=pr(c.k[c.k.length-1][4]/c.m);
    if(!pend.has(k)){const id=nid();fresh.add(id);hist.unshift({id,t:now,r:r.name,c:c.s+&quot; &quot;+px,v:v.join(&quot;, &quot;),s:&quot;wait&quot;});pend.set(k,id);toast(c.s,r.name,px);nw.push(c.s)}
@@ -2339,6 +2390,69 @@ if(MIN)(()=>{
  chips();cats();sync();
 })();
 chips();render();cycle();
+// ==== The Volume scanner (Binance Futures): the coins whose volume is far above their own normal, with the reason in words.
+// It only reads the 1-minute candles this page already has, so it asks Binance for nothing extra (open interest is read like for the table).
+if(FUT)(()=>{
+ const H=document.documentElement,V=$(&quot;vs&quot;),FL=[[&quot;all&quot;,&quot;All&quot;],[&quot;up&quot;,&quot;Moving up&quot;],[&quot;dn&quot;,&quot;Moving down&quot;],[&quot;st&quot;,&quot;Price still&quot;],[&quot;oi&quot;,&quot;Open interest rising&quot;]],MV=[[0,&quot;Any size&quot;],[5e4,&quot;At least $50K in 5 min&quot;],[1e5,&quot;At least $100K in 5 min&quot;],[5e5,&quot;At least $500K in 5 min&quot;],[2e6,&quot;At least $2M in 5 min&quot;]];
+ let fl=&quot;all&quot;,cur=null,hov=0,ord=[],T=0;const E=new Map(),MAX=40;H.classList.add(&quot;hvs&quot;);
+ V.innerHTML=`<div class=&quot;vc&quot;><select id=&quot;vsm&quot; aria-label=&quot;Smallest volume&quot;>${MV.map(m=>`<option value=&quot;${m[0]}&quot;>${m[1]}</option>`).join(&quot;&quot;)}</select>${FL.map(f=>`<button type=&quot;button&quot; data-vf=&quot;${f[0]}&quot;>${f[1]}</button>`).join(&quot;&quot;)}<button type=&quot;button&quot; class=&quot;al&quot; id=&quot;vsa&quot; title=&quot;Makes an alert rule: any coin with at least 10 times its normal volume&quot;>Alert me at 10x</button></div>
+<div id=&quot;vsh&quot;><span></span><span>Coin</span><span>Volume against normal, 5 min</span><span></span><span class=&quot;m c-5&quot;>5 min</span><span class=&quot;m&quot;>15 min</span><span class=&quot;m&quot;>1 hour</span><span>Buyers, 15 min</span><span class=&quot;c-oi&quot;>OI 1h</span><span>What is happening</span></div><div id=&quot;vsl&quot;></div><div id=&quot;vse&quot;></div>
+<div id=&quot;vsn&quot;>8x means: 8 times the volume this coin normally has in 5 minutes (its own average of the last 8 hours). High volume does not say where price goes next. The order stays still while the mouse is on the list.</div>`;
+ const P=document.createElement(&quot;aside&quot;);P.id=&quot;vsp&quot;;P.setAttribute(&quot;role&quot;,&quot;dialog&quot;);P.setAttribute(&quot;aria-label&quot;,&quot;Coin&quot;);P.innerHTML=`<button type=&quot;button&quot; class=&quot;x&quot; aria-label=&quot;Close&quot;>×</button><h2></h2><div class=&quot;s&quot;></div><canvas></canvas><div class=&quot;g&quot;></div><div class=&quot;f&quot;><button type=&quot;button&quot; class=&quot;pr&quot; data-vo>Open chart</button><button type=&quot;button&quot; data-vj>Journal</button></div>`;document.body.append(P);
+ if(![...$(&quot;vsm&quot;).options].some(o=>+o.value==VSMIN))VSMIN=1e5;$(&quot;vsm&quot;).value=String(VSMIN);
+ const pc=v=>v==null?&quot;—&quot;:(v>=.05?&quot;+&quot;:v<=-.05?&quot;−&quot;:&quot;&quot;)+Math.abs(v).toFixed(1)+&quot;%&quot;,X=v=>(v>=20?Math.round(v):v.toFixed(1))+&quot;x&quot;,wid=x=>Math.min(1,Math.log(1+x)/Math.log(36));
+ const say=(m,o)=>{if(Math.abs(m)<.5)return&quot;Price still&quot;;const d=m>0?&quot;Up&quot;:&quot;Down&quot;;return o>=1?d+&quot;, new positions&quot;:o<=-1?d+&quot;, closing out&quot;:&quot;Moving &quot;+d.toLowerCase()};
+ const WHY={&quot;Up, new positions&quot;:&quot;Price and open interest both rose: new positions are being opened&quot;,&quot;Up, closing out&quot;:&quot;Price rose while open interest fell: positions, often shorts, are being closed&quot;,&quot;Down, new positions&quot;:&quot;Price fell while open interest rose: new positions are being opened&quot;,&quot;Down, closing out&quot;:&quot;Price and open interest both fell: positions, often longs, are being closed&quot;,&quot;Price still&quot;:&quot;Less than 0.5% in 15 minutes, in spite of the volume&quot;};
+ function read(c){const r=rvNow(c);if(!r||r.v<VSMIN)return null;const k=c.k,L=k.length;if(Date.now()-k[L-1][0]>6e5)return null;const p=k[L-1][4],g=n=>L>=n?(p/k[L-n][1]-1)*100:null;let v=0,b=0;for(let i=1;i<=15;i++){v+=k[L-i][5];b+=k[L-i][7]}
+  const m=g(15),o=oiChg(c,60);return{c,x:r.x,p:p/c.m,m5:g(5),m15:m,h:g(60),b:v?b/v*100:null,o,w:say(m,o)}}
+ const ok=r=>fl==&quot;all&quot;||r.x>=2&amp;&amp;(fl==&quot;up&quot;?r.m15>=.5:fl==&quot;dn&quot;?r.m15<=-.5:fl==&quot;st&quot;?Math.abs(r.m15)<.5:r.o>=1);
+ const set=(e,t)=>{if(e.textContent!==t)e.textContent=t},chg=(e,v)=>{set(e,pc(v));const a=v==null||Math.abs(v)<.05?0:Math.round((Math.min(1,Math.abs(v)/6)*.38+.06)*50)/50,k=(v>0?1:-1)*a;if(e._k===k)return;e._k=k;e.style.color=a?v>0?&quot;#5fe0a8&quot;:&quot;#ff8b97&quot;:&quot;&quot;;e.style.background=a?v>0?`rgba(47,209,139,${a})`:`rgba(255,92,108,${a})`:&quot;&quot;};
+ function row(r){const c=r.c,d=document.createElement(&quot;div&quot;);d.className=&quot;vr nw&quot;;d.tabIndex=0;d.setAttribute(&quot;role&quot;,&quot;button&quot;);d.dataset.vc=c.sym;const hu=[...c.s].reduce((a,ch)=>(a*31+ch.charCodeAt(0))%360,11);
+  d.innerHTML=`<span class=&quot;rk&quot;></span><div class=&quot;co&quot;><i style=&quot;background:hsl(${hu} 62% 44%)&quot;>${esc(c.s.charAt(0))}</i><b>${esc(c.s)}</b><span></span></div><div class=&quot;vb&quot;><i></i></div><div class=&quot;vx&quot;></div><div class=&quot;vp p5&quot;></div><div class=&quot;vp p15&quot;></div><div class=&quot;vp p60&quot;></div><div class=&quot;by&quot;><span></span><u><i></i></u></div><div class=&quot;oi&quot;></div><div class=&quot;tg&quot;></div>`;
+  const q=s=>d.querySelector(s);d._e={rk:q(&quot;.rk&quot;),pr:q(&quot;.co span&quot;),bar:q(&quot;.vb i&quot;),x:q(&quot;.vx&quot;),a:q(&quot;.p5&quot;),b:q(&quot;.p15&quot;),h:q(&quot;.p60&quot;),by:q(&quot;.by span&quot;),bb:q(&quot;.by u i&quot;),oi:q(&quot;.oi&quot;),tg:q(&quot;.tg&quot;)};return d}
+ function draw(){
+  if(!VSON)return;const A=act(),R=[];let have=0;for(const c of A){if(c.k.length>=130)have++;const r=read(c);if(r&amp;&amp;ok(r))R.push(r)}
+  R.sort((a,b)=>b.x-a.x);let S=R.slice(0,MAX);
+  if(hov&amp;&amp;ord.length){const m=new Map(R.map(r=>[r.c.sym,r])),old=ord.map(s=>m.get(s)).filter(Boolean),in_=new Set(old.map(r=>r.c.sym));S=old.concat(S.filter(r=>!in_.has(r.c.sym))).slice(0,MAX)}
+  ord=S.map(r=>r.c.sym);const l=$(&quot;vsl&quot;),rh=V.classList.contains(&quot;w2&quot;)?108:60,now=new Set(ord);
+  for(const[s,d]of E)if(!now.has(s)){d.remove();E.delete(s)}
+  S.forEach((r,i)=>{let d=E.get(r.c.sym);if(!d){d=row(r);E.set(r.c.sym,d);l.append(d)}const e=d._e,y=i*rh;if(d._y!==y){d._y=y;d.style.transform=`translateY(${y}px)`}
+   set(e.rk,String(i+1));set(e.pr,pr(r.p));const w=wid(r.x).toFixed(3);if(e.bar._w!==w){e.bar._w=w;e.bar.style.transform=`scaleX(${w})`}const k=r.x>=8?&quot;a&quot;:r.x>=3?&quot;b&quot;:&quot;c&quot;;if(e.bar.className!==k)e.bar.className=k;set(e.x,X(r.x));e.x.classList.toggle(&quot;h&quot;,r.x>=3);
+   chg(e.a,r.m5);chg(e.b,r.m15);chg(e.h,r.h);set(e.by,r.b==null?&quot;—&quot;:Math.round(r.b)+&quot;% buy&quot;);e.bb.style.width=(r.b||0).toFixed(0)+&quot;%&quot;;set(e.oi,pc(r.o));e.oi.className=&quot;oi &quot;+(r.o>=.05?&quot;pos&quot;:r.o<=-.05?&quot;neg&quot;:&quot;&quot;);set(e.tg,r.w);const t=WHY[r.w]||&quot;&quot;;if(d.title!==t)d.title=t;d.classList.toggle(&quot;sel&quot;,cur===r.c.sym)});
+  l.style.height=S.length*rh+&quot;px&quot;;const n=$(&quot;vse&quot;);n.hidden=S.length>0;$(&quot;vsh&quot;).style.visibility=S.length?&quot;&quot;:&quot;hidden&quot;;
+  if(!S.length)set(n,!A.length?&quot;No coins are selected. Go to Table and pick All under Sectors.&quot;:have<A.length*.5?`Reading the candles: ${have} of ${A.length} coins are ready. This takes a minute or two the first time.`:fl==&quot;all&quot;?&quot;No coin has this much volume in 5 minutes right now. Choose a smaller volume on the left.&quot;:&quot;No coin with at least 2x volume fits this filter right now.&quot;);
+  if(cur)panel()}
+ // where the scanner would have shown the coin first: the first closed minute of the last 2 hours with 3x or more, after the volume had been below 1.5x
+ function seen(c){const k=c.k,L=k.length,Q=[0];for(let i=0;i<L;i++)Q.push(Q[i]+k[i][5]);let a=-1,on=0,x=0;for(let j=Math.max(125,L-121);j<L-1;j++){const f=Math.max(0,j-484),b=(Q[j-4]-Q[f])/(j-4-f)*5,z=b>0?(Q[j+1]-Q[j-4])/b:0;if(!on&amp;&amp;z>=3&amp;&amp;Q[j+1]-Q[j-4]>=VSMIN){on=1;a=j;x=z}else if(on&amp;&amp;z<1.5)on=0}
+  if(a<0)return null;let h=-1/0,l=1/0;for(let i=a+1;i<L;i++){h=Math.max(h,k[i][2]);l=Math.min(l,k[i][3])}return{a,x,p:k[a][4],h,l,t:k[a][0]+6e4}}
+ const clk=t=>new Date(t).toLocaleTimeString([],{hour:&quot;2-digit&quot;,minute:&quot;2-digit&quot;});
+ function panel(){const c=byKey.get(&quot;F&quot;+cur);if(!c||c.k.length<130)return;const k=c.k,L=k.length,s=seen(c),p=k[L-1][4],q=v=>{const x=(v/s.p-1)*100;return[pc(x),x>=.05?&quot;pos&quot;:x<=-.05?&quot;neg&quot;:&quot;&quot;]};
+  const h=P.querySelector(&quot;h2&quot;);if(h._s!==cur){h._s=cur;h.innerHTML=`${esc(c.s)} <span>1 minute candles</span>`}
+  set(P.querySelector(&quot;.s&quot;),s?`Volume went above 3x at ${clk(s.t)}, price ${pr(s.p/c.m)}`:&quot;Volume was not above 3x in the last 2 hours&quot;);
+  const g=P.querySelector(&quot;.g&quot;),D=s?[[X(s.x),&quot;volume at that moment, against its normal&quot;,&quot;&quot;],[pc((p/s.p-1)*100),`price now, ${pr(p/c.m)}`,q(p)[1]],[q(s.h)[0],`highest since then, ${pr(s.h/c.m)}`,q(s.h)[1]],[q(s.l)[0],`lowest since then, ${pr(s.l/c.m)}`,q(s.l)[1]]]:[],z=JSON.stringify(D);if(g._z!==z){g._z=z;g.innerHTML=D.map(d=>`<div><b class=&quot;${d[2]}&quot;>${d[0]}</b>${d[1]}</div>`).join(&quot;&quot;)}
+  const cv=P.querySelector(&quot;canvas&quot;),W=cv.clientWidth,HH=cv.clientHeight,r=Math.min(2,devicePixelRatio||1);if(!W)return;if(cv.width!==Math.round(W*r)||cv.height!==Math.round(HH*r)){cv.width=Math.round(W*r);cv.height=Math.round(HH*r)}
+  const x=cv.getContext(&quot;2d&quot;);x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,W,HH);const n=Math.min(L,s?Math.max(60,Math.min(150,L-s.a+35)):60),K=k.slice(-n);let hi=-1/0,lo=1/0,mv=0;for(const o of K){hi=Math.max(hi,o[2]);lo=Math.min(lo,o[3]);mv=Math.max(mv,o[5])}
+  if(!(hi>lo)){hi*=1.001;lo*=.999}const R=62,st=(W-R)/n,ph=HH-86,Y=v=>14+(hi-v)/(hi-lo)*(ph-14),bw=Math.max(1,st*.68);x.font=&quot;500 11px system-ui,sans-serif&quot;;x.textBaseline=&quot;middle&quot;;
+  for(let i=0;i<5;i++){const v=lo+(hi-lo)*i/4,y=Math.round(Y(v))+.5;x.fillStyle=&quot;#1a2445&quot;;x.fillRect(0,y,W-R,1);x.fillStyle=&quot;#8b97b8&quot;;x.textAlign=&quot;left&quot;;x.fillText(pr(v/c.m),W-R+8,y)}
+  K.forEach((o,i)=>{const u=o[4]>=o[1],a=i*st+(st-bw)/2;x.fillStyle=u?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;;x.fillRect(a+bw/2-.5,Y(o[2]),1,Y(o[3])-Y(o[2]));x.fillRect(a,Math.min(Y(o[1]),Y(o[4])),bw,Math.max(1,Math.abs(Y(o[1])-Y(o[4]))));x.globalAlpha=.6;const z=Math.sqrt(o[5]/(mv||1))*52;x.fillRect(a,HH-18-z,bw,z);x.globalAlpha=1});
+  x.fillStyle=&quot;#8b97b8&quot;;x.textAlign=&quot;left&quot;;x.fillText(clk(K[0][0]),2,HH-7);x.textAlign=&quot;right&quot;;x.fillText(clk(K[n-1][0]),W-R,HH-7);
+  if(s&amp;&amp;s.a>=L-n){const a=(s.a-(L-n)+.5)*st;x.strokeStyle=&quot;#ff8a2a&quot;;x.lineWidth=1.5;x.setLineDash([5,5]);x.beginPath();x.moveTo(a,8);x.lineTo(a,HH-18);x.stroke();x.setLineDash([]);x.font=&quot;650 11.5px system-ui,sans-serif&quot;;const w=x.measureText(&quot;Volume above 3x&quot;).width+14,lx=a>w+4?a-w-3:a+4;x.fillStyle=&quot;#ff8a2a&quot;;x.fillRect(lx,8,w,20);x.fillStyle=&quot;#190c00&quot;;x.textAlign=&quot;left&quot;;x.fillText(&quot;Volume above 3x&quot;,lx+7,18.5)}}
+ let back=null;const shut=()=>{if(!cur)return;cur=null;P.classList.remove(&quot;on&quot;);draw();if(back&amp;&amp;back.isConnected)back.focus({preventScroll:true});back=null},show=s=>{back=E.get(s)||null;cur=s;P.classList.add(&quot;on&quot;);draw();P.querySelector(&quot;.x&quot;).focus({preventScroll:true})};
+ const size=()=>{const w=V.clientWidth;if(!w)return;const a=V.className;V.classList.toggle(&quot;w1&quot;,w<1010&amp;&amp;w>=720);V.classList.toggle(&quot;w2&quot;,w<720);if(V.className!==a)draw()};
+ function view(on){VSON=on?1:0;try{localStorage[&quot;f.view&quot;]=String(VSON)}catch(e){}H.classList.toggle(&quot;vs&quot;,!!on);document.querySelectorAll(&quot;#vt button&quot;).forEach(b=>{const o=+b.dataset.vt===VSON;b.classList.toggle(&quot;on&quot;,o);b.setAttribute(&quot;aria-selected&quot;,o)});clearInterval(T);T=0;
+  if(on){size();draw();T=setInterval(()=>{if(!document.hidden&amp;&amp;scVis())draw()},1000);if(all.length&amp;&amp;act().some(c=>c.k.length&amp;&amp;(c.full||0)<488))kick()}else{cur=null;P.classList.remove(&quot;on&quot;);render()}}
+ const filt=()=>V.querySelectorAll(&quot;[data-vf]&quot;).forEach(b=>{const o=b.dataset.vf===fl;b.classList.toggle(&quot;on&quot;,o);b.setAttribute(&quot;aria-pressed&quot;,o)});filt();
+ $(&quot;vt&quot;).onclick=e=>{const b=e.target.closest(&quot;button&quot;);if(b&amp;&amp;+b.dataset.vt!==VSON)view(+b.dataset.vt)};
+ V.addEventListener(&quot;click&quot;,e=>{const f=e.target.closest(&quot;[data-vf]&quot;);if(f){fl=f.dataset.vf;hov=0;filt();draw();return}const r=e.target.closest(&quot;[data-vc]&quot;);if(r){cur===r.dataset.vc?shut():show(r.dataset.vc);return}
+  if(e.target.id==&quot;vsa&quot;){let x=al.rules.find(r=>r.c.some(d=>d.m==&quot;rv&quot;));if(!x){x={id:Date.now(),name:&quot;Volume 10x&quot;,on:true,cd:60,c:[{p:5,m:&quot;rv&quot;,o:&quot;>=&quot;,v:10}]};al.rules.push(x);saveAl();alUI()}view(0);const a=$(&quot;al&quot;);a.open=true;setTimeout(()=>a.scrollIntoView({block:&quot;start&quot;}),60);logA(al.on&amp;&amp;al.topic?'The rule &quot;'+x.name+'&quot; is on. Change the number or delete it below.':'The rule &quot;'+x.name+'&quot; is ready. Type your ntfy topic and tick Alerts on, then it can reach you.')}});
+ $(&quot;vsm&quot;).onchange=e=>{VSMIN=+e.target.value;try{localStorage[&quot;f.vsm&quot;]=String(VSMIN)}catch(x){}draw()};
+ $(&quot;vsl&quot;).addEventListener(&quot;pointerenter&quot;,e=>{if(e.pointerType==&quot;mouse&quot;)hov=1});$(&quot;vsl&quot;).addEventListener(&quot;pointerleave&quot;,()=>{hov=0});
+ V.addEventListener(&quot;keydown&quot;,e=>{if((e.key==&quot;Enter&quot;||e.key==&quot; &quot;)&amp;&amp;e.target.dataset.vc){e.preventDefault();show(e.target.dataset.vc)}});
+ addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Escape&quot;)shut()});document.addEventListener(&quot;pointerdown&quot;,e=>{if(cur&amp;&amp;!P.contains(e.target)&amp;&amp;!e.target.closest(&quot;[data-vc]&quot;))shut()});
+ P.addEventListener(&quot;click&quot;,e=>{if(e.target.closest(&quot;.x&quot;))return shut();const c=byKey.get(&quot;F&quot;+cur);if(!c)return;if(e.target.closest(&quot;[data-vj]&quot;))toJournal(c.s);else if(e.target.closest(&quot;[data-vo]&quot;)){if(parent===window)window.open(chartHref(c),&quot;_blank&quot;,&quot;noopener&quot;);else parent.postMessage({t:&quot;coin&quot;,src:&quot;fut&quot;,sym:c.sym},&quot;*&quot;)}});
+ if(typeof ResizeObserver==&quot;function&quot;)new ResizeObserver(size).observe(V);else addEventListener(&quot;resize&quot;,size);
+ let v0=0;try{v0=localStorage[&quot;f.view&quot;]===&quot;1&quot;}catch(e){}view(v0);
+})();
 </script>
 </body>
 </html>
