@@ -4483,11 +4483,15 @@ const ixRow=r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]});
 const IXK={
  fut:async(sym,g,l,e)=>(await jf("https://fapi.binance.com/fapi/v1/indexPriceKlines?pair="+sym+"&interval="+g+"&limit="+l+(e?"&endTime="+e:""))).map(ixRow),
  "bybit:fut":async(sym,g,l,e)=>{const j=await jf(BYH.map(h=>h+"/market/index-price-kline?category=linear&symbol="+sym+"&interval="+g+"&limit="+l+(e?"&end="+e:"")));if(j.retCode!==0)throw apiErr(j.retMsg);return(j.result.list||[]).map(ixRow)},
- "bitget:fut":async(sym,g,l,e)=>{let o=[],end=e||0;for(let i=0;i<5&&o.length<l;i++){const n=Math.min(200,Math.max(3,l-o.length)),j=await jf(BGH+"/mix/market/history-index-candles?symbol="+sym+"&productType=usdt-futures&granularity="+g+"&limit="+n+(end?"&endTime="+end:""));if(j.code!=="00000")throw apiErr(j.msg);const a=(j.data||[]).map(ixRow).sort((x,y)=>x.t-y.t);if(!a.length)break;o=a.concat(o);if(a.length<n-1)break;end=a[0].t}return o},
+ "bitget:fut":async(sym,g,l,e)=>{const P=TFMS[g[g.length-1]=="m"||/[HDW]$/.test(g)?g.replace("H","h").replace("D","d").replace("W","w"):g]||0;
+  const one=async(n,end)=>{const j=await jf(BGH+"/mix/market/history-index-candles?symbol="+sym+"&productType=usdt-futures&granularity="+g+"&limit="+n+(end?"&endTime="+end:""));if(j.code!=="00000")throw apiErr(j.msg);return(j.data||[]).map(ixRow)};
+  if(!P||l<=200)return one(Math.max(3,Math.min(200,l)),e);
+  const z=Math.floor((e||Date.now())/P)*P+P,A=await Promise.all(Array.from({length:Math.ceil(l/200)},(_,i)=>one(200,i?z-i*200*P:e)));   // 200 at most per call: the parts are asked for together
+  const M=new Map();for(const a of A)for(const k of a)M.set(k.t,k);return[...M.values()].sort((x,y)=>x.t-y.t)},
  "gate:fut":async(sym,g,l,e)=>{const j=await jf(GTH+"/futures/usdt/candlesticks?contract=index_"+TRF.base(sym)+"_USDT&interval="+g+"&limit="+l+(e?"&to="+Math.floor(e/1e3):""));if(!Array.isArray(j))throw apiErr(j&&j.message);return j.map(x=>ixRow([x.t*1e3,x.o,x.h,x.l,x.c]))}};
 const dpOf=a=>{let d=0;for(const k of a.slice(-60))for(const v of[k.o,k.c]){const s=String(v),i=s.indexOf(".");if(i>=0)d=Math.max(d,Math.min(8,s.length-i-1))}return d},XD={};
 async function kIx(src,sym,tf,limit,end){const a=AD[src],T=a.k(sym,tf,limit,end),X=IXK[src](sym,[].concat(a.tfm[tf])[0],Math.min(limit,1000),end).catch(()=>null),t=await T,x=await X;if(!x||!x.length)return t;
- const q=xk(src,sym),dp=Math.max(dpOf(t),XD[q]||0,2);XD[q]=dp;const r=v=>+v.toFixed(dp),M=new Map(x.map(k=>[k.t,k])),z=!!(t[0]&&t[0].tb!=null),o=[];
+ const q=xk(src,sym),dp=Math.max(Math.min(8,dpOf(t)+2),XD[q]||0,4);XD[q]=dp;const r=v=>+v.toFixed(dp),M=new Map(x.map(k=>[k.t,k])),z=!!(t[0]&&t[0].tb!=null),o=[];
  for(const k of t){const i=M.get(k.t);M.delete(k.t);o.push(i&&pos(i.o)&&pos(i.h)&&pos(i.l)&&pos(i.c)?Object.assign({},k,{o:r(i.o),h:r(i.h),l:r(i.l),c:r(i.c)}):k)}
  for(const i of M.values())if(pos(i.o)&&pos(i.h)&&pos(i.l)&&pos(i.c)){const ct=tEnd(i.t,tf);o.push({t:i.t,o:r(i.o),h:r(i.h),l:r(i.l),c:r(i.c),v:0,bv:0,...(z?{tb:0,n:0}:{}),ct,x:ct<Date.now()})}   // no trade at all in that time
  o.sort((p,q)=>p.t-q.t);return o.length>limit?o.slice(-limit):o}
@@ -4496,7 +4500,7 @@ async function ixPrice(src,sym){let p=0;if(src=="fut")p=+(await jf("https://fapi
  else if(src=="bybit:fut")p=+(await jf(BYH.map(h=>h+"/market/tickers?category=linear&symbol="+sym))).result.list[0].indexPrice;
  else if(src=="bitget:fut")p=+(await jf(BGH+"/mix/market/symbol-price?productType=usdt-futures&symbol="+sym)).data[0].indexPrice;
  else if(src=="gate:fut")p=+(await jf(GTH+"/futures/usdt/tickers?contract="+TRF.base(sym)+"_USDT"))[0].index_price;
- return p>0?+p.toFixed(XD[xk(src,sym)]||2):0}
+ return p>0?+p.toFixed(XD[xk(src,sym)]||4):0}
 const poll=src=>(AD[src]&&AD[src].poll)||3000;
 async function price(src,sym){try{const a=await k(src,sym,"1m",1);return a.length?a[a.length-1].c:0}catch(e){return 0}}
 // ---------- live streams (WebSocket) ----------
