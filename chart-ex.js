@@ -142,7 +142,46 @@ function joiner(src,sym,tf,emit){const b=baseOf(src,tf),bm=TFMS[b],ms=tfMs(tf),a
 function nearTf(src,tf){if(tfOk(src,tf))return tf;const t=TFMS[tf]||6e4;let best=null,d=1/0;
  for(const x of TFS)if(tfOk(src,x)){const e=Math.abs(Math.log(TFMS[x]/t));if(e<d){d=e;best=x}}return best||"15m"}
 function k(src,sym,tf,limit,end){const a=AD[src];if(!a)return Promise.reject(new Error("unknown market "+src));if(custom(tf))return kOwn(src,sym,tf,limit,end);
- if(!a.tfm[tf]){const e=new Error(srcName(src)+" has no "+TFN[tf]+" candles");e.tf=1;return Promise.reject(e)}return a.k(sym,tf,limit,end)}
+ if(!a.tfm[tf]){const e=new Error(srcName(src)+" has no "+TFN[tf]+" candles");e.tf=1;return Promise.reject(e)}const w=ixWant(src,sym);if(w===false)return a.k(sym,tf,limit,end);if(w===true)return kIx(src,sym,tf,limit,end);return w.then(v=>v?kIx(src,sym,tf,limit,end):a.k(sym,tf,limit,end))}
+// ---------- stocks that few people trade as a contract ----------
+// With only a few trades a minute most candles of the contract are empty. Every exchange also publishes the index price of the share: the price on the real market, every second, no matter how many people trade the contract.
+// Such a chart takes its open, high, low and close from the index price. The volume stays that of the contract, so nothing is made up.
+// Which one a chart uses is measured once a week for each contract (5 % or more empty one minute candles: index price) and can be changed with the button beside "live".
+const XM=ST("c.trx",{}),XQ={},XR={},XWK=7*864e5,xk=(s,y)=>s+"|"+y;
+const ixNow=(src,sym)=>{const x=XM[xk(src,sym)];return!!(x&&x.v&&TRF.SR.includes(src)&&TRF.of(src,sym))};
+const ixKnown=(src,sym)=>{const x=XM[xk(src,sym)];return!!x&&(!!x.u||Date.now()-x.at<XWK)};
+function ixSet(src,sym,v,u){XM[xk(src,sym)]={v:v?1:0,at:Date.now(),...(u?{u:1}:{})};const K=Object.keys(XM);if(K.length>300)for(const q of K.filter(q=>!XM[q].u).sort((a,b)=>XM[a].at-XM[b].at).slice(0,100))delete XM[q];SV("c.trx",XM)}
+const thin=a=>a.length>99&&a.filter(k=>k.h==k.l).length/a.length>=.05;
+function ixWant(src,sym){if(!TRF.SR.includes(src))return false;if(ixKnown(src,sym))return ixNow(src,sym);
+ if(!TRF.of(src,sym)&&(TRF.loaded(src)||!TRF.NM[TRF.key(TRF.base(sym))]))return false;
+ // not known yet: wait a moment at most. If the answer comes later (the list of an exchange can take seconds), the chart opens with the trades and changes over by itself (EX.onIx)
+ const q=xk(src,sym);const P=XQ[q]||(XQ[q]=(async()=>{try{if(!TRF.of(src,sym))await TRF.load(src);if(!TRF.loaded(src)&&!XR[q]){XR[q]=1;setTimeout(()=>{delete XQ[q];const w=ixWant(src,sym);if(w&&w.then)w.then(v=>{v&&EX.onIx&&EX.onIx(src,sym)})},62e3)}if(!TRF.of(src,sym))return false;const a=await AD[src].k(sym,"1m",1000);if(a.length<100)return false;ixSet(src,sym,thin(a));return ixNow(src,sym)}catch(e){return false}finally{setTimeout(()=>{delete XQ[q]},3000)}})());
+ let late=0;P.then(v=>{if(v&&late&&EX.onIx)EX.onIx(src,sym)});return Promise.race([P,new Promise(r=>setTimeout(()=>{late=1;r(false)},1200))])}
+const ixRow=r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]});
+const IXK={
+ fut:async(sym,g,l,e)=>(await jf("https://fapi.binance.com/fapi/v1/indexPriceKlines?pair="+sym+"&interval="+g+"&limit="+l+(e?"&endTime="+e:""))).map(ixRow),
+ "bybit:fut":async(sym,g,l,e)=>{const j=await jf(BYH.map(h=>h+"/market/index-price-kline?category=linear&symbol="+sym+"&interval="+g+"&limit="+l+(e?"&end="+e:"")));if(j.retCode!==0)throw apiErr(j.retMsg);return(j.result.list||[]).map(ixRow)},
+ "bitget:fut":async(sym,g,l,e)=>{const P=TFMS[g[g.length-1]=="m"||/[HDW]$/.test(g)?g.replace("H","h").replace("D","d").replace("W","w"):g]||0;
+  const one=async(n,end)=>{const j=await jf(BGH+"/mix/market/history-index-candles?symbol="+sym+"&productType=usdt-futures&granularity="+g+"&limit="+n+(end?"&endTime="+end:""));if(j.code!=="00000")throw apiErr(j.msg);return(j.data||[]).map(ixRow)};
+  if(!P||l<=200)return one(Math.max(3,Math.min(200,l)),e);
+  const z=Math.floor((e||Date.now())/P)*P+P,A=await Promise.all(Array.from({length:Math.ceil(l/200)},(_,i)=>one(200,i?z-i*200*P:e)));   // 200 at most per call: the parts are asked for together
+  const M=new Map();for(const a of A)for(const k of a)M.set(k.t,k);return[...M.values()].sort((x,y)=>x.t-y.t)},
+ "gate:fut":async(sym,g,l,e)=>{const j=await jf(GTH+"/futures/usdt/candlesticks?contract=index_"+TRF.base(sym)+"_USDT&interval="+g+"&limit="+l+(e?"&to="+Math.floor(e/1e3):""));if(!Array.isArray(j))throw apiErr(j&&j.message);return j.map(x=>ixRow([x.t*1e3,x.o,x.h,x.l,x.c]))}};
+const dpOf=a=>{let d=0;for(const k of a.slice(-60))for(const v of[k.o,k.c]){const s=String(v),i=s.indexOf(".");if(i>=0)d=Math.max(d,Math.min(8,s.length-i-1))}return d},XD={};
+async function kIx(src,sym,tf,limit,end){const a=AD[src],T=a.k(sym,tf,limit,end),X=IXK[src](sym,[].concat(a.tfm[tf])[0],Math.min(limit,1000),end),Y=X.catch(async()=>{await new Promise(r=>setTimeout(r,500));return IXK[src](sym,[].concat(a.tfm[tf])[0],Math.min(limit,1000),end)}).catch(()=>null),now=end?null:src=="bitget:fut"?ixPrice(src,sym).catch(()=>0):null,t=await T,x=await Y;if(!x||!x.length)return t;
+ const q=xk(src,sym),dp=Math.max(Math.min(8,dpOf(t)+2),XD[q]||0,4);XD[q]=dp;const r=v=>+v.toFixed(dp),M=new Map(x.map(k=>[k.t,k])),z=!!(t[0]&&t[0].tb!=null),o=[];
+ for(const k of t){const i=M.get(k.t);M.delete(k.t);o.push(i&&pos(i.o)&&pos(i.h)&&pos(i.l)&&pos(i.c)?Object.assign({},k,{o:r(i.o),h:r(i.h),l:r(i.l),c:r(i.c)}):k)}
+ for(const i of M.values())if(pos(i.o)&&pos(i.h)&&pos(i.l)&&pos(i.c)){const ct=tEnd(i.t,tf);o.push({t:i.t,o:r(i.o),h:r(i.h),l:r(i.l),c:r(i.c),v:0,bv:0,...(z?{tb:0,n:0}:{}),ct,x:ct<Date.now()})}   // no trade at all in that time
+ o.sort((p,q)=>p.t-q.t);
+ // Bitget does not give the index candle that is still forming: it starts at the last close and holds the index price of now ("part": its high and low are not known in full)
+ if(now&&x.length>1){const p=await now,z0=x[x.length-1].t;let c=r(x[x.length-1].c);if(p>0)for(let i=0;i<o.length;i++)if(o[i].t>z0){const e=i==o.length-1?p:c;o[i]=Object.assign({},o[i],{o:c,h:Math.max(c,e),l:Math.min(c,e),c:e,part:1});c=e}}
+ return o.length>limit?o.slice(-limit):o}
+// the index price of now
+async function ixPrice(src,sym){let p=0;if(src=="fut")p=+(await jf("https://fapi.binance.com/fapi/v1/premiumIndex?symbol="+sym)).indexPrice;
+ else if(src=="bybit:fut")p=+(await jf(BYH.map(h=>h+"/market/tickers?category=linear&symbol="+sym))).result.list[0].indexPrice;
+ else if(src=="bitget:fut")p=+(await jf(BGH+"/mix/market/symbol-price?productType=usdt-futures&symbol="+sym)).data[0].indexPrice;
+ else if(src=="gate:fut")p=+(await jf(GTH+"/futures/usdt/tickers?contract="+TRF.base(sym)+"_USDT"))[0].index_price;
+ return p>0?+p.toFixed(XD[xk(src,sym)]||4):0}
 const poll=src=>(AD[src]&&AD[src].poll)||3000;
 async function price(src,sym){try{const a=await k(src,sym,"1m",1);return a.length?a[a.length-1].c:0}catch(e){return 0}}
 // ---------- live streams (WebSocket) ----------
@@ -320,5 +359,5 @@ document.addEventListener("keydown",e=>{if(e.defaultPrevented||e.ctrlKey||e.meta
  const t=e.target;if(t&&(t.tagName=="INPUT"||t.tagName=="TEXTAREA"||t.tagName=="SELECT"||t.isContentEditable))return;
  if(typed(e.key))e.preventDefault()});
 sdEvents();tdEvents();
-window.EX={SRCS,EXN,EXO,SUP,ok,exOf,tyOf,isFut,srcName,lbl,split,bq,k,tfOk,nearTf,baseOf,joiner,poll,live,price,list,ticks,tick,openSearch:sdOpen,openTf:tdOpen,typed,tfParse,mk,AD,fxOpen,fxShut,fxNow:()=>fxR};
+window.EX={ixNow,ixSet,ixPrice,SRCS,EXN,EXO,SUP,ok,exOf,tyOf,isFut,srcName,lbl,split,bq,k,tfOk,nearTf,baseOf,joiner,poll,live,price,list,ticks,tick,openSearch:sdOpen,openTf:tdOpen,typed,tfParse,mk,AD,fxOpen,fxShut,fxNow:()=>fxR};
 })();

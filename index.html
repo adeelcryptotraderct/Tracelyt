@@ -6169,7 +6169,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
   </div></div>
  <div id=&quot;scd&quot;></div>
  <div id=&quot;rg&quot;><button class=&quot;chip&quot; id=&quot;scb&quot; title=&quot;Write your own indicator or strategy, or paste one written in Pine Script&quot;>{ } Script Editor</button><button class=&quot;chip&quot; data-rg=&quot;1D&quot; title=&quot;Last day (5 minute candles)&quot;>1D</button><button class=&quot;chip&quot; data-rg=&quot;5D&quot; title=&quot;Last 5 days (30 minute candles)&quot;>5D</button><button class=&quot;chip&quot; data-rg=&quot;1M&quot; title=&quot;Last month (2 hour candles)&quot;>1M</button><button class=&quot;chip&quot; data-rg=&quot;3M&quot; title=&quot;Last 3 months (6 hour candles)&quot;>3M</button><button class=&quot;chip&quot; data-rg=&quot;6M&quot; title=&quot;Last 6 months (12 hour candles)&quot;>6M</button><button class=&quot;chip&quot; data-rg=&quot;YTD&quot; title=&quot;This year so far (daily candles)&quot;>YTD</button><button class=&quot;chip&quot; data-rg=&quot;1Y&quot; title=&quot;Last year (daily candles)&quot;>1Y</button><button class=&quot;chip&quot; data-rg=&quot;5Y&quot; title=&quot;Last 5 years (weekly candles)&quot;>5Y</button><button class=&quot;chip&quot; data-rg=&quot;All&quot; title=&quot;All the history (monthly candles)&quot;>All</button>
-  <span class=&quot;gt&quot;><span id=&quot;live&quot;><i></i><span id=&quot;lt&quot;>connecting</span></span><span class=&quot;sc&quot; id=&quot;sc&quot;><button class=&quot;chip&quot; data-sc=&quot;pct&quot; title=&quot;Percent scale: 0% is the first candle on the screen&quot;>%</button><button class=&quot;chip&quot; data-sc=&quot;log&quot; title=&quot;Logarithmic price scale&quot;>log</button><button class=&quot;chip&quot; data-sc=&quot;auto&quot; title=&quot;Auto scale: the price scale fits the candles on the screen&quot;>auto</button></span><label for=&quot;gdt&quot;>Go to</label><input type=&quot;date&quot; id=&quot;gdt&quot; title=&quot;Pick a date and the chart jumps there&quot;></span></div>
+  <span class=&quot;gt&quot;><button class=&quot;chip&quot; id=&quot;pxm&quot; type=&quot;button&quot; style=&quot;display:none&quot;></button><span id=&quot;live&quot;><i></i><span id=&quot;lt&quot;>connecting</span></span><span class=&quot;sc&quot; id=&quot;sc&quot;><button class=&quot;chip&quot; data-sc=&quot;pct&quot; title=&quot;Percent scale: 0% is the first candle on the screen&quot;>%</button><button class=&quot;chip&quot; data-sc=&quot;log&quot; title=&quot;Logarithmic price scale&quot;>log</button><button class=&quot;chip&quot; data-sc=&quot;auto&quot; title=&quot;Auto scale: the price scale fits the candles on the screen&quot;>auto</button></span><label for=&quot;gdt&quot;>Go to</label><input type=&quot;date&quot; id=&quot;gdt&quot; title=&quot;Pick a date and the chart jumps there&quot;></span></div>
  </div>
  <div id=&quot;rp&quot;><div class=&quot;tabs&quot;><button data-rt=&quot;bk&quot;>Orderbook</button><button data-rt=&quot;wl&quot;>Watchlist</button><button data-rt=&quot;tp&quot; title=&quot;The trades as they happen&quot;>Tape</button><button data-rt=&quot;ob&quot;>Objects</button><button data-rt=&quot;dt&quot;>Details</button></div><div id=&quot;rpc&quot;></div></div>
 </div>
@@ -8504,7 +8504,7 @@ async function fire(it,txt,l){
  if(S.browser&amp;&amp;window.Notification&amp;&amp;Notification.permission==&quot;granted&quot;){try{new Notification(&quot;Tracelyt alert&quot;,{body:txt})}catch(e){}}
  const e=await ntfy(&quot;Tracelyt alert&quot;,txt);const st=OKT.test(S.topic)?(e?&quot;not sent to phone (&quot;+e+&quot;)&quot;:&quot;sent to phone&quot;):&quot;no phone topic set&quot;,y=S.items.find(i=>i.id==it.id),z=l&amp;&amp;S.log.find(q=>q.t==l.t&amp;&amp;q.id==l.id);if(y)y.st=st;if(z)z.s=st;save();cb()}
 // ---- prices
-async function price(src,sym){if(EX.exOf(src)!=&quot;binance&quot;)return EX.price(src,sym);for(const h of HOSTS[src]){try{const r=await fetch(h+&quot;/ticker/price?symbol=&quot;+sym);if(!r.ok)continue;let j=await r.json();if(Array.isArray(j))j=j.find(x=>x.symbol==sym);const p=j&amp;&amp;+j.price;if(p>0)return p}catch(e){}}return 0}
+async function price(src,sym){if(EX.ixNow(src,sym))try{const p=await EX.ixPrice(src,sym);if(p>0)return p}catch(e){}if(EX.exOf(src)!=&quot;binance&quot;)return EX.price(src,sym);for(const h of HOSTS[src]){try{const r=await fetch(h+&quot;/ticker/price?symbol=&quot;+sym);if(!r.ok)continue;let j=await r.json();if(Array.isArray(j))j=j.find(x=>x.symbol==sym);const p=j&amp;&amp;+j.price;if(p>0)return p}catch(e){}}return 0}
 // the prices of many coins: Binance gives them in one question, the other exchanges are asked for a few coins at a time
 async function prices(src,L,f){
  if(L.length>1&amp;&amp;EX.exOf(src)==&quot;binance&quot;)for(const h of HOSTS[src]){try{const r=await fetch(h+&quot;/ticker/price&quot;+(src==&quot;spot&quot;?&quot;?symbols=&quot;+encodeURIComponent(JSON.stringify(L)):&quot;&quot;));if(!r.ok)continue;const j=await r.json();if(!Array.isArray(j))continue;
@@ -9876,7 +9876,8 @@ const desc=(src,sym)=>{const g=of(src,sym);if(!g)return&quot;&quot;;const n=NM[k
 const cl=s=>s.toUpperCase().replace(/[^A-Z0-9 ]/g,&quot;&quot;).replace(/\s+/g,&quot; &quot;).trim();
 function fit(src,sym,raw){const n=name(src,sym);if(!n)return 9;const N=cl(n),q=cl(raw);if(q.length<2)return 9;if(N==q)return .6;if(N.startsWith(q))return 1;if(N.split(&quot; &quot;).some((w,i,a)=>a.slice(i).join(&quot; &quot;).startsWith(q)))return 1.5;const z=N.replace(/ /g,&quot;&quot;),y=q.replace(/ /g,&quot;&quot;);return z.startsWith(y)?1.5:y.length>3&amp;&amp;z.includes(y)?3:9}
 const rank=sym=>{const p=PO[key(base(sym))];return p==null?999:p};
-return{short,SR,load,loadAll,of,name,desc,tab,fit,rank,key,base,PACK,TL,NM,GR,_:C}})();
+const loaded=src=>!!(C[src]&amp;&amp;C[src].m);
+return{loaded,short,SR,load,loadAll,of,name,desc,tab,fit,rank,key,base,PACK,TL,NM,GR,_:C}})();
 </script>
 <script>// ================= Exchanges: where the candles come from, the coin lists, and the TradingView-style search window =================
 // A &quot;source&quot; is a short key: &quot;spot&quot; and &quot;fut&quot; are Binance (as before), &quot;okx:spot&quot;, &quot;okx:fut&quot;, &quot;bybit:spot&quot; ... are the other exchanges, &quot;idx&quot; is the market charts Tracelyt works out itself.
@@ -10022,7 +10023,46 @@ function joiner(src,sym,tf,emit){const b=baseOf(src,tf),bm=TFMS[b],ms=tfMs(tf),a
 function nearTf(src,tf){if(tfOk(src,tf))return tf;const t=TFMS[tf]||6e4;let best=null,d=1/0;
  for(const x of TFS)if(tfOk(src,x)){const e=Math.abs(Math.log(TFMS[x]/t));if(e<d){d=e;best=x}}return best||&quot;15m&quot;}
 function k(src,sym,tf,limit,end){const a=AD[src];if(!a)return Promise.reject(new Error(&quot;unknown market &quot;+src));if(custom(tf))return kOwn(src,sym,tf,limit,end);
- if(!a.tfm[tf]){const e=new Error(srcName(src)+&quot; has no &quot;+TFN[tf]+&quot; candles&quot;);e.tf=1;return Promise.reject(e)}return a.k(sym,tf,limit,end)}
+ if(!a.tfm[tf]){const e=new Error(srcName(src)+&quot; has no &quot;+TFN[tf]+&quot; candles&quot;);e.tf=1;return Promise.reject(e)}const w=ixWant(src,sym);if(w===false)return a.k(sym,tf,limit,end);if(w===true)return kIx(src,sym,tf,limit,end);return w.then(v=>v?kIx(src,sym,tf,limit,end):a.k(sym,tf,limit,end))}
+// ---------- stocks that few people trade as a contract ----------
+// With only a few trades a minute most candles of the contract are empty. Every exchange also publishes the index price of the share: the price on the real market, every second, no matter how many people trade the contract.
+// Such a chart takes its open, high, low and close from the index price. The volume stays that of the contract, so nothing is made up.
+// Which one a chart uses is measured once a week for each contract (5 % or more empty one minute candles: index price) and can be changed with the button beside &quot;live&quot;.
+const XM=ST(&quot;c.trx&quot;,{}),XQ={},XR={},XWK=7*864e5,xk=(s,y)=>s+&quot;|&quot;+y;
+const ixNow=(src,sym)=>{const x=XM[xk(src,sym)];return!!(x&amp;&amp;x.v&amp;&amp;TRF.SR.includes(src)&amp;&amp;TRF.of(src,sym))};
+const ixKnown=(src,sym)=>{const x=XM[xk(src,sym)];return!!x&amp;&amp;(!!x.u||Date.now()-x.at<XWK)};
+function ixSet(src,sym,v,u){XM[xk(src,sym)]={v:v?1:0,at:Date.now(),...(u?{u:1}:{})};const K=Object.keys(XM);if(K.length>300)for(const q of K.filter(q=>!XM[q].u).sort((a,b)=>XM[a].at-XM[b].at).slice(0,100))delete XM[q];SV(&quot;c.trx&quot;,XM)}
+const thin=a=>a.length>99&amp;&amp;a.filter(k=>k.h==k.l).length/a.length>=.05;
+function ixWant(src,sym){if(!TRF.SR.includes(src))return false;if(ixKnown(src,sym))return ixNow(src,sym);
+ if(!TRF.of(src,sym)&amp;&amp;(TRF.loaded(src)||!TRF.NM[TRF.key(TRF.base(sym))]))return false;
+ // not known yet: wait a moment at most. If the answer comes later (the list of an exchange can take seconds), the chart opens with the trades and changes over by itself (EX.onIx)
+ const q=xk(src,sym);const P=XQ[q]||(XQ[q]=(async()=>{try{if(!TRF.of(src,sym))await TRF.load(src);if(!TRF.loaded(src)&amp;&amp;!XR[q]){XR[q]=1;setTimeout(()=>{delete XQ[q];const w=ixWant(src,sym);if(w&amp;&amp;w.then)w.then(v=>{v&amp;&amp;EX.onIx&amp;&amp;EX.onIx(src,sym)})},62e3)}if(!TRF.of(src,sym))return false;const a=await AD[src].k(sym,&quot;1m&quot;,1000);if(a.length<100)return false;ixSet(src,sym,thin(a));return ixNow(src,sym)}catch(e){return false}finally{setTimeout(()=>{delete XQ[q]},3000)}})());
+ let late=0;P.then(v=>{if(v&amp;&amp;late&amp;&amp;EX.onIx)EX.onIx(src,sym)});return Promise.race([P,new Promise(r=>setTimeout(()=>{late=1;r(false)},1200))])}
+const ixRow=r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]});
+const IXK={
+ fut:async(sym,g,l,e)=>(await jf(&quot;https://fapi.binance.com/fapi/v1/indexPriceKlines?pair=&quot;+sym+&quot;&amp;interval=&quot;+g+&quot;&amp;limit=&quot;+l+(e?&quot;&amp;endTime=&quot;+e:&quot;&quot;))).map(ixRow),
+ &quot;bybit:fut&quot;:async(sym,g,l,e)=>{const j=await jf(BYH.map(h=>h+&quot;/market/index-price-kline?category=linear&amp;symbol=&quot;+sym+&quot;&amp;interval=&quot;+g+&quot;&amp;limit=&quot;+l+(e?&quot;&amp;end=&quot;+e:&quot;&quot;)));if(j.retCode!==0)throw apiErr(j.retMsg);return(j.result.list||[]).map(ixRow)},
+ &quot;bitget:fut&quot;:async(sym,g,l,e)=>{const P=TFMS[g[g.length-1]==&quot;m&quot;||/[HDW]$/.test(g)?g.replace(&quot;H&quot;,&quot;h&quot;).replace(&quot;D&quot;,&quot;d&quot;).replace(&quot;W&quot;,&quot;w&quot;):g]||0;
+  const one=async(n,end)=>{const j=await jf(BGH+&quot;/mix/market/history-index-candles?symbol=&quot;+sym+&quot;&amp;productType=usdt-futures&amp;granularity=&quot;+g+&quot;&amp;limit=&quot;+n+(end?&quot;&amp;endTime=&quot;+end:&quot;&quot;));if(j.code!==&quot;00000&quot;)throw apiErr(j.msg);return(j.data||[]).map(ixRow)};
+  if(!P||l<=200)return one(Math.max(3,Math.min(200,l)),e);
+  const z=Math.floor((e||Date.now())/P)*P+P,A=await Promise.all(Array.from({length:Math.ceil(l/200)},(_,i)=>one(200,i?z-i*200*P:e)));   // 200 at most per call: the parts are asked for together
+  const M=new Map();for(const a of A)for(const k of a)M.set(k.t,k);return[...M.values()].sort((x,y)=>x.t-y.t)},
+ &quot;gate:fut&quot;:async(sym,g,l,e)=>{const j=await jf(GTH+&quot;/futures/usdt/candlesticks?contract=index_&quot;+TRF.base(sym)+&quot;_USDT&amp;interval=&quot;+g+&quot;&amp;limit=&quot;+l+(e?&quot;&amp;to=&quot;+Math.floor(e/1e3):&quot;&quot;));if(!Array.isArray(j))throw apiErr(j&amp;&amp;j.message);return j.map(x=>ixRow([x.t*1e3,x.o,x.h,x.l,x.c]))}};
+const dpOf=a=>{let d=0;for(const k of a.slice(-60))for(const v of[k.o,k.c]){const s=String(v),i=s.indexOf(&quot;.&quot;);if(i>=0)d=Math.max(d,Math.min(8,s.length-i-1))}return d},XD={};
+async function kIx(src,sym,tf,limit,end){const a=AD[src],T=a.k(sym,tf,limit,end),X=IXK[src](sym,[].concat(a.tfm[tf])[0],Math.min(limit,1000),end),Y=X.catch(async()=>{await new Promise(r=>setTimeout(r,500));return IXK[src](sym,[].concat(a.tfm[tf])[0],Math.min(limit,1000),end)}).catch(()=>null),now=end?null:src==&quot;bitget:fut&quot;?ixPrice(src,sym).catch(()=>0):null,t=await T,x=await Y;if(!x||!x.length)return t;
+ const q=xk(src,sym),dp=Math.max(Math.min(8,dpOf(t)+2),XD[q]||0,4);XD[q]=dp;const r=v=>+v.toFixed(dp),M=new Map(x.map(k=>[k.t,k])),z=!!(t[0]&amp;&amp;t[0].tb!=null),o=[];
+ for(const k of t){const i=M.get(k.t);M.delete(k.t);o.push(i&amp;&amp;pos(i.o)&amp;&amp;pos(i.h)&amp;&amp;pos(i.l)&amp;&amp;pos(i.c)?Object.assign({},k,{o:r(i.o),h:r(i.h),l:r(i.l),c:r(i.c)}):k)}
+ for(const i of M.values())if(pos(i.o)&amp;&amp;pos(i.h)&amp;&amp;pos(i.l)&amp;&amp;pos(i.c)){const ct=tEnd(i.t,tf);o.push({t:i.t,o:r(i.o),h:r(i.h),l:r(i.l),c:r(i.c),v:0,bv:0,...(z?{tb:0,n:0}:{}),ct,x:ct<Date.now()})}   // no trade at all in that time
+ o.sort((p,q)=>p.t-q.t);
+ // Bitget does not give the index candle that is still forming: it starts at the last close and holds the index price of now (&quot;part&quot;: its high and low are not known in full)
+ if(now&amp;&amp;x.length>1){const p=await now,z0=x[x.length-1].t;let c=r(x[x.length-1].c);if(p>0)for(let i=0;i<o.length;i++)if(o[i].t>z0){const e=i==o.length-1?p:c;o[i]=Object.assign({},o[i],{o:c,h:Math.max(c,e),l:Math.min(c,e),c:e,part:1});c=e}}
+ return o.length>limit?o.slice(-limit):o}
+// the index price of now
+async function ixPrice(src,sym){let p=0;if(src==&quot;fut&quot;)p=+(await jf(&quot;https://fapi.binance.com/fapi/v1/premiumIndex?symbol=&quot;+sym)).indexPrice;
+ else if(src==&quot;bybit:fut&quot;)p=+(await jf(BYH.map(h=>h+&quot;/market/tickers?category=linear&amp;symbol=&quot;+sym))).result.list[0].indexPrice;
+ else if(src==&quot;bitget:fut&quot;)p=+(await jf(BGH+&quot;/mix/market/symbol-price?productType=usdt-futures&amp;symbol=&quot;+sym)).data[0].indexPrice;
+ else if(src==&quot;gate:fut&quot;)p=+(await jf(GTH+&quot;/futures/usdt/tickers?contract=&quot;+TRF.base(sym)+&quot;_USDT&quot;))[0].index_price;
+ return p>0?+p.toFixed(XD[xk(src,sym)]||4):0}
 const poll=src=>(AD[src]&amp;&amp;AD[src].poll)||3000;
 async function price(src,sym){try{const a=await k(src,sym,&quot;1m&quot;,1);return a.length?a[a.length-1].c:0}catch(e){return 0}}
 // ---------- live streams (WebSocket) ----------
@@ -10200,7 +10240,7 @@ document.addEventListener(&quot;keydown&quot;,e=>{if(e.defaultPrevented||e.ctrlK
  const t=e.target;if(t&amp;&amp;(t.tagName==&quot;INPUT&quot;||t.tagName==&quot;TEXTAREA&quot;||t.tagName==&quot;SELECT&quot;||t.isContentEditable))return;
  if(typed(e.key))e.preventDefault()});
 sdEvents();tdEvents();
-window.EX={SRCS,EXN,EXO,SUP,ok,exOf,tyOf,isFut,srcName,lbl,split,bq,k,tfOk,nearTf,baseOf,joiner,poll,live,price,list,ticks,tick,openSearch:sdOpen,openTf:tdOpen,typed,tfParse,mk,AD,fxOpen,fxShut,fxNow:()=>fxR};
+window.EX={ixNow,ixSet,ixPrice,SRCS,EXN,EXO,SUP,ok,exOf,tyOf,isFut,srcName,lbl,split,bq,k,tfOk,nearTf,baseOf,joiner,poll,live,price,list,ticks,tick,openSearch:sdOpen,openTf:tdOpen,typed,tfParse,mk,AD,fxOpen,fxShut,fxNow:()=>fxR};
 })();
 </script>
 <script>// ================= All exchanges together: spot volume, spot CVD, futures CVD and open interest for the coin on the chart =================
@@ -12390,7 +12430,7 @@ function preAll(){clearTimeout(preT);const key=CURK;preT=setTimeout(async()=>{le
  for(const t of L){if(CURK!==key||!VIS||document.hidden||MS.rpOn||MS.msg)return;const p=preTf(t,3e5);if(p){await p;await new Promise(r=>setTimeout(r,120))}}},1200)}
 for(const t of[&quot;pointerover&quot;,&quot;pointerdown&quot;])document.addEventListener(t,e=>{const b=e.target.closest&amp;&amp;e.target.closest(&quot;[data-tf]&quot;);if(b)preTf(b.dataset.tf,8e3)},{passive:true});
 async function load(back){
- const rp0=MS.rpOn;if(CURK&amp;&amp;K.length&amp;&amp;!MS.msg&amp;&amp;!rp0)kPut(CURK,rawK());const id=++loadId,hold=REP.hold();if(EX.isFut(sel.src)&amp;&amp;TRF.NM[TRF.key(TRF.base(sel.sym))]&amp;&amp;!TRF.of(sel.src,sel.sym))TRF.load(sel.src).then(()=>{if(TRF.of(sel.src,sel.sym)){paint()}});rpStop(1);if(hold)back=0;CURK=sel.src==&quot;idx&quot;?&quot;&quot;:kkey(sel.src,sel.sym,sel.tf);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];RW=null;RWS=&quot;&quot;;BX=0;V.man=null;MS.msg=&quot;Loading candles…&quot;;MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src==&quot;idx&quot;?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();OBK.sync();LIQ.sync();
+ const rp0=MS.rpOn;if(CURK&amp;&amp;K.length&amp;&amp;!MS.msg&amp;&amp;!rp0)kPut(CURK,rawK());const id=++loadId,hold=REP.hold();if(EX.isFut(sel.src)&amp;&amp;TRF.NM[TRF.key(TRF.base(sel.sym))]&amp;&amp;!TRF.of(sel.src,sel.sym))TRF.load(sel.src).then(()=>{if(TRF.of(sel.src,sel.sym)){pxSync();paint()}});rpStop(1);if(hold)back=0;CURK=sel.src==&quot;idx&quot;?&quot;&quot;:kkey(sel.src,sel.sym,sel.tf);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];RW=null;RWS=&quot;&quot;;BX=0;V.man=null;MS.msg=&quot;Loading candles…&quot;;MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src==&quot;idx&quot;?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();OBK.sync();LIQ.sync();
  if(old){holdOff(190);setK(old.K);G.pd=0;calcPD();V.n=old.n;V.vr=K.length-1+old.off;V.man=old.man;clampView();MS.msg=&quot;&quot;;cmpReload();paint()}   // a tab you were on before: its candles are shown at once, the newest ones are added below
  let hot=old;if(!old&amp;&amp;CURK&amp;&amp;!hold){const c=kGet(CURK,sel.tf);if(c){hot=c;setK(c.K.slice());MS.msg=&quot;&quot;;G.pd=0;calcPD();fitView();vwBack();applyPend();titleSet(1);cmpReload();paint();fadeIn();AGG.sync()}}
  try{const a=sel.src==&quot;idx&quot;?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await kFetch(sel.src,sel.sym,sel.tf);if(id!==loadId)return;preAll();
@@ -12409,9 +12449,13 @@ async function loadOlder(){oldBusy=1;const id=loadId;
  finally{oldBusy=0;if(id===loadId)paint()}}
 let idxStop=null,exStop=null,fxT=0,lpAt=0,lpP=0;
 function stopLive(){if(idxStop){idxStop();idxStop=null}if(exStop){exStop();exStop=null}clearTimeout(fxT);clearTimeout(wsT);clearInterval(pollT);pollT=0;if(ws){ws.onclose=ws.onmessage=ws.onerror=null;try{ws.close()}catch(e){}ws=null}}
-function startLive(){
+function pxSync(){const b=$(&quot;pxm&quot;),g=TRF.SR.includes(sel.src)&amp;&amp;TRF.of(sel.src,sel.sym),x=g&amp;&amp;EX.ixNow(sel.src,sel.sym);b.style.display=g?&quot;&quot;:&quot;none&quot;;b.classList.toggle(&quot;on&quot;,!!x);b.textContent=x?&quot;Market price&quot;:&quot;Contract price&quot;;b.title=x?&quot;The candles show the index price: the price on the real market, every second. The volume is that of the contract. Press to see the trades of the contract instead&quot;:&quot;The candles show the trades of the contract. When few people trade it, many candles are empty. Press to see the price on the real market instead&quot;}
+function startLive(){pxSync();
  const key=sel.src+sel.sym+&quot;|&quot;+sel.tf,sym=sel.sym,tf=sel.tf,src=sel.src;liveKey=key;let tries=0;
  if(src==&quot;idx&quot;){setLive(&quot;poll&quot;,&quot;calculating (5s)&quot;);idxStop=IDX.live(sym,tf,a=>{if(liveKey!==key)return;for(const k of a)feed(k)},ok=>{if(liveKey===key)setLive(ok?&quot;ok&quot;:&quot;poll&quot;,ok?&quot;live (5s)&quot;:&quot;offline, trying again&quot;)});return}
+ if(EX.ixNow(src,sym)){let bz=0,bad=0;setLive(&quot;ok&quot;,&quot;live (1s)&quot;);pollT=setInterval(async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a){if(k.part){delete k.part;const q=rawK().find(q=>q.t==k.t);if(q){k.o=q.o;k.h=Math.max(k.h,q.h);k.l=Math.min(k.l,q.l)}}feed(k)}}catch(e){}},6000);   // the index price: asked every second, the volume of the contract every few seconds
+  const one=async()=>{if(bz||document.hidden&amp;&amp;Date.now()-lpAt<5000)return;bz=1;try{const p=await EX.ixPrice(src,sym);if(liveKey!==key)return;if(p>0){if(bad>2)setLive(&quot;ok&quot;,&quot;live (1s)&quot;);bad=0;livePrice(p,xnow(),1)}}catch(e){if(++bad==3&amp;&amp;liveKey===key)setLive(&quot;&quot;,&quot;offline, trying again&quot;)}finally{bz=0}};
+  const t=setInterval(one,1000);one();exStop=()=>clearInterval(t);return}
  if(EX.exOf(src)!=&quot;binance&quot;){const ms=EX.poll(src);let up=0,pxo=0,lastEv=0;   // the other exchanges: ask for the newest candles every few seconds, and as soon as the exchange's own live stream (WebSocket) delivers, listen to that instead
   const askNow=async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}};
   const pollOn=(m,cls,txt)=>{clearInterval(pollT);setLive(cls,txt);pollT=setInterval(askNow,m)};
@@ -12591,10 +12635,11 @@ function ui(){
  {const na=t=>!EX.tfOk(sel.src,t),tb=t=>`<button data-tf=&quot;${t}&quot; class=&quot;${t==sel.tf?&quot;on&quot;:&quot;&quot;}${na(t)?&quot; na&quot;:&quot;&quot;}&quot;${na(t)?` title=&quot;${esc(EX.srcName(sel.src))} does not have ${TFN[t]} candles${secTf(t)?&quot;. Seconds are there on Binance Spot&quot;:&quot;&quot;}&quot;`:&quot;&quot;}>${TFN[t]}</button>`;
   $(&quot;tf&quot;).innerHTML=TFFAV.map(tb).join(&quot;&quot;)+(TFFAV.includes(sel.tf)?&quot;&quot;:tb(sel.tf))+`<span id=&quot;tfw&quot;><button id=&quot;tfmb&quot; class=&quot;chip&quot; title=&quot;All timeframes. The star puts one on the bar or takes it off&quot; aria-label=&quot;More timeframes&quot;>▾</button></span>`;
   $(&quot;tfd&quot;).innerHTML=TFS.map(t=>{const f=TFFAV.includes(t),l=f?&quot;Take &quot;+TFN[t]+&quot; off the bar&quot;:&quot;Put &quot;+TFN[t]+&quot; on the bar&quot;;return`<div class=&quot;tfr&quot;>${tb(t)}<button class=&quot;tfs ${f?&quot;on&quot;:&quot;&quot;}&quot; data-tfs=&quot;${t}&quot; title=&quot;${l}&quot; aria-label=&quot;${l}&quot;>${f?&quot;★&quot;:&quot;☆&quot;}</button>${TFX[t]&amp;&amp;!TFSEC.includes(t)?`<button class=&quot;tfs&quot; data-tfx=&quot;${t}&quot; title=&quot;Remove ${TFN[t]} from the list&quot; aria-label=&quot;Remove ${TFN[t]} from the list&quot;>×</button>`:&quot;&quot;}</div>`}).join(&quot;&quot;)+`<div class=&quot;tfr&quot;><button class=&quot;tfs&quot; id=&quot;tfown&quot; title=&quot;10m, 45m, 90m, 3h, 2D …&quot; style=&quot;flex:1;text-align:left;padding:6px 9px;white-space:nowrap;color:var(--tx);opacity:1&quot;>+ Your own</button></div>`;$(&quot;tfq&quot;).textContent=TFN[sel.tf]+&quot; ▾&quot;}
+ pxSync();
  sq.value=EX.lbl(sel.src,sel.sym);$(&quot;sxl&quot;).textContent=sel.src==&quot;idx&quot;?&quot;Tracelyt&quot;:EX.EXN[EX.exOf(sel.src)];sq.title=srcTitle(sel.src)+&quot;: click to search any coin on any exchange (or just start typing on the chart)&quot;;MS.wmt=nm(sel.sym)+&quot; · &quot;+TFN[sel.tf];if(!K.length)titleSet(1)}
 const pc=(a,b)=>((a-b)/b*100).toFixed(2)+&quot;%&quot;;
 const VNF=new Intl.NumberFormat();let ohH=null;   // the legend is only written to the page when its text has changed
-function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <span class=&quot;mut&quot;>${esc(sel.src==&quot;idx&quot;?IDX.desc(sel.sym):EX.lbl(sel.src,sel.sym))}${TRF.name(sel.src,sel.sym)?&quot; · &quot;+esc(TRF.name(sel.src,sel.sym)):&quot;&quot;} · ${TFN[sel.tf]} · ${sel.src==&quot;idx&quot;?&quot;calculated by Tracelyt&quot;:esc(EX.srcName(sel.src))}</span>`:&quot;&quot;;
+function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <span class=&quot;mut&quot;>${esc(sel.src==&quot;idx&quot;?IDX.desc(sel.sym):EX.lbl(sel.src,sel.sym))}${TRF.name(sel.src,sel.sym)?&quot; · &quot;+esc(TRF.name(sel.src,sel.sym)):&quot;&quot;}${EX.ixNow(sel.src,sel.sym)?&quot; (market price)&quot;:&quot;&quot;} · ${TFN[sel.tf]} · ${sel.src==&quot;idx&quot;?&quot;calculated by Tracelyt&quot;:esc(EX.srcName(sel.src))}</span>`:&quot;&quot;;
  if(!k){const t=MS.msg?&quot;&quot;:hd;if(ohH!==t){ohH=t;$(&quot;ohlc&quot;).innerHTML=t}return}const up=k.c>=k.o,col=up?&quot;pos&quot;:&quot;neg&quot;;let h=hd;
  if(S.ohlc)h+=`  <span class=&quot;mut&quot;>O</span> <span class=&quot;${col}&quot;>${nf(k.o)}</span> <span class=&quot;mut&quot;>H</span> <span class=&quot;${col}&quot;>${nf(k.h)}</span> <span class=&quot;mut&quot;>L</span> <span class=&quot;${col}&quot;>${nf(k.l)}</span> <span class=&quot;mut&quot;>C</span> <span class=&quot;${col}&quot;>${nf(k.c)}</span>`;
  if(S.chg)h+=` <span class=&quot;${col} pcx&quot;>${pc(k.c,k.o)}</span>`;
@@ -12623,6 +12668,8 @@ $(&quot;altb&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.clos
 $(&quot;ils&quot;).addEventListener(&quot;pointerdown&quot;,e=>{if(e.target.closest(&quot;button&quot;))e.stopPropagation()});
 $(&quot;ils&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;button[data-ia]&quot;);if(!b)return;e.stopPropagation();const r=b.closest(&quot;.ir&quot;),id=r&amp;&amp;r.dataset.id,a=b.dataset.ia;if(!id)return;
  if(a==&quot;eye&quot;){const m=IND.toggle(id);if(m)toast(m)}else if(a==&quot;del&quot;)IND.remove(id);else if(a==&quot;up&quot;||a==&quot;dn&quot;)IND.move(id,a==&quot;up&quot;?-1:1);else if(a==&quot;set&quot;)inOpen(id,&quot;in&quot;)});
+let ixT=0;EX.onIx=(src,sym)=>{clearTimeout(ixT);ixT=setTimeout(()=>{KC.clear();KF.clear();if(sel.src==src&amp;&amp;sel.sym==sym&amp;&amp;!MS.rpOn){CURK=&quot;&quot;;load()}},30)};
+$(&quot;pxm&quot;).addEventListener(&quot;click&quot;,()=>{const v=!EX.ixNow(sel.src,sel.sym);EX.ixSet(sel.src,sel.sym,v,true);KC.clear();KF.clear();CURK=&quot;&quot;;load();toast(v?&quot;Market price: the candles follow the price on the real market. The volume is that of the contract.&quot;:&quot;Contract price: the candles are the trades of the contract on &quot;+EX.srcName(sel.src)+&quot;.&quot;,5000)});
 // drag the name of an indicator: a small chart changes places with the one above or below as soon as the pointer is past its middle; the names on the price chart change places the same way
 $(&quot;ils&quot;).addEventListener(&quot;pointerdown&quot;,e=>{const n=e.target.closest(&quot;.ir.mv .in&quot;);if(!n||e.button||ILD)return;e.stopPropagation();if(e.pointerType==&quot;mouse&quot;)e.preventDefault();ILD={id:n.closest(&quot;.ir&quot;).dataset.id,y:e.clientY,p:e.pointerId,on:false,ch:false}});
 function ilGo(D,cy){const y=cy-box.getBoundingClientRect().top,d=IND.list().find(x=>x.id==D.id);if(!d)return false;const[i,n]=IND.place(D.id);let go=0;
