@@ -4490,11 +4490,14 @@ const IXK={
   const M=new Map();for(const a of A)for(const k of a)M.set(k.t,k);return[...M.values()].sort((x,y)=>x.t-y.t)},
  "gate:fut":async(sym,g,l,e)=>{const j=await jf(GTH+"/futures/usdt/candlesticks?contract=index_"+TRF.base(sym)+"_USDT&interval="+g+"&limit="+l+(e?"&to="+Math.floor(e/1e3):""));if(!Array.isArray(j))throw apiErr(j&&j.message);return j.map(x=>ixRow([x.t*1e3,x.o,x.h,x.l,x.c]))}};
 const dpOf=a=>{let d=0;for(const k of a.slice(-60))for(const v of[k.o,k.c]){const s=String(v),i=s.indexOf(".");if(i>=0)d=Math.max(d,Math.min(8,s.length-i-1))}return d},XD={};
-async function kIx(src,sym,tf,limit,end){const a=AD[src],T=a.k(sym,tf,limit,end),X=IXK[src](sym,[].concat(a.tfm[tf])[0],Math.min(limit,1000),end).catch(()=>null),t=await T,x=await X;if(!x||!x.length)return t;
+async function kIx(src,sym,tf,limit,end){const a=AD[src],T=a.k(sym,tf,limit,end),X=IXK[src](sym,[].concat(a.tfm[tf])[0],Math.min(limit,1000),end),Y=X.catch(async()=>{await new Promise(r=>setTimeout(r,500));return IXK[src](sym,[].concat(a.tfm[tf])[0],Math.min(limit,1000),end)}).catch(()=>null),now=end?null:src=="bitget:fut"?ixPrice(src,sym).catch(()=>0):null,t=await T,x=await Y;if(!x||!x.length)return t;
  const q=xk(src,sym),dp=Math.max(Math.min(8,dpOf(t)+2),XD[q]||0,4);XD[q]=dp;const r=v=>+v.toFixed(dp),M=new Map(x.map(k=>[k.t,k])),z=!!(t[0]&&t[0].tb!=null),o=[];
  for(const k of t){const i=M.get(k.t);M.delete(k.t);o.push(i&&pos(i.o)&&pos(i.h)&&pos(i.l)&&pos(i.c)?Object.assign({},k,{o:r(i.o),h:r(i.h),l:r(i.l),c:r(i.c)}):k)}
  for(const i of M.values())if(pos(i.o)&&pos(i.h)&&pos(i.l)&&pos(i.c)){const ct=tEnd(i.t,tf);o.push({t:i.t,o:r(i.o),h:r(i.h),l:r(i.l),c:r(i.c),v:0,bv:0,...(z?{tb:0,n:0}:{}),ct,x:ct<Date.now()})}   // no trade at all in that time
- o.sort((p,q)=>p.t-q.t);return o.length>limit?o.slice(-limit):o}
+ o.sort((p,q)=>p.t-q.t);
+ // Bitget does not give the index candle that is still forming: it starts at the last close and holds the index price of now ("part": its high and low are not known in full)
+ if(now&&x.length>1){const p=await now,z0=x[x.length-1].t;let c=r(x[x.length-1].c);if(p>0)for(let i=0;i<o.length;i++)if(o[i].t>z0){const e=i==o.length-1?p:c;o[i]=Object.assign({},o[i],{o:c,h:Math.max(c,e),l:Math.min(c,e),c:e,part:1});c=e}}
+ return o.length>limit?o.slice(-limit):o}
 // the index price of now
 async function ixPrice(src,sym){let p=0;if(src=="fut")p=+(await jf("https://fapi.binance.com/fapi/v1/premiumIndex?symbol="+sym)).indexPrice;
  else if(src=="bybit:fut")p=+(await jf(BYH.map(h=>h+"/market/tickers?category=linear&symbol="+sym))).result.list[0].indexPrice;
@@ -6894,7 +6897,7 @@ function pxSync(){const b=$("pxm"),g=TRF.SR.includes(sel.src)&&TRF.of(sel.src,se
 function startLive(){pxSync();
  const key=sel.src+sel.sym+"|"+sel.tf,sym=sel.sym,tf=sel.tf,src=sel.src;liveKey=key;let tries=0;
  if(src=="idx"){setLive("poll","calculating (5s)");idxStop=IDX.live(sym,tf,a=>{if(liveKey!==key)return;for(const k of a)feed(k)},ok=>{if(liveKey===key)setLive(ok?"ok":"poll",ok?"live (5s)":"offline, trying again")});return}
- if(EX.ixNow(src,sym)){let bz=0,bad=0;setLive("ok","live (1s)");pollT=setInterval(async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a)feed(k)}catch(e){}},6000);   // the index price: asked every second, the volume of the contract every few seconds
+ if(EX.ixNow(src,sym)){let bz=0,bad=0;setLive("ok","live (1s)");pollT=setInterval(async()=>{try{const a=await getK(src,sym,tf,3);if(liveKey!==key)return;for(const k of a){if(k.part){delete k.part;const q=rawK().find(q=>q.t==k.t);if(q){k.o=q.o;k.h=Math.max(k.h,q.h);k.l=Math.min(k.l,q.l)}}feed(k)}}catch(e){}},6000);   // the index price: asked every second, the volume of the contract every few seconds
   const one=async()=>{if(bz||document.hidden&&Date.now()-lpAt<5000)return;bz=1;try{const p=await EX.ixPrice(src,sym);if(liveKey!==key)return;if(p>0){if(bad>2)setLive("ok","live (1s)");bad=0;livePrice(p,xnow(),1)}}catch(e){if(++bad==3&&liveKey===key)setLive("","offline, trying again")}finally{bz=0}};
   const t=setInterval(one,1000);one();exStop=()=>clearInterval(t);return}
  if(EX.exOf(src)!="binance"){const ms=EX.poll(src);let up=0,pxo=0,lastEv=0;   // the other exchanges: ask for the newest candles every few seconds, and as soon as the exchange's own live stream (WebSocket) delivers, listen to that instead
