@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Tracelyt Market Flow</title>
+<style>
+:root{--bg:#050812;--p:#0c1226;--ln:#ffffff17;--tx:#e8edf9;--mut:#93a0c4;--ac:#ff8a2a;--up:#2fe0a8;--dn:#ff5f78;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+#top{display:flex;align-items:center;gap:12px;padding:10px 16px;position:relative;z-index:4}
+.sg{display:flex;padding:4px;gap:2px;border-radius:12px;background:#ffffff0d}.sg button{border:0;background:none;border-radius:9px;padding:8px 14px;color:#aab6d6;font-weight:640;font-size:14px;white-space:nowrap}.sg button:hover{color:#fff}.sg button[aria-pressed=true]{background:#ffffff21;color:#fff}#mk button[aria-pressed=true]{background:var(--ac);color:#1c0e00}
+#ct{display:flex;gap:16px;align-items:center;margin-inline:6px}#ct div{line-height:1.1}#ct b{font-size:23px;font-weight:760;letter-spacing:-.02em}#ct small{display:block;font-size:12px;color:var(--mut);font-weight:560;margin-top:2px}.u{color:var(--up)}.d{color:var(--dn)}
+#br{flex:1;min-width:60px;height:46px;position:relative}#br canvas{position:absolute;inset:0;width:100%;height:100%}
+.bt{border:0;border-radius:11px;background:#ffffff12;padding:10px 14px;font-weight:640;font-size:14px;white-space:nowrap}.bt:hover{background:#ffffff24}.bt.on{background:#ff8a2a2e;color:#ffc48f}
+#st{position:relative;min-height:0;display:grid;grid-template-columns:minmax(0,46fr) minmax(0,13fr) minmax(0,17fr) minmax(0,22fr);column-gap:2.6vw;padding:0 18px 14px 0}
+#cv,#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#hit{grid-column:1;cursor:crosshair}
+.col{position:relative;z-index:2;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:26px;min-height:0;padding-top:22px}
+.hf{position:relative;display:flex;flex-direction:column;gap:7px;min-height:0}.hf.dn{justify-content:flex-start}
+.ch{position:absolute;top:0;left:0;right:0;font-size:12.5px;font-weight:620;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c{--k:var(--up);position:relative;display:block;width:100%;text-align:start;border:0;border-radius:11px;padding:8px 11px;color:#fff;background:linear-gradient(100deg,color-mix(in srgb,var(--k) 26%,#0a1020),#0b1122 80%);overflow:hidden;transition:transform .5s cubic-bezier(.2,.9,.3,1),opacity .3s,filter .25s;flex:none}
+.c.s{--k:var(--dn)}.c.lo{background:#0b1122}.c.lo em{opacity:.8}.c:hover,.c.hv{filter:brightness(1.35)}.c:focus-visible,.bt:focus-visible,.sg button:focus-visible{outline:2px solid #ffb36b;outline-offset:2px}
+.c b{font-weight:720;font-size:14.5px;letter-spacing:-.005em}.c em{font-style:normal;color:var(--k);font-weight:680}.c .r{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.c small{color:#a9b4d3;font-size:12.3px;white-space:nowrap}
+.c i.vb{position:absolute;left:0;bottom:0;height:2.5px;background:var(--k);width:var(--w);transition:width .8s}
+.b2{padding:8px 12px 10px}.b2 b{font-size:16px}.b2 .m{display:flex;gap:12px;margin-top:3px}.b2 .mi{margin-top:3px;color:#ffc48f;font-size:12.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk{padding:10px 14px 9px;border-radius:17px;background:linear-gradient(130deg,color-mix(in srgb,var(--k) 42%,#0a1020),#0c1328 74%);box-shadow:0 0 0 1px color-mix(in srgb,var(--k) 55%,transparent),0 14px 40px color-mix(in srgb,var(--k) 16%,transparent);min-height:0;flex:1 1 0;max-height:210px;display:flex;flex-direction:column}
+.pk .n{display:flex;align-items:center;gap:10px}.pk .n b{font-size:20px;letter-spacing:-.02em}.pk .n .g{margin-inline-start:auto;font-size:24px;font-weight:780;letter-spacing:-.03em;color:var(--k)}
+.lg{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:13px;background:hsl(var(--h) 62% 42%);color:#fff}
+.pk .q{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;flex:1;min-height:0;margin-top:5px}.pk .l{display:grid;grid-template-columns:auto auto;gap:1px 12px;align-content:center;font-size:13.5px;line-height:1.35;font-weight:660}.pk .l small{font-weight:540;font-size:12.6px;align-self:center}
+.pk canvas{height:100%;min-height:0;width:100%;display:block}
+.none{border-radius:15px;padding:16px;background:#ffffff0a;color:#b6c1de;font-size:14px;line-height:1.5}
+.new{animation:nw 1.5s cubic-bezier(.2,1.2,.3,1)}@keyframes nw{0%{transform:translateX(-60px) scale(.6);opacity:0;filter:brightness(3)}45%{opacity:1;transform:none;filter:brightness(2.1)}100%{filter:none}}
+.wait .c,.wait .none{opacity:0;transform:translateX(-50px) scale(.75)}
+#tip{position:absolute;z-index:8;width:410px;max-width:calc(100% - 20px);border-radius:18px;background:#0b1123f7;box-shadow:0 0 0 1px #ffffff2e,0 30px 80px #000d;padding:15px 17px;display:none;pointer-events:none}#tip.on{display:block}#tip .n{display:flex;align-items:center;gap:10px}#tip .n b{font-size:20px}#tip .n .g{margin-inline-start:auto;font-size:20px;font-weight:760}#tip dl{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 12px;margin:12px 0 10px}#tip dl div{min-width:0}#tip dt{color:var(--mut);font-size:12.3px}#tip dd{margin:0;font-weight:660;font-size:14.5px}#tip canvas{width:100%;height:170px;display:block}#tip p{margin:8px 0 0;color:#c3cce4;font-size:13.3px;line-height:1.5}
+#ld{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#c3cce4;font-weight:600;background:var(--bg);transition:opacity .6s;text-align:center;padding:20px}#ld.off{opacity:0;pointer-events:none}#ld u{display:block;width:min(340px,70vw);height:5px;border-radius:5px;background:#ffffff1a;overflow:hidden}#ld u i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+.pop{position:fixed;inset:0;z-index:20;background:#03060ed9;display:none;align-items:flex-start;justify-content:center;padding:56px 14px 14px;overflow:auto}.pop.on{display:flex}.bx{width:min(760px,100%);background:#0c1226;border-radius:20px;padding:22px 24px;box-shadow:0 0 0 1px #ffffff26,0 30px 90px #000c}.bx h2{margin:0;font-size:22px;letter-spacing:-.015em}.bx h3{margin:18px 0 4px;font-size:16px}.bx p{color:#c3cce4;margin:8px 0;line-height:1.55;max-width:72ch}.hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kp{display:flex;flex-wrap:wrap;gap:12px 34px;margin:16px 0 8px}.kp b{display:block;font-size:26px;font-weight:760;letter-spacing:-.02em}.kp small{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}th{color:var(--mut);font-weight:560;text-align:start;font-size:13px}td,th{padding:8px 8px 8px 0;border-top:1px solid #ffffff12}th{border:0}
+#ts{position:absolute;z-index:9;left:50%;top:70px;transform:translate(-50%,-20px);opacity:0;transition:.35s;background:#10182f;border-radius:14px;padding:12px 18px;box-shadow:0 0 0 1px #ffffff2e,0 20px 60px #000c;font-weight:640;pointer-events:none}#ts.on{opacity:1;transform:translate(-50%,0)}
+.calm *{animation:none!important;transition:none!important}
+@media(max-width:1250px){#br{display:none}#top{flex-wrap:wrap}#ct{margin-inline-end:auto}}
+@media(max-width:900px){body{overflow:auto}#app{height:auto;display:block}#top{gap:8px;padding:10px}#ct{order:3;flex:1 1 100%}#st{display:block;padding:0 12px 20px}#hit{height:40vh}#cv,#fx{height:40vh;inset:0 0 auto}.col{display:block;padding:0}.col .hf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));padding-top:30px;margin-top:12px}.col#c3 .hf{grid-template-columns:minmax(0,1fr)}.pk{height:200px}#st{display:flex;flex-direction:column}#c3{order:1}#c2{order:2}#c1{order:3}#tip{display:none!important}}
+</style></head><body>
+<div id="app"><div id="top">
+ <div class="sg" id="mk" role="group" aria-label="Market"><button type="button" data-m="c">Crypto</button><button type="button" data-m="s">Stocks</button></div>
+ <div class="sg" id="wn" role="group" aria-label="Lines from"><button type="button" data-w="288">24h</button><button type="button" data-w="96">8h</button><button type="button" data-w="24">2h</button></div>
+ <div id="ct"><div><b class="u" id="nu"></b><small>going up</small></div><div><b class="d" id="nd"></b><small>going down</small></div></div>
+ <div id="br"><canvas></canvas></div>
+ <button type="button" class="bt" id="rs">Results</button><button type="button" class="bt" id="al" aria-pressed="false">Sound off</button><button type="button" class="bt" id="ib">How it works</button>
+</div>
+<div id="st"><canvas id="cv"></canvas><canvas id="fx"></canvas><div id="hit"></div>
+ <div class="col" id="c1"><div class="hf up"></div><div class="hf dn"></div><div class="ch">Moving most</div></div>
+ <div class="col" id="c2"><div class="hf up"></div><div class="hf dn"></div><div class="ch">Real buying or selling</div></div>
+ <div class="col" id="c3"><div class="hf up"></div><div class="hf dn"></div><div class="ch">Ready, with a plan</div></div>
+ <div id="tip"></div><div id="ts" role="status"></div>
+ <div id="ld"><span id="lt">Loading the market</span><u><i></i></u></div>
+</div></div>
+<div class="pop" id="pp"><div class="bx" role="dialog" aria-modal="true"></div></div>
+<script>// Market Flow: which coins and stocks are moving with real buying or selling behind them, and where a trade on them would be wrong.
+// Candles are 5 minutes: [time, open, high, low, close, volume in USDT, volume bought by takers in USDT]. Every number at candle i uses candles 0..i only.
+const MF=(()=>{
+const H=12,DAY=288,FEE=.1;   // candles in an hour and in a day; both sides of a trade cost about 0.1%
+const cl=(x,a,b)=>x<a?a:x>b?b:x;
+function prep(k){const n=k.length,V=new Float64Array(n+1),B=new Float64Array(n+1),PV=new Float64Array(n+1),TR=new Float64Array(n+1);
+ for(let i=0;i<n;i++){const x=k[i],p=i?k[i-1][4]:x[1];V[i+1]=V[i]+x[5];B[i+1]=B[i]+x[6];PV[i+1]=PV[i]+x[5]*(x[2]+x[3]+x[4])/3;TR[i+1]=TR[i]+Math.max(x[2]-x[3],Math.abs(x[2]-p),Math.abs(x[3]-p))}
+ // turning points: the highest high (lowest low) of six candles on both sides. Known six candles later
+ const hi=[],lo=[];for(let i=6;i<n-6;i++){let a=1,b=1;for(let j=i-6;j<=i+6;j++){if(k[j][2]>k[i][2])a=0;if(k[j][3]<k[i][3])b=0}if(a)hi.push(i);if(b)lo.push(i)}
+ return{k,V,B,PV,TR,hi,lo}}
+// what happened up to candle i. d0: the candle where the day (or the chosen window) starts
+function stat(P,i,d0){const{k,V,B,PV,TR}=P;if(i<DAY*.6||!k[i])return null;const c=k[i][4],s=(A,a,b)=>A[b+1]-A[Math.max(0,a)];
+ const v1=s(V,i-H+1,i),base=s(V,i-H-DAY+1,i-H)/Math.min(DAY,i-H+1)*H,bv=s(B,i-H+1,i),v15=s(V,i-2,i),b15=s(B,i-2,i),a0=Math.max(0,d0);
+ const vd=s(V,a0,i),wv=vd>0?s(PV,a0,i)/vd:c;
+ return{c,chg:(c/k[a0][1]-1)*100,c1:(c/k[i-H][4]-1)*100,x:base>0?v1/base:0,v1,cv:v1>0?(2*bv-v1)/v1*100:0,cv15:v15>0?(2*b15-v15)/v15*100:0,vw:wv,atr:s(TR,i-41,i)/42}}
+// the zone the move started from: the last candle against the move before price broke the highs (lows) of the hour before it, if no candle closed through it since
+function zone(P,i,s){const{k}=P;let far=s>0?Infinity:-Infinity;
+ for(let j=i-2;j>i-120&&j>H;j--){far=s>0?Math.min(far,k[j+1][4]):Math.max(far,k[j+1][4]);const x=k[j];if((x[4]-x[1])*s>=0)continue;const edge=s>0?x[3]:x[2];if((far-edge)*s<=0)continue;
+  let lv=s>0?-Infinity:Infinity;for(let q=j-H;q<=j;q++)lv=s>0?Math.max(lv,k[q][2]):Math.min(lv,k[q][3]);
+  for(let q=j+1;q<=Math.min(i,j+6);q++)if((k[q][4]-lv)*s>0)return{j,a:Math.min(x[1],edge),b:Math.max(x[1],edge)}}
+ return null}
+// entry now, stop behind the zone, target at the first turning point that pays at least 1.5 times the risk
+function plan(P,i,s,st){const z=zone(P,i,s);if(!z)return null;const e=st.c,stop=s>0?z.a-.25*st.atr:z.b+.25*st.atr,r=(e-stop)*s;if(!(r>0))return null;const rp=r/e*100;
+ const L=(s>0?P.hi:P.lo).filter(j=>j<=i-6).map(j=>s>0?P.k[j][2]:P.k[j][3]).filter(p=>(p-e)*s>r*.15).sort((a,b)=>(a-b)*s),lv=[];for(const p of L)if(!lv.length||Math.abs(p-lv[lv.length-1])>st.atr*.8)lv.push(p);
+ const near=lv.length?(lv[0]-e)*s/r:9;let t=lv.find(p=>(p-e)*s/r>=1.5),sky=0;if(t==null||(t-e)*s/r>5){t=e+s*r*2;sky=1}
+ return{z,e,stop,t,sky,r1:lv[0],r2:lv[1],near,rp,rr:(t-e)*s/r}}
+const RULE={x:1.5,cv:10,rmin:.35,rmax:5,room:1};
+// step 0 every one, 1 volume and direction, 2 real buying (selling), 3 a plan with enough room
+function judge(P,i,d0,oi){const st=stat(P,i,d0);if(!st)return null;const s=st.c1>=0&&st.c>=st.vw?1:st.c1<0&&st.c<st.vw?-1:st.c1+st.cv/20>=0?1:-1;let step=0,why=[];
+ const dir=st.c1*s>0&&(st.c-st.vw)*s>0;if(!dir)why.push("dir");if(st.x<RULE.x)why.push("vol");if(dir&&st.x>=RULE.x)step=1;
+ const flow=st.cv*s>=RULE.cv&&st.cv15*s>0;if(!flow)why.push("cvd");if(step==1&&flow)step=2;
+ let p=null;if(step==2){p=plan(P,i,s,st);if(p&&p.rp>=RULE.rmin&&p.rp<=RULE.rmax&&p.near>=RULE.room)step=3;else why.push(p?p.near<RULE.room?"room":"risk":"zone")}
+ const ap=st.atr/st.c*100,sc=30*cl(Math.log2(Math.max(st.x,.25))/2.5,0,1)+30*cl(st.cv*s/30,0,1)+20*cl(Math.abs(st.c1)/(ap*5||1),0,1)*(st.c1*s>0?1:0)+(oi==null?0:10*cl(oi/4,-.5,1))+(p?20*cl((p.rr-.5)/2.5,0,1):0);
+ return{s,st,step,why,p,sc:cl(Math.round(sc),0,99)}}
+// how a pick ended. If one candle touches both the stop and the target it counts as a loss
+function end(k,i,s,p,max=144){for(let j=i+1;j<k.length;j++){const x=k[j];if(s>0?x[3]<=p.stop:x[2]>=p.stop)return{o:-1,j,r:-1-FEE/p.rp};if(s>0?x[2]>=p.t:x[3]<=p.t)return{o:1,j,r:p.rr-FEE/p.rp};if(j-i>=max)return{o:2,j,r:(x[4]-p.e)*s/(p.e*p.rp/100)-FEE/p.rp}}
+ const c=k[k.length-1][4];return{o:0,j:k.length-1,r:(c-p.e)*s/(p.e*p.rp/100)-FEE/p.rp}}
+// the picks the same rules would have made earlier: at every closed candle the best N of each side, one trade at a time for each name
+function past(L,from,to,N=3,d0f){const busy={},out=[];
+ for(let i=from;i<to;i++){const a=[];for(const q of L){const o=q.off||0,ii=i-o;if(ii<DAY*.6||ii>=q.P.k.length||busy[q.id]>i)continue;const g=judge(q.P,ii,d0f?d0f(q,ii):ii-DAY+1);if(g&&g.step==3)a.push([q,ii,g])}
+  for(const s of[1,-1])a.filter(x=>x[2].s==s).sort((x,y)=>y[2].sc-x[2].sc).slice(0,N).forEach(([q,ii,g])=>{const e=end(q.P.k,ii,s,g.p);busy[q.id]=(e.o?e.j:1e9)+(q.off||0)+H;out.push({id:q.id,i:ii,t:q.P.k[ii][0]+3e5,s,sc:g.sc,p:g.p,x:g.st.x,cv:g.st.cv,e})})}
+ return out}
+const sum=o=>{const d=o.filter(x=>x.e.o),w=d.filter(x=>x.e.r>0);return{n:o.length,done:d.length,win:w.length,open:o.length-d.length,r:d.reduce((a,x)=>a+x.e.r,0),pct:d.length?w.length/d.length*100:0}};
+return{prep,stat,zone,plan,judge,end,past,sum,RULE,H,DAY,FEE}})();
+</script>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),API="https://fapi.binance.com",UP="#2fe0a8",DN="#ff5f78",N={c:200,s:120};
+let mkt="c",win=288;try{if(localStorage["mf.m"]=="s")mkt="s"}catch(e){}
+let less=matchMedia("(prefers-reduced-motion:reduce)").matches,calm=less;try{if(localStorage["tl.mo"]=="1")calm=false}catch(e){}document.body.classList.toggle("calm",calm);
+let ALL=null,L=[],BY=new Map(),gen=0,snd=0,seen={c:null,s:null},OI=new Map(),T0=0,hov="",W=0,HH=0,dp=1,vis=1;
+const pf=p=>p>=1000?p.toLocaleString("en",{maximumFractionDigits:1}):p>=10?p.toFixed(2):p>=1?p.toFixed(3):p>=.01?p.toFixed(5):p.toPrecision(4),pc=(v,n=2)=>(v>0?"+":"")+v.toFixed(n)+"%",esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const J=async(u)=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json()},sleep=t=>new Promise(r=>setTimeout(r,t));
+const row=x=>[x[0],+x[1],+x[2],+x[3],+x[4],+x[7],+x[10]];
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+// ---- data
+async function names(){if(ALL)return;const[e,t]=await Promise.all([J(API+"/fapi/v1/exchangeInfo"),J(API+"/fapi/v1/ticker/24hr")]),q=new Map(t.map(x=>[x.symbol,+x.quoteVolume]));
+ const a=e.symbols.filter(x=>x.status=="TRADING"&&/PERPETUAL$/.test(x.contractType)&&x.quoteAsset=="USDT").sort((x,y)=>(q.get(y.symbol)||0)-(q.get(x.symbol)||0)),tf=x=>x.contractType=="TRADIFI_PERPETUAL";
+ ALL={c:a.filter(x=>!tf(x)&&!/^(USDC|FDUSD|USD1|XUSD)$/.test(x.baseAsset)).slice(0,N.c).map(x=>x.symbol),s:a.filter(tf).slice(0,N.s).map(x=>x.symbol)}}
+const base=s=>s.replace(/USDT$/,"").replace(/^(1000000|1000|1M)(?=[A-Z])/,"");
+async function load(){const g=++gen;L=[];BY=new Map();PAST=null;$("ld").classList.remove("off");$("st").classList.add("wait");bar(0,"Loading the market");
+ try{await names();const S=ALL[mkt],out=[];let n=0;const q=S.slice();
+  await Promise.all(Array(10).fill(0).map(async()=>{while(q.length&&g==gen){const s=q.shift();try{const k=(await J(API+"/fapi/v1/klines?interval=5m&limit=499&symbol="+s)).map(row);if(k.length>200)out.push({id:s,n:base(s),k,o:S.indexOf(s)})}catch(e){}n++;bar(n/S.length,"Reading "+S.length+(mkt=="c"?" coins":" stocks and commodities"))}}));
+  if(g!=gen)return;if(out.length<5)throw 0;out.sort((a,b)=>a.o-b.o);L=out;BY=new Map(L.map(x=>[x.id,x]));calc();await oi();if(g!=gen)return;seen[mkt]=null;calc();paintCards(1);T0=performance.now();$("ld").classList.add("off");
+  const wt=()=>{$("st").classList.remove("wait")};calm?wt():setTimeout(wt,1900);setTimeout(()=>{if(g==gen)past()},600);ws()}
+ catch(e){if(g==gen){$("lt").textContent="Binance did not answer. Trying again in 20 seconds";setTimeout(()=>{if(g==gen)load()},2e4)}}}
+const bar=(p,t)=>{$("lt").textContent=t;document.querySelector("#ld i").style.width=(p*100).toFixed(0)+"%"};
+// prices every second from one stream; the candles themselves are read again a few at a time
+let sock=null,sT=0;function ws(){if(sock)return;try{sock=new WebSocket("wss://fstream.binance.com/market/stream?streams=!miniTicker@arr");sock.onmessage=m=>{sT=Date.now();let a;try{a=JSON.parse(m.data).data}catch(e){return}for(const x of a||[]){const c=BY.get(x.s);if(c)tick(c,+x.c)}};sock.onclose=()=>{sock=null;setTimeout(()=>{if(vis)ws()},4000)};sock.onerror=()=>{try{sock.close()}catch(e){}}}catch(e){sock=null}}
+function tick(c,p){const x=c.k[c.k.length-1];if(!(p>0)||p==x[4])return;c.fl=p>x[4]?1:-1;x[4]=p;if(p>x[2])x[2]=p;if(p<x[3])x[3]=p;c.dirty=1}
+let ix=0;async function fresh(){if(!L.length||!vis||document.hidden)return;const g=gen,b=[];for(let i=0;i<4;i++)b.push(L[ix++%L.length]);await Promise.all(b.map(async c=>{try{const j=(await J(API+"/fapi/v1/klines?interval=5m&limit=3&symbol="+c.id)).map(row);if(g!=gen)return;for(const x of j){const l=c.k[c.k.length-1];if(x[0]==l[0])c.k[c.k.length-1]=x;else if(x[0]>l[0]){c.k.push(x);if(c.k.length>560)c.k.shift()}else{const q=c.k.length-1-Math.round((l[0]-x[0])/3e5);if(c.k[q]&&c.k[q][0]==x[0])c.k[q]=x}}c.dirty=1}catch(e){}}))}
+async function oi(){const q=L.filter(c=>c.g&&c.g.step>=2&&Date.now()-((OI.get(c.id)||{}).t||0)>27e4).slice(0,24);await Promise.all(q.map(async c=>{OI.set(c.id,{t:Date.now(),v:(OI.get(c.id)||{}).v});try{const j=await J(API+"/futures/data/openInterestHist?period=5m&limit=13&symbol="+c.id);if(j.length>3)OI.set(c.id,{t:Date.now(),v:(+j[j.length-1].sumOpenInterest/ +j[0].sumOpenInterest-1)*100})}catch(e){}}))}
+// ---- the sieve
+let UPN=0,DNN=0,SETS=[[],[],[]];
+function calc(){for(const c of L){c.P=MF.prep(c.k);const i=c.k.length-1,o=OI.get(c.id);c.oi=o?o.v:null;c.g=MF.judge(c.P,i,i-MF.DAY+1,c.oi);const a=Math.max(0,i-win);c.w=(c.k[i][4]/c.k[a][4]-1)*100}
+ L=L.filter(c=>c.g);UPN=L.filter(c=>c.w>=0).length;DNN=L.length-UPN;
+ const pick=(st,s,n)=>L.filter(c=>(st==1?c.g.step<2&&c.g.st.c1*s>0:c.g.step==st)&&c.g.s==s).sort((a,b)=>b.g.step-a.g.step||b.g.sc-a.g.sc).slice(0,n),hf=(HH-62)/2,nn=[Math.max(3,Math.floor((hf+7)/61)),Math.max(2,Math.floor((hf+7)/90)),hf>430?3:2];
+ SETS=[1,2,3].map((st,i)=>[pick(st,1,nn[i]),pick(st,-1,nn[i])]);
+ const now=new Set([...SETS[2][0],...SETS[2][1]].map(c=>c.id));if(seen[mkt])for(const id of now)if(!seen[mkt].has(id)){const c=BY.get(id);c.nw=Date.now();say(c)}if(seen[mkt]){now.forEach(x=>seen[mkt].add(x))}else seen[mkt]=now}
+function say(c){const t=$("ts");t.textContent=c.n+" just passed every step, "+(c.g.s>0?"to the upside":"to the downside");t.classList.add("on");clearTimeout(say.t);say.t=setTimeout(()=>t.classList.remove("on"),6000);if(snd)try{const A=say.a||(say.a=new AudioContext()),o=A.createOscillator(),g=A.createGain();o.connect(g);g.connect(A.destination);o.type="triangle";const n=A.currentTime;o.frequency.setValueAtTime(c.g.s>0?660:520,n);o.frequency.setValueAtTime(c.g.s>0?990:390,n+.14);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.22,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+.6);o.start(n);o.stop(n+.65)}catch(e){}}
+const MISS={cvd:"CVD does not agree yet",zone:"No clear zone",room:"Next level too close",risk:"Stop too far or too near"};
+const BU=c=>c.oi==null||Math.abs(c.oi)<.3?"":c.g.st.c1>0?(c.oi>0?"New longs":"Shorts closing"):(c.oi>0?"New shorts":"Longs closing");
+function lgo(c,z){return`<span class="lg" style="--h:${hue(c.n)}">${esc(c.n.slice(0,c.n.length>4?1:2))}</span>`}
+function paintCards(first){for(let q=0;q<3;q++)for(let h=0;h<2;h++){const box=$("c"+(q+1)).children[h],A=SETS[q][h],old=new Map([...box.children].filter(e=>e.dataset.id).map(e=>[e.dataset.id,e]));
+  [...box.querySelectorAll(".none")].forEach(e=>e.remove());
+  A.forEach((c,i)=>{let e=old.get(c.id);const s=c.g.s<0?" s":"",st=c.g.st;old.delete(c.id);const mk=!e;if(mk){e=document.createElement("button");e.type="button";e.dataset.id=c.id;if(!first){e.classList.add("new")}}
+   e.className="c"+s+(q==0&&c.g.step<1?" lo":"")+(q==1?" b2":q==2?" pk":"")+(mk&&!first||c.nw>Date.now()-1500?" new":"")+(hov==c.id?" hv":"");e.style.setProperty("--w",Math.min(100,st.x/8*100)+"%");e.style.transitionDelay=first?(q*.32+i*.07)+"s":"";
+   const h0=q==0?`<span class="r"><b>${esc(c.n)}</b><em>${pc(st.c1)}</em></span><span class="r"><small>Vol ${st.x.toFixed(1)}×</small><small>${c.g.step<1?(c.g.why.includes("vol")?"Needs volume":"Direction unclear"):"CVD "+pc(st.cv,0)}</small></span><i class="vb"></i>`:
+    q==1?`<span class="r"><b>${esc(c.n)}</b><em>${pc(st.c1)}</em></span><span class="m"><small>Vol ${st.x.toFixed(1)}×</small><small>CVD ${pc(st.cv,0)}</small></span><span class="mi" style="display:block">${MISS[c.g.why[0]]||""}</span><i class="vb"></i>`:
+    `<span class="n">${lgo(c)}<span><b>${esc(c.n)}</b><small style="display:block">${BU(c)||(c.g.s>0?"Buyers in control":"Sellers in control")}</small></span><span class="g">${pc(st.c1)}</span></span><span class="q"><span class="l"><small>Price</small><span>${pf(st.c)}</span><small>Wrong at</small><span>${pf(c.g.p.stop)}</span><small>Target</small><span>${pf(c.g.p.t)}</span><small>Reward</small><span>${c.g.p.rr.toFixed(1)}×</span></span></span>`;
+   if(e._h!=h0){e._h=h0;const cv=q==2?(e.querySelector("canvas")||document.createElement("canvas")):null;e.innerHTML=h0;if(cv)e.querySelector(".q").append(cv)}
+   if(box.children[i]!=e)box.insertBefore(e,box.children[i]||null);if(q==2)requestAnimationFrame(()=>candles(e.querySelector("canvas"),c,42,0))});
+  old.forEach(e=>e.remove());
+  if(q==2&&!A.length){const d=document.createElement("div");d.className="none";const near=SETS[1][h][0];d.textContent=(h?"Nothing is ready to the downside right now.":"Nothing is ready to the upside right now.")+(near?" Closest: "+near.n+".":"");box.append(d)}}
+ $("nu").textContent=UPN;$("nd").textContent=DNN;lay()}
+// ---- small candle chart with the plan drawn on it
+function candles(cv,c,n,big){if(!cv||!cv.clientWidth||!c.g)return;const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(2,devicePixelRatio||1);cv.width=w*d;cv.height=h*d;const x=cv.getContext("2d");x.scale(d,d);const K=c.k.slice(-n),p=c.g.p,col=c.g.s>0?UP:DN;let lo=Math.min(...K.map(q=>q[3])),hi=Math.max(...K.map(q=>q[2]));if(p){lo=Math.min(lo,p.stop,p.t);hi=Math.max(hi,p.stop,p.t)}const R=big?66:0,pw=w-R,st=pw*(p?.82:1)/K.length,y=v=>4+(hi-v)/(hi-lo||1)*(h-8);
+ if(p){const xz=Math.max(0,(K.length-(c.k.length-p.z.j))*st),xe=K.length*st;x.fillStyle=col+"30";x.fillRect(xz,y(p.z.b),pw-xz,Math.max(2,y(p.z.a)-y(p.z.b)));x.fillStyle=UP+"1f";const a=y(p.e),t=y(p.t),s=y(p.stop);x.fillRect(xe,Math.min(a,t),pw-xe,Math.abs(t-a));x.fillStyle=DN+"2b";x.fillRect(xe,Math.min(a,s),pw-xe,Math.abs(s-a));
+  x.lineWidth=1.4;for(const[v,k]of[[p.t,UP],[p.stop,DN]]){x.strokeStyle=k;x.setLineDash([4,4]);x.beginPath();x.moveTo(xe,y(v));x.lineTo(pw,y(v));x.stroke()}x.setLineDash([])}
+ K.forEach((q,i)=>{const u=q[4]>=q[1],X=(i+.5)*st;x.fillStyle=x.strokeStyle=u?UP:DN;x.lineWidth=1;x.beginPath();x.moveTo(X,y(q[2]));x.lineTo(X,y(q[3]));x.stroke();const b=Math.max(1,st*.64);x.fillRect(X-b/2,Math.min(y(q[1]),y(q[4])),b,Math.max(1,Math.abs(y(q[1])-y(q[4]))))});
+ if(big&&p){x.font="600 12.5px Inter,system-ui,sans-serif";x.textBaseline="middle";let last=[];for(const[v,k,t]of[[p.t,UP,pf(p.t)],[p.e,"#fff",pf(p.e)],[p.stop,DN,pf(p.stop)]]){let Y=Math.max(8,Math.min(h-8,y(v)));for(const l of last)if(Math.abs(l-Y)<14)Y=l+14;last.push(Y);x.fillStyle=k;x.fillText(t,pw+6,Y)}}}
+// ---- the picture
+const cv=$("cv"),fx=$("fx"),X=cv.getContext("2d"),F=fx.getContext("2d");let G={},LK=[],off=document.createElement("canvas"),OX=off.getContext("2d");
+function size(){const b=$("st").getBoundingClientRect();W=b.width;HH=innerWidth<=900?innerHeight*.4:b.height;dp=Math.min(1.75,devicePixelRatio||1);for(const c of[cv,fx,off]){c.width=W*dp;c.height=HH*dp}lay()}
+// where every line ends: the strongest at the top, the weakest at the bottom, evenly spread at the gate
+function lay(){if(!W||!L.length)return;const m=innerWidth<=900,t=m?10:26,b=HH-(m?10:20),xg=m?W*.86:Math.round($("hit").getBoundingClientRect().width*.84),rw=m?W*.13:$("hit").getBoundingClientRect().width*.13,h=b-t,S=[...L].sort((a,q)=>q.w-a.w),n=S.length,yb=t+h*(UPN/n);
+ S.forEach((c,i)=>{c.y1=t+h*(i+.5)/n;if(c.y==null)c.y=c.y1});const sg=S.map(c=>Math.abs(c.w)).sort((a,q)=>a-q)[Math.floor(n*.75)]||1;G={t,b,xg,rw,h,yb,sg,m,n,S};links();stat()}
+const sq=v=>Math.tanh(v/G.sg*.75),Y=v=>v>=0?G.yb-sq(v)*(G.yb-G.t):G.yb-sq(v)*(G.b-G.yb);
+function links(){LK=[];if(G.m)return;const R=$("st").getBoundingClientRect();for(let q=0;q<3;q++)for(let h=0;h<2;h++)for(const e of $("c"+(q+1)).children[h].children){const c=BY.get(e.dataset.id);if(!c)continue;const r=e.getBoundingClientRect(),tf=e.offsetWidth?r.width/e.offsetWidth:1;const col=$("c"+(q+1)).getBoundingClientRect();LK.push({c,q,x:col.left-R.left,y:col.top-R.top+e.parentNode.offsetTop+e.offsetTop+e.offsetHeight/2-0,s:c.g.s})}}
+// the slow part: all lines, drawn once every few seconds
+function stat(){if(!G.S)return;const x=OX;x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,HH);x.lineJoin="round";const n=win,step=n>150?4:n>60?2:1,xe=G.xg-G.xg*.06;
+ x.strokeStyle="#ffffff10";x.lineWidth=1;x.fillStyle="#7f8cb0";x.font="560 12px Inter,system-ui,sans-serif";const now=L[0].k[L[0].k.length-1][0],hr=n>150?4:n>60?2:.5;for(let i=n;i>0;i--){const d=new Date(now-i*3e5);if((d.getHours()*60+d.getMinutes())%(hr*60)==0){const X1=(1-i/n)*xe;if(X1<20||X1>xe-40)continue;x.beginPath();x.moveTo(X1,G.t);x.lineTo(X1,G.b);x.stroke();x.fillText(String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),X1+5,G.b-5)}}
+ for(const c of G.S){const k=c.k,i1=k.length-1,a=Math.max(0,i1-n),b0=k[a][4],p=new Path2D();let f=1,Yl=0;for(let i=a;i<=i1;i+=step){const v=(k[Math.min(i1,i)][4]/b0-1)*100,X1=(i-i1+n)/n*xe;Yl=Y(v);f?p.moveTo(X1,Yl):p.lineTo(X1,Yl);f=0}c.ye=Y(c.w);c.pt=p;const hot=c.g.step;x.strokeStyle=c.w>=0?UP:DN;x.globalAlpha=hot==3?.95:hot==2?.62:hot==1?.42:.17;x.lineWidth=hot==3?2:hot?1.3:1;x.stroke(p)}
+ x.globalAlpha=1}
+const bz=(a,b,c,d,t)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d};
+function join(x,c,x0,x1){x.beginPath();x.moveTo(x0,c.ye);const m=(x0+x1)/2;x.bezierCurveTo(m,c.ye,m,c.y,x1,c.y)}
+const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
+let PT=[],fT=0;
+function frame(now){requestAnimationFrame(frame);if(!G.S||document.hidden||!vis)return;const dt=Math.min(50,now-fT);fT=now;const T=calm?1e9:(now-T0)/1000,a1=ease(T/1.7),a2=ease((T-1.2)/.8),a3=ease((T-1.7)/.9),xe=G.xg*.94;
+ for(const c of G.S){c.y+=(c.y1-c.y)*(calm?1:Math.min(1,dt/260))}
+ X.setTransform(dp,0,0,dp,0,0);X.clearRect(0,0,W,HH);
+ // the lines run in from the left
+ X.save();X.beginPath();X.rect(0,0,xe*a1+(a1>=1?20:0),HH);X.clip();X.globalAlpha=hov?.3:1;X.drawImage(off,0,0,W,HH);X.restore();
+ if(a1<1){X.fillStyle="#fff";for(let i=0;i<G.S.length;i+=3){const c=G.S[i],k=c.k,i1=k.length-1,q=Math.max(0,Math.round(i1-win+win*a1)),v=(k[Math.min(i1,q)][4]/k[Math.max(0,i1-win)][4]-1)*100;X.globalAlpha=.85;X.fillRect(xe*a1-1.5,Y(v)-1.2,3,2.4)}X.globalAlpha=1}
+ if(a1>=1){for(const c of G.S){const hot=c.g.step,on=hov==c.id;if(hov&&!on)X.globalAlpha=.1;else X.globalAlpha=(hot==3?.9:hot?.45:.16);X.strokeStyle=c.w>=0?UP:DN;X.lineWidth=hot==3?1.8:1;join(X,c,xe,G.xg);X.stroke()}X.globalAlpha=1}
+ // the gate: one bar for each name, as long as its volume compared with usual
+ if(a2>0){const bh=Math.max(1,G.h/G.n*.62);for(const c of G.S){const w=G.rw*Math.min(1,.1+c.g.st.x/5)*a2,on=!hov||hov==c.id;X.globalAlpha=on?(c.g.step?.95:.34):.12;X.fillStyle=c.w>=0?UP:DN;X.fillRect(G.xg+5,c.y-bh/2,w,bh)}X.globalAlpha=1;
+  const gr=X.createLinearGradient(0,G.t,0,G.b);gr.addColorStop(0,UP);gr.addColorStop(Math.min(.98,Math.max(.02,(G.yb-G.t)/G.h)),"#fff");gr.addColorStop(1,DN);X.fillStyle=gr;const gh=G.h*a2;X.fillRect(G.xg,G.t+(G.h-gh)/2,3,gh);
+  if(!G.m&&!calm){const sy=G.t+((now/2600)%1)*G.h,g2=X.createLinearGradient(0,sy-70,0,sy+6);g2.addColorStop(0,"#ffb36b00");g2.addColorStop(1,"#ffb36bcc");X.fillStyle=g2;X.fillRect(G.xg-1,Math.max(G.t,sy-70),5,Math.min(76,sy-G.t+6))}}
+ // roads from the gate to the cards, with light running along them
+ F.setTransform(dp,0,0,dp,0,0);F.clearRect(0,0,W,HH);
+ if(a3>0)for(const l of LK){const c=l.c,x0=G.xg+8+G.rw*Math.min(1,.1+c.g.st.x/5),x1=l.x-3,k=l.s>0?UP:DN,on=!hov||hov==c.id,d=Math.max(0,Math.min(1,(a3-l.q*.12)/(1-l.q*.12))),m1=x0+(l.x>0?(LK[0].x-x0)*.75:0),m2=x1-(l.q?60:(x1-x0)*.55);
+  l.b=[x0,c.y,m1,c.y,m2,l.y,x1,l.y];F.globalAlpha=on?(l.q==2?.85:l.q==1?.5:c.g.step?.34:.14):.07;F.strokeStyle=k;F.lineWidth=l.q==2?2.2:1.2;F.beginPath();if(d<1){for(let t=0;t<=d+.001;t+=.04){const X2=bz(x0,m1,m2,x1,t),Y2=bz(c.y,c.y,l.y,l.y,t);t?F.lineTo(X2,Y2):F.moveTo(X2,Y2)}}else{F.moveTo(x0,c.y);F.bezierCurveTo(m1,c.y,m2,l.y,x1,l.y)}F.stroke();
+  if(l.q==2&&on){F.globalAlpha=.16;F.lineWidth=9;F.stroke()}}
+ F.globalAlpha=1;
+ if(a3>=1&&!calm&&LK.length){if(PT.length<110&&Math.random()<dt/14){const w=LK.filter(l=>hov?l.c.id==hov:l.c.g.step);const l=w[Math.floor(Math.pow(Math.random(),.7)*w.length)];if(l)PT.push({l,t:0,v:.00035+Math.random()*.0005,r:l.q==2?2.6:1.7})}
+  PT=PT.filter(p=>{p.t+=p.v*dt;const b=p.l.b;if(p.t>=1||!b)return false;const x=bz(b[0],b[2],b[4],b[6],p.t),y=bz(b[1],b[3],b[5],b[7],p.t),q=Math.max(0,p.t-.035),x2=bz(b[0],b[2],b[4],b[6],q),y2=bz(b[1],b[3],b[5],b[7],q);F.strokeStyle=p.l.s>0?"#b9ffe6":"#ffd0d7";F.lineWidth=p.r;F.lineCap="round";F.globalAlpha=Math.min(1,p.t*8,(1-p.t)*8)*(hov&&hov!=p.l.c.id?.1:1);F.beginPath();F.moveTo(x2,y2);F.lineTo(x,y);F.stroke();return true})}
+ // live ends of the strongest lines
+ F.globalAlpha=1;if(a1>=1)for(const c of G.S)if(c.g.step>=2&&(!hov||hov==c.id)){const r=calm?3:2.4+1.6*Math.abs(Math.sin(now/420+c.o));F.fillStyle=c.w>=0?UP:DN;F.beginPath();F.arc(xe,c.ye,r,0,7);F.fill()}
+ if(hov){const c=BY.get(hov);if(c&&c.pt&&a1>=1){F.strokeStyle=c.w>=0?UP:DN;F.lineWidth=7;F.globalAlpha=.25;F.stroke(c.pt);join(F,c,xe,G.xg);F.stroke();F.globalAlpha=1;F.lineWidth=2.4;F.strokeStyle="#fff";F.stroke(c.pt);join(F,c,xe,G.xg);F.stroke()}}}
+// ---- the strip at the top: how many are above their price at the start, over the day
+function breadth(){const c=document.querySelector("#br canvas"),w=c.clientWidth,h=c.clientHeight;if(!w||!L.length)return;c.width=w*dp;c.height=h*dp;const x=c.getContext("2d");x.scale(dp,dp);const m=Math.min(96,Math.floor(w/5)),bw=w/m,V=[];for(let i=0;i<m;i++){let u=0,n=0;const b=Math.round((m-1-i)*win/m);for(const q of L){const k=q.k,j=k.length-1-b,a=k.length-1-win;if(a<0||j<0)continue;n++;if(k[j][4]>=k[a][4])u++}if(!n)continue;V.push([i,u/n-.5])}const mx=Math.max(.12,...V.map(q=>Math.abs(q[1])));for(const[i,v]of V){const hh=Math.max(1.5,Math.abs(v)/mx*(h/2-2));x.fillStyle=v>=0?UP:DN;x.globalAlpha=.35+.65*i/m;x.fillRect(i*bw,v>=0?h/2-hh:h/2,bw-1.5,hh)}}
+// ---- pointing at a line or a card
+function hover(id,ev){if(id!=hov){hov=id;document.querySelectorAll(".c").forEach(e=>e.classList.toggle("hv",e.dataset.id==id));const t=$("tip");if(!id){t.classList.remove("on");return}const c=BY.get(id),g=c.g,s=g.st,p=g.p;
+  const why=g.step==3?(g.s>0?"Volume is above usual, buyers are stronger than sellers, and there is room to the next level.":"Volume is above usual, sellers are stronger than buyers, and there is room to the next level."):g.step==2?"Volume and CVD agree. "+(MISS[g.why[0]]||"")+".":g.step==1?"Volume is above usual, but CVD does not agree yet.":g.why.includes("vol")?"Volume is not above usual.":"Price and direction do not agree.";
+  t.innerHTML=`<div class="n">${lgo(c)}<b>${esc(c.n)}</b><span class="g ${s.c1>=0?"u":"d"}">${pf(s.c)}</span></div><dl><div><dt>Last hour</dt><dd class="${s.c1>=0?"u":"d"}">${pc(s.c1)}</dd></div><div><dt>Volume</dt><dd>${s.x.toFixed(1)}× usual</dd></div><div><dt>CVD, last hour</dt><dd class="${s.cv>=0?"u":"d"}">${pc(s.cv,0)}</dd></div>${p?`<div><dt>Zone</dt><dd>${pf(p.z.a)} to ${pf(p.z.b)}</dd></div><div><dt>Wrong at</dt><dd>${pf(p.stop)}</dd></div><div><dt>Target</dt><dd>${pf(p.t)}</dd></div>`:""}${c.oi!=null?`<div><dt>Open interest, 1h</dt><dd>${pc(c.oi,1)}</dd></div>`:""}${BU(c)?`<div><dt>Means</dt><dd>${BU(c)}</dd></div>`:""}${p?`<div><dt>Reward for risk</dt><dd>${p.rr.toFixed(1)}×</dd></div>`:""}</dl><canvas></canvas><p>${why}</p>`;t.classList.add("on");candles(t.querySelector("canvas"),c,84,1)}
+ if(id&&ev){const t=$("tip"),R=$("st").getBoundingClientRect(),x=ev.clientX-R.left,y=ev.clientY-R.top,w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(8,x+24+w>R.width?x-w-24:x+24)+"px";t.style.top=Math.max(8,Math.min(R.height-h-8,y-h/2))+"px"}}
+$("hit").onmousemove=e=>{const R=$("st").getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top;let b="",bd=16;const xe=G.xg*.94;for(const c of G.S||[]){let Y1;if(x>=G.xg-8)Y1=c.y;else{const k=c.k,i1=k.length-1,j=Math.max(0,Math.min(i1,Math.round(i1-win+Math.min(1,x/xe)*win)));Y1=Y((k[j][4]/k[Math.max(0,i1-win)][4]-1)*100)}const d=Math.abs(Y1-y)-(c.g.step)*1.5;if(d<bd){bd=d;b=c.id}}hover(b,e)};
+$("hit").onmouseleave=()=>hover("");$("hit").onclick=()=>hov&&chart(hov);
+$("st").addEventListener("mouseover",e=>{const c=e.target.closest(".c");if(c&&innerWidth>900)hover(c.dataset.id,e)});$("st").addEventListener("mouseout",e=>{const c=e.target.closest(".c");if(c&&!c.contains(e.relatedTarget))hover("")});
+$("st").addEventListener("click",e=>{const c=e.target.closest(".c");if(c)chart(c.dataset.id)});
+function chart(id){if(parent!==window)parent.postMessage({t:"coin",src:"fut",sym:id,tf:"5m"},"*");else open("https://tracelyt.pro/?c="+id+"&m=fut#technical")}
+// ---- what the same rules did before
+let PAST=null;function past(){const mx=Math.max(...L.map(c=>c.k[c.k.length-1][0]));const A=L.map(c=>({id:c.id,P:MF.prep(c.k.slice(0,-1)),off:Math.round((c.k[0][0]-(mx-600*3e5))/3e5)}));PAST=MF.past(A,600-288,600)}
+function res(){if(!PAST)past();const s=MF.sum(PAST),b=$("pp").firstElementChild,f=v=>(v>0?"+":"")+v.toFixed(1)+"R";b.innerHTML=`<div class="hd"><h2>Every pick of the last 24 hours</h2><button type="button" class="bt" data-x>Close</button></div><p>The same rules, run over the last 24 hours of ${mkt=="c"?"crypto":"stocks and commodities"}. Winners and losers are both here. 1R is what one trade risks, and fees are taken off.</p><div class="kp"><div><b>${s.n}</b><small>picks</small></div><div><b class="u">${s.win}</b><small>ended in profit</small></div><div><b class="d">${s.done-s.win}</b><small>ended in a loss</small></div><div><b>${s.open}</b><small>still open</small></div><div><b class="${s.r>=0?"u":"d"}">${f(s.r)}</b><small>all finished picks</small></div></div><table><tr><th>Time</th><th>Name</th><th>Direction</th><th>Price</th><th>Wrong at</th><th>Target</th><th>Result</th></tr>${[...PAST].reverse().slice(0,60).map(x=>`<tr><td>${new Date(x.t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</td><td><b>${esc(base(x.id))}</b></td><td class="${x.s>0?"u":"d"}">${x.s>0?"Up":"Down"}</td><td>${pf(x.p.e)}</td><td>${pf(x.p.stop)}</td><td>${pf(x.p.t)}</td><td class="${x.e.r>0?"u":"d"}">${x.e.o==0?"Open, ":""}${f(x.e.r)}</td></tr>`).join("")}</table><p>One day says little. Past results do not promise future results.</p>`;$("pp").classList.add("on")}
+function info(){$("pp").firstElementChild.innerHTML=`<div class="hd"><h2>How it works</h2><button type="button" class="bt" data-x>Close</button></div><h3>The lines</h3><p>Each line is one ${mkt=="c"?"coin":"stock or commodity"} on Binance Futures. Above the middle means its price went up since the start of the picture, below means it went down.</p><h3>1. Moving most</h3><p>The strongest movers on each side. To go on, a name needs volume: in the last hour at least 1.5 times a usual hour, with price moving in one direction.</p><h3>2. Real buying or selling</h3><p>CVD of the last hour is at least 10% in the same direction: most of the volume came from buyers (or sellers) who did not want to wait.</p><h3>3. Ready, with a plan</h3><p>There is a zone where the move started, so it is clear where the idea is wrong, and the next level is far enough away.</p><h3>What it is not</h3><p>It is not advice and it does not know the future. Look at Results: many picks lose. Trading futures can cost you all the money you put in.</p>${mkt=="s"?"<h3>About stocks</h3><p>These are Binance contracts that follow a stock. They trade day and night, and their volume is not the volume of the stock exchange.</p>":""}`;$("pp").classList.add("on")}
+$("rs").onclick=res;$("ib").onclick=info;$("pp").onclick=e=>{if(e.target==$("pp")||e.target.closest("[data-x]"))$("pp").classList.remove("on")};addEventListener("keydown",e=>{if(e.key=="Escape")$("pp").classList.remove("on")});
+$("al").onclick=()=>{snd=!snd;$("al").textContent=snd?"Sound on":"Sound off";$("al").classList.toggle("on",!!snd);$("al").setAttribute("aria-pressed",!!snd)};
+const segs=()=>{document.querySelectorAll("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==mkt));document.querySelectorAll("[data-w]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.w==win))};
+$("mk").onclick=e=>{const b=e.target.closest("[data-m]");if(!b||b.dataset.m==mkt)return;mkt=b.dataset.m;try{localStorage["mf.m"]=mkt}catch(x){}segs();hover("");load()};
+$("wn").onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;win=+b.dataset.w;segs();if(L.length){calc();paintCards();breadth();T0=performance.now()-(calm?1e9:0)}};
+new ResizeObserver(()=>{size();breadth()}).observe($("st"));addEventListener("message",e=>{const d=e.data;if(d&&d.t=="vis"){vis=!!d.on;if(vis&&!sock&&L.length)ws();if(!vis&&sock){try{sock.onclose=null;sock.close()}catch(x){}sock=null}}});
+setInterval(()=>{if(L.length&&vis&&!document.hidden&&!$("st").classList.contains("wait")){calc();if(!document.querySelector(".pop.on"))paintCards();breadth()}},4000);setInterval(fresh,1200);setInterval(()=>{if(vis&&!document.hidden)oi()},2e4);
+segs();load().then(breadth);requestAnimationFrame(frame);
+</script></body></html>
