@@ -38,6 +38,8 @@ input:focus{outline:none;border-color:#ff8a2a88}
 .sdr .ci{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-style:normal;font-size:11px;font-weight:700;color:#fff;letter-spacing:.02em}
 .sdr .sm{display:flex;flex-direction:column;min-width:0;flex:1}.sdr .sm b{font-size:14px;color:#ffd2a8}.sdr .sm small{color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sdr .ex{flex:none;color:var(--mut);font-size:12px}
+.sdg{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line)}.sdg .chip{padding:4px 10px;font-size:12px}
+@media(max-width:640px){.sdf{flex-wrap:wrap;gap:8px}.sdf .seg,.sdg{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.sdf .seg button,.sdg .chip{flex:none;white-space:nowrap}.sdf select{margin-left:0}}
 .sdz{padding:26px 12px;text-align:center;color:var(--mut)}.sdn{padding:7px 14px;border-top:1px solid var(--line);color:var(--mut);font-size:11.5px}
 .tdw{padding:16px 18px}.tdh{font-weight:700;margin-bottom:10px}.tdw input{width:100%;font-size:18px;font-weight:700;padding:8px 10px;box-sizing:border-box}
 .tdp{margin:10px 0 4px;min-height:18px;color:var(--mut)}.tdp.good{color:#7fd6a3}.tdp.bad{color:#ff8f8f}.tdn{color:var(--mut);font-size:11.5px;line-height:1.5}
@@ -629,6 +631,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 <script>@@MORE@@</script>
 <script>@@OBK@@</script>
 <script>@@IDX@@</script>
+<script>@@TRF@@</script>
 <script>@@EX@@</script>
 <script>@@AGG@@</script>
 <script type="text/plain" id="sxsrc">@@SXENG@@</script>
@@ -663,7 +666,7 @@ REC=(Array.isArray(REC)?REC:[]).filter(r=>r&&(r.src=="idx"?IDX.has(r.sym):EX.ok(
 const saveSel=()=>{HIST.coin();SV("c.sel",sel);tabSync()};
 let pend=null;   // a range button waits here for the candles to load
 const dkey=()=>"c.dr."+sel.src+":"+sel.sym;
-const nm=s=>NAMES[s]||(IDX.has(s)?IDX.name(s):s.replace(/USDT$/,""));
+const nm=s=>NAMES[s]||(IDX.has(s)?IDX.name(s):s.replace(/^(EURUSD|GBPUSD|USDJPY)USDC$/,"$1").replace(/USDT$/,""));
 // ---------- data ----------
 // Binance IP ban flag shared by every Tracelyt page (browser storage tl.ban): while Binance blocks this IP (418/429) nothing asks again
 const banLeft=()=>{try{return Math.max(0,(+localStorage.getItem("tl.ban")||0)-Date.now())}catch(e){return 0}};
@@ -701,7 +704,7 @@ function preAll(){clearTimeout(preT);const key=CURK;preT=setTimeout(async()=>{le
  for(const t of L){if(CURK!==key||!VIS||document.hidden||MS.rpOn||MS.msg)return;const p=preTf(t,3e5);if(p){await p;await new Promise(r=>setTimeout(r,120))}}},1200)}
 for(const t of["pointerover","pointerdown"])document.addEventListener(t,e=>{const b=e.target.closest&&e.target.closest("[data-tf]");if(b)preTf(b.dataset.tf,8e3)},{passive:true});
 async function load(back){
- const rp0=MS.rpOn;if(CURK&&K.length&&!MS.msg&&!rp0)kPut(CURK,rawK());const id=++loadId,hold=REP.hold();rpStop(1);if(hold)back=0;CURK=sel.src=="idx"?"":kkey(sel.src,sel.sym,sel.tf);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];RW=null;RWS="";BX=0;V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src=="idx"?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();OBK.sync();LIQ.sync();
+ const rp0=MS.rpOn;if(CURK&&K.length&&!MS.msg&&!rp0)kPut(CURK,rawK());const id=++loadId,hold=REP.hold();if(EX.isFut(sel.src)&&TRF.NM[TRF.key(TRF.base(sel.sym))]&&!TRF.of(sel.src,sel.sym))TRF.load(sel.src).then(()=>{if(TRF.of(sel.src,sel.sym)){paint()}});rpStop(1);if(hold)back=0;CURK=sel.src=="idx"?"":kkey(sel.src,sel.sym,sel.tf);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];RW=null;RWS="";BX=0;V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src=="idx"?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();OBK.sync();LIQ.sync();
  if(old){holdOff(190);setK(old.K);G.pd=0;calcPD();V.n=old.n;V.vr=K.length-1+old.off;V.man=old.man;clampView();MS.msg="";cmpReload();paint()}   // a tab you were on before: its candles are shown at once, the newest ones are added below
  let hot=old;if(!old&&CURK&&!hold){const c=kGet(CURK,sel.tf);if(c){hot=c;setK(c.K.slice());MS.msg="";G.pd=0;calcPD();fitView();vwBack();applyPend();titleSet(1);cmpReload();paint();fadeIn();AGG.sync()}}
  try{const a=sel.src=="idx"?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await kFetch(sel.src,sel.sym,sel.tf);if(id!==loadId)return;preAll();
@@ -782,7 +785,7 @@ function fixTail(ms){const key=liveKey,src=sel.src,sym=sel.sym,tf=sel.tf;clearTi
 const LC=ST("c.ls2",{});let LIST={spot:(LC.spot&&LC.spot.v)||[],fut:(LC.fut&&LC.fut.v)||[],idx:IDX.syms};for(const s of EX.SRCS)if(!LIST[s])LIST[s]=[];
 async function loadList(src){if(src=="idx"||EX.exOf(src)!="binance")return;const c=LC[src];if(c&&c.v&&c.v.length&&Date.now()-c.at<216e5)return;
  for(const u of LISTU[src]){try{const r=await fetch(u);if(!r.ok)continue;const a=await r.json();if(!Array.isArray(a))continue;
-  const v=Array.from(new Set(a.map(x=>x&&x.symbol).filter(s=>typeof s=="string"&&/^[A-Z0-9]{2,}(USDT|USDC|FDUSD|USD|EUR|BTC|ETH|BNB|TRY|BRL)$/.test(s)))).sort();
+  const v=Array.from(new Set(a.map(x=>x&&x.symbol).filter(s=>typeof s=="string"&&/^[A-Z0-9]+(USDT|USDC|FDUSD|USD|EUR|BTC|ETH|BNB|TRY|BRL)$/.test(s)))).sort();
   if(v.length){LIST[src]=v;LC[src]={at:Date.now(),v};SV("c.ls2",LC);return}}catch(e){}}
  if(!LIST[src].length)throw new Error("coin list not reachable")}
 // the symbol box opens the search window (chart-ex.js); you can also just start typing anywhere on the chart
@@ -905,7 +908,7 @@ function ui(){
  sq.value=EX.lbl(sel.src,sel.sym);$("sxl").textContent=sel.src=="idx"?"Tracelyt":EX.EXN[EX.exOf(sel.src)];sq.title=srcTitle(sel.src)+": click to search any coin on any exchange (or just start typing on the chart)";MS.wmt=nm(sel.sym)+" · "+TFN[sel.tf];if(!K.length)titleSet(1)}
 const pc=(a,b)=>((a-b)/b*100).toFixed(2)+"%";
 const VNF=new Intl.NumberFormat();let ohH=null;   // the legend is only written to the page when its text has changed
-function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <span class="mut">${esc(sel.src=="idx"?IDX.desc(sel.sym):EX.lbl(sel.src,sel.sym))} · ${TFN[sel.tf]} · ${sel.src=="idx"?"calculated by Tracelyt":esc(EX.srcName(sel.src))}</span>`:"";
+function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <span class="mut">${esc(sel.src=="idx"?IDX.desc(sel.sym):EX.lbl(sel.src,sel.sym))}${TRF.name(sel.src,sel.sym)?" · "+esc(TRF.name(sel.src,sel.sym)):""} · ${TFN[sel.tf]} · ${sel.src=="idx"?"calculated by Tracelyt":esc(EX.srcName(sel.src))}</span>`:"";
  if(!k){const t=MS.msg?"":hd;if(ohH!==t){ohH=t;$("ohlc").innerHTML=t}return}const up=k.c>=k.o,col=up?"pos":"neg";let h=hd;
  if(S.ohlc)h+=`  <span class="mut">O</span> <span class="${col}">${nf(k.o)}</span> <span class="mut">H</span> <span class="${col}">${nf(k.h)}</span> <span class="mut">L</span> <span class="${col}">${nf(k.l)}</span> <span class="mut">C</span> <span class="${col}">${nf(k.c)}</span>`;
  if(S.chg)h+=` <span class="${col} pcx">${pc(k.c,k.o)}</span>`;

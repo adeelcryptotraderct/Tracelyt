@@ -11,7 +11,7 @@ const srcName=s=>s=="idx"?"Tracelyt market charts":EXN[exOf(s)]+(isFut(s)?" Perp
 const lbl=(s,y)=>s=="idx"?(IDX.has(y)?IDX.name(y):y):y+(isFut(s)?".P":"");
 // quote currencies kept in the lists, and splitting BTCUSDT into BTC and USDT
 const QS=["FDUSD","USDT","USDC","USDE","TUSD","BUSD","USD","EUR","GBP","TRY","BRL","DAI","BTC","ETH","BNB"],QR={};QS.forEach((q,i)=>QR[q]=i);
-function split(sym){for(const q of QS)if(sym.length>q.length+1&&sym.endsWith(q))return[sym.slice(0,-q.length),q];return[sym,""]}
+function split(sym){for(const q of QS)if(sym.length>q.length+(q=="USDT"||q=="USDC"?0:1)&&sym.endsWith(q))return[sym.slice(0,-q.length),q];return[sym,""]}
 const NB={},TK={};   // NB[src][sym]=[base,quote] where the exchange told us; TK[src][sym]={p,c,h,l,v} the 24 hour numbers from the list
 const bq=(src,sym)=>(NB[src]&&NB[src][sym])||split(sym);
 async function jf(urls){urls=[].concat(urls);let err=null;
@@ -221,11 +221,21 @@ const tick=(src,sym)=>TK[src]&&TK[src][sym]||null;
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return"hsl("+h+" 50% 36%)"};
 const kind=()=>$("mdl").classList.contains("on")?$("mbx").dataset.k:"";
 let SDS=null;const alive=()=>!!SDS&&kind()=="sd";
-function sdHtml(){return`<div class="sdw"><div class="sdh"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5L17 17"/></svg><input id="sdq" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Search: BTCUSDT, ETHUSDT.P, TOTAL ..." aria-label="Search coin or market chart"><button class="chip" id="sdc" type="button">Clear</button><button class="chip ic" id="sdx" type="button" title="Close" aria-label="Close">✕</button></div>
- <div class="sdf"><div class="seg" id="sdt"><button type="button" data-sdt="all" class="on">All</button><button type="button" data-sdt="spot">Spot</button><button type="button" data-sdt="fut" title="Perpetual contracts, like BTCUSDT.P">Perpetual</button><button type="button" data-sdt="idx" title="TOTAL, TOTAL2, BTC.D ...">Indices</button></div>
+function sdHtml(){return`<div class="sdw"><div class="sdh"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5L17 17"/></svg><input id="sdq" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Search: BTC, Apple, gold, oil, TOTAL ..." aria-label="Search a coin, a stock, a commodity or a market chart"><button class="chip" id="sdc" type="button">Clear</button><button class="chip ic" id="sdx" type="button" title="Close" aria-label="Close">✕</button></div>
+ <div class="sdf"><div class="seg" id="sdt"><button type="button" data-sdt="all" class="on">All</button><button type="button" data-sdt="spot">Spot</button><button type="button" data-sdt="fut" title="Perpetual contracts, like BTCUSDT.P">Perpetual</button><button type="button" data-sdt="idx" title="TOTAL, TOTAL2, BTC.D ...">Indices</button><button type="button" data-sdt="stk" title="Shares and ETFs: Apple, Tesla, S&amp;P 500 ...">Stocks</button><button type="button" data-sdt="com" title="Gold, silver, oil, gas ...">Commodities</button><button type="button" data-sdt="fx" title="Euro, pound, yen ...">Forex</button></div>
  <select id="sde" aria-label="Exchange"><option value="all">All exchanges</option>${EXO.map(x=>`<option value="${x}">${EXN[x]}</option>`).join("")}<option value="idx">Tracelyt (market charts)</option></select></div>
+ <div class="sdg" id="sdg" style="display:none">${[["","All"],["us","US stocks"],["etf","ETFs and indices"],["asia","Asia"],["pre","Before the IPO"]].map(x=>`<button type="button" class="chip${x[0]?"":" on"}" data-sdg="${x[0]}">${x[1]}</button>`).join("")}</div>
  <div class="sdl" id="sdl" role="listbox"></div><div class="sdn" id="sdn"></div></div>`}
-function sdFind(S){
+// the tabs Stocks, Commodities and Forex: only contracts of which the exchange itself says so
+const tfTab=t=>t=="stk"||t=="com"||t=="fx";
+function tfFind(S){const raw=S.q.toUpperCase().trim().replace(/\.P$/,""),q=raw.replace(/[^A-Z0-9]/g,""),m=[],seen=new Set();
+ if(S.ty=="com"&&(S.ex=="all"||S.ex=="fx"))for(const s in FXS)if(!q||s.includes(q)||FXS[s].toUpperCase().startsWith(raw))m.push({src:"fx:spot",sym:s,b:s.slice(0,3),q:"USD",sc:0,ra:s=="XAUUSD"?-2:-1,xr:-1});
+ TRF.SR.forEach((src,xi)=>{if(S.ex!="all"&&S.ex!=exOf(src))return;for(const s of LIST[src]||[]){const g=TRF.of(src,s);if(!g||TRF.tab(g)!=S.ty||S.gp&&g!=S.gp)continue;const[b,qq]=bq(src,s);let sc=0;
+  if(q){sc=b==q||s==q?0:s.startsWith(q)?2:s.includes(q)?3:9;sc=Math.min(sc,TRF.fit(src,s,raw));if(sc==9)continue}
+  m.push({src,sym:s,b,q:qq,sc,ra:TRF.rank(s),xr:xi})}});
+ m.sort((a,b)=>a.sc-b.sc||a.ra-b.ra||(TRF.key(a.b)<TRF.key(b.b)?-1:TRF.key(a.b)>TRF.key(b.b)?1:0)||a.xr-b.xr||(QR[a.q]||0)-(QR[b.q]||0));
+ return q?m:m.filter(r=>{if(r.xr<0)return true;const k=TRF.name(r.src,r.sym)||TRF.key(r.b);if(seen.has(k))return false;seen.add(k);return true})}   // nothing typed: every name once, from the first exchange that has it
+function sdFind(S){if(tfTab(S.ty))return tfFind(S);
  let raw=S.q.toUpperCase().replace(/\s+/g,""),perp=false;if(/\.P$/.test(raw)){perp=true;raw=raw.slice(0,-2)}
  const q=raw.replace(/[^A-Z0-9]/g,""),ty=perp?"fut":S.ty,out=[],exf=S.ex;
  const wantIdx=(ty=="all"||ty=="idx")&&(exf=="all"||exf=="idx");
@@ -240,18 +250,20 @@ function sdFind(S){
  if(ty!="idx")for(let xi=0;xi<EXO.length;xi++){const ex=EXO[xi];if(exf!="all"&&exf!=ex)continue;
   for(const t of SUP[ex]){if(ty!="all"&&ty!=t)continue;const src=mk(ex,t),L=LIST[src];if(!L)continue;
    for(let i=0;i<L.length;i++){const s=L[i];let sc=9;if(s==q)sc=0;else if(s.indexOf(q)==0)sc=2;else if(s.indexOf(q)>0)sc=3;if(ex=="fx"&&FXS[s]&&q.length>1&&(FXS[s].toUpperCase().indexOf(q)==0||s.indexOf(q)==0))sc=0;
-    const bqp=NB[src]&&NB[src][s]||split(s);if(sc>1&&bqp[0]==q)sc=1;if(sc==9)continue;
-    m.push({src,sym:s,b:bqp[0],q:bqp[1],sc,ty:t=="fut"?1:0,qr:QR[bqp[1]]==null?20:QR[bqp[1]],xr:xi,l:s.length})}}}
- m.sort((a,b)=>a.sc-b.sc||a.ty-b.ty||a.qr-b.qr||a.xr-b.xr||a.l-b.l);return m}
-function sdRow(r,i,hi){const idx=r.src=="idx",fut=!idx&&isFut(r.src),name=idx?IDX.name(r.sym):r.sym+(fut?".P":""),sub=idx?IDX.desc(r.sym):FXS[r.sym]&&exOf(r.src)=="fx"?FXS[r.sym]+" in US dollars · forex hours":((r.b&&r.q)?r.b+" / "+r.q:r.sym)+" · "+(fut?"perpetual":"spot")+" crypto";
+    const bqp=NB[src]&&NB[src][s]||split(s);if(sc>1&&bqp[0]==q)sc=1;if(t=="fut"){const g=TRF.of(src,s);if(g){if(sc==1)sc=.5;else if(sc>.5)sc=Math.min(sc,TRF.fit(src,s,S.q.replace(/\.P$/i,"")))}}if(sc==9)continue;
+    m.push({src,sym:s,b:bqp[0],q:bqp[1],sc,ty:t=="fut"?1:0,qr:QR[bqp[1]]==null?20:QR[bqp[1]],xr:xi,l:s.length,ra:t=="fut"&&TRF.of(src,s)?TRF.rank(s):999})}}}
+ m.sort((a,b)=>a.sc-b.sc||a.ty-b.ty||a.qr-b.qr||(a.ra||0)-(b.ra||0)||a.xr-b.xr||a.l-b.l);return m}
+function sdRow(r,i,hi){const idx=r.src=="idx",fut=!idx&&isFut(r.src),name=idx?IDX.name(r.sym):r.sym+(fut?".P":""),sub=idx?IDX.desc(r.sym):FXS[r.sym]&&exOf(r.src)=="fx"?FXS[r.sym]+" in US dollars · forex hours":TRF.desc(r.src,r.sym)||((r.b&&r.q)?r.b+" / "+r.q:r.sym)+" · "+(fut?"perpetual":"spot")+" crypto";
  return`<button type="button" class="sdr${i==hi?" hi":""}" data-sdi="${i}" role="option"><i class="ci" style="background:${hue(r.b||name)}">${esc(String(r.b||name).slice(0,2))}</i><span class="sm"><b>${esc(name)}</b><small>${esc(sub)}</small></span><span class="ex">${idx?"Tracelyt":esc(EXN[exOf(r.src)])}</span>${(wlHas(r.src,r.sym)?`<span class="sdp on" data-sda="${i}" role="button" title="In your list. Press to remove it" aria-label="Remove from your list">✓</span>`:`<span class="sdp" data-sda="${i}" role="button" title="Add to your list of favourites" aria-label="Add to your list">+</span>`)}</button>`}
 function sdDraw(keepScroll){const S=SDS,l=$("sdl");if(!l)return;const top=keepScroll?l.scrollTop:0,n=Math.min(S.res.length,S.n);
- l.innerHTML=n?S.res.slice(0,n).map((r,i)=>sdRow(r,i,S.hi)).join(""):`<div class="sdz">${S.ld?"Loading the coin lists ...":"No symbol found. Check the name, or pick another exchange."}</div>`;l.scrollTop=top;
+ l.innerHTML=n?S.res.slice(0,n).map((r,i)=>sdRow(r,i,S.hi)).join(""):`<div class="sdz">${S.ld||S.tl&&tfTab(S.ty)?"Loading the lists ...":"No symbol found. Check the name, or pick another exchange."}</div>`;l.scrollTop=top;
  const io=S.ty=="idx"||S.ex=="idx",miss=S.fail.length&&!io?" Could not load: "+S.fail.map(srcName).join(", ")+".":"";   // market charts do not need the exchange lists, so no exchange news there
+ if(tfTab(S.ty)){const c=S.res.length;$("sdn").textContent=(S.tl?"Loading the lists ... ":c+(S.q.trim()?" found. ":" to choose from. "))+(S.ty=="fx"?"Few people trade these contracts yet, so candles can have gaps. ":"")+"These are perpetual contracts of the exchanges that follow the price of the "+(S.ty=="stk"?"share or fund. They are not the share itself, and trade at night and at the weekend too, when the price can be different.":S.ty=="com"?"commodity. At the weekend the price can be different from the real market.":"currency. At the weekend the price can be different from the real market.");return}
  $("sdn").textContent=(S.q.trim()?S.res.length+" found.":io?"All "+S.res.length+" market charts. Tracelyt works them out from the whole market.":S.add?"Press a coin to add it to your list. Type to search.":"Recent and popular. Type to search.")+(S.ld&&!io?" Loading lists ("+(SRCS.length-S.ld)+" of "+SRCS.length+") ...":"")+miss}
 function sdRun(reset){const S=SDS;if(!S)return;S.res=sdFind(S);S.hi=reset?0:Math.min(S.hi,Math.max(0,S.res.length-1));if(reset)S.n=120;sdDraw(!reset)}
 function sdLoad(){const S=SDS;let done=0,tm=0;S.ld=SRCS.length;
  const upd=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(SDS===S&&alive())sdRun(false)},150)};
+ S.tl=TRF.SR.length;for(const s of TRF.SR)TRF.load(s).finally(()=>{S.tl--;upd()});
  for(const src of SRCS)list(src).then(()=>{},()=>{S.fail.push(src)}).then(()=>{done++;S.ld=SRCS.length-done;upd()})}
 // add: opened with the + of the list. A coin that is pressed goes to the list, the window stays open for the next one and the chart does not change
 function sdAdd(src,sym){if(wlHas(src,sym))toast(nm(sym)+" is already in your list.");else if(wlToggle(src,sym)=="in")toast(nm(sym)+" added to your list.");if($("sdl"))sdDraw(true)}
@@ -273,7 +285,8 @@ function sdEvents(){const mb=$("mbx");
  mb.addEventListener("click",e=>{if(!alive())return;const pl=e.target.closest("[data-sda]");if(pl){e.preventDefault();e.stopPropagation();const r=SDS.res[+pl.dataset.sda];if(r){const m=wlToggle(r.src,r.sym);if(m)toast(m=="in"?nm(r.sym)+" added to your list.":nm(r.sym)+" removed from your list.");sdDraw(true)}return}
   const b=e.target.closest("button");if(!b)return;
   if(b.id=="sdx"){mdlClose();SDS=null}else if(b.id=="sdc"){SDS.q="";$("sdq").value="";$("sdq").focus();sdRun(true)}
-  else if(b.dataset.sdt){SDS.ty=b.dataset.sdt;mb.querySelectorAll("[data-sdt]").forEach(x=>x.classList.toggle("on",x===b));sdRun(true)}
+  else if(b.dataset.sdg!==undefined){SDS.gp=b.dataset.sdg;mb.querySelectorAll("[data-sdg]").forEach(x=>x.classList.toggle("on",x===b));sdRun(true)}
+  else if(b.dataset.sdt){SDS.ty=b.dataset.sdt;$("sdg").style.display=SDS.ty=="stk"?"":"none";mb.querySelectorAll("[data-sdt]").forEach(x=>x.classList.toggle("on",x===b));sdRun(true)}
   else if(b.dataset.sdi!==undefined)sdPick(+b.dataset.sdi)});
  mb.addEventListener("keydown",e=>{if(!alive()||e.target.id!="sdq")return;const S=SDS;
   if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();if(!S.res.length)return;S.hi=(S.hi+(e.key=="ArrowDown"?1:-1)+S.res.length)%S.res.length;
