@@ -38,6 +38,7 @@ input:focus{outline:none;border-color:#ff8a2a88}
 .sdr .ci{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-style:normal;font-size:11px;font-weight:700;color:#fff;letter-spacing:.02em}
 .sdr .sm{display:flex;flex-direction:column;min-width:0;flex:1}.sdr .sm b{font-size:14px;color:#ffd2a8}.sdr .sm small{color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sdr .ex{flex:none;color:var(--mut);font-size:12px}
+.sdg{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line)}.sdg .chip{padding:4px 10px;font-size:12px}
 .sdz{padding:26px 12px;text-align:center;color:var(--mut)}.sdn{padding:7px 14px;border-top:1px solid var(--line);color:var(--mut);font-size:11.5px}
 .tdw{padding:16px 18px}.tdh{font-weight:700;margin-bottom:10px}.tdw input{width:100%;font-size:18px;font-weight:700;padding:8px 10px;box-sizing:border-box}
 .tdp{margin:10px 0 4px;min-height:18px;color:var(--mut)}.tdp.good{color:#7fd6a3}.tdp.bad{color:#ff8f8f}.tdn{color:var(--mut);font-size:11.5px;line-height:1.5}
@@ -3556,7 +3557,13 @@ async function wlFetch(){
  for(const src of[...new Set(it.map(x=>x.src).filter(s=>s!="idx"&&EX.exOf(s)!="binance"&&EX.ok(s)))])jobs.push((async()=>{await EX.ticks(src);for(const x of it)if(x.src==src){const t=EX.tick(src,x.sym);if(t&&t.p>0)wlSet(src,x.sym,t.p,t.c)}})());   // the other exchanges: the numbers that came with their coin list
  await Promise.all(jobs);wlPaint()}
 // the top line of the list, like TradingView: + opens the search window (a coin you press there goes to the list), the three dots open a small menu
-function wlMenu(on){const p=$("wtp"),m=$("wtm");if(!p||!m)return;if(on)p.innerHTML=`<button type="button" role="menuitem" data-wla="cur">Add ${esc(nm(sel.sym))} (this chart)</button><button type="button" role="menuitem" data-wla="secq">Add section</button><p>Drag a coin up or down to move it.</p>`;p.classList.toggle("on",!!on);m.setAttribute("aria-expanded",on?"true":"false")}
+function wlMenu(on){const p=$("wtp"),m=$("wtm");if(!p||!m)return;if(on)p.innerHTML=`<button type="button" role="menuitem" data-wla="cur">Add ${esc(nm(sel.sym))} (this chart)</button><button type="button" role="menuitem" data-wla="secq">Add section</button><p>Ready lists (stocks and commodities)</p>${Object.keys(TRF.PACK).map(k=>`<button type="button" role="menuitem" data-wla="pk" data-pk="${k}">${TRF.PACK[k][0]}</button>`).join("")}<p>Drag a coin up or down to move it.</p>`;p.classList.toggle("on",!!on);m.setAttribute("aria-expanded",on?"true":"false")}
+// a ready list: a heading and its names, only those that Binance really has and that are not in the list yet
+async function wlPack(k){const P=TRF.PACK[k];if(!P)return;await TRF.load("fut");const have=P[1].filter(b=>TRF.of("fut",b+"USDT")),add=have.filter(b=>!wlHas("fut",b+"USDT")),n=WL.filter(x=>x.sym).length;
+ if(!have.length){toast("The list of Binance could not be loaded. Try again in a minute.");return}if(!add.length){toast(P[0]+": all of them are already in your list.");return}
+ if(n+add.length>60){toast("You can keep up to 60 coins. There is room for "+Math.max(0,60-n)+" more.");return}
+ const at=WL.findIndex(x=>x.h==P[0]),it=add.map(b=>({src:"fut",sym:b+"USDT"}));if(at<0)WL.push({h:P[0]},...it);else WL.splice(at+1,0,...it);
+ saveWL();rpWl();wlFetch();wlLiveSync();toast(P[0]+": "+add.length+" added.");const l=$("wll")&&[...$("wll").children][at<0?WL.length-it.length-1:at];if(l)l.scrollIntoView({block:"nearest"})}
 function wlSecBox(on){const b=$("wsb");if(!b)return;b.style.display=on?"":"none";$("wla").value="";if(on)$("wla").focus()}
 function wlAddSec(){const v=($("wla").value||"").trim();if(!v){wlSecBox(false);return}WL.push({h:v.slice(0,24)});saveWL();wlSecBox(false);rpWl();const l=$("wll").lastElementChild;if(l)l.scrollIntoView({block:"nearest"})}
 document.addEventListener("pointerdown",e=>{const p=$("wtp");if(p&&p.classList.contains("on")&&!e.target.closest("#wtp,#wtm"))wlMenu(false)},true);
@@ -3591,6 +3598,7 @@ function panelClick(e){
  if(d.wla)wlMenu(false);
  if(d.wla=="find"){EX.openSearch("",true);return}
  if(d.wla=="cur"){wlAddCur();return}
+ if(d.wla=="pk"){wlMenu(false);wlPack(d.pk);return}
  if(d.wla=="secq"){wlSecBox(true);return}
  if(d.wla=="sec"){wlAddSec();return}
  if(d.wlx!=null){e.stopPropagation();WL.splice(+d.wlx,1);saveWL();rpWl();wlLiveSync();return}
@@ -4267,6 +4275,49 @@ const FMT={
  pct:{novol:true,tag:v=>v.toFixed(2)+"%",axis:(v,st)=>v.toFixed(Math.min(4,stepDec(st)))+"%"}};
 return{syms,quote,has:s=>KIND[s]!=null,name:s=>NAME[s]||s,desc:s=>DESC[s]||"",kind:s=>KIND[s],fmt:s=>FMT[KIND[s]]||null,build,older,live,clear:()=>{RAW={}},_calc:calc}})();
 </script>
+<script>// ================= Stocks, ETFs, commodities and currencies =================
+// The exchanges list contracts that follow the price of a share, an ETF, a metal, oil or a currency. They are perpetual contracts, not the share itself.
+// Which contract is one of them is never guessed from its ticker (ME, V or CL can also be a coin): Binance, Bybit, Bitget and Gate say it in their own lists. The names below only add a readable name.
+const TRF=(()=>{
+"use strict";
+const NM={},GR={};
+const put=(g,s)=>{for(const e of s.split("|")){const i=e.indexOf(":");for(const k of e.slice(0,i).trim().split(",")){NM[k]=e.slice(i+1).trim();GR[k]=g}}};
+put("us",`AAPL:Apple|TSLA:Tesla|NVDA:Nvidia|MSFT:Microsoft|AMZN:Amazon|GOOGL:Google (Alphabet)|GOOG:Google (Alphabet)|META:Meta (Facebook)|NFLX:Netflix|AMD:AMD|INTC:Intel|AVGO:Broadcom|MU:Micron|QCOM:Qualcomm|ORCL:Oracle|TSM:TSMC|ASML:ASML|ARM:Arm|AMAT:Applied Materials|LRCX:Lam Research|KLAC:KLA|MRVL:Marvell|TXN:Texas Instruments|SNDK:Sandisk|WDC:Western Digital|STX,STXX:Seagate|DELL:Dell|HPE:Hewlett Packard Enterprise|HPQ:HP|IBM:IBM|CSCO:Cisco|SMCI:Super Micro|CRM:Salesforce|NOW:ServiceNow|ADBE:Adobe|INTU:Intuit|SNOW:Snowflake|DDOG:Datadog|MDB:MongoDB|CRWD:CrowdStrike|PANW:Palo Alto Networks|ZS:Zscaler|FTNT:Fortinet|NET:Cloudflare|OKTA:Okta|TEAM:Atlassian|GTLB:GitLab|PATH:UiPath|SHOP:Shopify|PLTR:Palantir|APP:AppLovin|UBER:Uber|ABNB:Airbnb|BKNG:Booking|DASH:DoorDash|SPOT:Spotify|RDDT:Reddit|RBLX:Roblox|TTWO:Take-Two|EA:Electronic Arts|GME:GameStop|AMC:AMC|EBAY:eBay|PYPL:PayPal|PAYP:PayPay|XYZ:Block|HOOD:Robinhood|COIN:Coinbase|CRCL:Circle|MSTR:Strategy (MicroStrategy)|MARA:MARA|RIOT:Riot Platforms|CLSK:CleanSpark|IREN:IREN|CIFR:Cipher Mining|HUT:Hut 8|CORZ:Core Scientific|APLD:Applied Digital|BTDR:Bitdeer|BMNR:BitMine|SOFI:SoFi|JPM:JPMorgan|BAC:Bank of America|WFC:Wells Fargo|C:Citigroup|GS:Goldman Sachs|MS:Morgan Stanley|BX:Blackstone|AXP:American Express|IBKR:Interactive Brokers|V:Visa|MA:Mastercard|BRKB:Berkshire Hathaway|WMT:Walmart|COST:Costco|TGT:Target|HD:Home Depot|NKE:Nike|LULU:Lululemon|SBUX:Starbucks|MCD:McDonald's|WEN:Wendy's|KO:Coca-Cola|PEP:PepsiCo|PG:Procter & Gamble|DIS:Disney|CMCSA:Comcast|T:AT&T|TMUS:T-Mobile|JNJ:Johnson & Johnson|LLY:Eli Lilly|NVO:Novo Nordisk|PFE:Pfizer|MRK:Merck|MRNA:Moderna|ABBV:AbbVie|AMGN:Amgen|GILD:Gilead|REGN:Regeneron|BIIB:Biogen|VRTX:Vertex|UNH:UnitedHealth|HIMS:Hims & Hers|ISRG:Intuitive Surgical|ILMN:Illumina|TMO:Thermo Fisher|MDT:Medtronic|VKTX:Viking Therapeutics|XOM:ExxonMobil|CVX:Chevron|OXY:Occidental|COP:ConocoPhillips|SLB:SLB|BP:BP|BA:Boeing|LMT:Lockheed Martin|RTX:RTX|NOC:Northrop Grumman|GE:GE Aerospace|GEV:GE Vernova|CAT:Caterpillar|DE:Deere|HON:Honeywell|F:Ford|GM:General Motors|RIVN:Rivian|LCID:Lucid|NIO:NIO|LI:Li Auto|XPEV:XPeng|BABA:Alibaba|PDD:PDD (Temu)|BIDU:Baidu|JD:JD.com|BILI:Bilibili|FUTU:Futu|SONY:Sony|TM:Toyota|NOK,NOKIA:Nokia|STM:STMicroelectronics|NXPI:NXP|ON:ON Semiconductor|MPWR:Monolithic Power|COHR:Coherent|LITE:Lumentum|CIEN:Ciena|GLW:Corning|FN:Fabrinet|AAOI:Applied Optoelectronics|CRDO:Credo|ALAB:Astera Labs|AXTI:AXT|ANET:Arista|VRT:Vertiv|ETN:Eaton|VST:Vistra|CEG:Constellation Energy|OKLO:Oklo|SMR:NuScale|BE:Bloom Energy|FLNC:Fluence Energy|CCJ:Cameco|CRWV:CoreWeave|NBIS:Nebius|CBRS:Cerebras|RKLB:Rocket Lab|ASTS:AST SpaceMobile|RDW:Redwire|ONDS:Ondas|IONQ:IonQ|RGTI:Rigetti|QBTS:D-Wave Quantum|QUBT:Quantum Computing|INFQ:Infleqtion|USAR:USA Rare Earth|MP:MP Materials|CRML:Critical Metals|NEM:Newmont|FCX:Freeport-McMoRan|BHP:BHP|RIO:Rio Tinto|VALE:Vale|PBR:Petrobras|ITUB:Itau Unibanco|NU:Nu Holdings|ACN:Accenture|ZM:Zoom|TWLO:Twilio|DKNG:DraftKings|DJT:Trump Media|TEM:Tempus AI|CVNA:Carvana|RUM:Rumble|GPRO:GoPro|DUOL:Duolingo|SNPS:Synopsys|AKAM:Akamai|TER:Teradyne|FLEX:Flex|EQT:EQT|AAL:American Airlines|DAL:Delta Air Lines|CCL:Carnival|HLT:Hilton|MAR:Marriott|BUD:AB InBev|MO:Altria|MNST:Monster Beverage|TJX:TJX|JOBY:Joby Aviation|ACHR:Archer Aviation|AVAV:AeroVironment|AXON:Axon|KTOS:Kratos|PL:Planet Labs|FLY:Firefly Aerospace|TWST:Twist Bioscience|CYPH:Cypherpunk Technologies|LIN:Linde|APD:Air Products|NVS:Novartis|GFS:GlobalFoundries|AMKR:Amkor|UMC:UMC|VEEV:Veeva|MSCI:MSCI|DHR:Danaher|CSX:CSX|VLO:Valero|SPCX:SpaceX`);
+put("etf",`SPY:S&P 500 ETF|SPYM:S&P 500 ETF|VOO:S&P 500 ETF (Vanguard)|IVV:S&P 500 ETF (iShares)|SPXL:S&P 500 3x ETF|QQQ:Nasdaq 100 ETF|QLD:Nasdaq 100 2x ETF|TQQQ:Nasdaq 100 3x ETF|SQQQ:Nasdaq 100 -3x ETF|IWM:Russell 2000 ETF (small caps)|TZA:Small caps -3x ETF|SMH:Semiconductors ETF|SOXX:Semiconductors ETF|SOXL:Semiconductors 3x ETF|SOXS:Semiconductors -3x ETF|IGV:Software ETF|CIBR:Cybersecurity ETF|XLK:Technology ETF|XLE:Energy ETF|XLF:Financials ETF|XLV:Health care ETF|XLI:Industrials ETF|XLP:Consumer staples ETF|XLU:Utilities ETF|KRE:Regional banks ETF|XBI:Biotech ETF|IBB:Biotech ETF|ARKK:ARK Innovation ETF|MAGS:Magnificent 7 ETF|BOTZ:Robotics and AI ETF|GDX:Gold miners ETF|URNM:Uranium miners ETF|IBIT:Bitcoin ETF (iShares)|BITO:Bitcoin futures ETF|TLT:20 year Treasuries ETF|TMF:20 year Treasuries 3x ETF|TBT:20 year Treasuries -2x ETF|SGOV:Treasury bills ETF|UVXY:Volatility (VIX) 1.5x ETF|EWY:South Korea ETF|KORU:South Korea 3x ETF|EWJ:Japan ETF|EWT:Taiwan ETF|EWH:Hong Kong ETF|EWZ:Brazil ETF|INDA:India ETF|EIDO:Indonesia ETF|FXI:China large caps ETF|KWEB:China internet ETF|YINN:China 3x ETF|KSTR:China STAR 50 ETF|TSLL:Tesla 2x ETF|NVDL:Nvidia 2x ETF|NVD:Nvidia -2x ETF|AMDL:AMD 2x ETF|MSTU:Strategy 2x ETF|MVLL:Marvell 2x ETF|MUU:Micron 2x ETF|INTW:Intel 2x ETF|MSFU:Microsoft 2x ETF|AMZU:Amazon 2x ETF|GGLL:Google 2x ETF|METU:Meta 2x ETF|AAPU:Apple 2x ETF|IAU:Gold ETF (iShares)|SLV:Silver ETF (iShares)|KODEX200:Korea KOSPI 200 ETF|SPX500,SP500:S&P 500 index|NAS100,NDX100:Nasdaq 100 index|US30:Dow Jones 30 index|US2000:Russell 2000 index|GER40:Germany 40 (DAX) index|UK100:UK 100 (FTSE) index|JPN225,JP225:Japan 225 (Nikkei) index|HK50,HSI:Hong Kong (Hang Seng) index|AUS200:Australia 200 index|KR200:Korea 200 index|TW88:Taiwan index`);
+put("asia",`SAMSUNG:Samsung Electronics|SAMSUNGEM:Samsung Electro-Mechanics|SKHYNIX:SK Hynix|HYUNDAI:Hyundai Motor|KIA:Kia|LGELECTRONICS:LG Electronics|LGENERGY:LG Energy Solution|NAVER:Naver|KAKAO:Kakao|HANMI:Hanmi Semiconductor|TENCENT,HK0700:Tencent|XIAOMI,HK1810:Xiaomi|MEITUAN:Meituan|KUAISHOU:Kuaishou|POPMART:Pop Mart|BYD:BYD|LENOVO,HK0992:Lenovo|SMIC:SMIC|SENSETIME:SenseTime|MINIMAX:MiniMax|ZHIPU:Zhipu AI|GIGADEV,GIGADEVICE:GigaDevice|CXMT:CXMT|UNITREE:Unitree Robotics|MEDIATEK:MediaTek|FOXCONN,HONHAI:Foxconn (Hon Hai)|ASE:ASE Technology|TSMC,TWTSM:TSMC (Taiwan)|CSOPSAMSUNG2L:Samsung 2x ETF|CSOPSKHYNIX2L:SK Hynix 2x ETF|TOYOTA:Toyota|SOFTBANK:SoftBank|JPSONY:Sony (Japan)|ADVANTEST:Advantest|TOKYOEL:Tokyo Electron|KIOXIA:Kioxia|MURATA:Murata|RELIANCE:Reliance Industries|TCS:Tata Consultancy (TCS)|INFY:Infosys|HDFCBANK:HDFC Bank|ICICIBANK:ICICI Bank`);
+put("pre",`OPENAI:OpenAI|MOONSHOT:Moonshot AI|OURA:Oura|POLYMARKET:Polymarket|SHEIN:Shein`);
+put("com",`XAU:Gold|XAG:Silver|XPT:Platinum|XPD:Palladium|COPPER,XCU:Copper|XAL:Aluminium|XNI:Nickel|XPB:Lead|CL:Crude oil (WTI)|BZ:Crude oil (Brent)|NATGAS,NG:Natural gas`);
+put("fx",`EURUSD:Euro / US dollar|GBPUSD:British pound / US dollar|USDJPY:US dollar / Japanese yen|USDBRL:US dollar / Brazilian real`);
+const TL={us:"US stock",etf:"ETF or index",asia:"Asian stock",pre:"not on the stock market yet",com:"commodity",fx:"currency pair"},
+ // the order of a list nobody has searched in: the ones most people look for
+ POP="NVDA,TSLA,AAPL,MSFT,AMZN,GOOGL,META,SPY,QQQ,MSTR,COIN,PLTR,AMD,HOOD,CRCL,INTC,MU,SNDK,AVGO,NFLX,TSM,ORCL,BABA,SPX500,NAS100,US30,SPCX,OPENAI,SAMSUNG,SKHYNIX,TENCENT,XAU,XAG,CL,BZ,NATGAS,COPPER,XPT,XPD,EURUSD,GBPUSD,USDJPY,USDBRL".split(","),PO={};POP.forEach((x,i)=>PO[x]=i);
+const PACK={us:["Top US stocks",["NVDA","TSLA","AAPL","MSFT","AMZN","GOOGL","META","AMD","PLTR","NFLX"]],cry:["Crypto stocks",["MSTR","COIN","HOOD","CRCL","MARA","BMNR","IREN"]],etf:["Index funds",["SPY","QQQ","IWM","SMH","SOXL"]],com:["Metals and energy",["XAU","XAG","CL","BZ","NATGAS","COPPER"]]};
+// some exchanges add STOCK or HKD to a ticker that is also a coin
+const key=b=>NM[b]?b:b.replace(/(STOCK|HKD)$/,"");
+// ---- what the exchanges say. C[src]={at, m:{base: group}} ----
+const SR=["fut","bybit:fut","bitget:fut","gate:fut"],C=ST("c.trf",{}),LP={},TRY={};
+const J=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}};
+const gr=(b,d)=>{const g=GR[key(b)];return g&&!(d=="com"||d=="fx")&&g!="com"&&g!="fx"?g:d};
+const GET={
+ fut:async()=>{const j=await J("https://fapi.binance.com/fapi/v1/exchangeInfo"),m={};for(const x of j.symbols||[])if(x.contractType=="TRADIFI_PERPETUAL"){const u=x.underlyingType;m[x.baseAsset]=u=="COMMODITY"?"com":u=="FX"?"fx":u=="PREMARKET"?"pre":/^(HK|KR|CN|TW|JP|IN)_/.test(u)?"asia":gr(x.baseAsset,"us")}return m},
+ "bybit:fut":async()=>{const m={};let cur="";for(let i=0;i<5;i++){const j=await J("https://api.bybit.com/v5/market/instruments-info?category=linear&limit=1000"+(cur?"&cursor="+encodeURIComponent(cur):"")),r=j.result||{};for(const x of r.list||[]){const t=x.symbolType;if(t=="stock"||t=="ETF"||t=="commodity"||t=="forex")m[x.baseCoin]=t=="commodity"?"com":t=="forex"?"fx":gr(x.baseCoin,t=="ETF"?"etf":"us")}cur=r.nextPageCursor;if(!cur)break}return m},
+ "bitget:fut":async()=>{const j=await J("https://api.bitget.com/api/v2/mix/market/contracts?productType=USDT-FUTURES"),m={};for(const x of j.data||[])if(x.isRwa=="YES"&&x.baseCoin!="PAXG"&&x.baseCoin!="XAUT"){const b=x.baseCoin;m[b]=GR[b]=="com"||GR[b]=="fx"?GR[b]:gr(b,/HKD$/.test(b)?"asia":"oth")}return m},
+ "gate:fut":async()=>{const j=await J("https://api.gateio.ws/api/v4/futures/usdt/contracts"),m={};for(const x of Array.isArray(j)?j:[]){const t=x.contract_type,b=x.name.replace(/_USDT$/,"");if(!t||b=="PAXG"||b=="XAUT"||b=="USDC")continue;if(t=="stocks")m[b]=gr(b,"us");else if(t=="indices")m[b]="etf";else if(t=="metals")m[b]=GR[b]=="etf"?"etf":"com";else if(t=="commodities")m[b]="com";else if(t=="forex")m[b]="fx"}return m}};
+function load(src){if(!GET[src])return Promise.resolve();const c=C[src];if(c&&c.m&&Date.now()-c.at<432e5)return Promise.resolve();if(LP[src])return LP[src];if(Date.now()-(TRY[src]||0)<6e4)return Promise.resolve();TRY[src]=Date.now();
+ return LP[src]=GET[src]().then(m=>{if(Object.keys(m).length){C[src]={at:Date.now(),m};SV("c.trf",C)}}).catch(()=>{}).finally(()=>{delete LP[src]})}
+const loadAll=()=>Promise.all(SR.map(load));
+// the group of a contract, or "" for a coin
+const of=(src,sym)=>{const c=C[src];if(!c||!c.m||!sym)return"";const b=base(sym);return c.m[b]||""};
+const base=s=>s.replace(/(USDT|USDC)$/,"");
+const name=(src,sym)=>of(src,sym)?NM[key(base(sym))]||"":"";
+const tab=g=>g=="com"?"com":g=="fx"?"fx":g?"stk":"";
+const desc=(src,sym)=>{const g=of(src,sym);if(!g)return"";const n=NM[key(base(sym))]||"",t=TL[g]||"stock or index";return(n?n+" · ":"")+(g=="etf"&&/ETF/.test(n)?"fund":g=="etf"&&/index/.test(n)?"":t)+(g=="etf"&&/index/.test(n)?"":" ")+"perpetual"};
+// how well a typed word fits the name: 1 it starts a word of it, 3 it is inside, 9 not
+const cl=s=>s.toUpperCase().replace(/[^A-Z0-9 ]/g,"").replace(/\s+/g," ").trim();
+function fit(src,sym,raw){const n=name(src,sym);if(!n)return 9;const N=cl(n),q=cl(raw);if(q.length<2)return 9;if(N==q||N.startsWith(q))return 1;if(N.split(" ").some((w,i,a)=>a.slice(i).join(" ").startsWith(q)))return 1.5;const z=N.replace(/ /g,""),y=q.replace(/ /g,"");return z.startsWith(y)?1.5:y.length>3&&z.includes(y)?3:9}
+const rank=sym=>{const p=PO[key(base(sym))];return p==null?999:p};
+return{SR,load,loadAll,of,name,desc,tab,fit,rank,key,base,PACK,TL,NM,GR,_:C}})();
+</script>
 <script>// ================= Exchanges: where the candles come from, the coin lists, and the TradingView-style search window =================
 // A "source" is a short key: "spot" and "fut" are Binance (as before), "okx:spot", "okx:fut", "bybit:spot" ... are the other exchanges, "idx" is the market charts Tracelyt works out itself.
 // "fut" always means a perpetual contract. A coin keeps its plain name (BTCUSDT) and is shown as BTCUSDT.P on a perpetual.
@@ -4280,7 +4331,7 @@ const srcName=s=>s=="idx"?"Tracelyt market charts":EXN[exOf(s)]+(isFut(s)?" Perp
 const lbl=(s,y)=>s=="idx"?(IDX.has(y)?IDX.name(y):y):y+(isFut(s)?".P":"");
 // quote currencies kept in the lists, and splitting BTCUSDT into BTC and USDT
 const QS=["FDUSD","USDT","USDC","USDE","TUSD","BUSD","USD","EUR","GBP","TRY","BRL","DAI","BTC","ETH","BNB"],QR={};QS.forEach((q,i)=>QR[q]=i);
-function split(sym){for(const q of QS)if(sym.length>q.length+1&&sym.endsWith(q))return[sym.slice(0,-q.length),q];return[sym,""]}
+function split(sym){for(const q of QS)if(sym.length>q.length+(q=="USDT"||q=="USDC"?0:1)&&sym.endsWith(q))return[sym.slice(0,-q.length),q];return[sym,""]}
 const NB={},TK={};   // NB[src][sym]=[base,quote] where the exchange told us; TK[src][sym]={p,c,h,l,v} the 24 hour numbers from the list
 const bq=(src,sym)=>(NB[src]&&NB[src][sym])||split(sym);
 async function jf(urls){urls=[].concat(urls);let err=null;
@@ -4490,11 +4541,21 @@ const tick=(src,sym)=>TK[src]&&TK[src][sym]||null;
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return"hsl("+h+" 50% 36%)"};
 const kind=()=>$("mdl").classList.contains("on")?$("mbx").dataset.k:"";
 let SDS=null;const alive=()=>!!SDS&&kind()=="sd";
-function sdHtml(){return`<div class="sdw"><div class="sdh"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5L17 17"/></svg><input id="sdq" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Search: BTCUSDT, ETHUSDT.P, TOTAL ..." aria-label="Search coin or market chart"><button class="chip" id="sdc" type="button">Clear</button><button class="chip ic" id="sdx" type="button" title="Close" aria-label="Close">✕</button></div>
- <div class="sdf"><div class="seg" id="sdt"><button type="button" data-sdt="all" class="on">All</button><button type="button" data-sdt="spot">Spot</button><button type="button" data-sdt="fut" title="Perpetual contracts, like BTCUSDT.P">Perpetual</button><button type="button" data-sdt="idx" title="TOTAL, TOTAL2, BTC.D ...">Indices</button></div>
+function sdHtml(){return`<div class="sdw"><div class="sdh"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5L17 17"/></svg><input id="sdq" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Search: BTC, Apple, gold, oil, TOTAL ..." aria-label="Search a coin, a stock, a commodity or a market chart"><button class="chip" id="sdc" type="button">Clear</button><button class="chip ic" id="sdx" type="button" title="Close" aria-label="Close">✕</button></div>
+ <div class="sdf"><div class="seg" id="sdt"><button type="button" data-sdt="all" class="on">All</button><button type="button" data-sdt="spot">Spot</button><button type="button" data-sdt="fut" title="Perpetual contracts, like BTCUSDT.P">Perpetual</button><button type="button" data-sdt="idx" title="TOTAL, TOTAL2, BTC.D ...">Indices</button><button type="button" data-sdt="stk" title="Shares and ETFs: Apple, Tesla, S&amp;P 500 ...">Stocks</button><button type="button" data-sdt="com" title="Gold, silver, oil, gas ...">Commodities</button><button type="button" data-sdt="fx" title="Euro, pound, yen ...">Forex</button></div>
  <select id="sde" aria-label="Exchange"><option value="all">All exchanges</option>${EXO.map(x=>`<option value="${x}">${EXN[x]}</option>`).join("")}<option value="idx">Tracelyt (market charts)</option></select></div>
+ <div class="sdg" id="sdg" style="display:none">${[["","All"],["us","US stocks"],["etf","ETFs and indices"],["asia","Asia"],["pre","Before the IPO"]].map(x=>`<button type="button" class="chip${x[0]?"":" on"}" data-sdg="${x[0]}">${x[1]}</button>`).join("")}</div>
  <div class="sdl" id="sdl" role="listbox"></div><div class="sdn" id="sdn"></div></div>`}
-function sdFind(S){
+// the tabs Stocks, Commodities and Forex: only contracts of which the exchange itself says so
+const tfTab=t=>t=="stk"||t=="com"||t=="fx";
+function tfFind(S){const raw=S.q.toUpperCase().trim().replace(/\.P$/,""),q=raw.replace(/[^A-Z0-9]/g,""),m=[],seen=new Set();
+ if(S.ty=="com"&&(S.ex=="all"||S.ex=="fx"))for(const s in FXS)if(!q||s.includes(q)||FXS[s].toUpperCase().startsWith(raw))m.push({src:"fx:spot",sym:s,b:s.slice(0,3),q:"USD",sc:0,ra:-1,xr:-1});
+ TRF.SR.forEach((src,xi)=>{if(S.ex!="all"&&S.ex!=exOf(src))return;for(const s of LIST[src]||[]){const g=TRF.of(src,s);if(!g||TRF.tab(g)!=S.ty||S.gp&&g!=S.gp)continue;const[b,qq]=bq(src,s);let sc=0;
+  if(q){sc=b==q||s==q?0:s.startsWith(q)?2:s.includes(q)?3:9;sc=Math.min(sc,TRF.fit(src,s,raw));if(sc==9)continue}
+  m.push({src,sym:s,b,q:qq,sc,ra:TRF.rank(s),xr:xi})}});
+ m.sort((a,b)=>a.sc-b.sc||a.ra-b.ra||(TRF.key(a.b)<TRF.key(b.b)?-1:TRF.key(a.b)>TRF.key(b.b)?1:0)||a.xr-b.xr||(QR[a.q]||0)-(QR[b.q]||0));
+ return q?m:m.filter(r=>{if(r.xr<0)return true;const k=TRF.key(r.b);if(seen.has(k))return false;seen.add(k);return true})}   // nothing typed: every name once, from the first exchange that has it
+function sdFind(S){if(tfTab(S.ty))return tfFind(S);
  let raw=S.q.toUpperCase().replace(/\s+/g,""),perp=false;if(/\.P$/.test(raw)){perp=true;raw=raw.slice(0,-2)}
  const q=raw.replace(/[^A-Z0-9]/g,""),ty=perp?"fut":S.ty,out=[],exf=S.ex;
  const wantIdx=(ty=="all"||ty=="idx")&&(exf=="all"||exf=="idx");
@@ -4509,18 +4570,20 @@ function sdFind(S){
  if(ty!="idx")for(let xi=0;xi<EXO.length;xi++){const ex=EXO[xi];if(exf!="all"&&exf!=ex)continue;
   for(const t of SUP[ex]){if(ty!="all"&&ty!=t)continue;const src=mk(ex,t),L=LIST[src];if(!L)continue;
    for(let i=0;i<L.length;i++){const s=L[i];let sc=9;if(s==q)sc=0;else if(s.indexOf(q)==0)sc=2;else if(s.indexOf(q)>0)sc=3;if(ex=="fx"&&FXS[s]&&q.length>1&&(FXS[s].toUpperCase().indexOf(q)==0||s.indexOf(q)==0))sc=0;
-    const bqp=NB[src]&&NB[src][s]||split(s);if(sc>1&&bqp[0]==q)sc=1;if(sc==9)continue;
+    const bqp=NB[src]&&NB[src][s]||split(s);if(sc>1&&bqp[0]==q)sc=1;if(t=="fut"){const g=TRF.of(src,s);if(g){if(sc==1)sc=.5;else if(sc>.5)sc=Math.min(sc,TRF.fit(src,s,S.q.replace(/\.P$/i,"")))}}if(sc==9)continue;
     m.push({src,sym:s,b:bqp[0],q:bqp[1],sc,ty:t=="fut"?1:0,qr:QR[bqp[1]]==null?20:QR[bqp[1]],xr:xi,l:s.length})}}}
  m.sort((a,b)=>a.sc-b.sc||a.ty-b.ty||a.qr-b.qr||a.xr-b.xr||a.l-b.l);return m}
-function sdRow(r,i,hi){const idx=r.src=="idx",fut=!idx&&isFut(r.src),name=idx?IDX.name(r.sym):r.sym+(fut?".P":""),sub=idx?IDX.desc(r.sym):FXS[r.sym]&&exOf(r.src)=="fx"?FXS[r.sym]+" in US dollars · forex hours":((r.b&&r.q)?r.b+" / "+r.q:r.sym)+" · "+(fut?"perpetual":"spot")+" crypto";
+function sdRow(r,i,hi){const idx=r.src=="idx",fut=!idx&&isFut(r.src),name=idx?IDX.name(r.sym):r.sym+(fut?".P":""),sub=idx?IDX.desc(r.sym):FXS[r.sym]&&exOf(r.src)=="fx"?FXS[r.sym]+" in US dollars · forex hours":TRF.desc(r.src,r.sym)||((r.b&&r.q)?r.b+" / "+r.q:r.sym)+" · "+(fut?"perpetual":"spot")+" crypto";
  return`<button type="button" class="sdr${i==hi?" hi":""}" data-sdi="${i}" role="option"><i class="ci" style="background:${hue(r.b||name)}">${esc(String(r.b||name).slice(0,2))}</i><span class="sm"><b>${esc(name)}</b><small>${esc(sub)}</small></span><span class="ex">${idx?"Tracelyt":esc(EXN[exOf(r.src)])}</span>${(wlHas(r.src,r.sym)?`<span class="sdp on" data-sda="${i}" role="button" title="In your list. Press to remove it" aria-label="Remove from your list">✓</span>`:`<span class="sdp" data-sda="${i}" role="button" title="Add to your list of favourites" aria-label="Add to your list">+</span>`)}</button>`}
 function sdDraw(keepScroll){const S=SDS,l=$("sdl");if(!l)return;const top=keepScroll?l.scrollTop:0,n=Math.min(S.res.length,S.n);
- l.innerHTML=n?S.res.slice(0,n).map((r,i)=>sdRow(r,i,S.hi)).join(""):`<div class="sdz">${S.ld?"Loading the coin lists ...":"No symbol found. Check the name, or pick another exchange."}</div>`;l.scrollTop=top;
+ l.innerHTML=n?S.res.slice(0,n).map((r,i)=>sdRow(r,i,S.hi)).join(""):`<div class="sdz">${S.ld||S.tl&&tfTab(S.ty)?"Loading the lists ...":"No symbol found. Check the name, or pick another exchange."}</div>`;l.scrollTop=top;
  const io=S.ty=="idx"||S.ex=="idx",miss=S.fail.length&&!io?" Could not load: "+S.fail.map(srcName).join(", ")+".":"";   // market charts do not need the exchange lists, so no exchange news there
+ if(tfTab(S.ty)){const c=S.res.length;$("sdn").textContent=(S.tl?"Loading the lists ... ":c+(S.q.trim()?" found. ":" to choose from. "))+(S.ty=="fx"?"Few people trade these contracts yet, so candles can have gaps. ":"")+"These are perpetual contracts of the exchanges that follow the price of the "+(S.ty=="stk"?"share or fund. They are not the share itself, and trade at night and at the weekend too, when the price can be different.":S.ty=="com"?"commodity. At the weekend the price can be different from the real market.":"currency. At the weekend the price can be different from the real market.");return}
  $("sdn").textContent=(S.q.trim()?S.res.length+" found.":io?"All "+S.res.length+" market charts. Tracelyt works them out from the whole market.":S.add?"Press a coin to add it to your list. Type to search.":"Recent and popular. Type to search.")+(S.ld&&!io?" Loading lists ("+(SRCS.length-S.ld)+" of "+SRCS.length+") ...":"")+miss}
 function sdRun(reset){const S=SDS;if(!S)return;S.res=sdFind(S);S.hi=reset?0:Math.min(S.hi,Math.max(0,S.res.length-1));if(reset)S.n=120;sdDraw(!reset)}
 function sdLoad(){const S=SDS;let done=0,tm=0;S.ld=SRCS.length;
  const upd=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(SDS===S&&alive())sdRun(false)},150)};
+ S.tl=TRF.SR.length;for(const s of TRF.SR)TRF.load(s).finally(()=>{S.tl--;upd()});
  for(const src of SRCS)list(src).then(()=>{},()=>{S.fail.push(src)}).then(()=>{done++;S.ld=SRCS.length-done;upd()})}
 // add: opened with the + of the list. A coin that is pressed goes to the list, the window stays open for the next one and the chart does not change
 function sdAdd(src,sym){if(wlHas(src,sym))toast(nm(sym)+" is already in your list.");else if(wlToggle(src,sym)=="in")toast(nm(sym)+" added to your list.");if($("sdl"))sdDraw(true)}
@@ -4542,7 +4605,8 @@ function sdEvents(){const mb=$("mbx");
  mb.addEventListener("click",e=>{if(!alive())return;const pl=e.target.closest("[data-sda]");if(pl){e.preventDefault();e.stopPropagation();const r=SDS.res[+pl.dataset.sda];if(r){const m=wlToggle(r.src,r.sym);if(m)toast(m=="in"?nm(r.sym)+" added to your list.":nm(r.sym)+" removed from your list.");sdDraw(true)}return}
   const b=e.target.closest("button");if(!b)return;
   if(b.id=="sdx"){mdlClose();SDS=null}else if(b.id=="sdc"){SDS.q="";$("sdq").value="";$("sdq").focus();sdRun(true)}
-  else if(b.dataset.sdt){SDS.ty=b.dataset.sdt;mb.querySelectorAll("[data-sdt]").forEach(x=>x.classList.toggle("on",x===b));sdRun(true)}
+  else if(b.dataset.sdg!==undefined){SDS.gp=b.dataset.sdg;mb.querySelectorAll("[data-sdg]").forEach(x=>x.classList.toggle("on",x===b));sdRun(true)}
+  else if(b.dataset.sdt){SDS.ty=b.dataset.sdt;$("sdg").style.display=SDS.ty=="stk"?"":"none";mb.querySelectorAll("[data-sdt]").forEach(x=>x.classList.toggle("on",x===b));sdRun(true)}
   else if(b.dataset.sdi!==undefined)sdPick(+b.dataset.sdi)});
  mb.addEventListener("keydown",e=>{if(!alive()||e.target.id!="sdq")return;const S=SDS;
   if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();if(!S.res.length)return;S.hi=(S.hi+(e.key=="ArrowDown"?1:-1)+S.res.length)%S.res.length;
@@ -6731,7 +6795,7 @@ REC=(Array.isArray(REC)?REC:[]).filter(r=>r&&(r.src=="idx"?IDX.has(r.sym):EX.ok(
 const saveSel=()=>{HIST.coin();SV("c.sel",sel);tabSync()};
 let pend=null;   // a range button waits here for the candles to load
 const dkey=()=>"c.dr."+sel.src+":"+sel.sym;
-const nm=s=>NAMES[s]||(IDX.has(s)?IDX.name(s):s.replace(/USDT$/,""));
+const nm=s=>NAMES[s]||(IDX.has(s)?IDX.name(s):s.replace(/^(EURUSD|GBPUSD|USDJPY)USDC$/,"$1").replace(/USDT$/,""));
 // ---------- data ----------
 // Binance IP ban flag shared by every Tracelyt page (browser storage tl.ban): while Binance blocks this IP (418/429) nothing asks again
 const banLeft=()=>{try{return Math.max(0,(+localStorage.getItem("tl.ban")||0)-Date.now())}catch(e){return 0}};
@@ -6769,7 +6833,7 @@ function preAll(){clearTimeout(preT);const key=CURK;preT=setTimeout(async()=>{le
  for(const t of L){if(CURK!==key||!VIS||document.hidden||MS.rpOn||MS.msg)return;const p=preTf(t,3e5);if(p){await p;await new Promise(r=>setTimeout(r,120))}}},1200)}
 for(const t of["pointerover","pointerdown"])document.addEventListener(t,e=>{const b=e.target.closest&&e.target.closest("[data-tf]");if(b)preTf(b.dataset.tf,8e3)},{passive:true});
 async function load(back){
- const rp0=MS.rpOn;if(CURK&&K.length&&!MS.msg&&!rp0)kPut(CURK,rawK());const id=++loadId,hold=REP.hold();rpStop(1);if(hold)back=0;CURK=sel.src=="idx"?"":kkey(sel.src,sel.sym,sel.tf);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];RW=null;RWS="";BX=0;V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src=="idx"?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();OBK.sync();LIQ.sync();
+ const rp0=MS.rpOn;if(CURK&&K.length&&!MS.msg&&!rp0)kPut(CURK,rawK());const id=++loadId,hold=REP.hold();if(EX.isFut(sel.src)&&TRF.NM[TRF.key(TRF.base(sel.sym))]&&!TRF.of(sel.src,sel.sym))TRF.load(sel.src).then(()=>{if(TRF.of(sel.src,sel.sym)){paint()}});rpStop(1);if(hold)back=0;CURK=sel.src=="idx"?"":kkey(sel.src,sel.sym,sel.tf);stopLive();kinStop();const old=back===true?tabCache():null;holdOn();K=[];RW=null;RWS="";BX=0;V.man=null;MS.msg="Loading candles…";MS.tf=sel.tf;oldDone=false;oldBusy=0;G.fmt=sel.src=="idx"?IDX.fmt(sel.sym):null;DR.setSym(dkey());ui();paint();OBK.sync();LIQ.sync();
  if(old){holdOff(190);setK(old.K);G.pd=0;calcPD();V.n=old.n;V.vr=K.length-1+old.off;V.man=old.man;clampView();MS.msg="";cmpReload();paint()}   // a tab you were on before: its candles are shown at once, the newest ones are added below
  let hot=old;if(!old&&CURK&&!hold){const c=kGet(CURK,sel.tf);if(c){hot=c;setK(c.K.slice());MS.msg="";G.pd=0;calcPD();fitView();vwBack();applyPend();titleSet(1);cmpReload();paint();fadeIn();AGG.sync()}}
  try{const a=sel.src=="idx"?await IDX.build(sel.sym,sel.tf,t=>{if(id===loadId){MS.msg=t;paint()}}):await kFetch(sel.src,sel.sym,sel.tf);if(id!==loadId)return;preAll();
@@ -6850,7 +6914,7 @@ function fixTail(ms){const key=liveKey,src=sel.src,sym=sel.sym,tf=sel.tf;clearTi
 const LC=ST("c.ls2",{});let LIST={spot:(LC.spot&&LC.spot.v)||[],fut:(LC.fut&&LC.fut.v)||[],idx:IDX.syms};for(const s of EX.SRCS)if(!LIST[s])LIST[s]=[];
 async function loadList(src){if(src=="idx"||EX.exOf(src)!="binance")return;const c=LC[src];if(c&&c.v&&c.v.length&&Date.now()-c.at<216e5)return;
  for(const u of LISTU[src]){try{const r=await fetch(u);if(!r.ok)continue;const a=await r.json();if(!Array.isArray(a))continue;
-  const v=Array.from(new Set(a.map(x=>x&&x.symbol).filter(s=>typeof s=="string"&&/^[A-Z0-9]{2,}(USDT|USDC|FDUSD|USD|EUR|BTC|ETH|BNB|TRY|BRL)$/.test(s)))).sort();
+  const v=Array.from(new Set(a.map(x=>x&&x.symbol).filter(s=>typeof s=="string"&&/^[A-Z0-9]+(USDT|USDC|FDUSD|USD|EUR|BTC|ETH|BNB|TRY|BRL)$/.test(s)))).sort();
   if(v.length){LIST[src]=v;LC[src]={at:Date.now(),v};SV("c.ls2",LC);return}}catch(e){}}
  if(!LIST[src].length)throw new Error("coin list not reachable")}
 // the symbol box opens the search window (chart-ex.js); you can also just start typing anywhere on the chart
@@ -6973,7 +7037,7 @@ function ui(){
  sq.value=EX.lbl(sel.src,sel.sym);$("sxl").textContent=sel.src=="idx"?"Tracelyt":EX.EXN[EX.exOf(sel.src)];sq.title=srcTitle(sel.src)+": click to search any coin on any exchange (or just start typing on the chart)";MS.wmt=nm(sel.sym)+" · "+TFN[sel.tf];if(!K.length)titleSet(1)}
 const pc=(a,b)=>((a-b)/b*100).toFixed(2)+"%";
 const VNF=new Intl.NumberFormat();let ohH=null;   // the legend is only written to the page when its text has changed
-function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <span class="mut">${esc(sel.src=="idx"?IDX.desc(sel.sym):EX.lbl(sel.src,sel.sym))} · ${TFN[sel.tf]} · ${sel.src=="idx"?"calculated by Tracelyt":esc(EX.srcName(sel.src))}</span>`:"";
+function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b>${esc(nm(sel.sym))}</b> <span class="mut">${esc(sel.src=="idx"?IDX.desc(sel.sym):EX.lbl(sel.src,sel.sym))}${TRF.name(sel.src,sel.sym)?" · "+esc(TRF.name(sel.src,sel.sym)):""} · ${TFN[sel.tf]} · ${sel.src=="idx"?"calculated by Tracelyt":esc(EX.srcName(sel.src))}</span>`:"";
  if(!k){const t=MS.msg?"":hd;if(ohH!==t){ohH=t;$("ohlc").innerHTML=t}return}const up=k.c>=k.o,col=up?"pos":"neg";let h=hd;
  if(S.ohlc)h+=`  <span class="mut">O</span> <span class="${col}">${nf(k.o)}</span> <span class="mut">H</span> <span class="${col}">${nf(k.h)}</span> <span class="mut">L</span> <span class="${col}">${nf(k.l)}</span> <span class="mut">C</span> <span class="${col}">${nf(k.c)}</span>`;
  if(S.chg)h+=` <span class="${col} pcx">${pc(k.c,k.o)}</span>`;
