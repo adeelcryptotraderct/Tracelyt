@@ -282,6 +282,8 @@ nav#side .i:hover .ob,nav#side .i.on .ob{animation:obg .5s var(--d,0s) cubic-bez
 #tut .pts b{font-size:13px;text-align:start}#tut [dir=rtl] .pts b{text-align:right}
 #tut .pts small{font-size:12px;color:var(--mut);line-height:1.4}#tut [dir=rtl] .pts small{line-height:2}
 @media(max-width:560px){#tut .pts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#tut .ttr{display:flex;align-items:center;gap:16px;width:100%;margin:12px 0 4px;padding:14px 18px;border:0;border-radius:14px;background:linear-gradient(100deg,#4a2a0e,#2a1f45);color:#fff;font-family:inherit;text-align:start;cursor:pointer;transition:filter .2s}#tut .ttr:hover{filter:brightness(1.18)}
+#tut .ttr svg{width:52px;height:37px;flex:none}#tut .ttr b{display:block;font-size:16px;line-height:1.35;color:#fff}#tut .ttr small{display:block;margin-top:2px;font-size:13.5px;line-height:1.45;color:#dcd3e6}#tut .tc[dir=rtl] .ttr :is(b,small){line-height:1.9}
 
 /* USD news alerts: menu dot, window, on-screen messages */
 #nwb{position:relative}
@@ -563,8 +565,8 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
   return'<section class="htr" id="htr" aria-label="'+q.b+'"><div class="tr" aria-hidden="true"><div>'+Array(12).fill(0).map(function(x,i){return'<button type="button" tabindex="-1" data-sl="'+i+'"></button>'}).join("")+'</div></div>'+h+'</section>'}
  function trShow(i){var q=TR[L],d=document.createElement("dialog");d.className="tdl";d.innerHTML='<img src="'+TC[i]+'" alt="'+q.ci[i]+'"><button type="button">'+q.cl+'</button>';d.onclick=function(){d.close()};d.onclose=function(){d.remove()};document.body.appendChild(d);d.showModal()}
  // each slide sticks, the next one covers it; only transform and opacity change
- var ts=[],tv=0,tq=0,tb=[],calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
- function trSize(){var z=document.getElementById("htr"),v=H.clientHeight;if(!z||!v)return;tv=v;z.style.setProperty("--v",v+"px");tb=[].slice.call(z.querySelectorAll("[data-sl]"));
+ var tro=null,trw=null,ts=[],tv=0,tq=0,tb=[],calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ function trSize(){var z=document.getElementById("htr"),v=H.clientHeight;if(!z||!v)return;tv=v;z.style.setProperty("--v",v+"px");if(tro&&trw!=z.previousElementSibling){if(trw)tro.unobserve(trw);trw=z.previousElementSibling;tro.observe(trw)}tb=[].slice.call(z.querySelectorAll("[data-sl]"));
   var a=[].slice.call(z.querySelectorAll(".sl")),hs=a.map(function(e){return e.getBoundingClientRect().height}),y=z.offsetTop;ts=a.map(function(e,i){e.style.top=Math.min(0,v-hs[i])+"px";var o={e:e,s:e.firstChild,y:y,on:0,k:""};y+=hs[i];return o});trMove()}
  function trMove(){tq=0;if(!ts.length)return;var y=H.scrollTop,v=tv,c=0;if(y<ts[0].y-v*1.2&&!ts[0].on)return;
   ts.forEach(function(o,i){var n=ts[i+1],p=n?Math.max(0,Math.min(1,(y-n.y+v)/v)):0,e=Math.max(0,Math.min(1,(y-o.y+v)/v)),on=y>o.y-v*.52;
@@ -621,9 +623,9 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
   else if(b.dataset.ho=="about"){try{openTracelytAbout(L)}catch(x){}}
   else if(b.dataset.ho=="learn"){try{localStorage["tl.lang"]=L}catch(x){}try{openTracelytCourse()}catch(x){}}
   else if(b.dataset.ho){document.querySelector(B[b.dataset.ho]).click()}});
- window.HOME={draw:function(){try{var l=localStorage["tl.lang"];if(T[l])L=l}catch(e){}draw()}};
+ window.HOME={train:function(){var n=0,y=-1,f=function(){trSize();if(!ts.length)return n++<20&&setTimeout(f,50);if(n&&Math.abs(H.scrollTop-y)>2)return;H.scrollTop=y=Math.round(ts[0].y);if(n++<8)setTimeout(f,60)};requestAnimationFrame(f)},draw:function(){try{var l=localStorage["tl.lang"];if(T[l])L=l}catch(e){}draw()}};
  if(TLS=="home"){var d=document.getElementById("ld");if(d)d.remove()}
- H.addEventListener("scroll",function(){if(!tq)tq=requestAnimationFrame(trMove)},{passive:true});try{new ResizeObserver(trSize).observe(H)}catch(e){}try{document.fonts.ready.then(trSize)}catch(e){}
+ H.addEventListener("scroll",function(){if(!tq)tq=requestAnimationFrame(trMove)},{passive:true});try{tro=new ResizeObserver(trSize);tro.observe(H);trSize()}catch(e){}try{document.fonts.ready.then(trSize)}catch(e){}
  draw();H.classList.add("in");setTimeout(function(){H.classList.remove("in")},2400)})();
 </script>
 <iframe id="f-monitor" class="fr" title="Binance Spot" allow="screen-wake-lock" data-src="<!DOCTYPE html>
@@ -16638,12 +16640,15 @@ s:[
   if(k=="act")return'<p><button type="button" class="tn pri tact" data-act="'+b[2]+'">'+b[1]+'</button></p>';
   return'<div class="bx '+k+'"><em>'+T.lb[k]+'</em><span>'+b[1]+'</span></div>';
  }
+ // the paid one to one training: its slides are on the home page
+ const TRN={en:["One to one training","Learn live with Adeel. See the slides."],rm:["One to one training","Adeel ke saath live seekhein. Slides dekhein."],ur:["ون ٹو ون ٹریننگ","عدیل کے ساتھ لائیو سیکھیں۔ سلائیڈز دیکھیں۔"]};
  function tocHTML(T){
   const n=T.s.length,dn=prog.d.length,all=dn>=n,at=prog.l>=0?prog.l:0,
    cta=all?T.again:(prog.l>=0&&dn>0?T.cont:T.start),goto=all?0:at;
   let h='<div class="ti">🎓</div><h2>'+T.tocH+'</h2><p>'+T.tocP+'</p>'
    +'<div class="tsum"><b>'+(all?"🎉 ":"")+fmt(T.done,dn,n)+'</b></div>'
-   +'<button type="button" class="tn pri tgo" data-k="'+goto+'"><span>'+cta+'</span><small>'+(all?"":fmt(T.lno,goto+1,n)+": ")+T.s[goto][2]+'</small></button>';
+   +'<button type="button" class="tn pri tgo" data-k="'+goto+'"><span>'+cta+'</span><small>'+(all?"":fmt(T.lno,goto+1,n)+": ")+T.s[goto][2]+'</small></button>'
+   +'<button type="button" class="ttr" data-tr="1"><svg viewBox="0 0 48 34" aria-hidden="true" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 31L45 14" stroke="#ff8a2a"/><path d="M9 14v10M20 9v10M31 6v9M41 2v8" stroke="#2bc39a"/><path d="M9 17v5M20 12v5M31 8.500v4M41 4v4" stroke="#2bc39a" stroke-width="6" stroke-linecap="butt"/></svg><span><b>'+TRN[lang][0]+'</b><small>'+TRN[lang][1]+'</small></span></button>';
   T.ch.forEach((c,ci)=>{
    const ls=T.s.map((s,k)=>[s,k]).filter(x=>x[0][0]==ci);if(!ls.length)return;
    const d=ls.filter(x=>prog.d.includes(x[1])).length;
@@ -16707,6 +16712,7 @@ s:[
   const t=e.target;
   if(t===el||t.closest("#tx"))return closeT();
   const l=t.closest("[data-l]");if(l){lang=l.dataset.l;try{localStorage["tl.lang"]=lang}catch(x){}return draw(0)}
+  if(t.closest("[data-tr]")){closeT(true);try{go("home");HOME.train()}catch(x){}return}
   const a=t.closest("[data-act]");if(a)return act(a.dataset.act);
   if(t.closest("[data-reset]")){if(confirm(TUT[lang].resetQ)){prog={d:[],l:-1,v:3};saveP();draw(0)}return}
   const k=t.closest("[data-k]");if(k)return lesson(+k.dataset.k,1);
