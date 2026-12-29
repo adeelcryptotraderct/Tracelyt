@@ -3584,10 +3584,10 @@ function rpDt(){const c=$("rpc"),t=DTX&&DTX.symbol==sel.sym?DTX:null;
  if(sel.src=="idx"){c.innerHTML=`<div class="dt"><div class="big">${esc(nm(sel.sym))}</div><div class="mut">${esc(IDX.desc(sel.sym))}</div><div class="wn" style="padding:10px 0">This chart is calculated by Tracelyt from the 125 biggest coins (their supply from CoinGecko and their candles from Binance). Only these 125 coins count, the same way TradingView does it (TOTAL, BTC.D, USDT.D ... agree with its numbers to about 0.1 point). Coins that Binance does not list move together with the other altcoins, and stablecoins are kept at their size. Coin details and alerts work on coins only. You can add this chart to your watchlist.</div></div>`;return}
  if(!t){c.innerHTML=`<div class="dt"><div class="big">${esc(nm(sel.sym))}</div><div class="mut">${esc(EX.lbl(sel.src,sel.sym))} · ${esc(EX.srcName(sel.src))}</div><div class="wn" style="padding:10px 0">Loading the details of this coin…</div></div>`;return}
  if(t.ex){const f=x=>x!=null&&isFinite(x)&&x>0,r=(a,b)=>`<div class="row"><span class="mut">${a}</span><span>${b}</span></div>`,ch=t.priceChangePercent;
-  c.innerHTML=`<div class="dt"><div class="big">${esc(nm(sel.sym))} ${f(t.lastPrice)?`<span class="${isFinite(ch)?pcol(ch):"mut"}" style="font-size:15px">${nf(t.lastPrice)}</span>`:""}</div><div class="mut">${esc(EX.lbl(sel.src,sel.sym))} · ${esc(EX.srcName(sel.src))} · last 24 hours</div>
+  c.innerHTML=`<div class="dt"><div class="big">${esc(nm(sel.sym))} ${f(t.lastPrice)?`<span class="${isFinite(ch)?pcol(ch):"mut"}" style="font-size:15px">${nf(t.lastPrice)}</span>`:""}</div><div class="mut">${esc(EX.lbl(sel.src,sel.sym))} · ${esc(EX.srcName(sel.src))} · last 24 hours${TRF.desc(sel.src,sel.sym)?"<br>"+esc(TRF.desc(sel.src,sel.sym))+". It follows the price; it is not the real thing itself.":""}</div>
    <div style="margin-top:8px">${t.ex==2?`<div class="wn">This exchange did not give 24 hour numbers for this coin.</div>`:r("Change",isFinite(ch)?`<b class="${pcol(ch)}">${ch>=0?"+":""}${ch.toFixed(2)}%</b>`:"not given")+(f(t.highPrice)?r("High",nf(t.highPrice)):"")+(f(t.lowPrice)?r("Low",nf(t.lowPrice)):"")+(f(t.quoteVolume)?r("Volume (quote)","$"+fvol(t.quoteVolume)):"")}</div></div>`;return}
  const ch=+t.priceChangePercent,r=(a,b)=>`<div class="row"><span class="mut">${a}</span><span>${b}</span></div>`;
- c.innerHTML=`<div class="dt"><div class="big">${esc(nm(sel.sym))} <span class="${pcol(ch)}" style="font-size:15px">${nf(+t.lastPrice)}</span></div><div class="mut">${esc(EX.lbl(sel.src,sel.sym))} · ${esc(EX.srcName(sel.src))} · last 24 hours</div>
+ c.innerHTML=`<div class="dt"><div class="big">${esc(nm(sel.sym))} <span class="${pcol(ch)}" style="font-size:15px">${nf(+t.lastPrice)}</span></div><div class="mut">${esc(EX.lbl(sel.src,sel.sym))} · ${esc(EX.srcName(sel.src))} · last 24 hours${TRF.desc(sel.src,sel.sym)?"<br>"+esc(TRF.desc(sel.src,sel.sym))+". It follows the price; it is not the real thing itself.":""}</div>
   <div style="margin-top:8px">${r("Change",`<b class="${pcol(ch)}">${ch>=0?"+":""}${ch.toFixed(2)}% (${nf(+t.priceChange)})</b>`)}${r("High",nf(+t.highPrice))}${r("Low",nf(+t.lowPrice))}${r("Open",nf(+t.openPrice))}${r("Volume (USDT)","$"+fvol(+t.quoteVolume))}${r("Volume ("+esc(nm(sel.sym))+")",fvol(+t.volume))}${r("Trades",(+t.count).toLocaleString())}</div></div>`}
 function moreSync(){if(!RPS.open)return;if(RPS.tab=="ob")rpOb();else if(RPS.tab=="wl")rpWl()}
 function panelClick(e){
@@ -4314,7 +4314,7 @@ const tab=g=>g=="com"?"com":g=="fx"?"fx":g?"stk":"";
 const desc=(src,sym)=>{const g=of(src,sym);if(!g)return"";const n=NM[key(base(sym))]||"",t=TL[g]||"stock or index";return(n?n+" · ":"")+(g=="etf"&&/ETF/.test(n)?"fund":g=="etf"&&/index/.test(n)?"":t)+(g=="etf"&&/index/.test(n)?"":" ")+"perpetual"};
 // how well a typed word fits the name: 1 it starts a word of it, 3 it is inside, 9 not
 const cl=s=>s.toUpperCase().replace(/[^A-Z0-9 ]/g,"").replace(/\s+/g," ").trim();
-function fit(src,sym,raw){const n=name(src,sym);if(!n)return 9;const N=cl(n),q=cl(raw);if(q.length<2)return 9;if(N==q||N.startsWith(q))return 1;if(N.split(" ").some((w,i,a)=>a.slice(i).join(" ").startsWith(q)))return 1.5;const z=N.replace(/ /g,""),y=q.replace(/ /g,"");return z.startsWith(y)?1.5:y.length>3&&z.includes(y)?3:9}
+function fit(src,sym,raw){const n=name(src,sym);if(!n)return 9;const N=cl(n),q=cl(raw);if(q.length<2)return 9;if(N==q)return .6;if(N.startsWith(q))return 1;if(N.split(" ").some((w,i,a)=>a.slice(i).join(" ").startsWith(q)))return 1.5;const z=N.replace(/ /g,""),y=q.replace(/ /g,"");return z.startsWith(y)?1.5:y.length>3&&z.includes(y)?3:9}
 const rank=sym=>{const p=PO[key(base(sym))];return p==null?999:p};
 return{SR,load,loadAll,of,name,desc,tab,fit,rank,key,base,PACK,TL,NM,GR,_:C}})();
 </script>
@@ -4549,12 +4549,12 @@ function sdHtml(){return`<div class="sdw"><div class="sdh"><svg viewBox="0 0 20 
 // the tabs Stocks, Commodities and Forex: only contracts of which the exchange itself says so
 const tfTab=t=>t=="stk"||t=="com"||t=="fx";
 function tfFind(S){const raw=S.q.toUpperCase().trim().replace(/\.P$/,""),q=raw.replace(/[^A-Z0-9]/g,""),m=[],seen=new Set();
- if(S.ty=="com"&&(S.ex=="all"||S.ex=="fx"))for(const s in FXS)if(!q||s.includes(q)||FXS[s].toUpperCase().startsWith(raw))m.push({src:"fx:spot",sym:s,b:s.slice(0,3),q:"USD",sc:0,ra:-1,xr:-1});
+ if(S.ty=="com"&&(S.ex=="all"||S.ex=="fx"))for(const s in FXS)if(!q||s.includes(q)||FXS[s].toUpperCase().startsWith(raw))m.push({src:"fx:spot",sym:s,b:s.slice(0,3),q:"USD",sc:0,ra:s=="XAUUSD"?-2:-1,xr:-1});
  TRF.SR.forEach((src,xi)=>{if(S.ex!="all"&&S.ex!=exOf(src))return;for(const s of LIST[src]||[]){const g=TRF.of(src,s);if(!g||TRF.tab(g)!=S.ty||S.gp&&g!=S.gp)continue;const[b,qq]=bq(src,s);let sc=0;
   if(q){sc=b==q||s==q?0:s.startsWith(q)?2:s.includes(q)?3:9;sc=Math.min(sc,TRF.fit(src,s,raw));if(sc==9)continue}
   m.push({src,sym:s,b,q:qq,sc,ra:TRF.rank(s),xr:xi})}});
  m.sort((a,b)=>a.sc-b.sc||a.ra-b.ra||(TRF.key(a.b)<TRF.key(b.b)?-1:TRF.key(a.b)>TRF.key(b.b)?1:0)||a.xr-b.xr||(QR[a.q]||0)-(QR[b.q]||0));
- return q?m:m.filter(r=>{if(r.xr<0)return true;const k=TRF.key(r.b);if(seen.has(k))return false;seen.add(k);return true})}   // nothing typed: every name once, from the first exchange that has it
+ return q?m:m.filter(r=>{if(r.xr<0)return true;const k=TRF.name(r.src,r.sym)||TRF.key(r.b);if(seen.has(k))return false;seen.add(k);return true})}   // nothing typed: every name once, from the first exchange that has it
 function sdFind(S){if(tfTab(S.ty))return tfFind(S);
  let raw=S.q.toUpperCase().replace(/\s+/g,""),perp=false;if(/\.P$/.test(raw)){perp=true;raw=raw.slice(0,-2)}
  const q=raw.replace(/[^A-Z0-9]/g,""),ty=perp?"fut":S.ty,out=[],exf=S.ex;
@@ -4571,8 +4571,8 @@ function sdFind(S){if(tfTab(S.ty))return tfFind(S);
   for(const t of SUP[ex]){if(ty!="all"&&ty!=t)continue;const src=mk(ex,t),L=LIST[src];if(!L)continue;
    for(let i=0;i<L.length;i++){const s=L[i];let sc=9;if(s==q)sc=0;else if(s.indexOf(q)==0)sc=2;else if(s.indexOf(q)>0)sc=3;if(ex=="fx"&&FXS[s]&&q.length>1&&(FXS[s].toUpperCase().indexOf(q)==0||s.indexOf(q)==0))sc=0;
     const bqp=NB[src]&&NB[src][s]||split(s);if(sc>1&&bqp[0]==q)sc=1;if(t=="fut"){const g=TRF.of(src,s);if(g){if(sc==1)sc=.5;else if(sc>.5)sc=Math.min(sc,TRF.fit(src,s,S.q.replace(/\.P$/i,"")))}}if(sc==9)continue;
-    m.push({src,sym:s,b:bqp[0],q:bqp[1],sc,ty:t=="fut"?1:0,qr:QR[bqp[1]]==null?20:QR[bqp[1]],xr:xi,l:s.length})}}}
- m.sort((a,b)=>a.sc-b.sc||a.ty-b.ty||a.qr-b.qr||a.xr-b.xr||a.l-b.l);return m}
+    m.push({src,sym:s,b:bqp[0],q:bqp[1],sc,ty:t=="fut"?1:0,qr:QR[bqp[1]]==null?20:QR[bqp[1]],xr:xi,l:s.length,ra:t=="fut"&&TRF.of(src,s)?TRF.rank(s):999})}}}
+ m.sort((a,b)=>a.sc-b.sc||a.ty-b.ty||a.qr-b.qr||(a.ra||0)-(b.ra||0)||a.xr-b.xr||a.l-b.l);return m}
 function sdRow(r,i,hi){const idx=r.src=="idx",fut=!idx&&isFut(r.src),name=idx?IDX.name(r.sym):r.sym+(fut?".P":""),sub=idx?IDX.desc(r.sym):FXS[r.sym]&&exOf(r.src)=="fx"?FXS[r.sym]+" in US dollars · forex hours":TRF.desc(r.src,r.sym)||((r.b&&r.q)?r.b+" / "+r.q:r.sym)+" · "+(fut?"perpetual":"spot")+" crypto";
  return`<button type="button" class="sdr${i==hi?" hi":""}" data-sdi="${i}" role="option"><i class="ci" style="background:${hue(r.b||name)}">${esc(String(r.b||name).slice(0,2))}</i><span class="sm"><b>${esc(name)}</b><small>${esc(sub)}</small></span><span class="ex">${idx?"Tracelyt":esc(EXN[exOf(r.src)])}</span>${(wlHas(r.src,r.sym)?`<span class="sdp on" data-sda="${i}" role="button" title="In your list. Press to remove it" aria-label="Remove from your list">✓</span>`:`<span class="sdp" data-sda="${i}" role="button" title="Add to your list of favourites" aria-label="Add to your list">+</span>`)}</button>`}
 function sdDraw(keepScroll){const S=SDS,l=$("sdl");if(!l)return;const top=keepScroll?l.scrollTop:0,n=Math.min(S.res.length,S.n);
