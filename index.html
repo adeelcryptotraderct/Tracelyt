@@ -8658,7 +8658,7 @@ async function tick(){if(!MS.rpOn)return;pause();if(brick()){step(1);return}
  else{const S=RP.p,L=endT(RP.full[RP.i])-RP.full[RP.i].t;let j=RP.j+1;while(j<S.T.length&amp;&amp;(S.P[j]===S.P[RP.j]||S.T[j]<S.T[RP.j]+L/120))j++;if(j>=S.T.length)finish();else shape(S.T[j]/L)}paint();clock()}
 // ---------- start, jump, stop ----------
 function start(){if(MS.rpOn||MS.rp==&quot;pick&quot;){stop();return}if(!K.length||MS.msg){toast(&quot;Wait until the candles are loaded.&quot;);return}closePops();MS.rp=&quot;pick&quot;;bar();paint();if(innerWidth>760)toast(&quot;Replay: click the candle where the replay should start. Press Esc to cancel.&quot;,6000)}
-function begin(F,i){stopLive();kinStop();RP.run++;RP.full=F;RP.i=i;RP.f=1;RP.p=null;RP.j=-1;RP.busy=0;RP.end=false;RP.src=sel.src;RP.sym=sel.sym;RP.sv.clear();K=F.slice(0,i+1).map(k=>inC(k,1));MS.rp=&quot;&quot;;MS.rpOn=true;V.man=null;V.vr=K.length-1+Math.round(V.n*.15);save();if(!PANE)bar();paint();drUI(true);more();if(!whole()&amp;&amp;F[i+1])steps(F[i+1])}
+function begin(F,i){stopLive();kinStop();RP.run++;RP.full=F;RP.i=i;RP.f=1;RP.p=null;RP.j=-1;RP.busy=0;RP.end=false;RP.pb=0;RP.ps=0;if(RP.pk){PT.delete(RP.pk);RP.pk=&quot;&quot;}RP.src=sel.src;RP.sym=sel.sym;RP.sv.clear();K=F.slice(0,i+1).map(k=>inC(k,1));MS.rp=&quot;&quot;;MS.rpOn=true;V.man=null;V.vr=K.length-1+Math.round(V.n*.15);save();if(!PANE)bar();paint();drUI(true);more();if(!whole()&amp;&amp;F[i+1])steps(F[i+1])}
 const closed=()=>{const a=RP.full&amp;&amp;MS.rpOn?RP.full:K.slice();return a.length&amp;&amp;a[a.length-1].x===false&amp;&amp;!brick()?a.slice(0,-1):a};
 function pick(x){const i=Math.round(fx(x)),F=closed();if(i<5||i>F.length-2){toast(i>F.length-2?&quot;Pick an earlier candle. The replay goes forward from there.&quot;:&quot;Pick a candle that has a few candles before it.&quot;);return}if(!MS.rpOn)TR0();else flat();begin(F,i)}
 let going=0;
@@ -8697,7 +8697,14 @@ async function enter(){if(ent)return;ent=1;const id=loadId;try{const ms=MSC(),t=
 function none(t){stopLive();MS.rpOn=false;RP.full=null;RP.no=t;K=[];MS.msg=&quot;No candles of &quot;+nm(sel.sym)+&quot; at that moment&quot;;paint()}
 function heed(m){if(!m){const was=MS.rpOn||RP.no;FT=null;RP.no=0;A=null;if(MS.rpOn)stop();else if(was)load();return}
  FT=m;O.sp=m.sp;O.md=m.md;if(!MS.rpOn){if(!ent&amp;&amp;(RP.no?Math.abs(m.t-RP.no)>5*MSC():K.length&amp;&amp;!MS.msg))enter();return}sync()}
+// a moment inside the candle that is still forming now (a 1h chart, the moment is 20 minutes ago): that candle is made of the small candles until now
+async function part(){const run=RP.run,F=RP.full,ms=MSC(),src=sel.src,sym=sel.sym,tf=sel.tf,st=ORD.find(t=>TFMS[t]<ms&amp;&amp;ms/TFMS[t]<=1000&amp;&amp;EX.tfOk(src,t));RP.ps=Date.now();if(!st||src==&quot;idx&quot;||brick())return;RP.pb=1;
+ try{const z=F[F.length-1],[a,b]=await Promise.all([getK(src,sym,tf,Math.min(1000,Math.ceil((xnow()-z.t)/ms)+2)),getK(src,sym,st,1000)]);if(run!==RP.run||RP.full!==F)return;
+  const n=a.filter(k=>z.pt?k.t>=z.t:k.t>z.t);if(!n.length)return;if(z.pt)F.pop();if(RP.pk){PT.delete(RP.pk);RP.pk=&quot;&quot;}
+  for(const k of n){if(endT(k)<=xnow()){F.push(k);continue}const B=b.filter(x=>x.t>=k.t);if(!B.length)break;const c=Object.assign({},k,{x:false,pt:1,h:Math.max(k.h,...B.map(x=>x.h)),l:Math.min(k.l,...B.map(x=>x.l))}),S=Object.assign(build(c,B,TFMS[st]),{q:1,st});RP.pk=pkey(c);PT.set(RP.pk,{r:S,p:Promise.resolve(S)});F.push(c);break}
+  if(z.pt&amp;&amp;F[F.length-1].t<z.t)F.push(z);RP.p=null}catch(e){}finally{if(run===RP.run){RP.pb=0;if(FT&amp;&amp;MS.rpOn&amp;&amp;RP.full===F)sync()}}}
 function sync(){const F=RP.full;if(!F||!FT)return;const t=FT.t,ms=MSC(),n=F.length;if(t<F[Math.min(6,n-1)].t||t>endT(F[n-1])+Math.max(2,RP.end?1e9:900)*ms){if(!ent)enter();return}
+ {const z=F[n-1];if(RP.end&amp;&amp;!RP.pb&amp;&amp;t>(z.pt?RP.ps:endT(z))&amp;&amp;Date.now()-RP.ps>4000)part()}
  const i=RP.i;let j=i;if(F[j].t<t)while(j<n-1&amp;&amp;F[j+1].t<t)j++;else while(j>0&amp;&amp;F[j].t>=t)j--;
  const quick=O.sp&amp;&amp;FT.play&amp;&amp;O.sp*ms/FT.ms<350;let k=F[j],f=(t-k.t)/(endT(k)-k.t);if(f<1-1e-9&amp;&amp;(quick||brick())&amp;&amp;j>0){j--;k=F[j];f=1}
  if(j>i){for(let q=i;q<j;q++)K[q]=inC(F[q],1);K[j]=inC(k,1);if(j==i+1&amp;&amp;!quick)follow();else if(V.vr>=i-1&amp;&amp;V.vr<=i+Math.round(V.n*.3)+2)V.vr+=j-i}else if(j<i){K.length=j+1;if(V.vr>=i-1)V.vr+=j-i}
