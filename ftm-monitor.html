@@ -1558,8 +1558,6 @@ ur:{step:"مرحلہ",back:"پیچھے",next:"آگے",done:"ختم",show:"دکھ
 const N=TG.length;
 let i=0,isOpen=false,root=null,opener=null,hl=[];
 const dl=()=>{try{const s=localStorage["tl.lang"];if(L[s])return s}catch(e){}
- if(/^ur/i.test(navigator.language||""))return"ur";
- try{if(Intl.DateTimeFormat().resolvedOptions().timeZone=="Asia/Karachi")return"rm"}catch(e){}
  return"en"};
 let lg=dl();
 const pick=s=>{for(const x of s.split("||")){const e=document.querySelector(x);if(e)return e}return null};
@@ -1718,8 +1716,6 @@ if(MIN)(()=>{
   {hole:()=>[$("gd")]}];
  let ci=0,clg="en",cc=null,card=null,lt=0;
  const dl=()=>{try{const s=localStorage["tl.lang"];if(T[s])return s}catch(e){}
-  if(/^ur/i.test(navigator.language||""))return"ur";
-  try{if(Intl.DateTimeFormat().resolvedOptions().timeZone=="Asia/Karachi")return"rm"}catch(e){}
   return"en"};
  const rect=A=>{let l=1e9,t=1e9,r=-1e9,b=-1e9;for(const e of A){if(!e)continue;const q=e.getBoundingClientRect();if(!q.width&&!q.height)continue;l=Math.min(l,q.left);t=Math.min(t,q.top);r=Math.max(r,q.right);b=Math.max(b,q.bottom)}return l>r?null:{l,t,r,b}};
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
