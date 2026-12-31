@@ -163,7 +163,23 @@ function stInput(e){
 let RPS=ST("c.rps",{open:false,tab:"wl"});if(!RPS||typeof RPS!="object")RPS={open:false,tab:"wl"};if(!["bk","wl","tp","ob","dt"].includes(RPS.tab))RPS.tab="wl";if(PANE)RPS.open=false;
 const DEFWL=["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","DOGEUSDT"];
 let WL=[];
-const saveWL=()=>SV("c.wl",WL);
+// several lists, each with its own name. WLS: all of them. The coins of the open one are WL, and they are always kept in c.wl too (the alerts on "my watchlist" and the small charts read that)
+let WLS={a:"",L:[]};const WLMAX=20,wlCur=()=>WLS.L.find(l=>l.id==WLS.a),wlId=()=>"w"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),wlNum=l=>l.w.filter(x=>x.sym).length;
+const wlClean=a=>(Array.isArray(a)?a:[]).filter(x=>x&&(typeof x.h=="string"||(SRCOK(x.src)&&(x.src=="idx"?IDX.has(x.sym):okSym(x.sym))))).slice(0,80);
+const wlsRead=()=>{const o=ST("c.wls",null),s=new Set();return o&&Array.isArray(o.L)?o.L.filter(l=>l&&typeof l.id=="string"&&!s.has(l.id)&&s.add(l.id)).slice(0,WLMAX).map(l=>({id:l.id,n:String(l.n||"My list").slice(0,30),w:wlClean(l.w)})):[]};
+// f changes the newest saved state, so a list made in another browser tab is not lost
+function wlsPut(f){const L=wlsRead();WLS.L=L.length?L:WLS.L;if(f)f();SV("c.wls",{a:WLS.a,L:WLS.L})}
+const saveWL=()=>{SV("c.wl",WL);wlsPut(()=>{const l=wlCur();if(l)l.w=WL;else WLS.L.push({id:WLS.a,n:"My list",w:WL})})};
+function wlsInit(){const o=ST("c.wls",null),old=ST("c.wl",null);WLS.L=wlsRead();if(!WLS.L.length)WLS.L=[{id:"w0",n:"My list",w:wlClean(Array.isArray(old)?old:DEFWL.map(s=>({src:"spot",sym:s})))}];WLS.a=o&&WLS.L.some(l=>l.id==o.a)?o.a:WLS.L[0].id;const l=wlCur();if(Array.isArray(old))l.w=wlClean(old);WL=l.w}
+function wlGo(id){if(id==WLS.a)return;wlsPut(()=>{if(WLS.L.some(l=>l.id==id))WLS.a=id});WL=(wlCur()||WLS.L[0]).w;WLS.a=(wlCur()||WLS.L[0]).id;SV("c.wl",WL);wlSecBox(false);wlName();rpWl();$("rpc").scrollTop=0;wlFetch();wlLiveSync()}
+const wlName=()=>{const e=$("wtn"),l=wlCur();if(e&&l){e.querySelector("b").textContent=l.n;e.title="Your lists. Open: "+l.n}};
+const wlFree=n=>{n=String(n||"").trim().slice(0,30)||"List "+(WLS.L.length+1);const has=x=>WLS.L.some(l=>l.n.toLowerCase()==x.toLowerCase());if(!has(n))return n;for(let i=2;;i++){const m=n.slice(0,26)+" "+i;if(!has(m))return m}};
+function wlNew(n,w){if(WLS.L.length>=WLMAX){toast("You can keep up to "+WLMAX+" lists.");return}const l={id:wlId(),n:"",w:JSON.parse(JSON.stringify(w||[]))};wlsPut(()=>{l.n=wlFree(n);WLS.L.push(l)});wlGo(l.id);return l}
+function wlRen(n){n=n.trim().slice(0,30);if(!n)return;wlsPut(()=>{const l=wlCur();if(l&&l.n!=n){l.n="";l.n=wlFree(n)}});wlName()}
+function wlDel(){if(WLS.L.length<2)return;const i=WLS.L.findIndex(l=>l.id==WLS.a),gone=WLS.a,nx=WLS.L[i?i-1:1].id;wlGo(nx);wlsPut(()=>{WLS.L=WLS.L.filter(l=>l.id!=gone)})}
+// a coin to another list: with mv it leaves this one
+function wlSend(i,id,mv){const x=WL[i],t=WLS.L.find(l=>l.id==id);if(!x||!x.sym||!t)return;if(t.w.some(q=>q.src==x.src&&q.sym==x.sym)){if(!mv){toast(nm(x.sym)+" is already in "+t.n+".");return}}else if(wlNum(t)>=60){toast(t.n+" is full. A list holds up to 60 coins.");return}
+ wlsPut(()=>{const l=WLS.L.find(q=>q.id==id);if(l&&!l.w.some(q=>q.src==x.src&&q.sym==x.sym))l.w.push({src:x.src,sym:x.sym})});if(mv){WL=WL.filter(q=>q!==x);saveWL();rpWl();wlLiveSync()}toast(nm(x.sym)+(mv?" moved to ":" copied to ")+t.n+".")}
 const WP={};   // last prices of the watchlist coins
 function rpToggle(){RPS.open=!RPS.open;if(!PHW())SV("c.rps",RPS);rpShow()}
 function rpClose(){if(PHW()&&RPS.open){RPS.open=false;rpShow()}}   // phone only: the list covers the whole chart
@@ -181,8 +197,8 @@ function rpShow(){const p=$("rp");p.classList.toggle("on",!!RPS.open);$("rpt").c
  wlLiveSync();setTimeout(size,30)}
 function rpRender(){if(!RPS.open||RPS.tab=="bk")return;if(RPS.tab=="wl")rpWlFrame();else if(RPS.tab=="ob")rpOb();else if(RPS.tab=="tp")OF.tape();else rpDt()}
 function rpWlFrame(){const c=$("rpc");
- if(!$("wll")){c.innerHTML=`<div class="wt"><span id="wtn">My list</span><button type="button" data-wla="find" title="Add a coin to the list" aria-label="Add a coin to the list"><svg viewBox="0 0 18 18"><path d="M9 3.500v11M3.500 9h11"/></svg></button><button type="button" id="wtm" data-wla="menu" title="More" aria-label="More" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.300"/><circle cx="9" cy="9" r="1.300"/><circle cx="14" cy="9" r="1.300"/></svg></button><div id="wtp" role="menu"></div></div><div class="wa" id="wsb" style="display:none"><input type="text" id="wla" maxlength="24" placeholder="Section name" aria-label="Section name" autocomplete="off" spellcheck="false"><button class="chip" data-wla="sec">Add</button></div><div id="wll"></div>`;wlDragInit($("wll"))}
- rpWl()}
+ if(!$("wll")){c.innerHTML=`<div class="wt"><button type="button" id="wtn" data-wla="lists" aria-haspopup="menu" aria-expanded="false"><b></b><svg viewBox="0 0 18 18"><path d="M5.500 7.500L9 11l3.500-3.500"/></svg></button><i class="wtf"></i><button type="button" data-wla="find" title="Add a coin to the list" aria-label="Add a coin to the list"><svg viewBox="0 0 18 18"><path d="M9 3.500v11M3.500 9h11"/></svg></button><button type="button" id="wtm" data-wla="menu" title="More" aria-label="More" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.300"/><circle cx="9" cy="9" r="1.300"/><circle cx="14" cy="9" r="1.300"/></svg></button><div id="wtp" role="menu"></div><div id="wtl" role="menu"></div></div><div class="wa" id="wsb" style="display:none"><input type="text" id="wla" maxlength="24" placeholder="Section name" aria-label="Section name" autocomplete="off" spellcheck="false"><button class="chip" data-wla="sec">Add</button></div><div id="wll"></div>`;wlDragInit($("wll"));wlRowInit($("wll"))}
+ wlName();rpWl()}
 // ---- move a coin (or a section title) up or down by dragging it, like in TradingView. A mouse drags the whole row; on a phone the small grip on the left does, so the rest of the row still scrolls the list.
 // The other rows slide aside while you drag, and the list is only changed when you let go.
 const WD={s:null};
@@ -319,15 +335,28 @@ async function wlFetch(){
  for(const src of[...new Set(it.map(x=>x.src).filter(s=>s!="idx"&&EX.exOf(s)!="binance"&&EX.ok(s)))])jobs.push((async()=>{await EX.ticks(src);for(const x of it)if(x.src==src){const t=EX.tick(src,x.sym);if(t&&t.p>0)wlSet(src,x.sym,t.p,t.c)}})());   // the other exchanges: the numbers that came with their coin list
  await Promise.all(jobs);wlPaint()}
 // the top line of the list, like TradingView: + opens the search window (a coin you press there goes to the list), the three dots open a small menu
-function wlMenu(on){const p=$("wtp"),m=$("wtm");if(!p||!m)return;if(on)p.innerHTML=`<button type="button" role="menuitem" data-wla="cur">Add ${esc(nm(sel.sym))} (this chart)</button><button type="button" role="menuitem" data-wla="secq">Add section</button><p>Ready lists (stocks and commodities)</p>${Object.keys(TRF.PACK).map(k=>`<button type="button" role="menuitem" data-wla="pk" data-pk="${k}">${TRF.PACK[k][0]}</button>`).join("")}<p>Drag a coin up or down to move it.</p>`;p.classList.toggle("on",!!on);m.setAttribute("aria-expanded",on?"true":"false")}
+function wlLists(on){const p=$("wtl"),b=$("wtn");if(!p||!b)return;if(on){wlMenu(false);WLS.L=(L=>L.length?L:WLS.L)(wlsRead());const c=wlCur();if(c)c.w=WL;const one=WLS.L.length<2,B=(a,t,x)=>`<button type="button" role="menuitem" data-wla="${a}"${x||""}>${t}</button>`;
+  p.innerHTML=`<div class="wll">${WLS.L.map(l=>`<button type="button" role="menuitemradio" aria-checked="${l.id==WLS.a}" class="${l.id==WLS.a?"on":""}" data-wla="go" data-id="${esc(l.id)}"><span>${esc(l.n)}</span><small>${wlNum(l)}</small></button>`).join("")}</div>`+B("new","New list",' class="nw"')+`<hr>`+B("ren","Rename")+B("copy","Make a copy")+B("clear","Remove all coins",WL.length?"":" disabled")+B("del","Delete this list",one?' disabled title="You need at least one list"':"")}
+ p.classList.toggle("on",!!on);b.setAttribute("aria-expanded",on?"true":"false")}
+// the menu of one coin in the list: right click with the mouse, hold with a finger
+function wlRow(i,x,y){const it=WL[i],p=$("cm");if(!it||!it.sym)return;closePops();const O=WLS.L.filter(l=>l.id!=WLS.a),pk=(t,m)=>O.map(l=>`<button data-wlr="${m}" data-i="${i}" data-id="${esc(l.id)}">${t} ${esc(l.n)}</button>`).join("");let m=$("wrm");if(!m){m=document.createElement("div");m.id="wrm";m.setAttribute("role","menu");document.body.appendChild(m);m.addEventListener("click",e=>{const b=e.target.closest("[data-wlr]");if(!b)return;const j=+b.dataset.i,k=b.dataset.wlr;m.classList.remove("on");if(WL[j]!==m._x)return;if(k=="tab")tabOpen(WL[j].src,WL[j].sym);else if(k=="x"){WL.splice(j,1);saveWL();rpWl();wlLiveSync()}else if(k=="new"){const q=WL[j],l=wlNew("",[{src:q.src,sym:q.sym}]);if(l)wlSecBox(true,"ren")}else wlSend(j,b.dataset.id,k=="mv")})}
+ m._x=it;m.innerHTML=`<p>${esc(nm(it.sym))}</p><button data-wlr="tab" data-i="${i}">Open in a new tab</button>${pk("Move to","mv")}${pk("Copy to","cp")}<button data-wlr="new" data-i="${i}">Copy to a new list</button><button data-wlr="x" data-i="${i}">Remove from this list</button>`;m.classList.add("on");const r=m.getBoundingClientRect();m.style.left=Math.max(6,Math.min(x,innerWidth-r.width-6))+"px";m.style.top=Math.max(6,Math.min(y,innerHeight-r.height-6))+"px"}
+function wlRowInit(L){let t=0,h=0;const row=e=>{const r=e.target.closest(".wl");return r&&r.dataset.wls!=null?+r.dataset.wls:-1};
+ L.addEventListener("contextmenu",e=>{const i=row(e);if(i<0)return;e.preventDefault();clearTimeout(t);if(!h)wlRow(i,e.clientX,e.clientY)});
+ L.addEventListener("touchstart",e=>{h=0;clearTimeout(t);const i=row(e);if(i<0||e.touches.length>1||e.target.closest(".wg,button"))return;const q=e.touches[0],x=q.clientX,y=q.clientY;t=setTimeout(()=>{h=1;wlRow(i,x,y)},520)},{passive:true});
+ for(const n of["touchmove","touchcancel"])L.addEventListener(n,()=>clearTimeout(t),{passive:true});L.addEventListener("touchend",e=>{clearTimeout(t);if(h){e.preventDefault();setTimeout(()=>{h=0},60)}})}
+document.addEventListener("pointerdown",e=>{const m=$("wrm");if(m&&m.classList.contains("on")&&!e.target.closest("#wrm"))m.classList.remove("on");const p=$("wtl");if(p&&p.classList.contains("on")&&!e.target.closest("#wtl,#wtn"))wlLists(false)},true);
+document.addEventListener("keydown",e=>{const m=$("wrm");if(e.key=="Escape"&&m&&m.classList.contains("on")){m.classList.remove("on");e.stopPropagation()}},true);
+function wlMenu(on){const p=$("wtp"),m=$("wtm");if(!p||!m)return;if(on)wlLists(false);if(on)p.innerHTML=`<button type="button" role="menuitem" data-wla="cur">Add ${esc(nm(sel.sym))} (this chart)</button><button type="button" role="menuitem" data-wla="secq">Add section</button><p>Ready lists (stocks and commodities)</p>${Object.keys(TRF.PACK).map(k=>`<button type="button" role="menuitem" data-wla="pk" data-pk="${k}">${TRF.PACK[k][0]}</button>`).join("")}<p>Drag a coin up or down to move it.</p>`;p.classList.toggle("on",!!on);m.setAttribute("aria-expanded",on?"true":"false")}
 // a ready list: a heading and its names, only those that Binance really has and that are not in the list yet
 async function wlPack(k){const P=TRF.PACK[k];if(!P)return;await TRF.load("fut");const have=P[1].filter(b=>TRF.of("fut",b+"USDT")),add=have.filter(b=>!wlHas("fut",b+"USDT")),n=WL.filter(x=>x.sym).length;
  if(!have.length){toast("The list of Binance could not be loaded. Try again in a minute.");return}if(!add.length){toast(P[0]+": all of them are already in your list.");return}
  if(n+add.length>60){toast("You can keep up to 60 coins. There is room for "+Math.max(0,60-n)+" more.");return}
  const at=WL.findIndex(x=>x.h==P[0]),it=add.map(b=>({src:"fut",sym:b+"USDT"}));if(at<0)WL.push({h:P[0]},...it);else WL.splice(at+1,0,...it);
  saveWL();rpWl();wlFetch();wlLiveSync();toast(P[0]+": "+add.length+" added.");const l=$("wll")&&[...$("wll").children][at<0?WL.length-it.length-1:at];if(l)l.scrollIntoView({block:"nearest"})}
-function wlSecBox(on){const b=$("wsb");if(!b)return;b.style.display=on?"":"none";$("wla").value="";if(on)$("wla").focus()}
-function wlAddSec(){const v=($("wla").value||"").trim();if(!v){wlSecBox(false);return}WL.push({h:v.slice(0,24)});saveWL();wlSecBox(false);rpWl();const l=$("wll").lastElementChild;if(l)l.scrollIntoView({block:"nearest"})}
+// one line to type in: the name of a section, of a new list, or a new name for this list
+let WBX="";function wlSecBox(on,k){const b=$("wsb");if(!b)return;WBX=on?k||"":"";b.style.display=on?"":"none";const i=$("wla"),l=wlCur();i.placeholder=WBX=="new"?"Name of the new list":WBX=="ren"?"New name":"Section name";i.setAttribute("aria-label",i.placeholder);i.maxLength=WBX?30:24;b.querySelector("button").textContent=WBX=="ren"?"Save":WBX=="new"?"Create":"Add";i.value=WBX=="ren"&&l?l.n:"";if(on){$("rpc").scrollTop=0;i.focus();if(i.value)i.select()}}
+function wlAddSec(){const v=($("wla").value||"").trim(),k=WBX;if(k){wlSecBox(false);if(k=="new")wlNew(v);else if(v)wlRen(v);return}if(!v){wlSecBox(false);return}WL.push({h:v.slice(0,24)});saveWL();wlSecBox(false);rpWl();const l=$("wll").lastElementChild;if(l)l.scrollIntoView({block:"nearest"})}
 document.addEventListener("pointerdown",e=>{const p=$("wtp");if(p&&p.classList.contains("on")&&!e.target.closest("#wtp,#wtm"))wlMenu(false)},true);
 // objects: drawings and indicators on this chart
 function rpOb(){const c=$("rpc"),dr=DR.items().reverse(),ind=IND.list();let h="";
@@ -357,7 +386,14 @@ function panelClick(e){
  const b=e.target.closest("button,.wl,.ob");if(!b)return;const d=b.dataset;
  if(d.rt){RPS.tab=d.rt;SV("c.rps",RPS);rpShow();return}
  if(d.wla=="menu"){wlMenu(!$("wtp").classList.contains("on"));return}
- if(d.wla)wlMenu(false);
+ if(d.wla=="lists"){wlLists(!$("wtl").classList.contains("on"));return}
+ if((d.wla=="del"||d.wla=="clear")&&!b.classList.contains("sure")){b.classList.add("sure");b.textContent=d.wla=="del"?"Press again to delete it":"Press again to empty it";return}
+ if(d.wla){wlMenu(false);wlLists(false)}
+ if(d.wla=="go"){wlGo(d.id);return}
+ if(d.wla=="new"||d.wla=="ren"){wlSecBox(true,d.wla);return}
+ if(d.wla=="copy"){const l=wlCur();if(wlNew(l.n+" copy",WL))wlSecBox(true,"ren");return}
+ if(d.wla=="clear"){WL=[];saveWL();rpWl();wlLiveSync();return}
+ if(d.wla=="del"){wlDel();return}
  if(d.wla=="find"){EX.openSearch("",true);return}
  if(d.wla=="cur"){wlAddCur();return}
  if(d.wla=="pk"){wlMenu(false);wlPack(d.pk);return}
@@ -644,7 +680,7 @@ function inInput(e){const i=e.target,id=INID,d=id&&IND.list().find(x=>x.id==id);
 
 // ================= start =================
 function moreInit(){
- WL=ST("c.wl",null);WL=(Array.isArray(WL)?WL:DEFWL.map(s=>({src:"spot",sym:s}))).filter(x=>x&&(typeof x.h=="string"||(SRCOK(x.src)&&(x.src=="idx"?IDX.has(x.sym):okSym(x.sym))))).slice(0,80);
+ wlsInit();
  CP=ST("c.cmp",[]);CP=(Array.isArray(CP)?CP:[]).filter(x=>x&&SRCOK(x.src)&&x.src!="idx"&&okSym(x.sym)).slice(0,3);
  $("tools").addEventListener("click",e=>{const a=e.target.closest(".tga");if(a){e.stopPropagation();flyOpen(a.dataset.fly,a.parentNode)}});
  $("fly").addEventListener("click",e=>{const st=e.target.closest("[data-fav]");if(st){e.stopPropagation();e.preventDefault();fvStarClick(st);return}
@@ -665,7 +701,7 @@ function moreInit(){
  $("mbx").addEventListener("input",e=>{if(!MDL)return;const t=e.target;if(MDL.k=="st"){if(t.type=="color"||t.type=="number")stInput(e)}else if(MDL.k=="in"){if(t.type=="color"||t.type=="range")inInput(e)}else if(t.type=="color"||t.type=="range")dsInput(e)});
  $("mbx").addEventListener("keydown",e=>{if(e.key=="Escape"){e.stopPropagation();mdlClose()}else if(e.target.tagName=="INPUT")e.stopPropagation()});
  $("rp").addEventListener("click",panelClick);
- $("rp").addEventListener("keydown",e=>{if(undoKey(e))return;e.stopPropagation();if(e.target.id=="wla"){if(e.key=="Enter")wlAddSec();else if(e.key=="Escape")wlSecBox(false)}else if(e.key=="Escape")wlMenu(false)});
+ $("rp").addEventListener("keydown",e=>{if(undoKey(e))return;e.stopPropagation();if(e.target.id=="wla"){if(e.key=="Enter")wlAddSec();else if(e.key=="Escape")wlSecBox(false)}else if(e.key=="Escape"){wlMenu(false);wlLists(false)}});
  $("cmp").addEventListener("click",cmpClick);$("cmp").addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Enter"&&e.target.id=="cmi")$("cma").click()});
  $("rpb").addEventListener("click",REP.click);$("rpb").addEventListener("change",REP.change);$("rpb").addEventListener("keydown",e=>{if(e.target.tagName=="INPUT")e.stopPropagation()});REP.init();
  $("rg").style.display=UI.rg?"":"none";rpShow();
@@ -732,5 +768,5 @@ const CPK=(()=>{
  document.addEventListener("keydown",e=>{if(e.key=="Escape"&&S&&EL&&EL.classList.contains("on")){close();e.preventDefault();e.stopPropagation()}},true);
  addEventListener("resize",close);
  return{open,list,close,pal:PALC,isOpen:()=>!!(EL&&EL.classList.contains("on"))}})();
-Object.assign(window,{RPS,wlOpenOf,rpShow,wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpSet,cmpReload,cmpMore,cmpText,rpPlace,rpMoved:()=>!!RPP,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+Object.assign(window,{WLX:{w:()=>WL,s:()=>WLS,go:wlGo,mk:wlNew,put:a=>{WL=wlClean(a);saveWL();rpWl()}},RPS,wlOpenOf,rpShow,wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpSet,cmpReload,cmpMore,cmpText,rpPlace,rpMoved:()=>!!RPP,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
 })();

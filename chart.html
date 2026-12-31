@@ -295,14 +295,18 @@ html.wdg,html.wdg *{cursor:grabbing!important;user-select:none!important}
 .wa{display:flex;gap:6px;padding:6px 10px}.wa input{flex:1;text-transform:uppercase}
 .wn{padding:8px 12px;color:var(--mut);font-size:12px}
 .wt{position:sticky;top:-4px;z-index:7;display:flex;align-items:center;gap:2px;padding:4px 8px 4px 14px;margin-top:-4px;background:var(--pn);border-bottom:1px solid var(--line);color:var(--mut);font-size:12px}
-.wt span{flex:1}.wt>button{width:28px;height:26px;display:grid;place-items:center;background:none;border:0;border-radius:7px;color:var(--mut);cursor:pointer;padding:0}
+#wtn{flex:0 1 auto!important;min-width:0;width:auto!important;display:flex!important;align-items:center;gap:3px;padding:0 6px!important;margin-left:-6px;color:var(--tx)!important;font:600 13px/1 system-ui;font-family:inherit}#wtn b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#wtn svg{flex:none;width:16px;height:16px;opacity:.7}.wt .wtf{flex:1}.wt>button{width:28px;height:26px;display:grid;place-items:center;background:none;border:0;border-radius:7px;color:var(--mut);cursor:pointer;padding:0}
 .wt>button:hover,.wt>button[aria-expanded=true]{background:#ffffff14;color:var(--tx)}
 .wt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.500;stroke-linecap:round}.wt svg circle{fill:currentColor;stroke:none}
 #wtp{display:none;position:absolute;right:8px;top:100%;min-width:190px;padding:5px;background:var(--pn);border:1px solid var(--line2);border-radius:10px;box-shadow:var(--sh)}#wtp.on{display:block}
 #wtp button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:8px 10px;color:var(--tx);font-size:13px;cursor:pointer}#wtp button:hover{background:#ff8a2a1f}
 #wtp p{margin:4px 0 0;padding:7px 10px 4px;border-top:1px solid var(--line);font-size:11.500px;color:var(--mut)}
 #wsb input{text-transform:none}
-@media(max-width:760px){.wt{padding:4px 8px 4px 18px;font-size:13px}.wt>button{width:42px;height:38px}#wtp button{padding:12px;font-size:15px}}
+#wtl,#wrm{display:none;padding:5px;background:var(--pn);border:1px solid var(--line2);border-radius:10px;box-shadow:var(--sh)}#wtl{position:absolute;left:8px;top:100%;width:230px}#wrm{position:fixed;z-index:70;min-width:190px;max-width:270px;max-height:70vh;overflow-y:auto}#wtl.on,#wrm.on{display:block}
+#wtl button,#wrm button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:8px 10px;color:var(--tx);font-size:13px;font-family:inherit;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#wtl button:hover:not(:disabled),#wrm button:hover{background:#ff8a2a1f}#wtl button:disabled{opacity:.4;cursor:default}#wtl button.sure{color:var(--dn);font-weight:600}
+#wtl .wll{max-height:264px;overflow-y:auto}#wtl .wll button{display:flex;align-items:center;gap:10px}#wtl .wll span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}#wtl .wll small{color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}#wtl .wll .on{background:#ff8a2a24;color:#ffc08a;font-weight:600}
+#wtl .nw{color:#ffb36b;font-weight:600}#wtl hr{border:0;border-top:1px solid var(--line);margin:5px 0}#wrm p{margin:0;padding:6px 10px;font-size:12px;color:var(--mut)}
+@media(max-width:760px){.wt{padding:4px 8px 4px 18px;font-size:13px}.wt>button{width:42px;height:38px}#wtn{font-size:16px}#wtl{width:min(300px,84vw)}#wtp button,#wtl button,#wrm button{padding:12px;font-size:15px}#wrm{z-index:70}}
 .ob{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 10px;cursor:pointer;border-left:2px solid transparent}.ob:hover{background:#ffffff08}.ob.on{background:#ff8a2a14;border-left-color:var(--ac)}.ob.off .n{opacity:.45}
 .ob .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ob i{width:10px;height:10px;border-radius:50%;flex:none}
@@ -588,6 +592,22 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 }
 /* the buttons one above the other at the left side (the design Adeel chose, 31 Dec 2026) */
 #phf .fb{left:calc(10px + env(safe-area-inset-left));bottom:44px;flex-direction:column;gap:9px}#phf .fb button{border-radius:50%;background:#16204aee;box-shadow:0 6px 18px #0008}#phf .fb [data-f=off]{background:#ff8a2a;color:#1d0e00}#phf .fb [data-f=tf]{color:#ffb36b}#phf .fb [data-f=draw].on{background:#ffb36b;color:#1d0e00}
+/* ---- the named tabs above the chart: see chart-ws.js ---- */
+#wsr{display:flex;align-items:stretch;flex:none;height:34px;background:#0a1023;border-bottom:1px solid var(--line);font-size:13px;user-select:none}body.pane #wsr,body.zen #wsr{display:none}
+#wsr svg,#wsp svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round;display:block}
+#wsr .wsi{display:grid;place-items:center;width:38px;flex:none;color:#ffb36b}#wsr .wsl{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none}#wsr .wsl::-webkit-scrollbar{display:none}
+#wsr .wst{display:flex;align-items:center;flex:none;gap:2px;padding:0 16px;color:#8f9cc4;cursor:pointer;border-right:1px solid #ffffff0d;position:relative;white-space:nowrap}#wsr .wst:first-child{border-left:1px solid #ffffff0d}#wsr .wst:hover{color:var(--tx);background:#ffffff08}
+#wsr .wst.on{color:#fff;background:#1b2650;padding:0 6px 0 16px;font-weight:600}#wsr .wst.on::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#ff8a2a}#wsr .wst>span{max-width:190px;overflow:hidden;text-overflow:ellipsis;margin-right:4px}#wsr .wst:not(.on)>span{margin:0}
+#wsr button{border:0;background:none;color:inherit;cursor:pointer;padding:0;display:grid;place-items:center;width:22px;height:22px;border-radius:6px;opacity:.65}#wsr button:hover{background:#ffffff1c;opacity:1}#wsr .wsa{width:30px;height:26px;margin:4px 6px;flex:none;opacity:1;color:#a9b5d6}
+#wsr input{font:600 13px/1 system-ui;font-family:inherit;color:#fff;background:#0a1023;border:1px solid #ff8a2a;border-radius:6px;padding:4px 6px;outline:0;width:auto;margin-right:4px}#wsr .wst:focus-visible{outline:2px solid #ff8a2a;outline-offset:-2px}
+#wsp{position:fixed;right:auto;width:286px;padding:6px;z-index:60;max-height:min(560px,calc(100vh - 90px))}#wsp h5{margin:6px 10px 6px;font-size:14px}#wsp h6{margin:8px 10px 4px;padding-top:9px;border-top:1px solid var(--line);font-size:12px;font-weight:500;color:var(--mut)}
+#wsp button{position:relative;display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:8px 10px;color:var(--tx);font-family:inherit;cursor:pointer}#wsp button:hover{background:#ff8a2a1f}#wsp button b{display:block;font-size:13px;font-weight:550}#wsp button small{display:block;margin-top:2px;font-size:12px;line-height:1.35;color:var(--mut)}#wsp button.on{background:#ff8a2a24}
+#wsp [data-w=own]{padding-right:54px}#wsp .sw{position:absolute;right:10px;top:12px;width:32px;height:18px;border-radius:9px;background:#33406f;transition:background .15s}#wsp .sw::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}#wsp [aria-checked=true] .sw{background:#ff8a2a}#wsp [aria-checked=true] .sw::after{transform:translateX(14px)}
+@media(min-width:761px) and (max-width:1440px),(min-width:761px) and (max-height:720px){html:not(.big) #wsr{height:30px}html:not(.big) #wsr .wsa{height:22px}}
+@media (max-width:760px),(max-height:500px) and (max-width:1000px) and (orientation:landscape) and (pointer:coarse){
+ #wsr{height:40px;font-size:14.500px}#wsr.one{display:none}#wsr button{width:32px;height:34px}#wsr .wsi{display:none}#wsr .wsl{flex:1}#wsr .wsa{width:44px;height:34px;margin:3px 4px}html.phr #wsr{display:none}#wsr input{font-size:16px}
+ #wsp button{padding:12px 10px}#wsp button b{font-size:16px}#wsp button small{font-size:13.500px}#wsp h5{font-size:18px}#wsp h6{font-size:13.500px}#wsp .sw{top:18px}
+}
 </style>
 </head>
 <body>
@@ -690,6 +710,7 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 <script>@@ALERT@@</script>
 <script>@@REP@@</script>
 <script>@@MORE@@</script>
+<script>@@WSP@@</script>
 <script>@@OBK@@</script>
 <script>@@IDX@@</script>
 <script>@@TRF@@</script>
@@ -777,9 +798,9 @@ async function load(back){
   if(e&&e.st==400){MS.msg=EX.srcName(sel.src)+" has no coin called "+sel.sym+(e.api&&e.message?" ("+e.message+")":"")+". Search for another coin.";setLive("","not found");paint();return}
   const bl=sel.src=="spot"?banLeft():0;MS.msg="Could not reach "+EX.srcName(sel.src)+" ("+(e&&e.message||e)+"). "+(bl>0?"Trying again at about "+hhmm(Date.now()+bl)+".":"Retrying in 15 seconds…");setLive("","offline");paint();clearTimeout(load.t);load.t=setTimeout(()=>{if(id===loadId)load()},Math.max(15000,bl>0?bl+1500:0))}}
 // when you move to the left edge, older candles are loaded (1000 at a time)
-function needOld(){return K.length&&!MS.rpOn&&!oldBusy&&!oldDone&&rawK().length<(RW?12000:30000)&&V.vr-V.n<8&&!MS.msg&&Date.now()>oldNext}
-async function loadOlder(){oldBusy=1;const id=loadId;
- try{const a=sel.src=="idx"?await IDX.older(sel.sym,sel.tf):await getK(sel.src,sel.sym,sel.tf,1000,rawK()[0].t-1);if(id!==loadId)return;const R=rawK(),f=a.filter(k=>k.t<R[0].t);if(!f.length)oldDone=true;else{const n=K.length;setK(f.concat(R));V.vr+=K.length-n;cmpMore()}}
+function needOld(){return K.length&&(!MS.rpOn||REP.canOld())&&!oldBusy&&!oldDone&&rawK().length<(RW?12000:30000)&&V.vr-V.n<8&&!MS.msg&&Date.now()>oldNext}
+async function loadOlder(){oldBusy=1;const id=loadId,t0=rawK()[0].t;
+ try{const a=sel.src=="idx"?await IDX.older(sel.sym,sel.tf):await getK(sel.src,sel.sym,sel.tf,1000,t0-1);if(id!==loadId||!rawK().length||rawK()[0].t!==t0)return;const R=rawK(),f=a.filter(k=>k.t<R[0].t);if(!f.length)oldDone=true;else if(MS.rpOn){REP.older(f);cmpMore()}else{const n=K.length;setK(f.concat(R));V.vr+=K.length-n;cmpMore()}}
  catch(e){oldNext=Date.now()+10000}
  finally{oldBusy=0;if(id===loadId)paint()}}
 let idxStop=null,exStop=null,fxT=0,lpAt=0,lpP=0;
@@ -895,7 +916,7 @@ function layAct(f,o){const l=layCur();if(!l||DR.st().busy||!f._on||MS.rp=="pick"
  pend=null;sel.src=t.src=B.src;sel.sym=t.sym=B.sym;sel.tf=t.tf=B.tf;MS.x=null;MS.ext=null;hov=-1;
  $("cw").style.gridArea=LT[l.t].a[j];f.style.gridArea=LT[l.t].a[a];P.set(A);size();load(true);saveSel();if(o&&o.sel)DR.select(o.sel);try{window.focus()}catch(e){}return true}
 let layDT=0;function layDrw(){if(layDT||!gw||!gw._m)return;layDT=setTimeout(()=>{layDT=0;const k=dkey();layEach(P=>P.drw(k))},120)}
-let layST=0;window.onSV=k=>{HIST.set(k);if(!gw||!gw._m||!/^c\.(ap|ui|ind|pine)$/.test(k)||layST)return;layST=setTimeout(()=>{layST=0;layEach(P=>P.style())},80)};
+let layST=0;window.onSV=k=>{HIST.set(k);WSP.touch(k);if(!gw||!gw._m||!/^c\.(ap|ui|ind|pine)$/.test(k)||layST)return;layST=setTimeout(()=>{layST=0;layEach(P=>P.style())},80)};
 // the crosshair of the chart under the pointer is shown on the others too, at the same moment in time
 let layXo=false;function layXh(){if(!PANE&&!(gw&&gw._m))return;const on=K.length&&MS.x!=null&&MS.x<G.pw&&MS.y<G.ph;if(!on&&!layXo)return;layXo=!!on;
  const o=on?{t:i2t(Math.max(0,idxAt(MS.x))),p:MS.y<G.pp?py(MS.y):null,k:sel.src+sel.sym}:null;try{PANE?parent.LAYH.xh(window.frameElement,o):layXs(null,o)}catch(e){}}
@@ -1356,7 +1377,7 @@ function awSay(){const o=AW;if(!o||!$("aw_say"))return;if(o.k=="ind"||o.k=="mv")
 function awDraw(){const o=AW,X=o.k=="ind"||o.k=="mv",z=(o.k=="px"||o.k=="ind"&&o.vs==="")&&(o.m=="in"||o.m=="out");if(o.k=="mv"&&o.tr=="close")o.tr="bar";const t=AL.TRG.find(x=>x[0]==o.tr),IL=o.k=="ind"?IND.alLines(o.iv):[],av=AV.get(),S=AL.S(),op=(L,v)=>L.map(x=>`<option value="${esc(x[0])}" ${x[0]==v?"selected":""}>${esc(x[1])}</option>`).join("");
  $("mbx").innerHTML=`<div class="mh"><b>${o.ed?"Change alert":"Create alert"} on ${alSym(o)}</b><button class="chip" data-aw="x">Close</button></div><div class="bd">
 <label for="aw_src">Condition</label><div class="f"><select id="aw_src" aria-label="What to watch">${op(awSrc(),o.k=="px"||o.k=="mv"?o.k:o.k=="ind"?o.iq||"i:":o.did)}</select>${IL.length>1?`<select id="aw_ln" aria-label="Which line">${op(IL.map(l=>[l[0],l[1]]),o.ln)}</select>`:""}<select id="aw_m" aria-label="What it does">${op(AL.MODES[o.k].filter(m=>o.k!="ind"||o.vs===""||m[0]!="in"&&m[0]!="out"),o.m)}</select>${o.k=="ind"?`<select id="aw_vs" aria-label="Compared with">${op([["","A number"]].concat(IND.T[o.iv.t].sub?[]:[["p","The price"]],IL.filter(l=>l[0]!==o.ln).map(l=>[l[0],l[1]])),o.vs)}</select>${o.vs===""?`<input id="aw_v1" inputmode="text" autocomplete="off" aria-label="Number" value="${o.v1}">${z?`<input id="aw_v2" autocomplete="off" aria-label="Second number" value="${o.v2}">`:""}`:""}`:o.k=="mv"?`<input id="aw_pc" inputmode="decimal" autocomplete="off" aria-label="Percent" value="${o.pc}"><select id="aw_wn" aria-label="In how much time">${op(AL.WN.map(w=>[w[0],"in "+w[1]]),o.wn)}</select>`:""}${o.k=="px"?`<input id="aw_p" inputmode="decimal" autocomplete="off" aria-label="Price" placeholder="Price" value="${p1(o.pv)}">${z?`<input id="aw_p2" inputmode="decimal" autocomplete="off" aria-label="Second price" placeholder="Second price" value="${p1(o.pv2)}">`:""}`:""}</div>
-${X?`<label for="aw_wl">Coins</label><div class="f"><select id="aw_wl"><option value="0">Only ${esc(nm(o.sym))}</option><option value="1" ${o.wl?"selected":""}>Every coin of my watchlist</option></select>${o.wl?`<span class="h">Each coin is watched on its own. Coins you add to the watchlist later are watched too.</span>`:""}</div>`:""}
+${X?`<label for="aw_wl">Coins</label><div class="f"><select id="aw_wl"><option value="0">Only ${esc(nm(o.sym))}</option><option value="1" ${o.wl?"selected":""}>Every coin of the open watchlist</option></select>${o.wl?`<span class="h">Each coin is watched on its own. Coins you add to the watchlist later are watched too.</span>`:""}</div>`:""}
 <label>Trigger</label><div class="f"><div class="tr">${AL.TRG.filter(x=>o.k!="mv"||x[0]!="close").map(x=>`<button class="chip ${x[0]==o.tr?"on":""}" data-tr="${x[0]}">${x[1]}</button>`).join("")}</div>${o.tr=="bar"||o.tr=="close"||o.k=="ind"?`<select id="aw_tf" aria-label="Candle">${op(AL.TFA().filter(f=>EX.tfOk(o.src,f)).map(f=>[f,TFN[f]+" candle"]),o.tf)}</select>`:""}<span class="h">${o.wl&&o.tr=="once"?"Fires one time for each coin.":t[2]}</span></div>
 <label for="aw_ex">Ends</label><div class="f"><select id="aw_ex">${op(awEx,o.exk)}</select>${o.exk=="d"?`<input type="datetime-local" id="aw_dt" aria-label="End date" value="${lcl(o.ex||Date.now()+864e5)}">`:""}</div>
 <hr><label for="aw_nm">Name</label><div class="f"><input id="aw_nm" maxlength="60" autocomplete="off" placeholder="Optional, for example: Breakout" value="${esc(o.nm)}"></div>
@@ -1495,7 +1516,7 @@ async function shotDo(how){closePops();if(!K.length){toast("There is no chart to
 $("sm").addEventListener("click",e=>{const b=e.target.closest("[data-sh]");if(b)shotDo(b.dataset.sh)});
 cv.addEventListener("pointerdown",closePops,true);
 // ---------- start ----------
-tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&&!PANE)AL.start();OBK.init();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();vwInit();load();layInit();HIST.init();
+tgBuild();apBuild();ipBuild();alBadge();if(AL.armed()&&!PANE)AL.start();OBK.init();moreInit();if(!PANE)rpFav();ui();tabDraw();tabSave();drUI();apApply();size();vwInit();load();layInit();HIST.init();WSP.init();
 // opened from the Setups page in a tab of its own: the lines of that pattern are waiting in the browser storage
 if(!PANE)try{if(parent!==window&&parent.TLU===sel.sym){parent.TLU=null;const o=(JSON.parse(localStorage["su.open"]||"[]")).filter(x=>x.sym==sel.sym&&x.tf==sel.tf&&Date.now()-x.at<36e5).pop();if(o&&Array.isArray(o.dr))DR.addSetup(o.dr)}}catch(e){console.error(e)}
 if(sel.src!="idx"&&!PANE)EX.list(sel.src).catch(()=>{});
