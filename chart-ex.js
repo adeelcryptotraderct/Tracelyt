@@ -102,18 +102,33 @@ async function fxRates(g,a,b){const S=300*g,jobs=[],M=RT[g]||(RT[g]=new Map());
  await Promise.all(jobs);
  if(g==300&&M.size){const t=Math.max(...M.keys());if(t*1e3>Date.now()-36e5){fxR=M.get(t);SV("c.fxr",fxR)}}}
 function fxRate(g,t){const M=RT[g];let x=Math.floor(t/1e3/g)*g;if(M)for(let i=0;i<48;i++,x-=g)if(M.has(x))return M.get(x);return fxR}
+// Gold before the contract of Binance (11 December 2025): the price of PAXG, a token backed by one ounce of gold, on Binance Spot since 28 August 2020.
+// Checked against the index hour by hour for a year (mostly within 0.6%) and against the monthly gold price of the World Bank since 2020 (within 1.4%).
+// Its thin moments make long wicks that gold never had, so a wick ends 0.8% from the body. In the last 20 days it is led to the index, so there is no jump.
+const XG0=Date.UTC(2025,11,10,22),XGA=Date.UTC(2020,7,28,12),XGH=["https://api.binance.com/api/v3","https://data-api.binance.vision/api/v3"];
+const xgk=async(iv,n,a,b)=>{const q="/klines?symbol=PAXGUSDT&interval="+iv+"&limit="+n+(a?"&startTime="+a:"")+"&endTime="+b;let j;try{j=await jf(XGH[0]+q)}catch(e){j=await jf(XGH[1]+q)}if(!Array.isArray(j))throw apiErr(j&&j.msg);
+ return j.map(x=>{const t=+x[0],f=1-.00395*Math.max(0,1-(XG0-t)/(20*DY)),o=x[1]*f,c=x[4]*f;return[t,o,Math.min(x[2]*f,Math.max(o,c)*1.008),Math.max(x[3]*f,Math.min(o,c)*.992),c]})};
+let XGD=null;   // the days before XG0, built once and kept in the browser
+function xgDays(){return XGD||(XGD=(async()=>{try{const j=JSON.parse(localStorage["c.xgd"]||"0");if(j&&j.v==1&&j.d.length>1200)return j.d}catch(e){}
+ const S=[];for(let t=Date.UTC(2020,7,28);t<XG0;t+=72e8)S.push(t);const A=(await Promise.all(S.map(t=>xgk("2h",1000,t,Math.min(XG0,t+72e8)-1)))).flat().sort((a,b)=>a[0]-b[0]),D=[];
+ for(const x of A){if(x[0]<XGA)continue;const t=fxShut(x[0])?x[0]+HR:x[0];if(fxShut(t))continue;const d=fxDay(t)+DY/2,l=D[D.length-1];if(l&&l[0]==d){l[2]=Math.max(l[2],x[2]);l[3]=Math.min(l[3],x[3]);l[4]=x[4]}else D.push([d,...x.slice(1)])}
+ for(const k of D)for(let i=1;i<5;i++)k[i]=Math.round(k[i]*100)/100;try{localStorage["c.xgd"]=JSON.stringify({v:1,d:D})}catch(e){}return D})().catch(e=>{XGD=null;throw e}))}
 const FXTF={"2h":1,"4h":1,"6h":1,"8h":1,"12h":1,"1d":1,"1w":1,"1M":1};
 AD["fx:spot"]={tfm:{"1m":"1m","3m":"3m","5m":"5m","15m":"15m","30m":"30m","1h":"1h","2h":"1h","4h":"1h","6h":"1h","8h":"1h","12h":"1h","1d":"1h","1w":"1h","1M":"1h"},poll:2000,
  async k(sym,tf,limit,end){if(!FXS[sym])throw apiErr("unknown symbol");const iv=this.tfm[tf],ms=TFMS[iv],agg=!!FXTF[tf],g=agg?21600:ms>=9e5?3600:300;
   const rd=fxRd(sym);let e=end||Date.now();for(let i=0;i<900&&fxShut(e);i++)e-=9e5;if(e<(end||Date.now()))while(!fxShut(e+6e4))e+=6e4;   // closed now: go back to the last open moment, not through a whole weekend of empty minutes
-  if(!end||e<end)e+=ms;const out=[],need=agg?limit*TFMS[tf]/HR:limit;let to=e,more=true;
-  for(let i=0;i<9&&out.length<need;i++){const n=Math.min(1500,Math.max(limit<9?(agg?Math.min(1500,Math.ceil(need*1.6)+4):limit+2):1500,3)),a=await jf(FXH+"/indexPriceKlines?pair="+sym+"T&interval="+iv+"&limit="+n+"&endTime="+to);
-   if(!Array.isArray(a))throw apiErr(a&&a.msg);if(!a.length){more=false;break}for(let j=a.length-1;j>=0;j--)if(!fxShut(+a[j][0]))out.push(a[j]);to=+a[0][0]-1;if(a.length<n){more=false;break}if(limit<9)break}
-  if(!out.length)return[];out.reverse();await fxRates(g,+out[0][0],+out[out.length-1][0]);
+  if(!end||e<end)e+=ms;const out=[],need=agg?limit*TFMS[tf]/HR:limit;let to=e,more=true;const au=sym=="XAUUSD",dy=TFMS[tf]>=DY;let old=null;
+  for(let i=0;i<(dy?40:9)&&out.length<need&&!(au&&to<XG0);i++){const n=Math.min(1500,Math.max(limit<9?(agg?Math.min(1500,Math.ceil(need*1.6)+4):limit+2):1500,3)),a=await jf(FXH+"/indexPriceKlines?pair="+sym+"T&interval="+iv+"&limit="+n+"&endTime="+to);
+   if(!Array.isArray(a))throw apiErr(a&&a.msg);if(!a.length){more=false;break}for(let j=a.length-1;j>=0;j--)if(!fxShut(+a[j][0])&&!(au&&+a[j][0]<XG0))out.push(a[j]);to=+a[0][0]-1;if(au&&+a[0][0]<=XG0){to=XG0-1;break}if(a.length<n){more=false;break}if(limit<9)break}
+  if(au&&to<XG0&&(limit>8||!out.length)){more=false;
+   if(dy)old=(await xgDays().catch(e=>{if(!out.length)throw e;return[]})).filter(x=>x[0]<=to);
+   else{to=Math.min(to,XG0-1);for(let i=0;i<14&&out.length<need;i++){let a;try{a=await xgk(iv,1000,0,to)}catch(e){if(!out.length)throw e;more=true;break}if(!a.length)break;more=true;for(let j=a.length-1;j>=0;j--)if(!fxShut(a[j][0])&&a[j][0]>=XGA)out.push(a[j]);to=a[0][0]-1;if(a.length<1000||to<XGA){more=false;break}}}}
+  if(!out.length&&!(old&&old.length))return[];out.reverse();if(old){const L=old.map(x=>({t:x[0],o:x[1],h:x[2],l:x[3],c:x[4],bv:0,v:0}));old=L}
+  if(out.length)await fxRates(g,+out[0][0],+out[out.length-1][0]);
   const L=out.map(x=>{const t=+x[0],r=fxRate(g,t);return{t,o:rd(x[1]*r),h:rd(x[2]*r),l:rd(x[3]*r),c:rd(x[4]*r),bv:0,v:0}});
-  const last=L[L.length-1];if(!fxShut(Date.now())&&Date.now()-last.t<ms&&g!=300){await fxRates(300,Date.now()-6e5,Date.now());const q=fxR/fxRate(g,last.t);last.c=rd(last.c*q);last.h=Math.max(last.h,last.c);last.l=Math.min(last.l,last.c)}   // the newest candle gets the newest dollar price
+  const last=L[L.length-1];if(last&&!fxShut(Date.now())&&Date.now()-last.t<ms&&g!=300){await fxRates(300,Date.now()-6e5,Date.now());const q=fxR/fxRate(g,last.t);last.c=rd(last.c*q);last.h=Math.max(last.h,last.c);last.l=Math.min(last.l,last.c)}   // the newest candle gets the newest dollar price
   if(!agg)return fin(L,tf,limit);
-  const o=[];let b=null;for(const k of L){const t=fxBar(k.t,tf);if(!b||b.t!=t){b={t,o:k.o,h:k.h,l:k.l,c:k.c,bv:0,v:0};o.push(b)}else{b.h=Math.max(b.h,k.h);b.l=Math.min(b.l,k.l);b.c=k.c}}
+  const o=[];let b=null;for(const k of old?old.concat(L):L){const t=fxBar(k.t,tf);if(!b||b.t!=t){b={t,o:k.o,h:k.h,l:k.l,c:k.c,bv:0,v:0};o.push(b)}else{b.h=Math.max(b.h,k.h);b.l=Math.min(b.l,k.l);b.c=k.c}}
   if(more&&o.length>1)o.shift();   // the oldest one may have missed its first hours
   return fin(o,tf,limit)},
  async list(){return Promise.all(Object.keys(FXS).map(async s=>{const r={s,b:s.slice(0,3),q:"USD"};try{const a=await this.k(s,"1d",2),k=a[a.length-1];r.p=k.c;r.h=k.h;r.l=k.l;if(a.length>1)r.c=(k.c/a[a.length-2].c-1)*100}catch(e){}return r}))}};
@@ -292,7 +307,7 @@ function sdFind(S){if(tfTab(S.ty))return tfFind(S);
     const bqp=NB[src]&&NB[src][s]||split(s);if(sc>1&&bqp[0]==q)sc=1;if(t=="fut"){const g=TRF.of(src,s);if(g){if(sc==1)sc=.5;else if(sc>.5)sc=Math.min(sc,TRF.fit(src,s,S.q.replace(/\.P$/i,"")))}}if(sc==9)continue;
     m.push({src,sym:s,b:bqp[0],q:bqp[1],sc,ty:t=="fut"?1:0,qr:QR[bqp[1]]==null?20:QR[bqp[1]],xr:xi,l:s.length,ra:t=="fut"&&TRF.of(src,s)?TRF.rank(s):999})}}}
  m.sort((a,b)=>a.sc-b.sc||a.ty-b.ty||a.qr-b.qr||(a.ra||0)-(b.ra||0)||a.xr-b.xr||a.l-b.l);return m}
-function sdRow(r,i,hi){const idx=r.src=="idx",fut=!idx&&isFut(r.src),name=idx?IDX.name(r.sym):r.sym+(fut?".P":""),sub=idx?IDX.desc(r.sym):FXS[r.sym]&&exOf(r.src)=="fx"?FXS[r.sym]+" in US dollars · forex hours":TRF.desc(r.src,r.sym)||((r.b&&r.q)?r.b+" / "+r.q:r.sym)+" · "+(fut?"perpetual":"spot")+" crypto";
+function sdRow(r,i,hi){const idx=r.src=="idx",fut=!idx&&isFut(r.src),name=idx?IDX.name(r.sym):r.sym+(fut?".P":""),sub=idx?IDX.desc(r.sym):FXS[r.sym]&&exOf(r.src)=="fx"?FXS[r.sym]+" in US dollars · forex hours"+(r.sym=="XAUUSD"?" · before Dec 2025 from the gold token PAXG":""):TRF.desc(r.src,r.sym)||((r.b&&r.q)?r.b+" / "+r.q:r.sym)+" · "+(fut?"perpetual":"spot")+" crypto";
  return`<button type="button" class="sdr${i==hi?" hi":""}" data-sdi="${i}" role="option"><i class="ci" style="background:${hue(r.b||name)}">${esc(String(r.b||name).slice(0,2))}</i><span class="sm"><b>${esc(name)}</b><small>${esc(sub)}</small></span><span class="ex">${idx?"Tracelyt":esc(EXN[exOf(r.src)])}</span>${(wlHas(r.src,r.sym)?`<span class="sdp on" data-sda="${i}" role="button" title="In your list. Press to remove it" aria-label="Remove from your list">✓</span>`:`<span class="sdp" data-sda="${i}" role="button" title="Add to your list of favourites" aria-label="Add to your list">+</span>`)}</button>`}
 function sdDraw(keepScroll){const S=SDS,l=$("sdl");if(!l)return;const top=keepScroll?l.scrollTop:0,n=Math.min(S.res.length,S.n);
  l.innerHTML=n?S.res.slice(0,n).map((r,i)=>sdRow(r,i,S.hi)).join(""):`<div class="sdz">${S.ld||S.tl&&tfTab(S.ty)?"Loading the lists ...":"No symbol found. Check the name, or pick another exchange."}</div>`;l.scrollTop=top;
