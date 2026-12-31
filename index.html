@@ -594,6 +594,9 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
 @media(max-height:560px) and (min-width:561px){#kad .kat{display:none}#kad .kab{padding-top:18px}}
 #kad.calm,#kad.calm *{transition:none!important;animation:none!important}
 
+#kad.hd{visibility:hidden}
+@media(max-width:560px){#kad.f-tester{bottom:82px}}
+
 @media (prefers-reduced-motion:reduce){*:not(#home:not(.calm) *):not(#kad):not(#kad *),*:not(#home:not(.calm) *):not(#kad):not(#kad *)::before,*:not(#home:not(.calm) *):not(#kad):not(#kad *)::after{transition:none!important;animation:none!important}#intro{display:none}}
 </style>
 <script data-goatcounter="https://tracelyt.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -831,8 +834,9 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
   else if(b.dataset.ho){document.querySelector(B[b.dataset.ho]).click()}});
  // the small Klein Funding ad on the tool pages (31 Dec 2026). The rules of Adeel: once a day at most. Somebody who used Tracelyt before the ad existed sees it at once (o:1; a browser that is new here has nothing stored yet when this runs),
  // somebody who came for the first time on 31 Dec 2026 from 2 January, everybody after that only when they have opened Tracelyt on 3 days.
- // tl.ad = {d:[the first 3 days], o:1 for an old visitor, s:the day it was last shown}. If the browser cannot remember it, there is no ad, because then "once a day" could not be kept
- var AD=(function(){var K="tl.ad",sec=0,last=Date.now(),down=0,box=null,tick=0,left=0,over=0,
+ // It comes 3 minutes after the first tool was opened that day. The clock goes on in other tabs and over a refresh (t: when it started, h: last sign of life; a new visit after more than 30 minutes starts it again). It stays until the visitor closes it, also over a refresh of the same tab (sessionStorage tl.adx).
+ // tl.ad = {d:[the first 3 days], o:1 for an old visitor, s:the day it was last shown, t, h}. If the browser cannot remember it, there is no ad, because then "once a day" could not be kept
+ var AD=(function(){var K="tl.ad",X="tl.adx",WAIT=18e4,t0=0,td="",hb=0,last=Date.now(),down=0,box=null,tick=0,
   TX={en:["Klein Funding pays.","paid to traders","{o} OFF",["No consistency rule on Cleo","Payouts every day","Keep up to 90%"],"Claim {o} off","code {c} gets copied","Close ad","Ad"],
    rm:["Klein Funding pay karti hai.","traders ko mil chuke","{o} OFF",["Cleo par consistency rule nahi","Har roz payout","90% tak aap ka"],"{o} off hasil karein","code {c} copy ho jayega","Ad band karein","Ad"],
    ur:["Klein Funding ادائیگی کرتی ہے۔","ٹریڈرز کو مل چکے","{o} OFF",["Cleo پر consistency rule نہیں","ہر روز payout","\u206690%\u2069 تک آپ کا"],"{o} رعایت حاصل کریں","کوڈ {c} کاپی ہو جائے گا","اشتہار بند کریں","اشتہار"]};
@@ -847,17 +851,21 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
   function page(){var f=document.querySelector("iframe.fr.on:not(#f-radar)");return f&&!document.documentElement.classList.contains("hm")?f:null}
   function guide(){try{var d=page().contentDocument;return!!d.querySelector("#cc,dialog[open]")}catch(e){return false}}
   function busy(){return guide()||down||Date.now()-last<5000||document.documentElement.classList.contains("sbo")||!!document.querySelector("#hlp.on,#abt.on,#nws.on,#tut.on,#vdl.on,dialog[open]")}
-  function close(){if(!box)return;var b=box;box=null;clearInterval(tick);b.classList.remove("in");setTimeout(function(){b.remove()},450)}
-  function show(){if(box)close();var q=TX[L]||TX.en,a='<a href="https://kleinfunding.com/ref/6684" target="_blank" rel="sponsored noopener"',f=page();
+  function open(v){try{if(v)sessionStorage[X]=day();else if(v===0)sessionStorage.removeItem(X);return sessionStorage[X]===day()}catch(e){return false}}
+  function start(){var o=get(),n=Date.now(),t=day();if(td!==t){td=t;t0=o.t&&o.t<=n&&n-(o.h||0)<18e5&&new Date(o.t).toDateString()===new Date().toDateString()?o.t:n;hb=0}if(n-hb>15e3){hb=n;o.t=t0;o.h=n;put(o)}return n-t0>=WAIT}
+  function close(){open(0);if(!box)return;var b=box;box=null;clearInterval(tick);b.classList.remove("in");setTimeout(function(){b.remove()},450)}
+  function done(){var o=get();o.c=day();put(o)}
+  function show(q0){if(box)close();open(1);var q=TX[L]||TX.en,a='<a href="https://kleinfunding.com/ref/6684" target="_blank" rel="sponsored noopener"',f=page();
    box=document.createElement("aside");box.id="kad";box.dir=L=="ur"?"rtl":"ltr";box.lang=L=="en"?"en":"ur"+(L=="rm"?"-Latn":"");box.className=(f?f.id:"")+(L=="ur"?" ur":"")+(calm?" calm":"");box.setAttribute("aria-label",q[7]);
    var o="\u2066"+PFC.off+"\u2069";
    box.innerHTML='<div class="kaw">'+a+' class="kat" tabindex="-1" aria-hidden="true"><span class="kap"><span class="kak"><b dir="ltr">$0M</b><i>'+q[1]+'</i></span><span class="kas"><b dir="ltr">'+q[2].replace("{o}",PFC.off)+'</b></span><u></u></span></a><div class="kab"><h6>'+q[0]+'</h6><ul>'+q[3].map(function(x){return'<li>'+x+'</li>'}).join("")+'</ul>'+a+' class="kag">'+q[4].replace("{o}",o)+'<span>'+q[5].replace("{c}",'<b dir="ltr">'+PFC.code+'</b>')+'</span></a></div><small>'+q[7]+'</small></div><button type="button" class="kax" aria-label="'+q[6]+'"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>';
    document.body.appendChild(box);var me=box,n=me.querySelector(".kak b"),t0;
-   me.querySelector(".kax").onclick=function(){cnt("close");close()};[].forEach.call(me.querySelectorAll("a"),function(x){x.addEventListener("click",function(){cnt("click");try{navigator.clipboard.writeText(PFC.code)["catch"](function(){})}catch(e){}setTimeout(close,300)})});
-   me.addEventListener("pointerenter",function(){over=1});me.addEventListener("pointerleave",function(){over=0});over=0;
-   if(calm){n.textContent="$20M";me.classList.add("in","up")}else{void me.offsetWidth;me.classList.add("in");setTimeout(function(){me.classList.add("pr")},380);setTimeout(function(){me.classList.add("up");t0=performance.now();(function k(){var u=Math.min(1,(performance.now()-t0)/1100),w=1-Math.pow(1-u,4);n.textContent="$"+Math.round(20*w)+"M";if(u<1&&me.isConnected)requestAnimationFrame(k)})()},1300)}
-   left=30;tick=setInterval(function(){if(me!==box)return;if(!page())return close();if(document.hidden||over||me.contains(document.activeElement))return;if(--left<=0)close()},1000)}
-  function step(){if(document.hidden)return;mark();var f=page();if(!f)return;hook(window);try{hook(f.contentWindow)}catch(e){}if(box||!may())return;if(++sec<180||busy())return;var o=get();o.s=day();if(!put(o))return;sec=0;cnt("show");show()}
+   me.querySelector(".kax").onclick=function(){cnt("close");done();close()};[].forEach.call(me.querySelectorAll("a"),function(x){x.addEventListener("click",function(){cnt("click");done();try{navigator.clipboard.writeText(PFC.code)["catch"](function(){})}catch(e){}setTimeout(close,300)})});
+   
+   if(calm||q0){n.textContent="$20M";me.classList.add("in","up")}else{void me.offsetWidth;me.classList.add("in");setTimeout(function(){me.classList.add("pr")},380);setTimeout(function(){me.classList.add("up");t0=performance.now();(function k(){var u=Math.min(1,(performance.now()-t0)/1100),w=1-Math.pow(1-u,4);n.textContent="$"+Math.round(20*w)+"M";if(u<1&&me.isConnected)requestAnimationFrame(k)})()},1300)}
+   tick=setInterval(function(){if(me!==box)return;var p=page(),g=!p||guide();me.classList.toggle("hd",g);if(p&&!me.classList.contains(p.id)){me.className=me.className.replace(/\bf-\w+/,"").trim()+" "+p.id}},400)}
+  function step(){var f=page();if(!document.hidden)mark();if(!f)return;var due=may()&&start();if(document.hidden)return;hook(window);try{hook(f.contentWindow)}catch(e){}if(box)return;if(open()&&PFC.code){show(1);return}if(!due||busy())return;var o=get();o.s=day();if(!put(o))return;cnt("show");show()}
+  addEventListener("storage",function(e){if(e.key==K&&box&&get().c===day())close()});
   mark();setInterval(step,1000);return{show:show,close:close,may:may}})();
  window.HOME={ad:AD,tr:function(x){if(x){sy=H.scrollTop;trMove()}return ts.map(function(o){return[Math.ceil(o.y),o.x]})},train:function(){var n=0,y=-1,f=function(){trSize();if(!ts.length)return n++<20&&setTimeout(f,50);if(n&&Math.abs(H.scrollTop-y)>2)return;H.scrollTop=y=Math.ceil(ts[0].y);if(n++<8)setTimeout(f,60)};requestAnimationFrame(f)},draw:function(){try{var l=localStorage["tl.lang"];if(T[l])L=l}catch(e){}draw()}};
  if(TLS=="home"){var d=document.getElementById("ld");if(d)d.remove()}
