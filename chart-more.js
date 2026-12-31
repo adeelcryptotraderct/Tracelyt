@@ -27,7 +27,7 @@ function tgSync(tool){
  if(ch)SV("c.gt",GT);
  fvSync(tool)}
 // on a phone or tablet the small arrow of a group is too small for a finger: a tap on the button opens the whole list of the group, and a tap on the tool in use puts it away
-const touchUI=()=>innerWidth<=760||matchMedia("(hover:none) and (pointer:coarse)").matches;
+const touchUI=()=>PHW()||matchMedia("(hover:none) and (pointer:coarse)").matches;
 function tgClick(b){const g=TGROUPS.find(x=>x.id==b.dataset.g),t=DR.st().tool;
  if(touchUI()&&g&&(t=="cur"||!g.t.includes(t))&&g.t.length>1&&!(g.id=="cur"&&t!="cur")){flyOpen(g.id,b.parentNode);return}
  closePops();DR.tool(b.dataset.tool);toolHint()}
@@ -41,7 +41,7 @@ function flyOpen(gid,anchor){
  f.innerHTML=(g.h?"":`<div class="gh">${esc(g.n)}</div>`)+g.t.map(k=>(g.h&&g.h[k]?`<div class="gh">${esc(g.h[k])}</div>`:"")+`<button class="fli ${k==cur&&(k!="cur"||DR.cm()=="cross")||cur=="cur"&&(k=="dotc"&&DR.cm()=="dot"||k=="arrc"&&DR.cm()=="arrow")?"on":""}" data-ft="${k}" title="${esc(TINFO[k][0])}">${svgI(k)}<span>${esc(tName(k))}</span>${HK[k]?`<kbd>${HK[k]}</kbd>`:""}${fvStar(k)}</button>`).join("")+
   (g.t.includes("emoji")?`<div class="emo">${EMOJIS.map(e=>`<button data-emo="${e}" class="${e==DR.emo()?"on":""}" title="Use this emoji">${e}</button>`).join("")}</div>`:"");
  f.classList.add("on");f.scrollTop=0;
- const r=anchor.getBoundingClientRect(),w=f.offsetWidth,h=f.offsetHeight,phone=innerWidth<=760;
+ const r=anchor.getBoundingClientRect(),w=f.offsetWidth,h=f.offsetHeight,phone=PHW();
  if(phone){f.style.left="0px";f.style.top="auto"}   // a sheet at the bottom, see #fly in the phone styles
  else{f.style.left=(r.right+6)+"px";f.style.top=Math.max(8,Math.min(r.top,innerHeight-h-8))+"px"}}
 
@@ -51,7 +51,7 @@ let FV=ST("c.fav",null);FV=Array.isArray(FV)?FV.filter((k,i,a)=>typeof k=="strin
 let FVP=ST("c.fvp",null);if(!FVP||typeof FVP!="object"||!isFinite(FVP.x)||!isFinite(FVP.y))FVP=null;
 let FVZ=ST("c.fvpz",null);if(!FVZ||typeof FVZ!="object"||!isFinite(FVZ.x)||!isFinite(FVZ.y))FVZ=null;
 let ZEN=false;   // focus mode: only the chart and the favourites bar stay on the screen
-const fvOn=()=>{const v=ST("c.fvon","");return v?v=="on":innerWidth>760};
+const fvOn=()=>{const v=ST("c.fvon","");return v?v=="on":!PHW()};
 const fvStar=k=>k=="cur"?"":`<i class="fst ${FV.includes(k)?"on":""}" data-fav="${k}" role="button" aria-label="${FV.includes(k)?"Remove from":"Add to"} the favourites bar" title="${FV.includes(k)?"Remove from the favourites bar":"Add to the favourites bar"}">${FV.includes(k)?"★":"☆"}</i>`;
 function fvBuild(){
  const b=$("fvb");if(!b)return;
@@ -77,7 +77,7 @@ function zenSet(on){
  const z=$("zenb");if(z)z.classList.toggle("on",on);
  fvBuild();
  requestAnimationFrame(()=>{window.dispatchEvent(new Event("resize"));fvPlace()});
- if(on)toast("Focus mode. Press Esc to bring everything back.",3500)}
+ if(on&&!document.documentElement.classList.contains("pfs"))toast("Focus mode. Press Esc to bring everything back.",3500)}
 function fvBar(){SV("c.fvon",fvOn()?"off":"on");fvBuild()}
 function fvStarClick(el){
  const k=el.dataset.fav,i=FV.indexOf(k);
@@ -165,8 +165,8 @@ const DEFWL=["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","DOGEUSDT"];
 let WL=[];
 const saveWL=()=>SV("c.wl",WL);
 const WP={};   // last prices of the watchlist coins
-function rpToggle(){RPS.open=!RPS.open;if(innerWidth>760)SV("c.rps",RPS);rpShow()}
-function rpClose(){if(innerWidth<=760&&RPS.open){RPS.open=false;rpShow()}}   // phone only: the list covers the whole chart
+function rpToggle(){RPS.open=!RPS.open;if(!PHW())SV("c.rps",RPS);rpShow()}
+function rpClose(){if(PHW()&&RPS.open){RPS.open=false;rpShow()}}   // phone only: the list covers the whole chart
 // the list of favourite coins: the + in the search window and Alt+W use these
 const wlHas=(src,sym)=>WL.some(x=>x.src==src&&x.sym==sym);
 function wlToggle(src,sym){if(!src||!sym||(src=="idx"&&!IDX.has(sym)))return"";if(wlHas(src,sym)){WL=WL.filter(x=>!(x.src==src&&x.sym==sym));saveWL();if(RPS.open&&RPS.tab=="wl")rpWl();wlLiveSync();return"out"}
@@ -174,7 +174,7 @@ function wlToggle(src,sym){if(!src||!sym||(src=="idx"&&!IDX.has(sym)))return"";i
 function wlAddCur(){
  if(wlHas(sel.src,sel.sym)){toast(nm(sel.sym)+" is already in your list.");return}if(wlToggle(sel.src,sel.sym)=="in")toast(nm(sel.sym)+" added to your list.")}
 // on a phone the favourites list is the first thing you see when the page opens (a link to one coin goes straight to its chart)
-function rpFav(){if(innerWidth>760)return;let deep=false;try{deep=!!sessionStorage["c.deep"];sessionStorage.removeItem("c.deep")}catch(e){}if(deep)return;RPS.open=true;RPS.tab="wl";rpShow()}
+function rpFav(){if(!PHW())return;let deep=false;try{deep=!!sessionStorage["c.deep"];sessionStorage.removeItem("c.deep")}catch(e){}if(deep)return;RPS.open=true;RPS.tab="wl";rpShow()}
 function rpShow(){const p=$("rp");p.classList.toggle("on",!!RPS.open);$("rpt").classList.toggle("on",!!RPS.open);
  document.querySelectorAll("#rp [data-rt]").forEach(b=>b.classList.toggle("on",b.dataset.rt==RPS.tab));
  OBK.show();if(RPS.open){rpRender();if(RPS.tab=="wl")wlFetch();else if(RPS.tab=="dt")dtFetch()}
@@ -364,7 +364,7 @@ function panelClick(e){
  if(d.wla=="secq"){wlSecBox(true);return}
  if(d.wla=="sec"){wlAddSec();return}
  if(d.wlx!=null){e.stopPropagation();WL.splice(+d.wlx,1);saveWL();rpWl();wlLiveSync();return}
- if(d.wls!=null){const x=WL[+d.wls];if(x&&x.sym){if(innerWidth<=760){RPS.open=false;rpShow()}pickSym(x.src,x.sym)}return}
+ if(d.wls!=null){const x=WL[+d.wls];if(x&&x.sym){if(PHW()){RPS.open=false;rpShow()}pickSym(x.src,x.sym)}return}
  if(d.obh){e.stopPropagation();const x=DR.find(d.obh);if(x)DR.field(x.id,"hid",!x.hid);return}
  if(d.obl){e.stopPropagation();const x=DR.find(d.obl);if(x)DR.field(x.id,"lk",!x.lk);return}
  if(d.obx){e.stopPropagation();DR.del(d.obx);return}
@@ -425,7 +425,7 @@ function rpPlace(){
  const b=$("rpb"),w=$("cw");if(!b||!w||!b.classList.contains("on"))return;
  const W=Math.max(0,w.clientWidth-b.offsetWidth),H=Math.max(0,w.clientHeight-b.offsetHeight);let x,y;
  if(RPP){x=RPP.x*W;y=RPP.y*H}
- else{x=Math.min(W,Math.max(0,(w.clientWidth-(G.padR||72)-b.offsetWidth)/2));y=Math.max(0,H-(innerWidth<=760?34:78));   // the small zoom buttons are below it
+ else{x=Math.min(W,Math.max(0,(w.clientWidth-(G.padR||72)-b.offsetWidth)/2));y=Math.max(0,H-(PHW()?34:78));   // the small zoom buttons are below it
   const f=$("fvb");if(f&&f.classList.contains("on")&&f.offsetWidth){const l=f.offsetLeft,t=f.offsetTop;if(l<x+b.offsetWidth+6&&l+f.offsetWidth>x-6&&t<y+b.offsetHeight+6&&t+f.offsetHeight>y-6)y=t>=b.offsetHeight+8?t-b.offsetHeight-8:Math.min(H,t+f.offsetHeight+8)}}
  b.style.left=Math.round(x)+"px";b.style.top=Math.round(y)+"px"}
 function rpDragStart(e){
