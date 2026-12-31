@@ -258,6 +258,7 @@ tbody td.pos .num::before,tbody td.neg .num::before{font-size:8px;margin-right:5
 tbody td.pos .num::before{content:"\25B2"}
 tbody td.neg .num::before{content:"\25BC"}
 .hb{background:linear-gradient(90deg,hsl(var(--h,215) 70% 50%/.05),hsl(var(--h,215) 78% 56%/.34));border-radius:0 8px 8px 0}
+td.lo .num{color:var(--dn)}
 td.hc .num{background:linear-gradient(135deg,#2fd18b58,#16a36d30);box-shadow:inset 0 0 0 1px #2fd18b80;font-weight:700;border-radius:8px;padding:3px 9px}
 /* row actions sit right after the name (their static position) but take no space, so hovering only fades and slides them in: no layout work */
 .pair .jb{position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;padding:0;opacity:0;transform:translateX(-6px);pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1),color .2s}
@@ -809,6 +810,7 @@ function fill(r,vis,sp,tds){
   put(td,v,FM[s.m],ch,vis);
   if(ch){td.classList.toggle("pos",v>0);td.classList.toggle("neg",v<0);if(s.m=="chg"){const lv=Math.round(Math.min(1,Math.abs(v||0)/(.3*Math.sqrt(s.p)))*9);if(td._mm!==lv){td._mm=lv;td.dataset.h=lv}}}
   else if(s.m=="to"){
+   const lo=v!=null&&v<10.005;if(lo!==!!td._lo){td._lo=lo;td.classList.toggle("lo",lo)}   // weak momentum, 10% or less as it is written, is red
    const ratio=v==null?0:v/(s.p<=15?TH.short:TH.long),hc=ratio>=1,hb=td.firstChild;
    hb.style.setProperty("--w",Math.min(1,ratio/1.6).toFixed(3));hb.style.setProperty("--h",(215-65*Math.min(1,ratio)).toFixed(0));
    if(hc!==!!td._hc){
@@ -1489,7 +1491,7 @@ function shareImg(){
   if(k.includes("|")){const st=r.st[+k.split("|")[0]],m=k.split("|")[1],v=st?st[m]:null;return v==null?"—":FM[m](v)}
   return"—";
  };
- const colr=(r,k)=>{if(!k.includes("|"))return k=="dp"?(r.c.dep&&r.c.dep.dp>0?"#2fd18b":"#ff5c6c"):k=="fund"?(r.c.fr>0?"#2fd18b":r.c.fr<0?"#ff5c6c":"#e6ebf7"):"#e6ebf7";const st=r.st[+k.split("|")[0]],m=k.split("|")[1],v=st?st[m]:null;if(v==null)return"#8b97b8";if(m=="chg"||m=="hi"||m=="cvd"||m=="cvdp"||m=="oic")return v>0?"#2fd18b":v<0?"#ff5c6c":"#e6ebf7";return m=="to"?"#ffb36b":"#e6ebf7"};
+ const colr=(r,k)=>{if(!k.includes("|"))return k=="dp"?(r.c.dep&&r.c.dep.dp>0?"#2fd18b":"#ff5c6c"):k=="fund"?(r.c.fr>0?"#2fd18b":r.c.fr<0?"#ff5c6c":"#e6ebf7"):"#e6ebf7";const st=r.st[+k.split("|")[0]],m=k.split("|")[1],v=st?st[m]:null;if(v==null)return"#8b97b8";if(m=="chg"||m=="hi"||m=="cvd"||m=="cvdp"||m=="oic")return v>0?"#2fd18b":v<0?"#ff5c6c":"#e6ebf7";return m=="to"?v<10.005?"#ff5c6c":"#ffb36b":"#e6ebf7"};
  const extra=pm&&mm!="chg"?pp+"|chg":"";
  const cols=extra?[["PRICE","price",540],[(met[1]).toUpperCase(),key,786],[per[1].toUpperCase()+" CHANGE",extra,1016]]:(key=="price"?[["PRICE","price",1016]]:[["PRICE","price",680],[(title||"").toUpperCase(),key,1016]]);
  const W=1080,H=1350,S=shBase(W,H);if(!S)return;const{cv,x,F}=S;

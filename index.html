@@ -1264,6 +1264,7 @@ tbody td.pos .num::before,tbody td.neg .num::before{font-size:8px;margin-right:5
 tbody td.pos .num::before{content:&quot;\25B2&quot;}
 tbody td.neg .num::before{content:&quot;\25BC&quot;}
 .hb{background:linear-gradient(90deg,hsl(var(--h,215) 70% 50%/.05),hsl(var(--h,215) 78% 56%/.34));border-radius:0 8px 8px 0}
+td.lo .num{color:var(--dn)}
 td.hc .num{background:linear-gradient(135deg,#2fd18b58,#16a36d30);box-shadow:inset 0 0 0 1px #2fd18b80;font-weight:700;border-radius:8px;padding:3px 9px}
 /* row actions sit right after the name (their static position) but take no space, so hovering only fades and slides them in: no layout work */
 .pair .jb{position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;padding:0;opacity:0;transform:translateX(-6px);pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1),color .2s}
@@ -1815,6 +1816,7 @@ function fill(r,vis,sp,tds){
   put(td,v,FM[s.m],ch,vis);
   if(ch){td.classList.toggle(&quot;pos&quot;,v>0);td.classList.toggle(&quot;neg&quot;,v<0);if(s.m==&quot;chg&quot;){const lv=Math.round(Math.min(1,Math.abs(v||0)/(.3*Math.sqrt(s.p)))*9);if(td._mm!==lv){td._mm=lv;td.dataset.h=lv}}}
   else if(s.m==&quot;to&quot;){
+   const lo=v!=null&amp;&amp;v<10.005;if(lo!==!!td._lo){td._lo=lo;td.classList.toggle(&quot;lo&quot;,lo)}   // weak momentum, 10% or less as it is written, is red
    const ratio=v==null?0:v/(s.p<=15?TH.short:TH.long),hc=ratio>=1,hb=td.firstChild;
    hb.style.setProperty(&quot;--w&quot;,Math.min(1,ratio/1.6).toFixed(3));hb.style.setProperty(&quot;--h&quot;,(215-65*Math.min(1,ratio)).toFixed(0));
    if(hc!==!!td._hc){
@@ -2495,7 +2497,7 @@ function shareImg(){
   if(k.includes(&quot;|&quot;)){const st=r.st[+k.split(&quot;|&quot;)[0]],m=k.split(&quot;|&quot;)[1],v=st?st[m]:null;return v==null?&quot;—&quot;:FM[m](v)}
   return&quot;—&quot;;
  };
- const colr=(r,k)=>{if(!k.includes(&quot;|&quot;))return k==&quot;dp&quot;?(r.c.dep&amp;&amp;r.c.dep.dp>0?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;):k==&quot;fund&quot;?(r.c.fr>0?&quot;#2fd18b&quot;:r.c.fr<0?&quot;#ff5c6c&quot;:&quot;#e6ebf7&quot;):&quot;#e6ebf7&quot;;const st=r.st[+k.split(&quot;|&quot;)[0]],m=k.split(&quot;|&quot;)[1],v=st?st[m]:null;if(v==null)return&quot;#8b97b8&quot;;if(m==&quot;chg&quot;||m==&quot;hi&quot;||m==&quot;cvd&quot;||m==&quot;cvdp&quot;||m==&quot;oic&quot;)return v>0?&quot;#2fd18b&quot;:v<0?&quot;#ff5c6c&quot;:&quot;#e6ebf7&quot;;return m==&quot;to&quot;?&quot;#ffb36b&quot;:&quot;#e6ebf7&quot;};
+ const colr=(r,k)=>{if(!k.includes(&quot;|&quot;))return k==&quot;dp&quot;?(r.c.dep&amp;&amp;r.c.dep.dp>0?&quot;#2fd18b&quot;:&quot;#ff5c6c&quot;):k==&quot;fund&quot;?(r.c.fr>0?&quot;#2fd18b&quot;:r.c.fr<0?&quot;#ff5c6c&quot;:&quot;#e6ebf7&quot;):&quot;#e6ebf7&quot;;const st=r.st[+k.split(&quot;|&quot;)[0]],m=k.split(&quot;|&quot;)[1],v=st?st[m]:null;if(v==null)return&quot;#8b97b8&quot;;if(m==&quot;chg&quot;||m==&quot;hi&quot;||m==&quot;cvd&quot;||m==&quot;cvdp&quot;||m==&quot;oic&quot;)return v>0?&quot;#2fd18b&quot;:v<0?&quot;#ff5c6c&quot;:&quot;#e6ebf7&quot;;return m==&quot;to&quot;?v<10.005?&quot;#ff5c6c&quot;:&quot;#ffb36b&quot;:&quot;#e6ebf7&quot;};
  const extra=pm&amp;&amp;mm!=&quot;chg&quot;?pp+&quot;|chg&quot;:&quot;&quot;;
  const cols=extra?[[&quot;PRICE&quot;,&quot;price&quot;,540],[(met[1]).toUpperCase(),key,786],[per[1].toUpperCase()+&quot; CHANGE&quot;,extra,1016]]:(key==&quot;price&quot;?[[&quot;PRICE&quot;,&quot;price&quot;,1016]]:[[&quot;PRICE&quot;,&quot;price&quot;,680],[(title||&quot;&quot;).toUpperCase(),key,1016]]);
  const W=1080,H=1350,S=shBase(W,H);if(!S)return;const{cv,x,F}=S;
