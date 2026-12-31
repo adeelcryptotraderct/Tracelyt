@@ -4022,7 +4022,7 @@ const CPK=(()=>{
  document.addEventListener("keydown",e=>{if(e.key=="Escape"&&S&&EL&&EL.classList.contains("on")){close();e.preventDefault();e.stopPropagation()}},true);
  addEventListener("resize",close);
  return{open,list,close,pal:PALC,isOpen:()=>!!(EL&&EL.classList.contains("on"))}})();
-Object.assign(window,{RPS,rpShow,wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpSet,cmpReload,cmpMore,cmpText,rpPlace,rpMoved:()=>!!RPP,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+Object.assign(window,{RPS,wlOpenOf,rpShow,wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpSet,cmpReload,cmpMore,cmpText,rpPlace,rpMoved:()=>!!RPP,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
 })();
 </script>
 <script>// The Orderbook tab of the side panel: the books of several exchanges added together, next to the chart.
@@ -7731,13 +7731,12 @@ const PH=(()=>{
   nav.querySelectorAll("[data-n]").forEach(b=>{const o=b.dataset.n==n;if(b.classList.contains("on")!==o){b.classList.toggle("on",o);o?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current")}});
   const d=q('#phn [data-n="draw"] span'),x=t!="cur"&&!md?"Stop":"Draw";if(d.textContent!==x)d.textContent=x;
   back.classList.toggle("on",sheet.classList.contains("on")||!!q(".pop.on:not(#ip),#tfd.on,#fly.on"));H.classList.toggle("phr",!!RPS.open)}
- // the coin, its price and the change of 24 hours
- let D=null,Dk="",Dt=0,pp=0,pk="";
- async function day(){const k=sel.src+sel.sym;if(sel.src=="idx"||k==Dk&&Date.now()-Dt<6e4)return;Dk=k;Dt=Date.now();if(D&&D.k!=k)D=null;
-  if(EX.exOf(sel.src)!="binance"){try{await EX.ticks(sel.src);const t=EX.tick(sel.src,sel.sym);if(t&&isFinite(t.c)&&t.p>0&&k==sel.src+sel.sym)D={k,o:t.p/(1+t.c/100)}}catch(e){}return}
-  for(const h of HOSTS[sel.src]||[]){try{const r=await fetch(h+"/ticker/24hr?symbol="+sel.sym);if(!r.ok)continue;const t=await r.json();if(+t.openPrice>0&&k==sel.src+sel.sym)D={k,o:+t.openPrice};break}catch(e){}}}
+ // the coin, its price and the change since the day opened (00:00 UTC): the same number as in the list of coins and in the title of the tab
+ let D=null,Dk="",Dt=0,pp=0,pk="";const today=()=>Math.floor(Date.now()/864e5);
+ async function day(){const k=sel.src+sel.sym,d=today();if(sel.src=="idx"||D&&D.k==k&&D.d==d)return;const w=wlDayOpens[k];if(w&&w.day==d&&w.o>0){D={k,d,o:w.o};return}
+  if(k==Dk&&Date.now()-Dt<3e4)return;Dk=k;Dt=Date.now();try{const o=await wlOpenOf(sel.src,sel.sym);if(o>0)D={k,d,o}}catch(e){}}
  const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
- function head(){if(!on()||document.hidden)return;day();const k=sel.src+sel.sym,l=K.length?K[K.length-1].c:0,c=$("phc").children,p=$("php").children,o=D&&D.k==k&&!MS.rpOn?D.o:0,ch=o&&l?(l/o-1)*100:NaN;
+ function head(){if(!on()||document.hidden)return;day();const k=sel.src+sel.sym,l=K.length?K[K.length-1].c:0,c=$("phc").children,p=$("php").children,o=D&&D.k==k&&D.d==today()&&!MS.rpOn?D.o:0,z=MS.rpOn?null:dayPct(),ch=o&&l?(l/o-1)*100:z==null?NaN:z;
   put(c[0],nm(sel.sym));put(c[1],sel.src=="idx"?"Market chart":EX.EXN[EX.exOf(sel.src)]+(EX.isFut(sel.src)?" Futures":" Spot"));
   put(p[0],l?nf(l):"");put(p[1],isFinite(ch)?(ch>=0?"+":"")+ch.toFixed(2)+"%":MS.rpOn?"Replay":"");$("php").className=isFinite(ch)?ch>=0?"up":"dn":"";
   if(k==pk&&l&&pp&&l!=pp&&!H.classList.contains("noanim")){p[0].classList.remove("u","d");void p[0].offsetWidth;p[0].classList.add(l>pp?"u":"d")}pp=l;pk=k;
