@@ -3210,8 +3210,21 @@ function stop(silent){const was=MS.rpOn;RP.play=false;if(raf){cancelAnimationFra
 // with several charts on the screen it also stays when another chart is clicked or another coin is picked: open practice trades of the coin before are closed at their price then
 const lay=()=>!PANE&&!!layCur(),lead=()=>{try{return parent.LAYH.rep()}catch(e){return null}},skey=()=>sel.src+sel.sym;
 function hold(){if(PANE)return lead()?{pane:1}:null;const k=skey();if(!MS.rpOn){if(RP.hd&&RP.hd.k!==k)RP.hd=null;return RP.hd||null}
- const same=RP.src+RP.sym===k;if(!lay()&&(!same||sel.src=="idx"||brick()))return null;const h={t:now()-1,play:RP.play,k};if(!same)flat();h.A=JSON.stringify(A);return RP.hd=h}
-async function resume(h){if(PANE){FT=lead();if(FT)await enter();return}let ok=false;try{ok=await go(h.t+1,{keep:1,play:h.play})}finally{if(RP.hd===h)RP.hd=null}if(ok&&h.A){A=JSON.parse(h.A);RP.sv.clear();save();panel()}tell()}
+ const same=RP.src+RP.sym===k;if(!lay()&&(!same||sel.src=="idx"||brick()))return null;const h={t:now()-1,play:RP.play,k,v:same?seen():null};if(!same)flat();h.A=JSON.stringify(A);return RP.hd=h}
+// what was on the screen before the time frame changed: the moment at the right edge, whether the newest candle of the replay was there, and the drawings you could see
+function seen(){const a=V.vr-V.n,b=V.vr,L=K.length-1,tb=i2t(Math.min(b,L)),D=[];
+ for(const d of DR.list()){if(d.hid||d.k=="hl")continue;const T=[...(d.q||[]),d.a,d.b].filter(Boolean).map(q=>q.t).concat((d.pts||[]).map(q=>q[0]));if(!T.length)continue;const x=tf2i(Math.min(...T)),y=tf2i(Math.max(...T));if(y>=a&&x<=b)D.push([Math.min(...T),Math.max(...T)])}
+ return{tb,head:b>=L,D}}
+// the same place on the new time frame: the drawings you were looking at stay on the screen as long as the candles stay readable
+async function there(v){const id=loadId,run=RP.run,L0=()=>K.length-1,most=Math.max(V.n,Math.floor(G.pw/1.8)),pad=n=>Math.round(n*.15);let n=V.n,end=v.head?null:v.tb;
+ const ends=v.D.map(d=>d[1]),near=ends.length?Math.max(...ends):0;if(!v.head&&near&&near<end)end=near;
+ const at=()=>end==null?L0():Math.min(L0(),tf2i(end));
+ const old=async t=>{for(let q=0;q<4&&K[0].t>t&&!oldDone;q++){if(oldBusy){await wait(150);continue}const l=K.length;await loadOlder();if(id!==loadId||run!==RP.run||!MS.rpOn)return false;if(K.length==l&&!oldBusy)break}return true};
+ const step=MSC(),t1=end==null?K[L0()].t:end;if(!await old(Math.min(t1,near||t1)-n*step))return;
+ // drawings further back than one screen: zoom out until the end of the nearest one is there, and its beginning too when it fits
+ if(v.D.length){const e=at(),R=v.D.map(d=>[e-tf2i(d[0]),e-tf2i(d[1])]).sort((p,q)=>p[1]-q[1]),fit=x=>Math.ceil((x+3)/.85);for(const x of[R[0][1],R[0][0],Math.max(...R.map(r=>r[0]))])if(fit(x)>n&&fit(x)<=most)n=fit(x)}
+ V.n=n;V.vr=at()+pad(n);clampView();paint()}
+async function resume(h){if(PANE){FT=lead();if(FT)await enter();return}let ok=false;try{ok=await go(h.t+1,{keep:1,play:h.play})}finally{if(RP.hd===h)RP.hd=null}if(ok&&h.v)await there(h.v);if(ok&&h.A){A=JSON.parse(h.A);RP.sv.clear();save();panel()}tell()}
 // ---------- several charts: the main chart tells the small ones its moment, and each of them shows its own coin and time frame at that moment ----------
 let LM=null;
 const msg=()=>RP.hd&&!MS.rpOn?LM:MS.rpOn?LM={t:now(),sp:O.sp,md:O.md,ms:MSC(),play:RP.play,k:skey(),p:last().c,A:O.tr?A:null}:null;
