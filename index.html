@@ -596,6 +596,8 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
 
 #kad.hd{visibility:hidden}
 @media(max-width:560px){#kad.f-tester{bottom:82px}}
+#kad ul{margin-top:2px}
+@media(max-width:560px){#kad .kab{display:flex;flex-direction:column;justify-content:center}#kad ul{padding-inline-end:20px}}
 
 @media (prefers-reduced-motion:reduce){*:not(#home:not(.calm) *):not(#kad):not(#kad *),*:not(#home:not(.calm) *):not(#kad):not(#kad *)::before,*:not(#home:not(.calm) *):not(#kad):not(#kad *)::after{transition:none!important;animation:none!important}#intro{display:none}}
 </style>
@@ -837,9 +839,9 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
  // It comes 3 minutes after the first tool was opened that day. The clock goes on in other tabs and over a refresh (t: when it started, h: last sign of life; a new visit after more than 30 minutes starts it again). It stays until the visitor closes it, also over a refresh of the same tab (sessionStorage tl.adx).
  // tl.ad = {d:[the first 3 days], o:1 for an old visitor, s:the day it was last shown, t, h}. If the browser cannot remember it, there is no ad, because then "once a day" could not be kept
  var AD=(function(){var K="tl.ad",X="tl.adx",WAIT=18e4,t0=0,td="",hb=0,last=Date.now(),down=0,box=null,tick=0,
-  TX={en:["Klein Funding pays.","paid to traders","{o} OFF",["No consistency rule on Cleo","Payouts every day","Keep up to 90%"],"Claim {o} off","code {c} gets copied","Close ad","Ad"],
-   rm:["Klein Funding pay karti hai.","traders ko mil chuke","{o} OFF",["Cleo par consistency rule nahi","Har roz payout","90% tak aap ka"],"{o} off hasil karein","code {c} copy ho jayega","Ad band karein","Ad"],
-   ur:["Klein Funding ادائیگی کرتی ہے۔","ٹریڈرز کو مل چکے","{o} OFF",["Cleo پر consistency rule نہیں","ہر روز payout","\u206690%\u2069 تک آپ کا"],"{o} رعایت حاصل کریں","کوڈ {c} کاپی ہو جائے گا","اشتہار بند کریں","اشتہار"]};
+  TX={en:["Klein Funding ad","paid to traders","{o} OFF",["No consistency rule on Cleo","Payouts every day","Keep up to 90%"],"Claim {o} off","code {c} gets copied","Close ad","Ad"],
+   rm:["Klein Funding ka ad","traders ko mil chuke","{o} OFF",["Cleo par consistency rule nahi","Har roz payout","90% tak aap ka"],"{o} off hasil karein","code {c} copy ho jayega","Ad band karein","Ad"],
+   ur:["Klein Funding کا اشتہار","ٹریڈرز کو مل چکے","{o} OFF",["Cleo پر consistency rule نہیں","ہر روز payout","\u206690%\u2069 تک آپ کا"],"{o} رعایت حاصل کریں","کوڈ {c} کاپی ہو جائے گا","اشتہار بند کریں","اشتہار"]};
   function day(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
   function get(){try{var o=JSON.parse(localStorage[K]||"{}");return o&&Array.isArray(o.d)?o:{d:[]}}catch(e){return{d:[]}}}
   function put(o){try{localStorage[K]=JSON.stringify(o);return localStorage[K]===JSON.stringify(o)}catch(e){return false}}
@@ -856,9 +858,9 @@ html.nb nav#side .i,html.nb .pill,html.nb .ind{animation:none!important}
   function close(){open(0);if(!box)return;var b=box;box=null;clearInterval(tick);b.classList.remove("in");setTimeout(function(){b.remove()},450)}
   function done(){var o=get();o.c=day();put(o)}
   function show(q0){if(box)close();open(1);var q=TX[L]||TX.en,a='<a href="https://kleinfunding.com/ref/6684" target="_blank" rel="sponsored noopener"',f=page();
-   box=document.createElement("aside");box.id="kad";box.dir=L=="ur"?"rtl":"ltr";box.lang=L=="en"?"en":"ur"+(L=="rm"?"-Latn":"");box.className=(f?f.id:"")+(L=="ur"?" ur":"")+(calm?" calm":"");box.setAttribute("aria-label",q[7]);
+   box=document.createElement("aside");box.id="kad";box.dir=L=="ur"?"rtl":"ltr";box.lang=L=="en"?"en":"ur"+(L=="rm"?"-Latn":"");box.className=(f?f.id:"")+(L=="ur"?" ur":"")+(calm?" calm":"");box.setAttribute("aria-label",q[0]);
    var o="\u2066"+PFC.off+"\u2069";
-   box.innerHTML='<div class="kaw">'+a+' class="kat" tabindex="-1" aria-hidden="true"><span class="kap"><span class="kak"><b dir="ltr">$0M</b><i>'+q[1]+'</i></span><span class="kas"><b dir="ltr">'+q[2].replace("{o}",PFC.off)+'</b></span><u></u></span></a><div class="kab"><h6>'+q[0]+'</h6><ul>'+q[3].map(function(x){return'<li>'+x+'</li>'}).join("")+'</ul>'+a+' class="kag">'+q[4].replace("{o}",o)+'<span>'+q[5].replace("{c}",'<b dir="ltr">'+PFC.code+'</b>')+'</span></a></div><small>'+q[7]+'</small></div><button type="button" class="kax" aria-label="'+q[6]+'"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>';
+   box.innerHTML='<div class="kaw">'+a+' class="kat" tabindex="-1" aria-hidden="true"><span class="kap"><span class="kak"><b dir="ltr">$0M</b><i>'+q[1]+'</i></span><span class="kas"><b dir="ltr">'+q[2].replace("{o}",PFC.off)+'</b></span><u></u></span></a><div class="kab"><ul>'+q[3].map(function(x){return'<li>'+x+'</li>'}).join("")+'</ul>'+a+' class="kag">'+q[4].replace("{o}",o)+'<span>'+q[5].replace("{c}",'<b dir="ltr">'+PFC.code+'</b>')+'</span></a></div><small>'+q[0]+'</small></div><button type="button" class="kax" aria-label="'+q[6]+'"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>';
    document.body.appendChild(box);var me=box,n=me.querySelector(".kak b"),t0;
    me.querySelector(".kax").onclick=function(){cnt("close");done();close()};[].forEach.call(me.querySelectorAll("a"),function(x){x.addEventListener("click",function(){cnt("click");done();try{navigator.clipboard.writeText(PFC.code)["catch"](function(){})}catch(e){}setTimeout(close,300)})});
    
