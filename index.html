@@ -7163,6 +7163,8 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
  #layp .lyp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}#layp .ly2{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 8px 14px;border:0;border-radius:16px;background:#1b2650;color:var(--tx);font:650 15.500px system-ui;font-family:inherit;cursor:pointer}#layp .ly2 svg{width:46px;height:60px;fill:none;stroke:#93a0c4;stroke-width:1.500;stroke-linecap:round;stroke-linejoin:round}#layp .ly2.on{background:#ff8a2a2b;box-shadow:inset 0 0 0 1.500px #ff8a2a}#layp .ly2.on svg{stroke:#ffb36b}
  #layp h6{margin:20px 0 4px;font-size:14px;font-weight:600;color:#9fabce}#layp label{justify-content:space-between;font-size:16px;padding:10px 0}#layp input{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:14px;background:#33406f;position:relative;margin:0;transition:background .15s}#layp input::after{content:&quot;&quot;;position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}#layp input:checked{background:#ff8a2a}#layp input:checked::after{transform:translateX(20px)}#layp p{margin:12px 0 0;font-size:14px;line-height:1.45;color:#9fabce}
 }
+#ilt{position:absolute;left:8px;display:flex;align-items:center;gap:4px;height:24px;padding:0 7px;border-radius:7px;border:1px solid var(--line2);background:#0f1630cc;color:#c3cdee;font:600 12px system-ui;font-family:inherit;cursor:pointer;pointer-events:auto}#ilt:hover{color:#fff;background:#1b2650}#ilt svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round}#ils.fold #ilm{display:none}
+@media (max-width:760px){#ilt{height:27px;font-size:13px}}
 /* the buttons one above the other at the left side (the design Adeel chose, 31 Dec 2026) */
 #phf .fb{left:calc(10px + env(safe-area-inset-left));bottom:44px;flex-direction:column;gap:9px}#phf .fb button{border-radius:50%;background:#16204aee;box-shadow:0 6px 18px #0008}#phf .fb [data-f=off]{background:#ff8a2a;color:#1d0e00}#phf .fb [data-f=tf]{color:#ffb36b}#phf .fb [data-f=draw].on{background:#ffb36b;color:#1d0e00}
 /* ---- the named tabs above the chart: see chart-ws.js ---- */
@@ -12773,8 +12775,8 @@ function cell(i,rs,st,d){const k=K[i],e=endOf(i),live=e>LV.cut(st)&amp;&amp;LV.f
 const sh=v=>{const a=Math.abs(v),g=v<0?&quot;-&quot;:&quot;&quot;;return a>=1e9?g+(a/1e9).toFixed(1)+&quot;B&quot;:a>=1e6?g+(a/1e6).toFixed(a>=1e7?0:1)+&quot;M&quot;:a>=1e4?g+(a/1e3).toFixed(0)+&quot;K&quot;:a>=1e3?g+(a/1e3).toFixed(1)+&quot;K&quot;:a>=100?g+a.toFixed(0):a>=10?g+a.toFixed(1):a>=.005?g+a.toFixed(2):a?g+&quot;0.0&quot;:&quot;0&quot;};
 // ---------- the footpwint. Takes the place of the candles while they are wide enough to be read
 const FPMIN=30;let fpS=&quot;&quot;;
-function fp(c,i0,i1,bw){const d=has(&quot;fp&quot;);fpS=&quot;&quot;;if(!d||isBrick(AP.ct))return false;if(!mkt()){fpS=why();return false}if(bw<FPMIN){fpS=&quot;zoom in to see it&quot;;return false}
- reset();const a=Math.max(0,i0),b=Math.min(K.length-1,i1);if(b<a)return false;const st=step(a,b),rs=d.p[4]>0?Math.max(d.p[4],(G.hi-G.lo)/400):rowStep(&quot;fp&quot;,13.5,27),miss=want(st,K[a].t,endOf(b));fpS=miss?&quot;loading&quot;:&quot;&quot;;
+function fp(c,i0,i1,bw){const d=has(&quot;fp&quot;);fpS=&quot;&quot;;if(!d||isBrick(AP.ct))return false;if(!mkt()){fpS=why();return false}if(bw<FPMIN){if(IND.S(d,&quot;zo&quot;).v&amp;&amp;d.p[2]>0)far(c,d,i0,i1,bw);else fpS=&quot;zoom in to see it&quot;;return false}
+ reset();const a=Math.max(0,i0),b=Math.min(K.length-1,i1);if(b<a)return false;const st=step(a,b),rs=d.p[4]>0?Math.max(d.p[4],(G.hi-G.lo)/400):rowStep(&quot;fp&quot;,13.5,27),miss=want(st,K[a].t,endOf(b));fpS=miss?&quot;loading&quot;:&quot;&quot;;zKeep(rs,st);
  const s_=k=>IND.S(d,k),[up,dn]=IND.aggCols(d),po=s_(&quot;po&quot;),va=s_(&quot;va&quot;),pc=IND.rgb(po),md=d.p[0],hb=bw/2,U=1/G.sx,zs=[],cs=IND.E(d,&quot;cs&quot;)/100,ou=s_(&quot;up&quot;).o*cs,od=s_(&quot;dn&quot;).o*cs,uC=a=>hexA(up,Math.min(1,a*ou)),dC=a=>hexA(dn,Math.min(1,a*od)),imO=s_(&quot;im&quot;).v,caO=s_(&quot;ca&quot;).v,tdO=s_(&quot;td&quot;).v,tvO=s_(&quot;tv&quot;).v,usd=IND.E(d,&quot;us&quot;),sn=(v,p)=>usd?sh(v*p):sh(v);
  for(let i=a;i<=b;i++){const k=K[i],o=cell(i,rs,st,d),x=gx(i),L=x-hb,col=k.c>=k.o?up:dn,bx=L+Math.max(2,bw*.04),wB=Math.max(3,Math.min(7,bw*.08));
   if(caO){c.fillStyle=col;c.fillRect(snx(bx+wB/2-U/2),Math.min(gy(k.h),gy(k.l)),Math.max(U,1),Math.abs(gy(k.h)-gy(k.l)));c.fillRect(bx,Math.min(gy(k.o),gy(k.c)),wB,Math.max(1,Math.abs(gy(k.o)-gy(k.c))))}
@@ -12793,8 +12795,32 @@ function fp(c,i0,i1,bw){const d=has(&quot;fp&quot;);fpS=&quot;&quot;;if(!d||isBr
   if(bw>=44&amp;&amp;(tdO||tvO)){const f=bw>=60?11:9.5,lowP=(o.r0)*rs,yb=(UI.inv?gy((o.r0+o.n)*rs):gy(lowP))+f+3;c.textAlign=&quot;center&quot;;c.font=&quot;700 &quot;+f+&quot;px &quot;+F;c.fillStyle=o.d>=0?up:dn;if(tdO)c.fillText(&quot;Δ &quot;+sn(o.d,k.c),X+W/2,yb,bw-4);c.font=f+&quot;px &quot;+F;c.fillStyle=TH.mut;if(tvO)c.fillText(sn(o.tot,k.c),X+W/2,yb+(tdO?f+2:0),bw-4)}
   c.globalAlpha=T;c.textBaseline=&quot;alphabetic&quot;;c.textAlign=&quot;left&quot;;for(const z of o.z)zs.push([i,z[0]*rs,z[1]*rs,z[2]])}
  // stacked imbalances: a zone to the right until the price comes back to it
- if(s_(&quot;zo&quot;).v)for(const[i,l,h,s]of zs){let j=i+1;while(j<K.length&amp;&amp;!(s>0?K[j].l<=h:K[j].h>=l))j++;const x0=gx(i)+hb,x1=j<K.length?gx(j)-hb:G.pw;if(x1<=x0+1||x1<0)continue;const y=Math.min(gy(l),gy(h));c.fillStyle=hexA(s>0?up:dn,.13);c.fillRect(x0,y,x1-x0,Math.abs(gy(l)-gy(h)));c.strokeStyle=hexA(s>0?up:dn,.5);c.lineWidth=U;c.strokeRect(x0,y,x1-x0,Math.abs(gy(l)-gy(h)))}
+ if(s_(&quot;zo&quot;).v)for(const[i,l,h,s]of zs){let j=i+1;while(j<K.length&amp;&amp;!(s>0?K[j].l<=h:K[j].h>=l))j++;zone(c,gx(i)+hb,j<K.length?gx(j)-hb:G.pw,l,h,s>0?up:dn)}
  return true}
+function zone(c,x0,x1,l,h,col){if(x1<=x0+1||x1<0||x0>G.pw)return;const y=Math.min(gy(l),gy(h)),H=Math.abs(gy(l)-gy(h));if(y>G.pp+6||y+H<0)return;if(H<4){c.fillStyle=hexA(col,.42);c.fillRect(x0,y,x1-x0,Math.max(1.2,H));return}c.fillStyle=hexA(col,.13);c.fillRect(x0,y,x1-x0,H);c.strokeStyle=hexA(col,.5);c.lineWidth=1/G.sx;c.strokeRect(x0,y,x1-x0,H)}
+// ---------- zoomed out: the candles stay, and the zones of stacked imbalances stay with them (asked for by a user, 1 Jan 2027)
+// They are made with the same rows and the same small steps as the footpwint had when it was last on the screen, so a zone does not change when you zoom
+let ZM=ST(&quot;c.fpz&quot;,{});if(!ZM||typeof ZM!=&quot;object&quot;)ZM={};const ZC=new Map(),zId=()=>sel.src+sel.sym+MS.tf;let zT=0;
+function zKeep(v,st){const k=zId(),o=ZM[k];if(o&amp;&amp;o[0]===v&amp;&amp;o[1]===st)return;delete ZM[k];ZM[k]=[v,st];const q=Object.keys(ZM);if(q.length>80)delete ZM[q[0]];clearTimeout(zT);zT=setTimeout(()=>SV(&quot;c.fpz&quot;,ZM),800)}
+// rows when the footpwint was never on the screen here: an eighth of a usual candle
+function zRows(){const a=[];for(let i=Math.max(0,K.length-101);i<K.length-1;i++)if(K[i].h>K[i].l)a.push(K[i].h-K[i].l);a.sort((x,y)=>x-y);return a.length?nice(a[a.length>>1]/8):0}
+// the small steps of a candle: fine ones for the newest, bigger ones far back, so that no more than about 100 requests are needed for each size
+function zStep(i,f){const tf=TFMS[MS.tf]||6e4,L=mkt()==&quot;fut&quot;?[&quot;1m&quot;,&quot;5m&quot;,&quot;1h&quot;]:[&quot;1s&quot;,&quot;1m&quot;,&quot;5m&quot;,&quot;1h&quot;],o=L.filter(s=>SMS[s]<=tf);let j=Math.max(0,o.indexOf(f));const age=(K.length-i)*tf;while(j<o.length-1&amp;&amp;age/SMS[o[j]]/CH>100)j++;return o[j]||L[0]}
+const whole=(st,a,e)=>{const w=SMS[st]*CH;for(let c=Math.floor(a/w);c*w<e;c++){const o=S.get(st+c);if(!o||!o.x||o.at<Math.min(e,o.b)+1500)return false}return true};
+function far(c,d,i0,i1,bw){reset();const a=Math.max(0,i0),b=Math.min(K.length-1,i1);fpS=&quot;&quot;;if(b<a)return;const id=zId(),me=ZM[id],tf=TFMS[MS.tf]||6e4,def=(mkt()==&quot;fut&quot;?[&quot;1m&quot;,&quot;5m&quot;,&quot;1h&quot;]:[&quot;1s&quot;,&quot;1m&quot;,&quot;5m&quot;,&quot;1h&quot;]).find(s=>20*tf/SMS[s]/CH<=60)||&quot;1h&quot;;
+ let rs=d.p[4]>0?d.p[4]:me?me[0]:0;if(!rs){rs=zRows();if(!rs)return;ZM[id]=[rs,def]}const f=ZM[id]?ZM[id][1]:def,key=SK+MS.tf+&quot;|&quot;+rs+&quot;|&quot;+d.p.slice(1,3)+&quot;|&quot;+IND.E(d,&quot;mi&quot;);let M=ZC.get(key);if(!M){M=zLoad(key);ZC.set(key,M);if(ZC.size>12)ZC.delete(ZC.keys().next().value)}
+ const[up,dn]=IND.aggCols(d),hb=bw/2,n=K.length,z=[],t0=performance.now();let miss=0,late=false;
+ for(let i=b;i>=a;i--){const k=K[i];if(M.has(k.t)||miss>=18||late)continue;if(i<n-1&amp;&amp;Math.floor(k.h/rs+1e-7)-Math.floor(k.l/rs+1e-7)<d.p[2]){M.set(k.t,[]);continue}const st=zStep(i,f),e=endOf(i),q=want(st,k.t,e);if(q){miss+=q;continue}
+  const o=cell(i,rs,st,d),L=(o.z||[]).map(x=>({i,l:x[0]*rs,h:x[1]*rs,s:x[2],e:0}));if(o.ok&amp;&amp;i<n-1&amp;&amp;whole(st,k.t,e)){M.set(k.t,L);zSave(key,M);cells.forEach((v,q)=>{if(v===o)cells.delete(q)})}else if(L.length)z.push([i,L]);if(performance.now()-t0>10)late=true}
+ if(late)soon();fpS=miss||late?&quot;zones are loading&quot;:&quot;zones · zoom in for the numbers&quot;;
+ const t1=K[n-1].t;M.forEach((L,t)=>{if(!L.length||t>K[b].t)return;const i=L[0].i<n&amp;&amp;K[L[0].i].t===t?L[0].i:at(t);if(i<0)return;L[0].i=i;z.push([i,L])});
+ for(const[i,L]of z)for(const x of L){let j=n;if(x.e&amp;&amp;x.e<=t1)j=at(x.e);else{j=x.c&amp;&amp;K[x.c]&amp;&amp;K[x.c].t===x.ct?x.c:i+1;while(j<n&amp;&amp;!(x.s>0?K[j].l<=x.h:K[j].h>=x.l))j++;if(j<n)x.e=K[j].t;else{x.c=n-1;x.ct=t1;if(x.c<=i)x.c=0}}
+  zone(c,gx(i)+hb,j>=0&amp;&amp;j<n?gx(j)-hb:G.pw,x.l,x.h,x.s>0?up:dn)}}
+// kept in the browser, so that the next time nothing has to be asked again: the newest 500 candles of the last 8 charts
+const zAll=()=>{try{const o=JSON.parse(localStorage[&quot;c.fpc&quot;]||&quot;{}&quot;);return o&amp;&amp;typeof o==&quot;object&quot;?o:{}}catch(e){return{}}};
+function zLoad(key){const M=new Map();try{for(const x of zAll()[key]||[])M.set(x[0],x.slice(1).map(z=>({i:0,l:z[0],h:z[1],s:z[2],e:0})))}catch(e){M.clear()}return M}
+let zsT=0;function zSave(key,M){if(zsT)return;zsT=setTimeout(()=>{zsT=0;try{const o=zAll(),N=v=>+v.toPrecision(10);delete o[key];o[key]=[...M].sort((x,y)=>y[0]-x[0]).slice(0,500).map(([t,L])=>[t,...L.map(z=>[N(z.l),N(z.h),z.s])]);const q=Object.keys(o);while(q.length>8)delete o[q.shift()];localStorage[&quot;c.fpc&quot;]=JSON.stringify(o)}catch(e){}},1500)}
+const at=t=>{let l=0,h=K.length-1;while(l<=h){const m=l+h>>1;if(K[m].t===t)return m;K[m].t<t?l=m+1:h=m-1}return-1};
 function zoomIn(){if(!K.length||!G.pw)return;const n=Math.max(4,Math.round(G.pw/(G.pw<600?66:100)));if(V.n>G.pw/44)goView(n,K.length-1+Math.max(1.1,n*.08))}
 // ---------- the largest volumes on the screen, as bubbles
 let BB={k:&quot;&quot;,at:0,a:[]};
@@ -12872,7 +12898,7 @@ function tpDraw(){const l=document.getElementById(&quot;tpl&quot;);if(!l||!tapeO
  l.innerHTML=a.map(x=>`<div class=&quot;tpw ${x.buy?&quot;b&quot;:&quot;s&quot;}&quot; style=&quot;--w:${Math.round(Math.sqrt(x.v/mx)*100)}%&quot;><span>${t(x.t)}</span><span>${nf(x.p)}</span><span>${sh(x.q)}</span><span>$${sh(x.v)}</span></div>`).join(&quot;&quot;)||`<p class=&quot;mut&quot; style=&quot;padding:10px 12px&quot;>No trade of this size yet. Waiting…</p>`;
  const s=document.getElementById(&quot;tps&quot;),n=TP.b+TP.s;s.innerHTML=n?`<b class=&quot;pos&quot;>$${sh(TP.b)}</b> bought · <b class=&quot;neg&quot;>$${sh(TP.s)}</b> sold`:&quot;&quot;;s.title=&quot;All trades since this list was opened (&quot;+t(TP.t0)+&quot;)&quot;}
 const val=d=>d.t==&quot;fp&quot;?fpS:d.t==&quot;bub&quot;?mkt()?bbS:why():&quot;&quot;;
-return{on:()=>!!has(&quot;fp&quot;),tape,fp,back,front,table,onK,why,mkt,val,zoomIn,sync,sh,ver:()=>fv,_:()=>({S,LV,cells,TP:()=>TP,tpAdd,BB,Q,FD,step,want,each,cell,put,rowStep,prof,tpoOf,groups,area,stV,RS,small})}})();
+return{on:()=>!!has(&quot;fp&quot;),tape,fp,back,front,table,onK,why,mkt,val,zoomIn,sync,sh,ver:()=>fv,_:()=>({ZC,ZM:()=>ZM,zStep,zRows,S,LV,cells,TP:()=>TP,tpAdd,BB,Q,FD,step,want,each,cell,put,rowStep,prof,tpoOf,groups,area,stV,RS,small})}})();
 window.OF=OF;
 </script>
 <script>// ================= The Indicators window: groups, ready-made sets, and a small living picture of every indicator =================
@@ -13833,7 +13859,7 @@ function layInit(){
   window.LAYP={get:()=>({src:sel.src,sym:sel.sym,tf:sel.tf,K:sel.src!=&quot;idx&quot;&amp;&amp;K.length&amp;&amp;!MS.msg&amp;&amp;!MS.rpOn?rawK().slice(-3000):null,n:V.n,off:V.vr-(K.length-1),man:V.man}),
    set(o){if(o.K)TABC.set(tabK(o),{K:o.K,n:o.n,off:o.off,man:o.man,at:Date.now()});sel.src=o.src;sel.sym=o.sym;tfReg(o.tf);sel.tf=o.tf;MS.x=null;MS.ext=null;hov=-1;DR.select(null);SWAP=1;try{load(true);size()}finally{SWAP=0}},
    show(s){if(s.src!=sel.src||s.sym!=sel.sym||s.tf!=sel.tf)this.set(s)},
-   drw(k){if(k==dkey()&amp;&amp;!DR.st().busy){DR.setSym(k);paint()}},style(){apLoad();uiSet(ST(&quot;c.ui&quot;,{}));IND.setAll(ST(&quot;c.ind&quot;,[]));apApply();animSync();paint()},
+   drw(k){if(k==dkey()&amp;&amp;!DR.st().busy){DR.setSym(k);paint()}},style(){ILC=ST(&quot;c.ilc&quot;,null);ilPos();apLoad();uiSet(ST(&quot;c.ui&quot;,{}));IND.setAll(ST(&quot;c.ind&quot;,[]));apApply();animSync();paint()},
    vis(v){VIS=v;if(v&amp;&amp;visDirty){visDirty=false;paint()}},xh:xhExt,rep:m=>REP.heed(m)};
   let dn=null;const FG=new Set();cv.addEventListener(&quot;pointerdown&quot;,e=>{dn=[e.clientX,e.clientY];FG.add(e.pointerId)},true);addEventListener(&quot;pointercancel&quot;,e=>FG.delete(e.pointerId),true);
   cv.addEventListener(&quot;pointerup&quot;,e=>{FG.delete(e.pointerId);if(e.button||FG.size)return;try{if(dn&amp;&amp;Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<6&amp;&amp;K.length&amp;&amp;parent.LAYH.pick(K[Math.max(0,Math.min(K.length-1,Math.round(fx(e.clientX-cv.getBoundingClientRect().left))))]))return}catch(x){}const s=DR.st().sel;setTimeout(()=>go({sel:s&amp;&amp;s.id}),0)});
@@ -13920,7 +13946,12 @@ function ils(i){const m=$(&quot;ilm&quot;);if(!m)return;altB();const hd=!K.lengt
   const q=$(&quot;ilh&quot;),d=ILD&amp;&amp;ILD.on&amp;&amp;rs.find(r=>r.id==ILD.id&amp;&amp;r.sub);if(d){const i=IND.subs().findIndex(x=>x.id==d.id);q.style.cssText=`display:block;top:${Math.round(d.ty)}px;height:${G.subHs[i]||38}px;width:${G.pw}px`}else if(q.style.display!=&quot;none&quot;)q.style.display=&quot;none&quot;}
  const sv=UI.sl.ind;
  for(const r of rs){const h=sv?r.v?&quot;<b>&quot;+r.v+&quot;</b>&quot;:&quot;&quot;:&quot;&quot;;if(ilV[r.id]===h)continue;ilV[r.id]=h;const e=$(&quot;ils&quot;).querySelector('.ir[data-id=&quot;'+r.id+'&quot;] .iv');if(e)e.innerHTML=h}}
-function ilPos(){const o=$(&quot;ohlc&quot;),m=$(&quot;ilm&quot;);if(m)m.style.top=Math.max(8,o.offsetTop+o.offsetHeight+(o.offsetHeight?3:0))+&quot;px&quot;;G.oh=Math.max(4,o.offsetTop+o.offsetHeight+2)}
+// the button that folds the names of the indicators away (and brings them back). Until someone decides: folded on a phone from two indicators on, open on a big screen
+let ILC=ST(&quot;c.ilc&quot;,null);const ilNo=()=>{const m=$(&quot;ilm&quot;);return m?m.childElementCount:0},ilFold=()=>{const n=ilNo();return n>0&amp;&amp;(ILC==null?PHW()&amp;&amp;n>1:!!ILC)};
+function ilTog(){let b=$(&quot;ilt&quot;);if(!b&amp;&amp;!PANE){b=document.createElement(&quot;button&quot;);b.id=&quot;ilt&quot;;b.type=&quot;button&quot;;$(&quot;ils&quot;).prepend(b);b.onclick=e=>{e.stopPropagation();ILC=ilFold()?0:1;SV(&quot;c.ilc&quot;,ILC);ilPos();layEach(P=>P.style())}}
+ const n=ilNo(),f=ilFold();$(&quot;ils&quot;).classList.toggle(&quot;fold&quot;,f);if(!b)return;const k=n+&quot;|&quot;+f;if(b._k===k)return;b._k=k;b.style.display=n>1||f?&quot;&quot;:&quot;none&quot;;b.setAttribute(&quot;aria-expanded&quot;,!f);b.title=f?&quot;Show the names of the &quot;+n+&quot; indicators&quot;:&quot;Hide the names&quot;;b.setAttribute(&quot;aria-label&quot;,b.title);b.innerHTML='<svg viewBox=&quot;0 0 20 20&quot;><path d=&quot;'+(f?&quot;M5.500 8l4.500 4.500L14.500 8&quot;:&quot;M5.500 12.500L10 8l4.500 4.500&quot;)+'&quot;/></svg>'+(f?&quot;<span>&quot;+n+&quot;</span>&quot;:&quot;&quot;)}
+new MutationObserver(()=>ilPos()).observe($(&quot;ilm&quot;),{childList:true});
+function ilPos(){ilTog();const o=$(&quot;ohlc&quot;),m=$(&quot;ilm&quot;),t=$(&quot;ilt&quot;),y0=Math.max(8,o.offsetTop+o.offsetHeight+(o.offsetHeight?3:0)),th=t&amp;&amp;t.style.display!=&quot;none&quot;?t.offsetHeight+3:0;if(t)t.style.top=y0+&quot;px&quot;;if(m)m.style.top=y0+th+&quot;px&quot;;G.oh=Math.max(4,o.offsetTop+o.offsetHeight+2)}
 if(window.ResizeObserver)new ResizeObserver(ilPos).observe($(&quot;ohlc&quot;));
 $(&quot;altb&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;[data-alt]&quot;);if(!b)return;pend=null;sel.src=b.dataset.alt;saveSel();load()});
 $(&quot;ils&quot;).addEventListener(&quot;pointerdown&quot;,e=>{if(e.target.closest(&quot;button&quot;))e.stopPropagation()});

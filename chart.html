@@ -598,6 +598,8 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
  #layp .lyp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}#layp .ly2{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 8px 14px;border:0;border-radius:16px;background:#1b2650;color:var(--tx);font:650 15.500px system-ui;font-family:inherit;cursor:pointer}#layp .ly2 svg{width:46px;height:60px;fill:none;stroke:#93a0c4;stroke-width:1.500;stroke-linecap:round;stroke-linejoin:round}#layp .ly2.on{background:#ff8a2a2b;box-shadow:inset 0 0 0 1.500px #ff8a2a}#layp .ly2.on svg{stroke:#ffb36b}
  #layp h6{margin:20px 0 4px;font-size:14px;font-weight:600;color:#9fabce}#layp label{justify-content:space-between;font-size:16px;padding:10px 0}#layp input{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:14px;background:#33406f;position:relative;margin:0;transition:background .15s}#layp input::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}#layp input:checked{background:#ff8a2a}#layp input:checked::after{transform:translateX(20px)}#layp p{margin:12px 0 0;font-size:14px;line-height:1.45;color:#9fabce}
 }
+#ilt{position:absolute;left:8px;display:flex;align-items:center;gap:4px;height:24px;padding:0 7px;border-radius:7px;border:1px solid var(--line2);background:#0f1630cc;color:#c3cdee;font:600 12px system-ui;font-family:inherit;cursor:pointer;pointer-events:auto}#ilt:hover{color:#fff;background:#1b2650}#ilt svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round}#ils.fold #ilm{display:none}
+@media (max-width:760px){#ilt{height:27px;font-size:13px}}
 /* the buttons one above the other at the left side (the design Adeel chose, 31 Dec 2026) */
 #phf .fb{left:calc(10px + env(safe-area-inset-left));bottom:44px;flex-direction:column;gap:9px}#phf .fb button{border-radius:50%;background:#16204aee;box-shadow:0 6px 18px #0008}#phf .fb [data-f=off]{background:#ff8a2a;color:#1d0e00}#phf .fb [data-f=tf]{color:#ffb36b}#phf .fb [data-f=draw].on{background:#ffb36b;color:#1d0e00}
 /* ---- the named tabs above the chart: see chart-ws.js ---- */
@@ -948,7 +950,7 @@ function layInit(){
   window.LAYP={get:()=>({src:sel.src,sym:sel.sym,tf:sel.tf,K:sel.src!="idx"&&K.length&&!MS.msg&&!MS.rpOn?rawK().slice(-3000):null,n:V.n,off:V.vr-(K.length-1),man:V.man}),
    set(o){if(o.K)TABC.set(tabK(o),{K:o.K,n:o.n,off:o.off,man:o.man,at:Date.now()});sel.src=o.src;sel.sym=o.sym;tfReg(o.tf);sel.tf=o.tf;MS.x=null;MS.ext=null;hov=-1;DR.select(null);SWAP=1;try{load(true);size()}finally{SWAP=0}},
    show(s){if(s.src!=sel.src||s.sym!=sel.sym||s.tf!=sel.tf)this.set(s)},
-   drw(k){if(k==dkey()&&!DR.st().busy){DR.setSym(k);paint()}},style(){apLoad();uiSet(ST("c.ui",{}));IND.setAll(ST("c.ind",[]));apApply();animSync();paint()},
+   drw(k){if(k==dkey()&&!DR.st().busy){DR.setSym(k);paint()}},style(){ILC=ST("c.ilc",null);ilPos();apLoad();uiSet(ST("c.ui",{}));IND.setAll(ST("c.ind",[]));apApply();animSync();paint()},
    vis(v){VIS=v;if(v&&visDirty){visDirty=false;paint()}},xh:xhExt,rep:m=>REP.heed(m)};
   let dn=null;const FG=new Set();cv.addEventListener("pointerdown",e=>{dn=[e.clientX,e.clientY];FG.add(e.pointerId)},true);addEventListener("pointercancel",e=>FG.delete(e.pointerId),true);
   cv.addEventListener("pointerup",e=>{FG.delete(e.pointerId);if(e.button||FG.size)return;try{if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<6&&K.length&&parent.LAYH.pick(K[Math.max(0,Math.min(K.length-1,Math.round(fx(e.clientX-cv.getBoundingClientRect().left))))]))return}catch(x){}const s=DR.st().sel;setTimeout(()=>go({sel:s&&s.id}),0)});
@@ -1035,7 +1037,12 @@ function ils(i){const m=$("ilm");if(!m)return;altB();const hd=!K.length;if(m._h!
   const q=$("ilh"),d=ILD&&ILD.on&&rs.find(r=>r.id==ILD.id&&r.sub);if(d){const i=IND.subs().findIndex(x=>x.id==d.id);q.style.cssText=`display:block;top:${Math.round(d.ty)}px;height:${G.subHs[i]||38}px;width:${G.pw}px`}else if(q.style.display!="none")q.style.display="none"}
  const sv=UI.sl.ind;
  for(const r of rs){const h=sv?r.v?"<b>"+r.v+"</b>":"":"";if(ilV[r.id]===h)continue;ilV[r.id]=h;const e=$("ils").querySelector('.ir[data-id="'+r.id+'"] .iv');if(e)e.innerHTML=h}}
-function ilPos(){const o=$("ohlc"),m=$("ilm");if(m)m.style.top=Math.max(8,o.offsetTop+o.offsetHeight+(o.offsetHeight?3:0))+"px";G.oh=Math.max(4,o.offsetTop+o.offsetHeight+2)}
+// the button that folds the names of the indicators away (and brings them back). Until someone decides: folded on a phone from two indicators on, open on a big screen
+let ILC=ST("c.ilc",null);const ilNo=()=>{const m=$("ilm");return m?m.childElementCount:0},ilFold=()=>{const n=ilNo();return n>0&&(ILC==null?PHW()&&n>1:!!ILC)};
+function ilTog(){let b=$("ilt");if(!b&&!PANE){b=document.createElement("button");b.id="ilt";b.type="button";$("ils").prepend(b);b.onclick=e=>{e.stopPropagation();ILC=ilFold()?0:1;SV("c.ilc",ILC);ilPos();layEach(P=>P.style())}}
+ const n=ilNo(),f=ilFold();$("ils").classList.toggle("fold",f);if(!b)return;const k=n+"|"+f;if(b._k===k)return;b._k=k;b.style.display=n>1||f?"":"none";b.setAttribute("aria-expanded",!f);b.title=f?"Show the names of the "+n+" indicators":"Hide the names";b.setAttribute("aria-label",b.title);b.innerHTML='<svg viewBox="0 0 20 20"><path d="'+(f?"M5.500 8l4.500 4.500L14.500 8":"M5.500 12.500L10 8l4.500 4.500")+'"/></svg>'+(f?"<span>"+n+"</span>":"")}
+new MutationObserver(()=>ilPos()).observe($("ilm"),{childList:true});
+function ilPos(){ilTog();const o=$("ohlc"),m=$("ilm"),t=$("ilt"),y0=Math.max(8,o.offsetTop+o.offsetHeight+(o.offsetHeight?3:0)),th=t&&t.style.display!="none"?t.offsetHeight+3:0;if(t)t.style.top=y0+"px";if(m)m.style.top=y0+th+"px";G.oh=Math.max(4,o.offsetTop+o.offsetHeight+2)}
 if(window.ResizeObserver)new ResizeObserver(ilPos).observe($("ohlc"));
 $("altb").addEventListener("click",e=>{const b=e.target.closest("[data-alt]");if(!b)return;pend=null;sel.src=b.dataset.alt;saveSel();load()});
 $("ils").addEventListener("pointerdown",e=>{if(e.target.closest("button"))e.stopPropagation()});
