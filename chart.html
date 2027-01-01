@@ -600,6 +600,21 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 }
 #ilt{position:absolute;left:8px;display:flex;align-items:center;gap:4px;height:24px;padding:0 7px;border-radius:7px;border:1px solid var(--line2);background:#0f1630cc;color:#c3cdee;font:600 12px system-ui;font-family:inherit;cursor:pointer;pointer-events:auto}#ilt:hover{color:#fff;background:#1b2650}#ilt svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round}#ils.fold #ilm{display:none}
 @media (max-width:760px){#ilt{height:27px;font-size:13px}}
+@media (max-width:760px),(max-height:500px) and (max-width:1000px) and (orientation:landscape) and (pointer:coarse){
+ /* the chart has the whole page: no bars above it, one thin bar under it (Adeel, 1 Jan 2027) */
+ body:not(.pane){--ph:48px}
+ html:not(.phr) body:not(.pane) #phh,html:not(.phr) body:not(.pane) #tabs,body:not(.pane) #pht{display:none}
+ body:not(.pane) #phh{height:46px}#phc{height:46px}
+ body:not(.pane) #phn{display:flex;align-items:center;gap:8px;padding:0 10px max(0px,calc(env(safe-area-inset-bottom) - 12px))}
+ #phn button{flex-direction:row}#phn .pk{flex:1;min-width:0;display:flex;height:38px;border-radius:19px;background:#18224a;overflow:hidden}#phn .pk button{height:38px;font-size:16px;font-weight:700;color:#fff;border-radius:0}#phn .pk [data-n=coins]{flex:1;min-width:0;justify-content:flex-start;gap:8px;padding:0 4px 0 13px}#phn .pk svg{width:19px;height:19px;color:#8f9cc0;flex:none}#phn .pk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #phn #phk{flex:none;color:#ffb36b;padding:0 15px 0 12px;position:relative}#phk::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:1px;background:#ffffff22}html.phr #phk{display:none}
+ #phn .pr{flex:none;display:flex}#phn .pr button{width:50px;height:44px}#phn .pr svg{width:24px;height:24px}#phn .pr span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#phn button.on::before{display:none}#phn .pr button.on::after{content:"";position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:#ff8a2a}
+ #ohlc,html.pfs #ohlc{top:7px;left:10px;right:74px;font-size:13.500px;line-height:1.35}#ohlc>b:first-child{display:inline}#ohlc .o1,#ohlc .o2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ohlc .o1 b{font-size:16px;font-weight:750;color:var(--tx)}#ohlc .o1 i{font-style:normal;font-weight:650;color:#ffb36b}#ohlc .o3,#ohlc .ohx{color:#8f9cc0}#ohlc .o2{font-weight:600}#ohlc .o2:has(.ohx){font-size:11.500px}
+ body.pane #ohlc,#gw.multi #ohlc{font-size:12.500px;top:5px}body.pane #ohlc .o1,body.pane #ohlc .o2,#gw.multi #ohlc .o1,#gw.multi #ohlc .o2{display:inline}body.pane #ohlc .o1 b,#gw.multi #ohlc .o1 b{font-size:13.500px}body.pane #ohlc .o3,#gw.multi #ohlc .o3{display:none}body.pane #ohlc,#gw.multi #ohlc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html.pfs #phf .fc{display:none}
+ #ilt{height:27px;font-size:13px}#phs .lo{grid-auto-flow:row!important;grid-template-columns:1fr 1fr}
+ #wsr{height:32px;font-size:13.500px}#wsr button{height:28px}#wsr .wsa{height:28px;margin:2px 4px}
+}
 /* the buttons one above the other at the left side (the design Adeel chose, 31 Dec 2026) */
 #phf .fb{left:calc(10px + env(safe-area-inset-left));bottom:44px;flex-direction:column;gap:9px}#phf .fb button{border-radius:50%;background:#16204aee;box-shadow:0 6px 18px #0008}#phf .fb [data-f=off]{background:#ff8a2a;color:#1d0e00}#phf .fb [data-f=tf]{color:#ffb36b}#phf .fb [data-f=draw].on{background:#ffb36b;color:#1d0e00}
 /* ---- the named tabs above the chart: see chart-ws.js ---- */
@@ -1021,7 +1036,11 @@ function ohlc(i){const k=K[i],S=UI.sl,hd=S.name?`<b data-t="${esc(TFN[sel.tf])}"
  if(S.vol&&IND.hasVol()&&!(G.fmt&&G.fmt.novol))h+=` <span class="mut vl">Vol $${VNF.format(Math.round(k.v))}</span>`;
  if(MS.rpOn)h+=' <span class="ac">replay</span>';else if(!k.x)h+=' <span class="ac fo">forming</span>';
  h+=cmpText(i);
+ if(PHW())h=ohPh(i,k,col);
  if(h!==ohH){ohH=h;$("ohlc").innerHTML=h}}
+// on a phone: the coin, the time frame and the market; under it the price and the change of the day, or the numbers of the candle under the cross
+function ohPh(i,k,col){const x=MS.x!=null||MS.ext&&MS.ext.t!=null,p=PANE?null:$("php"),c=p&&p.className,dp=p||MS.rpOn?null:dayPct();
+ return `<span class="o1"><b>${esc(nm(sel.sym))}</b> <i>${esc(TFN[sel.tf])}</i> <span class="o3">${sel.src=="idx"?"Market chart":esc(EX.srcName(sel.src))}</span></span> <span class="o2">`+(x?["o","h","l","c"].map(q=>`<span class="ohx">${q.toUpperCase()}</span> <span class="${col}">${nf(k[q])}</span>`).join(" ")+` <span class="${col}">${pc(k.c,k.o)}</span>`:p?`<span class="${c=="up"?"pos":c=="dn"?"neg":""}">${nf(k.c)} ${esc(p.children[1].textContent)}</span>`:`<span class="${dp==null?col:dp<0?"neg":"pos"}">${nf(k.c)} ${dp==null?pc(k.c,k.o):(dp>=0?"+":"")+dp.toFixed(2)+"%"}</span>`)+(MS.rpOn?' <span class="ac">replay</span>':"")+cmpText(i)+`</span>`}
 // ---------- the list of indicators on the chart, like TradingView: name, numbers, and eye / settings / remove when the pointer is over a row ----------
 const EYEI='<svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/></svg>',XII='<svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>',EYEX='<svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/><path d="M3.5 16.5l13-13"/></svg>',UPI='<svg viewBox="0 0 20 20"><path d="M10 16V4.500M5 9.500l5-5 5 5"/></svg>',DNI='<svg viewBox="0 0 20 20"><path d="M10 4v11.500M5 10.500l5 5 5-5"/></svg>',GEARI='<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6"/></svg>';
 let ilK="",ilV={},ilHv="",ILD=null;   // ILD: the indicator that is being dragged to another place

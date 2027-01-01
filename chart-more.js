@@ -62,7 +62,7 @@ function fvSync(tool){
  const t=$("fv");if(t){const on=fvOn();t.classList.toggle("on",on);t.title=on?"Hide the favourites bar":"Show the favourites bar (the tools you starred)"}}
 function fvPlace(){
  const b=$("fvb"),w=$("cw");if(!b||!w||!b.classList.contains("on"))return;
- const P=ZEN?FVZ:FVP,W=Math.max(0,w.clientWidth-b.offsetWidth),H=Math.max(0,w.clientHeight-b.offsetHeight);
+ const P=ZEN?FVZ:FVP,W=Math.max(0,w.clientWidth-b.offsetWidth),H=Math.max(0,w.clientHeight-b.offsetHeight-(PHW()?28:0));   // on a phone it may not lie on the dates
  if(!P){
   if(ZEN){   // focus mode: in the middle at the bottom, just above the time scale
    b.style.right="auto";b.style.left=Math.round(Math.max(0,(w.clientWidth-(G.padR||72)-b.offsetWidth)/2))+"px";b.style.top=Math.round(Math.max(0,H-40))+"px";return}
