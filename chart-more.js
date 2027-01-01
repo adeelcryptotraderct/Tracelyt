@@ -190,7 +190,7 @@ function wlToggle(src,sym){if(!src||!sym||(src=="idx"&&!IDX.has(sym)))return"";i
 function wlAddCur(){
  if(wlHas(sel.src,sel.sym)){toast(nm(sel.sym)+" is already in your list.");return}if(wlToggle(sel.src,sel.sym)=="in")toast(nm(sel.sym)+" added to your list.")}
 // on a phone the favourites list is the first thing you see when the page opens (a link to one coin goes straight to its chart)
-function rpFav(){if(!PHW())return;let deep=false;try{deep=!!sessionStorage["c.deep"];sessionStorage.removeItem("c.deep")}catch(e){}if(deep)return;RPS.open=true;RPS.tab="wl";rpShow()}
+function rpFav(){if(!PHW())return;let deep=false;try{deep=!!sessionStorage["c.deep"];sessionStorage.removeItem("c.deep")}catch(e){}const t=TAB.L[TAB.c];if(deep||t&&t.lay&&LT[t.lay.t].n==2)return;RPS.open=true;RPS.tab="wl";rpShow()}   // with two charts the page opens on the charts
 function rpShow(){const p=$("rp");p.classList.toggle("on",!!RPS.open);$("rpt").classList.toggle("on",!!RPS.open);
  document.querySelectorAll("#rp [data-rt]").forEach(b=>b.classList.toggle("on",b.dataset.rt==RPS.tab));
  OBK.show();if(RPS.open){rpRender();if(RPS.tab=="wl")wlFetch();else if(RPS.tab=="dt")dtFetch()}
