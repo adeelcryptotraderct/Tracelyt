@@ -8041,7 +8041,7 @@ const X0={
  cho:[ma(&quot;bt&quot;,&quot;Type of the averages&quot;,1)],bbp:[ma(&quot;bt&quot;,&quot;Type of the average&quot;,1)],
  dpo:[chk(&quot;cn&quot;,&quot;Centered (moves back in time)&quot;,0)],
  hv:[num(&quot;yd&quot;,&quot;Days in a year&quot;,365,200,366)],
- fp:[num(&quot;mi&quot;,&quot;No imbalance below % of the largest cell&quot;,8,0,60),sel_(&quot;us&quot;,&quot;Count in&quot;,[&quot;Coins&quot;,&quot;US dollars&quot;],0),num(&quot;cs&quot;,&quot;Strength of the colours %&quot;,100,20,160)],
+ fp:[num(&quot;mi&quot;,&quot;No imbalance below % of the largest cell&quot;,3,0,60),sel_(&quot;us&quot;,&quot;Count in&quot;,[&quot;Coins&quot;,&quot;US dollars&quot;],0),num(&quot;cs&quot;,&quot;Strength of the colours %&quot;,100,20,160)],
  bub:[sel_(&quot;sd&quot;,&quot;Show&quot;,[&quot;Buying and selling&quot;,&quot;Only more buying&quot;,&quot;Only more selling&quot;],0),num(&quot;mn&quot;,&quot;From this size, in $ (0 = all)&quot;,0,0,1e9),num(&quot;sz&quot;,&quot;Size %&quot;,100,30,250)],
  svp:[sel_(&quot;vt&quot;,&quot;Volume&quot;,VT,0),num(&quot;rh&quot;,&quot;Height of a row in pixels&quot;,4,2,30)],
  tpo:[sel_(&quot;tk&quot;,&quot;One letter for every&quot;,[&quot;30 minutes&quot;,&quot;1 hour&quot;,&quot;15 minutes&quot;],0),sel_(&quot;lt&quot;,&quot;Draw&quot;,[&quot;Letters&quot;,&quot;Blocks&quot;],0)],
@@ -13065,13 +13065,13 @@ async function sec(sym,a,b){const q=&quot;&amp;startTime=&quot;+a+&quot;&amp;end
 // every single trade of a closed futures candle (Binance gives them for two days), only for candles whose zone could still be open: the one that is open longest first, one candle at a time
 const RT={m:new Map(),run:0,at:0,bad:new Set(),n:{}},rKey=t=>SK+&quot;|&quot;+MS.tf+&quot;|&quot;+t;
 function best(a,rs,rows,done){const now=Date.now(),tf=TFMS[MS.tf]||0;if(RT.run||now<RT.at||document.hidden||mkt()!=&quot;fut&quot;||MS.rpOn||tf<3e5||tf>144e5)return;RT.at=now+1000;const n=K.length,w=SK+MS.tf;if((RT.n[w]||0)>=8)return;let g=-1,gl=5;
- for(let i=n-3;i>=a&amp;&amp;K[i].t>now-46*36e5;i--){const k=K[i],y=rKey(k.t);if(RT.m.has(y)||RT.bad.has(y)||done&amp;&amp;done(k.t)||!(k.n>0)||k.n/2400>45)continue;const h=rows*rs;
+ for(let i=n-3;i>=a&amp;&amp;K[i].t>now-46*36e5;i--){const k=K[i],y=rKey(k.t);if(RT.m.has(y)||RT.bad.has(y)||done&amp;&amp;done(k.t))continue;const h=rows*rs;
   for(const u of[1,-1]){let j=i+1;while(j<n&amp;&amp;(u>0?K[j].l>k.l+h*.9:K[j].h<k.h-h*.9))j++;if(j-i>gl){gl=j-i;g=i}}}
  if(g<0)return;RT.n[w]=(RT.n[w]||0)+1;trades(sel.sym,K[g].t,endOf(g),SK,rKey(K[g].t),w)}
 async function trades(sym,t0,t1,k,y,w){RT.run=1;try{const X=new Map();let s=t0,id=-1;for(let z=0;z<90;z++){while(window.__tlnet&amp;&amp;__tlnet.used(&quot;f&quot;)>900){await new Promise(r=>setTimeout(r,1500));if(k!==SK)return}if(k!==SK){RT.n[w]--;return}
    const r=await fetch(&quot;https://fapi.binance.com/fapi/v1/aggTrades?symbol=&quot;+sym+&quot;&amp;limit=1000&amp;startTime=&quot;+s+&quot;&amp;endTime=&quot;+(t1-1));if(!r.ok){if(r.status==400)RT.bad.add(y);RT.at=Date.now()+6e4;RT.n[w]--;return}
    const j=await r.json();let c=0;for(const x of j){if(x.a<=id)continue;id=x.a;c++;const e=Math.floor(x.T/1e3)*1e3+&quot;|&quot;+x.p,o=X.get(e),q=+x.q;if(o){o[3]+=q;if(!x.m)o[4]+=q}else X.set(e,[Math.floor(x.T/1e3)*1e3,+x.p,+x.p,q,x.m?0:q])}
-   if(j.length<1000||!c)break;s=j[j.length-1].T;if(z==89){RT.bad.add(y);return}}
+   if(j.length<1000||!c)break;s=j[j.length-1].T;if(z==7&amp;&amp;8*(t1-t0)/(s-t0)>100||z==89){RT.bad.add(y);return}}
   if(!X.size){RT.bad.add(y);return}RT.m.set(y,[...X.values()]);if(RT.m.size>24)RT.m.delete(RT.m.keys().next().value);ZC.forEach((M,q)=>{if(q.startsWith(w+&quot;|&quot;))M.delete(t0)});cells.clear();ver++;soon()}
  catch(e){RT.at=Date.now()+2e4;RT.n[w]--}finally{RT.run=0;setTimeout(soon,1100)}}
 function pump(){while(run<6&amp;&amp;Q.length&amp;&amp;Date.now()>fail){const j=Q.shift();if(j.k!==SK){j.o.q=0;continue}ask(j)}if(Q.length&amp;&amp;!run)setTimeout(pump,1000)}
