@@ -353,6 +353,23 @@ html.wdg,html.wdg *{cursor:grabbing!important;user-select:none!important}
 .mc .fv input[type=number]{width:96px}
 .mc .fvb{display:flex;gap:6px;flex-wrap:wrap;padding:4px 0 8px}
 .mbx .mf select{max-width:170px}
+/* the settings window of an indicator: tabs on top, the words at the left and what you set in a column of its own */
+.mbx.ind{width:min(460px,100%);height:auto;min-height:min(420px,100%);max-height:min(640px,100%)}
+.mbx.ind .mh{padding:16px 20px 8px;border:0;background:none}.mbx.ind .mh b{font-size:19px;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mxx{width:32px;height:32px;flex:none;padding:0;border:0;background:none;color:var(--mut);border-radius:8px;cursor:pointer;display:grid;place-items:center}.mxx:hover{background:#ffffff14;color:var(--tx)}.mxx svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.600;stroke-linecap:round}
+.mbx.ind .mb{flex-direction:column}.mbx.ind .mt{width:auto;flex-direction:row;gap:22px;padding:0 20px;border-right:0;border-bottom:1px solid var(--line);overflow:hidden}
+.mbx.ind .mt button{padding:9px 0 10px;border-radius:0;font-size:15px;border-bottom:2px solid transparent;margin-bottom:-1px}.mbx.ind .mt button.on{background:none;box-shadow:none;color:var(--tx);border-bottom-color:var(--ac)}
+.mbx.ind .mc{padding:12px 20px 18px}.mbx.ind .mc .row{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:14px;min-height:42px;padding:3px 0}.mbx.ind .mc .row>:last-child{justify-self:stretch;min-width:0}
+.mbx.ind .mc .row select,.mbx.ind .mc .row input[type=number]{width:100%;max-width:none;height:34px}.mbx.ind .mc .row .agu{display:flex;gap:6px;flex-wrap:wrap}.mbx.ind .mc .row .cc{justify-content:flex-start}
+.mbx.ind .mc .row.ck{display:flex;align-items:center;justify-content:flex-start;gap:11px;cursor:pointer}.mbx.ind .mc .row.ck span{flex:1}.mbx.ind .mc .row.ck input,.mbx.ind .isr>.n input,.tvr input[type=checkbox]{width:18px;height:18px;margin:0;flex:none}
+.mbx.ind .mc h4{margin:18px 0 6px;font-size:11.5px}.mbx.ind .mc .isr{min-height:42px}.mbx.ind .mf{padding:12px 20px}.mbx.ind .mf>span{display:flex;gap:6px;align-items:center}
+.mf .ic{width:34px;height:32px;padding:0;display:grid;place-items:center}.mf .ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+.mbx.ind .mc .row .agu .chip{padding:5px 8px}.mbx.ind .mc .row input[type=range]{width:100%}.mbx.ind .mc .row:has([data-lqm]){grid-template-columns:minmax(0,1fr) auto}
+.dual{position:relative;display:block;height:24px;--a:0%;--b:100%}.dual:before,.dual:after{content:"";position:absolute;top:10px;height:4px;border-radius:3px;left:0;right:0;background:#2a3764}.dual:after{left:var(--a);right:calc(100% - var(--b));background:var(--ac)}
+.mc .dual input[type=range]{position:absolute;inset:0;width:100%;height:24px;margin:0;appearance:none;-webkit-appearance:none;background:none;pointer-events:none;z-index:1}.dual input::-webkit-slider-runnable-track{background:none}.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--ac);cursor:pointer}.dual input::-moz-range-thumb{pointer-events:auto;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--ac);cursor:pointer}
+.du{display:grid;grid-template-columns:24px minmax(0,1fr) 28px;gap:8px;align-items:center}.du b{font-size:12px;font-weight:500;color:var(--mut);text-align:center}
+.tvr{display:grid;grid-template-columns:104px 56px minmax(0,1fr) 56px;gap:12px;align-items:center;min-height:46px}.tvr label{display:flex;gap:11px;align-items:center;cursor:pointer}.mc .tvr input[type=number]{width:100%;height:34px;padding:0 6px;text-align:center}.tvr.off>:not(label){opacity:.35}
+@media(max-width:560px){.mbx.ind{min-height:0;max-height:100%}.mbx.ind .mc .row{grid-template-columns:minmax(0,1fr) 150px}.tvr{grid-template-columns:96px 46px minmax(0,1fr) 46px;gap:8px}.mbx.ind .mc .row select,.mbx.ind .mc .row input[type=number],.mc .tvr input[type=number]{font-size:16px}.mbx.ind .mf{padding:10px 14px}}
 #pb input[type=color],#pb input[type=range],#pb #pbs,#pb #pbw,#pb #pbd{display:none!important}
 input[type=color]{-webkit-appearance:none;appearance:none}input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}input[type=color]::-moz-color-swatch{border:0;border-radius:5px}
 #pb .b.cb{position:relative;width:30px;padding:0}#pb .b.cb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;margin:-3px auto 0}
@@ -601,12 +618,30 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
  #layp h6{margin:20px 0 4px;font-size:14px;font-weight:600;color:#9fabce}#layp label{justify-content:space-between;font-size:16px;padding:10px 0}#layp input{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:14px;background:#33406f;position:relative;margin:0;transition:background .15s}#layp input::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}#layp input:checked{background:#ff8a2a}#layp input:checked::after{transform:translateX(20px)}#layp p{margin:12px 0 0;font-size:14px;line-height:1.45;color:#9fabce}
 }
 #ilt{position:absolute;left:8px;display:flex;align-items:center;gap:4px;height:24px;padding:0 7px;border-radius:7px;border:1px solid var(--line2);background:#0f1630cc;color:#c3cdee;font:600 12px system-ui;font-family:inherit;cursor:pointer;pointer-events:auto}#ilt:hover{color:#fff;background:#1b2650}#ilt svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round}#ils.fold #ilm{display:none}
+/* flat buttons (1 Jan 2027): no box around every button. A button is its word or sign, a soft plate comes when the pointer is on it, and what is switched on has the colour */
+.chip,.seg button,html:not(.big) .chip,html:not(.big) .seg button{background:#ffffff0c;border-color:transparent;box-shadow:none;color:#c3cce4;border-radius:6px}
+.chip:hover,.seg button:hover{background:#ffffff1a;border-color:transparent;color:var(--tx)}
+.chip.on,.seg button.on{background:#ff8a2a24;border-color:transparent;box-shadow:none;color:#ffb36b}
+.chip:disabled:hover{background:#ffffff0c;border-color:transparent}
+#bar{background:#0c1327;box-shadow:none;border-bottom:1px solid #202b50}
+#bar .chip,#bar .seg button,#rg .chip{background:none}#bar .chip:hover,#bar .seg button:hover,#rg .chip:hover{background:#ffffff14}
+#bar .chip.on,#rg .chip.on{background:#ff8a2a1f}#bar .seg button.on{background:none;color:var(--ac);font-weight:650}#bar .seg button.on:hover{background:#ffffff14}
+#rg{background:#0c1327;border-top-color:#202b50}
+#tools{background:#0c1327;border-right-color:#202b50}.tb:hover{background:#ffffff14}.tb.on{background:#ff8a2a1f;border-color:transparent;box-shadow:none;color:var(--ac)}
+.mf .chip.on{background:var(--ac);color:#1a0f04;font-weight:650;padding:7px 18px}.mf .chip.on:hover{background:#ff9d4d;color:#1a0f04}.mf .chip[data-inx=can]{padding:7px 14px;background:none;box-shadow:inset 0 0 0 1px #3a4876}.mf .chip[data-inx=can]:hover{background:#ffffff12}
+.mf .chip.ic,.mf .chip[data-inx=def]{background:none}.mf .chip.ic:hover,.mf .chip[data-inx=def]:hover{background:#ffffff14}.mf .del{color:#ff8e99}
+#sw{border-color:transparent!important}#sq,#sq:hover,html:not(.big) #sq{background:none;border-color:transparent;color:var(--tx)}#sq:hover{background:#ffffff14}
+#sy,#tf{position:relative;padding-right:9px}#sy:after,#tf:after{content:"";position:absolute;right:0;top:50%;height:20px;margin-top:-10px;width:1px;background:#2a3763}
+.pgq,html:not(.big) #bar .pgq{border-color:transparent;background:none;color:#c3cce4}
+#tabs{background:#0c1327}#tabs .tab.on,#tabs .tab{border-color:transparent;border-radius:0}#tabs .tab.on{background:none;box-shadow:inset 0 -2px 0 var(--ac)}#rg input[type=date]{border-color:transparent;background:#ffffff0c;border-radius:6px}
+body #wsr{background:#0c1327;border-bottom-color:#202b50}body #wsr .wst,body #wsr .wst:first-child{border-color:transparent}body #wsr .wst.on{background:none}body #wsr .wst.on::before{top:auto;bottom:0}
+#rp{background:#0c1327}#rp .tabs button.on{box-shadow:none}.sepv{background:#2a3763}
 @media (max-width:760px){#ilt{height:27px;font-size:13px}}
 @media (max-width:760px),(max-height:500px) and (max-width:1000px) and (orientation:landscape) and (pointer:coarse){
  /* the chart has the whole page: no bars above it, one thin bar under it (Adeel, 1 Jan 2027) */
  body:not(.pane){--ph:48px}
  html:not(.phr) body:not(.pane) #phh,html:not(.phr) body:not(.pane) #tabs,body:not(.pane) #pht{display:none}
- body:not(.pane) #phh{height:46px}#phc{height:46px}
+ body:not(.pane) #phh{height:54px;padding-top:2px}#phc{height:50px}
  body:not(.pane) #phn{display:flex;align-items:center;gap:8px;padding:0 10px max(0px,calc(env(safe-area-inset-bottom) - 12px))}
  #phn button{flex-direction:row}#phn .pk{flex:1;min-width:0;display:flex;height:38px;border-radius:19px;background:#18224a;overflow:hidden}#phn .pk button{height:38px;font-size:16px;font-weight:700;color:#fff;border-radius:0}#phn .pk [data-n=coins]{flex:1;min-width:0;justify-content:flex-start;gap:8px;padding:0 4px 0 13px}#phn .pk svg{width:19px;height:19px;color:#8f9cc0;flex:none}#phn .pk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  #phn #phk{flex:none;color:#ffb36b;padding:0 15px 0 12px;position:relative}#phk::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:1px;background:#ffffff22}html.phr #phk{display:none}
