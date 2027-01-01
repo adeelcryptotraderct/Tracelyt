@@ -7378,7 +7378,7 @@ function fitCanvas(cv,box){const r=box.getBoundingClientRect(),d=window.devicePi
  // for the box (ResizeObserver, device-pixel-content-box); if that is not known yet, it is worked out the same way the browser does.
  let dw=Math.round(r.right*d)-Math.round(r.left*d),dh=Math.round(r.bottom*d)-Math.round(r.top*d);const o=box.__dp;
  if(o&amp;&amp;o.d==d&amp;&amp;Math.abs(o.w-dw)<=2&amp;&amp;Math.abs(o.h-dh)<=2){dw=o.w;dh=o.h}
- const mw=Math.ceil(300*d),mh=Math.ceil(260*d);G.dpr=d;G.dw=Math.max(mw,dw);G.dh=Math.max(mh,dh);G.W=G.dw/d;G.H=G.dh/d;
+ const mw=Math.ceil(300*d),mh=Math.ceil(120*d);G.dpr=d;G.dw=Math.max(mw,dw);G.dh=Math.max(mh,dh);G.W=G.dw/d;G.H=G.dh/d;
  cv.width=G.dw;cv.height=G.dh;cv.style.width=dw>=mw?&quot;100%&quot;:G.W+&quot;px&quot;;cv.style.height=dh>=mh?&quot;100%&quot;:G.H+&quot;px&quot;}
 // where a symbol can come from: Binance (&quot;spot&quot;, &quot;fut&quot;), our own calculation (&quot;idx&quot;) or &quot;<exchange>:<spot|fut>&quot;. Known at once, before the exchange list is loaded,
 // because saved alerts, watchlists and compared coins are checked while the page starts.
@@ -13795,10 +13795,14 @@ function layShow(){if(PANE||!gw)return;const l=layCur(),T=l&amp;&amp;layT(l);
  const need=T.a.map((x,i)=>i).filter(i=>i!=l.a);while(FR.length>need.length){const f=FR.pop();f._on=0;f.remove()}
  const free=FR.filter(f=>!need.includes(f._c)),miss=need.filter(i=>!FR.some(f=>f._c==i));
  for(const i of miss){let f=free.shift();if(f)f._c=i;else{f=document.createElement(&quot;iframe&quot;);f.name=&quot;tlpane&quot;+Date.now().toString(36)+i;f.title=&quot;Chart &quot;+(i+1);f._c=i;f._on=1;FR.push(f);let tr=0;const S=window.frameElement.srcdoc;f.onload=()=>{let ok=1;try{ok=!!f.contentWindow.LAYP}catch(e){}if(!ok&amp;&amp;f._on&amp;&amp;tr++<3)setTimeout(()=>{if(f._on)f.srcdoc=S},150)};f.srcdoc=S;gw.append(f)}}
- for(const f of FR){f.style.gridArea=T.a[f._c];const s=l.s[f._c];try{const P=f.contentWindow.LAYP;if(P)P.show(s)}catch(e){}}}
+ layFit();
+ for(const f of FR){const s=l.s[f._c];try{const P=f.contentWindow.LAYP;if(P)P.show(s)}catch(e){}}}
+// The frames get their place in pixels. Safari (every browser on an iPhone) makes a frame with height:100% in a grid as high as the whole grid, so its chart was drawn for twice the height and cut off.
+function layFit(){const l=layCur();if(!l||!gw._m)return;const T=layT(l),C=getComputedStyle(gw),g=parseFloat(C.columnGap)||0,N=s=>s.split(&quot; &quot;).map(parseFloat),W=N(C.gridTemplateColumns),H=N(C.gridTemplateRows),at=(A,i)=>A.slice(0,i).reduce((s,v)=>s+v+g,0);
+ for(const f of FR){if(!T.a[f._c])continue;const a=T.a[f._c].split(&quot;/&quot;).map(Number),r=a[0]-1,c=a[1]-1,r2=(a[2]||a[0]+1)-1,c2=(a[3]||a[1]+1)-1,q=f.style;q.position=&quot;absolute&quot;;q.gridArea=&quot;auto&quot;;q.left=at(W,c)+&quot;px&quot;;q.top=at(H,r)+&quot;px&quot;;q.width=at(W,c2)-at(W,c)-g+&quot;px&quot;;q.height=at(H,r2)-at(H,r)-g+&quot;px&quot;}}
 function layGrid(l){const T=layT(l),p=v=>v.toFixed(4)+&quot;fr&quot;;gw.style.gridTemplateColumns=T.c3?&quot;1fr 1fr 1fr&quot;:T.c?`minmax(0,${p(l.fx)}) minmax(0,${p(1-l.fx)})`:&quot;minmax(0,1fr)&quot;;gw.style.gridTemplateRows=T.r?`minmax(0,${p(l.fy)}) minmax(0,${p(1-l.fy)})`:&quot;minmax(0,1fr)&quot;;
  gsx.style.display=T.sx?&quot;block&quot;:&quot;none&quot;;gsx.style.cssText+=`;left:calc(${l.fx*100}% - 3px);top:0;bottom:0`;
- gsy.style.display=T.sy?&quot;block&quot;:&quot;none&quot;;gsy.style.cssText+=`;top:calc(${l.fy*100}% - 3px);right:0;left:${T.sy==2?l.fx*100+&quot;%&quot;:&quot;0&quot;}`}
+ gsy.style.display=T.sy?&quot;block&quot;:&quot;none&quot;;gsy.style.cssText+=`;top:calc(${l.fy*100}% - 3px);right:0;left:${T.sy==2?l.fx*100+&quot;%&quot;:&quot;0&quot;}`;layFit()}
 function laySet(t){const b=TAB.L[TAB.c];if(!b)return;if(!LT[t])delete b.lay;else{const old=b.lay?b.lay.s.slice():[],n=LT[t].n,s=[];s.push({src:sel.src,sym:sel.sym,tf:sel.tf});
    const pool=old.filter((q,i)=>i!=b.lay.a).concat(ST(&quot;c.wl&quot;,[]).filter(x=>x&amp;&amp;x.sym&amp;&amp;x.src!=&quot;idx&quot;&amp;&amp;x.sym!=sel.sym).map(x=>({src:x.src,sym:x.sym,tf:EX.tfOk(x.src,sel.tf)?sel.tf:&quot;1h&quot;})),[&quot;BTCUSDT&quot;,&quot;ETHUSDT&quot;,&quot;SOLUSDT&quot;,&quot;BNBUSDT&quot;].filter(x=>x!=sel.sym).map(x=>({src:&quot;spot&quot;,sym:x,tf:sel.tf})));
    for(const q of pool){if(s.length>=n)break;if(tabOk(q)&amp;&amp;(old.includes(q)||!s.some(z=>z.src==q.src&amp;&amp;z.sym==q.sym)))s.push(q)}
@@ -13810,7 +13814,7 @@ function layAct(f,o){const l=layCur();if(!l||DR.st().busy||!f._on||MS.rp==&quot;
  closePops();DR.select(null);l.s[a]={src:A.src,sym:A.sym,tf:A.tf};l.s[j]={src:B.src,sym:B.sym,tf:B.tf};l.a=j;f._c=a;
  if(B.K)TABC.set(tabK(B),{K:B.K,n:B.n,off:B.off,man:B.man,at:Date.now()});
  pend=null;sel.src=t.src=B.src;sel.sym=t.sym=B.sym;sel.tf=t.tf=B.tf;MS.x=null;MS.ext=null;hov=-1;
- $(&quot;cw&quot;).style.gridArea=layT(l).a[j];f.style.gridArea=layT(l).a[a];void gw.offsetHeight;P.set(A);SWAP=1;try{load(true);size()}finally{SWAP=0}saveSel();if(o&amp;&amp;o.sel)DR.select(o.sel);try{window.focus()}catch(e){}return true}
+ $(&quot;cw&quot;).style.gridArea=layT(l).a[j];layFit();void gw.offsetHeight;P.set(A);SWAP=1;try{load(true);size()}finally{SWAP=0}saveSel();if(o&amp;&amp;o.sel)DR.select(o.sel);try{window.focus()}catch(e){}return true}
 let layDT=0;function layDrw(){if(layDT||!gw||!gw._m)return;layDT=setTimeout(()=>{layDT=0;const k=dkey();layEach(P=>P.drw(k))},120)}
 let layST=0;window.onSV=k=>{HIST.set(k);WSP.touch(k);if(!gw||!gw._m||!/^c\.(ap|ui|ind|pine)$/.test(k)||layST)return;layST=setTimeout(()=>{layST=0;layEach(P=>P.style())},80)};
 // the crosshair of the chart under the pointer is shown on the others too, at the same moment in time
@@ -13846,7 +13850,7 @@ function layInit(){
  $(&quot;layb&quot;).addEventListener(&quot;click&quot;,e=>{e.stopPropagation();layMenu();popTo(&quot;layp&quot;)});
  $(&quot;layp&quot;).addEventListener(&quot;click&quot;,e=>{const b=e.target.closest(&quot;[data-ly]&quot;);if(b){const p=PHW(),was=!!layCur();laySet(b.dataset.ly);if(p&amp;&amp;!!layCur()!=was){closePops();if(!was)toast(&quot;Tap a chart, then pick its coin at the top.&quot;)}}else if(e.target.id==&quot;layx&quot;)closePops()});
  $(&quot;layp&quot;).addEventListener(&quot;change&quot;,e=>{const k=e.target.dataset.lx;if(!k)return;LX[k]=e.target.checked;SV(&quot;c.layx&quot;,LX);const l=layCur();if(l&amp;&amp;LX[k]&amp;&amp;k!=&quot;x&quot;){for(const q of l.s){if(k==&quot;s&quot;){q.src=sel.src;q.sym=sel.sym}if(sel.src==&quot;idx&quot;||EX.tfOk(q.src,sel.tf)){if(k==&quot;t&quot;)q.tf=sel.tf}}tabSave();layShow()}if(k==&quot;x&quot;&amp;&amp;!LX.x)layXs(null,null)});
- let rz=0;addEventListener(&quot;resize&quot;,()=>{clearTimeout(rz);rz=setTimeout(layShow,150)});layShow()}
+ if(window.ResizeObserver)new ResizeObserver(layFit).observe(gw);let rz=0;addEventListener(&quot;resize&quot;,()=>{clearTimeout(rz);rz=setTimeout(layShow,150)});layShow()}
 // ---------- tabs: several coins open in this page. Only the tab you look at loads and streams, so ten tabs cost Binance no more than one ----------
 const TAB={L:[],c:0,nw:0,fresh:0},TABC=new Map(),TABMAX=15,tabK=t=>t.src+&quot;|&quot;+t.sym+&quot;|&quot;+t.tf;let TDEEP=false;try{TDEEP=!!parent.TLD}catch(e){}
 const tabOk=t=>t&amp;&amp;typeof t.sym==&quot;string&quot;&amp;&amp;EX.ok(t.src)&amp;&amp;(t.src==&quot;idx&quot;?IDX.has(t.sym):okSym(t.sym))&amp;&amp;tfReg(t.tf);
