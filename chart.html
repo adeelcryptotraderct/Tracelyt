@@ -96,7 +96,9 @@ body.pane #bar,body.pane #tabs,body.pane #tools,body.pane #rp,body.pane #rg,body
 #ils{position:absolute;inset:0;pointer-events:none;font-size:12px;line-height:1.5}
 #ilm{position:absolute;left:10px;top:30px;display:flex;flex-direction:column;gap:1px;max-width:calc(100% - 94px)}
 #ils .ir{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;pointer-events:auto;white-space:nowrap;border-radius:6px;text-shadow:0 0 4px var(--bgc,#0a0f1e),0 0 4px var(--bgc,#0a0f1e);font-variant-numeric:tabular-nums}
-#ils #ilp .ir{position:absolute;left:8px}
+#ils #ilp .ir{position:absolute;left:8px;max-width:calc(100% - 92px)}
+/* a long name or value is cut with dots, so that the buttons (hide, settings, remove) never leave the chart */
+#ils .ir .in,#ils .ir .iv{min-width:0;overflow:hidden;text-overflow:ellipsis}#ils .ir .in{flex:0 1 auto}#ils .ir .iv{flex:0 50 auto}#ils .ir .ia{flex:none}
 #ils .ir .in{font-weight:600}#ils .ir .iv b{font-weight:700}
 #ils .ir.mv .in{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}#ils .ir.hv .ia{display:inline-flex}#ils .ir .ia button:disabled{opacity:.28;cursor:default;background:none}
 #ilh{position:absolute;left:0;border:1.5px solid var(--ac);background:#ff8a2a14;border-radius:4px;display:none;pointer-events:none;transition:top .13s ease-out,height .13s ease-out}body.ilmv,body.ilmv *{cursor:grabbing!important}body.ilmv #ils .ia{display:none!important}
