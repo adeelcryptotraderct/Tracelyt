@@ -65,3 +65,5 @@ No signup. No paid plans. Just open and use.
 ---
 
 **Live Demo** → [https://tracelyt.pro/](https://tracelyt.pro/)
+
+The site is served from Cloudflare (settings: wrangler.jsonc). A push to main updates it in about a minute.
