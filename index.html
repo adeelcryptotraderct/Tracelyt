@@ -17,9 +17,11 @@
   src=sessionStorage["tl.src"]||(sessionStorage["tl.src"]=f())}catch(e){return}
  const ph=matchMedia("(pointer:coarse)").matches,dev=!ph?"laptop":Math.min(screen.width,screen.height)>=600?"tablet":"phone";
  const sec=()=>{const e=document.querySelector("nav#side .i.on");return e&&e.dataset.s||"home"};
- function send(end){const t=T;T={};s=0;sent=1;try{fetch(U+"/v",{method:"POST",keepalive:true,credentials:"omit",headers:{"Content-Type":"text/plain"},body:JSON.stringify({i:id,b,s:src,d:dev,t,e:end?1:0})}).catch(()=>{})}catch(e){}}
- setInterval(()=>{if(document.hidden)return;const k=sec();T[k]=(T[k]||0)+3;s+=3;if(!sent||s>=300)send()},3e3);
- document.addEventListener("visibilitychange",()=>{if(document.hidden&&sent&&s>=15)send(1)})})();</script>
+ let cur="home",m=0;
+ function send(end){const t=T;T={};s=0;sent=1;m++;try{fetch(U+"/v",{method:"POST",keepalive:true,credentials:"omit",headers:{"Content-Type":"text/plain"},body:JSON.stringify({i:id,b,s:src,d:dev,t,k:cur,e:end?1:0})}).catch(()=>{})}catch(e){}}
+ // one message on arrival, on another tool, on leaving and every 3 minutes; after 120 messages only the 3 minute ones
+ setInterval(()=>{if(document.hidden)return;const k=sec(),o=cur;cur=k;T[k]=(T[k]||0)+3;s+=3;if(!sent||s>=180||m<120&&(k!=o||gone)){gone=0;send()}},3e3);let gone=0;
+ document.addEventListener("visibilitychange",()=>{if(document.hidden&&sent&&!gone&&(m<120||s>=15)){gone=1;send(1)}})})();</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
