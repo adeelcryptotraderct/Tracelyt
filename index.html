@@ -17,11 +17,11 @@
   src=sessionStorage["tl.src"]||(sessionStorage["tl.src"]=f())}catch(e){return}
  const ph=matchMedia("(pointer:coarse)").matches,dev=!ph?"laptop":Math.min(screen.width,screen.height)>=600?"tablet":"phone";
  const sec=()=>{const e=document.querySelector("nav#side .i.on");return e&&e.dataset.s||"home"};
- let cur="home",m=0,N=[],X=[],xs=new Set(),gone=0,a=0;try{if(!sessionStorage["tl.a"]){sessionStorage["tl.a"]=1;a=1}}catch(e){}
- function send(end){const t=T,n=N.splice(0,6),x=X.splice(0,3);T={};s=0;sent=1;m++;try{fetch(U+"/v",{method:"POST",keepalive:true,credentials:"omit",headers:{"Content-Type":"text/plain"},body:JSON.stringify({i:id,b,s:src,d:dev,t,k:cur,e:end?1:0,a:a||void 0,n:n.length?n:void 0,x:x.length?x:void 0})}).catch(()=>{})}catch(e){}a=0}
- // one message on arrival, on another tool, on a counted click, on leaving and every 3 minutes; after 120 messages only the 3 minute ones
- setInterval(()=>{if(document.hidden)return;const k=sec(),o=cur;cur=k;T[k]=(T[k]||0)+3;s+=3;if(!sent||s>=180||m<120&&(k!=o||gone||N.length||X.length)){gone=0;send()}},3e3);
- document.addEventListener("visibilitychange",()=>{if(document.hidden&&sent&&!gone&&(m<120||s>=15)){gone=1;send(1)}});
+ let cur="home",told="",L=0,H=0,m=0,N=[],X=[],xs=new Set(),gone=0,a=0;try{if(!sessionStorage["tl.a"]){sessionStorage["tl.a"]=1;a=1}}catch(e){}
+ function send(end){const t=T,n=N.splice(0,6),x=X.splice(0,3);T={};s=0;sent=1;m++;told=cur;L=Date.now();try{fetch(U+"/v",{method:"POST",keepalive:true,credentials:"omit",headers:{"Content-Type":"text/plain"},body:JSON.stringify({i:id,b,s:src,d:dev,t,k:cur,e:end?1:0,a:a||void 0,n:n.length?n:void 0,x:x.length?x:void 0})}).catch(()=>{})}catch(e){}a=0}
+ // one message on arrival, on leaving and every 3 minutes; another tool, a counted click and coming back wait until a minute has passed since the last one. After 60 messages only the 3 minute ones
+ setInterval(()=>{if(document.hidden)return;const k=sec();cur=k;T[k]=(T[k]||0)+3;s+=3;if(!sent||s>=180||m<60&&Date.now()-L>=6e4&&(k!=told||gone||N.length||X.length)){gone=0;send()}},3e3);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden&&sent&&!gone&&(m<60&&(!H||Date.now()-L>=6e4||N.length||X.length)||s>=60)){gone=H=1;send(1)}});
  // counted clicks: the Klein Funding ad and link, the training form, WhatsApp, YouTube, the app install
  window.tlc=n=>{if(N.length<6)N.push(n)};
  const clk=e=>{try{const t=e.target.closest&&e.target.closest("a[href],[data-ta]");if(!t)return;if(t.dataset.ta)return tlc("training-open");const h=t.href||"";/kleinfunding\.com/.test(h)?tlc("klein-click"):/wa\.me/.test(h)?tlc("training-whatsapp"):/youtube\.com/.test(h)?tlc("youtube"):0}catch(e){}};
