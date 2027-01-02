@@ -8,6 +8,18 @@
 <link rel="canonical" href="https://tracelyt.pro/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0a0f1e">
+<script>// the visitor counter: a random number for this browser, which tools were open and for how long. No names, no emails. It never touches the market data and stays quiet when it cannot send
+(function(){const U="https://tracelyt-visitors.adeelbro88.workers.dev",P=new URLSearchParams(location.search);let id,b=0,T={},s=0,sent=0,src;
+ try{if(P.has("me"))P.get("me")=="0"?localStorage.removeItem("tl.me"):localStorage.setItem("tl.me","1");if(localStorage["tl.me"]||navigator.webdriver)return;
+  id=localStorage["tl.vid"];if(!/^[a-z0-9]{16}$/.test(id||"")){b=localStorage.length?1:0;id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>(x%36).toString(36)).join("");localStorage["tl.vid"]=id}
+  const f=()=>{const r=(P.get("ref")||P.get("utm_source")||"").toLowerCase();let h="";try{h=document.referrer?new URL(document.referrer).hostname:""}catch(e){}const q=r||h;if(!q||/(^|\.)tracelyt\.pro$/.test(q))return"direct";
+   for(const[k,v]of[["tiktok",/tiktok/],["instagram",/instagram|^ig$/],["youtube",/youtu/],["facebook",/facebook|^fb$|fb\./],["x",/^x$|twitter|^t\.co$|(^|\.)x\.com$/],["google",/google/],["bing",/bing/],["binance",/binance/],["whatsapp",/whatsapp|^wa$/],["telegram",/telegram|^t\.me$/],["reddit",/reddit/],["discord",/discord/],["chatgpt",/chatgpt|openai/]])if(v.test(q))return k;return"other"};
+  src=sessionStorage["tl.src"]||(sessionStorage["tl.src"]=f())}catch(e){return}
+ const ph=matchMedia("(pointer:coarse)").matches,dev=!ph?"laptop":Math.min(screen.width,screen.height)>=600?"tablet":"phone";
+ const sec=()=>{const e=document.querySelector("nav#side .i.on");return e&&e.dataset.s||"home"};
+ function send(end){const t=T;T={};s=0;sent=1;try{fetch(U+"/v",{method:"POST",keepalive:true,credentials:"omit",headers:{"Content-Type":"text/plain"},body:JSON.stringify({i:id,b,s:src,d:dev,t,e:end?1:0})}).catch(()=>{})}catch(e){}}
+ setInterval(()=>{if(document.hidden)return;const k=sec();T[k]=(T[k]||0)+3;s+=3;if(!sent||s>=300)send()},3e3);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden&&sent&&s>=15)send(1)})})();</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
