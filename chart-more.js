@@ -4,7 +4,7 @@
 // Everything lives inside this one function, and only the names the page needs are handed out at the bottom.
 (()=>{
 const SHORT={KeyT:"tl",KeyH:"hl",KeyV:"vl",KeyC:"cross",KeyF:"fib",KeyJ:"info"};
-const svgI=k=>`<svg viewBox="0 0 20 20">${TINFO[k]?TINFO[k][1]:""}</svg>`;
+const svgI=k=>IC28[k]?`<svg viewBox="0 0 28 28">${IC28[k]}</svg>`:`<svg viewBox="0 0 20 20">${TINFO[k]?TINFO[k][1]:""}</svg>`;
 const tName=k=>(TINFO[k]?TINFO[k][0]:k).split(":")[0];
 const HK={};for(const c in SHORT)HK[SHORT[c]]="Alt+"+c.slice(3);HK.meas="Shift + click";   // the shortcut shown beside a tool
 const LOCK='<svg viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg>';
@@ -191,13 +191,13 @@ function wlAddCur(){
  if(wlHas(sel.src,sel.sym)){toast(nm(sel.sym)+" is already in your list.");return}if(wlToggle(sel.src,sel.sym)=="in")toast(nm(sel.sym)+" added to your list.")}
 // on a phone the favourites list is the first thing you see when the page opens (a link to one coin goes straight to its chart)
 function rpFav(){if(!PHW())return;let deep=false;try{deep=!!sessionStorage["c.deep"];sessionStorage.removeItem("c.deep")}catch(e){}const t=TAB.L[TAB.c];if(deep||t&&t.lay&&LT[t.lay.t].n==2)return;RPS.open=true;RPS.tab="wl";rpShow()}   // with two charts the page opens on the charts
-function rpShow(){const p=$("rp");p.classList.toggle("on",!!RPS.open);$("rpt").classList.toggle("on",!!RPS.open);
+function rpShow(){const p=$("rp");if(!PHW()&&RPS.tab=="dt")RPS.tab="wl";p.classList.toggle("on",!!RPS.open);p.dataset.t=RPS.tab;$("rph").firstChild.textContent={bk:"Orderbook",tp:"Tape",ob:"Objects"}[RPS.tab]||"";document.querySelectorAll("#rr [data-rr]").forEach(b=>{const o=!!RPS.open&&b.dataset.rr==RPS.tab;b.classList.toggle("on",o);if(b.dataset.rr!="al")b.setAttribute("aria-pressed",o)});$("rpt").classList.toggle("on",!!RPS.open);
  document.querySelectorAll("#rp [data-rt]").forEach(b=>b.classList.toggle("on",b.dataset.rt==RPS.tab));
  OBK.show();if(RPS.open){rpRender();if(RPS.tab=="wl")wlFetch();else if(RPS.tab=="dt")dtFetch()}
  wlLiveSync();setTimeout(size,30)}
-function rpRender(){if(!RPS.open||RPS.tab=="bk")return;if(RPS.tab=="wl")rpWlFrame();else if(RPS.tab=="ob")rpOb();else if(RPS.tab=="tp")OF.tape();else rpDt()}
+function rpRender(){$("rpc").classList.toggle("wlp",RPS.tab=="wl");if(RPS.open&&RPS.tab=="wl")WDT.show();if(!RPS.open||RPS.tab=="bk")return;if(RPS.tab=="wl")rpWlFrame();else if(RPS.tab=="ob")rpOb();else if(RPS.tab=="tp")OF.tape();else rpDt()}
 function rpWlFrame(){const c=$("rpc");
- if(!$("wll")){c.innerHTML=`<div class="wt"><button type="button" id="wtn" data-wla="lists" aria-haspopup="menu" aria-expanded="false"><b></b><svg viewBox="0 0 18 18"><path d="M5.500 7.500L9 11l3.500-3.500"/></svg></button><i class="wtf"></i><button type="button" data-wla="find" title="Add a coin to the list" aria-label="Add a coin to the list"><svg viewBox="0 0 18 18"><path d="M9 3.500v11M3.500 9h11"/></svg></button><button type="button" id="wtm" data-wla="menu" title="More" aria-label="More" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.300"/><circle cx="9" cy="9" r="1.300"/><circle cx="14" cy="9" r="1.300"/></svg></button><div id="wtp" role="menu"></div><div id="wtl" role="menu"></div></div><div class="wa" id="wsb" style="display:none"><input type="text" id="wla" maxlength="24" placeholder="Section name" aria-label="Section name" autocomplete="off" spellcheck="false"><button class="chip" data-wla="sec">Add</button></div><div id="wll"></div>`;wlDragInit($("wll"));wlRowInit($("wll"))}
+ if(!$("wll")){c.innerHTML=`<div class="wt"><button type="button" id="wtn" data-wla="lists" aria-haspopup="menu" aria-expanded="false"><b></b><svg viewBox="0 0 18 18"><path d="M5.500 7.500L9 11l3.500-3.500"/></svg></button><i class="wtf"></i><button type="button" data-wla="find" title="Add a coin to the list" aria-label="Add a coin to the list"><svg viewBox="0 0 18 18"><path d="M9 3.500v11M3.500 9h11"/></svg></button><button type="button" id="wtm" data-wla="menu" title="More" aria-label="More" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.300"/><circle cx="9" cy="9" r="1.300"/><circle cx="14" cy="9" r="1.300"/></svg></button><div id="wtp" role="menu"></div><div id="wtl" role="menu"></div></div><div class="wa" id="wsb" style="display:none"><input type="text" id="wla" maxlength="24" placeholder="Section name" aria-label="Section name" autocomplete="off" spellcheck="false"><button class="chip" data-wla="sec">Add</button></div><div class="wc" aria-hidden="true"><span>Symbol</span><span>Last</span><span>Chg</span><span>Chg%</span></div><div id="wll"></div>`;wlDragInit($("wll"));wlRowInit($("wll"))}
  wlName();rpWl()}
 // ---- move a coin (or a section title) up or down by dragging it, like in TradingView. A mouse drags the whole row; on a phone the small grip on the left does, so the rest of the row still scrolls the list.
 // The other rows slide aside while you drag, and the list is only changed when you let go.
@@ -205,7 +205,7 @@ const WD={s:null};
 function wlDragInit(L){if(!L)return;
  L.addEventListener("pointerdown",e=>{
   if(WD.s||(e.pointerType=="mouse"&&e.button!==0)||e.target.closest("button"))return;
-  const r=e.target.closest(".wl,.wh");if(!r||r.parentNode!==L)return;
+  const r=e.target.closest(".wl,.wh");if(!r||r.parentNode!==L||r.classList.contains("cl"))return;   // a folded section stays where it is
   const touch=e.pointerType!="mouse";if(touch&&!e.target.closest(".wg"))return;
   const sc=$("rpc"),rows=[...L.children].filter(c=>c.dataset.wi!==undefined);
   WD.s={id:e.pointerId,L,sc,rows,i:rows.indexOf(r),y:e.clientY,sc0:sc.scrollTop,go:false,t:rows.indexOf(r),cy:e.clientY};
@@ -239,11 +239,16 @@ function wlDragEnd(e){const s=WD.s;if(!s||e.pointerId!==s.id)return;
  WD.s=null;
  if(drop&&t!==i){const m=WL.splice(i,1)[0];WL.splice(t,0,m);saveWL()}
  rpWl();if(drop&&t!==i)wlLiveSync()}
-function rpWl(){const L=$("wll");if(!L||WD.s&&WD.s.go)return;
+function rpWl(){const L=$("wll");if(!L||WD.s&&WD.s.go)return;let hd=0;
  L.innerHTML=WL.length?WL.map((x,i)=>{
-  if(x.h!==undefined)return`<div class="wh" data-wi="${i}"><span class="wg" title="Drag to move" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg></span><span>${esc(x.h)}</span><button class="x" data-wlx="${i}" title="Remove this section" aria-label="Remove">✕</button></div>`;
+  if(x.h!==undefined){hd=x.c?1:0;return`<div class="wh${x.c?" cl":""}" data-wi="${i}" data-wsec="${i}" title="Click to fold or open this section"><span class="wg" title="Drag to move" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg></span><svg class="wv" viewBox="0 0 14 14"><path d="M3.500 5.500L7 9l3.500-3.500"/></svg><span>${esc(x.h)}</span><button class="x" data-wlx="${i}" title="Remove this section" aria-label="Remove">✕</button></div>`}
   const q=WP[x.src+x.sym],on=x.src==sel.src&&x.sym==sel.sym;
-  return`<div class="wl ${on?"on":""}" data-wls="${i}" data-wi="${i}"><span class="wg" title="Drag to move" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg></span><span class="n"${TRF.name(x.src,x.sym)?` title="${esc(TRF.desc(x.src,x.sym))}"`:""}>${esc(TRF.short(x.src,x.sym)||nm(x.sym))}${EX.isFut(x.src)?"<sup>P</sup>":""}${x.src!="idx"&&EX.exOf(x.src)!="binance"?`<small class="mut" style="margin-left:4px;font-size:10px">${esc(EX.EXN[EX.exOf(x.src)])}</small>`:""}</span><span class="p">${q?wlN(x.src,x.sym,q.p):"…"}</span><span class="d ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${wlD(q,x)}</span><span class="c ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${q&&isFinite(q.c)?(q.c>=0?"+":"")+q.c.toFixed(2)+"%":""}</span><button class="x" data-wlx="${i}" title="Remove" aria-label="Remove">✕</button></div>`}).join(""):`<div class="wn">Your list is empty. Press + to add a coin.</div>`}
+  return`<div class="wl ${on?"on":""}${hd?" hid":""}" data-wls="${i}" data-wi="${i}"><span class="wg" title="Drag to move" aria-hidden="true"><svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg></span><span class="n" title="${esc(wlT(x))}">${wlB(x.src,x.sym)}<span>${wlS(x)}</span>${x.src!="idx"&&EX.exOf(x.src)!="binance"?`<small>${esc(EX.EXN[EX.exOf(x.src)])}</small>`:""}</span><span class="p">${q?wlN(x.src,x.sym,q.p):"…"}</span><span class="d ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${wlD(q,x)}</span><span class="c ${q&&isFinite(q.c)?pcol(q.c):"mut"}">${q&&isFinite(q.c)?(q.c>=0?"+":"")+q.c.toFixed(2)+"%":""}</span><button class="x" data-wlx="${i}" title="Remove" aria-label="Remove">✕</button></div>`}).join(""):`<div class="wn">Your list is empty. Press + to add a coin.</div>`}
+// the round sign of a coin: its first letter on a colour of its own
+const WBC={BTC:"#f0871a",ETH:"#5f79e0",SOL:"#8a4de8",BNB:"#c99a06",XRP:"#4d6a8f",DOGE:"#a98d2b",ADA:"#2b62d9",LINK:"#3560d8",LTC:"#5673b8",TRX:"#d93a3a",AVAX:"#dc4444",XAU:"#b98a1e",PAXG:"#b98a1e",XAG:"#7f8ca3",USDT:"#1f9a77",TOTAL:"#4a5a92",TOTAL2:"#4a5a92",TOTAL3:"#4a5a92",OTHERS:"#4a5a92"},wlBs=s=>EX.split(s)[0]||s;
+function wlB(src,sym){const b=src=="idx"?nm(sym).replace(/\.D$/,""):wlBs(sym).replace(/^10+/,"");let h=0;for(const c of b)h=(h*31+c.charCodeAt(0))%360;return`<i class="wb" style="--h:${WBC[b]||"hsl("+h+" 46% 42%)"}" aria-hidden="true">${esc(b[0]||"?")}</i>`}
+// BTCUSDT, and .P behind a perpetual contract
+const wlS=x=>{const t=TRF.short(x.src,x.sym);if(t)return`<b>${esc(t)}</b><span class="q">.P</span>`;if(x.src=="idx")return`<b>${esc(nm(x.sym))}</b>`;const N0=EX.exOf(x.src)=="binance"&&NAMES[x.sym],b=N0?nm(x.sym):wlBs(x.sym);return`<b>${esc(b)}</b><span class="q">${esc(N0||EX.exOf(x.src)!="binance"&&!/^X(AU|AG)USD$/.test(x.sym)?"":x.sym.slice(b.length))}${EX.isFut(x.src)?".P":""}</span>`},wlT=x=>x.src=="idx"?IDX.desc(x.sym):TRF.name(x.src,x.sym)?TRF.desc(x.src,x.sym):EX.lbl(x.src,x.sym)+", "+EX.srcName(x.src);
 // ---- live prices for the favourites list, like a TradingView watchlist: one websocket per Binance market (spot, perpetual) for all the coins in the list.
 // The other exchanges and any coin the stream has not covered are asked over the normal way every few seconds, with a time limit so one slow answer can never freeze the list.
 let WSEQ=0;
@@ -297,7 +302,7 @@ function wlPaint(){if(!RPS.open||RPS.tab!="wl"||WD.s&&WD.s.go)return;const L=$("
   const dt=wlD(q,x),dc="d "+(ok?pcol(q.c):"mut");if(dl.textContent!==dt)dl.textContent=dt;if(dl.className!==dc)dl.className=dc;
   if(dir){p.className="p "+(dir>0?"fu":"fd");WLV.fl.push(p)}}
  if(WLV.fl.length&&!WLV.ft)WLV.ft=setTimeout(wlClearFl,700);
- const t=document.querySelector('#rp [data-rt="wl"]');if(t)t.classList.toggle("lv",wlLive())}
+ const t=$("wtn");if(t)t.classList.toggle("lv",wlLive());WDT.live()}
 async function wlGet(u){if(!/fapi/.test(u)&&typeof banLeft=="function"&&banLeft()>0)return null;const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
  try{const r=await fetch(u,{cache:"no-store",signal:c.signal});if(r.status==429||r.status==418){if(!/fapi/.test(u)&&typeof banSet=="function")banSet(r);WLV.ban=Date.now()+Math.min(300,+r.headers.get("retry-after")||60)*1000;return null}return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(t)}}
 // the price at the start of today's daily candle of one coin: Binance from its own server (the host that answered last goes first), the other exchanges through the same adapters as the charts
@@ -366,6 +371,38 @@ function rpOb(){const c=$("rpc"),dr=DR.items().reverse(),ind=IND.list();let h=""
  h+=ind.length?ind.map(d=>`<div class="ob ${d.on?"":"off"}" data-obi="${d.id}"><i style="background:${d.c[0]}"></i><span class="n">${esc(IND.label(d))}</span><button data-obit="${d.id}" class="${d.on?"on":""}" title="Show or hide" aria-label="Show or hide">${EYE}</button><button data-obix="${d.id}" title="Remove" aria-label="Remove">${TRASH}</button></div>`).join(""):`<div class="wn">No indicators.</div>`;
  if(CMP.length){h+=`<div class="wh"><span>Compared coins (${CMP.length})</span></div>`+CMP.map(m=>`<div class="ob" data-obc="${m.id}"><i style="background:${m.col}"></i><span class="n">${esc(nm(m.sym))}${EX.isFut(m.src)?".P":""}</span><button data-obcx="${m.id}" title="Remove" aria-label="Remove">${TRASH}</button></div>`).join("")}
  c.innerHTML=h}
+// ================= under the watchlist: the details of the coin on the chart, and the two edges that can be dragged =================
+const WDT=(()=>{const C={};let mn=ST("c.wdm",0)?1:0,tk=0,last="";
+const key=()=>sel.src+"|"+sel.sym,vis=()=>RPS.open&&RPS.tab=="wl"&&!PHW()&&!PANE;
+// a year of daily candles, read once for a coin; after that only the newest two
+async function load(){const k=key(),src=sel.src,sym=sel.sym,o=C[k];if(src=="idx"||!vis()||mn||document.hidden||!VIS||o&&(o.b||Date.now()-o.at<(o.a?3e4:2e4)))return;const q=C[k]=o||{a:null,at:0};q.b=1;
+ try{const a=await getK(src,sym,"1d",q.a?2:370);if(a&&a.length){if(!q.a)q.a=a;else for(const x of a){const l=q.a[q.a.length-1];if(x.t==l.t)q.a[q.a.length-1]=x;else if(x.t>l.t)q.a.push(x)}}else if(!q.a)q.e=1}catch(e){if(!q.a)q.e=1}
+ q.at=Date.now();q.b=0;const ks=Object.keys(C);if(ks.length>40)delete C[ks[0]];if(k==key())draw()}
+function px(){const w=WP[sel.src+sel.sym];if(w&&Date.now()-w.t<15e3)return w.p;if(!MS.rpOn&&K.length)return K[K.length-1].c;const q=C[key()];return q&&q.a?q.a[q.a.length-1].c:NaN}
+// the change since the close of the day N days ago; for the year so far, since the last close of the old year
+function perf(a,p){const D=864e5,l=a[a.length-1].t,at=t=>{if(a[0].t>t)return NaN;for(let i=a.length-1;i>=0;i--)if(a[i].t<=t)return(p/a[i].c-1)*100;return NaN},y=Date.UTC(new Date(l).getUTCFullYear(),0,1);return[["1W",at(l-7*D)],["1M",at(l-30*D)],["3M",at(l-91*D)],["6M",at(l-182*D)],["YTD",at(y-D)],["1Y",at(l-365*D)]]}
+const pct=v=>isFinite(v)?(v>=0?"+":"")+(Math.abs(v)>=1e3?Math.round(v).toLocaleString("en"):v.toFixed(2))+"%":"none yet",N=v=>wlN(sel.src,sel.sym,v);
+const rng=(t,l,h,p)=>`<div class="rg"><span>${N(l)}</span><em>${t}</em><span>${N(h)}</span><u style="--w:${(h>l?Math.max(0,Math.min(1,(p-l)/(h-l)))*100:50).toFixed(1)}%"></u></div>`;
+function body(){const day=sel.src=="idx"&&sel.tf=="1d"&&!MS.rpOn&&K.length>8,q=sel.src=="idx"?(day?{a:K}:null):C[key()],p=px(),x={src:sel.src,sym:sel.sym},idx=sel.src=="idx",quote=idx?"":EX.split(sel.sym)[1]||"",US=/^(USD|USDT|USDC|FDUSD)$/.test(quote)?"$":"";
+ let h=`<div class="s1">${esc(idx?"Market chart, calculated by Tracelyt":EX.srcName(sel.src)+(TRF.desc(sel.src,sel.sym)?" · "+TRF.desc(sel.src,sel.sym):""))}</div><div class="pr"><b>${isFinite(p)?N(p):"…"}</b><i>${esc(quote)}</i></div>`;
+ const why=idx?`<p class="s1" style="margin:16px 0 0;line-height:1.5">${esc(IDX.desc(sel.sym))} Tracelyt counts it from the 125 biggest coins: their supply from CoinGecko, their candles from Binance. It agrees with TradingView to about 0.1 point. Coins that Binance does not list move together with the other altcoins.</p>`:"";
+ if(idx&&!q){const w=WP[sel.src+sel.sym];return h+(w&&isFinite(w.c)?`<div class="pc ${pcol(w.c)}">${wlD(w,x)} &nbsp;${pct(w.c)}</div>`:"")+'<p class="s1" style="margin:12px 0 0">Open the 1D chart to see its ranges and performance here.</p>'+why}
+ if(!q||!q.a)return h+(q&&q.e?'<div class="s1" style="margin-top:10px">The daily candles did not load. Trying again by itself.</div>':"");
+ const a=q.a,d=a[a.length-1],o=d.o,ch=p-o,hi=Math.max(d.h,p),lo=Math.min(d.l,p),Y=a.slice(-365),yh=Math.max(hi,...Y.map(k=>k.h)),yl=Math.min(lo,...Y.map(k=>k.l)),m=a.slice(-31,-1),av=m.length?m.reduce((s,k)=>s+(k.v||0),0)/m.length:0;
+ h+=`<div class="pc ${pcol(ch)}">${wlD({p,d:ch},x)} &nbsp;${pct(ch/o*100)}</div>`+rng("Range of the day",lo,hi,p)+rng(Y.length>=364?"52 week range":"Range of "+Y.length+" days",yl,yh,p);
+ h+=`<h5>Key numbers</h5><div class="ks"><div><span>Open of the day</span>${N(o)}</div>${d.v>0?`<div><span>Volume today</span>${US}${fvol(d.v)}</div>`:""}${av>0?`<div><span>Average volume, 30 days</span>${US}${fvol(av)}</div>`:""}</div>`;
+ return h+`<h5>Performance</h5><div class="pf">${perf(a,p).map(r=>`<div class="${isFinite(r[1])?pcol(r[1]):""}"><b class="${isFinite(r[1])?"":"mut"}">${pct(r[1])}</b><small>${r[0]}</small></div>`).join("")}</div>`+why}
+function draw(){const e=$("wdt");if(!e||!vis())return;const k=key();if(!$("wdb")||e._k!=k){e._k=k;last="";const x={src:sel.src,sym:sel.sym};e.innerHTML=`<i id="wdg" title="Drag to make the details taller or smaller"></i><div class="wdh">${wlB(sel.src,sel.sym)}<b>${wlS(x)}</b><button type="button" class="wx" data-wdx="1"><svg viewBox="0 0 18 18"><path d="M5 7.500L9 11.500l4-4"/></svg></button></div><div id="wdb"></div>`}
+ e.classList.toggle("min",!!mn);const b=e.querySelector(".wx");b.title=mn?"Show the details":"Hide the details";b.setAttribute("aria-label",b.title);b.setAttribute("aria-expanded",!mn);if(mn)return;const h=body();if(h!==last){last=h;$("wdb").innerHTML=h}}
+function live(){if(tk||mn||!vis())return;tk=setTimeout(()=>{tk=0;draw()},900)}
+function show(){if(!vis())return;draw();load()}
+function grab(id,mv,end){const go=e=>{const g=e.target.closest("#"+id);if(!g||e.button>0)return;e.preventDefault();g.classList.add("on");let r=0,l=e;try{g.setPointerCapture(e.pointerId)}catch(x){}const m=q=>{l=q;if(!r)r=requestAnimationFrame(()=>{r=0;mv(l)})},u=()=>{g.classList.remove("on");g.removeEventListener("pointermove",m);g.removeEventListener("pointerup",u);g.removeEventListener("pointercancel",u);end()};g.addEventListener("pointermove",m);g.addEventListener("pointerup",u);g.addEventListener("pointercancel",u)};$("rp").addEventListener("pointerdown",go)}
+function init(){const R=$("rp"),w=ST("c.rpw",0),h=ST("c.wdh",0),W=v=>{R.style.setProperty("--rpw",Math.round(Math.max(270,Math.min(v,innerWidth*.45,620)))+"px")},H=v=>{R.style.setProperty("--wdh",(Math.max(.15,Math.min(.7,v))*100).toFixed(1)+"%")};if(w>0)W(w);if(h>0)H(h);
+ grab("rpw",e=>{W(R.getBoundingClientRect().right-e.clientX);size()},()=>{SV("c.rpw",R.offsetWidth);size()});grab("wdg",e=>{const r=R.getBoundingClientRect();H((r.bottom-e.clientY)/r.height)},()=>SV("c.wdh",+($("wdt").offsetHeight/R.offsetHeight).toFixed(3)));
+ R.addEventListener("dblclick",e=>{if(e.target.id=="rpw"){R.style.removeProperty("--rpw");SV("c.rpw",0);size()}else if(e.target.id=="wdg"){R.style.removeProperty("--wdh");SV("c.wdh",0)}});
+ setInterval(()=>{if(vis()&&!document.hidden&&VIS){load();live()}},3e3)}
+return{show,live,init,min:()=>{mn=mn?0:1;SV("c.wdm",mn);show()},_:{C,perf}}})();
+window.WDT=WDT;
 let DTX=null;
 async function dtFetch(){if(sel.src=="idx")return;const key=sel.src+sel.sym;let ok=null;
  if(EX.exOf(sel.src)!="binance"){await EX.ticks(sel.src);const t=EX.tick(sel.src,sel.sym);if(key==sel.src+sel.sym){DTX=t?{symbol:sel.sym,ex:1,lastPrice:t.p,priceChangePercent:t.c,highPrice:t.h,lowPrice:t.l,quoteVolume:t.v}:{symbol:sel.sym,ex:2};if(RPS.open&&RPS.tab=="dt")rpDt()}return}
@@ -380,10 +417,13 @@ function rpDt(){const c=$("rpc"),t=DTX&&DTX.symbol==sel.sym?DTX:null;
  const ch=+t.priceChangePercent,r=(a,b)=>`<div class="row"><span class="mut">${a}</span><span>${b}</span></div>`;
  c.innerHTML=`<div class="dt"><div class="big">${esc(nm(sel.sym))} <span class="${pcol(ch)}" style="font-size:15px">${nf(+t.lastPrice)}</span></div><div class="mut">${esc(EX.lbl(sel.src,sel.sym))} · ${esc(EX.srcName(sel.src))} · last 24 hours${TRF.desc(sel.src,sel.sym)?"<br>"+esc(TRF.desc(sel.src,sel.sym))+". It follows the price; it is not the real thing itself.":""}</div>
   <div style="margin-top:8px">${r("Change",`<b class="${pcol(ch)}">${ch>=0?"+":""}${ch.toFixed(2)}% (${nf(+t.priceChange)})</b>`)}${r("High",nf(+t.highPrice))}${r("Low",nf(+t.lowPrice))}${r("Open",nf(+t.openPrice))}${r("Volume (USDT)","$"+fvol(+t.quoteVolume))}${r("Volume ("+esc(nm(sel.sym))+")",fvol(+t.volume))}${r("Trades",(+t.count).toLocaleString())}</div></div>`}
-function moreSync(){if(!RPS.open)return;if(RPS.tab=="ob")rpOb();else if(RPS.tab=="wl")rpWl()}
+function moreSync(){if(!RPS.open)return;if(RPS.tab=="wl")WDT.show();if(RPS.tab=="ob")rpOb();else if(RPS.tab=="wl")rpWl()}
 function panelClick(e){
  if(e.target.closest(".wg"))return;
- const b=e.target.closest("button,.wl,.ob");if(!b)return;const d=b.dataset;
+ const b=e.target.closest("button,.wl,.ob,[data-wsec]");if(!b)return;const d=b.dataset;
+ if(d.wsec!=null){const x=WL[+d.wsec];if(x&&x.h!==undefined){if(x.c)delete x.c;else x.c=1;saveWL();rpWl()}return}
+ if(d.rpx){rpToggle();return}
+ if(d.wdx){WDT.min();return}
  if(d.rt){RPS.tab=d.rt;SV("c.rps",RPS);rpShow();return}
  if(d.wla=="menu"){wlMenu(!$("wtp").classList.contains("on"));return}
  if(d.wla=="lists"){wlLists(!$("wtl").classList.contains("on"));return}
@@ -705,7 +745,8 @@ function moreInit(){
  $("mbx").addEventListener("change",e=>{if(!MDL)return;if(MDL.k=="st")stInput(e);else if(MDL.k=="in")inInput(e);else dsInput(e)});
  $("mbx").addEventListener("input",e=>{if(!MDL)return;const t=e.target;if(MDL.k=="st"){if(t.type=="color"||t.type=="number")stInput(e)}else if(MDL.k=="in"){if(t.type=="color"||t.type=="range")inInput(e)}else if(t.type=="color"||t.type=="range")dsInput(e)});
  $("mbx").addEventListener("keydown",e=>{if(e.key=="Escape"){e.stopPropagation();mdlClose()}else if(e.target.tagName=="INPUT")e.stopPropagation()});
- $("rp").addEventListener("click",panelClick);
+ $("rp").addEventListener("click",panelClick);WDT.init();
+ $("rr").addEventListener("click",e=>{const b=e.target.closest("[data-rr]");if(!b)return;e.stopPropagation();const k=b.dataset.rr;if(k=="al"){$("alb").click();return}closePops();if(RPS.open&&RPS.tab==k){rpToggle();return}RPS.tab=k;RPS.open=true;SV("c.rps",RPS);rpShow()});
  $("rp").addEventListener("keydown",e=>{if(undoKey(e))return;e.stopPropagation();if(e.target.id=="wla"){if(e.key=="Enter")wlAddSec();else if(e.key=="Escape")wlSecBox(false)}else if(e.key=="Escape"){wlMenu(false);wlLists(false)}});
  $("cmp").addEventListener("click",cmpClick);$("cmp").addEventListener("keydown",e=>{e.stopPropagation();if(e.key=="Enter"&&e.target.id=="cmi")$("cma").click()});
  $("rpb").addEventListener("click",REP.click);$("rpb").addEventListener("change",REP.change);$("rpb").addEventListener("keydown",e=>{if(e.target.tagName=="INPUT")e.stopPropagation()});REP.init();
