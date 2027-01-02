@@ -1635,7 +1635,7 @@ function hmFxDraw(now){
  if(!g){if(LN.fdraw&&LN.fo){LN.fo.setTransform(LN.fd,0,0,LN.fd,0,0);LN.fo.clearRect(0,0,innerWidth,innerHeight)}LN.fdraw=0;return}
  lnFxInit();const o=LN.fo,D=LN.fd;o.setTransform(D,0,0,D,0,0);o.clearRect(0,0,innerWidth,innerHeight);LN.fdraw=1;
  const xr=side?LN.xr:null,anim=lnAnim();
- if(g.zone){const z=g.zone,b=cv.getBoundingClientRect(),midTop=HEAD+N*RH,x1=side?xr:b.right,gp=hmCl((now-LN.gT)/220);let y0=1e9,y1=-1e9;
+ if(g.zone&&R){const z=g.zone,b=cv.getBoundingClientRect(),midTop=HEAD+N*RH,x1=side?xr:b.right,gp=hmCl((now-LN.gT)/220);let y0=1e9,y1=-1e9;
   o.save();o.globalAlpha=Math.max(.35,gp);o.fillStyle=z.col?"rgba("+z.col+",.16)":"rgba(255,183,3,.14)";
   for(let r=0;r<N;r++)for(let a=1;a>=0;a--){const rw=(a?R.A:R.B)[r];if(!rw)continue;const p=rw.k/OF.SC;if(p<z.lo-1e-9||p>=z.hi-1e-9)continue;const y=b.top+(a?midTop-(r+1)*RH:midTop+MID+r*RH);if(y+RH<0||y>innerHeight)continue;o.fillRect(b.left,y,x1-b.left,RH);y0=Math.min(y0,y);y1=Math.max(y1,y+RH)}
   if(y1>y0){o.setLineDash([5,4]);o.lineDashOffset=anim?-now/40:0;o.strokeStyle="rgba(255,201,77,.95)";o.lineWidth=1.2;o.strokeRect(b.left+.5,y0+.5,x1-b.left-1,y1-y0-1);o.setLineDash([]);

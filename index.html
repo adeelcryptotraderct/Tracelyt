@@ -27,7 +27,7 @@
  const clk=e=>{try{const t=e.target.closest&&e.target.closest("a[href],[data-ta]");if(!t)return;if(t.dataset.ta)return tlc("training-open");const h=t.href||"";/kleinfunding\.com/.test(h)?tlc("klein-click"):/wa\.me/.test(h)?tlc("training-whatsapp"):/youtube\.com/.test(h)?tlc("youtube"):0}catch(e){}};
  addEventListener("click",clk,true);addEventListener("appinstalled",()=>tlc("installed"));
  // mistakes in our own code, so they can be repaired: the text with the numbers and addresses taken out, three a visit at most
- const bad=(q,w)=>{try{let t=String(q&&(q.message||q)||"").replace(/https?:\S+/g,"(address)").replace(/\d+/g,"#").slice(0,120);if(!t||xs.size>2||/^Script error|ResizeObserver|Failed to fetch|NetworkError|Load failed|network|abort|timed? ?out|not allowed by the user|play\(\)/i.test(t))return;t=(w?w+": ":"")+t;if(!xs.has(t)){xs.add(t);X.push(t)}}catch(e){}};
+ const bad=(q,w)=>{try{let t=String(q&&(q.message||q)||"").replace(/https?:\S+/g,"(address)").replace(/\d+/g,"#").slice(0,120);if(!t||xs.size>2||/ethereum|_Autofill|__firefox__|messageHandlers|extension:|^Script error|ResizeObserver|Failed to fetch|NetworkError|Load failed|network|abort|timed? ?out|not allowed by the user|play\(\)/i.test(t))return;t=(w?w+": ":"")+t;if(!xs.has(t)){xs.add(t);X.push(t)}}catch(e){}};
  const hk=(w,n)=>{w.addEventListener("error",e=>{if(e.message)bad(e.error||e.message,n)});w.addEventListener("unhandledrejection",e=>bad(e.reason,n))};hk(window,"");
  document.addEventListener("load",e=>{const f=e.target;if(f&&f.tagName=="IFRAME"&&/^f-/.test(f.id))try{hk(f.contentWindow,f.id.slice(2))}catch(e){}},true)})();</script>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -1205,8 +1205,8 @@ let lT=0;function loop(t){requestAnimationFrame(loop);if(calm||!vis||document.hi
 $(&quot;ch&quot;).onmousemove=e=>{if(!G||!N)return;const R=cv.getBoundingClientRect(),X=e.clientX-R.left,y=e.clientY-R.top,t=$(&quot;tip&quot;);if(y<G.T||y>G.b||X<G.nx-10){t.style.opacity=0;return}const p=G.IY(y),d=(p/N.c-1)*100,z=G.Z&amp;&amp;X<=G.fx?G.Z.filter(q=>Math.abs(q.y-y)<5).sort((a,b)=>b.v-a.v)[0]:null;t.textContent=z?big(z.v)+&quot; of &quot;+(z.s>0?&quot;longs&quot;:&quot;shorts&quot;)+&quot; get closed near &quot;+usd(z.p)+&quot;, &quot;+pc(NH.reach(N,(z.p/N.c-1)*100,HZ))+&quot; chance to get there&quot;:usd(p)+&quot;: &quot;+pc(NH.reach(N,d,HZ))+&quot; chance to touch it within &quot;+(HZ==4?&quot;4 hours&quot;:&quot;the hour&quot;);t.style.opacity=1;t.style.left=Math.max(6,Math.min(X+14,R.width-t.offsetWidth-6))+&quot;px&quot;;t.style.top=Math.max(4,y-38)+&quot;px&quot;};$(&quot;ch&quot;).onmouseleave=()=>$(&quot;tip&quot;).style.opacity=0;
 // ---- live
 let S=null,sT=0,dq=0;function ws(){if(S||!vis)return;try{const s=S=new WebSocket(&quot;wss://fstream.binance.com/market/stream?streams=btcusdt@kline_5m&quot;);s.onmessage=m=>{sT=Date.now();let k;try{k=JSON.parse(m.data);k=(k.data||k).k}catch(e){return}if(!k)return;PX=+k.c;if(k.x)add([[k.t,+k.o,+k.h,+k.l,+k.c,+k.q,+k.Q]]);if(!dq){dq=1;setTimeout(()=>{dq=0;if(vis&amp;&amp;!document.hidden)draw()},1000)}};s.onclose=()=>{if(S==s){S=null;setTimeout(ws,4000)}};s.onerror=()=>{try{s.close()}catch(e){}}}catch(e){S=null}}
-function add(a){let ch=0;for(const x of a){const l=K[K.length-1];if(x[0]>l[0]){if(x[0]-l[0]>M5){cat();return}K.push(x);ch=1}}if(ch){if(K.length>NH.NEED+2600)K.splice(0,K.length-NH.NEED-2100);run();if((K[K.length-1][0]+M5)%36e5==0)record()}}
-let cB=0;async function cat(){if(cB||!K.length)return;cB=1;try{const l=K[K.length-1][0],n=Math.floor((Date.now()-l)/M5);if(n>1){if(n>1400){K=[];cB=0;return load()}const j=(await J(F+&quot;klines?symbol=BTCUSDT&amp;interval=5m&amp;limit=&quot;+Math.min(1500,n+1))).map(row).filter(x=>x[0]+M5<=Date.now()&amp;&amp;x[0]>l);if(j.length){K=fill([...K,...j]);PX=PX||j[j.length-1][4];run();record()}}}catch(e){}cB=0}
+function add(a){if(!K.length)return;let ch=0;for(const x of a){const l=K[K.length-1];if(x[0]>l[0]){if(x[0]-l[0]>M5){cat();return}K.push(x);ch=1}}if(ch){if(K.length>NH.NEED+2600)K.splice(0,K.length-NH.NEED-2100);run();if((K[K.length-1][0]+M5)%36e5==0)record()}}
+let cB=0;async function cat(){if(cB||!K.length)return;cB=1;try{const l=K[K.length-1][0],n=Math.floor((Date.now()-l)/M5);if(n>1){if(n>1400){K=[];N=null;cB=0;return load()}const j=(await J(F+&quot;klines?symbol=BTCUSDT&amp;interval=5m&amp;limit=&quot;+Math.min(1500,n+1))).map(row).filter(x=>x[0]+M5<=Date.now()&amp;&amp;x[0]>l);if(j.length){K=fill([...K,...j]);PX=PX||j[j.length-1][4];run();record()}}}catch(e){}cB=0}
 setInterval(()=>{if(vis&amp;&amp;K.length&amp;&amp;Date.now()-K[K.length-1][0]>2*M5+8e3)cat()},1e4);setInterval(async()=>{if(vis&amp;&amp;K.length)try{const j=await J(F+&quot;premiumIndex?symbol=BTCUSDT&quot;);PM.push([Date.now()-M5,(+j.markPrice/ +j.indexPrice-1)*1e4])}catch(e){}},3e5);
 addEventListener(&quot;message&quot;,e=>{const d=e.data;if(d&amp;&amp;d.t==&quot;vis&quot;){vis=!!d.on;if(vis){ws();cat();draw()}else if(S&amp;&amp;!al){const s=S;S=null;s.close()}}});new ResizeObserver(()=>{draw();proof()}).observe($(&quot;ch&quot;));
 // ---- how it works
@@ -1485,8 +1485,8 @@ let lT=0;function loop(t){requestAnimationFrame(loop);if(calm||!vis||document.hi
 $(&quot;ch&quot;).onmousemove=e=>{if(!G||!N||MK<3)return;const R=cv.getBoundingClientRect(),X=e.clientX-R.left,y=e.clientY-R.top,t=$(&quot;tip&quot;);if(y<G.T||y>G.b||X<G.nx-10){t.style.opacity=0;return}const p=G.IY(y),d=(p/N.c-1)*100,z=G.Z&amp;&amp;X<=G.fx?G.Z.filter(q=>Math.abs(q.y-y)<5).sort((a,b)=>b.v-a.v)[0]:null;t.textContent=z?big(z.v)+&quot; of &quot;+(z.s>0?&quot;longs&quot;:&quot;shorts&quot;)+&quot; get closed near &quot;+usd(z.p)+&quot;, &quot;+pc(NH.reach(N,(z.p/N.c-1)*100,HZ))+&quot; chance to get there&quot;:usd(p)+&quot;: &quot;+pc(NH.reach(N,d,HZ))+&quot; chance to touch it within &quot;+(HZ==4?&quot;4 hours&quot;:&quot;the hour&quot;);t.style.opacity=1;t.style.left=Math.max(6,Math.min(X+14,R.width-t.offsetWidth-6))+&quot;px&quot;;t.style.top=Math.max(4,y-38)+&quot;px&quot;};$(&quot;ch&quot;).onmouseleave=()=>$(&quot;tip&quot;).style.opacity=0;
 // ---- live
 let S=null,sT=0,dq=0;function ws(){if(S||!vis)return;try{const s=S=new WebSocket(&quot;wss://fstream.binance.com/market/stream?streams=xauusdt@indexPriceKline_5m&quot;);s.onmessage=m=>{sT=Date.now();let k;try{k=JSON.parse(m.data);k=(k.data||k).k}catch(e){return}if(!k)return;if(NH.open(Date.now()))PX=k.c/U;if(k.x)add([[k.t,k.o/U,k.h/U,k.l/U,k.c/U,0,0]]);if(!dq){dq=1;setTimeout(()=>{dq=0;if(vis&amp;&amp;!document.hidden)draw()},1000)}};s.onclose=()=>{if(S==s){S=null;setTimeout(ws,4000)}};s.onerror=()=>{try{s.close()}catch(e){}}}catch(e){S=null}}
-function add(a){let ch=0;for(const x of a){const l=K[K.length-1];if(x[0]>l[0]){if(!NH.open(x[0]))continue;if(x[0]-l[0]>M5&amp;&amp;NH.opens(l[0]+M5)<x[0]){cat();return}K.push(x);ch=1}}if(ch){if(K.length>NH.NEED+3400){K.splice(0,K.length-NH.NEED-2900)};run();if((K[K.length-1][0]+M5)%36e5==0)record()}}
-let cB=0;async function cat(){if(cB||!K.length||NH.opens(K[K.length-1][0]+M5)+M5>Date.now())return;cB=1;try{const l=K[K.length-1][0],n=Math.floor((Date.now()-l)/M5);if(n>1){if(n>1400){K=[];cB=0;return load()}const j=(await J(F+&quot;indexPriceKlines?pair=XAUUSDT&amp;interval=5m&amp;limit=&quot;+Math.min(1500,n+1))).map(row).filter(x=>x[0]+M5<=Date.now()&amp;&amp;x[0]>l);if(j.length){K=fill([...K,...j]);PX=PX||j[j.length-1][4];run();record()}}}catch(e){}cB=0}
+function add(a){if(!K.length)return;let ch=0;for(const x of a){const l=K[K.length-1];if(x[0]>l[0]){if(!NH.open(x[0]))continue;if(x[0]-l[0]>M5&amp;&amp;NH.opens(l[0]+M5)<x[0]){cat();return}K.push(x);ch=1}}if(ch){if(K.length>NH.NEED+3400){K.splice(0,K.length-NH.NEED-2900)};run();if((K[K.length-1][0]+M5)%36e5==0)record()}}
+let cB=0;async function cat(){if(cB||!K.length||NH.opens(K[K.length-1][0]+M5)+M5>Date.now())return;cB=1;try{const l=K[K.length-1][0],n=Math.floor((Date.now()-l)/M5);if(n>1){if(n>1400){K=[];N=null;cB=0;return load()}const j=(await J(F+&quot;indexPriceKlines?pair=XAUUSDT&amp;interval=5m&amp;limit=&quot;+Math.min(1500,n+1))).map(row).filter(x=>x[0]+M5<=Date.now()&amp;&amp;x[0]>l);if(j.length){K=fill([...K,...j]);PX=PX||j[j.length-1][4];run();record()}}}catch(e){}cB=0}
 setInterval(()=>{if(vis&amp;&amp;K.length&amp;&amp;Date.now()-K[K.length-1][0]>2*M5+8e3)cat()},1e4);
 addEventListener(&quot;message&quot;,e=>{const d=e.data;if(d&amp;&amp;d.t==&quot;vis&quot;){vis=!!d.on;if(vis){ws();cat();draw()}else if(S&amp;&amp;!al){const s=S;S=null;s.close()}}});new ResizeObserver(()=>{draw();proof()}).observe($(&quot;ch&quot;));
 // ---- how it works
@@ -1774,8 +1774,8 @@ let lT=0;function loop(t){requestAnimationFrame(loop);if(calm||!vis||document.hi
 $(&quot;ch&quot;).onmousemove=e=>{if(!G||!N)return;const R=cv.getBoundingClientRect(),X=e.clientX-R.left,y=e.clientY-R.top,t=$(&quot;tip&quot;);if(y<G.T||y>G.b||X<G.nx-10){t.style.opacity=0;return}const p=G.IY(y),d=(p/N.c-1)*100,z=G.Z&amp;&amp;X<=G.fx?G.Z.filter(q=>Math.abs(q.y-y)<5).sort((a,b)=>b.v-a.v)[0]:null;t.textContent=z?big(z.v)+&quot; of &quot;+(z.s>0?&quot;longs&quot;:&quot;shorts&quot;)+&quot; get closed near &quot;+fp(z.p)+&quot;, &quot;+pc(NH.reach(N,(z.p/N.c-1)*100,HZ))+&quot; chance to get there&quot;:fp(p)+&quot;: &quot;+pc(NH.reach(N,d,HZ))+&quot; chance to touch it within &quot;+(HZ==4?&quot;4 hours&quot;:&quot;the hour&quot;);t.style.opacity=1;t.style.left=Math.max(6,Math.min(X+14,R.width-t.offsetWidth-6))+&quot;px&quot;;t.style.top=Math.max(4,y-38)+&quot;px&quot;};$(&quot;ch&quot;).onmouseleave=()=>$(&quot;tip&quot;).style.opacity=0;
 // ---- live
 let S=null,sT=0,dq=0;function ws(){if(S||!vis||!CN)return;try{const s=S=new WebSocket(&quot;wss://fstream.binance.com/market/stream?streams=&quot;+CN.toLowerCase()+&quot;usdt@kline_5m&quot;);s.onmessage=m=>{if(S!=s)return;sT=Date.now();let k;try{k=JSON.parse(m.data);k=(k.data||k).k}catch(e){return}if(!k)return;PX=+k.c;if(k.x)add([[k.t,+k.o,+k.h,+k.l,+k.c,+k.q,+k.Q]]);if(!dq){dq=1;setTimeout(()=>{dq=0;if(vis&amp;&amp;!document.hidden)draw()},1000)}};s.onclose=()=>{if(S==s){S=null;setTimeout(ws,4000)}};s.onerror=()=>{try{s.close()}catch(e){}}}catch(e){S=null}}
-function add(a){let ch=0;for(const x of a){const l=K[K.length-1];if(x[0]>l[0]){if(x[0]-l[0]>M5){cat();return}K.push(x);ch=1}}if(ch){if(K.length>NH.NEED+2600)K.splice(0,K.length-NH.NEED-2100);run();if((K[K.length-1][0]+M5)%36e5==0)record()}}
-let cB=0;async function cat(){if(cB||!K.length)return;cB=1;const tk=TK;try{const l=K[K.length-1][0],n=Math.floor((Date.now()-l)/M5);if(n>1){if(n>1400){K=[];cB=0;return load()}const j=(await J(F+&quot;klines?symbol=&quot;+CN+&quot;USDT&amp;interval=5m&amp;limit=&quot;+Math.min(1500,n+1))).map(row).filter(x=>x[0]+M5<=Date.now()&amp;&amp;x[0]>l);if(tk==TK&amp;&amp;j.length){K=fill([...K,...j]);PX=PX||j[j.length-1][4];run();record()}}}catch(e){}cB=0}
+function add(a){if(!K.length)return;let ch=0;for(const x of a){const l=K[K.length-1];if(x[0]>l[0]){if(x[0]-l[0]>M5){cat();return}K.push(x);ch=1}}if(ch){if(K.length>NH.NEED+2600)K.splice(0,K.length-NH.NEED-2100);run();if((K[K.length-1][0]+M5)%36e5==0)record()}}
+let cB=0;async function cat(){if(cB||!K.length)return;cB=1;const tk=TK;try{const l=K[K.length-1][0],n=Math.floor((Date.now()-l)/M5);if(n>1){if(n>1400){K=[];N=null;cB=0;return load()}const j=(await J(F+&quot;klines?symbol=&quot;+CN+&quot;USDT&amp;interval=5m&amp;limit=&quot;+Math.min(1500,n+1))).map(row).filter(x=>x[0]+M5<=Date.now()&amp;&amp;x[0]>l);if(tk==TK&amp;&amp;j.length){K=fill([...K,...j]);PX=PX||j[j.length-1][4];run();record()}}}catch(e){}cB=0}
 setInterval(()=>{if(vis&amp;&amp;K.length&amp;&amp;Date.now()-K[K.length-1][0]>2*M5+8e3)cat()},1e4);
 addEventListener(&quot;message&quot;,e=>{const d=e.data;if(d&amp;&amp;d.t==&quot;vis&quot;){vis=!!d.on;AL.vis();if(vis){ws();cat();draw()}else if(S&amp;&amp;!al){const s=S;S=null;s.close()}}});new ResizeObserver(()=>{draw();proof()}).observe($(&quot;ch&quot;));
 // ---- how it works
@@ -5642,7 +5642,7 @@ function hmFxDraw(now){
  if(!g){if(LN.fdraw&amp;&amp;LN.fo){LN.fo.setTransform(LN.fd,0,0,LN.fd,0,0);LN.fo.clearRect(0,0,innerWidth,innerHeight)}LN.fdraw=0;return}
  lnFxInit();const o=LN.fo,D=LN.fd;o.setTransform(D,0,0,D,0,0);o.clearRect(0,0,innerWidth,innerHeight);LN.fdraw=1;
  const xr=side?LN.xr:null,anim=lnAnim();
- if(g.zone){const z=g.zone,b=cv.getBoundingClientRect(),midTop=HEAD+N*RH,x1=side?xr:b.right,gp=hmCl((now-LN.gT)/220);let y0=1e9,y1=-1e9;
+ if(g.zone&amp;&amp;R){const z=g.zone,b=cv.getBoundingClientRect(),midTop=HEAD+N*RH,x1=side?xr:b.right,gp=hmCl((now-LN.gT)/220);let y0=1e9,y1=-1e9;
   o.save();o.globalAlpha=Math.max(.35,gp);o.fillStyle=z.col?&quot;rgba(&quot;+z.col+&quot;,.16)&quot;:&quot;rgba(255,183,3,.14)&quot;;
   for(let r=0;r<N;r++)for(let a=1;a>=0;a--){const rw=(a?R.A:R.B)[r];if(!rw)continue;const p=rw.k/OF.SC;if(p<z.lo-1e-9||p>=z.hi-1e-9)continue;const y=b.top+(a?midTop-(r+1)*RH:midTop+MID+r*RH);if(y+RH<0||y>innerHeight)continue;o.fillRect(b.left,y,x1-b.left,RH);y0=Math.min(y0,y);y1=Math.max(y1,y+RH)}
   if(y1>y0){o.setLineDash([5,4]);o.lineDashOffset=anim?-now/40:0;o.strokeStyle=&quot;rgba(255,201,77,.95)&quot;;o.lineWidth=1.2;o.strokeRect(b.left+.5,y0+.5,x1-b.left-1,y1-y0-1);o.setLineDash([]);
@@ -6662,7 +6662,7 @@ function over(){const[x,W,Hh]=fit(ov);if(!G||!SUM||!A.cw)return;const w=A.cw/COL
  if(wb){const e=wb.e,c=e.s>0?&quot;#3be0b0&quot;:&quot;#ff7488&quot;,L=[[&quot;Real trader&quot;,e.s>0?&quot;Long&quot;:&quot;Short&quot;,c],[&quot;Position&quot;,usd(e.v),&quot;#fff&quot;],[&quot;Leverage&quot;,e.x+&quot;x&quot;,&quot;#fff&quot;],[&quot;Entry&quot;,pf(e.n),&quot;#c3cce4&quot;],[&quot;Liquidated at&quot;,pf(e.l),&quot;#ffe08a&quot;],[&quot;From now&quot;,pc((e.l/Z.p-1)*100),c]],tw=204,th=L.length*22+18,tX=Math.max(4,wb.x-wb.r-tw-10),tY=cl(wb.y-th/2,6,Hh-th-6);ln(x,0,wb.y,A.px+A.pw,wb.y,c,1,[4,5]);x.shadowColor=&quot;#000c&quot;;x.shadowBlur=22;rr(x,tX,tY,tw,th,13,&quot;#0a1022f8&quot;,c);x.shadowBlur=0;L.forEach((l,i)=>{const y=tY+20+i*22;tx(x,l[0],tX+13,y,12.5,&quot;#93a0c4&quot;,600);tx(x,l[1],tX+tw-13,y,13,l[2],700,&quot;right&quot;)});return}
  const[X,Y]=HOV,p=pp(Y),st=(G.hi-G.lo)/ROWS;if(X>A.px+A.pw||Y<0||Y>Hh)return;ln(x,0,Y,A.px+A.pw,Y,&quot;#ffffff80&quot;,1,[5,5]);const xa=A.px+A.pw+7;rr(x,xa-5,Y-12,W-xa+5,24,8,&quot;#2a3660&quot;);tx(x,pf(p),xa,Y+1,A.sm?10.5:12.5,&quot;#fff&quot;,650);
  let L=[],k=col();const prof=X>=A.px,q0=Math.floor((G.hi-p)/st),bw=Math.max(2,Math.round(p*.0007/st)),up=p>Z.p;
- if(prof){const c=(up?A.cu:A.cd).reduce((a,e)=>(up?e[0]<=p:e[0]>=p)?e[1]:a,0);L=[[&quot;Price&quot;,pf(p),&quot;#fff&quot;],[&quot;If price gets here&quot;,pc((p/Z.p-1)*100),up?&quot;#ff7488&quot;:&quot;#3be0b0&quot;],[up?&quot;Shorts closed&quot;:&quot;Longs closed&quot;,&quot;≈ &quot;+usd(c),&quot;#ffd98a&quot;]]}
+ if(prof&amp;&amp;!A.cu)return;if(prof){const c=(up?A.cu:A.cd).reduce((a,e)=>(up?e[0]<=p:e[0]>=p)?e[1]:a,0);L=[[&quot;Price&quot;,pf(p),&quot;#fff&quot;],[&quot;If price gets here&quot;,pc((p/Z.p-1)*100),up?&quot;#ff7488&quot;:&quot;#3be0b0&quot;],[up?&quot;Shorts closed&quot;:&quot;Longs closed&quot;,&quot;≈ &quot;+usd(c),&quot;#ffd98a&quot;]]}
  else{k=Math.min(col(),Math.floor(X/w));if(X/w>col()+1)return;ln(x,X,0,X,Hh,&quot;#ffffff55&quot;,1,[5,5]);hl.style.display=&quot;block&quot;;hl.style.transform=&quot;translateX(&quot;+(X-1)+&quot;px)&quot;;const s={};let t=0;for(const e of act()){s[e]=0;for(let j=0;j<4;j++)if(lvOn(j))for(let q=q0-bw;q<=q0+bw;q++)s[e]+=H[e].heat[j][k*ROWS+q]||0;t+=s[e]}const r=REF(),pr=r.c[FI+k],d=new Date(T0+(FI+k)*STEP);
   L=[[&quot;Price&quot;,pf(p),&quot;#fff&quot;],[&quot;Time&quot;,d.toLocaleString(&quot;en-GB&quot;,{day:&quot;numeric&quot;,month:&quot;short&quot;,hour:&quot;2-digit&quot;,minute:&quot;2-digit&quot;}),&quot;#c3cce4&quot;],[&quot;Side&quot;,p>pr?&quot;Shorts&quot;:&quot;Longs&quot;,p>pr?&quot;#ff7488&quot;:&quot;#3be0b0&quot;],...(a=>a.length>5?[...a.slice(0,4).map(e=>[EXN[e],&quot;≈ &quot;+usd(s[e]),&quot;#fff&quot;]),[(a.length-4)+&quot; more&quot;,&quot;≈ &quot;+usd(a.slice(4).reduce((q,e)=>q+s[e],0)),&quot;#fff&quot;]]:a.map(e=>[EXN[e],&quot;≈ &quot;+usd(s[e]),&quot;#fff&quot;]))(act().sort((a,b)=>s[b]-s[a]))];if(act().length>1)L.push([&quot;Total&quot;,&quot;≈ &quot;+usd(t),&quot;#ffd2a8&quot;])}
  const tw=A.sm?176:214,th=L.length*22+18,tX=X+16+tw>A.cw+(prof?-20:0)?X-tw-16:X+16,tY=cl(Y-th/2,6,Hh-th-6);x.shadowColor=&quot;#000c&quot;;x.shadowBlur=22;rr(x,Math.max(4,tX),tY,tw,th,13,&quot;#0a1022f5&quot;,&quot;#ffffff2e&quot;);x.shadowBlur=0;L.forEach((l,i)=>{const yy=tY+20+i*22;tx(x,l[0],Math.max(4,tX)+13,yy,12.5,&quot;#93a0c4&quot;,600);tx(x,l[1],Math.max(4,tX)+tw-13,yy,13,l[2],700,&quot;right&quot;)})}
@@ -9060,7 +9060,8 @@ const segsOf=pts=>{const o=[];for(let i=1;i<pts.length;i++)o.push([pts[i-1].x,pt
 const dur=ms=>{const m=Math.round(ms/6e4),q=Math.round(ms/1e3);if(q<3600&amp;&amp;q%60)return(q>59?Math.floor(q/60)+&quot;m &quot;:&quot;&quot;)+q%60+&quot;s&quot;;if(m<60)return m+&quot;m&quot;;const h=Math.floor(m/60);if(h<48)return h+&quot;h &quot;+(m%60)+&quot;m&quot;;return Math.floor(h/24)+&quot;d &quot;+(h%24)+&quot;h&quot;};
 const ratio=(a,b)=>b?(Math.abs(a/b)).toFixed(3):&quot;-&quot;;
 let curD=null;
-const def=(k,o)=>{const dr=o.draw;if(dr)o.draw=(c,P,d,x)=>{curD=d;return dr(c,P,d,x)};T[k]=o};
+let curP=null,curN=99;   // curN: how many points of the drawing are set so far, so a pattern never shows the name of a point that is still to come
+const def=(k,o)=>{const dr=o.draw;if(dr)o.draw=(c,P,d,x)=>{curD=d;curP=P;curN=x&amp;&amp;x.np||99;return dr(c,P,d,x)};T[k]=o};
 
 // ---------------- lines ----------------
 def(&quot;ext&quot;,{n:2,nm:&quot;Extended line&quot;,draw(c,P,d){lnDraw(c,d)},segs(P,d){const s=lnSeg(d);return[[s[0],s[1],s[2],s[3]]]},inf:1});
@@ -9142,25 +9143,33 @@ def(&quot;gsq&quot;,{n:2,nm:&quot;Gann square&quot;,shape:1,draw(c,P,d){const a=
 // ---------------- patterns ----------------
 // the letters of the points and the ratios of the legs stand in small filled boxes with white text, like TradingView
 function chipT(c,t,x,y,col){c.save();c.setLineDash([]);c.font=&quot;400 12px &quot;+TFONT;const w=c.measureText(t).width+12;c.fillStyle=col;c.beginPath();rrp(c,x-w/2,y,w,20,4);c.fill();c.fillStyle=lum(col)>.72?&quot;#131722&quot;:&quot;#ffffff&quot;;c.textAlign=&quot;center&quot;;c.textBaseline=&quot;middle&quot;;c.fillText(t,x,y+10.5);c.restore()}
-function labels(c,P,names,col){if(curD&amp;&amp;curD.lb===false)return;P.forEach((p,i)=>{const up=i==0?P[1].y>p.y:(i==P.length-1?P[i-1].y>p.y:P[i-1].y>p.y&amp;&amp;(P[i+1]?P[i+1].y>p.y:true));chipT(c,names[i],p.x,up?p.y-27:p.y+7,col)})}
-function mid(c,a,b,t,col){if(curD&amp;&amp;curD.lb===false)return;chipT(c,t,(a.x+b.x)/2,(a.y+b.y)/2-10,col)}
+function labels(c,P,names,col){if(curD&amp;&amp;curD.lb===false)return;P.forEach((p,i)=>{if(i>=curN)return;const up=i==0?P[1].y>p.y:(i==P.length-1?P[i-1].y>p.y:P[i-1].y>p.y&amp;&amp;(P[i+1]?P[i+1].y>p.y:true));chipT(c,names[i],p.x,up?p.y-27:p.y+7,col)})}
+function mid(c,a,b,t,col){if(curD&amp;&amp;curD.lb===false||curP&amp;&amp;(curP.indexOf(a)>=curN||curP.indexOf(b)>=curN))return;chipT(c,t,(a.x+b.x)/2,(a.y+b.y)/2-10,col)}
 def(&quot;xabcd&quot;,{n:5,nm:&quot;XABCD pattern&quot;,draw(c,P,d){const[X,A,B,C,D]=P;c.fillStyle=rg(fcol(d),fa(d,.15));poly(c,[X,A,B],c.fillStyle,d.c,true);poly(c,[B,C,D],c.fillStyle,d.c,true);
    c.save();c.setLineDash([4,4]);c.lineWidth=1;ln(c,X.x,X.y,B.x,B.y);ln(c,A.x,A.y,C.x,C.y);ln(c,B.x,B.y,D.x,D.y);ln(c,X.x,X.y,D.x,D.y);c.restore();
-   mid(c,A,B,ratio(B.p-A.p,A.p-X.p),d.c);mid(c,B,C,ratio(C.p-B.p,B.p-A.p),d.c);mid(c,C,D,ratio(D.p-C.p,C.p-B.p),d.c);mid(c,X,D,ratio(D.p-A.p,A.p-X.p),d.c);labels(c,P,[&quot;X&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
+   mid(c,X,B,ratio(B.p-A.p,A.p-X.p),d.c);mid(c,A,C,ratio(C.p-B.p,B.p-A.p),d.c);mid(c,B,D,ratio(D.p-C.p,C.p-B.p),d.c);mid(c,X,D,ratio(D.p-A.p,A.p-X.p),d.c);labels(c,P,[&quot;X&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
   segs(P){return segsOf(P).concat([[P[0].x,P[0].y,P[2].x,P[2].y],[P[1].x,P[1].y,P[3].x,P[3].y],[P[2].x,P[2].y,P[4].x,P[4].y],[P[0].x,P[0].y,P[4].x,P[4].y]])},poly:P=>[P[0],P[1],P[2]],fill:1});
 def(&quot;abcd&quot;,{n:4,nm:&quot;ABCD pattern&quot;,draw(c,P,d){const[A,B,C,D]=P;poly(c,[A,B,C,D],null,d.c,false);c.save();c.setLineDash([4,4]);c.lineWidth=1;ln(c,A.x,A.y,C.x,C.y);ln(c,B.x,B.y,D.x,D.y);c.restore();
-   mid(c,B,C,ratio(C.p-B.p,B.p-A.p),d.c);mid(c,C,D,ratio(D.p-C.p,C.p-B.p),d.c);labels(c,P,[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
+   mid(c,A,C,ratio(C.p-B.p,B.p-A.p),d.c);mid(c,B,D,ratio(D.p-C.p,C.p-B.p),d.c);labels(c,P,[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
   segs(P){return segsOf(P).concat([[P[0].x,P[0].y,P[2].x,P[2].y],[P[1].x,P[1].y,P[3].x,P[3].y]])}});
-def(&quot;hs&quot;,{n:5,nm:&quot;Head and shoulders&quot;,draw(c,P,d){const[LS,LN,H,RN,RS]=P,e=far(LN,RN);poly(c,P,null,d.c,false);c.beginPath();c.moveTo(LN.x,LN.y);c.lineTo(H.x,H.y);c.lineTo(RN.x,RN.y);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.15));c.fill();
-   c.save();c.setLineDash([5,4]);c.lineWidth=1.3;ln(c,LN.x,LN.y,e[0],e[1]);c.restore();
-   const up=H.y<LN.y;if(d.lb!==false)for(const q of[[&quot;Left Shoulder&quot;,LS],[&quot;Head&quot;,H],[&quot;Right Shoulder&quot;,RS]])chipT(c,q[0],q[1].x,up?q[1].y-27:q[1].y+7,d.c)},
-  segs(P){const e=far(P[1],P[3]);return segsOf(P).concat([[P[1].x,P[1].y,e[0],e[1]]])},poly:P=>[P[1],P[2],P[3]],fill:1,inf:1});
-def(&quot;tri&quot;,{n:4,nm:&quot;Triangle pattern&quot;,draw(c,P,d){const[A,B,C,D]=P,e1=far(A,C),e2=far(B,D);c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.lineTo(C.x,C.y);c.lineTo(D.x,D.y);c.stroke();
-   c.save();c.setLineDash([5,4]);ln(c,A.x,A.y,Math.min(e1[0],C.x+(C.x-A.x)),A.y+(C.y-A.y)*((Math.min(e1[0],C.x+(C.x-A.x))-A.x)/((C.x-A.x)||1)));ln(c,B.x,B.y,Math.min(e2[0],D.x+(D.x-B.x)),B.y+(D.y-B.y)*((Math.min(e2[0],D.x+(D.x-B.x))-B.x)/((D.x-B.x)||1)));c.restore();
-   c.beginPath();c.moveTo(A.x,A.y);c.lineTo(C.x,C.y);c.lineTo(D.x,D.y);c.lineTo(B.x,B.y);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.12));c.fill();labels(c,P,[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
-  segs(P){return segsOf(P).concat([[P[0].x,P[0].y,P[2].x,P[2].y],[P[1].x,P[1].y,P[3].x,P[3].y]])},poly:P=>[P[0],P[2],P[3],P[1]],fill:1});
+// 7 points: start, left shoulder, neck, head, neck, right shoulder, end. The neckline goes through the two necks, from the first leg to the last one
+function hsG(P){const[S,LS,LN,H,RN,RS,E]=P,k=RN.x!=LN.x?(RN.y-LN.y)/(RN.x-LN.x):0,ny=x=>LN.y+k*(x-LN.x),
+  cut=(a,b)=>{const da=a.y-ny(a.x),db=b.y-ny(b.x);if(da*db<0){const t=da/(da-db);return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}}return{x:a.x,y:ny(a.x)}};return{l:cut(S,LS),r:cut(E,RS)}}
+def(&quot;hs&quot;,{n:7,nm:&quot;Head and shoulders&quot;,draw(c,P,d){const[S,LS,LN,H,RN,RS,E]=P,g=curN>4?hsG(P):null;
+   if(g){c.fillStyle=rg(fcol(d),fa(d,.15));for(const q of[[g.l,LS,LN],[LN,H,RN],[RN,RS,g.r]]){if(q[1]===RS&amp;&amp;curN<7)continue;c.beginPath();c.moveTo(q[0].x,q[0].y);c.lineTo(q[1].x,q[1].y);c.lineTo(q[2].x,q[2].y);c.closePath();c.fill()}}
+   poly(c,P,null,d.c,false);
+   if(g){const e=curN<7?RN:g.r;c.save();c.setLineDash([5,4]);c.lineWidth=1.3;ln(c,g.l.x,g.l.y,e.x,e.y);c.restore()}
+   const up=LS.y<S.y;if(d.lb!==false)[[&quot;Left Shoulder&quot;,1],[&quot;Head&quot;,3],[&quot;Right Shoulder&quot;,5]].forEach(q=>{if(q[1]<curN)chipT(c,q[0],P[q[1]].x,up?P[q[1]].y-27:P[q[1]].y+7,d.c)})},
+  segs(P){const g=hsG(P);return segsOf(P).concat([[g.l.x,g.l.y,g.r.x,g.r.y]])},poly:P=>[P[2],P[3],P[4]],fill:1});
+// the two lines of a triangle go on to the point where they meet
+function triG(P){const[A,B,C,D]=P,r=[C.x-A.x,C.y-A.y],s=[D.x-B.x,D.y-B.y],k=r[0]*s[1]-r[1]*s[0];if(Math.abs(k)<1e-6)return null;const t=((B.x-A.x)*s[1]-(B.y-A.y)*s[0])/k,u=((B.x-A.x)*r[1]-(B.y-A.y)*r[0])/k,I={x:A.x+r[0]*t,y:A.y+r[1]*t};return t>=1&amp;&amp;u>=1&amp;&amp;t<40?{I,to:1}:t<=0&amp;&amp;u<=0&amp;&amp;t>-40?{I,to:0}:null}
+def(&quot;tri&quot;,{n:4,nm:&quot;Triangle pattern&quot;,draw(c,P,d){const[A,B,C,D]=P,g=curN>3?triG(P):null,I=g&amp;&amp;g.I;c.fillStyle=rg(fcol(d),fa(d,.12));c.beginPath();
+   (g?g.to?[A,B,I]:[I,C,D]:[A,C,D,B]).forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fill();
+   c.save();c.setLineDash([5,4]);const a=g&amp;&amp;!g.to?I:A,b=g&amp;&amp;!g.to?I:B,e=g&amp;&amp;g.to?I:C,f=g&amp;&amp;g.to?I:D;if(curN>2)ln(c,a.x,a.y,e.x,e.y);if(curN>3)ln(c,b.x,b.y,f.x,f.y);c.restore();
+   poly(c,P,null,d.c,false);labels(c,P,[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
+  segs(P){const[A,B,C,D]=P,g=triG(P),I=g&amp;&amp;g.I,a=g&amp;&amp;!g.to?I:A,b=g&amp;&amp;!g.to?I:B,e=g&amp;&amp;g.to?I:C,f=g&amp;&amp;g.to?I:D;return segsOf(P).concat([[a.x,a.y,e.x,e.y],[b.x,b.y,f.x,f.y]])},poly:P=>{const g=triG(P);return g?g.to?[P[0],P[1],g.I]:[g.I,P[2],P[3]]:[P[0],P[2],P[3],P[1]]},fill:1});
 // Elliott waves: the numbers and letters stand in brackets beside the points, without a circle
-const ew=(k,nm,names)=>def(k,{n:names.length,nm,draw(c,P,d){poly(c,P,null,d.c,false);if(d.lb===false)return;c.setLineDash([]);c.font=&quot;600 14px &quot;+TFONT;c.fillStyle=d.c;c.textAlign=&quot;center&quot;;P.forEach((p,i)=>{const up=i?P[i-1].y>p.y:P[1].y>p.y;c.fillText(&quot;(&quot;+names[i]+&quot;)&quot;,p.x,p.y+(up?-10:22))});c.textAlign=&quot;left&quot;},segs:P=>segsOf(P)});
+const ew=(k,nm,names)=>def(k,{n:names.length,nm,draw(c,P,d){poly(c,P,null,d.c,false);if(d.lb===false)return;c.setLineDash([]);c.font=&quot;600 14px &quot;+TFONT;c.fillStyle=d.c;c.textAlign=&quot;center&quot;;P.forEach((p,i)=>{if(i>=curN)return;const up=i?P[i-1].y>p.y:P[1].y>p.y;c.fillText(&quot;(&quot;+names[i]+&quot;)&quot;,p.x,p.y+(up?-10:22))});c.textAlign=&quot;left&quot;},segs:P=>segsOf(P)});
 ew(&quot;elliott&quot;,&quot;Elliott impulse wave&quot;,[&quot;0&quot;,&quot;1&quot;,&quot;2&quot;,&quot;3&quot;,&quot;4&quot;,&quot;5&quot;]);ew(&quot;ellc&quot;,&quot;Elliott correction wave&quot;,[&quot;0&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;]);
 
 // ---------------- measuring ----------------
@@ -9250,7 +9259,7 @@ def(&quot;fibwedge&quot;,{n:3,nm:&quot;Fib wedge&quot;,draw(c,P,d){const g=wedge
 // ---------------- more patterns ----------------
 def(&quot;cypher&quot;,{n:5,nm:&quot;Cypher pattern&quot;,draw(c,P,d){const X=P[0],A=P[1],B=P[2],C=P[3],D=P[4];c.fillStyle=rg(fcol(d),fa(d,.15));poly(c,[X,A,B],c.fillStyle,d.c,true);poly(c,[B,C,D],c.fillStyle,d.c,true);
    c.save();c.setLineDash([4,4]);c.lineWidth=1;ln(c,X.x,X.y,B.x,B.y);ln(c,A.x,A.y,C.x,C.y);ln(c,X.x,X.y,C.x,C.y);ln(c,B.x,B.y,D.x,D.y);c.restore();
-   mid(c,A,B,ratio(B.p-A.p,A.p-X.p),d.c);mid(c,B,C,ratio(C.p-X.p,A.p-X.p),d.c);mid(c,C,D,ratio(D.p-C.p,C.p-X.p),d.c);labels(c,P,[&quot;X&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
+   mid(c,X,B,ratio(B.p-A.p,A.p-X.p),d.c);mid(c,X,C,ratio(C.p-X.p,A.p-X.p),d.c);mid(c,C,D,ratio(D.p-C.p,C.p-X.p),d.c);labels(c,P,[&quot;X&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
   segs(P){return segsOf(P).concat([[P[0].x,P[0].y,P[2].x,P[2].y],[P[1].x,P[1].y,P[3].x,P[3].y],[P[0].x,P[0].y,P[3].x,P[3].y],[P[2].x,P[2].y,P[4].x,P[4].y]])},poly:P=>[P[0],P[1],P[2]],fill:1});
 def(&quot;drives&quot;,{n:7,nm:&quot;Three drives pattern&quot;,draw(c,P,d){poly(c,P,null,d.c,false);c.save();c.setLineDash([4,4]);c.lineWidth=1;ln(c,P[0].x,P[0].y,P[2].x,P[2].y);ln(c,P[2].x,P[2].y,P[4].x,P[4].y);ln(c,P[1].x,P[1].y,P[3].x,P[3].y);ln(c,P[3].x,P[3].y,P[5].x,P[5].y);c.restore();
    for(let i=2;i<P.length;i++)mid(c,P[i-1],P[i],ratio(P[i].p-P[i-1].p,P[i-1].p-P[i-2].p),d.c);labels(c,P,[&quot;0&quot;,&quot;1&quot;,&quot;A&quot;,&quot;2&quot;,&quot;B&quot;,&quot;3&quot;,&quot;C&quot;],d.c)},
@@ -9428,7 +9437,7 @@ const TINFO={
  gbox:[&quot;Gann box: a box with a grid and the two diagonals&quot;,'<rect x=&quot;3.5&quot; y=&quot;3.5&quot; width=&quot;13&quot; height=&quot;13&quot;/><path d=&quot;M3.5 3.5l13 13M10 3.5v13M3.5 10h13&quot;/>'],
  xabcd:[&quot;XABCD pattern: 5 points, with the ratios between the legs&quot;,'<path d=&quot;M3 16L6 6l4 8 4-9 3 10&quot;/>'],
  abcd:[&quot;ABCD pattern: 4 points, with the ratios&quot;,'<path d=&quot;M3 16L8 5l4 9 5-11&quot;/>'],
- hs:[&quot;Head and shoulders: left shoulder, left neck, head, right neck, right shoulder&quot;,'<path d=&quot;M2 15l3-5 3 4 2-8 2 8 3-4 3 5&quot;/>'],
+ hs:[&quot;Head and shoulders: 7 points: start, left shoulder, neck, head, neck, right shoulder, end&quot;,'<path d=&quot;M2 15l3-5 3 4 2-8 2 8 3-4 3 5&quot;/>'],
  tri:[&quot;Triangle pattern: 4 points and two lines that meet&quot;,'<path d=&quot;M3 5L17 9M3 15l14-4&quot;/>'],
  elliott:[&quot;Elliott impulse wave: 6 points, 0 to 5&quot;,'<path d=&quot;M2 16l3-3 3 2 4-9 3 5 3-3&quot;/>'],
  ellc:[&quot;Elliott correction wave: 4 points, 0, A, B, C&quot;,'<path d=&quot;M3 5l5 8 3-4 6 8&quot;/>'],
@@ -9597,7 +9606,10 @@ function save(){if(!key)return;const a=saved();try{if(a.length)localStorage[key]
 function pushUndo(pre){HIST.draw(key,pre,snap(),nameOf)}   // the steps are kept in chart-hist.js, together with those of the coin, the indicators and the settings
 const num=v=>typeof v==&quot;number&quot;&amp;&amp;isFinite(v);
 const MAXV=60;   // most points of a path or a polyline
+// head and shoulders had 5 points before: it gets its start and its end on the neckline, so old drawings stay
+function hs7(d){const[L,a,H,b,R]=d.q,n=t=>b.t!=a.t?a.p+(b.p-a.p)*(t-a.t)/(b.t-a.t):a.p,s=2*L.t-a.t,e=2*R.t-b.t;d.q=[{t:s,p:n(s)},L,a,H,b,R,{t:e,p:n(e)}]}
 function ok(d){const f=a=>a&amp;&amp;num(a.t)&amp;&amp;num(a.p);if(!d||!(KINDS[d.k]||TOOLS[d.k]))return false;
+ if(d.k==&quot;hs&quot;&amp;&amp;Array.isArray(d.q)&amp;&amp;d.q.length==5&amp;&amp;d.q.every(f))hs7(d);
  if(TOOLS[d.k])return Array.isArray(d.q)&amp;&amp;(TOOLS[d.k].vn?d.q.length>=2&amp;&amp;d.q.length<=MAXV:d.q.length==TOOLS[d.k].n)&amp;&amp;d.q.every(f);
  if(d.k==&quot;brush&quot;)return Array.isArray(d.pts)&amp;&amp;d.pts.length>1&amp;&amp;d.pts.every(q=>Array.isArray(q)&amp;&amp;num(q[0])&amp;&amp;num(q[1]));
  return f(d.a)&amp;&amp;(!TWO[d.k]||f(d.b))&amp;&amp;(d.k!=&quot;chan&quot;||num(d.o))&amp;&amp;(d.k!=&quot;pos&quot;||num(d.sp))}
@@ -9691,8 +9703,8 @@ function posRun(d){const en=d.a.p,tg=d.b.p,sp=d.sp,lg=tg>=en,no={st:&quot;wait&q
   else{if(k.h>=sp)return{st:&quot;stop&quot;,px:sp,i0,i};if(k.l<=tg)return{st:&quot;target&quot;,px:tg,i0,i}}}
  return{st:r<K.length-1?&quot;end&quot;:&quot;open&quot;,px:K[b].c,i0,i:b}}
 function drawGen(c,d,s,h){const T=TOOLS[d.k],P=pts(d);c.save();c.lineCap=&quot;round&quot;;c.lineJoin=&quot;round&quot;;c.strokeStyle=T.shape&amp;&amp;d.bd===false?&quot;rgba(0,0,0,0)&quot;:lcol(d);c.lineWidth=d.w;c.setLineDash(dsh(d.s));
- try{T.draw(c,P,d,{show:s||h});c.setLineDash([]);lbDraw(c,d);if(s&amp;&amp;!act)lbHint(c,d)}catch(e){}
- if(s||h){c.setLineDash([]);for(const p of P)dot(c,p.x,p.y,d.c);if(s){const w=hnd(d).w;if(w)sq(c,w[0],w[1])}}c.restore()}
+ try{T.draw(c,P,d,{show:s||h,np:act&amp;&amp;act.type==&quot;new&quot;&amp;&amp;act.d===d&amp;&amp;T.n>2?(act.placing?act.i+1:2):0});c.setLineDash([]);lbDraw(c,d);if(s&amp;&amp;!act)lbHint(c,d)}catch(e){}
+ if(s||h){c.setLineDash([]);if(!(T.scr&amp;&amp;ED&amp;&amp;ED.d===d))for(const p of P)dot(c,p.x,p.y,d.c);if(s){const w=hnd(d).w;if(w)sq(c,w[0],w[1])}}c.restore()}
 // the Fib retracement: where it starts and ends along the time axis
 function fibX(d){const x1=X(d.a),x2=X(d.b);return[d.el?-400:Math.min(x1,x2),d.ext||d.er?G.pw:Math.max(x1,x2)]}
 const fibP=(d,v)=>d.rv?d.a.p+(d.b.p-d.a.p)*v:d.b.p+(d.a.p-d.b.p)*v;
@@ -9780,7 +9792,8 @@ function tags(c){if(hidden||!K.length||!G.pw)return;c.save();c.textAlign=&quot;l
  c.restore()}
 
 // ---- state changes
-function commit(pre,d){pushUndo(pre);sel=d.id;if(!S0.keep)tool=&quot;cur&quot;;save();cb()}
+let newT=-1e9;   // when the last drawing was finished
+function commit(pre,d){newT=performance.now();pushUndo(pre);sel=d.id;if(!S0.keep)tool=&quot;cur&quot;;save();cb()}
 function begin(x,y){
  if(hidden)hidden=false;
  if(tool==&quot;zoom&quot;){act={type:&quot;zoom&quot;,x0:x,y0:y,x1:x,y1:y,sx:x,sy:y,moved:0};cb();return true}
@@ -9925,7 +9938,7 @@ function up(){scrFix();
  if(a.tx&amp;&amp;a.moved<=2){editText(a.d,false,null,&quot;lt&quot;);return}   // a click on the text of the selected drawing (or on &quot;+ Add text&quot;)
  if(a.moved>2&amp;&amp;snap()!=a.pre){pushUndo(a.pre);save()}
  cb()}
-function dbl(x,y){if(hidden||!K.length)return false;const h=pick(x,y,8);if(h&amp;&amp;(h.d.k==&quot;text&quot;||(TOOLS[h.d.k]&amp;&amp;TOOLS[h.d.k].text))){act=null;sel=h.d.id;if(!ED&amp;&amp;!h.d.lk)editText(h.d,false);return true}return ED?true:false}
+function dbl(x,y){if(hidden||!K.length)return false;if(performance.now()-newT<450)return true;const h=pick(x,y,8);if(h&amp;&amp;(h.d.k==&quot;text&quot;||(TOOLS[h.d.k]&amp;&amp;TOOLS[h.d.k].text))){act=null;sel=h.d.id;if(!ED&amp;&amp;!h.d.lk)editText(h.d,false);return true}return ED?true:false}
 function rcur(d,h){if(h==&quot;mt&quot;||h==&quot;mb&quot;)return&quot;ns-resize&quot;;if(h==&quot;ml&quot;||h==&quot;mr&quot;)return&quot;ew-resize&quot;;if(!d||d.k!=&quot;rect&quot;||!X)return&quot;pointer&quot;;
  const x1=X(d.a),y1=Y(d.a),x2=X(d.b),y2=Y(d.b),same=(x1<x2)==(y1<y2);return(h==&quot;a&quot;||h==&quot;b&quot;?same:!same)?&quot;nwse-resize&quot;:&quot;nesw-resize&quot;}   // the arrow of the mouse shows which way a handle stretches
 const pcur=(d,h)=>h==&quot;txt&quot;?&quot;text&quot;:h==&quot;w&quot;&amp;&amp;d&amp;&amp;d.k!=&quot;pos&quot;?&quot;ew-resize&quot;:d&amp;&amp;d.k==&quot;pos&quot;?(h==&quot;w&quot;?&quot;ew-resize&quot;:h==&quot;b&quot;||h==&quot;s&quot;?&quot;ns-resize&quot;:&quot;default&quot;):null;   // the arrow over the handles of a position
