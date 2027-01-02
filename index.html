@@ -7534,6 +7534,9 @@ html:not(.noanim) :where(.chip,.seg button,.tb,.wl,.sdr,#rp .tabs button,#cm but
 @media(min-width:761px) and (max-width:1440px),(min-width:761px) and (max-height:720px){html:not(.big) #obb{top:4px;right:46px}}
 /* ---- the phone: see chart-ph.js. A line with the coin, the time frames, the chart, and the bar at the bottom ---- */
 #phh,#pht,#phn,#phs,#phz{display:none}
+#phw2{position:fixed;inset:0;z-index:40;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .12s,visibility .12s;background:radial-gradient(ellipse 75% 34% at 50% 50%,rgba(4,7,18,.94),rgba(4,7,18,.62));pointer-events:none}#phw2.on{opacity:1;visibility:visible}
+#phw2>div{position:absolute;left:0;right:0;top:calc(50% - 20px)}#phw2 p{height:40px;margin:0;display:flex;align-items:center;justify-content:center;gap:10px;color:#aab4d4;font-size:17px}#phw2 p b{font-weight:600}#phw2 p.on{color:#fff}#phw2 p.on b{font-weight:750}#phw2 .wb{flex:none}
+#phn .pk button{touch-action:none}
 @media (max-width:760px),(max-height:500px) and (max-width:1000px) and (orientation:landscape) and (pointer:coarse){
  body:not(.pane){--ph:58px}
  body:not(.pane) #bar{display:none}
@@ -8938,13 +8941,18 @@ return{move,place,E,S,dsrc,tvOf,TVU,shownOn,own1:0,rgb,dash,vis,kl:klOf,setE,set
 </script>
 <script>// Tracelyt Technical Analysis: more drawing tools. Each tool is a short description: how many points it has, how it is drawn and where a click counts as a hit.
 // chart-draw.js (DR) places the points, keeps them, moves them, saves them and calls draw() here. A point is {t: time, p: price}.
-const FIBA=[0,.236,.382,.5,.618,.786,1,1.272,1.618,2,2.618,3.618,4.236],FIBD=[0,.236,.382,.5,.618,.786,1];
-const FC={0:&quot;#787b86&quot;,.236:&quot;#f23645&quot;,.382:&quot;#ff9800&quot;,.5:&quot;#4caf50&quot;,.618:&quot;#089981&quot;,.786:&quot;#00bcd4&quot;,1:&quot;#787b86&quot;,1.272:&quot;#fdd835&quot;,1.618:&quot;#2962ff&quot;,2:&quot;#2196f3&quot;,2.618:&quot;#f23645&quot;,3.618:&quot;#9c27b0&quot;,4.236:&quot;#e91e63&quot;};
-// the Fib levels of one drawing: all of the default ones, or the ones you ticked in its settings
-function fibLv(d){if(Array.isArray(d.fv)&amp;&amp;d.fv.length)return d.fv.filter(q=>q[1]).map(q=>[q[0],HEXC.test(q[2]||&quot;&quot;)?q[2]:&quot;#8b97b8&quot;]);   // your own list of levels (value, on, colour)
- const on=Array.isArray(d.lvOn)?d.lvOn:FIBD;return FIBA.filter(v=>on.includes(v)).map(v=>[v,FC[v]])}
-// the full list of levels of a drawing, to edit in the settings window
-function fibAll(d){if(Array.isArray(d.fv)&amp;&amp;d.fv.length)return d.fv.map(q=>q.slice());const on=Array.isArray(d.lvOn)?d.lvOn:FIBD;return FIBA.map(v=>[v,on.includes(v)?1:0,FC[v]])}
+const LV_F=[[0,&quot;#808080&quot;,1],[.236,&quot;#f23645&quot;,1],[.382,&quot;#ff9800&quot;,1],[.5,&quot;#4caf50&quot;,1],[.618,&quot;#089981&quot;,1],[.786,&quot;#00bcd4&quot;,1],[1,&quot;#808080&quot;,1],[1.618,&quot;#2962ff&quot;,1],[2.618,&quot;#f23645&quot;,1],[3.618,&quot;#9c27b0&quot;,1],[4.236,&quot;#e91e63&quot;,1],[1.272,&quot;#ff9800&quot;,0],[1.414,&quot;#f23645&quot;,0],[2.272,&quot;#ff9800&quot;,0],[2.414,&quot;#4caf50&quot;,0],[2,&quot;#089981&quot;,0],[3,&quot;#00bcd4&quot;,0],[3.272,&quot;#808080&quot;,0],[3.414,&quot;#2962ff&quot;,0],[4,&quot;#f23645&quot;,0],[4.272,&quot;#9c27b0&quot;,0],[4.414,&quot;#e91e63&quot;,0],[4.618,&quot;#ff9800&quot;,0],[4.764,&quot;#089981&quot;,0]],
+ LV_C=[[.236,&quot;#f23645&quot;,1],[.382,&quot;#ff9800&quot;,1],[.5,&quot;#089981&quot;,1],[.618,&quot;#4caf50&quot;,1],[.786,&quot;#00bcd4&quot;,1],[1,&quot;#808080&quot;,1],[1.618,&quot;#2962ff&quot;,1],[2.618,&quot;#e91e63&quot;,1],[3.618,&quot;#2962ff&quot;,1],[4.236,&quot;#e91e63&quot;,1],[4.618,&quot;#f23645&quot;,1]],
+ LV_B=[[0,&quot;#808080&quot;,1],[.25,&quot;#ff9800&quot;,1],[.382,&quot;#00bcd4&quot;,1],[.5,&quot;#4caf50&quot;,1],[.618,&quot;#089981&quot;,1],[.75,&quot;#2962ff&quot;,1],[1,&quot;#808080&quot;,1]],
+ LV_P=m=>[[.25,&quot;#ffb74d&quot;,0],[.382,&quot;#81c784&quot;,0],[.5,m,1],[.618,&quot;#089981&quot;,0],[.75,&quot;#00bcd4&quot;,0],[1,&quot;#2962ff&quot;,1],[1.5,&quot;#9c27b0&quot;,0],[1.75,&quot;#e91e63&quot;,0],[2,&quot;#f77c80&quot;,0]];
+const LVT={fib:LV_F,fibx:LV_F,fibch:LV_F,fibcirc:LV_C,fibarc:LV_C,fibfan:LV_B,gbox:LV_B,pitch:LV_P(&quot;#089981&quot;),schiff:LV_P(&quot;#089981&quot;),mschiff:LV_P(&quot;#089981&quot;),pitchfan:LV_P(&quot;#00bcd4&quot;),
+ fibtz:[0,1,2,3,5,8,13,21,34,55,89].map(v=>[v,v?&quot;#2962ff&quot;:&quot;#808080&quot;,1]),fibtt:[[0,&quot;#808080&quot;,1],[.382,&quot;#f23645&quot;,1],[.5,&quot;#81c784&quot;,0],[.618,&quot;#4caf50&quot;,1],[1,&quot;#089981&quot;,1],[1.382,&quot;#00bcd4&quot;,1],[1.618,&quot;#808080&quot;,1],[2,&quot;#2962ff&quot;,1],[2.382,&quot;#e91e63&quot;,1],[2.618,&quot;#9c27b0&quot;,1],[3,&quot;#673ab7&quot;,1]],
+ fibwedge:[[.236,&quot;#f23645&quot;,1],[.382,&quot;#ff9800&quot;,1],[.5,&quot;#4caf50&quot;,1],[.618,&quot;#089981&quot;,1],[.786,&quot;#00bcd4&quot;,1],[1,&quot;#808080&quot;,1],[1.618,&quot;#2962ff&quot;,0],[2.618,&quot;#f23645&quot;,0],[3.618,&quot;#673ab7&quot;,0],[4.236,&quot;#e91e63&quot;,0],[4.618,&quot;#e91e63&quot;,0]]};
+// what a drawing from before January 2027 showed: it keeps those levels
+const LV_OLD={fib:[0,.236,.382,.5,.618,.786,1],fibx:[0,.236,.382,.5,.618,.786,1],fibch:[0,.236,.382,.5,.618,.786,1],fibcirc:[.236,.382,.5,.618,.786,1,1.618],fibarc:[.236,.382,.5,.618,.786,1]};
+// the levels of one drawing as value, shown, colour: your own list, or the usual ones
+function fibAll(d){if(Array.isArray(d.fv)&amp;&amp;d.fv.length)return d.fv.map(q=>q.slice());const on=Array.isArray(d.lvOn)?d.lvOn:null;return(LVT[d.k]||LV_F).map(q=>[q[0],(on?on.includes(q[0]):q[2])?1:0,q[1]])}
+function fibLv(d){return fibAll(d).filter(q=>q[1]).map(q=>[q[0],HEXC.test(q[2]||&quot;&quot;)?q[2]:&quot;#8b97b8&quot;])}
 const inPoly=(pts,x,y)=>{let r=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a.y>y)!=(b.y>y)&amp;&amp;x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)r=!r}return r};
 // ---- shared by the tools and by chart-draw.js: the style properties of a drawing (all optional; the defaults give the original look)
 // c colour, lo line opacity, w width, s style, fc background colour, fa background opacity, fb background on/off, bd border on/off, bc border colour,
@@ -8965,24 +8973,22 @@ const pa_=d=>d.q?d.q[0]:d.a,pb_=d=>d.q?d.q[1]:d.b;
 function lnSeg(d){const a=pa_(d),b=pb_(d),p1=[gx(tf2i(a.t)),gy(a.p)],p2=[gx(tf2i(b.t)),gy(b.p)];let s=p1,e=p2;
  if(p1[0]!=p2[0]||p1[1]!=p2[1]){if(dfl(d,&quot;er&quot;))e=farPt(p1,p2);if(dfl(d,&quot;el&quot;))s=farPt(p2,p1)}
  return[s[0],s[1],e[0],e[1],p1,p2]}
-function capAt(c,x,y,an,hs){c.setLineDash([]);c.beginPath();c.moveTo(x,y);c.lineTo(x-hs*Math.cos(an-.42),y-hs*Math.sin(an-.42));c.lineTo(x-hs*Math.cos(an+.42),y-hs*Math.sin(an+.42));c.closePath();c.fill()}
+function capAt(c,x,y,an,hs){c.save();c.setLineDash([]);c.lineCap=&quot;round&quot;;c.lineJoin=&quot;round&quot;;c.beginPath();c.moveTo(x-hs*Math.cos(an-.5),y-hs*Math.sin(an-.5));c.lineTo(x,y);c.lineTo(x-hs*Math.cos(an+.5),y-hs*Math.sin(an+.5));c.stroke();c.restore()}
 // the numbers of a line: a soft panel without a frame, like TradingView's Info line
-function softBox(c,ls,x,y,o){o=o||{};c.save();c.font=&quot;400 12px &quot;+TFONT;const w=Math.max(...ls.map(t=>c.measureText(t).width))+18,h=ls.length*17+9,bx=Math.max(4,Math.min(G.pw-w-4,o.mid?x-w/2:x)),by=Math.max(4,Math.min(G.dpb-h-4,y));
+function softBox(c,ls,x,y,o){o=o||{};c.save();c.font=&quot;400 12px &quot;+TFONT;const w=Math.max(...ls.map(t=>c.measureText(t).width))+18,h=ls.length*17+9,bx=o.mid?x-w/2:x,by=y;
  c.setLineDash([]);c.shadowColor=&quot;rgba(0,0,0,.35)&quot;;c.shadowBlur=6;c.fillStyle=o.bg||TH.panel;c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,h,5);else c.rect(bx,by,w,h);c.fill();c.shadowBlur=0;c.shadowColor=&quot;transparent&quot;;c.fillStyle=o.fg||TH.tx;c.textAlign=&quot;left&quot;;c.textBaseline=&quot;alphabetic&quot;;ls.forEach((t,i)=>c.fillText(t,bx+9,by+18+i*17));c.restore()}
 function statLines(a,b,p1,p2){const dp=b.p-a.p,pc=a.p?dp/a.p*100:0,bars=Math.round(tf2i(b.t)-tf2i(a.t)),m=v=>v<0?&quot;\u2212&quot;:&quot;&quot;,ang=Math.atan2(-(p2[1]-p1[1]),p2[0]-p1[0])*180/Math.PI;
  return[m(dp)+nf(Math.abs(dp))+&quot; (&quot;+m(dp)+Math.abs(pc).toFixed(2)+&quot;%)&quot;,m(bars)+Math.abs(bars)+&quot; bars (&quot;+dur_(Math.abs(b.t-a.t))+&quot;), distance: &quot;+Math.round(Math.hypot(p2[0]-p1[0],p2[1]-p1[1]))+&quot; px&quot;,m(ang)+Math.abs(ang).toFixed(1)+&quot;\u00b0&quot;]}
 function statsBox(c,d,p1,p2,a,b){softBox(c,statLines(a,b,p1,p2),p2[0]+10,p2[1]+(p2[1]<=p1[1]?-62:8))}
-const dur_=ms=>{const m=Math.round(ms/6e4),q=Math.round(ms/1e3);if(q<3600&amp;&amp;q%60)return(q>59?Math.floor(q/60)+&quot;m &quot;:&quot;&quot;)+q%60+&quot;s&quot;;if(m<60)return m+&quot;m&quot;;const h=Math.floor(m/60);if(h<48)return h+&quot;h &quot;+(m%60)+&quot;m&quot;;return Math.floor(h/24)+&quot;d &quot;+(h%24)+&quot;h&quot;};
+const dur_=ms=>{const m=Math.round(ms/6e4),q=Math.round(ms/1e3);if(q<3600&amp;&amp;q%60)return(q>59?Math.floor(q/60)+&quot;m &quot;:&quot;&quot;)+q%60+&quot;s&quot;;if(m<60)return m+&quot;m&quot;;const h=Math.floor(m/60);const u=(a,x,b,y)=>a+x+(b?&quot; &quot;+b+y:&quot;&quot;);return h<24?u(h,&quot;h&quot;,m%60,&quot;m&quot;):u(Math.floor(h/24),&quot;d&quot;,h%24,&quot;h&quot;)};
 // trendline, ray, arrow, extended line: the line, the arrow heads, the middle point and the stats
 function lnDraw(c,d){const s=lnSeg(d),p1=s[4],p2=s[5];let x1=s[0],y1=s[1],x2=s[2],y2=s[3];
- const an=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]),hs=8+d.w*2,c1=dfl(d,&quot;c1&quot;),c2=dfl(d,&quot;c2&quot;);
- if(c2&amp;&amp;x2==p2[0]&amp;&amp;y2==p2[1]){x2-=Math.cos(an)*hs*.6;y2-=Math.sin(an)*hs*.6}
- if(c1&amp;&amp;x1==p1[0]&amp;&amp;y1==p1[1]){x1+=Math.cos(an)*hs*.6;y1+=Math.sin(an)*hs*.6}
+ const an=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]),hs=10+d.w*1.5,c1=dfl(d,&quot;c1&quot;),c2=dfl(d,&quot;c2&quot;);
  c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
  c.fillStyle=lcol(d);if(c2)capAt(c,p2[0],p2[1],an,hs);if(c1)capAt(c,p1[0],p1[1],an+Math.PI,hs);
  if(d.lm){c.setLineDash([]);c.fillStyle=lcol(d);c.beginPath();c.arc((p1[0]+p2[0])/2,(p1[1]+p2[1])/2,3.2,0,6.283);c.fill()}
  if(d.st)statsBox(c,d,p1,p2,pa_(d),pb_(d))}
-function rrPts(P){const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=(P[2].x-a.x)*nx+(P[2].y-a.y)*ny;return[a,b,{x:b.x+nx*w,y:b.y+ny*w},{x:a.x+nx*w,y:a.y+ny*w}]}
+function rrPts(P,d){if(d&amp;&amp;d.z===2){const q=rrPts(P),n=[q[3].x-q[0].x,q[3].y-q[0].y];return[{x:q[0].x-n[0],y:q[0].y-n[1]},{x:q[1].x-n[0],y:q[1].y-n[1]},q[2],q[3]]}const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=(P[2].x-a.x)*nx+(P[2].y-a.y)*ny;return[a,b,{x:b.x+nx*w,y:b.y+ny*w},{x:a.x+nx*w,y:a.y+ny*w}]}
 // where the text of a drawing goes: along a line, or inside a box
 function lbGeo(d){const k=d.k,X=a=>gx(tf2i(a.t)),Y=a=>gy(a.p);
  if(k==&quot;tl&quot;||k==&quot;ray&quot;||k==&quot;arrow&quot;||k==&quot;ext&quot;||k==&quot;info&quot;||k==&quot;angle&quot;){const s=lnSeg(d);return{type:&quot;line&quot;,a:s[4],b:s[5]}}
@@ -8990,8 +8996,8 @@ function lbGeo(d){const k=d.k,X=a=>gx(tf2i(a.t)),Y=a=>gy(a.p);
  if(k==&quot;hray&quot;)return{type:&quot;line&quot;,a:[X(d.q[0]),Y(d.q[0])],b:[G.pw-6,Y(d.q[0])],keep:1};
  if(k==&quot;vl&quot;)return{type:&quot;line&quot;,a:[X(d.a),G.dpb-6],b:[X(d.a),6],keep:1};
  let P=null;if(k==&quot;rect&quot;)P=[d.a,d.b];else if(d.q&amp;&amp;(k==&quot;ell&quot;||k==&quot;gbox&quot;||k==&quot;tri3&quot;||k==&quot;rrect&quot;||k==&quot;prange&quot;))P=d.q;
- if(P){let l=Math.min(...P.map(X)),r=Math.max(...P.map(X)),t=Math.min(...P.map(Y)),b=Math.max(...P.map(Y));if(k==&quot;rrect&quot;){const q=rrPts(P.map(a=>({x:X(a),y:Y(a)})));l=Math.min(...q.map(a=>a.x));r=Math.max(...q.map(a=>a.x));t=Math.min(...q.map(a=>a.y));b=Math.max(...q.map(a=>a.y))}
-  if(k==&quot;rect&quot;){if(d.el)l=0;if(d.er)r=G.pw}return{type:&quot;box&quot;,l,r,t,b}}
+ if(P){let l=Math.min(...P.map(X)),r=Math.max(...P.map(X)),t=Math.min(...P.map(Y)),b=Math.max(...P.map(Y));if(k==&quot;rrect&quot;){const q=rrPts(P.map(a=>({x:X(a),y:Y(a)})),d);l=Math.min(...q.map(a=>a.x));r=Math.max(...q.map(a=>a.x));t=Math.min(...q.map(a=>a.y));b=Math.max(...q.map(a=>a.y))}
+  if(k==&quot;rect&quot;){if(d.el)l=0;if(d.er)r=G.pw}if(k==&quot;ell&quot;){const[A,B,C]=P.map(a=>({x:X(a),y:Y(a)})),mx=(A.x+B.x)/2,my=(A.y+B.y)/2,an=Math.atan2(B.y-A.y,B.x-A.x),u=Math.hypot(B.x-A.x,B.y-A.y)/2,v=Math.abs(-(C.x-mx)*Math.sin(an)+(C.y-my)*Math.cos(an)),w=Math.hypot(u*Math.cos(an),v*Math.sin(an)),h=Math.hypot(u*Math.sin(an),v*Math.cos(an));l=mx-w;r=mx+w;t=my-h;b=my+h}return{type:&quot;box&quot;,l,r,t,b}}
  return null}
 // ---- text on a drawing. A line carries its text along the line, a box has it inside. Where it goes: the origin, the angle and the text box around it
 const TXP=&quot;+ Add text&quot;,LBOX={rect:1,ell:1,gbox:1,tri3:1,rrect:1,prange:1};
@@ -9009,10 +9015,11 @@ function lbHint(c,d){if(d.lt||TXE.id===d.id||!canLb(d))return;c.save();const q=l
 let MC=null;const mctx=()=>MC||(MC=document.createElement(&quot;canvas&quot;).getContext(&quot;2d&quot;));
 function lbHit(d,x,y){if(!canLb(d))return false;const q=lbAt(mctx(),d,d.lt||TXP);if(!q||!d.lt&amp;&amp;!q.room)return false;const dx=x-q.px,dy=y-q.py,u=dx*Math.cos(q.an)+dy*Math.sin(q.an),v=-dx*Math.sin(q.an)+dy*Math.cos(q.an);return u>=q.x0-3&amp;&amp;u<=q.x0+q.w+3&amp;&amp;v>=q.y0&amp;&amp;v<=q.y0+q.h}
 // ---- the text tools. TXT: how each one looks until you change it (text size, bold, background on, how strong, border on, inside space), from TradingView's own defaults
-const TXT={text:{ts:14,fb:0,fa:.25,bd:0,px:5,py:4},callout:{ts:14,fb:1,fa:.7,bd:1,px:10,py:7},note:{ts:14,fb:1,fa:.7,bd:1,px:10,py:7},pin:{ts:14,fb:1,fa:.9,bd:0,px:10,py:7},cmt:{ts:16,fb:1,fa:1,bd:0,px:13,py:8},sign:{ts:14,fb:1,fa:1,bd:0,px:9,py:5}};
+const TXT={text:{ts:14,fb:0,fa:.25,bd:0,px:5,py:4},callout:{ts:14,fb:1,fa:.7,bd:1,px:10,py:7},note:{ts:14,fb:1,fa:1,bd:0,px:10,py:6,bg:[&quot;#222222&quot;,&quot;#ffffff&quot;],fg:[&quot;#dbdbdb&quot;,&quot;#131722&quot;]},pin:{ts:14,fb:1,fa:1,bd:0,px:12,py:9,bg:[&quot;#222222&quot;,&quot;#ffffff&quot;],fg:[&quot;#dbdbdb&quot;,&quot;#131722&quot;]},cmt:{ts:14,fb:1,fa:.7,bd:0,px:16,py:8},sign:{ts:12,fb:1,fa:1,bd:1,px:8,py:5,bg:[&quot;#0f0f0f&quot;,&quot;#ffffff&quot;],fg:[&quot;#dbdbdb&quot;,&quot;#131722&quot;],bc:[&quot;#434651&quot;,&quot;#d1d4dc&quot;]}};
 const txO=d=>TXT[d.k]||TXT.text;
 const txS=d=>d.ts||txO(d).ts,txBg=d=>d.fb==null?!!txO(d).fb:d.fb,txBd=d=>d.bd==null?!!txO(d).bd:d.bd,txFa=d=>typeof d.fa==&quot;number&quot;?d.fa:txO(d).fa;
-const txCol=d=>HEXC.test(d.tc||&quot;&quot;)?d.tc:d.k==&quot;text&quot;?d.c:!txBg(d)?d.c:lum(fcol(d))>.72?&quot;#131722&quot;:&quot;#ffffff&quot;;
+const txPick=(d,k)=>{const o=txO(d)[k];return o?o[TH.light?1:0]:&quot;&quot;},txFc=d=>HEXC.test(d.fc||&quot;&quot;)?d.fc:txPick(d,&quot;bg&quot;)||d.c;
+const txCol=d=>HEXC.test(d.tc||&quot;&quot;)?d.tc:txPick(d,&quot;fg&quot;)&amp;&amp;!HEXC.test(d.fc||&quot;&quot;)?txPick(d,&quot;fg&quot;):d.k==&quot;text&quot;?d.c:!txBg(d)?d.c:lum(txFc(d))>.72?&quot;#131722&quot;:&quot;#ffffff&quot;;
 // the lines of a text: your own line breaks, and with a set width (tw) long lines are broken between the words
 function txLines(c,s,tw){const o=[];for(const p of String(s).split(&quot;\n&quot;)){if(!tw){o.push(p);continue}let l=&quot;&quot;;for(const w of p.split(/(\s+)/)){if(c.measureText(l+w).width<=tw||!l){l+=w;while(c.measureText(l).width>tw&amp;&amp;l.length>1){let n=l.length-1;while(n>1&amp;&amp;c.measureText(l.slice(0,n)).width>tw)n--;o.push(l.slice(0,n));l=l.slice(n)}}else{o.push(l.trimEnd());l=w.trimStart()}}o.push(l)}return o}
 function txLay(c,d,s){const O=txO(d),ts=txS(d);c.font=tbFont(d,ts);const L=txLines(c,s,d.tw),lh=Math.round(ts*1.3),w=d.tw||Math.max(8,...L.map(l=>c.measureText(l).width));return{L,lh,ts,w:w+2*O.px,h:L.length*lh+2*O.py,px:O.px,py:O.py}}
@@ -9021,7 +9028,7 @@ const rrp=(c,x,y,w,h,r)=>{if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,
 const txStr=(d,nm)=>d.x||(TXE.id===d.id?&quot;Add text&quot;:nm||&quot;&quot;);
 // paints the shape (path) and the text in it; g: from txLay, x and y: the top left corner. Gives the box back, for the clicks
 function txPaint(c,d,g,x,y,path,sel){const col=txCol(d);c.setLineDash([]);
- if(txBg(d)||txBd(d)){c.beginPath();path?path():rrp(c,x,y,g.w,g.h,4);if(txBg(d)){c.fillStyle=hexRgba(fcol(d),txFa(d));c.fill()}if(txBd(d)){c.strokeStyle=HEXC.test(d.bc||&quot;&quot;)?d.bc:d.c;c.lineWidth=d.k==&quot;callout&quot;?2:1;c.stroke()}}
+ if(txBg(d)||txBd(d)){c.beginPath();path?path():rrp(c,x,y,g.w,g.h,4);if(txBg(d)){c.fillStyle=hexRgba(txFc(d),txFa(d));c.fill()}if(txBd(d)){c.strokeStyle=HEXC.test(d.bc||&quot;&quot;)?d.bc:txPick(d,&quot;bc&quot;)||d.c;c.lineWidth=d.k==&quot;callout&quot;?2:1;c.stroke()}}
  if(sel&amp;&amp;d.k==&quot;text&quot;){c.strokeStyle=&quot;#2962ff&quot;;c.lineWidth=1;c.beginPath();rrp(c,x-.5,y-.5,g.w+1,g.h+1,3);c.stroke()}
  if(TXE.id===d.id&amp;&amp;TXE.key==&quot;x&quot;)TXE.r={x:x+g.px,y:y+g.py,an:0,x0:0,y0:0,w:g.w-2*g.px,h:g.L.length*g.lh,lh:g.lh,ts:g.ts,col,font:tbFont(d,g.ts),th:0,tw:d.tw||0};
  else{c.font=tbFont(d,g.ts);c.fillStyle=col;c.textAlign=&quot;left&quot;;c.textBaseline=&quot;middle&quot;;g.L.forEach((l,i)=>c.fillText(l,x+g.px,y+g.py+(i+.5)*g.lh+.5));c.textBaseline=&quot;alphabetic&quot;}
@@ -9048,16 +9055,17 @@ const FONT=&quot;600 11.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;
 function box(c,lines,x,y,col){c.font=FONT;const w=Math.max(...lines.map(t=>c.measureText(t).width))+14,h=lines.length*16+6,bx=Math.max(4,Math.min(G.pw-w-4,x)),by=Math.max(4,Math.min(G.dpb-h-4,y));
  c.setLineDash([]);c.fillStyle=TH.panel;c.fillRect(bx,by,w,h);c.strokeStyle=col;c.lineWidth=1;c.strokeRect(bx+.5,by+.5,w-1,h-1);c.fillStyle=TH.tx;c.textAlign=&quot;left&quot;;lines.forEach((t,i)=>c.fillText(t,bx+7,by+16+i*16))}
 // the numbers of a range tool, like TradingView: a soft box without a frame, just outside the end of the range
-function rbox(c,lines,cx,yT,yB,up,bg,fg){c.font=&quot;500 12px &quot;+TFONT;const w=Math.max(...lines.map(t=>c.measureText(t).width))+18,h=lines.length*17+8,bx=Math.max(4,Math.min(G.pw-w-4,cx-w/2)),by=Math.max(4,Math.min(G.dpb-h-4,up?yT-h-7:yB+7));
- c.save();c.setLineDash([]);c.shadowColor=&quot;rgba(0,0,0,.35)&quot;;c.shadowBlur=6;c.fillStyle=bg||TH.panel;c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,h,5);else c.rect(bx,by,w,h);c.fill();c.restore();c.fillStyle=fg||TH.tx;c.textAlign=&quot;center&quot;;lines.forEach((t,i)=>c.fillText(t,bx+w/2,by+17+i*17));c.textAlign=&quot;left&quot;}
-const rP=(a,b)=>{const dp=b.p-a.p,m=dp<0?&quot;\u2212&quot;:&quot;&quot;;return m+nf(Math.abs(dp))+&quot; (&quot;+m+(a.p?Math.abs(dp/a.p*100):0).toFixed(2)+&quot;%)&quot;};
+function rbox(c,lines,cx,yT,yB,up,bg,fg,kp){c.font=&quot;500 12px &quot;+TFONT;const w=Math.max(...lines.map(t=>c.measureText(t).width))+18,h=lines.length*17+8,bx=kp?Math.max(4,Math.min(G.pw-w-4,cx-w/2)):cx-w/2,by=kp?Math.max(4,Math.min(G.dpb-h-4,up?yT-h-7:yB+7)):up?yT-h-8:yB+8;
+ c.save();c.setLineDash([]);c.shadowColor=&quot;rgba(0,0,0,.35)&quot;;c.shadowBlur=6;c.fillStyle=bg||(TH.light?&quot;#f0f3fa&quot;:&quot;#222222&quot;);c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,h,5);else c.rect(bx,by,w,h);c.fill();c.restore();c.fillStyle=fg||(TH.light?&quot;#131722&quot;:&quot;#ffffff&quot;);c.textAlign=&quot;center&quot;;lines.forEach((t,i)=>c.fillText(t,bx+w/2,by+17+i*17));c.textAlign=&quot;left&quot;}
+const tks=(v,p)=>{const q=(String(nf(p)).split(&quot;.&quot;)[1]||&quot;&quot;).length;return Math.round(Math.abs(v)*Math.pow(10,q))};
+const rP=(a,b)=>{const dp=b.p-a.p,m=dp<0?&quot;\u2212&quot;:&quot;&quot;;return m+nf(Math.abs(dp))+&quot; (&quot;+m+(a.p?Math.abs(dp/a.p*100):0).toFixed(2)+&quot;%) &quot;+m+tks(dp,b.p).toLocaleString(&quot;en&quot;)};
 const rT=(a,b)=>{const n=Math.round(tf2i(b.t)-tf2i(a.t));return[(n<0?&quot;\u2212&quot;:&quot;&quot;)+Math.abs(n)+&quot; bars, &quot;+dur(Math.abs(b.t-a.t))].concat(rV(a,b))};
 const rV=(a,b)=>{if(G.fmt&amp;&amp;G.fmt.novol)return[];const i0=Math.max(0,Math.ceil(Math.min(tf2i(a.t),tf2i(b.t))-1e-6)),i1=Math.min(K.length-1,Math.floor(Math.max(tf2i(a.t),tf2i(b.t))+1e-6));let v=0;for(let i=i0;i<=i1;i++)v+=K[i].v||0;return v>0?[&quot;Vol $&quot;+(v>=1e12?(v/1e12).toFixed(2)+&quot;T&quot;:v>=1e9?(v/1e9).toFixed(2)+&quot;B&quot;:v>=1e6?(v/1e6).toFixed(2)+&quot;M&quot;:v>=1e3?(v/1e3).toFixed(2)+&quot;K&quot;:v.toFixed(0))]:[]};
 const aV=(c,x,y0,y)=>{ln(c,x,y0,x,y);const w=y<y0?7:-7;ln(c,x-6,y+w,x,y);ln(c,x+6,y+w,x,y)},aH=(c,y,x0,x)=>{ln(c,x0,y,x,y);const w=x<x0?7:-7;ln(c,x+w,y-6,x,y);ln(c,x+w,y+6,x,y)};
 function tx(c,t,x,y,col,al){c.font=FONT;c.fillStyle=col;c.textAlign=al||&quot;left&quot;;c.fillText(t,x,y);c.textAlign=&quot;left&quot;}
 function poly(c,pts,fill,col,close){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));if(close)c.closePath();if(fill){c.fillStyle=fill;c.fill()}c.stroke()}
 const segsOf=pts=>{const o=[];for(let i=1;i<pts.length;i++)o.push([pts[i-1].x,pts[i-1].y,pts[i].x,pts[i].y]);return o};
-const dur=ms=>{const m=Math.round(ms/6e4),q=Math.round(ms/1e3);if(q<3600&amp;&amp;q%60)return(q>59?Math.floor(q/60)+&quot;m &quot;:&quot;&quot;)+q%60+&quot;s&quot;;if(m<60)return m+&quot;m&quot;;const h=Math.floor(m/60);if(h<48)return h+&quot;h &quot;+(m%60)+&quot;m&quot;;return Math.floor(h/24)+&quot;d &quot;+(h%24)+&quot;h&quot;};
+const dur=ms=>{const m=Math.round(ms/6e4),q=Math.round(ms/1e3);if(q<3600&amp;&amp;q%60)return(q>59?Math.floor(q/60)+&quot;m &quot;:&quot;&quot;)+q%60+&quot;s&quot;;if(m<60)return m+&quot;m&quot;;const h=Math.floor(m/60);const u=(a,x,b,y)=>a+x+(b?&quot; &quot;+b+y:&quot;&quot;);return h<24?u(h,&quot;h&quot;,m%60,&quot;m&quot;):u(Math.floor(h/24),&quot;d&quot;,h%24,&quot;h&quot;)};
 const ratio=(a,b)=>b?(Math.abs(a/b)).toFixed(3):&quot;-&quot;;
 let curD=null;
 let curP=null,curN=99;   // curN: how many points of the drawing are set so far, so a pattern never shows the name of a point that is still to come
@@ -9068,115 +9076,45 @@ def(&quot;ext&quot;,{n:2,nm:&quot;Extended line&quot;,draw(c,P,d){lnDraw(c,d)},s
 def(&quot;hray&quot;,{n:1,nm:&quot;Horizontal ray&quot;,draw(c,P){ln(c,P[0].x,P[0].y,G.pw,P[0].y)},segs(P){return[[P[0].x,P[0].y,G.pw+50,P[0].y]]},inf:1,tag:1});
 def(&quot;cross&quot;,{n:1,nm:&quot;Cross line&quot;,draw(c,P){ln(c,0,P[0].y,G.pw,P[0].y);ln(c,P[0].x,0,P[0].x,G.dpb)},segs(P){return[[0,P[0].y,G.pw,P[0].y],[P[0].x,0,P[0].x,G.dpb]]},inf:1,tag:1});
 def(&quot;info&quot;,{n:2,nm:&quot;Info line&quot;,draw(c,P,d){ln(c,P[0].x,P[0].y,P[1].x,P[1].y);statsBox(c,d,[P[0].x,P[0].y],[P[1].x,P[1].y],P[0],P[1])},segs:P=>segsOf(P)});
-def(&quot;angle&quot;,{n:2,nm:&quot;Trend angle&quot;,draw(c,P,d){const a=P[0],b=P[1];ln(c,a.x,a.y,b.x,b.y);c.save();c.setLineDash([4,4]);c.lineWidth=1;ln(c,a.x,a.y,Math.max(a.x+40,b.x),a.y);c.restore();
-  const ang=Math.atan2(b.y-a.y,b.x-a.x),r=Math.min(40,Math.hypot(b.x-a.x,b.y-a.y)*.6);c.beginPath();c.arc(a.x,a.y,r,0,ang,ang<0);c.stroke();
-  c.font=&quot;400 14px &quot;+TFONT;c.setLineDash([]);c.fillStyle=d.c;c.textAlign=&quot;left&quot;;c.fillText((ang>0?&quot;\u2212&quot;:&quot;&quot;)+Math.abs(ang*180/Math.PI).toFixed(2)+&quot;°&quot;,a.x+r+8,a.y+(ang<0?-7:17))},segs:P=>segsOf(P)});
 
 // ---------------- channels ----------------
 def(&quot;flat&quot;,{n:3,nm:&quot;Flat top / bottom&quot;,draw(c,P,d){const a=P[0],b=P[1],y=P[2].y;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineTo(b.x,y);c.lineTo(a.x,y);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.2));c.fill();ln(c,a.x,a.y,b.x,b.y);ln(c,a.x,y,b.x,y)},
   segs(P){return[[P[0].x,P[0].y,P[1].x,P[1].y],[P[0].x,P[2].y,P[1].x,P[2].y]]},poly:P=>[P[0],P[1],{x:P[1].x,y:P[2].y},{x:P[0].x,y:P[2].y}],fill:1,tag:0});
-def(&quot;disj&quot;,{n:4,nm:&quot;Disjoint channel&quot;,draw(c,P,d){c.beginPath();c.moveTo(P[0].x,P[0].y);c.lineTo(P[1].x,P[1].y);c.lineTo(P[3].x,P[3].y);c.lineTo(P[2].x,P[2].y);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.2));c.fill();ln(c,P[0].x,P[0].y,P[1].x,P[1].y);ln(c,P[2].x,P[2].y,P[3].x,P[3].y)},
-  segs:P=>[[P[0].x,P[0].y,P[1].x,P[1].y],[P[2].x,P[2].y,P[3].x,P[3].y]],poly:P=>[P[0],P[1],P[3],P[2]],fill:1});
 // regression trend: a straight line through the closes between two times, with a band of two standard deviations
 function regr(d){const i0=Math.max(0,Math.ceil(Math.min(tf2i(d.q[0].t),tf2i(d.q[1].t)))),i1=Math.min(K.length-1,Math.floor(Math.max(tf2i(d.q[0].t),tf2i(d.q[1].t))));if(i1-i0<2)return null;
  let n=0,sx=0,sy=0,sxy=0,sxx=0,syy=0;for(let i=i0;i<=i1;i++){const y=K[i].c;n++;sx+=i;sy+=y;sxy+=i*y;sxx+=i*i;syy+=y*y}const den=n*sxx-sx*sx;if(!den)return null;const dd=Math.sqrt(den*(n*syy-sy*sy))||1,r=(n*sxy-sx*sy)/dd;const b=(n*sxy-sx*sy)/den,a=(sy-b*sx)/n;let ss=0;for(let i=i0;i<=i1;i++){const e=K[i].c-(a+b*i);ss+=e*e}return{i0,i1,a,b,r,sd:Math.sqrt(ss/n)}}
 def(&quot;reg&quot;,{n:2,nm:&quot;Regression trend&quot;,fix(d){const r=regr(d);if(r){d.q[0].p=r.a+r.b*tf2i(d.q[0].t);d.q[1].p=r.a+r.b*tf2i(d.q[1].t)}},
   draw(c,P,d){const r=regr(d);if(!r){ln(c,P[0].x,P[0].y,P[1].x,P[1].y);return}
    const f=i=>r.a+r.b*i,mu=(d.dvu==null?2:d.dvu)*r.sd,ml=(d.dvl==null?2:d.dvl)*r.sd,j0=d.el?fx(-400):r.i0,j1=d.er?fx(G.pw+400):r.i1,x0=gx(j0),x1=gx(j1),cc=h=>HEXC.test(h||&quot;&quot;)?h:d.c;
-   const q=(a,b,col)=>{c.beginPath();c.moveTo(x0,gy(f(j0)+a));c.lineTo(x1,gy(f(j1)+a));c.lineTo(x1,gy(f(j1)+b));c.lineTo(x0,gy(f(j0)+b));c.closePath();c.fillStyle=rg(col,fa(d,.15));c.fill()},cb=h=>HEXC.test(h||&quot;&quot;)?h:own(d,&quot;#f23645&quot;);
+   const q=(a,b,col)=>{c.beginPath();c.moveTo(x0,gy(f(j0)+a));c.lineTo(x1,gy(f(j1)+a));c.lineTo(x1,gy(f(j1)+b));c.lineTo(x0,gy(f(j0)+b));c.closePath();c.fillStyle=rg(col,fa(d,.3));c.fill()},cb=h=>HEXC.test(h||&quot;&quot;)?h:own(d,&quot;#f23645&quot;);
    if(HEXC.test(d.fc||&quot;&quot;))q(mu,-ml,d.fc);else{q(mu,0,cc(d.rcu));q(0,-ml,cb(d.rcl))}   // like TradingView: the upper half in the colour of the upper line, the lower half in red
    if(d.rus!==false){c.strokeStyle=hexRgba(cc(d.rcu),lca(d));ln(c,x0,gy(f(j0)+mu),x1,gy(f(j1)+mu))}
    if(d.rls!==false){c.strokeStyle=hexRgba(cc(d.rcl),lca(d));ln(c,x0,gy(f(j0)-ml),x1,gy(f(j1)-ml))}
    if(d.rbs!==false){c.save();c.setLineDash([6,5]);c.lineWidth=Math.max(1,d.w-1);c.strokeStyle=hexRgba(cb(d.rcb),lca(d));ln(c,x0,gy(f(j0)),x1,gy(f(j1)));c.restore()}
    if(d.lb===true)tx(c,&quot;+&quot;+(d.dvu==null?2:d.dvu)+&quot;σ  &quot;+nf(mu),x0+4,gy(f(j0)+mu)-4,d.c);
-   if(d.rr!==false){c.setLineDash([]);c.font=&quot;400 12px &quot;+TFONT;c.fillStyle=cc(d.rcl);c.fillText(String(+r.r.toFixed(4)),x0+2,gy(f(j0)-ml)+16)}},
+   if(d.rr!==false){c.setLineDash([]);c.font=&quot;400 12px &quot;+TFONT;c.fillStyle=cc(d.rcl);c.textAlign=&quot;center&quot;;c.fillText(String(+r.r.toFixed(6)),x0,gy(f(j0)-ml)+16);c.textAlign=&quot;left&quot;}},
   segs(P,d){const r=regr(d);if(!r)return segsOf(P);const f=i=>r.a+r.b*i,mu=(d.dvu==null?2:d.dvu)*r.sd,ml=(d.dvl==null?2:d.dvl)*r.sd,j0=d.el?fx(-400):r.i0,j1=d.er?fx(G.pw+400):r.i1,x0=gx(j0),x1=gx(j1);return[[x0,gy(f(j0)),x1,gy(f(j1))],[x0,gy(f(j0)+mu),x1,gy(f(j1)+mu)],[x0,gy(f(j0)-ml),x1,gy(f(j1)-ml)]]},fill:1,inf:1});
 // ---------------- Fib and Gann ----------------
-def(&quot;fibx&quot;,{n:3,nm:&quot;Trend-based Fib extension&quot;,lv:1,draw(c,P,d){const A=P[0],B=P[1],C=P[2],mv=B.p-A.p,xr=Math.max(C.x+60,Math.min(G.pw,Math.max(A.x,B.x,C.x)+(d.ext?9999:80)));
-   c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,A.x,A.y,B.x,B.y);ln(c,B.x,B.y,C.x,C.y);c.restore();
-   const ls=fibLv(d),ys=ls.map(l=>gy(C.p+mv*l[0]));
-   for(let i=0;i<ls.length-1;i++){c.fillStyle=rg(ls[i][1],.1);c.fillRect(C.x,Math.min(ys[i],ys[i+1]),xr-C.x,Math.abs(ys[i+1]-ys[i]))}
-   c.font=&quot;400 12px &quot;+TFONT;c.setLineDash([]);ls.forEach((l,i)=>{c.strokeStyle=l[1];c.lineWidth=1;ln(c,C.x,ys[i],xr,ys[i]);c.fillStyle=l[1];c.textAlign=&quot;left&quot;;c.fillText(flab(d,l[0],C.p+mv*l[0]),C.x+4,ys[i]-3)})},
-  segs(P,d){const C=P[2],mv=P[1].p-P[0].p,xr=Math.max(C.x+60,Math.min(G.pw,Math.max(P[0].x,P[1].x,C.x)+(d.ext?9999:80)));return segsOf(P).concat(fibLv(d).map(l=>{const y=gy(C.p+mv*l[0]);return[C.x,y,xr,y]}))},ext:1});
-def(&quot;fibch&quot;,{n:3,nm:&quot;Fib channel&quot;,lv:1,draw(c,P,d){const A=P[0],B=P[1],C=P[2],dxy=B.x-A.x||1,yl=C.y-(A.y+(B.y-A.y)*(C.x-A.x)/dxy),ls=fibLv(d);
-   c.setLineDash([]);ls.forEach((l,i)=>{if(i){const p=yl*ls[i-1][0],q=yl*l[0];c.beginPath();c.moveTo(A.x,A.y+p);c.lineTo(B.x,B.y+p);c.lineTo(B.x,B.y+q);c.lineTo(A.x,A.y+q);c.closePath();c.fillStyle=rg(l[1],.13);c.fill()}});
-   c.font=&quot;400 12px &quot;+TFONT;c.textAlign=A.x<=B.x?&quot;right&quot;:&quot;left&quot;;ls.forEach(l=>{const y=A.y+yl*l[0];c.strokeStyle=l[1];c.lineWidth=d.w;ln(c,A.x,y,B.x,B.y+yl*l[0]);c.fillStyle=l[1];const s=flab(d,l[0],py(y));if(s)c.fillText(s,A.x+(A.x<=B.x?-6:6),y+4)});c.textAlign=&quot;left&quot;},
-  segs(P,d){const A=P[0],B=P[1],C=P[2],dxy=B.x-A.x||1,yl=C.y-(A.y+(B.y-A.y)*(C.x-A.x)/dxy);return fibLv(d).map(l=>[A.x,A.y+yl*l[0],B.x,B.y+yl*l[0]])}});
-def(&quot;fibtz&quot;,{n:2,nm:&quot;Fib time zones&quot;,draw(c,P,d){const i0=tf2i(P[0].t),i1=tf2i(P[1].t),base=i1-i0;if(!base)return;c.save();c.lineWidth=1;c.strokeStyle=&quot;#808080&quot;;c.setLineDash([4,4]);ln(c,P[0].x,P[0].y,P[1].x,P[1].y);c.restore();c.font=&quot;400 12px &quot;+TFONT;c.setLineDash([]);
-   for(const f of[0,1,2,3,5,8,13,21,34,55,89,144]){const x=gx(i0+base*f);if(x<-5||x>G.pw+5)continue;c.strokeStyle=c.fillStyle=f?lcol(d):&quot;#808080&quot;;c.lineWidth=d.w;ln(c,x,0,x,G.dpb);c.fillText(String(f),x+5,G.dpb-8)}},
-  segs(P,d){const i0=tf2i(P[0].t),base=tf2i(P[1].t)-i0,o=segsOf(P);if(base)for(const f of[0,1,2,3,5,8,13,21,34,55,89,144]){const x=gx(i0+base*f);o.push([x,0,x,G.dpb])}return o},inf:1});
 // lines from the first point through both sides of the box, with the grid of the box, like TradingView
-const FANL=[[0,&quot;#808080&quot;],[.25,&quot;#ff9800&quot;],[.382,&quot;#00bcd4&quot;],[.5,&quot;#4caf50&quot;],[.618,&quot;#089981&quot;],[.75,&quot;#2962ff&quot;],[1,&quot;#808080&quot;]];
-const fanE=P=>{const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y;return FANL.map(l=>[l,far(a,{x:b.x,y:a.y+dy*l[0]}),1]).concat(FANL.slice(0,-1).reverse().map(l=>[l,far(a,{x:a.x+dx*l[0],y:b.y}),0]))};
-def(&quot;fibfan&quot;,{n:2,nm:&quot;Fib speed resistance fan&quot;,draw(c,P,d){const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y,E=fanE(P);c.setLineDash([]);
-   for(let i=1;i<E.length;i++){const l=E[i][2]?E[i][0]:E[i-1][0];c.beginPath();c.moveTo(a.x,a.y);c.lineTo(E[i-1][1][0],E[i-1][1][1]);c.lineTo(E[i][1][0],E[i][1][1]);c.closePath();c.fillStyle=rg(l[1],.12);c.fill()}
-   c.strokeStyle=&quot;rgba(120,134,170,.45)&quot;;c.lineWidth=1;for(const l of FANL){ln(c,a.x+dx*l[0],a.y,a.x+dx*l[0],b.y);ln(c,a.x,a.y+dy*l[0],b.x,a.y+dy*l[0])}
-   for(const e of E){c.strokeStyle=e[0][1];c.lineWidth=d.w;ln(c,a.x,a.y,e[1][0],e[1][1])}
-   c.font=&quot;400 12px &quot;+TFONT;const rt=dx>=0,dn=dy>=0,hx=Math.abs(dx)>300,hy=Math.abs(dy)>125;for(const l of FANL){const e=l[0]==0||l[0]==.5||l[0]==1;c.fillStyle=l[1];const y=a.y+dy*l[0]+4,x=a.x+dx*l[0];if(hy||e){c.textAlign=rt?&quot;right&quot;:&quot;left&quot;;c.fillText(String(l[0]),a.x+(rt?-6:6),y);c.textAlign=rt?&quot;left&quot;:&quot;right&quot;;c.fillText(String(l[0]),b.x+(rt?6:-6),y)}if(hx||e){c.textAlign=&quot;center&quot;;c.fillText(String(l[0]),x,a.y+(dn?-6:15));c.fillText(String(l[0]),x,b.y+(dn?15:-6))}}c.textAlign=&quot;left&quot;},
-  segs(P){return fanE(P).map(e=>[P[0].x,P[0].y,e[1][0],e[1][1]])},inf:1});
-def(&quot;fibcirc&quot;,{n:2,nm:&quot;Fib circles&quot;,draw(c,P,d){const m={x:(P[0].x+P[1].x)/2,y:(P[0].y+P[1].y)/2},r0=Math.hypot(P[1].x-P[0].x,P[1].y-P[0].y)/2;c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,P[0].x,P[0].y,P[1].x,P[1].y);c.restore();c.font=&quot;400 12px &quot;+TFONT;c.setLineDash([]);
-   for(const v of[1.618,1,.786,.618,.5,.382,.236]){c.strokeStyle=FC[v]||d.c;c.lineWidth=d.w;c.beginPath();c.arc(m.x,m.y,r0*v,0,6.283);c.fillStyle=rg(FC[v]||d.c,.07);c.fill();c.beginPath();c.arc(m.x,m.y,r0*v,0,6.283);c.stroke();c.fillStyle=FC[v]||d.c;c.textAlign=&quot;center&quot;;c.fillText(String(v),m.x,m.y+r0*v-5);c.textAlign=&quot;left&quot;}},
-  segs(P){const m={x:(P[0].x+P[1].x)/2,y:(P[0].y+P[1].y)/2},r0=Math.hypot(P[1].x-P[0].x,P[1].y-P[0].y)/2,o=segsOf(P);for(const v of[.236,.382,.5,.618,.786,1,1.618]){const r=r0*v;for(let k=0;k<24;k++){const a=k/24*6.283,b=(k+1)/24*6.283;o.push([m.x+r*Math.cos(a),m.y+r*Math.sin(a),m.x+r*Math.cos(b),m.y+r*Math.sin(b)])}}return o},inf:1});
-const GF=[[8,&quot;8/1&quot;,&quot;#f23645&quot;],[4,&quot;4/1&quot;,&quot;#e91e63&quot;],[3,&quot;3/1&quot;,&quot;#9c27b0&quot;],[2,&quot;2/1&quot;,&quot;#2962ff&quot;],[1,&quot;1/1&quot;,&quot;#00bcd4&quot;],[1/2,&quot;1/2&quot;,&quot;#089981&quot;],[1/3,&quot;1/3&quot;,&quot;#4caf50&quot;],[1/4,&quot;1/4&quot;,&quot;#089981&quot;],[1/8,&quot;1/8&quot;,&quot;#ff9800&quot;]];
-def(&quot;gfan&quot;,{n:2,nm:&quot;Gann fan&quot;,draw(c,P,d){const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y,E=GF.map(q=>far(a,{x:b.x,y:a.y+dy*q[0]}));c.setLineDash([]);
-   for(let i=1;i<GF.length;i++){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(E[i-1][0],E[i-1][1]);c.lineTo(E[i][0],E[i][1]);c.closePath();c.fillStyle=rg(own(d,GF[i][2]),.12);c.fill()}
-   c.font=&quot;400 12px &quot;+TFONT;GF.forEach(([m,n,col],i)=>{const k=own(d,col);c.strokeStyle=hexRgba(k,lca(d));c.lineWidth=d.w;ln(c,a.x,a.y,E[i][0],E[i][1]);if(dx&amp;&amp;d.lb!==false){c.fillStyle=k;const sm=m<=1,x=sm?b.x:a.x+dx/m,y=sm?a.y+dy*m:b.y;c.textAlign=dx>=0?&quot;left&quot;:&quot;right&quot;;c.fillText(n,x+(dx>=0?6:-6),y+(sm?4:dy<0?-5:13))}});c.textAlign=&quot;left&quot;},
-  segs(P){const a=P[0],b=P[1],dy=b.y-a.y;return GF.map(([m])=>{const e=far(a,{x:b.x,y:a.y+dy*m});return[a.x,a.y,e[0],e[1]]})},inf:1});
 // a box with coloured level lines, a soft fill between them and the levels written on all four sides
-def(&quot;gbox&quot;,{n:2,nm:&quot;Gann box&quot;,shape:1,draw(c,P,d){const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y,on=d.fb!==false,al=fa(d,.1);c.setLineDash([]);
-   if(HEXC.test(d.fc||&quot;&quot;)){if(on){c.fillStyle=rg(d.fc,al);c.fillRect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(dx),Math.abs(dy))}}
-   else if(on)for(let i=1;i<FANL.length;i++){const u=FANL[i-1][0],v=FANL[i][0];c.fillStyle=rg(own(d,FANL[i][1]),al);c.fillRect(a.x,a.y+dy*u,dx,dy*(v-u));c.fillRect(a.x+dx*u,a.y,dx*(v-u),dy)}
-   if(d.bd!==false)for(const l of FANL){c.strokeStyle=hexRgba(own(d,l[1]),lca(d));c.lineWidth=d.w>1?d.w-1:1;ln(c,a.x+dx*l[0],a.y,a.x+dx*l[0],b.y);ln(c,a.x,a.y+dy*l[0],b.x,a.y+dy*l[0])}
-   const L=Math.min(a.x,b.x),R=Math.max(a.x,b.x),T0=Math.min(a.y,b.y),B0=Math.max(a.y,b.y);if(R-L>90&amp;&amp;B0-T0>70){c.font=&quot;400 12px &quot;+TFONT;for(const l of FANL){c.fillStyle=own(d,l[1]);const x=a.x+dx*l[0],y=a.y+dy*l[0]+4;const e=l[0]==0||l[0]==.5||l[0]==1;if(B0-T0>125||e){c.textAlign=&quot;right&quot;;c.fillText(String(l[0]),L-6,y);c.textAlign=&quot;left&quot;;c.fillText(String(l[0]),R+6,y)}if(R-L>300||e){c.textAlign=&quot;center&quot;;c.fillText(String(l[0]),x,T0-6);c.fillText(String(l[0]),x,B0+15)}}c.textAlign=&quot;left&quot;}},
-  segs(P){const l=Math.min(P[0].x,P[1].x),r=Math.max(P[0].x,P[1].x),t=Math.min(P[0].y,P[1].y),b=Math.max(P[0].y,P[1].y);return[[l,t,r,t],[r,t,r,b],[r,b,l,b],[l,b,l,t],[(l+r)/2,t,(l+r)/2,b],[l,(t+b)/2,r,(t+b)/2]]},poly:P=>[P[0],{x:P[1].x,y:P[0].y},P[1],{x:P[0].x,y:P[1].y}],fill:1});
 
 // Gann square: five by five, with the fans out of the first corner and the arcs around it
-const GQA=[[1,0],[1,1],[1.5,0],[2,0],[2,1],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1]],GQC=[&quot;#9c27b0&quot;,&quot;#673ab7&quot;,&quot;#3b9bff&quot;,&quot;#00bcd4&quot;,&quot;#089981&quot;,&quot;#4caf50&quot;];
-def(&quot;gsq&quot;,{n:2,nm:&quot;Gann square&quot;,shape:1,draw(c,P,d){const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y,ux=dx/5,uy=dy/5,L=Math.min(a.x,b.x),R=Math.max(a.x,b.x),T0=Math.min(a.y,b.y),B0=Math.max(a.y,b.y),al=fa(d,.06);c.setLineDash([]);if(R-L<2||B0-T0<2)return;
-   if(d.fb!==false){c.fillStyle=rg(HEXC.test(d.fc||&quot;&quot;)?d.fc:own(d,&quot;#4caf50&quot;),al);c.fillRect(L,T0,R-L,B0-T0)}
-   c.lineWidth=d.w>1?d.w-1:1;for(let i=0;i<=5;i++){c.strokeStyle=hexRgba(own(d,i%5?&quot;#787b86&quot;:&quot;#9598a1&quot;),lca(d)*(i%5?.6:1));ln(c,a.x+ux*i,a.y,a.x+ux*i,b.y);ln(c,a.x,a.y+uy*i,b.x,a.y+uy*i)}
-   c.save();c.beginPath();c.rect(L,T0,R-L,B0-T0);c.clip();GF.forEach(([m,,col])=>{const e=far(a,{x:b.x,y:a.y+dy*m});c.strokeStyle=hexRgba(own(d,col),lca(d)*.85);ln(c,a.x,a.y,e[0],e[1])});
-   if(d.st!==true)GQA.forEach(([p,q],i)=>{const r=Math.hypot(p,q);c.strokeStyle=hexRgba(own(d,GQC[i%GQC.length]),lca(d));c.beginPath();c.ellipse(a.x,a.y,Math.abs(ux)*r,Math.abs(uy)*r,0,0,6.283);c.stroke()});c.restore();
-   if(R-L>90&amp;&amp;B0-T0>70){c.font=&quot;400 12px &quot;+TFONT;c.fillStyle=own(d,&quot;#9598a1&quot;);c.textAlign=&quot;center&quot;;for(let i=0;i<=5;i++)c.fillText(String(i),a.x+ux*i,dy<0?B0+15:T0-6);c.textAlign=dx>0?&quot;right&quot;:&quot;left&quot;;for(let i=1;i<=5;i++)c.fillText(String(i),a.x+(dx>0?-6:6),a.y+uy*i+4);c.textAlign=&quot;left&quot;}},
-  segs(P){const l=Math.min(P[0].x,P[1].x),r=Math.max(P[0].x,P[1].x),t=Math.min(P[0].y,P[1].y),b=Math.max(P[0].y,P[1].y);return[[l,t,r,t],[r,t,r,b],[r,b,l,b],[l,b,l,t],[P[0].x,P[0].y,P[1].x,P[1].y]]},poly:P=>[P[0],{x:P[1].x,y:P[0].y},P[1],{x:P[0].x,y:P[1].y}],fill:1});
 
 // ---------------- patterns ----------------
 // the letters of the points and the ratios of the legs stand in small filled boxes with white text, like TradingView
 function chipT(c,t,x,y,col){c.save();c.setLineDash([]);c.font=&quot;400 12px &quot;+TFONT;const w=c.measureText(t).width+12;c.fillStyle=col;c.beginPath();rrp(c,x-w/2,y,w,20,4);c.fill();c.fillStyle=lum(col)>.72?&quot;#131722&quot;:&quot;#ffffff&quot;;c.textAlign=&quot;center&quot;;c.textBaseline=&quot;middle&quot;;c.fillText(t,x,y+10.5);c.restore()}
 function labels(c,P,names,col){if(curD&amp;&amp;curD.lb===false)return;P.forEach((p,i)=>{if(i>=curN)return;const up=i==0?P[1].y>p.y:(i==P.length-1?P[i-1].y>p.y:P[i-1].y>p.y&amp;&amp;(P[i+1]?P[i+1].y>p.y:true));chipT(c,names[i],p.x,up?p.y-27:p.y+7,col)})}
 function mid(c,a,b,t,col){if(curD&amp;&amp;curD.lb===false||curP&amp;&amp;(curP.indexOf(a)>=curN||curP.indexOf(b)>=curN))return;chipT(c,t,(a.x+b.x)/2,(a.y+b.y)/2-10,col)}
-def(&quot;xabcd&quot;,{n:5,nm:&quot;XABCD pattern&quot;,draw(c,P,d){const[X,A,B,C,D]=P;c.fillStyle=rg(fcol(d),fa(d,.15));poly(c,[X,A,B],c.fillStyle,d.c,true);poly(c,[B,C,D],c.fillStyle,d.c,true);
-   c.save();c.setLineDash([4,4]);c.lineWidth=1;ln(c,X.x,X.y,B.x,B.y);ln(c,A.x,A.y,C.x,C.y);ln(c,B.x,B.y,D.x,D.y);ln(c,X.x,X.y,D.x,D.y);c.restore();
-   mid(c,X,B,ratio(B.p-A.p,A.p-X.p),d.c);mid(c,A,C,ratio(C.p-B.p,B.p-A.p),d.c);mid(c,B,D,ratio(D.p-C.p,C.p-B.p),d.c);mid(c,X,D,ratio(D.p-A.p,A.p-X.p),d.c);labels(c,P,[&quot;X&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
-  segs(P){return segsOf(P).concat([[P[0].x,P[0].y,P[2].x,P[2].y],[P[1].x,P[1].y,P[3].x,P[3].y],[P[2].x,P[2].y,P[4].x,P[4].y],[P[0].x,P[0].y,P[4].x,P[4].y]])},poly:P=>[P[0],P[1],P[2]],fill:1});
-def(&quot;abcd&quot;,{n:4,nm:&quot;ABCD pattern&quot;,draw(c,P,d){const[A,B,C,D]=P;poly(c,[A,B,C,D],null,d.c,false);c.save();c.setLineDash([4,4]);c.lineWidth=1;ln(c,A.x,A.y,C.x,C.y);ln(c,B.x,B.y,D.x,D.y);c.restore();
-   mid(c,A,C,ratio(C.p-B.p,B.p-A.p),d.c);mid(c,B,D,ratio(D.p-C.p,C.p-B.p),d.c);labels(c,P,[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
-  segs(P){return segsOf(P).concat([[P[0].x,P[0].y,P[2].x,P[2].y],[P[1].x,P[1].y,P[3].x,P[3].y]])}});
 // 7 points: start, left shoulder, neck, head, neck, right shoulder, end. The neckline goes through the two necks, from the first leg to the last one
-function hsG(P){const[S,LS,LN,H,RN,RS,E]=P,k=RN.x!=LN.x?(RN.y-LN.y)/(RN.x-LN.x):0,ny=x=>LN.y+k*(x-LN.x),
-  cut=(a,b)=>{const da=a.y-ny(a.x),db=b.y-ny(b.x);if(da*db<0){const t=da/(da-db);return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}}return{x:a.x,y:ny(a.x)}};return{l:cut(S,LS),r:cut(E,RS)}}
-def(&quot;hs&quot;,{n:7,nm:&quot;Head and shoulders&quot;,draw(c,P,d){const[S,LS,LN,H,RN,RS,E]=P,g=curN>4?hsG(P):null;
-   if(g){c.fillStyle=rg(fcol(d),fa(d,.15));for(const q of[[g.l,LS,LN],[LN,H,RN],[RN,RS,g.r]]){if(q[1]===RS&amp;&amp;curN<7)continue;c.beginPath();c.moveTo(q[0].x,q[0].y);c.lineTo(q[1].x,q[1].y);c.lineTo(q[2].x,q[2].y);c.closePath();c.fill()}}
-   poly(c,P,null,d.c,false);
-   if(g){const e=curN<7?RN:g.r;c.save();c.setLineDash([5,4]);c.lineWidth=1.3;ln(c,g.l.x,g.l.y,e.x,e.y);c.restore()}
-   const up=LS.y<S.y;if(d.lb!==false)[[&quot;Left Shoulder&quot;,1],[&quot;Head&quot;,3],[&quot;Right Shoulder&quot;,5]].forEach(q=>{if(q[1]<curN)chipT(c,q[0],P[q[1]].x,up?P[q[1]].y-27:P[q[1]].y+7,d.c)})},
-  segs(P){const g=hsG(P);return segsOf(P).concat([[g.l.x,g.l.y,g.r.x,g.r.y]])},poly:P=>[P[2],P[3],P[4]],fill:1});
 // the two lines of a triangle go on to the point where they meet
-function triG(P){const[A,B,C,D]=P,r=[C.x-A.x,C.y-A.y],s=[D.x-B.x,D.y-B.y],k=r[0]*s[1]-r[1]*s[0];if(Math.abs(k)<1e-6)return null;const t=((B.x-A.x)*s[1]-(B.y-A.y)*s[0])/k,u=((B.x-A.x)*r[1]-(B.y-A.y)*r[0])/k,I={x:A.x+r[0]*t,y:A.y+r[1]*t};return t>=1&amp;&amp;u>=1&amp;&amp;t<40?{I,to:1}:t<=0&amp;&amp;u<=0&amp;&amp;t>-40?{I,to:0}:null}
-def(&quot;tri&quot;,{n:4,nm:&quot;Triangle pattern&quot;,draw(c,P,d){const[A,B,C,D]=P,g=curN>3?triG(P):null,I=g&amp;&amp;g.I;c.fillStyle=rg(fcol(d),fa(d,.12));c.beginPath();
-   (g?g.to?[A,B,I]:[I,C,D]:[A,C,D,B]).forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fill();
-   c.save();c.setLineDash([5,4]);const a=g&amp;&amp;!g.to?I:A,b=g&amp;&amp;!g.to?I:B,e=g&amp;&amp;g.to?I:C,f=g&amp;&amp;g.to?I:D;if(curN>2)ln(c,a.x,a.y,e.x,e.y);if(curN>3)ln(c,b.x,b.y,f.x,f.y);c.restore();
-   poly(c,P,null,d.c,false);labels(c,P,[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
-  segs(P){const[A,B,C,D]=P,g=triG(P),I=g&amp;&amp;g.I,a=g&amp;&amp;!g.to?I:A,b=g&amp;&amp;!g.to?I:B,e=g&amp;&amp;g.to?I:C,f=g&amp;&amp;g.to?I:D;return segsOf(P).concat([[a.x,a.y,e.x,e.y],[b.x,b.y,f.x,f.y]])},poly:P=>{const g=triG(P);return g?g.to?[P[0],P[1],g.I]:[g.I,P[2],P[3]]:[P[0],P[2],P[3],P[1]]},fill:1});
 // Elliott waves: the numbers and letters stand in brackets beside the points, without a circle
-const ew=(k,nm,names)=>def(k,{n:names.length,nm,draw(c,P,d){poly(c,P,null,d.c,false);if(d.lb===false)return;c.setLineDash([]);c.font=&quot;600 14px &quot;+TFONT;c.fillStyle=d.c;c.textAlign=&quot;center&quot;;P.forEach((p,i)=>{if(i>=curN)return;const up=i?P[i-1].y>p.y:P[1].y>p.y;c.fillText(&quot;(&quot;+names[i]+&quot;)&quot;,p.x,p.y+(up?-10:22))});c.textAlign=&quot;left&quot;},segs:P=>segsOf(P)});
-ew(&quot;elliott&quot;,&quot;Elliott impulse wave&quot;,[&quot;0&quot;,&quot;1&quot;,&quot;2&quot;,&quot;3&quot;,&quot;4&quot;,&quot;5&quot;]);ew(&quot;ellc&quot;,&quot;Elliott correction wave&quot;,[&quot;0&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;]);
+
 
 // ---------------- measuring ----------------
 // the quick measure, like TradingView: a blue box going up, a red one going down, an arrow for the price and one for the time, and the numbers in a filled box
 measDraw=function(c,a,b){const up=b.p>=a.p,cc=up?&quot;#2962ff&quot;:&quot;#f23645&quot;,l=Math.min(a.x,b.x),r=Math.max(a.x,b.x),t=Math.min(a.y,b.y),q=Math.max(a.y,b.y);
  c.setLineDash([]);c.fillStyle=rg(cc,.2);c.fillRect(l,t,r-l,q-t);c.strokeStyle=cc;c.lineWidth=1.5;if(q-t>2)aV(c,(l+r)/2,a.y,b.y);if(r-l>2)aH(c,(t+q)/2,a.x,b.x);
- rbox(c,[rP(a,b)].concat(rT(a,b)),(l+r)/2,t,q,up,cc,&quot;#ffffff&quot;)};
+ rbox(c,[rP(a,b)].concat(rT(a,b)),(l+r)/2,t,q,up,cc,&quot;#ffffff&quot;,1)};
 const rgG=P=>({l:Math.min(P[0].x,P[1].x),r:Math.max(P[0].x,P[1].x),t:Math.min(P[0].y,P[1].y),b:Math.max(P[0].y,P[1].y)}),rgP=P=>[P[0],{x:P[1].x,y:P[0].y},P[1],{x:P[0].x,y:P[1].y}];
 const rgF=(c,d,g)=>{c.setLineDash([]);c.fillStyle=rg(fcol(d),fa(d,.2));c.fillRect(g.l,g.t,Math.max(1,g.r-g.l),Math.max(1,g.b-g.t))};
 def(&quot;prange&quot;,{n:2,nm:&quot;Price range&quot;,draw(c,P,d){const a=P[0],b=P[1],g=rgG(P);rgF(c,d,g);ln(c,g.l,a.y,g.r,a.y);ln(c,g.l,b.y,g.r,b.y);aV(c,(g.l+g.r)/2,a.y,b.y);rbox(c,[rP(a,b)],(g.l+g.r)/2,g.t,g.b,b.y<a.y)},
@@ -9185,11 +9123,8 @@ def(&quot;drange&quot;,{n:2,nm:&quot;Date range&quot;,draw(c,P,d){const a=P[0],b
   segs(P){const m=(P[0].y+P[1].y)/2;return[[P[0].x,P[0].y,P[0].x,P[1].y],[P[1].x,P[0].y,P[1].x,P[1].y],[P[0].x,m,P[1].x,m]]},poly:rgP,fill:1});
 
 // ---------------- shapes ----------------
-function rrectPts(P){const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=(P[2].x-a.x)*nx+(P[2].y-a.y)*ny;return[a,b,{x:b.x+nx*w,y:b.y+ny*w},{x:a.x+nx*w,y:a.y+ny*w}]}
-def(&quot;rrect&quot;,{n:3,nm:&quot;Rotated rectangle&quot;,shape:1,draw(c,P,d){const q=rrectPts(P);c.beginPath();q.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fillStyle=rg(fcol(d),fa(d,.2));c.fill();c.stroke()},segs:P=>{const q=rrectPts(P);return[[q[0].x,q[0].y,q[1].x,q[1].y],[q[1].x,q[1].y,q[2].x,q[2].y],[q[2].x,q[2].y,q[3].x,q[3].y],[q[3].x,q[3].y,q[0].x,q[0].y]]},poly:P=>rrectPts(P),fill:1});
-def(&quot;ell&quot;,{n:2,nm:&quot;Ellipse&quot;,shape:1,draw(c,P,d){const cx=(P[0].x+P[1].x)/2,cy=(P[0].y+P[1].y)/2,rx=Math.abs(P[1].x-P[0].x)/2,ry=Math.abs(P[1].y-P[0].y)/2;c.beginPath();c.ellipse(cx,cy,Math.max(1,rx),Math.max(1,ry),0,0,6.283);c.fillStyle=rg(fcol(d),fa(d,.2));c.fill();c.stroke()},
-  segs(P){const cx=(P[0].x+P[1].x)/2,cy=(P[0].y+P[1].y)/2,rx=Math.abs(P[1].x-P[0].x)/2,ry=Math.abs(P[1].y-P[0].y)/2,o=[];for(let k=0;k<36;k++){const a=k/36*6.283,b=(k+1)/36*6.283;o.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a),cx+rx*Math.cos(b),cy+ry*Math.sin(b)])}return o},
-  hitFill(P,x,y){const cx=(P[0].x+P[1].x)/2,cy=(P[0].y+P[1].y)/2,rx=Math.abs(P[1].x-P[0].x)/2||1,ry=Math.abs(P[1].y-P[0].y)/2||1;return((x-cx)/rx)**2+((y-cy)/ry)**2<=1},fill:1});
+const rrectPts=(P,d)=>rrPts(P,d);
+def(&quot;rrect&quot;,{n:3,nm:&quot;Rotated rectangle&quot;,shape:1,draw(c,P,d){if(curN<3){ln(c,P[0].x,P[0].y,P[1].x,P[1].y);return}const q=rrectPts(P,d);c.beginPath();q.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fillStyle=rg(fcol(d),fa(d,.2));c.fill();c.stroke()},segs:(P,d)=>{const q=rrectPts(P,d);return[[q[0].x,q[0].y,q[1].x,q[1].y],[q[1].x,q[1].y,q[2].x,q[2].y],[q[2].x,q[2].y,q[3].x,q[3].y],[q[3].x,q[3].y,q[0].x,q[0].y]]},poly:(P,d)=>rrectPts(P,d),fill:1});
 def(&quot;tri3&quot;,{n:3,nm:&quot;Triangle&quot;,shape:1,draw(c,P,d){poly(c,P,rg(fcol(d),fa(d,.2)),d.c,true)},segs:P=>segsOf(P).concat([[P[2].x,P[2].y,P[0].x,P[0].y]]),poly:P=>P,fill:1});
 
 // ---------------- text and marks ----------------
@@ -9198,10 +9133,6 @@ const inR=(r,x,y)=>!!r&amp;&amp;x>=r[0]&amp;&amp;x<=r[0]+r[2]&amp;&amp;y>=r[1]&a
 def(&quot;callout&quot;,{n:2,nm:&quot;Callout&quot;,text:1,wrap:1,ai:1,draw(c,P,d){const a=P[0],b=P[1],g=txLay(c,d,txStr(d,&quot;Callout&quot;)),x=b.x,y=b.y-g.h/2;d._r=txPaint(c,d,g,x,y,()=>bubble(c,x,y,g.w,g.h,6,a.x,a.y,8))},
   segs(P,d){const r=d._r;const o=[[P[0].x,P[0].y,P[1].x+(r&amp;&amp;P[0].x>P[1].x+r[2]?r[2]:0),P[1].y]];return r?o.concat(rectSegs(r)):o},hitFill(P,x,y,d){return inR(d._r,x,y)},fill:1});
 // a tag with the price of the point: a blue box above the point with a small tail
-def(&quot;plabel&quot;,{n:1,nm:&quot;Price label&quot;,draw(c,P,d){const p=P[0],t=nf(d.q[0].p);c.font=&quot;600 14px &quot;+TFONT;const w=c.measureText(t).width+16,h=26,x=p.x-12,y=p.y-h-11;c.setLineDash([]);c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-3,y+h-1);c.lineTo(p.x+11,y+h-1);c.closePath();c.fillStyle=d.c;c.fill();c.beginPath();rrp(c,x,y,w,h,4);c.fill();
-   c.fillStyle=HEXC.test(d.tc||&quot;&quot;)?d.tc:lum(d.c)>.72?&quot;#131722&quot;:&quot;#ffffff&quot;;c.textAlign=&quot;left&quot;;c.textBaseline=&quot;middle&quot;;c.fillText(t,x+8,y+h/2+.5);c.textBaseline=&quot;alphabetic&quot;;d._r=[x,y,w,h+11]},
-  segs(P,d){return rectSegs(d._r||[P[0].x-12,P[0].y-37,60,37])},hitFill(P,x,y,d){return inR(d._r,x,y)},fill:1,tag:0});
-def(&quot;flag&quot;,{n:1,nm:&quot;Flag&quot;,draw(c,P,d){const p=P[0];c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x,p.y-26);c.stroke();c.beginPath();c.moveTo(p.x,p.y-26);c.lineTo(p.x+18,p.y-21);c.lineTo(p.x,p.y-14);c.closePath();c.fillStyle=d.c;c.fill()},segs:P=>[[P[0].x,P[0].y,P[0].x,P[0].y-26],[P[0].x,P[0].y-26,P[0].x+18,P[0].y-21],[P[0].x+18,P[0].y-21,P[0].x,P[0].y-14]]});
 // an arrow mark can carry a text at its tail
 function amText(c,d,x,y,dn){if(!d.x&amp;&amp;TXE.id!==d.id)return null;const g=txLay(c,Object.assign({},d,{k:&quot;text&quot;}),txStr(d));c.save();const dd=Object.assign({},d,{k:&quot;text&quot;,fb:false,bd:false}),r=txPaint(c,dd,g,x-g.w/2,dn?y-g.h:y,null,false);c.restore();return r}
 const arrM=(k,nm,s)=>def(k,{n:1,nm,text:1,noed:1,draw(c,P,d){const p=P[0];c.setLineDash([]);c.fillStyle=lcol(d);c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x+9.5,p.y+11*s);c.lineTo(p.x+4.5,p.y+11*s);c.lineTo(p.x+4.5,p.y+20*s);c.lineTo(p.x-4.5,p.y+20*s);c.lineTo(p.x-4.5,p.y+11*s);c.lineTo(p.x-9.5,p.y+11*s);c.closePath();c.fill();
@@ -9217,64 +9148,24 @@ def(&quot;emoji&quot;,{n:1,nm:&quot;Emoji&quot;,draw(c,P,d){const p=P[0];c.font=
   segs(P,d){const r=d._r||[P[0].x-16,P[0].y-16,32,32];return[[r[0],r[1],r[0]+r[2],r[1]],[r[0]+r[2],r[1],r[0]+r[2],r[1]+r[3]],[r[0]+r[2],r[1]+r[3],r[0],r[1]+r[3]],[r[0],r[1]+r[3],r[0],r[1]]]},hitFill(P,x,y,d){const r=d._r;return!!r&amp;&amp;x>=r[0]&amp;&amp;x<=r[0]+r[2]&amp;&amp;y>=r[1]&amp;&amp;y<=r[1]+r[3]},fill:1,emo:1});
 // ---------------- more tools (second batch) ----------------
 // pitchforks: the median line starts at the first point (Pitchfork), at the same time but the middle price of the first two points (Schiff), or in the middle of the first two points (Modified Schiff)
-const pfO={pitch:A=>({x:A.x,y:A.y}),schiff:(A,B)=>({x:A.x,y:(A.y+B.y)/2}),mschiff:(A,B)=>({x:(A.x+B.x)/2,y:(A.y+B.y)/2})};
-function pfG(P,k){const A=P[0],B=P[1],C=P[2],O=pfO[k](A,B),M={x:(B.x+C.x)/2,y:(B.y+C.y)/2},dx=M.x-O.x,dy=M.y-O.y;return{A,B,C,O,dx,dy,kk:6000/Math.max(Math.abs(dx),Math.abs(dy),1)}}
 // like TradingView: a red median line, green lines half way and blue lines at the full distance, with a soft fill
-const pfork=(k,nm)=>def(k,{n:3,nm,draw(c,P,d){const g=pfG(P,k),B=g.B,C=g.C,O=g.O,X=g.dx*g.kk,Y=g.dy*g.kk,at=v=>({x:B.x+(C.x-B.x)*v,y:B.y+(C.y-B.y)*v}),fl=(u,v,col)=>{const a=at(u),b=at(v);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(a.x+X,a.y+Y);c.lineTo(b.x+X,b.y+Y);c.lineTo(b.x,b.y);c.closePath();c.fillStyle=rg(HEXC.test(d.fc||&quot;&quot;)?d.fc:col,fa(d,.13));c.fill()},
-   gr=own(d,&quot;#089981&quot;),bl=d.c,rd=own(d,&quot;#f23645&quot;),L=(v,col)=>{const a=at(v);c.strokeStyle=hexRgba(col,lca(d));ln(c,a.x,a.y,a.x+X,a.y+Y)};
-  fl(0,.25,bl);fl(.25,.75,gr);fl(.75,1,bl);L(0,bl);L(1,bl);L(.25,gr);L(.75,gr);c.strokeStyle=hexRgba(rd,lca(d));ln(c,O.x,O.y,O.x+X,O.y+Y);ln(c,B.x,B.y,C.x,C.y);if(k!=&quot;pitch&quot;)ln(c,g.A.x,g.A.y,B.x,B.y)},
-  segs(P){const g=pfG(P,k),X=g.dx*g.kk,Y=g.dy*g.kk,o=[[g.O.x,g.O.y,g.O.x+X,g.O.y+Y],[g.B.x,g.B.y,g.C.x,g.C.y]];for(const v of[0,.25,.75,1]){const x=g.B.x+(g.C.x-g.B.x)*v,y=g.B.y+(g.C.y-g.B.y)*v;o.push([x,y,x+X,y+Y])}return o},fill:1,inf:1});
-pfork(&quot;pitch&quot;,&quot;Pitchfork&quot;);pfork(&quot;schiff&quot;,&quot;Schiff pitchfork&quot;);pfork(&quot;mschiff&quot;,&quot;Modified Schiff pitchfork&quot;);
+
 // pitchfan: lines from the first point through Fib levels of the segment between the second and the third point
-const PFL=[0,.236,.382,.5,.618,.786,1];
-def(&quot;pitchfan&quot;,{n:3,nm:&quot;Pitchfan&quot;,draw(c,P,d){const A=P[0],B=P[1],C=P[2],T=PFL.map(v=>({x:B.x+(C.x-B.x)*v,y:B.y+(C.y-B.y)*v})),E=T.map(t=>far(A,t));
-   for(let i=0;i<PFL.length-1;i++){c.beginPath();c.moveTo(A.x,A.y);c.lineTo(E[i][0],E[i][1]);c.lineTo(E[i+1][0],E[i+1][1]);c.closePath();c.fillStyle=rg(FC[PFL[i+1]]||d.c,.07);c.fill()}
-   c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,A.x,A.y,B.x,B.y);ln(c,B.x,B.y,C.x,C.y);c.restore();c.font=&quot;400 12px &quot;+TFONT;
-   PFL.forEach((v,i)=>{const col=FC[v]||d.c;c.strokeStyle=col;c.lineWidth=1;ln(c,A.x,A.y,E[i][0],E[i][1]);c.fillStyle=col;c.textAlign=&quot;left&quot;;c.fillText(String(v),T[i].x+4,T[i].y-3)})},
-  segs(P){const A=P[0],B=P[1],C=P[2];return PFL.map(v=>{const e=far(A,{x:B.x+(C.x-B.x)*v,y:B.y+(C.y-B.y)*v});return[A.x,A.y,e[0],e[1]]}).concat([[B.x,B.y,C.x,C.y]])},fill:1,inf:1});
 
 // ---------------- more Fib tools ----------------
-const FTL=[0,.382,.618,1,1.382,1.618,2,2.618,3.618,4.236];
-def(&quot;fibtt&quot;,{n:3,nm:&quot;Trend-based Fib time&quot;,draw(c,P,d){const i0=tf2i(P[0].t),i1=tf2i(P[1].t),i2=tf2i(P[2].t),base=i1-i0;c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,P[0].x,P[0].y,P[1].x,P[1].y);ln(c,P[1].x,P[1].y,P[2].x,P[2].y);c.restore();if(!base)return;c.font=&quot;400 12px &quot;+TFONT;
-   for(const f of FTL){const x=gx(i2+base*f);if(x<-5||x>G.pw+5)continue;const col=FC[f]||d.c;c.strokeStyle=col;c.lineWidth=1;ln(c,x,0,x,G.dpb);c.fillStyle=col;c.fillText(String(f),x+3,14)}},
-  segs(P){const i2=tf2i(P[2].t),base=tf2i(P[1].t)-tf2i(P[0].t),o=segsOf(P);if(base)for(const f of FTL){const x=gx(i2+base*f);o.push([x,0,x,G.dpb])}return o},inf:1});
 // the golden spiral: starts at the first point (the centre) and goes out through the second point
-function spiralPts(P){const a=P[0],b=P[1],R=Math.hypot(b.x-a.x,b.y-a.y);if(R<2)return[];const th0=Math.atan2(b.y-a.y,b.x-a.x),g=1.618034,o=[];
- for(let th=th0-6*Math.PI;th<=th0+Math.PI*.75;th+=.14){const r=R*Math.pow(g,(th-th0)/(Math.PI/2));if(r<.6)continue;o.push({x:a.x+r*Math.cos(th),y:a.y+r*Math.sin(th)})}return o}
-def(&quot;fibspiral&quot;,{n:2,nm:&quot;Fib spiral&quot;,draw(c,P,d){const o=spiralPts(P);c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,P[0].x,P[0].y,P[1].x,P[1].y);c.restore();if(o.length>1){c.beginPath();o.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke()}},
-  segs:P=>segsOf(P).concat(segsOf(spiralPts(P))),inf:1});
 // arcs: half circles around the second point, on the side of the first point
-const ARCL=[.236,.382,.5,.618,.786,1];
 function arcSegs(cx,cy,r,a0,a1,n){const o=[];for(let k=0;k<n;k++){const s=a0+(a1-a0)*k/n,e=a0+(a1-a0)*(k+1)/n;o.push([cx+r*Math.cos(s),cy+r*Math.sin(s),cx+r*Math.cos(e),cy+r*Math.sin(e)])}return o}
-def(&quot;fibarc&quot;,{n:2,nm:&quot;Fib speed resistance arcs&quot;,draw(c,P,d){const a=P[0],b=P[1],R=Math.hypot(b.x-a.x,b.y-a.y),th=Math.atan2(a.y-b.y,a.x-b.x);c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,a.x,a.y,b.x,b.y);c.restore();c.font=&quot;400 12px &quot;+TFONT;
-   for(const v of ARCL){const col=FC[v]||d.c;c.strokeStyle=col;c.lineWidth=1;c.beginPath();c.arc(b.x,b.y,R*v,th-Math.PI/2,th+Math.PI/2);c.stroke();c.fillStyle=col;c.fillText(String(v),b.x+R*v*Math.cos(th)+3,b.y+R*v*Math.sin(th)-3)}},
-  segs(P){const a=P[0],b=P[1],R=Math.hypot(b.x-a.x,b.y-a.y),th=Math.atan2(a.y-b.y,a.x-b.x);let o=segsOf(P);for(const v of ARCL)o=o.concat(arcSegs(b.x,b.y,R*v,th-Math.PI/2,th+Math.PI/2,20));return o},inf:1});
 // wedge: two rays from the first point, with arcs between them at Fib levels of the length of the first ray
-const WGL=[.236,.382,.5,.618,.786,1,1.618,2.618];
-function wedgeG(P){const A=P[0],B=P[1],C=P[2],R=Math.hypot(B.x-A.x,B.y-A.y),t1=Math.atan2(B.y-A.y,B.x-A.x),t2=Math.atan2(C.y-A.y,C.x-A.x);let dt=t2-t1;while(dt>Math.PI)dt-=2*Math.PI;while(dt<-Math.PI)dt+=2*Math.PI;return{A,B,C,R,t1,dt}}
-def(&quot;fibwedge&quot;,{n:3,nm:&quot;Fib wedge&quot;,draw(c,P,d){const g=wedgeG(P),e1=far(g.A,g.B),e2=far(g.A,g.C);c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,g.A.x,g.A.y,e1[0],e1[1]);ln(c,g.A.x,g.A.y,e2[0],e2[1]);c.restore();c.font=&quot;400 12px &quot;+TFONT;
-   for(const v of WGL){const col=FC[v]||d.c;c.strokeStyle=col;c.lineWidth=1;c.beginPath();c.arc(g.A.x,g.A.y,g.R*v,g.t1,g.t1+g.dt,g.dt<0);c.stroke();c.fillStyle=col;c.fillText(String(v),g.A.x+g.R*v*Math.cos(g.t1)+3,g.A.y+g.R*v*Math.sin(g.t1)-3)}},
-  segs(P){const g=wedgeG(P),e1=far(g.A,g.B),e2=far(g.A,g.C);let o=[[g.A.x,g.A.y,e1[0],e1[1]],[g.A.x,g.A.y,e2[0],e2[1]]];for(const v of WGL)o=o.concat(arcSegs(g.A.x,g.A.y,g.R*v,g.t1,g.t1+g.dt,16));return o},inf:1});
 
 // ---------------- more patterns ----------------
-def(&quot;cypher&quot;,{n:5,nm:&quot;Cypher pattern&quot;,draw(c,P,d){const X=P[0],A=P[1],B=P[2],C=P[3],D=P[4];c.fillStyle=rg(fcol(d),fa(d,.15));poly(c,[X,A,B],c.fillStyle,d.c,true);poly(c,[B,C,D],c.fillStyle,d.c,true);
-   c.save();c.setLineDash([4,4]);c.lineWidth=1;ln(c,X.x,X.y,B.x,B.y);ln(c,A.x,A.y,C.x,C.y);ln(c,X.x,X.y,C.x,C.y);ln(c,B.x,B.y,D.x,D.y);c.restore();
-   mid(c,X,B,ratio(B.p-A.p,A.p-X.p),d.c);mid(c,X,C,ratio(C.p-X.p,A.p-X.p),d.c);mid(c,C,D,ratio(D.p-C.p,C.p-X.p),d.c);labels(c,P,[&quot;X&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
-  segs(P){return segsOf(P).concat([[P[0].x,P[0].y,P[2].x,P[2].y],[P[1].x,P[1].y,P[3].x,P[3].y],[P[0].x,P[0].y,P[3].x,P[3].y],[P[2].x,P[2].y,P[4].x,P[4].y]])},poly:P=>[P[0],P[1],P[2]],fill:1});
-def(&quot;drives&quot;,{n:7,nm:&quot;Three drives pattern&quot;,draw(c,P,d){poly(c,P,null,d.c,false);c.save();c.setLineDash([4,4]);c.lineWidth=1;ln(c,P[0].x,P[0].y,P[2].x,P[2].y);ln(c,P[2].x,P[2].y,P[4].x,P[4].y);ln(c,P[1].x,P[1].y,P[3].x,P[3].y);ln(c,P[3].x,P[3].y,P[5].x,P[5].y);c.restore();
-   for(let i=2;i<P.length;i++)mid(c,P[i-1],P[i],ratio(P[i].p-P[i-1].p,P[i-1].p-P[i-2].p),d.c);labels(c,P,[&quot;0&quot;,&quot;1&quot;,&quot;A&quot;,&quot;2&quot;,&quot;B&quot;,&quot;3&quot;,&quot;C&quot;],d.c)},
-  segs:P=>segsOf(P)});
 // Elliott waves with their own labels
-ew(&quot;elltri&quot;,&quot;Elliott triangle wave&quot;,[&quot;0&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;,&quot;E&quot;]);ew(&quot;elldc&quot;,&quot;Elliott double combo wave&quot;,[&quot;0&quot;,&quot;W&quot;,&quot;X&quot;,&quot;Y&quot;]);ew(&quot;elltc&quot;,&quot;Elliott triple combo wave&quot;,[&quot;0&quot;,&quot;W&quot;,&quot;X&quot;,&quot;Y&quot;,&quot;X&quot;,&quot;Z&quot;]);
 
 // ---------------- cycles ----------------
 // the times of a cycle: every (point 2 - point 1) candles, to the left and to the right, as far as the screen goes
 function cycX(P){const i0=tf2i(P[0].t),pp=Math.abs(tf2i(P[1].t)-i0),o=[];if(pp<.01||Math.abs(gx(i0+pp)-gx(i0))<3)return o;const k0=Math.floor((fx(-5)-i0)/pp)-1,k1=Math.ceil((fx(G.pw+5)-i0)/pp)+1;for(let k=k0;k<=k1&amp;&amp;o.length<400;k++)o.push(gx(i0+k*pp));return o}
 def(&quot;cyc&quot;,{n:2,nm:&quot;Cyclic lines&quot;,draw(c,P,d){c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,P[0].x,P[0].y,P[1].x,P[1].y);c.restore();for(const x of cycX(P))ln(c,x,0,x,G.dpb)},
   segs:P=>segsOf(P).concat(cycX(P).map(x=>[x,0,x,G.dpb])),inf:1});
-def(&quot;tcyc&quot;,{n:2,nm:&quot;Time cycles&quot;,shape:1,draw(c,P,d){const xs=cycX(P),by=P[0].y,h0=Math.abs(P[1].y-P[0].y),dn=P[1].y>P[0].y;c.fillStyle=rg(fcol(d),fa(d,.08));
-   for(let i=1;i<xs.length;i++){const rx=(xs[i]-xs[i-1])/2,ry=Math.max(6,h0||rx);c.beginPath();c.ellipse((xs[i]+xs[i-1])/2,by,Math.max(1,rx),ry,0,dn?0:Math.PI,dn?Math.PI:6.283);c.closePath();c.fill();c.stroke()}},
-  segs(P){const xs=cycX(P),by=P[0].y,h0=Math.abs(P[1].y-P[0].y),dn=P[1].y>P[0].y,o=segsOf(P);for(let i=1;i<xs.length;i++){const cx=(xs[i]+xs[i-1])/2,rx=(xs[i]-xs[i-1])/2,ry=Math.max(6,h0||rx);for(let k=0;k<10;k++){const a=k/10*Math.PI,b=(k+1)/10*Math.PI,s=dn?1:-1;o.push([cx+rx*Math.cos(a),by+s*ry*Math.sin(a),cx+rx*Math.cos(b),by+s*ry*Math.sin(b)])}}return o},inf:1});
 function sineY(P,x){const a=P[0],b=P[1],dxp=b.x-a.x;return(a.y+b.y)/2-(b.y-a.y)/2*Math.cos(Math.PI*(x-a.x)/dxp)}
 def(&quot;sine&quot;,{n:2,nm:&quot;Sine line&quot;,draw(c,P,d){if(Math.abs(P[1].x-P[0].x)<2){ln(c,P[0].x,P[0].y,P[1].x,P[1].y);return}c.beginPath();for(let x=-5;x<=G.pw+5;x+=3){const y=sineY(P,x);x==-5?c.moveTo(x,y):c.lineTo(x,y)}c.stroke()},
   segs(P){if(Math.abs(P[1].x-P[0].x)<2)return segsOf(P);const o=[];for(let x=-5;x<G.pw+5;x+=6)o.push([x,sineY(P,x),x+6,sineY(P,x+6)]);return o},inf:1});
@@ -9285,9 +9176,6 @@ def(&quot;dpr&quot;,{n:2,nm:&quot;Date and price range&quot;,draw(c,P,d){const a
 
 // ---------------- forecasting and volume ----------------
 // forecast: the line to the target, a grey box at the start and a blue one with the change at the target
-def(&quot;fcast&quot;,{n:2,nm:&quot;Forecast&quot;,draw(c,P,d){const a=P[0],b=P[1],an=Math.atan2(b.y-a.y,b.x-a.x),up=b.p>=a.p,bars=Math.round(tf2i(b.t)-tf2i(a.t)),dp=b.p-a.p,m=dp<0?&quot;\u2212&quot;:&quot;&quot;;ln(c,a.x,a.y,b.x-Math.cos(an)*8,b.y-Math.sin(an)*8);c.setLineDash([]);c.fillStyle=lcol(d);capAt(c,b.x,b.y,an,11);c.beginPath();c.arc(a.x,a.y,3.5,0,6.283);c.fill();
-   softBox(c,[nf(a.p)],a.x,up?a.y+9:a.y-35,{mid:1,bg:TH.light?&quot;#f1f1f1&quot;:&quot;#2a3350&quot;});
-   softBox(c,[m+nf(Math.abs(dp))+&quot; (&quot;+m+(a.p?Math.abs(dp/a.p*100):0).toFixed(2)+&quot;%) in &quot;+Math.abs(bars)+&quot; bars&quot;,nf(b.p)],b.x,up?b.y-53:b.y+10,{mid:1,bg:d.c,fg:lum(d.c)>.72?&quot;#131722&quot;:&quot;#ffffff&quot;})},segs:P=>segsOf(P)});
 // a small table: every line of the text is a row, | goes to the next cell; the first row is the head
 def(&quot;table&quot;,{n:1,nm:&quot;Table&quot;,text:1,draw(c,P,d){const O={px:10,py:6},ts=d.ts||13,p=P[0],ed=TXE.id===d.id&amp;&amp;TXE.key==&quot;x&quot;,dd=Object.assign({},d,{k:&quot;note&quot;});if(ed){const g=txLay(c,Object.assign({},dd,{ts}),txStr(d));d._r=txPaint(c,Object.assign(dd,{ts,fb:true}),g,p.x,p.y);return}
    const R=(d.x||&quot;Setup | Price\nEntry | \nStop | \nTarget | &quot;).split(&quot;\n&quot;).slice(0,40).map(l=>l.split(&quot;|&quot;).slice(0,10).map(s=>s.trim())),n=Math.max(...R.map(r=>r.length)),F=b=>(d.ti?&quot;italic &quot;:&quot;&quot;)+(b||d.tb?&quot;600 &quot;:&quot;400 &quot;)+ts+&quot;px &quot;+TFONT,W=[];
@@ -9297,28 +9185,10 @@ def(&quot;table&quot;,{n:1,nm:&quot;Table&quot;,text:1,draw(c,P,d){const O={px:1
    c.fillStyle=HEXC.test(d.tc||&quot;&quot;)?d.tc:TH.tx;c.textAlign=&quot;left&quot;;c.textBaseline=&quot;middle&quot;;R.forEach((r,i)=>{c.font=F(!i);let q=x;for(let j=0;j<n;j++){c.fillText(r[j]||&quot;&quot;,q+O.px,y+rh*(i+.5)+.5);q+=W[j]}});c.textBaseline=&quot;alphabetic&quot;;d._r=[x,y,w,h]},
   segs:(P,d)=>rectSegs(d._r||[P[0].x,P[0].y,90,80]),hitFill(P,x,y,d){return inR(d._r,x,y)},fill:1});
 // ghost feed: made-up candles along a path you click. The same drawing always gives the same candles
-const rnd=n=>{let x=Math.imul(n^n>>>15,2246822519);x^=x>>>13;return((Math.imul(x,3266489917)^x>>>16)>>>0)/4294967296};
-def(&quot;ghost&quot;,{n:2,vn:1,nm:&quot;Ghost feed&quot;,draw(c,P,d,s){const i0=Math.round(tf2i(P[0].t)),sp=Math.max(1,Math.abs(gx(1)-gx(0))),bw=Math.max(1,sp*.7);let r=0,m=0;for(let i=Math.max(1,K.length-60);i<K.length;i++){r+=K[i].h-K[i].l;m++}r=m?r/m:P[0].p*.004;let pr=P[0].p,sd=0;for(const z of String(d.id))sd=sd*31+z.charCodeAt(0)|0;
-   if(s&amp;&amp;s.show){c.save();c.lineWidth=1;c.setLineDash([4,4]);for(let j=1;j<P.length;j++)ln(c,P[j-1].x,P[j-1].y,P[j].x,P[j].y);c.restore()}c.setLineDash([]);c.save();c.globalAlpha=.65;let n=0;
-   for(let j=1;j<P.length;j++){const a=Math.round(tf2i(P[j-1].t)),b=Math.round(tf2i(P[j].t));if(b<=a)continue;for(let i=a+1;i<=b&amp;&amp;n<2000;i++,n++){const t=(i-a)/(b-a),q=sd+i-i0,cl=P[j-1].p+(P[j].p-P[j-1].p)*t+(i==b?0:(rnd(q*7+1)-.5)*r*1.1),o=pr,h=Math.max(o,cl)+rnd(q*7+2)*r*.35,l=Math.min(o,cl)-rnd(q*7+3)*r*.35,x=gx(i);pr=cl;if(x<-sp||x>G.pw+sp)continue;const col=cl>=o?AP.up:AP.dn;c.strokeStyle=c.fillStyle=col;c.lineWidth=1;ln(c,x,gy(h),x,gy(l));const y1=gy(o),y2=gy(cl);c.fillRect(x-bw/2,Math.min(y1,y2),bw,Math.max(1,Math.abs(y2-y1)))}}c.restore()},segs:P=>segsOf(P)});
 function barsG(P){const t0=tf2i(P[0].t),t1=tf2i(P[1].t);return{i0:Math.max(0,Math.round(Math.min(t0,t1))),i1:Math.min(K.length-1,Math.round(Math.max(t0,t1)))}}
 // bars pattern: the candles between the first two points are copied, starting at the third point
-def(&quot;barsp&quot;,{n:3,nm:&quot;Bars pattern&quot;,draw(c,P,d,s){const g=barsG(P);if(g.i1<g.i0||!K.length)return;const off=P[2].p-K[g.i0].c,ci=tf2i(P[2].t)-g.i0,sp=Math.max(1,Math.abs(gx(1)-gx(0))),bw=Math.max(1,sp*.7);let lo=1e18,hi=-1e18;
-   for(let j=g.i0;j<=g.i1;j++){lo=Math.min(lo,K[j].l);hi=Math.max(hi,K[j].h)}
-   if(s&amp;&amp;s.show){c.save();c.setLineDash([4,4]);c.lineWidth=1;c.strokeRect(gx(g.i0)-sp/2,gy(hi),gx(g.i1)-gx(g.i0)+sp,gy(lo)-gy(hi));ln(c,gx(g.i1),gy(K[g.i1].c),P[2].x,P[2].y);c.restore()}
-   c.save();c.globalAlpha=.7;
-   for(let j=g.i0;j<=g.i1;j++){const k=K[j],x=gx(j+ci),col=k.c>=k.o?AP.up:AP.dn;if(x<-sp||x>G.pw+sp)continue;c.strokeStyle=col;c.lineWidth=1;ln(c,x,gy(k.h+off),x,gy(k.l+off));c.fillStyle=col;const y1=gy(k.o+off),y2=gy(k.c+off);c.fillRect(x-bw/2,Math.min(y1,y2),bw,Math.max(1,Math.abs(y2-y1)))}c.restore()},
-  segs(P){const g=barsG(P);if(g.i1<g.i0||!K.length)return segsOf(P);const sp=Math.max(1,Math.abs(gx(1)-gx(0))),ci=tf2i(P[2].t)-g.i0,off=P[2].p-K[g.i0].c;let lo=1e18,hi=-1e18;for(let j=g.i0;j<=g.i1;j++){lo=Math.min(lo,K[j].l);hi=Math.max(hi,K[j].h)}
-   const l=gx(g.i0)-sp/2,r=gx(g.i1)+sp/2,t=gy(hi),b=gy(lo),l2=gx(g.i0+ci)-sp/2,r2=gx(g.i1+ci)+sp/2,t2=gy(hi+off),b2=gy(lo+off);return[[l,t,r,t],[r,t,r,b],[r,b,l,b],[l,b,l,t],[l2,t2,r2,t2],[r2,t2,r2,b2],[r2,b2,l2,b2],[l2,b2,l2,t2]]}});
 // projection: the move from point 1 to point 2, repeated from point 3
-def(&quot;proj&quot;,{n:3,nm:&quot;Projection&quot;,draw(c,P,d){const A=P[0],B=P[1],C=P[2],D={x:C.x+B.x-A.x,y:C.y+B.y-A.y},dp=B.p-A.p,Dp=C.p+dp;c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.lineTo(D.x,D.y);c.lineTo(C.x,C.y);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.1));c.fill();
-   ln(c,A.x,A.y,B.x,B.y);ln(c,C.x,C.y,D.x,D.y);c.save();c.setLineDash([4,4]);c.lineWidth=1;ln(c,B.x,B.y,C.x,C.y);c.restore();c.fillStyle=lcol(d);capAt(c,D.x,D.y,Math.atan2(D.y-C.y,D.x-C.x),9);
-   const pc=C.p?dp/C.p*100:0;tx(c,(dp>=0?&quot;+&quot;:&quot;-&quot;)+Math.abs(pc).toFixed(2)+&quot;%  &quot;+nf(Dp),D.x+6,D.y-6,d.c)},
-  segs(P){const A=P[0],B=P[1],C=P[2],D={x:C.x+B.x-A.x,y:C.y+B.y-A.y};return[[A.x,A.y,B.x,B.y],[B.x,B.y,C.x,C.y],[C.x,C.y,D.x,D.y]]},poly:P=>[P[0],P[1],{x:P[2].x+P[1].x-P[0].x,y:P[2].y+P[1].y-P[0].y},P[2]],fill:1});
 // anchored VWAP: the volume weighted average price from the first point to the last candle
-function vwapPts(d){const i0=Math.max(0,Math.round(tf2i(d.q[0].t)));if(!K.length||i0>=K.length)return[];let pv=0,vv=0;const o=[];for(let i=i0;i<K.length;i++){const k=K[i],tp=(k.h+k.l+k.c)/3,v=k.v||0;pv+=tp*v;vv+=v;o.push([i,vv?pv/vv:tp])}return o}
-def(&quot;vwap&quot;,{n:1,nm:&quot;Anchored VWAP&quot;,draw(c,P,d){const o=vwapPts(d);if(o.length<1)return;c.beginPath();o.forEach((q,i)=>i?c.lineTo(gx(q[0]),gy(q[1])):c.moveTo(gx(q[0]),gy(q[1])));c.stroke();const l=o[o.length-1];c.font=&quot;400 12px &quot;+TFONT;c.fillStyle=d.c;c.fillText(&quot;VWAP &quot;+nf(l[1]),Math.min(G.pw-70,gx(l[0])+6),gy(l[1])-5);c.beginPath();c.arc(P[0].x,gy(o[0][1]),3.5,0,6.283);c.fill()},
-  segs(P,d){const o=vwapPts(d),s=Math.max(1,Math.floor(o.length/300)),r=[];for(let i=s;i<o.length;i+=s)r.push([gx(o[i-s][0]),gy(o[i-s][1]),gx(o[i][0]),gy(o[i][1])]);return r.length?r:[[P[0].x-4,P[0].y,P[0].x+4,P[0].y]]},inf:1});
 // volume profile: how much was traded at each price between two candles. Up candles and down candles are shown apart
 let vpc={k:&quot;&quot;,v:null};
 function vprof(i0,i1,rows){i0=Math.max(0,i0);i1=Math.min(K.length-1,i1);if(i1<i0||!K.length)return null;const key=i0+&quot;|&quot;+i1+&quot;|&quot;+rows+&quot;|&quot;+K.length+&quot;|&quot;+K[i1].c+&quot;|&quot;+K[i1].v;if(vpc.k==key)return vpc.v;
@@ -9326,61 +9196,261 @@ function vprof(i0,i1,rows){i0=Math.max(0,i0);i1=Math.min(K.length-1,i1);if(i1<i0
  const st=(hi-lo)/rows,R=[];for(let r=0;r<rows;r++)R.push({u:0,d:0});
  for(let i=i0;i<=i1;i++){const k=K[i],v=k.v||0;if(!v)continue;const a=Math.max(0,Math.min(rows-1,Math.floor((k.l-lo)/st))),b=Math.max(0,Math.min(rows-1,Math.floor((k.h-lo)/st))),n=b-a+1,up=k.c>=k.o;for(let r=a;r<=b;r++){if(up)R[r].u+=v/n;else R[r].d+=v/n}}
  let mx=0,poc=0;R.forEach((q,r)=>{const t=q.u+q.d;if(t>mx){mx=t;poc=r}});const val={lo,hi,st,R,mx,poc,i0,i1};vpc={k:key,v:val};return val}
-function vpDraw(c,d,i0,i1,x0,x1){const v=vprof(i0,i1,d.rows||24);if(!v||!v.mx)return;const w=Math.max(30,Math.min(260,Math.abs(x1-x0)*.7)),lx=Math.min(x0,x1);
- c.save();c.setLineDash([]);v.R.forEach((q,r)=>{const ya=gy(v.lo+(r+1)*v.st),yc=gy(v.lo+r*v.st),yt=Math.min(ya,yc),yb=Math.max(ya,yc),h=Math.max(1,yb-yt-1),wu=q.u/v.mx*w,wd=q.d/v.mx*w;c.fillStyle=hexRgba(AP.up,r==v.poc?.75:.45);c.fillRect(lx,yt,wu,h);c.fillStyle=hexRgba(AP.dn,r==v.poc?.75:.45);c.fillRect(lx+wu,yt,wd,h)});
- const py=gy(v.lo+(v.poc+.5)*v.st);c.strokeStyle=&quot;#fdd835&quot;;c.lineWidth=1;c.setLineDash([5,4]);ln(c,lx,py,Math.max(x0,x1),py);c.setLineDash([]);c.font=&quot;400 12px &quot;+TFONT;c.fillStyle=&quot;#fdd835&quot;;c.fillText(&quot;POC &quot;+nf(v.lo+(v.poc+.5)*v.st),lx+w+6,py-4);c.restore()}
-function vpBox(i0,i1,x0,x1){const v=vprof(i0,i1,24);if(!v)return null;const w=Math.max(30,Math.min(260,Math.abs(x1-x0)*.7)),l=Math.min(x0,x1),t=gy(v.hi),b=gy(v.lo);return{l,t,r:l+w,b,x2:Math.max(x0,x1)}}
-def(&quot;vpfr&quot;,{n:2,nobg:1,nm:&quot;Fixed range volume profile&quot;,draw(c,P,d){const a=Math.round(Math.min(tf2i(P[0].t),tf2i(P[1].t))),b=Math.round(Math.max(tf2i(P[0].t),tf2i(P[1].t)));c.save();c.lineWidth=1;c.setLineDash([3,4]);ln(c,P[0].x,0,P[0].x,G.dpb);ln(c,P[1].x,0,P[1].x,G.dpb);c.restore();vpDraw(c,d,a,b,P[0].x,P[1].x)},
-  segs(P){const a=Math.round(Math.min(tf2i(P[0].t),tf2i(P[1].t))),b=Math.round(Math.max(tf2i(P[0].t),tf2i(P[1].t))),g=vpBox(a,b,P[0].x,P[1].x),o=[[P[0].x,0,P[0].x,G.dpb],[P[1].x,0,P[1].x,G.dpb]];if(g)o.push([g.l,g.t,g.r,g.t],[g.r,g.t,g.r,g.b],[g.r,g.b,g.l,g.b]);return o},
-  poly(P){const a=Math.round(Math.min(tf2i(P[0].t),tf2i(P[1].t))),b=Math.round(Math.max(tf2i(P[0].t),tf2i(P[1].t))),g=vpBox(a,b,P[0].x,P[1].x);return g?[{x:g.l,y:g.t},{x:g.r,y:g.t},{x:g.r,y:g.b},{x:g.l,y:g.b}]:[]},fill:1,inf:1});
-def(&quot;vpa&quot;,{n:1,nobg:1,nm:&quot;Anchored volume profile&quot;,draw(c,P,d){const a=Math.round(tf2i(P[0].t));c.save();c.lineWidth=1;c.setLineDash([3,4]);ln(c,P[0].x,0,P[0].x,G.dpb);c.restore();vpDraw(c,d,a,K.length-1,P[0].x,gx(K.length-1))},
-  segs(P){const a=Math.round(tf2i(P[0].t)),g=vpBox(a,K.length-1,P[0].x,gx(K.length-1)),o=[[P[0].x,0,P[0].x,G.dpb]];if(g)o.push([g.l,g.t,g.r,g.t],[g.r,g.t,g.r,g.b],[g.r,g.b,g.l,g.b]);return o},
-  poly(P){const a=Math.round(tf2i(P[0].t)),g=vpBox(a,K.length-1,P[0].x,gx(K.length-1));return g?[{x:g.l,y:g.t},{x:g.r,y:g.t},{x:g.r,y:g.b},{x:g.l,y:g.b}]:[]},fill:1,inf:1});
 
 // ---------------- more shapes and arrows ----------------
 def(&quot;circ&quot;,{n:2,nm:&quot;Circle&quot;,shape:1,draw(c,P,d){const r=Math.max(1,Math.hypot(P[1].x-P[0].x,P[1].y-P[0].y));c.beginPath();c.arc(P[0].x,P[0].y,r,0,6.283);c.fillStyle=rg(fcol(d),fa(d,.2));c.fill();c.stroke()},
   segs(P){const r=Math.hypot(P[1].x-P[0].x,P[1].y-P[0].y);return arcSegs(P[0].x,P[0].y,r,0,6.283,40)},hitFill(P,x,y){return Math.hypot(x-P[0].x,y-P[0].y)<=Math.hypot(P[1].x-P[0].x,P[1].y-P[0].y)},fill:1});
 // the circle that goes through three points
-function circ3(a,b,c){const d=2*(a.x*(b.y-c.y)+b.x*(c.y-a.y)+c.x*(a.y-b.y));if(Math.abs(d)<1e-6)return null;const A=a.x*a.x+a.y*a.y,B=b.x*b.x+b.y*b.y,C=c.x*c.x+c.y*c.y,ux=(A*(b.y-c.y)+B*(c.y-a.y)+C*(a.y-b.y))/d,uy=(A*(c.x-b.x)+B*(a.x-c.x)+C*(b.x-a.x))/d,r=Math.hypot(a.x-ux,a.y-uy);return r>2e4?null:{x:ux,y:uy,r}}
-function arcG(P){const g=circ3(P[0],P[1],P[2]);if(!g)return null;const T=2*Math.PI,n=v=>((v%T)+T)%T,a0=Math.atan2(P[0].y-g.y,P[0].x-g.x),a1=Math.atan2(P[1].y-g.y,P[1].x-g.x),a2=Math.atan2(P[2].y-g.y,P[2].x-g.x),s=n(a1-a0),t2=n(a2-a0);g.a0=a0;g.a1=a1;g.ccw=!(t2<=s);g.sw=g.ccw?-(T-s):s;return g}
-def(&quot;arc&quot;,{n:3,nm:&quot;Arc&quot;,shape:1,draw(c,P,d){const g=arcG(P);c.beginPath();if(!g){c.moveTo(P[0].x,P[0].y);c.lineTo(P[1].x,P[1].y);c.stroke();return}c.arc(g.x,g.y,g.r,g.a0,g.a1,g.ccw);c.closePath();c.fillStyle=rg(fcol(d),fa(d,.15));c.fill();c.stroke()},
-  segs(P){const g=arcG(P);return g?arcSegs(g.x,g.y,g.r,g.a0,g.a0+g.sw,48).concat([[P[0].x,P[0].y,P[1].x,P[1].y]]):[[P[0].x,P[0].y,P[1].x,P[1].y]]}});
 // curves: one that goes through the third point, and an S shaped one
-const qc=P=>({x:2*P[2].x-(P[0].x+P[1].x)/2,y:2*P[2].y-(P[0].y+P[1].y)/2});
-def(&quot;curve&quot;,{n:3,nm:&quot;Curve&quot;,draw(c,P,d){const q=qc(P);c.beginPath();c.moveTo(P[0].x,P[0].y);c.quadraticCurveTo(q.x,q.y,P[1].x,P[1].y);c.stroke()},
-  segs(P){const q=qc(P),o=[];let px=P[0].x,py=P[0].y;for(let k=1;k<=24;k++){const t=k/24,u=1-t,x=u*u*P[0].x+2*u*t*q.x+t*t*P[1].x,y=u*u*P[0].y+2*u*t*q.y+t*t*P[1].y;o.push([px,py,x,y]);px=x;py=y}return o}});
 const dcs=(a,b)=>{const mx=(a.x+b.x)/2;return[mx,a.y,mx,b.y]};
 def(&quot;dcurve&quot;,{n:2,nm:&quot;Double curve&quot;,draw(c,P,d){const k=dcs(P[0],P[1]);c.beginPath();c.moveTo(P[0].x,P[0].y);c.bezierCurveTo(k[0],k[1],k[2],k[3],P[1].x,P[1].y);c.stroke()},
   segs(P){const k=dcs(P[0],P[1]),o=[];let px=P[0].x,py=P[0].y;for(let s=1;s<=24;s++){const t=s/24,u=1-t,x=u*u*u*P[0].x+3*u*u*t*k[0]+3*u*t*t*k[2]+t*t*t*P[1].x,y=u*u*u*P[0].y+3*u*u*t*k[1]+3*u*t*t*k[3]+t*t*t*P[1].y;o.push([px,py,x,y]);px=x;py=y}return o}});
 // a fat arrow that gets wider toward its head
-function amPts(P,d){const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,w=2+d.w*1.5,hw=w*2.4+3,hl=Math.min(L*.6,hw*1.8),bx=b.x-ux*hl,by=b.y-uy*hl;
- return[{x:a.x,y:a.y},{x:bx+nx*w*.5,y:by+ny*w*.5},{x:bx+nx*hw,y:by+ny*hw},{x:b.x,y:b.y},{x:bx-nx*hw,y:by-ny*hw},{x:bx-nx*w*.5,y:by-ny*w*.5}]}
 def(&quot;arrmk&quot;,{n:2,nobg:1,text:1,noed:1,nm:&quot;Arrow marker&quot;,draw(c,P,d){const q=amPts(P,d);c.setLineDash([]);c.beginPath();q.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fillStyle=lcol(d);c.fill();d._r=amText(c,d,P[0].x,P[0].y+(P[1].y>P[0].y?-5:5),P[1].y>P[0].y)},
   segs(P,d){const q=amPts(P,d),o=segsOf(q);o.push([q[5].x,q[5].y,q[0].x,q[0].y]);return o},poly:(P,d)=>amPts(P,d||{w:2}),hitFill(P,x,y,d){return inPoly(amPts(P,d),x,y)||inR(d._r,x,y)},fill:1});
 // path (open, with an arrow at the end) and polyline (closed, filled): any number of points, you finish them with a double click, Enter or Esc
-def(&quot;path&quot;,{n:2,vn:1,nm:&quot;Path&quot;,draw(c,P,d){poly(c,P,null,d.c,false);if(P.length>1){const L=P[P.length-1],Q=P[P.length-2];if(Math.hypot(L.x-Q.x,L.y-Q.y)>2){c.fillStyle=lcol(d);capAt(c,L.x,L.y,Math.atan2(L.y-Q.y,L.x-Q.x),8+d.w*2)}}},segs:P=>segsOf(P)});
+def(&quot;path&quot;,{n:2,vn:1,nm:&quot;Path&quot;,draw(c,P,d){poly(c,P,null,d.c,false);if(P.length>1){const L=P[P.length-1],Q=P[P.length-2];if(Math.hypot(L.x-Q.x,L.y-Q.y)>2)capAt(c,L.x,L.y,Math.atan2(L.y-Q.y,L.x-Q.x),10+d.w*1.5)}},segs:P=>segsOf(P)});
 def(&quot;polyl&quot;,{n:2,vn:1,nm:&quot;Polyline&quot;,shape:1,draw(c,P,d){poly(c,P,P.length>2?rg(fcol(d),fa(d,.2)):null,d.c,P.length>2)},segs:P=>segsOf(P).concat(P.length>2?[[P[P.length-1].x,P[P.length-1].y,P[0].x,P[0].y]]:[]),poly:P=>P,fill:1});
 
 // ---------------- more notes ----------------
-def(&quot;note&quot;,{n:1,nm:&quot;Note&quot;,text:1,wrap:1,draw(c,P,d){const p=P[0],g=txLay(c,d,txStr(d,&quot;Note&quot;));d._r=txPaint(c,d,g,p.x,p.y)},
-  segs(P,d){return rectSegs(d._r||[P[0].x,P[0].y,60,22])},hitFill(P,x,y,d){return inR(d._r,x,y)},fill:1});
 // price note: a line from the price to a blue tag that shows this price; your own text (optional) goes along the line
-def(&quot;pnote&quot;,{n:2,nm:&quot;Price note&quot;,text:1,noed:1,draw(c,P,d){const a=P[0],b=P[1],lf=b.x<a.x,t=nf(d.q[0].p);ln(c,a.x,a.y,b.x,b.y);c.setLineDash([]);c.fillStyle=lcol(d);c.beginPath();c.arc(a.x,a.y,3,0,6.283);c.fill();
-   c.font=&quot;400 12px &quot;+TFONT;const w=c.measureText(t).width+16,h=24,x=lf?b.x-w:b.x,y=b.y-h/2;c.beginPath();rrp(c,x,y,w,h,4);c.fill();c.fillStyle=lum(d.c)>.72?&quot;#131722&quot;:&quot;#ffffff&quot;;c.textAlign=&quot;left&quot;;c.textBaseline=&quot;middle&quot;;c.fillText(t,x+8,b.y+.5);c.textBaseline=&quot;alphabetic&quot;;d._r=[x,y,w,h];
-   if(d.x||TXE.id===d.id){const s=lf?b:a,e=lf?a:b,an=Math.atan2(e.y-s.y,e.x-s.x),ts=d.ts||14,tt=txStr(d).replace(/\n/g,&quot; &quot;);c.font=tbFont(d,ts);const tw=c.measureText(tt).width,mx=(s.x+e.x)/2,my=(s.y+e.y)/2,lh=ts*1.3;
-    if(TXE.id===d.id)TXE.r={x:mx,y:my,an,x0:-tw/2,y0:-lh-3,w:tw,h:lh,lh,ts,col:HEXC.test(d.tc||&quot;&quot;)?d.tc:d.c,font:c.font,th:1};
-    else{c.save();c.translate(mx,my);c.rotate(an);c.fillStyle=HEXC.test(d.tc||&quot;&quot;)?d.tc:d.c;c.textBaseline=&quot;middle&quot;;c.fillText(tt,-tw/2,-lh/2-3);c.restore()}}},
-  segs(P,d){const r=d._r,o=[[P[0].x,P[0].y,P[1].x,P[1].y]];return r?o.concat(rectSegs(r)):o},hitFill(P,x,y,d){return inR(d._r,x,y)},fill:1});
 // pin: only the pin stays on the chart; its text opens while the pointer is on it or it is selected
 def(&quot;pin&quot;,{n:1,nm:&quot;Pin&quot;,text:1,wrap:1,draw(c,P,d,s){const p=P[0];c.setLineDash([]);c.beginPath();c.moveTo(p.x,p.y);c.bezierCurveTo(p.x-4,p.y-9,p.x-11,p.y-13,p.x-11,p.y-21);c.arc(p.x,p.y-21,11,Math.PI,0);c.bezierCurveTo(p.x+11,p.y-13,p.x+4,p.y-9,p.x,p.y);c.closePath();c.fillStyle=lcol(d);c.fill();
    c.fillStyle=&quot;#ffffff&quot;;c.beginPath();c.arc(p.x,p.y-21,4,0,6.283);c.fill();d._r=[p.x-12,p.y-33,24,33];
    if(s&amp;&amp;s.show||TXE.id===d.id){const g=txLay(c,d,txStr(d,&quot;Pin&quot;)),x=Math.max(4,Math.min(G.pw-g.w-4,p.x-g.w/2)),y=p.y-40-g.h;txPaint(c,d,g,x,y,()=>bubble(c,x,y,g.w,g.h,6,p.x,p.y-34,6));d._r2=[x,y,g.w,g.h+8]}else delete d._r2},
   segs(P,d){return rectSegs(d._r||[P[0].x-12,P[0].y-33,24,33])},hitFill(P,x,y,d){return inR(d._r,x,y)||inR(d._r2,x,y)},fill:1});
-def(&quot;sign&quot;,{n:1,nm:&quot;Signpost&quot;,text:1,wrap:1,draw(c,P,d){const p=P[0],g=txLay(c,d,txStr(d,&quot;Signpost&quot;)),x=p.x-g.w/2,y=p.y-52-g.h;c.setLineDash([]);c.lineWidth=2;c.strokeStyle=lcol(d);ln(c,p.x,p.y,p.x,p.y-52);c.fillStyle=lcol(d);c.beginPath();c.arc(p.x,p.y,3.5,0,6.283);c.fill();const r=txPaint(c,d,g,x,y);d._r=[r[0],r[1],r[2],p.y-r[1]]},
-  segs(P,d){const r=d._r||[P[0].x-30,P[0].y-80,60,80];return[[P[0].x,P[0].y,P[0].x,P[0].y-52]].concat(rectSegs([r[0],r[1],r[2],r[3]-52]))},hitFill(P,x,y,d){const r=d._r;return!!r&amp;&amp;inR([r[0],r[1],r[2],r[3]-52],x,y)},fill:1});
 // comment: a round speech bubble whose sharp corner stands on the point
-def(&quot;cmt&quot;,{n:1,nm:&quot;Comment&quot;,text:1,wrap:1,draw(c,P,d){const p=P[0],g=txLay(c,d,txStr(d,&quot;Comment&quot;)),x=p.x,y=p.y-g.h,r=Math.min(18,g.h/2);d._r=txPaint(c,d,g,x,y,()=>rrp(c,x,y,g.w,g.h,[r,r,r,2]))},
-  segs(P,d){return rectSegs(d._r||[P[0].x,P[0].y-34,60,34])},hitFill(P,x,y,d){return inR(d._r,x,y)},fill:1});
+
+// ---------------- how the tools look since January 2027: numbers stay beside the drawing (they never stick to the edge of the screen), levels with a fill between them ----------------
+const GREYL=&quot;#808080&quot;,trc=d=>/^#(2962ff|787b86)$/i.test(d.c)?GREYL:d.c;
+// a small text beside a line, centred on it. It is part of the drawing and leaves the screen with it
+function side(c,t,x,y,col,al){if(!t)return;c.setLineDash([]);c.font=&quot;400 12px &quot;+TFONT;c.fillStyle=col;c.textAlign=al||&quot;left&quot;;c.textBaseline=&quot;middle&quot;;c.fillText(t,x,y+.5);c.textAlign=&quot;left&quot;;c.textBaseline=&quot;alphabetic&quot;}
+const num_=(d,v)=>d.fvl===false?&quot;&quot;:String(v);
+function guide(c,d,pts,w){if(d.fl===false)return;c.save();c.lineWidth=w||d.w;c.strokeStyle=hexRgba(trc(d),lca(d));c.setLineDash([6,6]);c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();c.restore()}
+const byV=L=>L.slice().sort((a,b)=>a[0]-b[0]);
+const quad=(c,a,b,e,f,col)=>{c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(e[0],e[1]);c.lineTo(f[0],f[1]);c.closePath();c.fillStyle=col;c.fill()};
+// trend-based Fib extension: the levels lie between the second and the third point
+const fxG=(P,d)=>{const B=P[1],C=P[2];return[d.el?-400:Math.min(B.x,C.x),d.ext||d.er?G.pw:Math.max(B.x,C.x)]};
+def(&quot;fibx&quot;,{n:3,nm:&quot;Trend-based Fib extension&quot;,lv:1,draw(c,P,d){const C=P[2],mv=P[1].p-P[0].p,ls=byV(fibLv(d)),[xl,xr]=fxG(P,d),ys=ls.map(l=>gy(C.p+mv*l[0])),al=fa(d,.2);
+   if(al)for(let i=1;i<ls.length;i++){c.fillStyle=rg(ls[i][1],al);c.fillRect(xl,Math.min(ys[i],ys[i-1]),xr-xl,Math.abs(ys[i]-ys[i-1]))}
+   guide(c,d,P);ls.forEach((l,i)=>{c.strokeStyle=hexRgba(l[1],lca(d));c.lineWidth=d.w;c.setLineDash([]);ln(c,xl,ys[i],xr,ys[i]);const t=flab(d,l[0],C.p+mv*l[0]);if(d.el)side(c,t,4,ys[i]-9,l[1]);else side(c,t,xl-8,ys[i],l[1],&quot;right&quot;)})},
+  segs(P,d){const mv=P[1].p-P[0].p,[xl,xr]=fxG(P,d);return segsOf(P).concat(fibLv(d).map(l=>{const y=gy(P[2].p+mv*l[0]);return[xl,y,xr,y]}))},ext:1,inf:1});
+// Fib channel: the first line, moved step by step towards the third point
+def(&quot;fibch&quot;,{n:3,nm:&quot;Fib channel&quot;,lv:1,draw(c,P,d){const[A,B,C]=P,ux=C.x-A.x,uy=C.y-A.y,ls=byV(fibLv(d)),al=fa(d,.2),q=v=>[[A.x+ux*v,A.y+uy*v],[B.x+ux*v,B.y+uy*v]],E=ls.map(l=>{let[s,e]=q(l[0]);if(d.ext)e=far({x:s[0],y:s[1]},{x:e[0],y:e[1]});return[s,e]});
+   if(al)for(let i=1;i<ls.length;i++)quad(c,E[i-1][0],E[i-1][1],E[i][1],E[i][0],rg(ls[i-1][1],al));
+   const lf=A.x<=B.x;ls.forEach((l,i)=>{c.strokeStyle=hexRgba(l[1],lca(d));c.lineWidth=d.w;c.setLineDash([]);ln(c,E[i][0][0],E[i][0][1],E[i][1][0],E[i][1][1]);side(c,flab(d,l[0],py(E[i][0][1])),E[i][0][0]+(lf?-8:8),E[i][0][1],l[1],lf?&quot;right&quot;:&quot;left&quot;)})},
+  segs(P,d){const[A,B,C]=P,ux=C.x-A.x,uy=C.y-A.y;return fibLv(d).map(l=>[A.x+ux*l[0],A.y+uy*l[0],B.x+ux*l[0],B.y+uy*l[0]])},ext:1,inf:1});
+def(&quot;fibtz&quot;,{n:2,nm:&quot;Fib time zones&quot;,lv:1,draw(c,P,d){const i0=tf2i(P[0].t),b=tf2i(P[1].t)-i0;guide(c,d,P,1);if(!b)return;const ls=byV(fibLv(d)),xs=ls.map(l=>gx(i0+b*l[0])),al=d.fb===true?fa(d,.2):0;
+   if(al)for(let i=1;i<ls.length;i++){c.fillStyle=rg(ls[i][1],al);c.fillRect(Math.min(xs[i-1],xs[i]),0,Math.abs(xs[i]-xs[i-1]),G.dpb)}
+   ls.forEach((l,i)=>{const x=xs[i];if(x<-60||x>G.pw+5)return;const k=l[0]?own(d,l[1]):l[1];c.strokeStyle=hexRgba(k,lca(d));c.lineWidth=d.w;c.setLineDash([]);ln(c,x,0,x,G.dpb);side(c,num_(d,l[0]),x+5,G.dpb-11,k)})},
+  segs(P,d){const i0=tf2i(P[0].t),b=tf2i(P[1].t)-i0,o=segsOf(P);if(b)for(const l of fibLv(d)){const x=gx(i0+b*l[0]);o.push([x,0,x,G.dpb])}return o},inf:1,nobg:1});
+// Fib speed resistance fan: the levels count from the second point to the first one
+const fanR=(P,d)=>{const a=P[0],b=P[1],L=byV(fibLv(d)),h=L.map(l=>({l,to:{x:b.x,y:b.y+(a.y-b.y)*l[0]}})),v=L.map(l=>({l,to:{x:b.x+(a.x-b.x)*l[0],y:b.y}}));return{h,v}};
+def(&quot;fibfan&quot;,{n:2,nm:&quot;Fib speed resistance fan&quot;,lv:1,draw(c,P,d){const a=P[0],b=P[1],R=fanR(P,d),al=fa(d,.2);if(a.x==b.x||a.y==b.y)return;c.setLineDash([]);
+   if(al)for(const S of[R.h,R.v])for(let i=1;i<S.length;i++){const e=far(a,S[i-1].to),f=far(a,S[i].to);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(e[0],e[1]);c.lineTo(f[0],f[1]);c.closePath();c.fillStyle=rg(S[i].l[1],al);c.fill()}
+   if(d.st!==false){c.strokeStyle=&quot;rgba(21,56,153,.8)&quot;;c.lineWidth=1;for(const q of R.h)ln(c,a.x,q.to.y,b.x,q.to.y);for(const q of R.v)ln(c,q.to.x,a.y,q.to.x,b.y)}
+   for(const S of[R.h,R.v])for(const q of S){const e=far(a,q.to);c.strokeStyle=hexRgba(q.l[1],lca(d));c.lineWidth=d.w;ln(c,a.x,a.y,e[0],e[1])}
+   const rt=b.x>a.x,dn=b.y>a.y;for(const q of R.h){const t=num_(d,q.l[0]);side(c,t,a.x+(rt?-8:8),q.to.y,q.l[1],rt?&quot;right&quot;:&quot;left&quot;);side(c,t,b.x+(rt?8:-8),q.to.y,q.l[1],rt?&quot;left&quot;:&quot;right&quot;)}
+   for(const q of R.v){const t=num_(d,q.l[0]);side(c,t,q.to.x,a.y+(dn?-14:14),q.l[1],&quot;center&quot;);side(c,t,q.to.x,b.y+(dn?14:-14),q.l[1],&quot;center&quot;)}},
+  segs(P,d){const a=P[0],R=fanR(P,d);return R.h.concat(R.v).map(q=>{const e=far(a,q.to);return[a.x,a.y,e[0],e[1]]})},inf:1});
+def(&quot;fibtt&quot;,{n:3,nm:&quot;Trend-based Fib time&quot;,lv:1,draw(c,P,d){const i2=tf2i(P[2].t),b=tf2i(P[1].t)-tf2i(P[0].t);if(b&amp;&amp;curN>2){const ls=byV(fibLv(d)),xs=ls.map(l=>gx(i2+b*l[0])),al=fa(d,.2);
+    if(al)for(let i=1;i<ls.length;i++){c.fillStyle=rg(ls[i][1],al);c.fillRect(Math.min(xs[i-1],xs[i]),0,Math.abs(xs[i]-xs[i-1]),G.dpb)}
+    ls.forEach((l,i)=>{c.strokeStyle=hexRgba(l[1],lca(d));c.lineWidth=d.w;c.setLineDash([]);ln(c,xs[i],0,xs[i],G.dpb);side(c,num_(d,l[0]),xs[i]+5,G.dpb-11,l[1])})}guide(c,d,P)},
+  segs(P,d){const i2=tf2i(P[2].t),b=tf2i(P[1].t)-tf2i(P[0].t),o=segsOf(P);if(b)for(const l of fibLv(d)){const x=gx(i2+b*l[0]);o.push([x,0,x,G.dpb])}return o},inf:1});
+// rings between the levels: E(v) adds the closed outline of one level to the path
+function rings(c,d,L,E,al){if(!al)return;L.forEach((l,i)=>{c.beginPath();E(l[0]);if(i)E(L[i-1][0]);c.fillStyle=rg(l[1],al);c.fill(&quot;evenodd&quot;)})}
+const ellS=(mx,my,rx,ry,a0,a1,n)=>{const o=[];for(let k=0;k<n;k++){const s=a0+(a1-a0)*k/n,e=a0+(a1-a0)*(k+1)/n;o.push([mx+rx*Math.cos(s),my+ry*Math.sin(s),mx+rx*Math.cos(e),my+ry*Math.sin(e)])}return o};
+const fcG=P=>({x:(P[0].x+P[1].x)/2,y:(P[0].y+P[1].y)/2,rx:Math.max(.5,Math.abs(P[1].x-P[0].x)/2),ry:Math.max(.5,Math.abs(P[1].y-P[0].y)/2)});
+def(&quot;fibcirc&quot;,{n:2,nm:&quot;Fib circles&quot;,lv:1,draw(c,P,d){const g=fcG(P),L=byV(fibLv(d)).filter(l=>l[0]>0);c.setLineDash([]);
+   rings(c,d,L,v=>{c.moveTo(g.x+g.rx*v,g.y);c.ellipse(g.x,g.y,g.rx*v,g.ry*v,0,0,6.2832)},fa(d,.2));
+   for(const l of L){c.strokeStyle=hexRgba(l[1],lca(d));c.lineWidth=d.w;c.setLineDash([]);c.beginPath();c.ellipse(g.x,g.y,g.rx*l[0],g.ry*l[0],0,0,6.2832);c.stroke();side(c,num_(d,l[0]),g.x-6,g.y+g.ry*l[0],l[1],&quot;right&quot;)}guide(c,d,P)},
+  segs(P,d){const g=fcG(P);let o=segsOf(P);for(const l of fibLv(d))if(l[0]>0)o=o.concat(ellS(g.x,g.y,g.rx*l[0],g.ry*l[0],0,6.2832,40));return o},inf:1});
+// half circles around the first point, on the side of the second one
+const faG=P=>({x:P[0].x,y:P[0].y,r:Math.hypot(P[1].x-P[0].x,P[1].y-P[0].y),s:P[1].y>=P[0].y?1:-1});
+def(&quot;fibarc&quot;,{n:2,nm:&quot;Fib speed resistance arcs&quot;,lv:1,draw(c,P,d){const g=faG(P),L=byV(fibLv(d)).filter(l=>l[0]>0),a0=g.s>0?0:Math.PI,a1=a0+Math.PI;
+   rings(c,d,L,v=>{c.moveTo(g.x+g.r*v*Math.cos(a0),g.y);c.arc(g.x,g.y,g.r*v,a0,a1);c.closePath()},fa(d,.2));
+   for(const l of L){c.strokeStyle=hexRgba(l[1],lca(d));c.lineWidth=d.w;c.setLineDash([]);c.beginPath();c.arc(g.x,g.y,g.r*l[0],a0,a1);c.stroke();side(c,num_(d,l[0]),g.x-6,g.y+g.s*g.r*l[0],l[1],&quot;right&quot;)}guide(c,d,P)},
+  segs(P,d){const g=faG(P),a0=g.s>0?0:Math.PI;let o=segsOf(P);for(const l of fibLv(d))if(l[0]>0)o=o.concat(ellS(g.x,g.y,g.r*l[0],g.r*l[0],a0,a0+Math.PI,30));return o},inf:1});
+// the golden spiral out of the first point, with the straight line through the second one
+function spiralPts(P){const a=P[0],b=P[1],R=Math.hypot(b.x-a.x,b.y-a.y);if(R<2)return[];const t0=Math.atan2(b.y-a.y,b.x-a.x),g=1.618034,o=[];
+ for(let t=t0-5*Math.PI;t<=t0+6*Math.PI;t+=.1){const r=R*Math.pow(g,(t-t0)/(Math.PI/2));if(r<.6)continue;if(r>9e3)break;o.push({x:a.x+r*Math.cos(t),y:a.y+r*Math.sin(t)})}return o}
+def(&quot;fibspiral&quot;,{n:2,nm:&quot;Fib spiral&quot;,draw(c,P,d){const o=spiralPts(P);if(o.length<2){ln(c,P[0].x,P[0].y,P[1].x,P[1].y);return}const e=far(P[0],P[1]);ln(c,P[0].x,P[0].y,e[0],e[1]);c.beginPath();o.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke()},
+  segs(P){const e=far(P[0],P[1]);return[[P[0].x,P[0].y,e[0],e[1]]].concat(segsOf(spiralPts(P)))},inf:1});
+function wedgeG(P){const A=P[0],B=P[1],C=P[2],R=Math.hypot(B.x-A.x,B.y-A.y),t1=Math.atan2(B.y-A.y,B.x-A.x),t2=Math.atan2(C.y-A.y,C.x-A.x);let dt=t2-t1;while(dt>Math.PI)dt-=2*Math.PI;while(dt<-Math.PI)dt+=2*Math.PI;return{A,B,C,R,t1,dt}}
+def(&quot;fibwedge&quot;,{n:3,nm:&quot;Fib wedge&quot;,lv:1,draw(c,P,d){const g=wedgeG(P),L=byV(fibLv(d)).filter(l=>l[0]>0),mx=Math.max(1,...L.map(l=>l[0])),p=(v,t)=>[g.A.x+g.R*v*Math.cos(t),g.A.y+g.R*v*Math.sin(t)],cw=g.dt<0,al=fa(d,.2);
+   if(al&amp;&amp;curN>2)L.forEach((l,i)=>{const u=i?L[i-1][0]:0;c.beginPath();c.arc(g.A.x,g.A.y,g.R*l[0],g.t1,g.t1+g.dt,cw);if(u)c.arc(g.A.x,g.A.y,g.R*u,g.t1+g.dt,g.t1,!cw);else c.lineTo(g.A.x,g.A.y);c.closePath();c.fillStyle=rg(l[1],al);c.fill()});
+   if(d.fl!==false){c.setLineDash([]);c.strokeStyle=hexRgba(trc(d),lca(d));c.lineWidth=d.w;const e=p(mx,g.t1),f=p(mx,g.t1+g.dt);ln(c,g.A.x,g.A.y,e[0],e[1]);if(curN>2)ln(c,g.A.x,g.A.y,f[0],f[1])}
+   if(curN>2)for(const l of L){c.strokeStyle=hexRgba(l[1],lca(d));c.lineWidth=d.w;c.setLineDash([]);c.beginPath();c.arc(g.A.x,g.A.y,g.R*l[0],g.t1,g.t1+g.dt,cw);c.stroke();const q=p(l[0],g.t1+g.dt/2);side(c,num_(d,l[0]),q[0]-6,q[1],l[1],&quot;right&quot;)}},
+  segs(P,d){const g=wedgeG(P),L=fibLv(d),mx=Math.max(1,...L.map(l=>l[0]));let o=[g.t1,g.t1+g.dt].map(t=>[g.A.x,g.A.y,g.A.x+g.R*mx*Math.cos(t),g.A.y+g.R*mx*Math.sin(t)]);for(const l of L)if(l[0]>0)o=o.concat(ellS(g.A.x,g.A.y,g.R*l[0],g.R*l[0],g.t1,g.t1+g.dt,16));return o},inf:1});
+// pitchforks and the pitchfan: a red median line, and on both sides the levels (1 = through the second and the third point)
+const pfO={pitch:A=>({x:A.x,y:A.y}),schiff:(A,B)=>({x:A.x,y:(A.y+B.y)/2}),mschiff:(A,B)=>({x:(A.x+B.x)/2,y:(A.y+B.y)/2}),pitchfan:A=>({x:A.x,y:A.y})};
+function pfG(P,k,d){const A=P[0],B=P[1],C=P[2],O=pfO[k](A,B),M={x:(B.x+C.x)/2,y:(B.y+C.y)/2},dx=M.x-O.x,dy=M.y-O.y,kk=6000/Math.max(Math.abs(dx),Math.abs(dy),1),L=byV(fibLv(d)).filter(l=>l[0]>0),fan=k==&quot;pitchfan&quot;,
+  at=v=>({x:M.x+(B.x-M.x)*v,y:M.y+(B.y-M.y)*v}),R=v=>{const q=at(v);if(fan){const e=far(A,q);return[[A.x,A.y],e]}return[[q.x,q.y],[q.x+dx*kk,q.y+dy*kk]]};return{A,B,C,O,M,dx,dy,kk,L,R}}
+const pfork=(k,nm)=>def(k,{n:3,nm,lv:1,draw(c,P,d){const g=pfG(P,k,d),rd=own(d,&quot;#f23645&quot;),al=fa(d,.2);c.setLineDash([]);if(curN<3){c.strokeStyle=hexRgba(rd,lca(d));ln(c,P[0].x,P[0].y,P[1].x,P[1].y);return}
+   if(al)for(const s of[1,-1])g.L.forEach((l,i)=>{const u=g.R(s*(i?g.L[i-1][0]:0)),v=g.R(s*l[0]);quad(c,u[0],u[1],v[1],v[0],rg(HEXC.test(d.fc||&quot;&quot;)?d.fc:own(d,l[1]),al))});
+   for(const s of[1,-1])for(const l of g.L){const e=g.R(s*l[0]);c.strokeStyle=hexRgba(own(d,l[1]),lca(d));c.lineWidth=d.w;ln(c,e[0][0],e[0][1],e[1][0],e[1][1])}
+   c.strokeStyle=hexRgba(rd,lca(d));c.lineWidth=d.w;ln(c,g.O.x,g.O.y,g.O.x+g.dx*g.kk,g.O.y+g.dy*g.kk);ln(c,g.B.x,g.B.y,g.C.x,g.C.y);if(k==&quot;schiff&quot;||k==&quot;mschiff&quot;)ln(c,g.A.x,g.A.y,g.B.x,g.B.y)},
+  segs(P,d){const g=pfG(P,k,d),o=[[g.O.x,g.O.y,g.O.x+g.dx*g.kk,g.O.y+g.dy*g.kk],[g.B.x,g.B.y,g.C.x,g.C.y]];for(const s of[1,-1])for(const l of g.L){const e=g.R(s*l[0]);o.push([e[0][0],e[0][1],e[1][0],e[1][1]])}return o},fill:1,inf:1});
+pfork(&quot;pitch&quot;,&quot;Pitchfork&quot;);pfork(&quot;schiff&quot;,&quot;Schiff pitchfork&quot;);pfork(&quot;mschiff&quot;,&quot;Modified Schiff pitchfork&quot;);pfork(&quot;pitchfan&quot;,&quot;Pitchfan&quot;);
+// Gann box: coloured level lines both ways, a fill in both directions, the levels on all four sides
+def(&quot;gbox&quot;,{n:2,nm:&quot;Gann box&quot;,shape:1,lv:1,draw(c,P,d){const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y,al=fa(d,.2),L=byV(fibLv(d));c.setLineDash([]);
+   if(al){if(HEXC.test(d.fc||&quot;&quot;)){c.fillStyle=rg(d.fc,al);c.fillRect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(dx),Math.abs(dy))}else for(let i=1;i<L.length;i++){const u=L[i-1][0],v=L[i][0];c.fillStyle=rg(own(d,L[i][1]),al);c.fillRect(a.x,a.y+dy*u,dx,dy*(v-u));c.fillRect(a.x+dx*u,a.y,dx*(v-u),dy)}}
+   if(d.bd!==false)for(const l of L){c.strokeStyle=hexRgba(own(d,l[1]),lca(d));c.lineWidth=d.w>1?d.w-.5:1;ln(c,a.x+dx*l[0],a.y,a.x+dx*l[0],b.y);ln(c,a.x,a.y+dy*l[0],b.x,a.y+dy*l[0])}
+   const l0=Math.min(a.x,b.x),r0=Math.max(a.x,b.x),t0=Math.min(a.y,b.y),b0=Math.max(a.y,b.y);for(const l of L){const k=own(d,l[1]),t=num_(d,l[0]),x=a.x+dx*l[0],y=a.y+dy*l[0];side(c,t,l0-8,y,k,&quot;right&quot;);side(c,t,r0+8,y,k);side(c,t,x,t0-14,k,&quot;center&quot;);side(c,t,x,b0+14,k,&quot;center&quot;)}},
+  segs(P,d){const a=P[0],b=P[1],o=[];for(const l of fibLv(d)){const x=a.x+(b.x-a.x)*l[0],y=a.y+(b.y-a.y)*l[0];o.push([x,a.y,x,b.y],[a.x,y,b.x,y])}return o},poly:P=>[P[0],{x:P[1].x,y:P[0].y},P[1],{x:P[0].x,y:P[1].y}],fill:1});
+// Gann square: as high as it is wide when you draw it, five by five, with the three main lines and the arcs
+const GQL=[&quot;#808080&quot;,&quot;#ff9800&quot;,&quot;#00bcd4&quot;,&quot;#4caf50&quot;,&quot;#089981&quot;,&quot;#808080&quot;],GQA=[[1,0,&quot;#ff9800&quot;],[1,1,&quot;#ff9800&quot;],[1.5,0,&quot;#ff9800&quot;],[2,0,&quot;#00bcd4&quot;],[2,1,&quot;#00bcd4&quot;],[3,0,&quot;#4caf50&quot;],[3,1,&quot;#4caf50&quot;],[4,0,&quot;#089981&quot;],[4,1,&quot;#089981&quot;],[5,0,&quot;#2962ff&quot;],[5,1,&quot;#2962ff&quot;]],GQF=[[2,1,&quot;#00bcd4&quot;],[1,1,&quot;#4caf50&quot;],[1,2,&quot;#089981&quot;]];
+def(&quot;gsq&quot;,{n:2,nm:&quot;Gann square&quot;,shape:1,sq:1,auto(d){const a=d.q[0],b=d.q[1],x0=gx(tf2i(a.t)),y0=gy(a.p),w=Math.abs(gx(tf2i(b.t))-x0);if(w>1)b.p=py(y0+(gy(b.p)>y0?w:-w))},
+  draw(c,P,d){const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y,ux=dx/5,uy=dy/5,L=Math.min(a.x,b.x),R=Math.max(a.x,b.x),T0=Math.min(a.y,b.y),B0=Math.max(a.y,b.y),al=fa(d,.2);c.setLineDash([]);if(R-L<2||B0-T0<2)return;
+   const sx=dx>0?1:-1,sy=dy>0?1:-1,a0=sx>0?(sy>0?0:-Math.PI/2):(sy>0?Math.PI/2:Math.PI),E=r=>{c.moveTo(a.x,a.y);c.ellipse(a.x,a.y,Math.abs(ux)*r,Math.abs(uy)*r,0,a0,a0+Math.PI/2);c.closePath()};
+   c.save();c.beginPath();c.rect(L,T0,R-L,B0-T0);c.clip();
+   if(al){if(HEXC.test(d.fc||&quot;&quot;)){c.fillStyle=rg(d.fc,al);c.fillRect(L,T0,R-L,B0-T0)}else GQA.forEach(([p,q,col],i)=>{const r=Math.hypot(p,q),o=i?Math.hypot(GQA[i-1][0],GQA[i-1][1]):0;c.beginPath();E(r);if(o)E(o);c.fillStyle=rg(own(d,col),al);c.fill(&quot;evenodd&quot;)})}
+   c.lineWidth=d.w>1?d.w-.5:1;GQL.forEach((col,i)=>{c.strokeStyle=hexRgba(own(d,col),lca(d));ln(c,a.x+ux*i,a.y,a.x+ux*i,b.y);ln(c,a.x,a.y+uy*i,b.x,a.y+uy*i)});
+   for(const[p,q,col]of GQF){const e=far(a,{x:a.x+dx*p,y:a.y+dy*q});c.strokeStyle=hexRgba(own(d,col),lca(d));ln(c,a.x,a.y,e[0],e[1])}
+   if(d.st!==true){c.lineWidth=d.w;for(const[p,q,col]of GQA){const r=Math.hypot(p,q);c.strokeStyle=hexRgba(own(d,col),lca(d));c.beginPath();c.ellipse(a.x,a.y,Math.abs(ux)*r,Math.abs(uy)*r,0,a0,a0+Math.PI/2);c.stroke()}}c.restore();
+   if(d.lb!==false){const n=Math.round(Math.abs(tf2i(d.q[1].t)-tf2i(d.q[0].t))),pr=Math.abs(d.q[1].p-d.q[0].p),up=dy<0,f=sx>0?[&quot;right&quot;,&quot;left&quot;]:[&quot;left&quot;,&quot;right&quot;];side(c,nf(pr),a.x-sx*12,b.y+(up?-17:17),GREYL,f[0]);side(c,n?String(+(pr/n).toPrecision(7)):&quot;&quot;,b.x+sx*12,b.y+(up?-17:17),GREYL,f[1]);side(c,String(n),b.x+sx*12,a.y+(up?17:-17),GREYL,f[1])}},
+  segs(P){const a=P[0],b=P[1],o=[];for(let i=0;i<=5;i++){const x=a.x+(b.x-a.x)*i/5,y=a.y+(b.y-a.y)*i/5;o.push([x,a.y,x,b.y],[a.x,y,b.x,y])}return o},poly:P=>[P[0],{x:P[1].x,y:P[0].y},P[1],{x:P[0].x,y:P[1].y}],fill:1});
+// Gann fan: 1/1 goes through the second point, 1/8 is the steepest line and 8/1 the flattest
+const GF=[[8,&quot;1/8&quot;,&quot;#ff9800&quot;],[4,&quot;1/4&quot;,&quot;#089981&quot;],[3,&quot;1/3&quot;,&quot;#4caf50&quot;],[2,&quot;1/2&quot;,&quot;#089981&quot;],[1,&quot;1/1&quot;,&quot;#00bcd4&quot;],[1/2,&quot;2/1&quot;,&quot;#2962ff&quot;],[1/3,&quot;3/1&quot;,&quot;#9c27b0&quot;],[1/4,&quot;4/1&quot;,&quot;#e91e63&quot;],[1/8,&quot;8/1&quot;,&quot;#f23645&quot;]];
+def(&quot;gfan&quot;,{n:2,nm:&quot;Gann fan&quot;,draw(c,P,d){const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y,E=GF.map(q=>far(a,{x:b.x,y:a.y+dy*q[0]})),al=fa(d,.2);c.setLineDash([]);
+   if(al)for(let i=1;i<GF.length;i++){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(E[i-1][0],E[i-1][1]);c.lineTo(E[i][0],E[i][1]);c.closePath();c.fillStyle=rg(own(d,GF[i][2]),al);c.fill()}
+   GF.forEach(([m,n,col],i)=>{const k=own(d,col);c.strokeStyle=hexRgba(k,lca(d));c.lineWidth=d.w;ln(c,a.x,a.y,E[i][0],E[i][1]);if(dx&amp;&amp;d.lb!==false)side(c,n,(m<=1?b.x:a.x+dx/m)+(dx>=0?4:-4),m<=1?a.y+dy*m:b.y,k,dx>=0?&quot;left&quot;:&quot;right&quot;)})},
+  segs(P){const a=P[0],b=P[1],dy=b.y-a.y;return GF.map(([m])=>{const e=far(a,{x:b.x,y:a.y+dy*m});return[a.x,a.y,e[0],e[1]]})},inf:1});
+
+// ---------------- channels and lines ----------------
+// disjoint channel: three clicks. The second line gets the opposite slope, after that every point moves by itself
+def(&quot;disj&quot;,{n:4,pn:3,nm:&quot;Disjoint channel&quot;,auto(d,i){if(i<2)return;const q=d.q,p=q[3].p;q[3]={t:q[1].t,p};q[2]={t:q[0].t,p:p+(q[1].p-q[0].p)}},
+  draw(c,P,d){if(curN<3){ln(c,P[0].x,P[0].y,P[1].x,P[1].y);return}const al=fa(d,.2);if(al)quad(c,[P[0].x,P[0].y],[P[1].x,P[1].y],[P[3].x,P[3].y],[P[2].x,P[2].y],rg(fcol(d),al));ln(c,P[0].x,P[0].y,P[1].x,P[1].y);ln(c,P[2].x,P[2].y,P[3].x,P[3].y)},
+  segs:P=>[[P[0].x,P[0].y,P[1].x,P[1].y],[P[2].x,P[2].y,P[3].x,P[3].y]],poly:P=>[P[0],P[1],P[3],P[2]],fill:1});
+def(&quot;angle&quot;,{n:2,nm:&quot;Trend angle&quot;,draw(c,P,d){const a=P[0],b=P[1];ln(c,a.x,a.y,b.x,b.y);const g=Math.atan2(b.y-a.y,b.x-a.x),r=50;c.save();c.setLineDash([1,3]);c.lineWidth=1;ln(c,a.x,a.y,a.x+r,a.y);c.beginPath();c.arc(a.x,a.y,r,0,g,g<0);c.stroke();c.restore();
+  side(c,(g>0?&quot;\u2212&quot;:&quot;&quot;)+Math.abs(g*180/Math.PI).toFixed(2)+&quot;\u00b0&quot;,a.x+r+8,a.y,d.c)},segs:P=>segsOf(P)});
+
+// ---------------- patterns ----------------
+const dots=(c,f)=>{c.save();c.setLineDash([2,4]);c.lineWidth=1.3;f();c.restore()};
+const leg=(a,b)=>b?String(+Math.abs(a/b).toFixed(3)):&quot;&quot;;
+def(&quot;xabcd&quot;,{n:5,nm:&quot;XABCD pattern&quot;,draw(c,P,d){const[X,A,B,C,D]=P,al=fa(d,.15);if(al){c.fillStyle=rg(fcol(d),al);for(const t of curN>4?[[X,A,B],[B,C,D]]:curN>2?[[X,A,B]]:[]){c.beginPath();t.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fill()}}
+   dots(c,()=>{if(curN>2)ln(c,X.x,X.y,B.x,B.y);if(curN>3)ln(c,A.x,A.y,C.x,C.y);if(curN>4){ln(c,B.x,B.y,D.x,D.y);ln(c,X.x,X.y,D.x,D.y)}});poly(c,P,null,d.c,false);
+   mid(c,X,B,leg(B.p-A.p,A.p-X.p),d.c);mid(c,A,C,leg(C.p-B.p,B.p-A.p),d.c);mid(c,B,D,leg(D.p-C.p,C.p-B.p),d.c);mid(c,X,D,leg(D.p-A.p,A.p-X.p),d.c);labels(c,P,[&quot;X&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
+  segs(P){return segsOf(P).concat([[P[0].x,P[0].y,P[2].x,P[2].y],[P[1].x,P[1].y,P[3].x,P[3].y],[P[2].x,P[2].y,P[4].x,P[4].y],[P[0].x,P[0].y,P[4].x,P[4].y]])},hitFill:(P,x,y)=>inPoly([P[0],P[1],P[2]],x,y)||inPoly([P[2],P[3],P[4]],x,y),fill:1});
+def(&quot;cypher&quot;,{n:5,nm:&quot;Cypher pattern&quot;,draw(c,P,d){const[X,A,B,C,D]=P,al=fa(d,.15);if(al){c.fillStyle=rg(fcol(d),al);for(const t of curN>4?[[X,A,B],[B,C,D]]:curN>2?[[X,A,B]]:[]){c.beginPath();t.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fill()}}
+   dots(c,()=>{if(curN>2)ln(c,X.x,X.y,B.x,B.y);if(curN>3)ln(c,A.x,A.y,C.x,C.y);if(curN>4){ln(c,B.x,B.y,D.x,D.y);ln(c,X.x,X.y,D.x,D.y)}});poly(c,P,null,d.c,false);
+   mid(c,X,B,leg(B.p-A.p,A.p-X.p),d.c);mid(c,A,C,leg(C.p-X.p,A.p-X.p),d.c);mid(c,B,D,leg(D.p-C.p,C.p-B.p),d.c);mid(c,X,D,leg(D.p-C.p,C.p-X.p),d.c);labels(c,P,[&quot;X&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
+  segs:(P)=>T.xabcd.segs(P),hitFill:(P,x,y)=>T.xabcd.hitFill(P,x,y),fill:1});
+def(&quot;abcd&quot;,{n:4,nm:&quot;ABCD pattern&quot;,draw(c,P,d){const[A,B,C,D]=P;dots(c,()=>{c.lineWidth=2;if(curN>2)ln(c,A.x,A.y,C.x,C.y);if(curN>3)ln(c,B.x,B.y,D.x,D.y)});poly(c,P,null,d.c,false);
+   mid(c,A,C,leg(C.p-B.p,B.p-A.p),d.c);mid(c,B,D,leg(D.p-C.p,C.p-B.p),d.c);labels(c,P,[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
+  segs(P){return segsOf(P).concat([[P[0].x,P[0].y,P[2].x,P[2].y],[P[1].x,P[1].y,P[3].x,P[3].y]])}});
+def(&quot;drives&quot;,{n:7,nm:&quot;Three drives pattern&quot;,draw(c,P,d){dots(c,()=>{c.lineWidth=2;if(curN>3)ln(c,P[1].x,P[1].y,P[3].x,P[3].y);if(curN>5)ln(c,P[3].x,P[3].y,P[5].x,P[5].y)});poly(c,P,null,d.c,false);
+   mid(c,P[1],P[3],leg(P[3].p-P[2].p,P[2].p-P[1].p),d.c);mid(c,P[3],P[5],leg(P[5].p-P[4].p,P[4].p-P[3].p),d.c)},
+  segs(P){return segsOf(P).concat([[P[1].x,P[1].y,P[3].x,P[3].y],[P[3].x,P[3].y,P[5].x,P[5].y]])}});
+// 7 points: start, left shoulder, neck, head, neck, right shoulder, end. The neckline goes through the two necks, from the first leg to the last one
+function hsG(P){const[S,LS,LN,H,RN,RS,E]=P,k=RN.x!=LN.x?(RN.y-LN.y)/(RN.x-LN.x):0,ny=x=>LN.y+k*(x-LN.x),
+  cut=(a,b)=>{const da=a.y-ny(a.x),db=b.y-ny(b.x);if(da*db<0){const t=da/(da-db);return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}}return{x:a.x,y:ny(a.x)}};return{l:cut(S,LS),r:cut(E,RS)}}
+def(&quot;hs&quot;,{n:7,nm:&quot;Head and shoulders&quot;,draw(c,P,d){const[S,LS,LN,H,RN,RS,E]=P,g=curN>4?hsG(P):null,al=fa(d,.15);
+   if(g&amp;&amp;al){c.fillStyle=rg(fcol(d),al);for(const q of[[g.l,LS,LN],[LN,H,RN],[RN,RS,g.r]]){if(q[1]===RS&amp;&amp;curN<7)continue;c.beginPath();c.moveTo(q[0].x,q[0].y);c.lineTo(q[1].x,q[1].y);c.lineTo(q[2].x,q[2].y);c.closePath();c.fill()}}
+   if(g){const e=curN<7?RN:g.r;dots(c,()=>{c.lineWidth=2;ln(c,g.l.x,g.l.y,e.x,e.y)})}poly(c,P,null,d.c,false);
+   const up=LS.y<S.y;if(d.lb!==false)[[&quot;Left shoulder&quot;,1],[&quot;Head&quot;,3],[&quot;Right shoulder&quot;,5]].forEach(q=>{if(q[1]<curN)chipT(c,q[0],P[q[1]].x,up?P[q[1]].y-25:P[q[1]].y+5,d.c)})},
+  segs(P){const g=hsG(P);return segsOf(P).concat([[g.l.x,g.l.y,g.r.x,g.r.y]])},poly:P=>[P[2],P[3],P[4]],fill:1});
+// triangle: the lines A-C and B-D go on to the point where they meet and back to the edge that stands at the open side
+function triG(P){const[A,B,C,D]=P,r=[C.x-A.x,C.y-A.y],s=[D.x-B.x,D.y-B.y],k=r[0]*s[1]-r[1]*s[0];if(Math.abs(k)<1e-6||!r[0]||!s[0])return null;const t=((B.x-A.x)*s[1]-(B.y-A.y)*s[0])/k,I={x:A.x+r[0]*t,y:A.y+r[1]*t},L=Math.min(A.x,B.x,C.x,D.x),R=Math.max(A.x,B.x,C.x,D.x);if(Math.abs(t)>60||I.x>L&amp;&amp;I.x<R)return null;
+ const x=I.x>=R?L:R;return{I,a:{x,y:A.y+r[1]/r[0]*(x-A.x)},b:{x,y:B.y+s[1]/s[0]*(x-B.x)}}}
+def(&quot;tri&quot;,{n:4,nm:&quot;Triangle pattern&quot;,draw(c,P,d){const[A,B,C,D]=P,g=curN>3?triG(P):null,al=fa(d,.15);
+   if(al&amp;&amp;curN>3){c.fillStyle=rg(fcol(d),al);c.beginPath();(g?[g.a,g.b,g.I]:[A,C,D,B]).forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fill()}
+   dots(c,()=>{c.lineWidth=2;if(g){ln(c,g.a.x,g.a.y,g.I.x,g.I.y);ln(c,g.b.x,g.b.y,g.I.x,g.I.y);ln(c,g.a.x,g.a.y,g.b.x,g.b.y)}else{if(curN>2)ln(c,A.x,A.y,C.x,C.y);if(curN>3)ln(c,B.x,B.y,D.x,D.y)}});
+   poly(c,P,null,d.c,false);labels(c,P,[&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;],d.c)},
+  segs(P){const g=triG(P);return segsOf(P).concat(g?[[g.a.x,g.a.y,g.I.x,g.I.y],[g.b.x,g.b.y,g.I.x,g.I.y],[g.a.x,g.a.y,g.b.x,g.b.y]]:[[P[0].x,P[0].y,P[2].x,P[2].y],[P[1].x,P[1].y,P[3].x,P[3].y]])},poly:P=>{const g=triG(P);return g?[g.a,g.b,g.I]:[P[0],P[2],P[3],P[1]]},fill:1});
+// Elliott waves: the numbers and letters stand in brackets beside the points; the start has none
+const ew=(k,nm,names)=>def(k,{n:names.length,nm,draw(c,P,d){if(d.wv!==false)poly(c,P,null,d.c,false);if(d.lb===false)return;c.setLineDash([]);c.font=&quot;400 16px &quot;+TFONT;c.fillStyle=d.c;c.textAlign=&quot;center&quot;;c.textBaseline=&quot;middle&quot;;P.forEach((p,i)=>{if(!i||i>=curN)return;c.fillText(&quot;(&quot;+names[i]+&quot;)&quot;,p.x,p.y+(P[i-1].y>p.y?-20:20))});c.textAlign=&quot;left&quot;;c.textBaseline=&quot;alphabetic&quot;},segs:P=>segsOf(P)});
+ew(&quot;elliott&quot;,&quot;Elliott impulse wave&quot;,[&quot;0&quot;,&quot;1&quot;,&quot;2&quot;,&quot;3&quot;,&quot;4&quot;,&quot;5&quot;]);ew(&quot;ellc&quot;,&quot;Elliott correction wave&quot;,[&quot;0&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;]);
+ew(&quot;elltri&quot;,&quot;Elliott triangle wave&quot;,[&quot;0&quot;,&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;,&quot;E&quot;]);ew(&quot;elldc&quot;,&quot;Elliott double combo wave&quot;,[&quot;0&quot;,&quot;W&quot;,&quot;X&quot;,&quot;Y&quot;]);ew(&quot;elltc&quot;,&quot;Elliott triple combo wave&quot;,[&quot;0&quot;,&quot;W&quot;,&quot;X&quot;,&quot;Y&quot;,&quot;X&quot;,&quot;Z&quot;]);
+// time cycles: half circles that stand on the height of the first point
+def(&quot;tcyc&quot;,{n:2,nm:&quot;Time cycles&quot;,shape:1,draw(c,P,d){const xs=cycX(P),by=P[0].y,al=fa(d,.5);for(let i=1;i<xs.length;i++){const r=(xs[i]-xs[i-1])/2,x=(xs[i]+xs[i-1])/2;if(x+r<-2||x-r>G.pw+2)continue;c.beginPath();c.arc(x,by,Math.max(1,r),Math.PI,6.2832);if(al){c.fillStyle=rg(HEXC.test(d.fc||&quot;&quot;)?d.fc:&quot;#6aa84f&quot;,al);c.fill()}c.stroke()}},
+  segs(P){const xs=cycX(P),by=P[0].y;let o=[];for(let i=1;i<xs.length;i++)o=o.concat(ellS((xs[i]+xs[i-1])/2,by,(xs[i]-xs[i-1])/2,(xs[i]-xs[i-1])/2,Math.PI,6.2832,10));return o},
+  hitFill(P,x,y){const xs=cycX(P);for(let i=1;i<xs.length;i++)if(y<=P[0].y&amp;&amp;Math.hypot(x-(xs[i]+xs[i-1])/2,y-P[0].y)<=(xs[i]-xs[i-1])/2)return true;return false},fill:1,inf:1});
+
+// ---------------- forecasting ----------------
+// a filled box with one or two lines of text and a small point towards the drawing
+function tagB(c,L,x,y,up,bg,fg){c.save();c.setLineDash([]);const w=Math.max(...L.map(l=>{c.font=l[1];return c.measureText(l[0]).width}))+14,h=L.length*16+8,bx=x-w/2,by=up?y-h-9:y+9;c.fillStyle=bg;c.beginPath();rrp(c,bx,by,w,h,4);c.fill();c.beginPath();const e=up?by+h-.5:by+.5,s=up?6:-6;c.moveTo(x-6,e);c.lineTo(x,e+s);c.lineTo(x+6,e);c.closePath();c.fill();
+ c.fillStyle=fg;c.textBaseline=&quot;middle&quot;;c.textAlign=&quot;left&quot;;L.forEach((l,i)=>{c.font=l[1];c.fillText(l[0],bx+7,by+12+i*16)});c.restore();return[bx,by,w,h]}
+// did the price get there in time? 1 yes, -1 no, 0 not known yet
+function fcSt(a,b){const i0=Math.floor(tf2i(Math.min(a.t,b.t))+1e-6),i1=Math.floor(tf2i(Math.max(a.t,b.t))+1e-6),up=b.p>=a.p;if(!K.length||i0>=K.length)return 0;for(let i=Math.max(0,i0);i<=Math.min(i1,K.length-1);i++)if(up?K[i].h>=b.p:K[i].l<=b.p)return 1;return i1<K.length-1?-1:0}
+def(&quot;fcast&quot;,{n:2,nm:&quot;Forecast&quot;,draw(c,P,d){const a=P[0],b=P[1],up=b.p>=a.p,dp=Math.abs(b.p-a.p),m=b.p<a.p?&quot;\u2212&quot;:&quot;&quot;,F=&quot;600 13px &quot;+TFONT,f=&quot;400 11px &quot;+TFONT,fg=lum(d.c)>.72?&quot;#131722&quot;:&quot;#ffffff&quot;;
+   c.beginPath();c.moveTo(a.x,a.y);c.quadraticCurveTo(b.x,a.y,b.x,b.y);c.stroke();c.setLineDash([]);if(Math.abs(b.y-a.y)>3)capAt(c,b.x,b.y,up?-Math.PI/2:Math.PI/2,12);
+   c.fillStyle=TH.light?&quot;#ffffff&quot;:&quot;#202020&quot;;c.strokeStyle=d.c;c.lineWidth=1;for(const p of[a,b]){c.beginPath();c.arc(p.x,p.y,3,0,6.283);c.fill();c.stroke()}
+   tagB(c,[[nf(a.p),F],[ttag(d.q[0].t,MS.tf),f]],a.x,a.y,!up,d.c,fg);const r=tagB(c,[[m+nf(dp)+&quot; (&quot;+m+(a.p?dp/a.p*100:0).toFixed(2)+&quot;%) in &quot;+dur(Math.abs(b.t-a.t)),F],[nf(b.p)+&quot;  &quot;+ttag(d.q[1].t,MS.tf),f]],b.x,b.y,up,d.c,fg),s=fcSt(d.q[0],d.q[1]);
+   if(s){const t=s>0?&quot;SUCCESS&quot;:&quot;FAILURE&quot;,y=up?r[1]-21:r[1]+r[3]+3;c.fillStyle=s>0?&quot;#4caf50&quot;:&quot;#f23645&quot;;c.beginPath();rrp(c,r[0],y,r[2],18,4);c.fill();c.font=&quot;600 12px &quot;+TFONT;c.fillStyle=&quot;#fff&quot;;c.textAlign=&quot;center&quot;;c.textBaseline=&quot;middle&quot;;c.fillText(t,r[0]+r[2]/2,y+9.5);c.textAlign=&quot;left&quot;;c.textBaseline=&quot;alphabetic&quot;}},
+  segs(P){const a=P[0],b=P[1],o=[];let x=a.x,y=a.y;for(let k=1;k<=16;k++){const t=k/16,u=1-t,X=u*u*a.x+2*u*t*b.x+t*t*b.x,Y=u*u*a.y+2*u*t*a.y+t*t*b.y;o.push([x,y,X,Y]);x=X;y=Y}return o}});
+// sector: a slice out of the first point, as long as the way to the second one, as wide as the third one says
+def(&quot;proj&quot;,{n:3,nm:&quot;Sector&quot;,draw(c,P,d){const g=wedgeG(P),p=t=>[g.A.x+g.R*Math.cos(t),g.A.y+g.R*Math.sin(t)],e=p(g.t1),f=p(g.t1+g.dt),al=fa(d,.2);c.strokeStyle=hexRgba(own(d,&quot;#9c9c9c&quot;),lca(d));if(curN<3){ln(c,g.A.x,g.A.y,e[0],e[1]);return}
+   c.beginPath();c.moveTo(g.A.x,g.A.y);c.lineTo(e[0],e[1]);c.arc(g.A.x,g.A.y,g.R,g.t1,g.t1+g.dt,g.dt<0);c.closePath();if(al){const s=g.t1+g.dt/2,q=c.createLinearGradient(g.A.x,g.A.y,g.A.x+g.R*Math.cos(s),g.A.y+g.R*Math.sin(s));q.addColorStop(0,rg(HEXC.test(d.fc||&quot;&quot;)?d.fc:&quot;#2962ff&quot;,al));q.addColorStop(1,rg(HEXC.test(d.fc||&quot;&quot;)?d.fc:&quot;#9c27b0&quot;,al));c.fillStyle=q;c.fill()}c.stroke()},
+  segs(P){const g=wedgeG(P);return[g.t1,g.t1+g.dt].map(t=>[g.A.x,g.A.y,g.A.x+g.R*Math.cos(t),g.A.y+g.R*Math.sin(t)]).concat(ellS(g.A.x,g.A.y,g.R,g.R,g.t1,g.t1+g.dt,20))},
+  hitFill(P,x,y){const g=wedgeG(P),r=Math.hypot(x-g.A.x,y-g.A.y);if(r>g.R)return false;let t=Math.atan2(y-g.A.y,x-g.A.x)-g.t1;while(t>Math.PI)t-=2*Math.PI;while(t<-Math.PI)t+=2*Math.PI;return g.dt>0?t>=0&amp;&amp;t<=g.dt:t<=0&amp;&amp;t>=g.dt},fill:1});
+
+// ---------------- shapes ----------------
+// ellipse: the first two points are the ends of its long axis, the third one sets how wide it is
+function ellG(P){const[A,B,C]=P,x=(A.x+B.x)/2,y=(A.y+B.y)/2,a=Math.hypot(B.x-A.x,B.y-A.y)/2||1,an=Math.atan2(B.y-A.y,B.x-A.x),b=Math.max(1,Math.abs(-(C.x-x)*Math.sin(an)+(C.y-y)*Math.cos(an)));return{x,y,a,b,an}}
+def(&quot;ell&quot;,{n:3,nm:&quot;Ellipse&quot;,shape:1,draw(c,P,d){if(curN<3){c.save();c.lineWidth=1;c.setLineDash([4,4]);ln(c,P[0].x,P[0].y,P[1].x,P[1].y);c.restore();return}const g=ellG(P),al=fa(d,.2);c.beginPath();c.ellipse(g.x,g.y,g.a,g.b,g.an,0,6.2832);if(al){c.fillStyle=rg(fcol(d),al);c.fill()}c.stroke()},
+  segs(P){const g=ellG(P),cs=Math.cos(g.an),sn=Math.sin(g.an),q=t=>{const u=g.a*Math.cos(t),v=g.b*Math.sin(t);return[g.x+u*cs-v*sn,g.y+u*sn+v*cs]},o=[];for(let k=0;k<40;k++){const s=q(k/40*6.2832),e=q((k+1)/40*6.2832);o.push([s[0],s[1],e[0],e[1]])}return o},
+  hitFill(P,x,y){const g=ellG(P),cs=Math.cos(g.an),sn=Math.sin(g.an),u=(x-g.x)*cs+(y-g.y)*sn,v=-(x-g.x)*sn+(y-g.y)*cs;return(u/g.a)**2+(v/g.b)**2<=1},fill:1});
+// arc: from the first to the second point, bent through the third one
+const qc=P=>({x:2*P[2].x-(P[0].x+P[1].x)/2,y:2*P[2].y-(P[0].y+P[1].y)/2}),qseg=P=>{const q=qc(P),o=[];let x=P[0].x,y=P[0].y;for(let k=1;k<=24;k++){const t=k/24,u=1-t,X=u*u*P[0].x+2*u*t*q.x+t*t*P[1].x,Y=u*u*P[0].y+2*u*t*q.y+t*t*P[1].y;o.push([x,y,X,Y]);x=X;y=Y}return o};
+def(&quot;arc&quot;,{n:3,nm:&quot;Arc&quot;,shape:1,draw(c,P,d){const q=qc(P),al=fa(d,.2);c.beginPath();c.moveTo(P[0].x,P[0].y);if(curN<3){c.lineTo(P[1].x,P[1].y);c.stroke();return}c.quadraticCurveTo(q.x,q.y,P[1].x,P[1].y);if(al){c.fillStyle=rg(fcol(d),al);c.fill()}c.stroke()},
+  segs:P=>qseg(P),poly:P=>qseg(P).map(s=>({x:s[2],y:s[3]})).concat([{x:P[0].x,y:P[0].y}]),fill:1});
+// curve: two clicks, then pull the point in the middle
+def(&quot;curve&quot;,{n:3,pn:2,nm:&quot;Curve&quot;,auto(d){const a=d.q[0],b=d.q[1],x1=gx(tf2i(a.t)),y1=gy(a.p),x2=gx(tf2i(b.t)),y2=gy(b.p),dx=x2-x1,dy=y2-y1,s=dx>=0?1:-1;d.q[2]={t:Math.round(i2t(fx((x1+x2)/2+dy*.22*s))),p:py((y1+y2)/2-dx*.22*s)}},
+  draw(c,P,d){const q=qc(P);c.beginPath();c.moveTo(P[0].x,P[0].y);c.quadraticCurveTo(q.x,q.y,P[1].x,P[1].y);c.stroke()},segs:P=>qseg(P)});
+// a fat arrow that gets wider toward its head
+function amPts(P,d){const a=P[0],b=P[1],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,hl=Math.min(L*.5,Math.max(12,Math.min(44,L*.28))),hw=hl*.62,w=hl*.3,bx=b.x-ux*hl,by=b.y-uy*hl;
+ return[{x:a.x,y:a.y},{x:bx+nx*w,y:by+ny*w},{x:bx+nx*hw,y:by+ny*hw},{x:b.x,y:b.y},{x:bx-nx*hw,y:by-ny*hw},{x:bx-nx*w,y:by-ny*w}]}
+
+// ---------------- notes ----------------
+// note: a dark box with a small point at the place it belongs to, and a line when the box stands away from it
+def(&quot;note&quot;,{n:2,nm:&quot;Note&quot;,text:1,wrap:1,ai:1,draw(c,P,d){const a=P[0],b=P[1],g=txLay(c,d,txStr(d,&quot;Note&quot;)),far_=Math.hypot(b.x-a.x,b.y-a.y)>12,x=far_?b.x-(b.x<a.x?g.w:0):a.x+6,y=b.y-g.h/2;c.setLineDash([]);c.strokeStyle=c.fillStyle=TH.light?&quot;#787b86&quot;:&quot;#b2b5be&quot;;c.lineWidth=1;if(far_)ln(c,a.x,a.y,b.x,b.y);c.beginPath();c.arc(a.x,a.y,2.2,0,6.283);c.fill();d._r=txPaint(c,d,g,x,y)},
+  segs(P,d){const o=segsOf(P);return d._r?o.concat(rectSegs(d._r)):o},hitFill(P,x,y,d){return inR(d._r,x,y)},fill:1});
+// price note: a thin line from the price to a tag that shows it; your own text goes along the line
+def(&quot;pnote&quot;,{n:2,nm:&quot;Price note&quot;,text:1,noed:1,draw(c,P,d){const a=P[0],b=P[1],t=nf(d.q[0].p),up=b.y<=a.y;c.lineWidth=Math.max(1,d.w-1);ln(c,a.x,a.y,b.x,b.y);c.setLineDash([]);c.fillStyle=lcol(d);c.beginPath();c.arc(a.x,a.y,3,0,6.283);c.fill();
+   c.font=&quot;400 12px &quot;+TFONT;const w=c.measureText(t).width+16,h=25,x=b.x-w/2,y=up?b.y-h:b.y;c.beginPath();rrp(c,x,y,w,h,4);c.fill();c.fillStyle=lum(d.c)>.72?&quot;#131722&quot;:&quot;#ffffff&quot;;c.textAlign=&quot;left&quot;;c.textBaseline=&quot;middle&quot;;c.fillText(t,x+8,y+h/2+.5);c.textBaseline=&quot;alphabetic&quot;;d._r=[x,y,w,h];
+   if(d.x||TXE.id===d.id){const lf=b.x<a.x,s=lf?b:a,e=lf?a:b,an=Math.atan2(e.y-s.y,e.x-s.x),ts=d.ts||14,tt=txStr(d).replace(/\n/g,&quot; &quot;);c.font=tbFont(d,ts);const tw=c.measureText(tt).width,mx=(s.x+e.x)/2,my=(s.y+e.y)/2,lh=ts*1.3;
+    if(TXE.id===d.id)TXE.r={x:mx,y:my,an,x0:-tw/2,y0:-lh-3,w:tw,h:lh,lh,ts,col:HEXC.test(d.tc||&quot;&quot;)?d.tc:d.c,font:c.font,th:1};
+    else{c.save();c.translate(mx,my);c.rotate(an);c.fillStyle=HEXC.test(d.tc||&quot;&quot;)?d.tc:d.c;c.textBaseline=&quot;middle&quot;;c.fillText(tt,-tw/2,-lh/2-3);c.restore()}}},
+  segs(P,d){const r=d._r,o=[[P[0].x,P[0].y,P[1].x,P[1].y]];return r?o.concat(rectSegs(r)):o},hitFill(P,x,y,d){return inR(d._r,x,y)},fill:1});
+// a tag with the price of the point, up and to the right of it, with a tail
+def(&quot;plabel&quot;,{n:1,nm:&quot;Price label&quot;,draw(c,P,d){const p=P[0],t=nf(d.q[0].p);c.font=&quot;600 14px &quot;+TFONT;const w=c.measureText(t).width+20,h=26,x=p.x+8,y=p.y-h-13;c.setLineDash([]);c.fillStyle=d.c;c.beginPath();rrp(c,x,y,w,h,4);c.fill();c.beginPath();c.moveTo(p.x,p.y);c.lineTo(x+4,y+h-2);c.lineTo(x+22,y+h-2);c.closePath();c.fill();c.beginPath();c.arc(p.x,p.y,2,0,6.283);c.fill();
+   c.fillStyle=HEXC.test(d.tc||&quot;&quot;)?d.tc:lum(d.c)>.72?&quot;#131722&quot;:&quot;#ffffff&quot;;c.textAlign=&quot;left&quot;;c.textBaseline=&quot;middle&quot;;c.fillText(t,x+10,y+h/2+.5);c.textBaseline=&quot;alphabetic&quot;;d._r=[p.x,y,w+8,h+13]},
+  segs(P,d){return rectSegs(d._r||[P[0].x,P[0].y-39,70,39])},hitFill(P,x,y,d){return inR(d._r,x,y)},fill:1,tag:0});
+// signpost: a dark plate where you click, on a thin pole to the candle of that time
+def(&quot;sign&quot;,{n:1,nm:&quot;Signpost&quot;,text:1,wrap:1,draw(c,P,d){const p=P[0],g=txLay(c,d,txStr(d,&quot;Signpost&quot;)),x=p.x-g.w/2,y=p.y-g.h/2,k=K[Math.round(tf2i(d.q[0].t))];c.setLineDash([]);if(k){const h=gy(k.h),l=gy(k.l),e=p.y<(h+l)/2?h-3:l+3;c.lineWidth=1;c.strokeStyle=TH.light?&quot;#9598a1&quot;:&quot;#5d606b&quot;;if(p.y<(h+l)/2?e>p.y:e<p.y)ln(c,p.x,p.y,p.x,e)}d._r=txPaint(c,d,g,x,y)},
+  segs(P,d){return rectSegs(d._r||[P[0].x-30,P[0].y-12,60,24])},hitFill(P,x,y,d){return inR(d._r,x,y)},fill:1});
+// comment: a round speech bubble above the point, its small tail stands on it
+def(&quot;cmt&quot;,{n:1,nm:&quot;Comment&quot;,text:1,wrap:1,draw(c,P,d){const p=P[0],g=txLay(c,d,txStr(d,&quot;Comment&quot;)),r=Math.min(18,g.h/2),x=p.x-Math.min(36,g.w*.4),y=p.y-9-g.h;d._r=txPaint(c,d,g,x,y,()=>{c.moveTo(x+r,y);c.lineTo(x+g.w-r,y);c.arcTo(x+g.w,y,x+g.w,y+r,r);c.arcTo(x+g.w,y+g.h,x+g.w-r,y+g.h,r);c.lineTo(p.x+1,y+g.h);c.lineTo(p.x,p.y);c.lineTo(p.x-11,y+g.h);c.lineTo(x+r,y+g.h);c.arcTo(x,y+g.h,x,y+g.h-r,r);c.arcTo(x,y,x+r,y,r);c.closePath()})},
+  segs(P,d){return rectSegs(d._r||[P[0].x-30,P[0].y-43,80,34])},hitFill(P,x,y,d){return inR(d._r,x,y)},fill:1});
+def(&quot;flag&quot;,{n:1,nm:&quot;Flag&quot;,draw(c,P,d){const p=P[0],y=p.y-21;c.setLineDash([]);c.strokeStyle=TH.light?&quot;#787b86&quot;:&quot;#b2b5be&quot;;c.lineWidth=1.2;ln(c,p.x,p.y,p.x,y);c.fillStyle=lcol(d);c.beginPath();c.moveTo(p.x+1,y);c.lineTo(p.x+18,y);c.lineTo(p.x+14,y+5.5);c.lineTo(p.x+18,y+11);c.lineTo(p.x+1,y+11);c.closePath();c.fill();d._r=[p.x-3,y-2,23,24]},segs:(P,d)=>rectSegs(d._r||[P[0].x-3,P[0].y-23,23,24]),hitFill:(P,x,y,d)=>inR(d._r,x,y),fill:1});
+// the marks that TradingView's users know: bars pattern in one colour, the soft candles of the ghost feed, the average with its band, the profile with its value area
+def(&quot;barsp&quot;,{n:3,nm:&quot;Bars pattern&quot;,draw(c,P,d,s){const g=barsG(P);if(g.i1<g.i0||!K.length)return;const off=P[2].p-K[g.i0].c,ci=tf2i(P[2].t)-g.i0,sp=Math.max(1,Math.abs(gx(1)-gx(0))),bw=Math.max(1,sp*.45);let lo=1e18,hi=-1e18;
+   for(let j=g.i0;j<=g.i1;j++){lo=Math.min(lo,K[j].l);hi=Math.max(hi,K[j].h)}
+   if(s&amp;&amp;s.show){c.save();c.setLineDash([4,4]);c.lineWidth=1;c.strokeRect(gx(g.i0)-sp/2,gy(hi),gx(g.i1)-gx(g.i0)+sp,gy(lo)-gy(hi));ln(c,gx(g.i1),gy(K[g.i1].c),P[2].x,P[2].y);c.restore()}
+   if(curN<3)return;c.setLineDash([]);c.fillStyle=lcol(d);for(let j=g.i0;j<=g.i1;j++){const x=gx(j+ci);if(x<-sp||x>G.pw+sp)continue;const a=gy(K[j].h+off),b=gy(K[j].l+off);c.fillRect(x-bw/2,Math.min(a,b),bw,Math.max(1,Math.abs(b-a)))}},segs:(P,d)=>barSegs(P)});
+function barSegs(P){const g=barsG(P);if(g.i1<g.i0||!K.length)return segsOf(P);const sp=Math.max(1,Math.abs(gx(1)-gx(0))),ci=tf2i(P[2].t)-g.i0,off=P[2].p-K[g.i0].c;let lo=1e18,hi=-1e18;for(let j=g.i0;j<=g.i1;j++){lo=Math.min(lo,K[j].l);hi=Math.max(hi,K[j].h)}
+ const l=gx(g.i0+ci)-sp/2,r=gx(g.i1+ci)+sp/2,t=gy(hi+off),b=gy(lo+off);return[[l,t,r,t],[r,t,r,b],[r,b,l,b],[l,b,l,t]]}
+const rnd=n=>{let x=Math.imul(n^n>>>15,2246822519);x^=x>>>13;return((Math.imul(x,3266489917)^x>>>16)>>>0)/4294967296};
+def(&quot;ghost&quot;,{n:2,vn:1,nm:&quot;Ghost feed&quot;,draw(c,P,d,s){const i0=Math.round(tf2i(P[0].t)),sp=Math.max(1,Math.abs(gx(1)-gx(0))),bw=Math.max(1,sp*.7);let r=0,m=0;for(let i=Math.max(1,K.length-60);i<K.length;i++){r+=K[i].h-K[i].l;m++}r=m?r/m:P[0].p*.004;let pr=P[0].p,sd=0;for(const z of String(d.id))sd=sd*31+z.charCodeAt(0)|0;
+   c.setLineDash([]);c.lineWidth=1;c.strokeStyle=&quot;rgba(128,128,128,.8)&quot;;for(let j=1;j<P.length;j++)ln(c,P[j-1].x,P[j-1].y,P[j].x,P[j].y);c.save();c.globalAlpha=.5;let n=0;
+   for(let j=1;j<P.length;j++){const a=Math.round(tf2i(P[j-1].t)),b=Math.round(tf2i(P[j].t));if(b<=a)continue;for(let i=a+1;i<=b&amp;&amp;n<2000;i++,n++){const t=(i-a)/(b-a),q=sd+i-i0,cl=P[j-1].p+(P[j].p-P[j-1].p)*t+(i==b?0:(rnd(q*7+1)-.5)*r*1.1),o=pr,h=Math.max(o,cl)+rnd(q*7+2)*r*.35,l=Math.min(o,cl)-rnd(q*7+3)*r*.35,x=gx(i);pr=cl;if(x<-sp||x>G.pw+sp)continue;const up=cl>=o,y1=Math.min(gy(o),gy(cl)),hh=Math.max(1,Math.abs(gy(o)-gy(cl)));c.strokeStyle=&quot;#808080&quot;;ln(c,x,gy(h),x,gy(l));c.fillStyle=up?&quot;#ace5dc&quot;:&quot;#faa1a4&quot;;c.fillRect(x-bw/2,y1,bw,hh);if(bw>3){c.strokeStyle=up?&quot;#089981&quot;:&quot;#f23645&quot;;c.strokeRect(x-bw/2+.5,y1+.5,bw-1,Math.max(0,hh-1))}}}c.restore()},segs:P=>segsOf(P)});
+// anchored VWAP: the volume weighted average price from the first point to the last candle, with a band of one standard deviation
+function vwapPts(d){const i0=Math.max(0,Math.round(tf2i(d.q[0].t)));if(!K.length||i0>=K.length)return[];let pv=0,vv=0,p2=0;const o=[];for(let i=i0;i<K.length;i++){const k=K[i],tp=(k.h+k.l+k.c)/3,v=k.v||0;pv+=tp*v;p2+=tp*tp*v;vv+=v;const m=vv?pv/vv:tp;o.push([i,m,vv?Math.sqrt(Math.max(0,p2/vv-m*m)):0])}return o}
+def(&quot;vwap&quot;,{n:1,nm:&quot;Anchored VWAP&quot;,tagP:d=>{const o=vwapPts(d),l=o[o.length-1];return l?[[l[1],d.c]]:[]},draw(c,P,d,s){const o=vwapPts(d);if(!o.length)return;const pth=f=>{c.beginPath();o.forEach((q,i)=>i?c.lineTo(gx(q[0]),gy(f(q))):c.moveTo(gx(q[0]),gy(f(q))))};
+   if(d.fb!==false){c.beginPath();o.forEach((q,i)=>i?c.lineTo(gx(q[0]),gy(q[1]+q[2])):c.moveTo(gx(q[0]),gy(q[1]+q[2])));for(let i=o.length-1;i>=0;i--)c.lineTo(gx(o[i][0]),gy(o[i][1]-o[i][2]));c.closePath();c.fillStyle=rg(HEXC.test(d.fc||&quot;&quot;)?d.fc:&quot;#4caf50&quot;,fa(d,.05));c.fill();c.save();c.setLineDash([]);c.lineWidth=1;c.strokeStyle=HEXC.test(d.fc||&quot;&quot;)?d.fc:&quot;#4caf50&quot;;pth(q=>q[1]+q[2]);c.stroke();pth(q=>q[1]-q[2]);c.stroke();c.restore()}
+   pth(q=>q[1]);c.stroke()},
+  segs(P,d){const o=vwapPts(d),s=Math.max(1,Math.floor(o.length/300)),r=[];for(let i=s;i<o.length;i+=s)r.push([gx(o[i-s][0]),gy(o[i-s][1]),gx(o[i][0]),gy(o[i][1])]);return r.length?r:[[P[0].x-4,P[0].y,P[0].x+4,P[0].y]]},inf:1});
+// the rows around the busiest price that hold 70% of the volume
+function vArea(v){if(v.va)return v.va;const t=v.R.map(q=>q.u+q.d),all=t.reduce((a,b)=>a+b,0);let a=v.poc,b=v.poc,s=t[v.poc]||0;while(s<all*.7&amp;&amp;(a>0||b<t.length-1)){const dn=a>0?t[a-1]:-1,up=b<t.length-1?t[b+1]:-1;if(up>=dn){b++;s+=up}else{a--;s+=dn}}return v.va=[a,b]}
+function vpDraw(c,d,i0,i1,x0,x1){const v=vprof(i0,i1,d.rows||24);if(!v||!v.mx)return;const w=Math.max(20,Math.abs(x1-x0)*.3),lx=Math.min(x0,x1),rx=Math.max(x0,x1),A=vArea(v),yt0=gy(v.hi),yb0=gy(v.lo);c.save();c.setLineDash([]);c.fillStyle=&quot;rgba(38,198,218,.05)&quot;;c.fillRect(lx,Math.min(yt0,yb0),rx-lx,Math.abs(yb0-yt0));
+ v.R.forEach((q,r)=>{const ya=gy(v.lo+(r+1)*v.st),yc=gy(v.lo+r*v.st),yt=Math.min(ya,yc),yb=Math.max(ya,yc),h=Math.max(1,yb-yt-1),wu=q.u/v.mx*w,wd=q.d/v.mx*w,al=r>=A[0]&amp;&amp;r<=A[1]?.75:.4;c.fillStyle=hexRgba(&quot;#26c6da&quot;,al);c.fillRect(lx,yt,wu,h);c.fillStyle=hexRgba(&quot;#ec407a&quot;,al);c.fillRect(lx+wu,yt,wd,h)});
+ const py_=gy(v.lo+(v.poc+.5)*v.st);c.strokeStyle=/^#2962ff$/i.test(d.c)?(TH.light?&quot;#434651&quot;:&quot;#dbdbdb&quot;):d.c;c.lineWidth=2;ln(c,lx,py_,rx,py_);c.restore()}
+function vpBox(i0,i1,x0,x1){const v=vprof(i0,i1,24);if(!v)return null;return{l:Math.min(x0,x1),t:gy(v.hi),r:Math.max(x0,x1),b:gy(v.lo)}}
+const vpT=(k,nm,n)=>{const g=P=>{const a=Math.round(tf2i(P[0].t)),b=n>1?Math.round(tf2i(P[1].t)):K.length-1;return[Math.min(a,b),Math.max(a,b),P[0].x,n>1?P[1].x:gx(K.length-1)]};
+ def(k,{n,nobg:1,nm,draw(c,P,d,s){const q=g(P);if(s&amp;&amp;s.show){c.save();c.lineWidth=1;c.setLineDash([3,4]);ln(c,q[2],0,q[2],G.dpb);if(n>1)ln(c,q[3],0,q[3],G.dpb);c.restore()}vpDraw(c,d,q[0],q[1],q[2],q[3])},
+  segs(P){const b=vpBox(...g(P));return b?[[b.l,b.t,b.r,b.t],[b.r,b.t,b.r,b.b],[b.r,b.b,b.l,b.b],[b.l,b.b,b.l,b.t]]:[[P[0].x,0,P[0].x,G.dpb]]},poly(P){const b=vpBox(...g(P));return b?[{x:b.l,y:b.t},{x:b.r,y:b.t},{x:b.r,y:b.b},{x:b.l,y:b.b}]:[]},fill:1,inf:1})};
+vpT(&quot;vpfr&quot;,&quot;Fixed range volume profile&quot;,2);vpT(&quot;vpa&quot;,&quot;Anchored volume profile&quot;,1);
 
 return T})();
 
@@ -9419,7 +9489,7 @@ const TINFO={
  info:[&quot;Info line: a trendline that shows the change, bars, time and angle&quot;,'<path d=&quot;M4 15L16 6&quot;/><rect x=&quot;9.5&quot; y=&quot;9.5&quot; width=&quot;7&quot; height=&quot;5&quot; rx=&quot;1&quot;/>'],
  angle:[&quot;Trend angle: a line with its angle&quot;,'<path d=&quot;M3 16h14M3 16L14 6&quot;/><path d=&quot;M8 16a5 5 0 00-1.2-3.2&quot;/>'],
  flat:[&quot;Flat top / bottom: a slanted line with a flat line (3 points)&quot;,'<path d=&quot;M3 15L12 7M5 6h12&quot;/>'],
- disj:[&quot;Disjoint channel: two lines that do not have to be parallel (4 points)&quot;,'<path d=&quot;M3 7L16 4M3 16l13-6&quot;/>'],
+ disj:[&quot;Disjoint channel: 3 clicks, two lines that do not have to be parallel&quot;,'<path d=&quot;M3 7L16 4M3 16l13-6&quot;/>'],
  reg:[&quot;Regression trend: a straight line through the closes between two points, with a band of two standard deviations&quot;,'<path d=&quot;M3 13L17 6M3 9l14-7M3 17l14-7&quot;/>'],
  pitch:[&quot;Pitchfork: 3 points, a median line with two lines parallel to it&quot;,'<path d=&quot;M3 10h14M8 10L16 4M8 10l8 6&quot;/>'],
  fibx:[&quot;Trend-based Fib extension: 3 points (start, end, and where the next move starts)&quot;,'<path d=&quot;M3 17l4-9 3 6M10 14l7-9&quot;/>'],
@@ -9445,7 +9515,7 @@ const TINFO={
  drange:[&quot;Date range: the number of candles and time between two times&quot;,'<path d=&quot;M4 4v12M16 4v12M5 10h10M8 7l-3 3 3 3M12 7l3 3-3 3&quot;/>'],
  hilite:[&quot;Highlighter: a wide see-through brush&quot;,'<path d=&quot;M4 15l8-8 3 3-8 8H4z&quot;/><path d=&quot;M12 7l2-2 3 3-2 2&quot;/>'],
  rrect:[&quot;Rotated rectangle: 3 points&quot;,'<path d=&quot;M4 12L12 4l5 5-8 8z&quot;/>'],
- ell:[&quot;Ellipse: two corners of the box around it&quot;,'<ellipse cx=&quot;10&quot; cy=&quot;10&quot; rx=&quot;7&quot; ry=&quot;5&quot;/>'],
+ ell:[&quot;Ellipse: the two ends of its axis, then how wide it is&quot;,'<ellipse cx=&quot;10&quot; cy=&quot;10&quot; rx=&quot;7&quot; ry=&quot;5&quot;/>'],
  tri3:[&quot;Triangle: 3 points&quot;,'<path d=&quot;M10 4l7 12H3z&quot;/>'],
  callout:[&quot;Callout: a note with a pointer (click the target, then where the note goes)&quot;,'<path d=&quot;M3 4h14v9H9l-4 3v-3H3z&quot;/>'],
  plabel:[&quot;Price label: a tag that shows the price of the point&quot;,'<path d=&quot;M3 10l4-4h10v8H7z&quot;/>'],
@@ -9473,13 +9543,13 @@ const TINFO={
  dpr:[&quot;Date and price range: the price change, the bars and the time of a box&quot;,'<rect x=&quot;3.5&quot; y=&quot;5&quot; width=&quot;13&quot; height=&quot;10&quot;/><path d=&quot;M10 6.5v7M5 10h10&quot;/>'],
  fcast:[&quot;Forecast: an arrow with the change, price and bars to the target&quot;,'<path d=&quot;M4 15l11-9M10.5 6H15v4.5&quot;/><circle cx=&quot;4&quot; cy=&quot;15&quot; r=&quot;1.6&quot;/>'],
  barsp:[&quot;Bars pattern: copy the candles between two points and put them at a third point&quot;,'<path d=&quot;M4 6v7M3 8h2M3 11h2M9 4v9M8 6h2M8 10h2M14 8v8M13 10h2M13 13h2&quot;/>'],
- proj:[&quot;Projection: the move from point 1 to point 2, repeated from point 3&quot;,'<path d=&quot;M3 15l5-8M10 17l6-9M8 7h8&quot;/>'],
+ proj:[&quot;Sector: 3 points, a slice of a circle&quot;,'<path d=&quot;M3 15l5-8M10 17l6-9M8 7h8&quot;/>'],
  vwap:[&quot;Anchored VWAP: the volume weighted average price from the point you click&quot;,'<path d=&quot;M3 14c3-6 5-2 8-5s4-3 6-5&quot;/><circle cx=&quot;3.5&quot; cy=&quot;14&quot; r=&quot;1.4&quot;/>'],
  vpfr:[&quot;Fixed range volume profile: the volume traded at each price between two candles&quot;,'<path d=&quot;M3.5 3v14M3.5 5h8M3.5 8h11M3.5 11h6M3.5 14h4&quot;/>'],
  vpa:[&quot;Anchored volume profile: the volume at each price from the candle you click up to now&quot;,'<path d=&quot;M3.5 3v14M3.5 5h6M3.5 8h10M3.5 11h12M3.5 14h5&quot;/><circle cx=&quot;3.5&quot; cy=&quot;3.5&quot; r=&quot;1.4&quot;/>'],
  circ:[&quot;Circle: click the centre, then a point on the edge&quot;,'<circle cx=&quot;10&quot; cy=&quot;10&quot; r=&quot;6.5&quot;/>'],
  arc:[&quot;Arc: 3 points, the start, the end and a point the arc goes through&quot;,'<path d=&quot;M3 15A8 8 0 0117 15z&quot;/>'],
- curve:[&quot;Curve: 3 points, the start, the end and a point the curve goes through&quot;,'<path d=&quot;M3 15Q10 1 17 15&quot;/>'],
+ curve:[&quot;Curve: two clicks, then pull the point in the middle&quot;,'<path d=&quot;M3 15Q10 1 17 15&quot;/>'],
  dcurve:[&quot;Double curve: an S shaped curve between two points&quot;,'<path d=&quot;M3 15C10 15 10 5 17 5&quot;/>'],
  arrmk:[&quot;Arrow marker: a fat arrow that gets wider toward its head&quot;,'<path d=&quot;M3 17l7-1 2-5 3 3 3-9-9 3 3 3-4 2z&quot;/>'],
  path:[&quot;Path: click as many points as you like, finish with a double click, Enter or Esc. It ends with an arrow&quot;,'<path d=&quot;M3 15l4-8 5 6 5-9M14 4h3v3&quot;/>'],
@@ -9587,9 +9657,9 @@ const tplKey=d=>d.k==&quot;brush&quot;&amp;&amp;d.hi?&quot;hilite&quot;:d.k;
 const cp_=v=>JSON.parse(JSON.stringify(v));
 function tplApply(d){const o=TPL[tplKey(d)];if(!o||typeof o!=&quot;object&quot;)return;for(const k of TKEYS)if(o[k]!=null)d[k]=cp_(o[k])}
 // the first look of a tool, like TradingView (blue lines, purple rectangle ...). After that every tool remembers its own last look, so a red rectangle does not turn the next trendline red
-const DEF={callout:{c:&quot;#0097a7&quot;},abcd:{c:&quot;#089981&quot;},hs:{c:&quot;#089981&quot;},tri:{c:&quot;#673ab7&quot;},drives:{c:&quot;#9528cc&quot;},elliott:{c:&quot;#3d85c6&quot;},ellc:{c:&quot;#3d85c6&quot;},elltri:{c:&quot;#ff9800&quot;},elldc:{c:&quot;#6aa84f&quot;},elltc:{c:&quot;#6aa84f&quot;},cyc:{c:&quot;#80ccdb&quot;},tcyc:{c:&quot;#159980&quot;},sine:{c:&quot;#159980&quot;},flat:{c:&quot;#ff9800&quot;},disj:{c:&quot;#089981&quot;},arrup:{c:&quot;#089981&quot;},arrdn:{c:&quot;#cc2f3c&quot;},arrmk:{c:&quot;#1e53e5&quot;},rect:{c:&quot;#9c27b0&quot;,w:1},ell:{c:&quot;#f23645&quot;},circ:{c:&quot;#ff9800&quot;},tri3:{c:&quot;#ff9800&quot;},rrect:{c:&quot;#4caf50&quot;},arc:{c:&quot;#e91e63&quot;},polyl:{c:&quot;#00bcd4&quot;},fib:{c:&quot;#787b86&quot;}};
+const DEF={callout:{c:&quot;#0097a7&quot;},abcd:{c:&quot;#089981&quot;},hs:{c:&quot;#089981&quot;},tri:{c:&quot;#673ab7&quot;},drives:{c:&quot;#673ab7&quot;},elliott:{c:&quot;#3d85c6&quot;},ellc:{c:&quot;#3d85c6&quot;},elltri:{c:&quot;#ff9800&quot;},elldc:{c:&quot;#6aa84f&quot;},elltc:{c:&quot;#6aa84f&quot;},cyc:{c:&quot;#80ccdb&quot;},tcyc:{c:&quot;#159980&quot;},sine:{c:&quot;#159980&quot;},flat:{c:&quot;#ff9800&quot;},disj:{c:&quot;#089981&quot;},arrup:{c:&quot;#089981&quot;},arrdn:{c:&quot;#cc2f3c&quot;},arrmk:{c:&quot;#1e53e5&quot;},rect:{c:&quot;#9c27b0&quot;,w:1},ell:{c:&quot;#f23645&quot;},circ:{c:&quot;#ff9800&quot;},tri3:{c:&quot;#089981&quot;},rrect:{c:&quot;#4caf50&quot;},arc:{c:&quot;#e91e63&quot;},polyl:{c:&quot;#00bcd4&quot;},fib:{c:&quot;#808080&quot;},fibx:{c:&quot;#808080&quot;},fibch:{c:&quot;#808080&quot;},fibtz:{c:&quot;#808080&quot;},fibfan:{c:&quot;#808080&quot;},fibtt:{c:&quot;#808080&quot;},fibcirc:{c:&quot;#808080&quot;},fibarc:{c:&quot;#808080&quot;},fibwedge:{c:&quot;#808080&quot;},fibspiral:{c:&quot;#00bcd4&quot;},dcurve:{c:&quot;#673ab7&quot;},curve:{c:&quot;#673ab7&quot;},brush:{c:&quot;#00bcd4&quot;},hilite:{c:&quot;#f23645&quot;},cmt:{c:&quot;#9c27b0&quot;},vwap:{c:&quot;#1e88e5&quot;,w:1}};
 const LAST=(()=>{const o=ST(&quot;c.dlast&quot;,{});return o&amp;&amp;typeof o==&quot;object&quot;&amp;&amp;!Array.isArray(o)?o:{}})();
-function look(d){Object.assign(d,{c:PAL[0],w:2,s:0},DEF[d.k]||{});const o=LAST[tplKey(d)];if(o&amp;&amp;typeof o==&quot;object&quot;)for(const k of TKEYS)if(o[k]!=null)d[k]=cp_(o[k])}
+function look(d){Object.assign(d,{c:PAL[0],w:2,s:0},DEF[tplKey(d)]||{});if(LV_OLD[d.k]||d.k==&quot;rrect&quot;)d.z=2;const o=LAST[tplKey(d)];if(o&amp;&amp;typeof o==&quot;object&quot;)for(const k of TKEYS)if(o[k]!=null)d[k]=cp_(o[k])}
 function remember(d,ks){if(d.tmp)return;const t=tplKey(d),o=LAST[t]&amp;&amp;typeof LAST[t]==&quot;object&quot;?LAST[t]:{};let n=0;for(const k of ks)if(TKEYS.includes(k)){if(d[k]==null)delete o[k];else o[k]=cp_(d[k]);n++}if(n){LAST[t]=o;SV(&quot;c.dlast&quot;,LAST)}}
 const S0=Object.assign({magnet:true,keep:false,lock:false,c:PAL[0],w:2,s:0,emo:&quot;⭐&quot;,cm:&quot;cross&quot;},ST(&quot;c.set&quot;,{}));
 if(typeof S0.emo!=&quot;string&quot;||!S0.emo||S0.emo.length>8)S0.emo=&quot;⭐&quot;;
@@ -9610,6 +9680,8 @@ const MAXV=60;   // most points of a path or a polyline
 function hs7(d){const[L,a,H,b,R]=d.q,n=t=>b.t!=a.t?a.p+(b.p-a.p)*(t-a.t)/(b.t-a.t):a.p,s=2*L.t-a.t,e=2*R.t-b.t;d.q=[{t:s,p:n(s)},L,a,H,b,R,{t:e,p:n(e)}]}
 function ok(d){const f=a=>a&amp;&amp;num(a.t)&amp;&amp;num(a.p);if(!d||!(KINDS[d.k]||TOOLS[d.k]))return false;
  if(d.k==&quot;hs&quot;&amp;&amp;Array.isArray(d.q)&amp;&amp;d.q.length==5&amp;&amp;d.q.every(f))hs7(d);
+ if(d.k==&quot;ell&quot;&amp;&amp;Array.isArray(d.q)&amp;&amp;d.q.length==2&amp;&amp;d.q.every(f)){const[a,b]=d.q,m=(a.p+b.p)/2;d.q=[{t:Math.min(a.t,b.t),p:m},{t:Math.max(a.t,b.t),p:m},{t:Math.round((a.t+b.t)/2),p:Math.max(a.p,b.p)}]}   // an ellipse was two corners of a box
+ if(d.k==&quot;note&quot;&amp;&amp;Array.isArray(d.q)&amp;&amp;d.q.length==1&amp;&amp;d.q.every(f))d.q.push({t:d.q[0].t,p:d.q[0].p});
  if(TOOLS[d.k])return Array.isArray(d.q)&amp;&amp;(TOOLS[d.k].vn?d.q.length>=2&amp;&amp;d.q.length<=MAXV:d.q.length==TOOLS[d.k].n)&amp;&amp;d.q.every(f);
  if(d.k==&quot;brush&quot;)return Array.isArray(d.pts)&amp;&amp;d.pts.length>1&amp;&amp;d.pts.every(q=>Array.isArray(q)&amp;&amp;num(q[0])&amp;&amp;num(q[1]));
  return f(d.a)&amp;&amp;(!TWO[d.k]||f(d.b))&amp;&amp;(d.k!=&quot;chan&quot;||num(d.o))&amp;&amp;(d.k!=&quot;pos&quot;||num(d.sp))}
@@ -9622,7 +9694,7 @@ function clean(d){d.id=String(d.id||nid());if(!HEX.test(d.c))d.c=PAL[0];d.w=Numb
  if(Array.isArray(d.fv)){d.fv=d.fv.filter(q=>Array.isArray(q)&amp;&amp;num(q[0])&amp;&amp;Math.abs(q[0])<=100).slice(0,24).map(q=>[+q[0],q[1]?1:0,HEX.test(q[2])?q[2]:&quot;#8b97b8&quot;]);if(!d.fv.length)delete d.fv}else delete d.fv;if(d.k==&quot;text&quot;)d.x=String(d.x||&quot;&quot;).slice(0,MAXT);if(d.k==&quot;brush&quot;){d.pts=d.pts.slice(0,MAXPTS);d.a={t:d.pts[0][0],p:d.pts[0][1]}}
  const T=TOOLS[d.k];if(T){d.q=d.q.map(q=>({t:q.t,p:q.p}));d.a=d.q[T.ai||0];if(T.text||T.emo)d.x=String(d.x||&quot;&quot;).slice(0,T.emo?8:MAXT);if(T.noed&amp;&amp;!d.x.trim())delete d.x}
  if(Array.isArray(d.tfs)){d.tfs=d.tfs.filter(t=>tfReg(t));if(!d.tfs.length||d.tfs.length==TFS.length)delete d.tfs}else delete d.tfs;
-  if(Array.isArray(d.lvOn))d.lvOn=d.lvOn.filter(v=>FIBA.includes(v));else delete d.lvOn;
+  if(Array.isArray(d.lvOn))d.lvOn=d.lvOn.filter(v=>(LVT[d.k]||[]).some(q=>q[0]==v));else delete d.lvOn;if(LV_OLD[d.k]){if(d.z!==2&amp;&amp;!d.fv&amp;&amp;!d.lvOn)d.lvOn=LV_OLD[d.k].slice();d.z=2}else if(d.k!=&quot;rrect&quot;||d.z!==2)delete d.z;
  if(!d.hid)delete d.hid;else d.hid=true;if(!d.lk)delete d.lk;else d.lk=true;if(!d.hi)delete d.hi;else d.hi=1;
  return d}
 function load(k){hideEdit();key=k;let a=[];try{const o=JSON.parse(localStorage[k]);if(o&amp;&amp;Array.isArray(o.d))a=o.d.filter(ok).map(clean).slice(0,MAXD)}catch(e){}
@@ -9687,7 +9759,7 @@ function dur(ms){const m=Math.round(ms/6e4),q=Math.round(ms/1e3);if(q<3600&amp;&
 function lab(c,t,x,y,col){c.font=&quot;600 11.5px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const w=c.measureText(t).width+12,bx=Math.max(4,Math.min(G.pw-w-4,x-w/2)),by=Math.max(4,Math.min(G.dpb-22,y));
  c.fillStyle=TH.panel;c.fillRect(bx,by,w,18);c.strokeStyle=col;c.lineWidth=1;c.setLineDash([]);c.strokeRect(bx+.5,by+.5,w-1,17);c.fillStyle=col;c.textAlign=&quot;left&quot;;c.fillText(t,bx+6,by+13)}
 // the coloured tag of a position (target, stop, risk to reward): solid colour with white text
-function pill(c,t,x,y,bg,fg){c.font=&quot;500 12px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const w=c.measureText(t).width+14,bx=Math.max(4,Math.min(G.pw-w-4,x-w/2)),by=Math.max(4,Math.min(G.dpb-22,y));
+function pill(c,t,x,y,bg,fg){c.font=&quot;500 12px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const w=c.measureText(t).width+14,bx=x-w/2,by=y;
  c.setLineDash([]);c.fillStyle=bg;c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,18,4);else c.rect(bx,by,w,18);c.fill();c.fillStyle=fg;c.textAlign=&quot;left&quot;;c.fillText(t,bx+7,by+13)}
 // what the position did on the candles under the box, like TradingView: it opens on the first candle that touches the entry price,
 // and closes at the target or at the stop (when one candle touches both, the stop comes first) or at the right edge of the box. Until then it is open at the live price.
@@ -9703,7 +9775,7 @@ function posRun(d){const en=d.a.p,tg=d.b.p,sp=d.sp,lg=tg>=en,no={st:&quot;wait&q
   else{if(k.h>=sp)return{st:&quot;stop&quot;,px:sp,i0,i};if(k.l<=tg)return{st:&quot;target&quot;,px:tg,i0,i}}}
  return{st:r<K.length-1?&quot;end&quot;:&quot;open&quot;,px:K[b].c,i0,i:b}}
 function drawGen(c,d,s,h){const T=TOOLS[d.k],P=pts(d);c.save();c.lineCap=&quot;round&quot;;c.lineJoin=&quot;round&quot;;c.strokeStyle=T.shape&amp;&amp;d.bd===false?&quot;rgba(0,0,0,0)&quot;:lcol(d);c.lineWidth=d.w;c.setLineDash(dsh(d.s));
- try{T.draw(c,P,d,{show:s||h,np:act&amp;&amp;act.type==&quot;new&quot;&amp;&amp;act.d===d&amp;&amp;T.n>2?(act.placing?act.i+1:2):0});c.setLineDash([]);lbDraw(c,d);if(s&amp;&amp;!act)lbHint(c,d)}catch(e){}
+ try{T.draw(c,P,d,{show:s||h,np:act&amp;&amp;act.type==&quot;new&quot;&amp;&amp;act.d===d&amp;&amp;(T.pn||T.n)>2?(act.placing?act.i+1:2):0});c.setLineDash([]);lbDraw(c,d);if(s&amp;&amp;!act)lbHint(c,d)}catch(e){}
  if(s||h){c.setLineDash([]);if(!(T.scr&amp;&amp;ED&amp;&amp;ED.d===d))for(const p of P)dot(c,p.x,p.y,d.c);if(s){const w=hnd(d).w;if(w)sq(c,w[0],w[1])}}c.restore()}
 // the Fib retracement: where it starts and ends along the time axis
 function fibX(d){const x1=X(d.a),x2=X(d.b);return[d.el?-400:Math.min(x1,x2),d.ext||d.er?G.pw:Math.max(x1,x2)]}
@@ -9723,17 +9795,18 @@ function drawOne(c,d,s,h){const k=d.k;if(TOOLS[k])return drawGen(c,d,s,h);c.save
   c.fillStyle=rgba(fcol(d),fa(d,.2));c.fillRect(l,t,r-l,hh);if(d.bd!==false)c.strokeRect(l,t,r-l,hh);
   if(show){if(d.bd===false){c.save();c.strokeStyle=rgba(d.c,.55);c.lineWidth=1;c.setLineDash([4,4]);c.strokeRect(l+.5,t+.5,r-l-1,hh-1);c.restore()}   // the border is switched off: a thin dotted outline shows where the rectangle is while you work on it
    c.setLineDash([]);const H=hnd(d);for(const q in H)dot(c,H[q][0],H[q][1],0,q.length>1)}}
- else if(k==&quot;fib&quot;){const FIB=fibLv(d),x1=X(d.a),y1=Y(d.a),x2=X(d.b),y2=Y(d.b),xe=fibX(d),xl=xe[0],xr=xe[1],ys=FIB.map(l=>gy(fibP(d,l[0])));
-  if(d.fb!==false)for(let i=0;i<FIB.length-1;i++){c.fillStyle=rgba(FIB[i][1],fa(d,.12));c.fillRect(xl,Math.min(ys[i],ys[i+1]),xr-xl,Math.abs(ys[i+1]-ys[i]))}
-  c.setLineDash(dsh(d.ls||0));c.font=&quot;400 12px &quot;+TFONT;
-  FIB.forEach((l,i)=>{c.strokeStyle=hexRgba(l[1],lca(d));c.lineWidth=d.lw||1;ln(c,xl,ys[i],xr,ys[i]);const tx=flab(d,l[0],fibP(d,l[0]));
-   if(tx){c.fillStyle=l[1];if(d.fbp==1){const o=xr+7+c.measureText(tx).width;c.textAlign=&quot;right&quot;;if(o<=G.pw-2)c.fillText(tx,o,ys[i]+4);else c.fillText(tx,Math.min(xr,G.pw)-4,ys[i]-3)}else{const o=xl-c.measureText(tx).width-7;c.textAlign=&quot;left&quot;;if(o>=2)c.fillText(tx,o,ys[i]+4);else c.fillText(tx,Math.max(xl,0)+4,ys[i]-3)}}});
-  c.textAlign=&quot;left&quot;;
-  if(d.fl!==false){c.strokeStyle=d.c;c.lineWidth=d.fw||1;c.setLineDash(dsh(d.fs==null?1:d.fs));ln(c,x1,y1,x2,y2)}c.setLineDash([]);
+ else if(k==&quot;fib&quot;){const FIB=fibLv(d).sort((a,b)=>a[0]-b[0]),x1=X(d.a),y1=Y(d.a),x2=X(d.b),y2=Y(d.b),xe=fibX(d),xl=xe[0],xr=xe[1],ys=FIB.map(l=>gy(fibP(d,l[0]))),al=fa(d,.2);
+  c.setLineDash([]);if(al)for(let i=1;i<FIB.length;i++){c.fillStyle=rgba(FIB[i][1],al);c.fillRect(xl,Math.min(ys[i],ys[i-1]),xr-xl,Math.abs(ys[i]-ys[i-1]))}
+  if(d.fl!==false){c.strokeStyle=d.c.toLowerCase()==&quot;#787b86&quot;?&quot;#808080&quot;:d.c;c.lineWidth=d.fw||2;c.setLineDash(d.fs==null||d.fs==1?[6,6]:dsh(d.fs));ln(c,x1,y1,x2,y2)}
+  c.setLineDash(dsh(d.ls||0));c.font=&quot;400 12px &quot;+TFONT;c.textBaseline=&quot;middle&quot;;
+  FIB.forEach((l,i)=>{c.strokeStyle=hexRgba(l[1],lca(d));c.lineWidth=d.lw||2;ln(c,xl,ys[i],xr,ys[i]);const tx=flab(d,l[0],fibP(d,l[0]));if(!tx)return;c.fillStyle=l[1];
+   if(d.fbp==1){if(d.ext||d.er){c.textAlign=&quot;right&quot;;c.fillText(tx,xr-5,ys[i]-9)}else{c.textAlign=&quot;left&quot;;c.fillText(tx,xr+8,ys[i]+.5)}}
+   else if(d.el){c.textAlign=&quot;left&quot;;c.fillText(tx,5,ys[i]-9)}else{c.textAlign=&quot;right&quot;;c.fillText(tx,xl-8,ys[i]+.5)}});
+  c.textAlign=&quot;left&quot;;c.textBaseline=&quot;alphabetic&quot;;c.setLineDash([]);
   if(show){dot(c,x1,y1,d.c);dot(c,x2,y2,d.c)}}
  else if(k==&quot;meas&quot;){measDraw(c,{x:X(d.a),y:Y(d.a),t:d.a.t,p:d.a.p},{x:X(d.b),y:Y(d.b),t:d.b.t,p:d.b.p});if(show){const cc=d.b.p>=d.a.p?&quot;#2962ff&quot;:&quot;#f23645&quot;;dot(c,X(d.a),Y(d.a),cc);dot(c,X(d.b),Y(d.b),cc)}}
  else if(k==&quot;chan&quot;){const g=chanG(d),dy=g.dy;
-  c.fillStyle=rgba(fcol(d),fa(d,.1));c.beginPath();c.moveTo(g.xl,g.yl);c.lineTo(g.xr,g.yr);c.lineTo(g.xr,g.yr+dy);c.lineTo(g.xl,g.yl+dy);c.closePath();c.fill();
+  c.fillStyle=rgba(fcol(d),fa(d,.2));c.beginPath();c.moveTo(g.xl,g.yl);c.lineTo(g.xr,g.yr);c.lineTo(g.xr,g.yr+dy);c.lineTo(g.xl,g.yl+dy);c.closePath();c.fill();
   ln(c,g.xl,g.yl,g.xr,g.yr);ln(c,g.xl,g.yl+dy,g.xr,g.yr+dy);if(dfl(d,&quot;md&quot;)){c.save();c.lineWidth=1;c.setLineDash([5,5]);ln(c,g.xl,g.yl+dy/2,g.xr,g.yr+dy/2);c.restore()}
   if(show){c.setLineDash([]);dot(c,g.x1,g.y1,d.c);dot(c,g.x2,g.y2,d.c);sq(c,(g.x1+g.x2)/2,(g.y1+g.y2)/2+dy)}}
  else if(k==&quot;pos&quot;){const xa=X(d.a),xb=X(d.b),x1=Math.min(xa,xb),x2=Math.max(xa,xb),ye=Y(d.a),yt=gy(d.b.p),ys=gy(d.sp),en=d.a.p,tg=d.b.p,sp=d.sp,risk=Math.abs(en-sp),rew=Math.abs(tg-en),rr=risk>0?rew/risk:0,cx=(x1+x2)/2,pc=v=>Math.abs(v/en*100).toFixed(2)+&quot;%&quot;,lg=tg>=en;
@@ -9753,12 +9826,12 @@ function drawOne(c,d,s,h){const k=d.k;if(TOOLS[k])return drawGen(c,d,s,h);c.save
    pill(c,lab2(&quot;Target&quot;,rew,acc+qty*rew),cx,lg?up(yt):dn(yt),cg,&quot;#ffffff&quot;);
    pill(c,lab2(&quot;Stop&quot;,risk,acc-qty*risk),cx,lg?dn(ys):up(ys),cr,&quot;#ffffff&quot;);
    const cls=pr.st==&quot;target&quot;||pr.st==&quot;stop&quot;,sg=pl<0?&quot;\u2212&quot;:&quot;&quot;,t1=cp?sg+nf(Math.abs(pl))+(qty?&quot; ~ &quot;+fq(qty):&quot;&quot;):(cls?&quot;Closed&quot;:&quot;Open&quot;)+&quot; P&amp;L: &quot;+sg+nf(Math.abs(pl))+(qty?&quot;, Qty: &quot;+fq(qty):&quot;&quot;),t2=(cp?&quot;&quot;:&quot;Risk/reward ratio: &quot;)+String(+rr.toFixed(2));
-   c.font=&quot;500 12px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const w=Math.max(c.measureText(t1).width,c.measureText(t2).width)+14,h=34,bx=Math.max(4,Math.min(G.pw-w-4,cx-w/2)),by=Math.max(4,Math.min(G.dpb-h-4,ye-h/2));
+   c.font=&quot;500 12px system-ui,-apple-system,Segoe UI,sans-serif&quot;;const w=Math.max(c.measureText(t1).width,c.measureText(t2).width)+14,h=34,bx=cx-w/2,by=ye-h/2;
    c.fillStyle=pl>=0?cg:cr;c.strokeStyle=&quot;#ffffff&quot;;c.lineWidth=1;c.beginPath();if(c.roundRect)c.roundRect(bx,by,w,h,4);else c.rect(bx,by,w,h);c.fill();c.stroke();
    c.fillStyle=&quot;#ffffff&quot;;c.textAlign=&quot;center&quot;;c.fillText(t1,bx+w/2,by+14);c.fillText(t2,bx+w/2,by+28);c.textAlign=&quot;left&quot;}
   if(show){dot(c,xa,ye);sq(c,xa,yt);sq(c,xa,ys);sq(c,xb,ye)}}
  else if(k==&quot;brush&quot;){const P=d.pts.map(q=>[gx(tf2i(q[0])),gy(q[1])]);if(d.hi)c.strokeStyle=d.c;c.beginPath();c.moveTo(P[0][0],P[0][1]);
-  for(let i=1;i<P.length-1;i++)c.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);c.lineTo(P[P.length-1][0],P[P.length-1][1]);if(d.hi){c.globalAlpha=typeof d.lo==&quot;number&quot;?d.lo:.32;c.lineWidth=d.w*6+6}c.stroke();c.globalAlpha=1;
+  for(let i=1;i<P.length-1;i++)c.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);c.lineTo(P[P.length-1][0],P[P.length-1][1]);if(d.hi){c.globalAlpha=typeof d.lo==&quot;number&quot;?d.lo:.2;c.lineWidth=d.w*7+6}c.stroke();c.globalAlpha=1;
   if(show){let l=1e9,r=-1e9,t=1e9,b=-1e9;for(const q of P){l=Math.min(l,q[0]);r=Math.max(r,q[0]);t=Math.min(t,q[1]);b=Math.max(b,q[1])}c.setLineDash([4,4]);c.lineWidth=1;c.strokeStyle=d.c;c.strokeRect(l-4,t-4,r-l+8,b-t+8)}}
  else if(k==&quot;text&quot;){const x=X(d.a),y=Y(d.a);d._r=textDraw(c,d,x,y,show);if(s)sq(c,d._r[0]+d._r[2],d._r[1]+d._r[3]/2)}
  if(k!=&quot;text&quot;){lbDraw(c,d);if(s&amp;&amp;!act)lbHint(c,d)}
@@ -9768,6 +9841,7 @@ function vis(d){const k=d.k,TG=TOOLS[k];if((k==&quot;tl&quot;||k==&quot;arrow&qu
  if(k==&quot;hl&quot;||k==&quot;ray&quot;||k==&quot;brush&quot;)return true;
  if(k==&quot;pos&quot;){const xa=X(d.a),xb=X(d.b);if(Math.max(xa,xb)<-10||Math.min(xa,xb)>G.pw+10)return false;const ys=[Y(d.a),gy(d.b.p),gy(d.sp)];return!(Math.max(...ys)<-10||Math.min(...ys)>G.ph+10)}
  const x1=X(d.a);if(k==&quot;vl&quot;||k==&quot;text&quot;)return x1>=-1700&amp;&amp;x1<=G.pw+10;
+ if(k==&quot;fib&quot;)return true;
  const x2=X(d.b),y1=Y(d.a),y2=Y(d.b),dy=k==&quot;chan&quot;?gy(d.a.p+d.o)-y1:0;
  if(Math.max(x1,x2)<-10||Math.min(x1,x2)>G.pw+10)return false;
  return!(Math.max(y1,y2,y1+dy,y2+dy)<-10||Math.min(y1,y2,y1+dy,y2+dy)>G.ph+10)}
@@ -9782,6 +9856,7 @@ function tags(c){if(hidden||!K.length||!G.pw)return;c.save();c.textAlign=&quot;l
   if(d.k==&quot;pos&quot;)P=d.lp===false?[]:[[d.a.p,HEX.test(d.lc||&quot;&quot;)?d.lc:&quot;#787b86&quot;],[d.b.p,HEX.test(d.pc1||&quot;&quot;)?d.pc1:AP.up],[d.sp,HEX.test(d.pc2||&quot;&quot;)?d.pc2:AP.dn]];
   else if(d.k==&quot;hl&quot;)P=d.lp===false?[]:[[d.a.p,d.c]];
   else if(TG&amp;&amp;TG.tag)P=[[d.q[0].p,d.c]];
+  else if(TG&amp;&amp;TG.tagP)P=TG.tagP(d);
   else if(s||d.lp){const q=TG?d.q:d.k==&quot;vl&quot;||d.k==&quot;brush&quot;?[]:d.b?[d.a,d.b]:[d.a];P=q.map(a=>[a.p,s?BL:d.c])}
   if(s){const pp=(d.k==&quot;pos&quot;?[d.a.p,d.b.p,d.sp]:P.map(q=>q[0])),ts=TG?d.q.map(q=>q.t):d.k==&quot;hl&quot;||d.k==&quot;brush&quot;?[]:d.b?[d.a.t,d.b.t]:[d.a.t];
    if(pp.length>1){const a=Math.max(0,gy(Math.max(...pp))),b=Math.min(G.pp,gy(Math.min(...pp)));if(b>a){c.fillStyle=rgba(BL,.22);c.fillRect(G.pw+1,a,G.padR-1,b-a)}}
@@ -9875,7 +9950,7 @@ function down(e,x,y){
   if(T&amp;&amp;T.vn){const a=anchS(e,x,y,d.q[act.i-1],d),pv=d.q[act.i-1];   // a path or a polyline: every click adds a point; a click on the last point (or a double click) ends it
    if(act.i>=2&amp;&amp;pv&amp;&amp;Math.hypot(X(pv)-x,Y(pv)-y)<9){finishVn();return true}
    d.q[act.i]={t:a.t,p:a.p};act.i++;d.q[act.i]={t:a.t,p:a.p};sync(d);if(act.i+1>=MAXV)finishVn();else cb();return true}
-  if(T){const a=anchS(e,x,y,act.i==1?d.q[0]:null,d);d.q[act.i]={t:a.t,p:a.p};act.i++;for(let j=act.i;j<T.n;j++)d.q[j]={t:a.t,p:a.p};sync(d);if(act.i>=T.n)finish();else cb();return true}
+  if(T){const a=anchS(e,x,y,act.i==1?d.q[0]:null,d);d.q[act.i]={t:a.t,p:a.p};act.i++;for(let j=act.i;j<T.n;j++)d.q[j]={t:a.t,p:a.p};if(T.auto)T.auto(d,act.i-1);sync(d);if(act.i>=(T.pn||T.n))finish();else cb();return true}
   if(d.k==&quot;chan&quot;){if(!act.st3){d.b=anchS(e,x,y,d.a,d);act.st3=true;return true}d.o=chanO(d,x,y);finish();return true}   // a channel: the first line, then one more click for the second line
   d.b=anchS(e,x,y,d.a,d);if(d.k==&quot;pos&quot;){d.b={t:d.b.t,p:posT(d,d.b.p)};d.sp=posSp(d)}finish();return true}
  if(tool==&quot;eraser&quot;){act={type:&quot;er&quot;,pre:snap(),n:0,sx:x,sy:y,moved:0};erase(x,y);return true}
@@ -9899,7 +9974,7 @@ function move(e,x,y){
   if(act.type==&quot;er&quot;){erase(x,y);return true}
   if(act.type==&quot;new&quot;){const d=act.d,T=TOOLS[d.k];
    if(T&amp;&amp;T.vn){const a=anchS(e,x,y,d.q[act.i-1],d);d.q[act.i]={t:a.t,p:a.p};sync(d);showSnap(a)}
-   else if(T){const a=anchS(e,x,y,act.i==1?d.q[0]:null,d);for(let j=act.i;j<T.n;j++)d.q[j]={t:a.t,p:a.p};sync(d);showSnap(a)}
+   else if(T){const a=anchS(e,x,y,act.i==1?d.q[0]:null,d);for(let j=act.i;j<T.n;j++)d.q[j]={t:a.t,p:a.p};if(T.auto)T.auto(d,act.i);sync(d);showSnap(a)}
    else if(d.k==&quot;brush&quot;){const a=anchor(x,y,true),l=d.pts[d.pts.length-1];if(Math.hypot(gx(tf2i(a.t))-gx(tf2i(l[0])),gy(a.p)-gy(l[1]))>3&amp;&amp;d.pts.length<2000)d.pts.push([a.t,a.p])}
    else if(d.k==&quot;chan&quot;&amp;&amp;act.st3)d.o=chanO(d,x,y);
    else{const a=anchS(e,x,y,d.a,d);d.b=d.k==&quot;pos&quot;?{t:a.t,p:posT(d,a.p)}:a;if(d.k==&quot;pos&quot;)d.sp=posSp(d);showSnap(a)}}
@@ -9908,7 +9983,7 @@ function move(e,x,y){
    else if(act.moved>2){const df=fx(x)-act.f0,dp=py(y)-act.p0,mv=(a,b)=>{if(d.k!=&quot;hl&quot;)a.t=Math.round(i2t(tf2i(b.t)+df));if(d.k!=&quot;vl&quot;)a.p=b.p+dp};mv(d.a,o.a);if(d.b&amp;&amp;o.b)mv(d.b,o.b);if(d.k==&quot;pos&quot;)d.sp=o.sp+dp;if(d.pts){d.pts=o.pts.map(q=>[Math.round(i2t(tf2i(q[0])+df)),q[1]+dp]);d.a={t:d.pts[0][0],p:d.pts[0][1]}}}}
   else if(act.type==&quot;hd&quot;&amp;&amp;act.h==&quot;w&quot;&amp;&amp;act.d.k!=&quot;pos&quot;){const d=act.d;if(d._r)d.tw=Math.max(40,Math.round(x-d._r[0]-2*txO(d).px))}   // the right edge of a text sets how wide it may get
   else if(act.type==&quot;hd&quot;){const d=act.d,h=act.h,Q=TOOLS[d.k]&amp;&amp;d.q,n=anchS(e,x,y,Q?(Q.length==2||TOOLS[d.k].vn?Q[+h?+h-1:1]:null):h==&quot;a&quot;?d.b:h==&quot;b&quot;?d.a:null,d);showSnap(n);
-   if(TOOLS[d.k]){const q=d.q[+h];if(q){q.t=n.t;q.p=n.p}sync(d);fixd(d)}
+   if(TOOLS[d.k]){const q=d.q[+h];if(q){q.t=n.t;q.p=n.p}if(TOOLS[d.k].sq)TOOLS[d.k].auto(d,1);sync(d);fixd(d)}
    else if(d.k==&quot;rect&quot;&amp;&amp;(h==&quot;mt&quot;||h==&quot;mb&quot;||h==&quot;ml&quot;||h==&quot;mr&quot;)){   // one side of the rectangle: only that side moves
     if(!act.ax){act.ax={top:d.a.p>=d.b.p?&quot;a&quot;:&quot;b&quot;,left:d.a.t<=d.b.t?&quot;a&quot;:&quot;b&quot;}}
     if(h==&quot;mt&quot;)d[act.ax.top].p=n.p;else if(h==&quot;mb&quot;)d[act.ax.top==&quot;a&quot;?&quot;b&quot;:&quot;a&quot;].p=n.p;else if(h==&quot;ml&quot;)d[act.ax.left].t=n.t;else d[act.ax.left==&quot;a&quot;?&quot;b&quot;:&quot;a&quot;].t=n.t}
@@ -9927,7 +10002,7 @@ function up(){scrFix();
   if(act.placing){cb();return}   // the click that ends a click, move, click drawing was handled in down()
   if(act.d.k==&quot;brush&quot;){finish();return}
   if(act.moved>6&amp;&amp;TOOLS[act.d.k]&amp;&amp;TOOLS[act.d.k].vn){act.i=2;act.placing=true;const d=act.d,a=d.q[1];d.q[2]={t:a.t,p:a.p};sync(d);cb();return}   // dragged the first segment of a path: the next point follows
-  if(act.moved>6&amp;&amp;TOOLS[act.d.k]&amp;&amp;TOOLS[act.d.k].n>2){act.i=2;act.placing=true;const d=act.d,T=TOOLS[d.k],a=d.q[1];for(let j=2;j<T.n;j++)d.q[j]={t:a.t,p:a.p};sync(d)}
+  if(act.moved>6&amp;&amp;TOOLS[act.d.k]&amp;&amp;(TOOLS[act.d.k].pn||TOOLS[act.d.k].n)>2){act.i=2;act.placing=true;const d=act.d,T=TOOLS[d.k],a=d.q[1];for(let j=2;j<T.n;j++)d.q[j]={t:a.t,p:a.p};sync(d)}
   else if(act.moved>6){if(act.d.k==&quot;chan&quot;){act.st3=true;act.placing=true}else finish()}   // dragged: done (a channel still needs its second line)
   else if(act.d.k==&quot;pos&quot;){posDefault(act.d);finish()}   // one click: the whole position with its usual size
   else act.placing=true;
@@ -11009,9 +11084,9 @@ const dsCop=(l,ck,c,ok,o,sk,on)=>row(l,`<span class=&quot;cc&quot;>${sk?`<input 
 const dsNum=(k,l,v,a,b,st)=>row(l,`<input type=&quot;number&quot; data-df=&quot;${k}&quot; value=&quot;${v}&quot; min=&quot;${a}&quot; max=&quot;${b}&quot; step=&quot;${st||1}&quot;>`);
 const opts=(a,v,suf)=>{a=a.slice();if(!a.includes(v))a.push(v);a.sort((x,y)=>x-y);return a.map(n=>[n,n+suf])};
 const WOP=w=>opts([1,2,3,4,5,6],w,w==1?&quot; px&quot;:&quot; px&quot;),SZOP=s=>opts([10,11,12,13,14,16,18,20,24,28,32,40,48],s,&quot; px&quot;);
-const FAD={fib:.12,pos:.2,chan:.1,reg:.15,gbox:.1,disj:.2,drange:.2,prange:.2,xabcd:.15,hs:.15,tri:.12,pitch:.13,schiff:.13,mschiff:.13,flat:.2,rrect:.2,ell:.2,tri3:.2,circ:.2,arc:.15,polyl:.2,tcyc:.08,dpr:.2,proj:.1};
-window.faOf=d=>typeof d.fa==&quot;number&quot;?d.fa:d.k==&quot;rect&quot;?.2:FAD[d.k]||.12;   // how strong the colour inside a drawing is
-const LINEK=[&quot;tl&quot;,&quot;ray&quot;,&quot;arrow&quot;,&quot;ext&quot;],TXTK=[&quot;tl&quot;,&quot;ray&quot;,&quot;arrow&quot;,&quot;ext&quot;,&quot;info&quot;,&quot;angle&quot;,&quot;hl&quot;,&quot;hray&quot;,&quot;vl&quot;,&quot;rect&quot;,&quot;ell&quot;,&quot;gbox&quot;,&quot;tri3&quot;,&quot;rrect&quot;,&quot;prange&quot;],LBK=[&quot;reg&quot;,&quot;gfan&quot;,&quot;xabcd&quot;,&quot;abcd&quot;,&quot;tri&quot;,&quot;cypher&quot;,&quot;drives&quot;,&quot;hs&quot;,&quot;elliott&quot;,&quot;ellc&quot;,&quot;elltri&quot;,&quot;elldc&quot;,&quot;elltc&quot;];
+const FAD={reg:.3,xabcd:.15,cypher:.15,hs:.15,tri:.15,tcyc:.5,vwap:.05};
+window.faOf=d=>typeof d.fa==&quot;number&quot;?d.fa:d.k==&quot;rect&quot;?.2:FAD[d.k]||.2;   // how strong the colour inside a drawing is
+const LINEK=[&quot;tl&quot;,&quot;ray&quot;,&quot;arrow&quot;,&quot;ext&quot;],TXTK=[&quot;tl&quot;,&quot;ray&quot;,&quot;arrow&quot;,&quot;ext&quot;,&quot;info&quot;,&quot;angle&quot;,&quot;hl&quot;,&quot;hray&quot;,&quot;vl&quot;,&quot;rect&quot;,&quot;ell&quot;,&quot;gbox&quot;,&quot;tri3&quot;,&quot;rrect&quot;,&quot;prange&quot;],LBK=[&quot;reg&quot;,&quot;gfan&quot;,&quot;xabcd&quot;,&quot;abcd&quot;,&quot;tri&quot;,&quot;cypher&quot;,&quot;drives&quot;,&quot;hs&quot;,&quot;elliott&quot;,&quot;ellc&quot;,&quot;elltri&quot;,&quot;elldc&quot;,&quot;elltc&quot;,&quot;gsq&quot;];
 const labelable=d=>TXTK.includes(d.k);
 const lineRows=d=>dsCop(&quot;Line colour&quot;,&quot;c&quot;,d.c,&quot;lo&quot;,lca(d))+dsSel(&quot;w&quot;,&quot;Line width&quot;,WOP(d.w),d.w)+dsSel(&quot;s&quot;,&quot;Line style&quot;,LSTY,d.s);
 const bgRows=(d,l,def)=>dsCop(l||&quot;Background&quot;,&quot;fc&quot;,HEXC.test(d.fc||&quot;&quot;)?d.fc:d.c,&quot;fa&quot;,typeof d.fa==&quot;number&quot;?d.fa:def,&quot;fb&quot;,d.fb!==false);
@@ -11022,15 +11097,15 @@ function dsStyle(d){const T=TOOLS[d.k],k=d.k;let h=&quot;&quot;;
  else if(k==&quot;hl&quot;)h+=lineRows(d)+chk2(&quot;lp&quot;,&quot;Price label on the scale&quot;,d.lp!==false);
  else if(k==&quot;hray&quot;)h+=lineRows(d)+chk2(&quot;lp&quot;,&quot;Price label on the scale&quot;,!!d.lp);
  else if(k==&quot;vl&quot;||k==&quot;cross&quot;)h+=lineRows(d);
- else if(k==&quot;chan&quot;)h+=lineRows(d)+chk2(&quot;md&quot;,&quot;Middle line&quot;,dfl(d,&quot;md&quot;))+`<h4>Fill</h4>`+bgRows(d,&quot;Background&quot;,.1)+`<h4>Ends</h4>`+chk2(&quot;el&quot;,&quot;Extend to the left&quot;,dfl(d,&quot;el&quot;))+chk2(&quot;er&quot;,&quot;Extend to the right&quot;,dfl(d,&quot;er&quot;));
+ else if(k==&quot;chan&quot;)h+=lineRows(d)+chk2(&quot;md&quot;,&quot;Middle line&quot;,dfl(d,&quot;md&quot;))+`<h4>Fill</h4>`+bgRows(d,&quot;Background&quot;,k==&quot;reg&quot;?.3:.2)+`<h4>Ends</h4>`+chk2(&quot;el&quot;,&quot;Extend to the left&quot;,dfl(d,&quot;el&quot;))+chk2(&quot;er&quot;,&quot;Extend to the right&quot;,dfl(d,&quot;er&quot;));
  else if(k==&quot;rect&quot;)h+=dsCop(&quot;Border&quot;,&quot;c&quot;,d.c,&quot;lo&quot;,lca(d),&quot;bd&quot;,d.bd!==false)+dsSel(&quot;w&quot;,&quot;Border width&quot;,WOP(d.w),d.w)+dsSel(&quot;s&quot;,&quot;Border style&quot;,LSTY,d.s)+bgRows(d,&quot;Background&quot;,.2)+`<h4>Ends</h4>`+chk2(&quot;el&quot;,&quot;Extend to the left&quot;,!!d.el)+chk2(&quot;er&quot;,&quot;Extend to the right&quot;,!!d.er);
- else if(k==&quot;fib&quot;){h+=dsCop(&quot;Trend line&quot;,&quot;c&quot;,d.c,null,0,&quot;fl&quot;,d.fl!==false)+dsSel(&quot;fw&quot;,&quot;Trend line width&quot;,WOP(d.fw||1),d.fw||1)+dsSel(&quot;fs&quot;,&quot;Trend line style&quot;,LSTY,d.fs==null?1:d.fs)+
-   `<h4>Level lines</h4>`+row(&quot;Opacity&quot;,`<span class=&quot;cc&quot;>${dsRng(&quot;lo&quot;,lca(d))}</span>`)+dsSel(&quot;lw&quot;,&quot;Width&quot;,WOP(d.lw||1),d.lw||1)+dsSel(&quot;ls&quot;,&quot;Style&quot;,LSTY,d.ls||0)+
-   `<h4>Fill</h4>`+row(&quot;Background between the levels&quot;,`<span class=&quot;cc&quot;><input type=&quot;checkbox&quot; data-df=&quot;fb&quot; ${d.fb!==false?&quot;checked&quot;:&quot;&quot;}>${dsRng(&quot;fa&quot;,typeof d.fa==&quot;number&quot;?d.fa:.12)}</span>`)+
+ else if(k==&quot;fib&quot;){h+=dsCop(&quot;Trend line&quot;,&quot;c&quot;,d.c,null,0,&quot;fl&quot;,d.fl!==false)+dsSel(&quot;fw&quot;,&quot;Trend line width&quot;,WOP(d.fw||2),d.fw||2)+dsSel(&quot;fs&quot;,&quot;Trend line style&quot;,LSTY,d.fs==null?1:d.fs)+
+   `<h4>Level lines</h4>`+row(&quot;Opacity&quot;,`<span class=&quot;cc&quot;>${dsRng(&quot;lo&quot;,lca(d))}</span>`)+dsSel(&quot;lw&quot;,&quot;Width&quot;,WOP(d.lw||2),d.lw||2)+dsSel(&quot;ls&quot;,&quot;Style&quot;,LSTY,d.ls||0)+
+   `<h4>Fill</h4>`+row(&quot;Background between the levels&quot;,`<span class=&quot;cc&quot;><input type=&quot;checkbox&quot; data-df=&quot;fb&quot; ${d.fb!==false?&quot;checked&quot;:&quot;&quot;}>${dsRng(&quot;fa&quot;,typeof d.fa==&quot;number&quot;?d.fa:.2)}</span>`)+
    `<h4>Labels</h4>`+chk2(&quot;fvl&quot;,&quot;Show the level numbers&quot;,d.fvl!==false)+chk2(&quot;fpr&quot;,&quot;Show the prices&quot;,d.fpr!==false)+dsSel(&quot;fbp&quot;,&quot;Put them on the&quot;,[[0,&quot;Left&quot;],[1,&quot;Right&quot;]],d.fbp?1:0)+chk2(&quot;rv&quot;,&quot;Count the levels the other way round&quot;,!!d.rv)+
    `<h4>Ends</h4>`+chk2(&quot;el&quot;,&quot;Extend to the left&quot;,!!d.el)+chk2(&quot;erx&quot;,&quot;Extend to the right&quot;,!!(d.er||d.ext))+fvRows(d)}
  else if(k==&quot;reg&quot;){h+=dsSel(&quot;w&quot;,&quot;Line width&quot;,WOP(d.w),d.w)+dsCop(&quot;Base line&quot;,&quot;rcb&quot;,HEXC.test(d.rcb||&quot;&quot;)?d.rcb:&quot;#f23645&quot;,&quot;lo&quot;,lca(d),&quot;rbs&quot;,d.rbs!==false)+dsCop(&quot;Upper line&quot;,&quot;rcu&quot;,HEXC.test(d.rcu||&quot;&quot;)?d.rcu:d.c,null,0,&quot;rus&quot;,d.rus!==false)+dsCop(&quot;Lower line&quot;,&quot;rcl&quot;,HEXC.test(d.rcl||&quot;&quot;)?d.rcl:d.c,null,0,&quot;rls&quot;,d.rls!==false)+
-   dsNum(&quot;dvu&quot;,&quot;Upper distance (σ)&quot;,d.dvu==null?2:d.dvu,.1,10,.1)+dsNum(&quot;dvl&quot;,&quot;Lower distance (σ)&quot;,d.dvl==null?2:d.dvl,.1,10,.1)+dsCol(&quot;c&quot;,&quot;Text colour&quot;,d.c)+bgRows(d,&quot;Background&quot;,.1)+chk2(&quot;lb&quot;,&quot;Show the upper distance&quot;,d.lb===true)+chk2(&quot;rr&quot;,&quot;Show Pearson's R&quot;,d.rr!==false)+`<h4>Ends</h4>`+chk2(&quot;el&quot;,&quot;Extend to the left&quot;,!!d.el)+chk2(&quot;er&quot;,&quot;Extend to the right&quot;,!!d.er)}
+   dsNum(&quot;dvu&quot;,&quot;Upper distance (σ)&quot;,d.dvu==null?2:d.dvu,.1,10,.1)+dsNum(&quot;dvl&quot;,&quot;Lower distance (σ)&quot;,d.dvl==null?2:d.dvl,.1,10,.1)+dsCol(&quot;c&quot;,&quot;Text colour&quot;,d.c)+bgRows(d,&quot;Background&quot;,k==&quot;reg&quot;?.3:.2)+chk2(&quot;lb&quot;,&quot;Show the upper distance&quot;,d.lb===true)+chk2(&quot;rr&quot;,&quot;Show Pearson's R&quot;,d.rr!==false)+`<h4>Ends</h4>`+chk2(&quot;el&quot;,&quot;Extend to the left&quot;,!!d.el)+chk2(&quot;er&quot;,&quot;Extend to the right&quot;,!!d.er)}
  else if(k==&quot;pos&quot;){h+=dsCol(&quot;pc1&quot;,&quot;Profit colour&quot;,HEXC.test(d.pc1||&quot;&quot;)?d.pc1:AP.up)+dsCol(&quot;pc2&quot;,&quot;Loss colour&quot;,HEXC.test(d.pc2||&quot;&quot;)?d.pc2:AP.dn)+dsCol(&quot;lc&quot;,&quot;Entry line colour&quot;,HEXC.test(d.lc||&quot;&quot;)?d.lc:&quot;#787b86&quot;)+row(&quot;Opacity of the colours&quot;,`<span class=&quot;cc&quot;>${dsRng(&quot;fa&quot;,typeof d.fa==&quot;number&quot;?d.fa:.2)}</span>`)+
    `<h4>Position size</h4>`+dsNum(&quot;acc&quot;,&quot;Account size ($)&quot;,d.acc==null?1000:d.acc,0,1e9,10)+dsNum(&quot;rk&quot;,&quot;Risk (% of the account)&quot;,d.rk==null?1:d.rk,0,100,.1)+`<h4>Show</h4>`+chk2(&quot;ash&quot;,&quot;Always show the numbers&quot;,!!d.ash)+chk2(&quot;pcm&quot;,&quot;Short numbers&quot;,!!d.pcm)+chk2(&quot;lp&quot;,&quot;Price labels on the scale&quot;,d.lp!==false)}
  else if(k==&quot;text&quot;||(T&amp;&amp;T.text&amp;&amp;!T.emo)){const ne=T&amp;&amp;T.noed;h+=row(&quot;Text&quot;,`<textarea data-df=&quot;x&quot; maxlength=&quot;1000&quot; rows=&quot;3&quot; style=&quot;width:230px;resize:vertical&quot; placeholder=&quot;Add text&quot;>${esc(d.x||&quot;&quot;)}</textarea>`)+(k==&quot;text&quot;?&quot;&quot;:dsCol(&quot;c&quot;,ne?&quot;Colour&quot;:&quot;Main colour&quot;,d.c))+(k==&quot;pnote&quot;?dsSel(&quot;w&quot;,&quot;Line width&quot;,WOP(d.w),d.w)+dsSel(&quot;s&quot;,&quot;Line style&quot;,LSTY,d.s):&quot;&quot;)+
@@ -11039,13 +11114,13 @@ function dsStyle(d){const T=TOOLS[d.k],k=d.k;let h=&quot;&quot;;
  else if(k==&quot;vpfr&quot;||k==&quot;vpa&quot;)h+=dsCol(&quot;c&quot;,&quot;Line colour&quot;,d.c)+dsNum(&quot;rows&quot;,&quot;Rows (price levels)&quot;,d.rows||24,8,60,1);
   else if(k==&quot;plabel&quot;)h+=dsCol(&quot;c&quot;,&quot;Colour&quot;,d.c)+dsCol(&quot;tc&quot;,&quot;Text colour&quot;,HEXC.test(d.tc||&quot;&quot;)?d.tc:&quot;#ffffff&quot;);
  else if(k==&quot;emoji&quot;)h+=row(&quot;Emoji&quot;,`<select data-df=&quot;x&quot;>${EMOJIS.map(e=>`<option ${e==d.x?&quot;selected&quot;:&quot;&quot;}>${e}</option>`).join(&quot;&quot;)}</select>`)+row(&quot;Size (px)&quot;,`<input type=&quot;number&quot; data-df=&quot;ft&quot; min=&quot;10&quot; max=&quot;64&quot; value=&quot;${d.ft||26}&quot;>`);
- else if(k==&quot;brush&quot;)h+=dsCop(&quot;Colour&quot;,&quot;c&quot;,d.c,&quot;lo&quot;,typeof d.lo==&quot;number&quot;?d.lo:d.hi?.32:1)+dsSel(&quot;w&quot;,&quot;Width&quot;,WOP(d.w),d.w)+(d.hi?&quot;&quot;:dsSel(&quot;s&quot;,&quot;Style&quot;,LSTY,d.s))+(d.hi?`<p class=&quot;note&quot;>This is the highlighter: a wide see-through brush.</p>`:&quot;&quot;);
+ else if(k==&quot;brush&quot;)h+=dsCop(&quot;Colour&quot;,&quot;c&quot;,d.c,&quot;lo&quot;,typeof d.lo==&quot;number&quot;?d.lo:d.hi?.2:1)+dsSel(&quot;w&quot;,&quot;Width&quot;,WOP(d.w),d.w)+(d.hi?&quot;&quot;:dsSel(&quot;s&quot;,&quot;Style&quot;,LSTY,d.s))+(d.hi?`<p class=&quot;note&quot;>This is the highlighter: a wide see-through brush.</p>`:&quot;&quot;);
  else{ // every other tool: line, optional background, optional labels
   h+=lineRows(d);
-  if(T&amp;&amp;T.fill&amp;&amp;k!=&quot;plabel&quot;&amp;&amp;!T.nobg)h+=bgRows(d,&quot;Background&quot;,FAD[k]||.12);
+  if(T&amp;&amp;T.fill&amp;&amp;k!=&quot;plabel&quot;&amp;&amp;!T.nobg)h+=bgRows(d,&quot;Background&quot;,FAD[k]||.2);
   if(LBK.includes(k)&amp;&amp;k!=&quot;reg&quot;)h+=chk2(&quot;lb&quot;,&quot;Show the labels&quot;,d.lb!==false);
   if(T&amp;&amp;T.ext&amp;&amp;k!=&quot;fib&quot;)h+=chk2(&quot;ext&quot;,&quot;Draw the lines on to the right edge&quot;,!!d.ext);
-  if(T&amp;&amp;T.lv)h+=fvRows(d);}
+  if(T&amp;&amp;T.lv){const pr=k==&quot;fibx&quot;||k==&quot;fibch&quot;,pf=[&quot;pitch&quot;,&quot;schiff&quot;,&quot;mschiff&quot;,&quot;pitchfan&quot;].includes(k);if(!T.fill&amp;&amp;!T.nobg)h+=row(&quot;Background between the levels&quot;,`<span class=&quot;cc&quot;><input type=&quot;checkbox&quot; data-df=&quot;fb&quot; ${d.fb!==false?&quot;checked&quot;:&quot;&quot;}>${dsRng(&quot;fa&quot;,typeof d.fa==&quot;number&quot;?d.fa:.2)}</span>`);if(!pf)h+=`<h4>Labels</h4>`+chk2(&quot;fvl&quot;,&quot;Show the level numbers&quot;,d.fvl!==false)+(pr?chk2(&quot;fpr&quot;,&quot;Show the prices&quot;,d.fpr!==false):&quot;&quot;);if(k!=&quot;gbox&quot;&amp;&amp;k!=&quot;fibfan&quot;&amp;&amp;!pf)h+=chk2(&quot;fl&quot;,&quot;Show the helper line&quot;,d.fl!==false);if(k==&quot;fibfan&quot;)h+=chk2(&quot;st&quot;,&quot;Show the grid&quot;,d.st!==false);h+=fvRows(d)}}
  return h||`<p class=&quot;note&quot;>This drawing has no style settings.</p>`}
 function dsTextTab(d){return row(&quot;Text&quot;,`<input type=&quot;text&quot; data-df=&quot;lt&quot; maxlength=&quot;80&quot; value=&quot;${esc(d.lt||&quot;&quot;)}&quot; style=&quot;width:210px&quot; placeholder=&quot;Write on the drawing&quot;>`)+
  dsCol(&quot;tc&quot;,&quot;Text colour&quot;,HEXC.test(d.tc||&quot;&quot;)?d.tc:d.c)+dsSel(&quot;ts&quot;,&quot;Size&quot;,SZOP(d.ts||14),d.ts||14)+chk2(&quot;tb&quot;,&quot;Bold&quot;,d.tb===true)+chk2(&quot;ti&quot;,&quot;Italic&quot;,!!d.ti)+
@@ -11290,7 +11365,7 @@ const CPK=(()=>{
  document.addEventListener(&quot;keydown&quot;,e=>{if(e.key==&quot;Escape&quot;&amp;&amp;S&amp;&amp;EL&amp;&amp;EL.classList.contains(&quot;on&quot;)){close();e.preventDefault();e.stopPropagation()}},true);
  addEventListener(&quot;resize&quot;,close);
  return{open,list,close,pal:PALC,isOpen:()=>!!(EL&amp;&amp;EL.classList.contains(&quot;on&quot;))}})();
-Object.assign(window,{WLX:{w:()=>WL,s:()=>WLS,go:wlGo,mk:wlNew,put:a=>{WL=wlClean(a);saveWL();rpWl()}},RPS,wlOpenOf,rpShow,wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpSet,cmpReload,cmpMore,cmpText,rpPlace,rpMoved:()=>!!RPP,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+Object.assign(window,{WLX:{w:()=>WL,s:()=>WLS,go:wlGo,mk:wlNew,put:a=>{WL=wlClean(a);saveWL();rpWl()}},RPS,wlOpenOf,rpShow,wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpSet,cmpReload,cmpMore,cmpText,rpPlace,rpMoved:()=>!!RPP,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav,wlB,wlS});
 })();
 </script>
 <script>// Tracelyt Technical Analysis: tabs with a name of your own above the chart. Each one keeps its own indicators, chart type, compared coins and side panel (the orderbook for example).
@@ -15184,6 +15259,20 @@ const PH=(()=>{
  $(&quot;phk&quot;).onclick=$(&quot;pha&quot;).onclick=e=>{e.stopPropagation();const d=$(&quot;tfd&quot;),w=d.classList.contains(&quot;on&quot;);closePops();sheetOff();if(!w)d.classList.add(&quot;on&quot;);sync()};
  $(&quot;phl&quot;).onclick=e=>{const b=e.target.closest(&quot;[data-t]&quot;);if(!b)return;rpClose();const x=q('#tfd [data-tf=&quot;'+b.dataset.t+'&quot;]');if(x)x.click();tfs();sync()};
  let tk=&quot;&quot;;function tfs(){const L=TFS.filter(t=>TFFAV.includes(t)||t==sel.tf),k=L.join()+sel.tf+sel.src;if(k===tk)return;tk=k;$(&quot;phl&quot;).innerHTML=L.map(t=>'<button type=&quot;button&quot; data-t=&quot;'+t+'&quot; class=&quot;'+(t==sel.tf?&quot;on&quot;:&quot;&quot;)+(EX.tfOk(sel.src,t)?&quot;&quot;:&quot; na&quot;)+'&quot;>'+TFN[t]+'</button>').join(&quot;&quot;);const o=$(&quot;phl&quot;).querySelector(&quot;.on&quot;);if(o)$(&quot;phl&quot;).scrollLeft=o.offsetLeft-$(&quot;phl&quot;).clientWidth/2+o.offsetWidth/2}
+ // the wheel: hold the coin or the time frame at the bottom and move the finger up or down. Your list (or your time frames with a star) turns under it, letting go opens the one in the middle
+ const wh=mk(&quot;div&quot;,&quot;phw2&quot;),RH=40;wh.setAttribute(&quot;aria-hidden&quot;,&quot;true&quot;);let W=null,ate=0;
+ function whList(b){if(b.id==&quot;phk&quot;){const L=TFS.filter(t=>(TFFAV.includes(t)||t==sel.tf)&amp;&amp;EX.tfOk(sel.src,t)),M=L.length>1?L:TFMAIN.filter(t=>EX.tfOk(sel.src,t));return{L:M,i:Math.max(0,M.indexOf(sel.tf)),h:t=>&quot;<b>&quot;+esc(TFN[t])+&quot;</b>&quot;,go:t=>{if(t==sel.tf)return;const x=q('#tfd [data-tf=&quot;'+t+'&quot;]');if(x)x.click()}}}
+  const L=WLX.w().filter(x=>x.sym);let i=L.findIndex(x=>x.src==sel.src&amp;&amp;x.sym==sel.sym);if(i<0){L.unshift({src:sel.src,sym:sel.sym});i=0}return{L,i,h:x=>wlB(x.src,x.sym)+&quot;<span>&quot;+wlS(x)+&quot;</span>&quot;,go:x=>{if(x.src!=sel.src||x.sym!=sel.sym)pickSym(x.src,x.sym)}}}
+ const whAt=()=>Math.max(0,Math.min(W.L.length-1,W.i+W.o));
+ function whDraw(){const f=whAt(),c=Math.round(f);wh.firstChild.style.transform=&quot;translateY(&quot;+(-f*RH)+&quot;px)&quot;;[...wh.firstChild.children].forEach((e,i)=>{const d=Math.abs(i-f);e.style.opacity=d>3.4?0:String(Math.max(.12,1-d*.3));e.style.transform=&quot;scale(&quot;+Math.max(.78,1-d*.07)+&quot;)&quot;;e.classList.toggle(&quot;on&quot;,i==c)});if(c!==W.c){W.c=c;try{navigator.vibrate&amp;&amp;navigator.vibrate(6)}catch(e){}}}
+ for(const b of[q('#phn [data-n=&quot;coins&quot;]'),$(&quot;phk&quot;)]){
+  b.addEventListener(&quot;touchstart&quot;,e=>{if(e.touches.length!=1||RPS.open||!on()){W=null;return}W={b,y:e.touches[0].clientY,o:0,c:-1,up:0}},{passive:true});
+  b.addEventListener(&quot;touchmove&quot;,e=>{if(!W||W.b!==b)return;const dy=e.touches[0].clientY-W.y;
+   if(!W.up){if(Math.abs(dy)<9)return;const l=whList(b);if(l.L.length<2){W=null;toast(b.id==&quot;phk&quot;?&quot;Put a star on more time frames to change them here.&quot;:&quot;Your list has one coin. Add more to change them here.&quot;);return}Object.assign(W,l,{up:1,y:e.touches[0].clientY-Math.sign(dy)*2});closePops();sheetOff();wh.innerHTML='<div>'+W.L.map(x=>'<p>'+W.h(x)+'</p>').join(&quot;&quot;)+'</div>';wh.classList.add(&quot;on&quot;)}
+   if(e.cancelable)e.preventDefault();W.o=-(e.touches[0].clientY-W.y)/26;if(W.i+W.o<-.4){W.o=-.4-W.i;W.y=e.touches[0].clientY+W.o*26}else if(W.i+W.o>W.L.length-.6){W.o=W.L.length-.6-W.i;W.y=e.touches[0].clientY+W.o*26}whDraw()},{passive:false});
+  const end=ok=>{const w=W;W=null;if(!w||!w.up)return;wh.classList.remove(&quot;on&quot;);ate=Date.now();if(ok){w.go(w.L[w.c]);head()}};
+  b.addEventListener(&quot;touchend&quot;,()=>end(1));b.addEventListener(&quot;touchcancel&quot;,()=>end(0))}
+ nav.addEventListener(&quot;click&quot;,e=>{if(Date.now()-ate<500){e.stopPropagation();e.preventDefault()}},true);
  // which button of the bottom bar is lit, and the dark layer behind an open window
  function sync(){if(!on())return;const md=H.classList.contains(&quot;md&quot;),t=DR.st().tool,n=sheet.classList.contains(&quot;on&quot;)?&quot;more&quot;:RPS.open?(RPS.tab==&quot;wl&quot;?&quot;coins&quot;:&quot;more&quot;):$(&quot;ip&quot;).classList.contains(&quot;on&quot;)?&quot;ind&quot;:md||t!=&quot;cur&quot;?&quot;draw&quot;:&quot;chart&quot;;
   nav.querySelectorAll(&quot;[data-n]&quot;).forEach(b=>{const o=b.dataset.n==n;if(b.classList.contains(&quot;on&quot;)!==o){b.classList.toggle(&quot;on&quot;,o);o?b.setAttribute(&quot;aria-current&quot;,&quot;true&quot;):b.removeAttribute(&quot;aria-current&quot;)}});

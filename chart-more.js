@@ -533,9 +533,9 @@ const dsCop=(l,ck,c,ok,o,sk,on)=>row(l,`<span class="cc">${sk?`<input type="chec
 const dsNum=(k,l,v,a,b,st)=>row(l,`<input type="number" data-df="${k}" value="${v}" min="${a}" max="${b}" step="${st||1}">`);
 const opts=(a,v,suf)=>{a=a.slice();if(!a.includes(v))a.push(v);a.sort((x,y)=>x-y);return a.map(n=>[n,n+suf])};
 const WOP=w=>opts([1,2,3,4,5,6],w,w==1?" px":" px"),SZOP=s=>opts([10,11,12,13,14,16,18,20,24,28,32,40,48],s," px");
-const FAD={fib:.12,pos:.2,chan:.1,reg:.15,gbox:.1,disj:.2,drange:.2,prange:.2,xabcd:.15,hs:.15,tri:.12,pitch:.13,schiff:.13,mschiff:.13,flat:.2,rrect:.2,ell:.2,tri3:.2,circ:.2,arc:.15,polyl:.2,tcyc:.08,dpr:.2,proj:.1};
-window.faOf=d=>typeof d.fa=="number"?d.fa:d.k=="rect"?.2:FAD[d.k]||.12;   // how strong the colour inside a drawing is
-const LINEK=["tl","ray","arrow","ext"],TXTK=["tl","ray","arrow","ext","info","angle","hl","hray","vl","rect","ell","gbox","tri3","rrect","prange"],LBK=["reg","gfan","xabcd","abcd","tri","cypher","drives","hs","elliott","ellc","elltri","elldc","elltc"];
+const FAD={reg:.3,xabcd:.15,cypher:.15,hs:.15,tri:.15,tcyc:.5,vwap:.05};
+window.faOf=d=>typeof d.fa=="number"?d.fa:d.k=="rect"?.2:FAD[d.k]||.2;   // how strong the colour inside a drawing is
+const LINEK=["tl","ray","arrow","ext"],TXTK=["tl","ray","arrow","ext","info","angle","hl","hray","vl","rect","ell","gbox","tri3","rrect","prange"],LBK=["reg","gfan","xabcd","abcd","tri","cypher","drives","hs","elliott","ellc","elltri","elldc","elltc","gsq"];
 const labelable=d=>TXTK.includes(d.k);
 const lineRows=d=>dsCop("Line colour","c",d.c,"lo",lca(d))+dsSel("w","Line width",WOP(d.w),d.w)+dsSel("s","Line style",LSTY,d.s);
 const bgRows=(d,l,def)=>dsCop(l||"Background","fc",HEXC.test(d.fc||"")?d.fc:d.c,"fa",typeof d.fa=="number"?d.fa:def,"fb",d.fb!==false);
@@ -546,15 +546,15 @@ function dsStyle(d){const T=TOOLS[d.k],k=d.k;let h="";
  else if(k=="hl")h+=lineRows(d)+chk2("lp","Price label on the scale",d.lp!==false);
  else if(k=="hray")h+=lineRows(d)+chk2("lp","Price label on the scale",!!d.lp);
  else if(k=="vl"||k=="cross")h+=lineRows(d);
- else if(k=="chan")h+=lineRows(d)+chk2("md","Middle line",dfl(d,"md"))+`<h4>Fill</h4>`+bgRows(d,"Background",.1)+`<h4>Ends</h4>`+chk2("el","Extend to the left",dfl(d,"el"))+chk2("er","Extend to the right",dfl(d,"er"));
+ else if(k=="chan")h+=lineRows(d)+chk2("md","Middle line",dfl(d,"md"))+`<h4>Fill</h4>`+bgRows(d,"Background",k=="reg"?.3:.2)+`<h4>Ends</h4>`+chk2("el","Extend to the left",dfl(d,"el"))+chk2("er","Extend to the right",dfl(d,"er"));
  else if(k=="rect")h+=dsCop("Border","c",d.c,"lo",lca(d),"bd",d.bd!==false)+dsSel("w","Border width",WOP(d.w),d.w)+dsSel("s","Border style",LSTY,d.s)+bgRows(d,"Background",.2)+`<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("er","Extend to the right",!!d.er);
- else if(k=="fib"){h+=dsCop("Trend line","c",d.c,null,0,"fl",d.fl!==false)+dsSel("fw","Trend line width",WOP(d.fw||1),d.fw||1)+dsSel("fs","Trend line style",LSTY,d.fs==null?1:d.fs)+
-   `<h4>Level lines</h4>`+row("Opacity",`<span class="cc">${dsRng("lo",lca(d))}</span>`)+dsSel("lw","Width",WOP(d.lw||1),d.lw||1)+dsSel("ls","Style",LSTY,d.ls||0)+
-   `<h4>Fill</h4>`+row("Background between the levels",`<span class="cc"><input type="checkbox" data-df="fb" ${d.fb!==false?"checked":""}>${dsRng("fa",typeof d.fa=="number"?d.fa:.12)}</span>`)+
+ else if(k=="fib"){h+=dsCop("Trend line","c",d.c,null,0,"fl",d.fl!==false)+dsSel("fw","Trend line width",WOP(d.fw||2),d.fw||2)+dsSel("fs","Trend line style",LSTY,d.fs==null?1:d.fs)+
+   `<h4>Level lines</h4>`+row("Opacity",`<span class="cc">${dsRng("lo",lca(d))}</span>`)+dsSel("lw","Width",WOP(d.lw||2),d.lw||2)+dsSel("ls","Style",LSTY,d.ls||0)+
+   `<h4>Fill</h4>`+row("Background between the levels",`<span class="cc"><input type="checkbox" data-df="fb" ${d.fb!==false?"checked":""}>${dsRng("fa",typeof d.fa=="number"?d.fa:.2)}</span>`)+
    `<h4>Labels</h4>`+chk2("fvl","Show the level numbers",d.fvl!==false)+chk2("fpr","Show the prices",d.fpr!==false)+dsSel("fbp","Put them on the",[[0,"Left"],[1,"Right"]],d.fbp?1:0)+chk2("rv","Count the levels the other way round",!!d.rv)+
    `<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("erx","Extend to the right",!!(d.er||d.ext))+fvRows(d)}
  else if(k=="reg"){h+=dsSel("w","Line width",WOP(d.w),d.w)+dsCop("Base line","rcb",HEXC.test(d.rcb||"")?d.rcb:"#f23645","lo",lca(d),"rbs",d.rbs!==false)+dsCop("Upper line","rcu",HEXC.test(d.rcu||"")?d.rcu:d.c,null,0,"rus",d.rus!==false)+dsCop("Lower line","rcl",HEXC.test(d.rcl||"")?d.rcl:d.c,null,0,"rls",d.rls!==false)+
-   dsNum("dvu","Upper distance (σ)",d.dvu==null?2:d.dvu,.1,10,.1)+dsNum("dvl","Lower distance (σ)",d.dvl==null?2:d.dvl,.1,10,.1)+dsCol("c","Text colour",d.c)+bgRows(d,"Background",.1)+chk2("lb","Show the upper distance",d.lb===true)+chk2("rr","Show Pearson's R",d.rr!==false)+`<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("er","Extend to the right",!!d.er)}
+   dsNum("dvu","Upper distance (σ)",d.dvu==null?2:d.dvu,.1,10,.1)+dsNum("dvl","Lower distance (σ)",d.dvl==null?2:d.dvl,.1,10,.1)+dsCol("c","Text colour",d.c)+bgRows(d,"Background",k=="reg"?.3:.2)+chk2("lb","Show the upper distance",d.lb===true)+chk2("rr","Show Pearson's R",d.rr!==false)+`<h4>Ends</h4>`+chk2("el","Extend to the left",!!d.el)+chk2("er","Extend to the right",!!d.er)}
  else if(k=="pos"){h+=dsCol("pc1","Profit colour",HEXC.test(d.pc1||"")?d.pc1:AP.up)+dsCol("pc2","Loss colour",HEXC.test(d.pc2||"")?d.pc2:AP.dn)+dsCol("lc","Entry line colour",HEXC.test(d.lc||"")?d.lc:"#787b86")+row("Opacity of the colours",`<span class="cc">${dsRng("fa",typeof d.fa=="number"?d.fa:.2)}</span>`)+
    `<h4>Position size</h4>`+dsNum("acc","Account size ($)",d.acc==null?1000:d.acc,0,1e9,10)+dsNum("rk","Risk (% of the account)",d.rk==null?1:d.rk,0,100,.1)+`<h4>Show</h4>`+chk2("ash","Always show the numbers",!!d.ash)+chk2("pcm","Short numbers",!!d.pcm)+chk2("lp","Price labels on the scale",d.lp!==false)}
  else if(k=="text"||(T&&T.text&&!T.emo)){const ne=T&&T.noed;h+=row("Text",`<textarea data-df="x" maxlength="1000" rows="3" style="width:230px;resize:vertical" placeholder="Add text">${esc(d.x||"")}</textarea>`)+(k=="text"?"":dsCol("c",ne?"Colour":"Main colour",d.c))+(k=="pnote"?dsSel("w","Line width",WOP(d.w),d.w)+dsSel("s","Line style",LSTY,d.s):"")+
@@ -563,13 +563,13 @@ function dsStyle(d){const T=TOOLS[d.k],k=d.k;let h="";
  else if(k=="vpfr"||k=="vpa")h+=dsCol("c","Line colour",d.c)+dsNum("rows","Rows (price levels)",d.rows||24,8,60,1);
   else if(k=="plabel")h+=dsCol("c","Colour",d.c)+dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:"#ffffff");
  else if(k=="emoji")h+=row("Emoji",`<select data-df="x">${EMOJIS.map(e=>`<option ${e==d.x?"selected":""}>${e}</option>`).join("")}</select>`)+row("Size (px)",`<input type="number" data-df="ft" min="10" max="64" value="${d.ft||26}">`);
- else if(k=="brush")h+=dsCop("Colour","c",d.c,"lo",typeof d.lo=="number"?d.lo:d.hi?.32:1)+dsSel("w","Width",WOP(d.w),d.w)+(d.hi?"":dsSel("s","Style",LSTY,d.s))+(d.hi?`<p class="note">This is the highlighter: a wide see-through brush.</p>`:"");
+ else if(k=="brush")h+=dsCop("Colour","c",d.c,"lo",typeof d.lo=="number"?d.lo:d.hi?.2:1)+dsSel("w","Width",WOP(d.w),d.w)+(d.hi?"":dsSel("s","Style",LSTY,d.s))+(d.hi?`<p class="note">This is the highlighter: a wide see-through brush.</p>`:"");
  else{ // every other tool: line, optional background, optional labels
   h+=lineRows(d);
-  if(T&&T.fill&&k!="plabel"&&!T.nobg)h+=bgRows(d,"Background",FAD[k]||.12);
+  if(T&&T.fill&&k!="plabel"&&!T.nobg)h+=bgRows(d,"Background",FAD[k]||.2);
   if(LBK.includes(k)&&k!="reg")h+=chk2("lb","Show the labels",d.lb!==false);
   if(T&&T.ext&&k!="fib")h+=chk2("ext","Draw the lines on to the right edge",!!d.ext);
-  if(T&&T.lv)h+=fvRows(d);}
+  if(T&&T.lv){const pr=k=="fibx"||k=="fibch",pf=["pitch","schiff","mschiff","pitchfan"].includes(k);if(!T.fill&&!T.nobg)h+=row("Background between the levels",`<span class="cc"><input type="checkbox" data-df="fb" ${d.fb!==false?"checked":""}>${dsRng("fa",typeof d.fa=="number"?d.fa:.2)}</span>`);if(!pf)h+=`<h4>Labels</h4>`+chk2("fvl","Show the level numbers",d.fvl!==false)+(pr?chk2("fpr","Show the prices",d.fpr!==false):"");if(k!="gbox"&&k!="fibfan"&&!pf)h+=chk2("fl","Show the helper line",d.fl!==false);if(k=="fibfan")h+=chk2("st","Show the grid",d.st!==false);h+=fvRows(d)}}
  return h||`<p class="note">This drawing has no style settings.</p>`}
 function dsTextTab(d){return row("Text",`<input type="text" data-df="lt" maxlength="80" value="${esc(d.lt||"")}" style="width:210px" placeholder="Write on the drawing">`)+
  dsCol("tc","Text colour",HEXC.test(d.tc||"")?d.tc:d.c)+dsSel("ts","Size",SZOP(d.ts||14),d.ts||14)+chk2("tb","Bold",d.tb===true)+chk2("ti","Italic",!!d.ti)+
@@ -814,5 +814,5 @@ const CPK=(()=>{
  document.addEventListener("keydown",e=>{if(e.key=="Escape"&&S&&EL&&EL.classList.contains("on")){close();e.preventDefault();e.stopPropagation()}},true);
  addEventListener("resize",close);
  return{open,list,close,pal:PALC,isOpen:()=>!!(EL&&EL.classList.contains("on"))}})();
-Object.assign(window,{WLX:{w:()=>WL,s:()=>WLS,go:wlGo,mk:wlNew,put:a=>{WL=wlClean(a);saveWL();rpWl()}},RPS,wlOpenOf,rpShow,wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpSet,cmpReload,cmpMore,cmpText,rpPlace,rpMoved:()=>!!RPP,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav});
+Object.assign(window,{WLX:{w:()=>WL,s:()=>WLS,go:wlGo,mk:wlNew,put:a=>{WL=wlClean(a);saveWL();rpWl()}},RPS,wlOpenOf,rpShow,wlStep,CPK,inOpen,wlVis,wlState:WLV,wlPrices:WP,wlDayOpens:DO,wlFetch,mdlShow,alTags,alHit,SHORT,fvBar,uiApply,zenSet,zenIs:()=>ZEN,tgBuild,tgSync,tgClick,mdlClose,stOpen,dsOpen,dcmOpen,dcmDo,cmpRender,cmpSet,cmpReload,cmpMore,cmpText,rpPlace,rpMoved:()=>!!RPP,rpToggle,rpClose,moreSync,moreInit,wlHas,wlToggle,wlAddCur,rpFav,wlB,wlS});
 })();
